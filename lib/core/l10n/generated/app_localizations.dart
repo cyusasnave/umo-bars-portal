@@ -231,6 +231,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This screen is built in a later milestone.'**
   String get screenComingSoon;
+
+  /// No description provided for @authStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String authStepOf(int current, int total);
+
+  /// No description provided for @authStepOfA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String authStepOfA11y(int current, int total);
+
+  /// No description provided for @authBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get authBackToSignIn;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignIn;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @authPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get authPhoneLabel;
+
+  /// No description provided for @authPhonePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'0788 123 456'**
+  String get authPhonePlaceholder;
+
+  /// No description provided for @authPhoneErrorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Rwandan mobile numbers start with 07.'**
+  String get authPhoneErrorPrefix;
+
+  /// No description provided for @authPhoneErrorIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all 10 digits, like 0788 123 456.'**
+  String get authPhoneErrorIncomplete;
+
+  /// No description provided for @authPhoneDigitsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Enter 1 more digit.} other{Enter {count} more digits.}}'**
+  String authPhoneDigitsLeft(int count);
+
+  /// No description provided for @authPhoneWrongOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Rwandan mobile numbers start with 072, 073, 078 or 079.'**
+  String get authPhoneWrongOperator;
+
+  /// No description provided for @authPhoneLooksRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks right'**
+  String get authPhoneLooksRight;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authTypeItAgainLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it again'**
+  String get authTypeItAgainLabel;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authPasswordRuleLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} characters'**
+  String authPasswordRuleLength(int count);
+
+  /// No description provided for @authPasswordRuleMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Both passwords match'**
+  String get authPasswordRuleMatch;
+
+  /// No description provided for @authCheckMessagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your messages'**
+  String get authCheckMessagesTitle;
+
+  /// No description provided for @authCodeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get authCodeFieldLabel;
+
+  /// No description provided for @authCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn’t right. Check the message and try again.'**
+  String get authCodeWrong;
+
+  /// No description provided for @authCodeChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the code'**
+  String get authCodeChecking;
+
+  /// time is m:ss, e.g. 4:59
+  ///
+  /// In en, this message translates to:
+  /// **'Code expires in {time}'**
+  String authCodeExpiresIn(String time);
+
+  /// time is m:ss, e.g. 0:29
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {time}'**
+  String authResendIn(String time);
+
+  /// No description provided for @authResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get authResendCode;
+
+  /// No description provided for @authCodeExpiredLead.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired.'**
+  String get authCodeExpiredLead;
+
+  /// phone is masked, e.g. 0788 •••456
+  ///
+  /// In en, this message translates to:
+  /// **'Codes last 5 minutes. We\'ll send a fresh one to {phone}.'**
+  String authCodeExpiredBody(String phone);
+
+  /// No description provided for @authSendNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get authSendNewCode;
+
+  /// No description provided for @authCreatePasscodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a passcode'**
+  String get authCreatePasscodeTitle;
+
+  /// No description provided for @authCreatePasscodeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'4 digits to open Umo on this phone and to confirm deletes and payments.'**
+  String get authCreatePasscodeSubtitle;
+
+  /// No description provided for @authEnterAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter it again'**
+  String get authEnterAgainTitle;
+
+  /// No description provided for @authEnterAgainSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'So we know it’s the one you meant.'**
+  String get authEnterAgainSubtitle;
+
+  /// No description provided for @authPasscodeMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Those didn’t match. Choose your passcode again.'**
+  String get authPasscodeMismatch;
+
+  /// No description provided for @authSavingPasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your passcode'**
+  String get authSavingPasscode;
+
+  /// No description provided for @authPasscodeDigitsEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} digits entered'**
+  String authPasscodeDigitsEntered(int count, int total);
+
+  /// No description provided for @authDeleteLastDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get authDeleteLastDigit;
+
+  /// No description provided for @authNoConnectionLead.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get authNoConnectionLead;
+
+  /// No description provided for @authNoConnectionSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Umo needs a connection to sign you in. Check Wi-Fi or mobile data.'**
+  String get authNoConnectionSignInBody;
+
+  /// No description provided for @authSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended. Sign in again.'**
+  String get authSessionEnded;
+
+  /// No description provided for @authAccountUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Account unlocked'**
+  String get authAccountUnlocked;
 }
 
 class _AppLocalizationsDelegate

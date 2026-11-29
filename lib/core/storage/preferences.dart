@@ -11,4 +11,5 @@ SharedPreferences sharedPreferences(Ref ref) =>
 abstract final class PrefKeys {
   static const languageCode = 'language_code';
   static const seenWelcome = 'seen_welcome';
+  static const passcodeFailures = 'passcode_failures';
 }

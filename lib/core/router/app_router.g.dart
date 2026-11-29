@@ -8,20 +8,13 @@ part of 'app_router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// M0: both shells with placeholder roots. M1 adds the auth routes and the
-/// guards (signed out, no business, staff).
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
 
-/// M0: both shells with placeholder roots. M1 adds the auth routes and the
-/// guards (signed out, no business, staff).
-
 final class AppRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
-  /// M0: both shells with placeholder roots. M1 adds the auth routes and the
-  /// guards (signed out, no business, staff).
   AppRouterProvider._()
     : super(
         from: null,
@@ -55,4 +48,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'f4c2fd777adf3b002bc26c6a4478d80f76f6687b';
+String _$appRouterHash() => r'48e89866a0de3ff3dc24691c44bf378072f1fefe';

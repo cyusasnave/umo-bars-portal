@@ -21,5 +21,114 @@
   "noConnectionBody": "Umo needs a connection to show your figures. Earlier numbers aren’t kept on this phone.",
   "errorTitle": "Couldn’t load this",
   "errorBody": "The server didn’t answer. Nothing was changed.",
-  "screenComingSoon": "This screen is built in a later milestone."
+  "screenComingSoon": "This screen is built in a later milestone.",
+  "authStepOf": "{current} of {total}",
+  "@authStepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "authStepOfA11y": "Step {current} of {total}",
+  "@authStepOfA11y": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "authBackToSignIn": "Back to sign in",
+  "authSignIn": "Sign in",
+  "authSignOut": "Sign out",
+  "authPhoneLabel": "Phone number",
+  "authPhonePlaceholder": "0788 123 456",
+  "authPhoneErrorPrefix": "Rwandan mobile numbers start with 07.",
+  "authPhoneErrorIncomplete": "Enter all 10 digits, like 0788 123 456.",
+  "authPhoneDigitsLeft": "{count, plural, =1{Enter 1 more digit.} other{Enter {count} more digits.}}",
+  "@authPhoneDigitsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authPhoneWrongOperator": "Rwandan mobile numbers start with 072, 073, 078 or 079.",
+  "authPhoneLooksRight": "Looks right",
+  "authPasswordLabel": "Password",
+  "authNewPasswordLabel": "New password",
+  "authTypeItAgainLabel": "Type it again",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authPasswordRuleLength": "At least {count} characters",
+  "@authPasswordRuleLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authPasswordRuleMatch": "Both passwords match",
+  "authCheckMessagesTitle": "Check your messages",
+  "authCodeFieldLabel": "6-digit code",
+  "authCodeWrong": "That code isn’t right. Check the message and try again.",
+  "authCodeChecking": "Checking the code",
+  "authCodeExpiresIn": "Code expires in {time}",
+  "@authCodeExpiresIn": {
+    "description": "time is m:ss, e.g. 4:59",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authResendIn": "Resend code in {time}",
+  "@authResendIn": {
+    "description": "time is m:ss, e.g. 0:29",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authResendCode": "Resend code",
+  "authCodeExpiredLead": "This code has expired.",
+  "authCodeExpiredBody": "Codes last 5 minutes. We'll send a fresh one to {phone}.",
+  "@authCodeExpiredBody": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "authSendNewCode": "Send a new code",
+  "authCreatePasscodeTitle": "Create a passcode",
+  "authCreatePasscodeSubtitle": "4 digits to open Umo on this phone and to confirm deletes and payments.",
+  "authEnterAgainTitle": "Enter it again",
+  "authEnterAgainSubtitle": "So we know it’s the one you meant.",
+  "authPasscodeMismatch": "Those didn’t match. Choose your passcode again.",
+  "authSavingPasscode": "Saving your passcode",
+  "authPasscodeDigitsEntered": "{count} of {total} digits entered",
+  "@authPasscodeDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "authDeleteLastDigit": "Delete last digit",
+  "authNoConnectionLead": "No internet connection.",
+  "authNoConnectionSignInBody": "Umo needs a connection to sign you in. Check Wi-Fi or mobile data.",
+  "authSessionEnded": "Your session ended. Sign in again.",
+  "authAccountUnlocked": "Account unlocked"
 }

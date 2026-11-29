@@ -13,8 +13,11 @@ class LocaleController extends _$LocaleController {
     final saved = ref
         .watch(sharedPreferencesProvider)
         .getString(PrefKeys.languageCode);
+    // Until a language is picked, follow the phone when it is en, fr or rw.
+    final code =
+        saved ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
     return supportedLocales.firstWhere(
-      (l) => l.languageCode == saved,
+      (l) => l.languageCode == code,
       orElse: () => const Locale('en'),
     );
   }
