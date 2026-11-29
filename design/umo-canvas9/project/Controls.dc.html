@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Controls: tabs, chips, switch, press, wheel</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes cSeg{0%{transform:translateX(0)}10%{transform:translateX(0);animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}13.1%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+@keyframes cSegO{0%{color:#2563EB;font-weight:600}10%{color:#2563EB;font-weight:600;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}12%{color:#52525B;font-weight:500}100%{color:#52525B;font-weight:500}}
+@keyframes cSegP{0%{color:#52525B;font-weight:500}10%{color:#52525B;font-weight:500;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}12%{color:#2563EB;font-weight:600}100%{color:#2563EB;font-weight:600}}
+@keyframes cChip{0%{background-color:#F4F4F5;color:#09090B;box-shadow:inset 0 0 0 0 #2563EB}30%{background-color:#F4F4F5;color:#09090B;box-shadow:inset 0 0 0 0 #2563EB;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}31.9%{background-color:#EFF6FF;color:#1D4ED8;box-shadow:inset 0 0 0 1.5px #2563EB}100%{background-color:#EFF6FF;color:#1D4ED8;box-shadow:inset 0 0 0 1.5px #2563EB}}
+@keyframes cChipK{0%{max-width:0;opacity:0}30%{max-width:0;opacity:0;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}31.9%{max-width:20px;opacity:1}100%{max-width:20px;opacity:1}}
+@keyframes cTrack{0%{background-color:#E4E4E7}48%{background-color:#E4E4E7;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}50.5%{background-color:#2563EB}100%{background-color:#2563EB}}
+@keyframes cKnob{0%{transform:translateX(0)}48%{transform:translateX(0);animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}50.5%{transform:translateX(20px)}100%{transform:translateX(20px)}}
+@keyframes cBtn{0%{transform:scale(1);background-color:#2563EB}66%{transform:scale(1);background-color:#2563EB;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}67.25%{transform:scale(0.97);background-color:#1D4ED8}71%{transform:scale(0.97);background-color:#1D4ED8;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}72.9%{transform:scale(1);background-color:#2563EB}100%{transform:scale(1);background-color:#2563EB}}
+@keyframes cPA{0%{opacity:1}86%{opacity:1;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}87.5%{opacity:0}99.9%{opacity:0}100%{opacity:1}}
+@keyframes cPB{0%{opacity:0}86%{opacity:0;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}87.5%{opacity:1}99.9%{opacity:1}100%{opacity:0}}
+@keyframes cWheel{0%{transform:translateY(0)}84%{transform:translateY(0);animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}86.5%{transform:translateY(-36px)}99.9%{transform:translateY(-36px)}100%{transform:translateY(0)}}
+@keyframes cF{0%{left:196px;top:146px;opacity:0;transform:scale(1)}8%{left:196px;top:146px;opacity:0;transform:scale(1)}9%{left:196px;top:146px;opacity:1;transform:scale(1)}10%{left:196px;top:146px;opacity:1;transform:scale(0.82)}12%{left:196px;top:146px;opacity:0;transform:scale(1)}28%{left:133px;top:234px;opacity:0;transform:scale(1)}29%{left:133px;top:234px;opacity:1;transform:scale(1)}30%{left:133px;top:234px;opacity:1;transform:scale(0.82)}32%{left:133px;top:234px;opacity:0;transform:scale(1)}46%{left:336px;top:298px;opacity:0;transform:scale(1)}47%{left:336px;top:298px;opacity:1;transform:scale(1)}48%{left:336px;top:298px;opacity:1;transform:scale(0.82)}50%{left:336px;top:298px;opacity:0;transform:scale(1)}64%{left:196px;top:370px;opacity:0;transform:scale(1)}65%{left:196px;top:370px;opacity:1;transform:scale(1)}67%{left:196px;top:370px;opacity:1;transform:scale(0.82)}71%{left:196px;top:370px;opacity:1;transform:scale(0.82)}73%{left:196px;top:370px;opacity:0;transform:scale(1)}82%{left:196px;top:590px;opacity:0;transform:scale(1)}83%{left:196px;top:590px;opacity:1;transform:scale(1)}86.5%{left:196px;top:554px;opacity:1;transform:scale(1)}88%{left:196px;top:554px;opacity:0;transform:scale(1)}100%{left:196px;top:554px;opacity:0;transform:scale(1)}}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="layer">
+    <div class="topbar"><span class="navback" style="margin-left: -2px"><span><span class="ms" aria-hidden="true">chevron_left</span></span></span><h1 style="margin: 0; text-align: center; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Orders</h1><span style="display: flex; justify-content: flex-end"></span></div>
+    <div style="position: absolute; inset: 0; padding: 124px 16px 0 16px; display: flex; flex-direction: column; gap: 16px">
+      <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 44px; box-shadow: inset 0 -1px 0 #E4E4E7; font-size: 16px"><span style="display: flex; align-items: center; justify-content: center; animation:cSegO 8s linear infinite">Open</span><span style="display: flex; align-items: center; justify-content: center; animation:cSegP 8s linear infinite">Paid</span><span style="display: flex; align-items: center; justify-content: center; color: #52525B">Closed</span><span style="position: absolute; left: 0; bottom: 0; width: 33.333%; height: 3px; animation:cSeg 8s linear infinite"><span style="display: block; margin: 0 20px; height: 3px; border-radius: 3px 3px 0 0; background: #2563EB"></span></span></div>
+      <section style="display: flex; flex-direction: column; gap: 8px"><div class="sech caps"><span>Payment mode</span></div><div style="display: flex; gap: 8px"><span class="opt">Cash</span><span class="opt" style="animation:cChip 8s linear infinite"><span class="ms" aria-hidden="true" style="overflow: hidden; display: inline-block; animation:cChipK 8s linear infinite">check</span>MoMo</span><span class="opt">Card</span></div></section>
+      <div class="card" style="padding: 0 16px"><div style="display: flex; align-items: center; min-height: 56px; font-size: 17px"><span style="flex: 1">Print the slip after paying</span><span class="tgl" style="animation:cTrack 8s linear infinite"><span style="animation:cKnob 8s linear infinite"></span></span></div></div>
+      <span class="btn pri" style="animation:cBtn 8s linear infinite">Receive RWF 9,500</span>
+      <div class="rcard"><div class="rrow"><span style="flex: 1">Date</span><span class="dpill tnum on" style="position: relative; width: 150px; justify-content: center"><span style="position: absolute; animation:cPA 8s linear infinite">Sat 28 Nov 2026</span><span style="position: absolute; opacity: 0; animation:cPB 8s linear infinite">Sun 29 Nov 2026</span></span></div><div class="wheel" style="height: 180px; position: relative; overflow: hidden"><div class="wband" aria-hidden="true"></div><div style="position: absolute; left: 0; right: 0; top: -2px; display: flex; flex-direction: column; animation:cWheel 8s linear infinite"><span style="height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #3F3F46">Thu 26</span><span style="height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #3F3F46">Fri 27</span><span style="height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #3F3F46">Sat 28</span><span style="height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #3F3F46">Sun 29</span><span style="height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #3F3F46">Mon 30</span><span style="height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #3F3F46">Tue 1</span></div></div></div>
+    </div>
+  </div>
+  <nav aria-label="Main" class="nav" style="z-index: 6"><span class="btab" style=""><span class="ms" aria-hidden="true" style="">home</span>Home</span><span class="btab on" style=""><span class="ms fill" aria-hidden="true" style="">inventory_2</span>Inventory</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">account_balance_wallet</span>Finance</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">shield_person</span>Admin</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">bar_chart</span>Reports</span></nav>
+  <span class="finger" aria-hidden="true" style="animation:cF 8s linear infinite"></span>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

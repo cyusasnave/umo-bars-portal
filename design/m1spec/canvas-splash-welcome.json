@@ -1,0 +1,316 @@
+{
+ "screens": [
+  {
+   "name": "Native launch (before Flutter starts)",
+   "board": "Main.dc.html (phase 'launch', isLaunch) + SplashStoryboard.dc.html frame 1 '0 ms · native launch'. Canvas board title: '1 · Launch, splash, welcome' (page 'Prototype flows', 393x852, is_interactive true). Page <title>: 'Launch, splash and welcome'.",
+   "purpose": "The static launch screen that iOS and Android draw before Flutter runs: brand blue with the white Umo letters only (no sun, no horizon).",
+   "stepsAndStates": [
+    "Main state on mount: { phase: 'launch', lang: 'en', langOpen: false }.",
+    "Phase 'launch' lasts 450 ms in the prototype (componentDidMount: setTimeout -> phase 'splash' at 450 ms). The prototype uses this window to stand in for the native launch screen.",
+    "Only the letters layer is shown; it is static (no animation class).",
+    "Storyboard labels this moment '0 ms'."
+   ],
+   "copy": [
+    "Accessibility label on the mark: \"Umo\" (role img)",
+    "Storyboard caption title: \"0 ms · native launch\"",
+    "Storyboard caption body: \"Drawn by iOS and Android before Flutter starts: brand blue and the white letters.\"",
+    "Storyboard frame aria-label: \"Native launch: letters only on brand blue\""
+   ],
+   "layout": [
+    "Screen 393 x 852, position relative, overflow hidden, background #3751B2, font Inter (fallback -apple-system, system-ui, sans-serif), text colour #FFFFFF.",
+    "Mark box: absolute, left 96, top 350, width 200, height 151 (centre at x 196, y 425.5, i.e. centred on the 393 x 852 screen).",
+    "Letters image (blob 3f3693b366d0991a0dfa82acfe839791, the white letters layer): absolute, inset 0, 200 x 151.",
+    "Storyboard thumbnail: frame 260 x 563, radius 36, background #3751B2, ring box-shadow 0 0 0 1px #D5DCE5; letters at left 64, top 231, 132 x 100 (the same position at the storyboard's reduced scale).",
+    "Mark source art: assets/mark-letters-white.png, 960 x 726 px (ratio matches 200 x 151)."
+   ],
+   "fields": [
+    "None: no inputs on this screen."
+   ],
+   "interactions": [
+    "None. Not tappable."
+   ],
+   "motion": [
+    "No motion; static. Hands over to the Splash animation phase at 450 ms in the prototype."
+   ],
+   "endpoints": [
+    "None listed in Specs for this screen."
+   ],
+   "notes": [
+    "Storyboard 'Build' note (verbatim): \"flutter_native_splash with color #3751B2 and the white letters; Android 12 uses the letters as the icon on the same blue. The three layers ship as app assets.\"",
+    "Image blobs are identified by role in the markup (class names, storyboard alt text): 3f3693b3... = letters (white), 44907afb... = sun, a7d7e353... = horizon. Local copies in /private/tmp/claude-501/-Users-cyusasnave-Desktop-Workspace-Companies-MANERA-Umo-POS/51f1c50b-d620-4875-ad1f-922ee14c737f/scratchpad/umo-canvas1/assets: mark-letters-white.png, mark-sun.png, mark-horizon.png (also mark-letters-blue.png, not used by these boards), all 960 x 726."
+   ]
+  },
+  {
+   "name": "Splash animation (letters spring, horizon draws, sun rises)",
+   "board": "Main.dc.html (phase 'splash', isSplash) + SplashStoryboard.dc.html frames 2-4 ('150 ms · horizon', '450 ms · sunrise', '900 ms · settled').",
+   "purpose": "The single brand moment: the real logo split into three layers so the gold sun rises from behind the gold horizon while the white letters settle, while the session check runs in the background.",
+   "stepsAndStates": [
+    "Phase 'splash' starts at 450 ms after mount and lasts until 1550 ms (setTimeout -> phase 'welcome' at 1550 ms), i.e. 1100 ms of splash in the prototype.",
+    "Storyboard frame '150 ms · horizon': horizon drawn at scaleX(0.45), opacity 0.8, transform-origin 50% 90%; letters at scale(0.96).",
+    "Storyboard frame '450 ms · sunrise': sun at translateY(16%) inside its clip; letters at scale(0.99); horizon full.",
+    "Storyboard frame '900 ms · settled': full mark (sun, horizon, letters at rest).",
+    "Reduce Motion state: letters, horizon and sun each use a 200 ms opacity fade (umoFade 200ms ease both) instead of their keyframes; storyboard: \"No scaling or rising: the full mark fades in over 200 ms, then the same hand-off.\""
+   ],
+   "copy": [
+    "Accessibility label on the mark: \"Umo\" (role img)",
+    "Storyboard frame 2 title: \"150 ms · horizon\"",
+    "Storyboard frame 2 body: \"The gold horizon draws out from the centre (450 ms, ease). Letters breathe in from 96%.\"",
+    "Storyboard frame 2 aria-label: \"150 milliseconds: horizon draws out from the centre\"",
+    "Storyboard frame 3 title: \"450 ms · sunrise\"",
+    "Storyboard frame 3 body: \"The sun rises from behind the horizon on the spring curve, overshooting slightly.\"",
+    "Storyboard frame 3 aria-label: \"450 milliseconds: the sun rises behind the horizon\"",
+    "Storyboard frame 4 title: \"900 ms · settled\"",
+    "Storyboard frame 4 body: \"The full mark, while the session check finishes in the background.\"",
+    "Storyboard frame 4 aria-label: \"900 milliseconds: the full mark has settled\"",
+    "Storyboard 'Reduce Motion' note: \"No scaling or rising: the full mark fades in over 200 ms, then the same hand-off.\""
+   ],
+   "layout": [
+    "Screen 393 x 852, background #3751B2.",
+    "Mark box: absolute, left 96, top 350, 200 x 151 (same position as native launch so the hand-over is seamless).",
+    "Layer order bottom to top: sun (clipped), horizon, letters.",
+    "Sun clip: absolute, left 0, top 0, width 200, height 134, overflow hidden (hides the sun below the horizon line). Sun image (blob 44907afb083956fd5da9e1e20b6e656c) inside it at left 0, top 0, 200 x 151.",
+    "Horizon image (blob a7d7e353834f79636c1cba5b40385f99): absolute, inset 0, 200 x 151, transform-origin 50% 90% (x 100, y 135.9).",
+    "Letters image (blob 3f3693b366d0991a0dfa82acfe839791): absolute, inset 0, 200 x 151, transform-origin 50% 60% (x 100, y 90.6).",
+    "Colours from the logo art: letters white, sun and horizon gold (brand gold elsewhere in the board is #EFBE35).",
+    "Storyboard thumbnails: 260 x 563 frames, radius 36, background #3751B2, ring 0 0 0 1px #D5DCE5; mark 132 x 100 at left 64, top 231; sun clip in frame 3 is 132 x 89."
+   ],
+   "fields": [
+    "None: no inputs on this screen."
+   ],
+   "interactions": [
+    "None. Canvas note: \"Press Play again to replay.\""
+   ],
+   "motion": [
+    "Letters (umoLetters, class a-letters): scale 0.94 -> 1, 900 ms, cubic-bezier(0.2, 1.35, 0.4, 1), no delay, fill both. Origin 50% 60%.",
+    "Horizon (umoHorizon, class a-horizon): 0% scaleX(0) opacity 0; 30% opacity 1; 100% scaleX(1) opacity 1. 450 ms, cubic-bezier(0.2, 0.8, 0.2, 1), no delay, fill both. Origin 50% 90%.",
+    "Sun (umoSun, class a-sun): translateY(34%) -> translateY(0), 900 ms, cubic-bezier(0.2, 1.35, 0.4, 1), delay 150 ms, fill both. 34% is of the image's own height (151) = about 51.3 pt start offset downward; overshoot comes from the 1.35 control point ('spring curve, overshooting slightly').",
+    "Prototype timeline from splash start: horizon 0-450 ms; letters 0-900 ms; sun 150-1050 ms; welcome at 1100 ms.",
+    "Storyboard frame labels differ slightly from Main's CSS: storyboard puts the horizon at '150 ms' and says letters 'breathe in from 96%' and the sunrise at '450 ms'; Main's CSS starts the horizon and letters at 0 ms (letters from 0.94) with the sun delayed 150 ms. Both are as written in the files.",
+    "Reduce Motion (@media prefers-reduced-motion: reduce): .a-letters, .a-horizon, .a-sun replaced by umoFade (opacity 0 -> 1) 200 ms ease both."
+   ],
+   "endpoints": [
+    "Specs names no dedicated endpoint for the splash session check. The token refresh it lists elsewhere: GET /auth/user/refresh-token?rotateRefreshToken=true with the refresh token as Bearer ('Session ending'); Unlock: 'tokens refreshed with /auth/user/refresh-token?rotateRefreshToken=true'."
+   ],
+   "notes": [
+    "Storyboard intro: the mark is \"the real logo split into three layers, so the sun can rise from behind the horizon while the letters settle.\"",
+    "Storyboard: \"one brand moment, under 1.2 s, then out of the way.\"",
+    "Build: \"The three layers ship as app assets.\""
+   ]
+  },
+  {
+   "name": "Splash hand-off and routing after splash",
+   "board": "SplashStoryboard.dc.html frame 5 '1100 ms · hand-off' + Specs.dc.html section 'Where the app opens after the splash' + Main.dc.html phase switch to 'welcome'.",
+   "purpose": "Decide where the app opens once the splash ends (first launch, saved session, sign in, and the other account states) and cross-fade to it on the same blue.",
+   "stepsAndStates": [
+    "Timing rule (Storyboard 'Timing'): hand-off at 1.1 s or when the session check ends, whichever is later, capped at 3 s; past that, the next screen shows its own loading state.",
+    "Specs 'Timings and limits': Splash hand-off = '1.1 s, cap 3 s'.",
+    "Prototype: welcome mounts at 1550 ms after board mount (450 ms launch stand-in + 1100 ms splash).",
+    "Route: First launch on this phone -> Welcome.",
+    "Route: Signed in before and the sign-in is still valid -> Passcode unlock (flow 4, Unlock.dc.html).",
+    "Route: Sign-in expired and could not be refreshed -> Sign in, phone number filled in (SignIn.dc.html).",
+    "Route: Password is the default one an admin set -> First sign-in: code, new password, new passcode (flow 3).",
+    "Route: Account is in several businesses -> Home of the active business; switch later from the profile (Canvas 2).",
+    "Route: No business yet, allowed to create one -> Business setup, resuming any saved step (flow 7).",
+    "Route: No business yet, not allowed to create one -> You're not in a business yet (NoBusiness.dc.html).",
+    "Route: Sign-in refused because the account is locked -> Your account is locked (AccountLocked.dc.html).",
+    "Storyboard short form: First launch -> Welcome, saved session -> Passcode, otherwise -> Sign in."
+   ],
+   "copy": [
+    "Storyboard frame 5 title: \"1100 ms · hand-off\"",
+    "Storyboard frame 5 body: \"Crossfade on the same blue. First launch → Welcome · saved session → Passcode · otherwise → Sign in.\"",
+    "Storyboard frame 5 aria-label: \"1100 milliseconds: hand-off to Welcome, Passcode or Sign in\"",
+    "Storyboard frame 5 thumbnail text: \"Your bar, in your pocket.\" and \"Get started\"",
+    "Storyboard 'Timing' note: \"Hand-off at 1.1 s or when the session check ends, whichever is later, capped at 3 s; past that, the next screen shows its own loading state.\"",
+    "Specs section title: \"Where the app opens after the splash\"",
+    "Specs rows (when | then): \"First launch on this phone\" | \"Welcome\"; \"Signed in before and the sign-in is still valid\" | \"Passcode unlock (flow 4)\"; \"Sign-in expired and could not be refreshed\" | \"Sign in, phone number filled in\"; \"Password is the default one an admin set\" | \"First sign-in: code, new password, new passcode (flow 3)\"; \"Account is in several businesses\" | \"Home of the active business; switch later from the profile (Canvas 2)\"; \"No business yet, allowed to create one\" | \"Business setup, resuming any saved step (flow 7)\"; \"No business yet, not allowed to create one\" | \"You’re not in a business yet\"; \"Sign-in refused because the account is locked\" | \"Your account is locked\""
+   ],
+   "layout": [
+    "Hand-off is a cross-fade on the same #3751B2 background; in Main the Welcome group fades in with a-fade (250 ms ease).",
+    "Storyboard frame 5 thumbnail (260 x 563, radius 36, #3751B2, text #FFFFFF) shows Welcome at reduced scale: logo tile 86 x 86 radius 43 #1E2A6E rotate(-8deg) at left 132 top 148 with sun+horizon images at left -19 top -34, 124 x 94; sports_bar tile 56 x 56 r28 at left 24 top 150 (icon 26, #EFBE35); receipt_long tile 66 x 66 r33 at left 40 top 244 (icon 30); bar_chart tile 60 x 60 r30 at left 164 top 260 (icon 28); headline left 16 right 16 bottom 114, 29/31, weight 800, letter-spacing -0.04em; button left 12 right 12 bottom 50, height 37, radius 11, #EFBE35, text #0F172A 12 pt 600. (Thumbnail omits the RWF tile, subtitle and language button.)"
+   ],
+   "fields": [
+    "None."
+   ],
+   "interactions": [
+    "Automatic; no user input. The destination is chosen by the session check result."
+   ],
+   "motion": [
+    "Cross-fade on the same blue (storyboard). Main: Welcome container a-fade = opacity 0 -> 1, 250 ms, ease, fill both.",
+    "Reduce Motion: the same hand-off after the 200 ms mark fade."
+   ],
+   "endpoints": [
+    "Specs lists no endpoint specifically for the splash decision. Related calls from Specs 'Endpoints per flow (existing API, no changes)':",
+    "Unlock (saved session): POST /auth/passcode/verify/{userId}; tokens refreshed with /auth/user/refresh-token?rotateRefreshToken=true",
+    "Session ending: GET /auth/user/refresh-token?rotateRefreshToken=true with the refresh token as Bearer",
+    "Sign in: POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration (opens activeBusiness). Switching later: GET /administration/business/user → POST /administration/business/activate/{id}",
+    "Business setup resume: GET /process (resume) ...",
+    "Account locked: POST /auth/send-otp → POST /auth/validate-otp/{otp} → PATCH /auth/unlock-account/{otp}"
+   ],
+   "notes": [
+    "Canvas note nMain (verbatim): \"Plays the native launch, then the splash (mark springs in, sun rises behind it), then hands off to Welcome at 1.1 s. Language opens a sheet. Get started opens Sign in (flow 2), which links to Create an account (flow 6). Press Play again to replay.\"",
+    "Specs question 'Default password check' (verbatim): \"The portal spots the default password on the device by comparing with a bundled value. A server flag such as \"must change password\" would keep that value out of the app. Report only; no backend change planned.\"",
+    "Main board itself only implements launch -> splash -> Welcome (first-launch path); the other routes come from Specs and the storyboard."
+   ]
+  },
+  {
+   "name": "Welcome",
+   "board": "Main.dc.html (phase 'welcome', isWelcome; this is also the board's static placeholder state: hint-placeholder-val true).",
+   "purpose": "First-launch screen: brand mark, language switcher, floating feature tiles, headline and the Get started button into Sign in.",
+   "stepsAndStates": [
+    "Default: language English; button reads 'English'.",
+    "After picking another language in the sheet: the button text shows that language's name ('Français' or 'Kinyarwanda') and its aria-label becomes 'Language: <name>'. (The board's Welcome copy itself stays English in the prototype.)",
+    "Language sheet open: scrim and sheet drawn over Welcome (see Language picker).",
+    "Reduce Motion: tiles, text block use a 200 ms fade instead of drop/rise."
+   ],
+   "copy": [
+    "Mark accessibility label: \"Umo\"",
+    "Language button text: \"English\" (default; or \"Français\" / \"Kinyarwanda\")",
+    "Language button aria-label: \"Language: English\" (pattern 'Language: ' + name)",
+    "RWF tile text: \"RWF\"",
+    "Headline (h1): \"Your bar, in your pocket.\"",
+    "Subtitle: \"Sales, stock, money and reports for your business, wherever you are.\"",
+    "Primary button: \"Get started\""
+   ],
+   "layout": [
+    "Screen 393 x 852, background #3751B2, Inter, text #FFFFFF. Whole Welcome group is absolute inset 0 with class a-fade.",
+    "Top bar: absolute, left 0, right 0, top 54, height 48, padding 0 8 0 20 (top right bottom left), row, align centre, space-between.",
+    "Mini mark: 56 x 42, three stacked images (sun, horizon, letters) each absolute inset 0, 56 x 42; role img, label 'Umo'.",
+    "Language button: height 48, no border, transparent, padding 0 8, row, gap 8, colour #FFFFFF, font 15 pt weight 600. Leading Material Symbols Rounded 'language' 20 pt; label; trailing 'expand_more' 18 pt (icons aria-hidden).",
+    "Decorative tiles (aria-hidden), all circles filled #1E2A6E, icons Material Symbols Rounded colour #EFBE35. The outer wrapper is positioned and animated; the inner circle carries the rotation:",
+    "Tile 1 (logo): wrapper left 190, top 206; circle 132 x 132, radius 66, rotate(-8deg), overflow hidden; sun and horizon images each at left -28, top -52, 188 x 142 (no letters).",
+    "Tile 2: wrapper left 36, top 224; circle 84 x 84, radius 42, rotate(10deg); icon 'sports_bar' 40 pt.",
+    "Tile 3: wrapper left 300, top 178; circle 70 x 70, radius 35, rotate(14deg); text 'RWF' 18 pt, weight 800, #EFBE35, letter-spacing -0.02em.",
+    "Tile 4: wrapper left 60, top 366; circle 100 x 100, radius 50, rotate(-12deg); icon 'receipt_long' 46 pt.",
+    "Tile 5: wrapper left 248, top 392; circle 92 x 92, radius 46, rotate(-6deg); icon 'bar_chart' 42 pt.",
+    "Text block: absolute, left 24, right 24, bottom 134, column, gap 16.",
+    "Headline: 44 pt, line-height 46, weight 800, letter-spacing -0.04em (-1.76 pt), colour #FFFFFF, margin 0.",
+    "Subtitle: 17 pt, line-height 24, colour #D7DCF0, margin 0.",
+    "Button container: absolute, left 16, right 16, bottom 30, column, gap 4.",
+    "Get started button: height 56, radius 16, background #EFBE35, text #0F172A, 17 pt weight 600, row centred, gap 8; trailing icon 'arrow_forward' 22 pt (aria-hidden).",
+    "Fonts: Inter (opsz 14..32, wght 400..800); Material Symbols Rounded with FILL 0, wght 400, GRAD 0, opsz 24."
+   ],
+   "fields": [
+    "None: no text inputs on this screen."
+   ],
+   "interactions": [
+    "Tap language button -> opens the Language sheet (setState langOpen: true).",
+    "Tap Get started -> Sign in (SignIn.dc.html, flow 2). Sign in links on to Create an account (flow 6).",
+    "Return paths to Welcome: Sign in's back chevron (aria-label 'Back') links to Main.dc.html; canvas note nChecks: \"Android: ... system back gesture returns to Welcome.\" Other boards link to Main.dc.html via 'Back to the start' (SignIn, FirstSignIn, Unlock done states) and 'Sign out' (NoBusiness, Setup)."
+   ],
+   "motion": [
+    "Whole Welcome: umoFade opacity 0 -> 1, 250 ms, ease, fill both.",
+    "Tiles (umoDrop, class a-drop): 0% translateY(-48) opacity 0; 40% opacity 1; 100% transform none, opacity 1. 800 ms, cubic-bezier(0.2, 1.3, 0.4, 1), fill both. Delays: tile 1 (logo) 20 ms, tile 2 (sports_bar) 120 ms, tile 3 (RWF) 220 ms, tile 4 (receipt_long) 300 ms, tile 5 (bar_chart) 380 ms.",
+    "Text block (umoRise, class a-rise): opacity 0, translateY(12) -> opacity 1, none. 450 ms, cubic-bezier(0.2, 0.8, 0.2, 1), delay 250 ms, fill both.",
+    "Top bar and Get started button: no own animation (only the group fade).",
+    "Reduce Motion: .a-drop and .a-rise become umoFade 200 ms ease both."
+   ],
+   "endpoints": [
+    "None listed in Specs (Get started is navigation only)."
+   ],
+   "notes": [
+    "Specs route: 'First launch on this phone' -> 'Welcome'.",
+    "Mark layer blobs: sun 44907afb083956fd5da9e1e20b6e656c, horizon a7d7e353834f79636c1cba5b40385f99, letters 3f3693b366d0991a0dfa82acfe839791."
+   ]
+  },
+  {
+   "name": "Language picker sheet",
+   "board": "Main.dc.html (langOpen true, drawn over Welcome).",
+   "purpose": "Bottom sheet to switch the app language between English, French and Kinyarwanda; the choice applies straight away.",
+   "stepsAndStates": [
+    "Closed (default, langOpen false).",
+    "Open: scrim + sheet. Current language row is selected (tinted background, semibold name, visible check).",
+    "Selected 'en' (default): English row selected.",
+    "Selected 'fr': Français row selected; Welcome button reads 'Français'.",
+    "Selected 'rw': Kinyarwanda row selected; Welcome button reads 'Kinyarwanda'.",
+    "Picking a row sets lang and closes the sheet in one step (setState { lang: id, langOpen: false }).",
+    "Reduce Motion: sheet uses a 200 ms fade instead of sliding."
+   ],
+   "copy": [
+    "Scrim aria-label: \"Close\"",
+    "Sheet role dialog, aria-label: \"Language\"",
+    "Sheet title: \"Language\"",
+    "Close button aria-label: \"Close\"",
+    "Radiogroup aria-label: \"Language\"",
+    "Row 1: \"English\"",
+    "Row 2: \"Français\"",
+    "Row 3: \"Kinyarwanda\"",
+    "Footer note: \"Changes every screen straight away. Printed slips stay in English, as on the POS.\""
+   ],
+   "layout": [
+    "Scrim: full-screen button, absolute inset 0, no border, background rgba(15,23,42,0.4) (#0F172A at 40%).",
+    "Sheet: absolute, left 0, right 0, bottom 0; background #FFFFFF; text #0F172A; radius 28 28 0 0 (top corners); padding-bottom 34.",
+    "Grabber row: height 20, centred; grabber 36 x 5, radius 3, #CBD5E1.",
+    "Header row: height 48, padding 0 8 0 20, align centre. Title flex 1, 20 pt, line-height 25, weight 600.",
+    "Close button: 48 x 48 tap target, radius 24, transparent; inner circle 32 x 32, radius 16, #F1F5F9; icon 'close' 20 pt (aria-hidden).",
+    "List (radiogroup): column, padding 4 0 (top/bottom 4).",
+    "Row (role radio, aria-checked 'true'/'false'): min-height 56, no border, padding 0 20, row, align centre, gap 14, text-align left. Background #EFF6FF when selected, #FFFFFF otherwise.",
+    "Flag: 28 x 20, radius 4, object-fit cover, box-shadow 0 0 0 1px rgba(15,23,42,0.08). Blobs: English f443d3fdbb264838028d5306e371b5a7, Français ffa44249e0ede73f26dab9e20c4296a0, Kinyarwanda a251c2b6f3a19d4dc347b382b4e1f14b (local: assets/flag-en.png 100x53, flag-fr.jpeg 290x174, flag-rw.png 250x167).",
+    "Name: flex 1, 17 pt, line-height 22, weight 600 when selected, 400 otherwise.",
+    "Check: Material Symbols Rounded 'check' 24 pt, #2563EB, opacity 1 when selected, 0 otherwise (space kept).",
+    "Footer note: padding 8 20 0 20, 13 pt, line-height 18, colour #475569."
+   ],
+   "fields": [
+    "None: no text inputs; the list is a single-choice radio group."
+   ],
+   "interactions": [
+    "Tap scrim -> close (langOpen false).",
+    "Tap close button -> close.",
+    "Tap a language row -> select that language and close the sheet.",
+    "The grabber is visual only in the board (no drag handler defined)."
+   ],
+   "motion": [
+    "Scrim: umoFade opacity 0 -> 1, 250 ms, ease, fill both (class a-fade).",
+    "Sheet: umoSheet translateY(100%) -> none, 350 ms, cubic-bezier(0.2, 0.8, 0.2, 1), fill both (class a-sheet).",
+    "No close animation is defined in the board (sc-if removes it).",
+    "Reduce Motion: .a-sheet becomes umoFade 200 ms ease both."
+   ],
+   "endpoints": [
+    "None listed in Specs (local preference)."
+   ],
+   "notes": [
+    "Language ids in the board: 'en', 'fr', 'rw'; default 'en'.",
+    "Footer note states printed slips stay in English."
+   ]
+  },
+  {
+   "name": "Splash storyboard (reference board)",
+   "board": "SplashStoryboard.dc.html, canvas title 'Splash storyboard', page 'States & device checks', 1720 x 960, not interactive (renderVals returns {}).",
+   "purpose": "Static reference that lays out the splash in five frames with timings, plus the Timing, Reduce Motion and Build rules the Flutter splash must follow.",
+   "stepsAndStates": [
+    "Frame 1: 0 ms · native launch (see Native launch).",
+    "Frame 2: 150 ms · horizon (see Splash animation).",
+    "Frame 3: 450 ms · sunrise (see Splash animation).",
+    "Frame 4: 900 ms · settled (see Splash animation).",
+    "Frame 5: 1100 ms · hand-off (see Splash hand-off and routing)."
+   ],
+   "copy": [
+    "Title: \"Splash storyboard\"",
+    "Intro: \"Kanda's feel in Umo colours: one brand moment, under 1.2 s, then out of the way. The mark is the real logo split into three layers, so the sun can rise from behind the horizon while the letters settle.\"",
+    "Note heading: \"Timing\" — \"Hand-off at 1.1 s or when the session check ends, whichever is later, capped at 3 s; past that, the next screen shows its own loading state.\"",
+    "Note heading: \"Reduce Motion\" — \"No scaling or rising: the full mark fades in over 200 ms, then the same hand-off.\"",
+    "Note heading: \"Build\" — \"flutter_native_splash with color #3751B2 and the white letters; Android 12 uses the letters as the icon on the same blue. The three layers ship as app assets.\""
+   ],
+   "layout": [
+    "Board 1720 x 960, padding 48 56, background #F7F8FA, text #0F172A, column gap 28.",
+    "Title 34 pt / 41, weight 700, letter-spacing -0.022em; intro 17 / 24, #475569, max-width 900.",
+    "Frames: grid of 5 columns 260 wide, gap 40; each frame 260 x 563, radius 36, #3751B2, ring 0 0 0 1px #D5DCE5; caption below with gap 12: title 15 / 20 weight 600 tabular numbers, body 13 / 18 #475569, gap 2.",
+    "Notes row: 3 equal columns, gap 24, 15 / 20; heading weight 600, body #475569, gap 4."
+   ],
+   "fields": [
+    "None."
+   ],
+   "interactions": [
+    "None (documentation board)."
+   ],
+   "motion": [
+    "Frame timings as labelled: 0, 150, 450, 900, 1100 ms; horizon '450 ms, ease'; sun on 'the spring curve, overshooting slightly'; reduce motion 200 ms fade."
+   ],
+   "endpoints": [
+    "None."
+   ],
+   "notes": [
+    "Frames reproduce the 393 x 852 screen at reduced scale (mark 200 x 151 at 96,350 drawn as 132 x 100 at 64,231)."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New plan</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="staff.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lbl{padding:0 4px;font-size:13px;line-height:18px;font-weight:600;color:#52525B}
+.grp{display:flex;flex-direction:column;gap:8px}
+.edot{display:inline-block;width:7px;height:7px;border-radius:4px;background:#B91C1C;margin-left:5px;vertical-align:middle}
+.swrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 4px;font-size:17px;line-height:22px}
+.seg button{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;padding:0 2px}
+</style>
+</helmet>
+<div class="screen" style="display: flex; flex-direction: column">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="pushbar"><a href="Plans.dc.html" aria-label="Back to Plans" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a></div>
+  <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 18px; position: relative; z-index: 1">
+    <h1 class="bigtitle">{{ title }}</h1>
+    <div role="tablist" aria-label="Plan form parts" class="seg" style="height: 44px">
+      <sc-for list="{{ parts }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.sel }}" aria-label="{{ t.aria }}" onClick="{{ t.pick }}" class="{{ t.cls }}">{{ t.label }}<sc-if value="{{ t.err }}" hint-placeholder-val="{{ false }}"><span class="edot" aria-hidden="true"></span></sc-if></button></sc-for>
+    </div>
+
+    <sc-if value="{{ isDetails }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div class="grp"><label class="{{ cls.name }}"><span class="fld-body"><input placeholder="Plan name" class="fld-in" type="text" autocapitalize="words" enterkeyhint="next" value="{{ f.name }}" onInput="{{ on.name }}"><span class="fld-lbl">Plan name</span></span></label><sc-if value="{{ err.name }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Plan name is required.</span></sc-if></div>
+        <section aria-label="Plan type" class="grp"><span class="lbl">Plan type</span><div role="radiogroup" aria-label="Plan type" class="qchips"><sc-for list="{{ types }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div><sc-if value="{{ err.type }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Plan type is required.</span></sc-if></section>
+        <section aria-label="Billing cycle" class="grp"><span class="lbl">Billing cycle</span><div role="radiogroup" aria-label="Billing cycle" class="qchips"><sc-for list="{{ cycles }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div><sc-if value="{{ err.cycle }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Billing cycle is required.</span></sc-if></section>
+        <section aria-label="Currency" class="grp"><span class="lbl">Currency</span><div role="radiogroup" aria-label="Currency" class="qchips"><sc-for list="{{ curs }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div></section>
+        <div class="grp"><label class="{{ cls.base }}"><span class="ml">Base price</span><span class="mrow"><span class="mcur">{{ f.cur }}</span><input type="text" inputmode="numeric" enterkeyhint="next" placeholder="amount" aria-label="{{ baseAria }}" value="{{ f.base }}" onInput="{{ on.base }}"></span></label><sc-if value="{{ err.base }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Base price is required.</span></sc-if></div>
+        <label class="mfld"><span class="ml">Setup fee · optional</span><span class="mrow"><span class="mcur">{{ f.cur }}</span><input type="text" inputmode="numeric" enterkeyhint="next" placeholder="amount" aria-label="{{ setupAria }}" value="{{ f.setup }}" onInput="{{ on.setup }}"></span></label>
+        <label class="fld"><span class="fld-body"><input placeholder="Trial period" class="fld-in" type="text" inputmode="numeric" enterkeyhint="next" value="{{ f.trial }}" onInput="{{ on.trial }}"><span class="fld-lbl">Trial period · optional</span></span><span class="suf">days</span></label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <label class="fld"><span class="fld-body"><input placeholder="Max users" class="fld-in" type="text" inputmode="numeric" enterkeyhint="next" value="{{ f.users }}" onInput="{{ on.users }}"><span class="fld-lbl">Max users · optional</span></span></label>
+          <label class="fld"><span class="fld-body"><input placeholder="Max storage" class="fld-in" type="text" inputmode="numeric" enterkeyhint="next" value="{{ f.gb }}" onInput="{{ on.gb }}"><span class="fld-lbl">Max storage · optional</span></span><span class="suf">GB</span></label>
+        </div>
+        <section aria-label="Status" class="grp"><span class="lbl">Status · optional</span><div role="radiogroup" aria-label="Status" class="qchips"><sc-for list="{{ statuses }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div></section>
+        <label class="fld"><span class="fld-body"><input placeholder="Ordering" class="fld-in" type="text" inputmode="numeric" enterkeyhint="next" value="{{ f.order }}" onInput="{{ on.order }}"><span class="fld-lbl">Ordering</span></span></label>
+        <div class="card" style="padding: 4px 16px"><div class="swrow" style="padding: 0"><span style="flex: 1">Public plan</span><button type="button" role="switch" aria-checked="{{ pubChecked }}" aria-label="Public plan" onClick="{{ togglePub }}" class="{{ pubCls }}"><span></span></button></div></div>
+        <div class="grp"><label class="area" style="{{ descStyle }}"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{ descLblColor }}">Description</span><textarea aria-label="Description" placeholder="What the plan is for" value="{{ f.desc }}" onInput="{{ on.desc }}"></textarea></label><sc-if value="{{ err.desc }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Description is required.</span></sc-if></div>
+        <label class="area"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Terms and conditions · optional</span><textarea aria-label="Terms and conditions" placeholder="Enter terms and conditions" value="{{ f.terms }}" onInput="{{ on.terms }}"></textarea></label>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFeatures }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Features" style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ features }}" as="x" hint-placeholder-count="3">
+          <div class="card" style="padding: 12px 12px 12px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: flex-end; gap: 8px">
+              <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Name</span><span class="{{ x.nameCls }}"><input type="text" enterkeyhint="next" autocapitalize="sentences" placeholder="e.g. Employees" aria-label="{{ x.nameAria }}" value="{{ x.name }}" onInput="{{ x.onName }}"></span></label>
+              <button type="button" onClick="{{ x.remove }}" aria-label="{{ x.removeAria }}" class="rmbtn" style="margin-bottom: 2px"><span class="ms" aria-hidden="true">delete</span></button>
+            </div>
+            <sc-if value="{{ x.nameErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Feature name is required.</span></sc-if>
+            <div class="grp" style="gap: 6px"><span class="lbl" style="padding: 0">Type</span><div role="radiogroup" aria-label="{{ x.typeAria }}" class="qchips" style="margin: 0 -12px 0 -16px; padding: 2px 12px 2px 16px"><sc-for list="{{ x.types }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div></div>
+            <sc-if value="{{ x.typeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Feature type is required.</span></sc-if>
+            <div style="display: flex; gap: 8px">
+              <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Value</span><span class="{{ x.valueCls }}"><input type="text" enterkeyhint="next" placeholder="e.g. 10" aria-label="{{ x.valueAria }}" value="{{ x.value }}" onInput="{{ x.onValue }}"></span></label>
+              <label style="width: 88px; display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Order</span><span class="tfield"><input type="text" inputmode="numeric" enterkeyhint="done" placeholder="0" aria-label="{{ x.orderAria }}" value="{{ x.order }}" onInput="{{ x.onOrder }}"></span></label>
+            </div>
+            <sc-if value="{{ x.valueErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Feature value is required.</span></sc-if>
+            <div class="swrow" style="min-height: 44px; padding: 0; border-top: 1px solid #E4E4E7; padding-top: 6px"><span style="flex: 1">Highlighted</span><button type="button" role="switch" aria-checked="{{ x.starChecked }}" aria-label="{{ x.starAria }}" onClick="{{ x.toggleStar }}" class="{{ x.starCls }}"><span></span></button></div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noFeatures }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 20px; text-align: center; font-size: 15px; line-height: 20px; color: #52525B">No features yet.</div></sc-if>
+        <button type="button" onClick="{{ addFeature }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">add</span>Add feature</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isTiers }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Pricing tiers" style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ tiers }}" as="x" hint-placeholder-count="3">
+          <div class="card" style="padding: 12px 12px 12px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: flex-end; gap: 8px">
+              <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Min quantity</span><span class="{{ x.minCls }}"><input type="text" inputmode="numeric" enterkeyhint="next" placeholder="1" aria-label="{{ x.minAria }}" value="{{ x.min }}" onInput="{{ x.onMin }}"></span></label>
+              <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Max · optional</span><span class="tfield"><input type="text" inputmode="numeric" enterkeyhint="next" placeholder="No limit" aria-label="{{ x.maxAria }}" value="{{ x.max }}" onInput="{{ x.onMax }}"></span></label>
+              <button type="button" onClick="{{ x.remove }}" aria-label="{{ x.removeAria }}" class="rmbtn" style="margin-bottom: 2px"><span class="ms" aria-hidden="true">delete</span></button>
+            </div>
+            <sc-if value="{{ x.minErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Min quantity must be at least 1.</span></sc-if>
+            <label style="display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Unit price</span><span class="{{ x.priceCls }}" style="width: 100%"><span class="pre">{{ cur }}</span><input type="text" inputmode="numeric" enterkeyhint="next" placeholder="amount" aria-label="{{ x.priceAria }}" value="{{ x.price }}" onInput="{{ x.onPrice }}" style="text-align: left"></span></label>
+            <sc-if value="{{ x.priceErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Unit price is required.</span></sc-if>
+            <label style="display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Description · optional</span><span class="tarea"><textarea rows="2" aria-label="{{ x.descAria }}" placeholder="Who this tier is for" value="{{ x.desc }}" onInput="{{ x.onDesc }}"></textarea></span></label>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noTiers }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 20px; text-align: center; font-size: 15px; line-height: 20px; color: #52525B">No pricing tiers yet.</div></sc-if>
+        <button type="button" onClick="{{ addTier }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">add</span>Add tier</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isAddOns }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Add-ons" style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ addOns }}" as="x" hint-placeholder-count="2">
+          <div class="card" style="padding: 12px 12px 8px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: flex-end; gap: 8px">
+              <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Name</span><span class="{{ x.nameCls }}"><input type="text" enterkeyhint="next" autocapitalize="sentences" placeholder="e.g. Extra POS device" aria-label="{{ x.nameAria }}" value="{{ x.name }}" onInput="{{ x.onName }}"></span></label>
+              <button type="button" onClick="{{ x.remove }}" aria-label="{{ x.removeAria }}" class="rmbtn" style="margin-bottom: 2px"><span class="ms" aria-hidden="true">delete</span></button>
+            </div>
+            <sc-if value="{{ x.nameErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Add-on name is required.</span></sc-if>
+            <label style="display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Price</span><span class="{{ x.priceCls }}" style="width: 100%"><span class="pre">{{ cur }}</span><input type="text" inputmode="numeric" enterkeyhint="next" placeholder="amount" aria-label="{{ x.priceAria }}" value="{{ x.price }}" onInput="{{ x.onPrice }}" style="text-align: left"></span></label>
+            <sc-if value="{{ x.priceErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err" style="margin-top: -4px"><span class="ms" aria-hidden="true">error</span>Price is required.</span></sc-if>
+            <label style="display: flex; flex-direction: column; gap: 4px"><span class="lbl" style="padding: 0">Description · optional</span><span class="tarea"><textarea rows="2" aria-label="{{ x.descAria }}" placeholder="What it adds" value="{{ x.desc }}" onInput="{{ x.onDesc }}"></textarea></span></label>
+            <div style="border-top: 1px solid #E4E4E7">
+              <div class="swrow" style="min-height: 48px; padding: 0"><span style="flex: 1">Recurring</span><button type="button" role="switch" aria-checked="{{ x.recChecked }}" aria-label="{{ x.recAria }}" onClick="{{ x.toggleRec }}" class="{{ x.recCls }}"><span></span></button></div>
+              <div class="swrow" style="min-height: 48px; padding: 0"><span style="flex: 1">Active</span><button type="button" role="switch" aria-checked="{{ x.actChecked }}" aria-label="{{ x.actAria }}" onClick="{{ x.toggleAct }}" class="{{ x.actCls }}"><span></span></button></div>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noAddOns }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 20px; text-align: center; font-size: 15px; line-height: 20px; color: #52525B">No add-ons yet.</div></sc-if>
+        <button type="button" onClick="{{ addAddOn }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">add</span>Add add-on</button>
+      </section>
+    </sc-if>
+  </div>
+  <div class="stickybar" style="position: relative; z-index: 2"><button type="button" onClick="{{ save }}" class="btn pri" style="width: 100%">{{ cta }}</button></div>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade" style="bottom: 110px"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["new","edit"],"default":"new","section":"State"},"variant":{"editor":"enum","options":["live","errors"],"default":"live","section":"State"},"part":{"editor":"enum","options":["details","features","tiers","addons"],"default":"details","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const edit = props.screen === 'edit';
+    const errs = props.variant === 'errors';
+    const F = (name, type, value, order, star) => ({ name, type, value, order: String(order), star });
+    const T = (min, max, price, desc) => ({ min: String(min), max: max ? String(max) : '', price: price ? price.toLocaleString('en-US') : '', desc });
+    const A = (name, desc, price, rec, act) => ({ name, desc, price: price.toLocaleString('en-US'), rec, act });
+    this.state = {
+      edit, part: props.part || 'details', tried: errs, toast: null,
+      f: edit ? { name: 'Growth', type: 'Standard', cycle: 'Monthly', cur: 'RWF', base: '30,000', setup: '20,000', trial: '14', users: '10', gb: '10', status: 'Active', order: '2', pub: true, desc: 'For a bar that wants the POS, stock and money in one place, with up to ten staff.', terms: 'Billed monthly in advance. The trial ends after 14 days unless a payment is made.' }
+        : errs ? { name: '', type: '', cycle: 'Monthly', cur: 'RWF', base: '', setup: '', trial: '14', users: '', gb: '', status: '', order: '0', pub: true, desc: '', terms: '' }
+        : { name: 'Lounge', type: 'Standard', cycle: 'Monthly', cur: 'RWF', base: '45,000', setup: '', trial: '14', users: '20', gb: '', status: 'Draft', order: '5', pub: true, desc: 'For lounges with a kitchen and more staff.', terms: '' },
+      features: edit ? [F('Businesses', 'Limit', '1', 1, false), F('Employees', 'Limit', '10', 2, true), F('Stock adjustments and damages', 'Included', 'Yes', 3, true), F('Financial reports', 'Included', 'Yes', 4, false), F('Support', 'Text', 'WhatsApp, 08:00 – 22:00', 5, false)]
+        : errs ? [F('Employees', 'Limit', '', 0, false)] : [F('Employees', 'Limit', '20', 0, true)],
+      tiers: edit ? [T(1, 5, 30000, 'Up to five businesses'), T(6, 20, 27000, 'Busy groups of bars'), T(21, null, 24000, 'Chains with many branches')] : [],
+      addOns: edit ? [A('Extra POS device', 'One more counter device on the same business', 5000, true, true), A('On-site setup', 'A Umo agent sets up products and staff at the bar', 50000, false, true)] : []
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t2); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  fmt(v) { const d = String(v).replace(/[^\d]/g, ''); return d ? Number(d).toLocaleString('en-US') : ''; }
+  checks() {
+    const s = this.state, f = s.f;
+    const det = { name: !f.name.trim(), type: !f.type, cycle: !f.cycle, base: !f.base, desc: !f.desc.trim() };
+    const feats = s.features.map((x) => ({ name: !x.name.trim(), type: !x.type, value: !x.value.trim() }));
+    const tiers = s.tiers.map((x) => ({ min: !(Number(x.min) >= 1), price: !x.price }));
+    const adds = s.addOns.map((x) => ({ name: !x.name.trim(), price: !x.price }));
+    const any = (o) => Object.keys(o).some((k) => o[k]);
+    return { det, feats, tiers, adds, bad: { details: any(det), features: feats.some(any), tiers: tiers.some(any), addons: adds.some(any) } };
+  }
+  renderVals() {
+    const s = this.state, f = s.f;
+    const c = this.checks();
+    const show = s.tried;
+    const setF = (k, num) => (ev) => this.setState({ f: { ...this.state.f, [k]: num === 'm' ? this.fmt(ev.target.value) : num ? ev.target.value.replace(/[^\d]/g, '') : ev.target.value } });
+    const toggles = (key, opts) => opts.map((o) => { const on = f[key] === o; return { label: o, checked: on ? 'true' : 'false', cls: on ? 'opt on' : 'opt', pick: () => this.setState({ f: { ...this.state.f, [key]: on && key === 'status' ? '' : o } }) }; });
+    const fcls = (bad) => show && bad ? 'fld err' : 'fld';
+    const tcls = (bad) => show && bad ? 'tfield err' : 'tfield';
+    const pcls = (bad) => show && bad ? 'pfield err' : 'pfield';
+    const upd = (list, i, patch) => this.setState({ [list]: this.state[list].map((x, j) => j === i ? { ...x, ...patch } : x) });
+    const rm = (list, i) => () => this.setState({ [list]: this.state[list].filter((x, j) => j !== i) });
+    const P = [['details', 'Details', null], ['features', 'Features', s.features.length], ['tiers', 'Tiers', s.tiers.length], ['addons', 'Add-ons', s.addOns.length]];
+    const FT = ['Limit', 'Included', 'Text'];
+    return {
+      title: s.edit ? 'Update plan' : 'New plan', cta: s.edit ? 'Update plan' : 'Create plan',
+      parts: P.map(([id, label, n]) => { const err = show && c.bad[id]; return { label: n === null ? label : label + ' ' + n, sel: s.part === id ? 'true' : 'false', cls: s.part === id ? 'on' : '', err, aria: label + (n === null ? '' : ', ' + n) + (err ? ', has errors' : ''), pick: () => this.setState({ part: id }) }; }),
+      isDetails: s.part === 'details', isFeatures: s.part === 'features', isTiers: s.part === 'tiers', isAddOns: s.part === 'addons',
+      f, cur: f.cur,
+      on: { name: setF('name'), base: setF('base', 'm'), setup: setF('setup', 'm'), trial: setF('trial', true), users: setF('users', true), gb: setF('gb', true), order: setF('order', true), desc: setF('desc'), terms: setF('terms') },
+      err: { name: show && c.det.name, type: show && c.det.type, cycle: show && c.det.cycle, base: show && c.det.base, desc: show && c.det.desc },
+      cls: { name: fcls(c.det.name), base: show && c.det.base ? 'mfld err' : 'mfld' },
+      descStyle: show && c.det.desc ? 'box-shadow: inset 0 0 0 2px #B91C1C' : '', descLblColor: show && c.det.desc ? '#B91C1C' : '#52525B',
+      baseAria: 'Base price in ' + f.cur, setupAria: 'Setup fee in ' + f.cur,
+      types: toggles('type', ['Basic', 'Standard', 'Premium']), cycles: toggles('cycle', ['Monthly', 'Quarterly', 'Yearly']), curs: toggles('cur', ['RWF', 'USD']), statuses: toggles('status', ['Active', 'Inactive', 'Draft']),
+      pubChecked: f.pub ? 'true' : 'false', pubCls: f.pub ? 'tgl on' : 'tgl', togglePub: () => this.setState({ f: { ...this.state.f, pub: !this.state.f.pub } }),
+      features: s.features.map((x, i) => { const e = c.feats[i]; const n = x.name || 'feature ' + (i + 1); return {
+        name: x.name, value: x.value, order: x.order, nameCls: tcls(e.name), valueCls: tcls(e.value), nameErr: show && e.name, typeErr: show && e.type, valueErr: show && e.value,
+        onName: (ev) => upd('features', i, { name: ev.target.value }), onValue: (ev) => upd('features', i, { value: ev.target.value }), onOrder: (ev) => upd('features', i, { order: ev.target.value.replace(/[^\d]/g, '') }),
+        types: FT.map((t) => ({ label: t, checked: x.type === t ? 'true' : 'false', cls: x.type === t ? 'opt on' : 'opt', pick: () => upd('features', i, { type: t }) })),
+        starChecked: x.star ? 'true' : 'false', starCls: x.star ? 'tgl on' : 'tgl', toggleStar: () => upd('features', i, { star: !x.star }),
+        nameAria: 'Feature ' + (i + 1) + ' name', typeAria: 'Type of ' + n, valueAria: 'Value of ' + n, orderAria: 'Order of ' + n, starAria: 'Highlight ' + n, remove: rm('features', i), removeAria: 'Remove ' + n }; }),
+      noFeatures: !s.features.length, addFeature: () => this.setState({ features: this.state.features.concat([{ name: '', type: '', value: '', order: String(this.state.features.length), star: false }]) }),
+      tiers: s.tiers.map((x, i) => { const e = c.tiers[i]; return {
+        min: x.min, max: x.max, price: x.price, desc: x.desc, minCls: tcls(e.min), priceCls: pcls(e.price), minErr: show && e.min, priceErr: show && e.price,
+        onMin: (ev) => upd('tiers', i, { min: ev.target.value.replace(/[^\d]/g, '') }), onMax: (ev) => upd('tiers', i, { max: ev.target.value.replace(/[^\d]/g, '') }), onPrice: (ev) => upd('tiers', i, { price: this.fmt(ev.target.value) }), onDesc: (ev) => upd('tiers', i, { desc: ev.target.value }),
+        minAria: 'Tier ' + (i + 1) + ' min quantity', maxAria: 'Tier ' + (i + 1) + ' max quantity', priceAria: 'Tier ' + (i + 1) + ' unit price in ' + f.cur, descAria: 'Tier ' + (i + 1) + ' description', remove: rm('tiers', i), removeAria: 'Remove tier ' + (i + 1) }; }),
+      noTiers: !s.tiers.length, addTier: () => { const t = this.state.tiers; const last = t[t.length - 1]; const min = last ? (Number(last.max) || Number(last.min)) + 1 : 1; this.setState({ tiers: t.concat([{ min: String(min), max: '', price: '', desc: '' }]) }); },
+      addOns: s.addOns.map((x, i) => { const e = c.adds[i]; const n = x.name || 'add-on ' + (i + 1); return {
+        name: x.name, price: x.price, desc: x.desc, nameCls: tcls(e.name), priceCls: pcls(e.price), nameErr: show && e.name, priceErr: show && e.price,
+        onName: (ev) => upd('addOns', i, { name: ev.target.value }), onPrice: (ev) => upd('addOns', i, { price: this.fmt(ev.target.value) }), onDesc: (ev) => upd('addOns', i, { desc: ev.target.value }),
+        recChecked: x.rec ? 'true' : 'false', recCls: x.rec ? 'tgl on' : 'tgl', toggleRec: () => upd('addOns', i, { rec: !x.rec }), actChecked: x.act ? 'true' : 'false', actCls: x.act ? 'tgl on' : 'tgl', toggleAct: () => upd('addOns', i, { act: !x.act }),
+        nameAria: 'Add-on ' + (i + 1) + ' name', priceAria: 'Price of ' + n + ' in ' + f.cur, descAria: 'Description of ' + n, recAria: n + ' is recurring', actAria: n + ' is active', remove: rm('addOns', i), removeAria: 'Remove ' + n }; }),
+      noAddOns: !s.addOns.length, addAddOn: () => this.setState({ addOns: this.state.addOns.concat([{ name: '', desc: '', price: '', rec: true, act: true }]) }),
+      save: () => {
+        const k = this.checks();
+        const first = ['details', 'features', 'tiers', 'addons'].find((id) => k.bad[id]);
+        if (first) { this.setState({ tried: true, part: first }); return; }
+        this.setState({ tried: false });
+        this.showToast(this.state.edit ? 'Plan updated successfully.' : 'Plan created successfully.');
+      },
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

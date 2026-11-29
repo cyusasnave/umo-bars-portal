@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unlock with passcode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input,a{font-family:inherit;color:inherit}
+input{border:0;background:transparent;outline:none;padding:0;margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+@keyframes uStep{0%{opacity:0;transform:translateX(32px)}100%{opacity:1;transform:none}}
+@keyframes uFade{0%{opacity:0}100%{opacity:1}}
+@keyframes uSheet{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes uShakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes uShakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes uSpin{to{transform:rotate(360deg)}}
+.a-step{animation:uStep 380ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-fade{animation:uFade 250ms ease both}
+.a-sheet{animation:uSheet 350ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-shakeA{animation:uShakeA 380ms cubic-bezier(.36,.07,.19,.97)}
+.a-shakeB{animation:uShakeB 380ms cubic-bezier(.36,.07,.19,.97)}
+.spin{animation:uSpin 800ms linear infinite}
+.kbd{background:repeating-linear-gradient(135deg,#E9ECF1 0 10px,#EEF1F5 10px 20px)}
+@media (prefers-reduced-motion: reduce){.a-step,.a-sheet{animation:uFade 200ms ease both}.a-shakeA,.a-shakeB{animation:none}.spin{animation-duration:2s}}
+.fld{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #64748B;box-sizing:border-box;cursor:text;flex-shrink:0;transition:box-shadow 150ms ease}
+.fld:focus-within,.fld.focus{background:rgba(255,255,255,0.85)}
+.fld.err,.fld.err:focus-within{box-shadow:inset 0 0 0 2px #B91C1C}
+.fld.has-act{padding-right:4px}
+.fld-ic{flex-shrink:0;width:20px;font-size:20px;text-align:center;color:#64748B;transition:color 150ms ease}
+.fld.err .fld-ic{color:#B91C1C}
+.fld-body{position:relative;flex:1;min-width:0;align-self:stretch}
+.fld-in{position:absolute;left:0;right:0;bottom:8px;width:100%;height:24px;margin:0;padding:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:17px;line-height:24px;font-weight:500;color:#0F172A}
+.fld-in::placeholder{color:transparent;font-weight:400;font-size:17px}
+.fld-in:focus::placeholder{color:#556378}
+.fld-lbl{position:absolute;left:0;right:0;top:17px;font-size:17px;line-height:22px;font-weight:400;color:#475569;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top 150ms cubic-bezier(0.2,0.8,0.2,1),font-size 150ms cubic-bezier(0.2,0.8,0.2,1),color 150ms ease}
+.fld-in:focus~.fld-lbl,.fld-in:not(:placeholder-shown)~.fld-lbl{top:8px;font-size:12px;line-height:16px;font-weight:600}
+.fld.err .fld-lbl{color:#B91C1C}
+.fld-act{flex-shrink:0;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center;color:#475569}
+.fld-act .ms{font-size:22px}
+.fld-ok{flex-shrink:0;font-size:22px;color:#15803D}
+.grp{display:flex;flex-direction:column;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #64748B}
+.grp>.fld{border-radius:0;box-shadow:none;background:transparent}
+.grp>.fld:first-child{border-radius:16px 16px 0 0}
+.grp>.fld:last-child{border-radius:0 0 16px 16px}
+.grp>.fld+.fld::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:#64748B}
+.grp>.fld:focus-within,.grp>.fld.focus{background:rgba(255,255,255,0.85)}
+.help{display:flex;gap:6px;align-items:flex-start;padding:0 4px;font-size:13px;line-height:18px;color:#475569}
+.help .ms{flex-shrink:0;font-size:16px;line-height:18px}
+.help.err{color:#B91C1C;font-weight:500}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1,.intro h2{margin:0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.03em}
+.intro p{margin:0;font-size:15px;line-height:20px;color:#475569}
+.fld.lg{height:auto;min-height:112px;padding:12px 16px;gap:14px}
+.fld.lg .fld-ic{font-size:32px;width:32px}
+.fld.lg .fld-body{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px}
+.fld.lg .fld-body .fld-in{position:static;height:auto;font-size:34px;line-height:42px}
+.fld.lg .fld-body .fld-lbl{position:static;font-size:23px;line-height:28px;font-weight:600;color:#475569}
+.fld.lg .fld-ok{font-size:32px}
+.intro.lg h1{font-size:44px;line-height:50px}
+.intro.lg p{font-size:29px;line-height:36px}
+.navback{flex-shrink:0;margin-left:6px;width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#0F172A;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.navback>span{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.5);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),inset 0 0 0 1px rgba(255,255,255,0.55),0 0 0 0.5px rgba(15,23,42,0.14),0 4px 14px rgba(15,23,42,0.08);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background 120ms ease}
+.navback:active>span{transform:scale(0.92);background:rgba(255,255,255,0.75)}
+.navback .ms{font-size:30px;margin-left:-2px;font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24}
+.navback.lg{width:56px;height:56px}.navback.lg>span{width:56px;height:56px;border-radius:28px}.navback.lg .ms{font-size:40px}
+.floathead{position:absolute;left:0;right:0;top:54px;height:56px;padding:0 8px;display:flex;align-items:center;gap:12px;z-index:3;pointer-events:none}
+.floathead a,.floathead button{pointer-events:auto}
+.edge{-webkit-mask-image:linear-gradient(to bottom,transparent 40px,#000 112px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 40px,#000 112px,#000 calc(100% - 20px),transparent 100%)}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; isolation: isolate; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A">
+  <img src="/_blob/814785c145b79458c886e6aa857549c3" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1">
+
+  <sc-if value="{{ isKeypadScreen }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+      <div class="floathead">
+        <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ toLock }}" aria-label="Back" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></sc-if>
+      </div>
+      <div style="flex: 1; padding: 110px 24px 24px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px">
+        <sc-if value="{{ isLock }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+            <span style="width: 64px; height: 64px; border-radius: 32px; background: #DBEAFE; color: #1D4ED8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">AN</span>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Welcome back, Aimable</h1>
+              <span style="font-size: 15px; line-height: 20px; color: #475569">Kigali Heights Lounge · your POS passcode</span>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+          <div class="a-step" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; max-width: 320px">
+            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">{{ newTitle }}</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: #475569">{{ newSub }}</p>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+          <div class="{{ dotsClass }}" role="img" aria-label="{{ dotsLabel }}" style="display: flex; gap: 18px">
+            <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ d.bg }}; box-shadow: inset 0 0 0 2px {{ d.ring }}"></span></sc-for>
+          </div>
+          <div aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ err }}</div>
+        </div>
+        <sc-if value="{{ lockedOut }}" hint-placeholder-val="{{ false }}">
+          <div style="width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center">
+            <span style="font-size: 15px; line-height: 20px; color: #475569">For your security, the passcode is off until you sign in with your password.</span>
+            <a href="SignIn.dc.html" style="height: 56px; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Sign in with password</a>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showPad }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+            <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+              <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="tnum" style="width: 76px; height: 76px; border: 0; border-radius: 38px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.04); font-size: 28px; font-weight: 600">{{ k.label }}</button></sc-if>
+              <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+              <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" style="width: 76px; height: 76px; border: 0; border-radius: 38px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ lockLinks }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 0 16px 30px 16px; display: flex; justify-content: space-between">
+          <button type="button" onClick="{{ openForgot }}" style="height: 48px; border: 0; background: transparent; padding: 0 8px; color: #1D4ED8; font-size: 15px; font-weight: 400">Forgot passcode?</button>
+          <a href="SignIn.dc.html" style="height: 48px; padding: 0 8px; display: flex; align-items: center; color: #1D4ED8; font-size: 15px; font-weight: 400; text-decoration: none">Use password</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><div style="height: 30px"></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isOtp }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0">
+      <div class="floathead" style="padding: 0 8px">
+        <button type="button" onClick="{{ toLock }}" aria-label="Back" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button>
+      </div>
+      <div class="a-step" style="position: absolute; left: 0; right: 0; top: 118px; padding: 0 20px; display: flex; flex-direction: column; gap: 20px">
+        <div class="intro">
+          <h1>Check your messages</h1>
+          <p class="tnum">Enter the 6-digit code we sent to 0788 •••456 to choose a new passcode.</p>
+        </div>
+        <div class="{{ boxClass }}" style="position: relative">
+          <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6">
+              <span class="tnum" style="height: 60px; border-radius: 14px; background: {{ b.bg }}; box-shadow: inset 0 0 0 {{ b.ring }}; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700">{{ b.ch }}<sc-if value="{{ b.caret }}" hint-placeholder-val="{{ false }}"><span style="width: 2px; height: 26px; background: #2563EB"></span></sc-if></span>
+            </sc-for>
+          </div>
+          <input aria-label="6-digit code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onInput="{{ onCode }}" style="position: absolute; inset: 0; opacity: 0; font-size: 16px">
+        </div>
+        <div aria-live="polite" style="display: flex; flex-direction: column; gap: 8px">
+          <sc-if value="{{ hasCodeErr }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; align-items: flex-start; font-size: 15px; line-height: 20px; color: #B91C1C"><span class="ms" aria-hidden="true" style="font-size: 20px">error</span>{{ codeErr }}</span></sc-if>
+          <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">Code expires in 4:59</span>
+        </div>
+      </div>
+      <div class="kbd" style="position: absolute; left: 0; right: 0; bottom: 0; height: 335px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #475569">
+        <div style="width: 100%; height: 44px; background: #F1F5F9; display: flex; align-items: center; justify-content: center">
+          <button type="button" onClick="{{ autofill }}" class="tnum" style="height: 36px; border: 0; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 15px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.12)">From Messages · 482 913</button>
+        </div>
+        <span aria-hidden="true" style="margin-top: 96px; font-size: 13px; font-weight: 600">System keyboard</span>
+        <span aria-hidden="true" style="font-size: 12px">Number pad</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ forgotOpen }}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Cancel" onClick="{{ closeForgot }}" class="a-fade" style="position: absolute; inset: 0; border: 0; background: rgba(15,23,42,0.4)"></button>
+    <div role="dialog" aria-label="Reset your passcode" class="a-sheet" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 24px 16px 34px 16px; display: flex; flex-direction: column; gap: 16px">
+      <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Reset your passcode?</span>
+        <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">We'll text a 6-digit code to 0788 •••456. Your password doesn't change.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <button type="button" onClick="{{ sendCode }}" style="height: 56px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><sc-if value="{{ sending }}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #FFFFFF; box-sizing: border-box"></span></sc-if>Send code</button>
+        <button type="button" onClick="{{ closeForgot }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Cancel</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isUnlocked }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; text-align: center">
+      <span class="ms fill" aria-hidden="true" style="font-size: 48px; color: #166534">lock_open</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">{{ unlockedTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #475569">Home opens where you left it. It's designed on Canvas 2.</span>
+      <a href="Main.dc.html" style="margin-top: 8px; height: 48px; padding: 0 16px; border-radius: 14px; background: #EFF6FF; color: #1D4ED8; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Back to the start</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'lock', entry: '', tries: 5, err: '', shakeN: 0, forgot: false, sending: false, code: '', codeErr: '', codeErrN: 0, n1: '', n2: '', changed: false };
+  }
+  componentWillUnmount() { [this.t1, this.t2, this.t3].forEach(clearTimeout); }
+  press(k) {
+    const s = this.state;
+    const key = s.step === 'lock' ? 'entry' : (s.step === 'new1' ? 'n1' : 'n2');
+    if (k === 'del') { this.setState({ [key]: s[key].slice(0, -1) }); return; }
+    if (s[key].length >= 4) return;
+    const v = s[key] + k;
+    this.setState({ [key]: v, err: '' });
+    if (v.length < 4) return;
+    this.t1 = setTimeout(() => {
+      const t = this.state;
+      if (t.step === 'lock') {
+        if (v === '1234') { this.setState({ step: 'unlocked', changed: false }); return; }
+        const left = t.tries - 1;
+        this.setState({ entry: '', tries: left, shakeN: t.shakeN + 1, err: left > 0 ? 'Wrong passcode. ' + left + (left === 1 ? ' try' : ' tries') + ' left.' : 'Too many wrong tries.' });
+      } else if (t.step === 'new1') {
+        this.setState({ step: 'new2' });
+      } else if (t.n2 === t.n1) {
+        this.setState({ step: 'unlocked', changed: true });
+      } else {
+        this.setState({ step: 'new1', n1: '', n2: '', shakeN: t.shakeN + 1, err: 'Those didn’t match. Choose your new passcode again.' });
+      }
+    }, 220);
+  }
+  setCode(v) {
+    const code = v.replace(/\D/g, '').slice(0, 6);
+    this.setState({ code, codeErr: '' });
+    if (code.length === 6) {
+      this.t2 = setTimeout(() => {
+        if (code === '482913') this.setState({ step: 'new1', code: '', err: '' });
+        else this.setState({ code: '', codeErr: 'That code isn’t right. Check the message and try again.', codeErrN: this.state.codeErrN + 1 });
+      }, 600);
+    }
+  }
+  renderVals() {
+    const s = this.state;
+    const cur = s.step === 'lock' ? s.entry : (s.step === 'new1' ? s.n1 : s.n2);
+    const lockedOut = s.step === 'lock' && s.tries <= 0;
+    return {
+      isKeypadScreen: s.step === 'lock' || s.step === 'new1' || s.step === 'new2',
+      isLock: s.step === 'lock', isNew: s.step === 'new1' || s.step === 'new2', isOtp: s.step === 'otp', isUnlocked: s.step === 'unlocked',
+      lockedOut, showPad: !lockedOut, lockLinks: s.step === 'lock' && !lockedOut,
+      newTitle: s.step === 'new1' ? 'Choose a new passcode' : 'Enter it again',
+      newSub: s.step === 'new1' ? '4 digits you haven’t used here before.' : 'So we know it’s the one you meant.',
+      unlockedTitle: s.changed ? 'Passcode changed' : 'Unlocked',
+      dots: [0, 1, 2, 3].map((i) => ({ bg: i < cur.length ? '#0F172A' : 'transparent', ring: i < cur.length ? '#0F172A' : '#8190A5' })),
+      dotsLabel: cur.length + ' of 4 digits entered',
+      dotsClass: s.shakeN === 0 ? '' : (s.shakeN % 2 ? 'a-shakeA' : 'a-shakeB'),
+      err: s.err,
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.press(k) })),
+      forgotOpen: s.forgot, sending: s.sending,
+      openForgot: () => this.setState({ forgot: true }),
+      closeForgot: () => this.setState({ forgot: false, sending: false }),
+      sendCode: () => { this.setState({ sending: true }); this.t3 = setTimeout(() => this.setState({ forgot: false, sending: false, step: 'otp' }), 700); },
+      toLock: () => this.setState({ step: 'lock', n1: '', n2: '', code: '', err: '', entry: '' }),
+      code: s.code,
+      boxes: [0, 1, 2, 3, 4, 5].map((i) => {
+        const active = i === s.code.length;
+        return { ch: s.code[i] || '', caret: active, bg: (i === s.code.length ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.3)'), ring: s.codeErr ? '2px #B91C1C' : '1px #64748B' };
+      }),
+      boxClass: s.codeErrN === 0 ? '' : (s.codeErrN % 2 ? 'a-shakeA' : 'a-shakeB'),
+      hasCodeErr: !!s.codeErr, codeErr: s.codeErr,
+      onCode: (e) => this.setCode(e.target.value),
+      autofill: () => this.setCode('482913')
+    };
+  }
+}
+</script>
+</body>
+</html>

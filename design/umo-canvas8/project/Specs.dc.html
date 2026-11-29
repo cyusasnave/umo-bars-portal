@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff only specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 4400px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Staff only · specs</h1>
+    <p style="margin: 0; max-width: 1040px; font-size: 17px; line-height: 24px; color: #52525B">Built from the portal’s latest main (a583312): Plans, Applications with their versions, the Resources tab and permission types of Permissions, and the staff view of Clients (Customers). Each screen shows what the portal shows on that page, laid out for a phone. Field names come from the services’ own API descriptions; lookup values on this canvas (plan types, statuses, platforms, policy types) are samples, and the app shows whatever the lookups return.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="14">
+      <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">{{ sec.title }}</h2>
+        <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #52525B">{{ r.how }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (title, rows) => ({ title, rows: rows.map(([what, how]) => ({ what, how })) });
+    return { sections: [
+      S('Staff navigation', [
+        ['Who gets it', 'When GET /administration/user/configuration returns superAdministrator or supportStaff, the app opens on the staff tabs instead of the business ones: Home · Customers · Plans · Apps · Resources. Each tab after Home also needs READ on its route; a tab the person can’t read is left out.'],
+        ['Look', 'The same tab bar, Umo mark and centred title as the business tab roots, so staff and owners share one app. Settings stays on the gear at the top right of Home.'],
+        ['Settings', 'The Umo staff rows that Canvas 2 put in Settings move into these tabs.'],
+        ['Lists', 'Every list sends page, size, sort, filters and search as the JSON query header the services expect, with infinite scroll, the count at the end and search sent 300 ms after typing stops.']
+      ]),
+      S('Staff home', [
+        ['Period', 'The blue period button (This month by default) with the reusable date picker. It sets the createdOn, paymentDate and invoiceDate filters below.'],
+        ['Figures', 'Counts only, each from size=1 and totalElements: Customers (GET /subscription/customer) with “6 new” in the period; Businesses (GET /administration/business); Subscriptions with status Active, and how many are on trial (GET /subscription by status); Payments in the period and how many failed (GET /payment). No money totals: none of these endpoints return one. The card has no title; the period button above it names the period. Customers and Payments open a list, so they show a chevron after their label, as on the owner’s Home.'],
+        ['Needs attention', 'Only what exists, each a count that opens its list: Overdue invoices (invoice status Overdue), Failed payments (payment status Failed, with failedReason), Suspended customers (accountStatus), Renewals by a week from today (nextBillingDate, with auto-renew off called out) and Trials ending in the same week (endDate). None: “All caught up”.'],
+        ['Subscriptions', 'One row per status from GET /subscription/lookup/subscription-statuses with its count.'],
+        ['New customers and latest payments', 'The three newest customers (combined by owner, as on Customers) open their details; the four latest payments show customer, number, date, method, amount and status.']
+      ]),
+      S('Plans', [
+        ['List', 'GET /subscription/plan, searching name and plan type. Row: plan name in full, price in the plan’s own currency, plan type · billing cycle, a status chip (Active, Inactive, Draft) and a trial chip (“14-day trial” or “No trial”). Tap opens the details.'],
+        ['Details', 'GET /subscription/plan/{id}. Price card in the plan’s currency with the billing cycle and setup fee; then Plan code, Plan type, Billing cycle, Currency, Trial period, Max users, Max storage, Ordering and Public plan (zero values hidden, as the portal); Description; Terms and conditions; Features, Pricing tiers and Add-ons with their counts.'],
+        ['Actions', 'The portal’s row icons move into the details screen’s ⋯ menu: Edit plan (UPDATE) and Delete plan (DELETE, red, passcode, DELETE /subscription/plan/{id}, “Plan deleted successfully.”).'],
+        ['Left out', 'Reset cache: it clears the portal website’s own pricing page through the portal’s server, with no API the app can call.']
+      ]),
+      S('New and update plan', [
+        ['Parts', 'Details, Features, Tiers and Add-ons in a segmented control, like the portal’s tabs. A part with an error gets a red dot, and Create plan jumps to the first part with an error, so nothing fails out of sight.'],
+        ['Details', 'Plan name; Plan type, Billing cycle, Currency and Status as toggle rows from /subscription/lookup/plan-types, billing-cycles, currencies and plan-statuses; Base price and Setup fee · optional with the label first and the currency below; Trial period (days), Max users and Max storage (GB), all optional; Ordering; Public plan switch (on by default); Description; Terms and conditions · optional.'],
+        ['Features, tiers, add-ons', 'Each is a card with a raised light-red remove button. Feature: Name, Type (from plan-feature-types), Value, Order, Highlighted. Tier: Min quantity, Max · optional (“No limit”), Unit price, Description · optional. Add-on: Name, Price, Description · optional, Recurring and Active switches (both on).'],
+        ['Rules', 'Plan name, plan type, billing cycle, base price and description are required. “Feature name/type/value is required.”, “Min quantity must be at least 1.”, “Unit price is required.”, “Add-on name is required.”, “Price is required.” An empty base price says “Base price is required.” (the portal shows “Required”).'],
+        ['Save', 'POST /subscription/plan/with-details or PUT /subscription/plan/{id}/with-details with the portal’s body; edit keeps the lookup ids instead of matching names. “Plan created successfully.” / “Plan updated successfully.” A failure keeps everything typed.']
+      ]),
+      S('Applications', [
+        ['List', 'GET /device/application, searching name. Row: app icon, name, code · platforms. Tap opens its sheet. + New application (CREATE).'],
+        ['Sheet', 'Code; Links, one per platform with Open (the portal’s URLs table); Versions; Edit application; Delete application (red, passcode, DELETE /device/application/{id}, “Application deleted successfully.”).'],
+        ['Form', 'Name, Code, then Links: each a platform (toggles from GET /device/lookup/platform) and a link, with Add link and a remove button when there is more than one. “Name is required.”, “Code is required.”, “Platform is required.”, “Link is required.”, “Enter a link that starts with https://”. POST or PUT /device/application {name, code, urls}. “Application created successfully.” / “Application updated successfully.”']
+      ]),
+      S('Versions', [
+        ['Two lists', 'Version policy and Version allowance in a segmented control, filtered by the application. Policy row: Min version, effective from → to (or “no end”) as dates, Active or Inactive, Mandatory or Not mandatory. Allowance row adds the scope: Device or User with its name.'],
+        ['Sheet', 'Every field the portal’s view shows (Notes for policies; Scope, Device or User and Reason for allowances), then Edit, Activate or Deactivate, and Delete. Each of the last three asks for the passcode: PATCH …/{id}/activate or /deactivate, DELETE …/{id}. “Version policy deactivated successfully.” and the like.'],
+        ['Policy form', 'Min acceptable version, Effective from, Effective to · optional, Mandatory, Notes · optional. POST or PUT /device/application/version-policy.'],
+        ['Allowance form', 'Version expression, Scope (Device or User from GET /device/lookup/scope-type), then a Device or User picker with search over GET /device/device or GET /administration/user (all pages, not only the first), Effective from, Effective to · optional, Mandatory, Reason · optional. Changing the scope clears the pick.'],
+        ['Date and time', 'The reusable date picker in one-date mode (Today, Tomorrow, then day, month and year wheels) plus a Time row with hour and minute wheels; future dates allowed. Effective to adds a “No end date” tile. Sent as YYYY-MM-DD HH:mm:00, as the portal.']
+      ]),
+      S('Resources', [
+        ['List', 'GET /access/resource with search (encoded) and the Date added period (startDate, endDate). Top-level resources in order with their type, alias (“No link” for #) and policy type; children indented under a parent that opens and closes. Tap opens the resource sheet.'],
+        ['Sheet', 'Name, Parent, Type, Alias, Policy type, Icon, Ordering, Description; Edit resource, Add child resource, Switch policy type; Delete resource (red, passcode, DELETE /access/resource/{id}, children named in the passcode text).'],
+        ['Form', 'Name, Type (from /access/lookup/resource-type), Policy type on create only (from /access/lookup/policy-type), Alias, Icon · optional, Ordering, Description · optional. A child form says which resource it sits under and starts the alias with the parent’s. POST /access/resource or PUT /access/resource/{id}. “Resource added successfully.” / “Resource updated successfully.” The menus reload after saving.'],
+        ['Switch policy type', 'The portal’s warning, the new policy type, then each role or user with their permissions as toggles; Add role or Add user. The button stays off until the type changes, then asks for the passcode. PUT /access/resource/{id}/policy-type. “Policy type switched successfully.” (the portal says nothing).']
+      ]),
+      S('Permission types', [
+        ['Where', 'On the role’s permissions screen from Canvas 7 (Permissions › a menu › a role), staff also see “Only on Purchases”: the permission types that belong to that resource alone.'],
+        ['Add', 'ADD_PERMISSION. New permission type: Name, shown as it will be saved (“Saved as COMPLETE_PENDING_PURCHASES”). POST /access/scope {name, resourceId}. “Permission type created successfully.”'],
+        ['Remove', 'REMOVE_PERMISSION. A raised light-red remove button, then the passcode (the portal deletes on the first tap). DELETE /access/scope/{id}. “Permission type deleted successfully.”']
+      ]),
+      S('Customers', [
+        ['Real fields', 'GET /subscription/customer returns customerCode, accountId, currency, accountStatus, billingAddress, shippingAddress, accountBalance, creditLimit, notes, contacts (name, position, phone, email, isPrimary), paymentMethods and createdOn. The app shows these and nothing it has to invent.'],
+        ['One owner, one row', 'accountId is the owner’s user ID (confirmed), so customer records with the same accountId belong to one owner and are combined: the primary contact’s name (else the customer code), every customer code, the owner’s businesses and each record’s balance in its own currency. Records that arrive on a later page join their owner’s row.'],
+        ['Businesses', 'GET /administration/business/user/{accountId}: each business’s name, address and currency.'],
+        ['Details', 'Balances with credit limits per record; Businesses; Subscriptions (GET /subscription filtered by customerId: plan, status, quantity, amount and cycle, next billing or end date, auto-renew); Latest invoices (GET /invoice: number, dates, status, total, amount due); Latest payments (GET /payment); Contacts; Payment methods (masked numbers only); Account (account ID, currencies, addresses, notes, customer since).'],
+        ['Filters and export', 'Account status and Currency from their lookups, the Customer since period on createdOn, search over the portal’s fields. Export PDF or Excel of what the list shows.']
+      ]),
+      S('Who sees what', [
+        ['Pages', 'The staff flag for Home and Customers; READ on /administration/plans-billing/plans and /administration/system-settings/applications; MANAGE_UI_ELEMENTS on /administration/permissions for Resources.'],
+        ['Actions', 'CREATE, UPDATE and DELETE on each route for its add, edit and delete, including application and version actions, which the portal leaves open. Hidden, not dimmed, without them.']
+      ]),
+      S('Portal behaviours not copied', [
+        ['Data', 'Plan details in the plan’s currency; edit forms keep lookup ids; search encoded and debounced; device and user pickers load every page; exports keep the filters.'],
+        ['Display', 'Effective dates as dates, not raw strings; one colour for Inactive everywhere; full English text for every label and message (the portal is missing several keys); forms never fail out of sight.'],
+        ['Safety', 'Passcode for removing a permission type and switching a policy type; a toast after every save.']
+      ]),
+      S('Open questions', [
+        ['Status names', 'Subscription, invoice, payment and account status names here are samples; the real ones come from their lookups. Which ones count as overdue, failed and suspended?'],
+        ['Reset cache', 'Leave it to the portal, since the app can’t clear the website’s cache?']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

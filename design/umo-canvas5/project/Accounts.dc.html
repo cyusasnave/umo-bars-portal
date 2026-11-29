@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Financial accounts</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="fin.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <h1 class="bigtitle">Financial accounts</h1>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <label class="search" style="flex: 1; min-width: 0"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search name or code" placeholder="Search name or code" value="{{ q }}" onInput="{{ onSearch }}"></label>
+        <button type="button" onClick="{{ openFilter }}" aria-label="{{ filterAria }}" class="gbtn"><span class="ms" aria-hidden="true">tune</span><sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}"><span class="badge tnum" aria-hidden="true" style="position: absolute; top: -5px; right: -5px; box-shadow: 0 0 0 2px #EEF1F9">1</span></sc-if></button>
+      </div>
+      <sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><button type="button" onClick="{{ clearFilter }}" aria-label="{{ chipAria }}" class="gchip">{{ group }}<span class="ms" aria-hidden="true">close</span></button></div>
+      </sc-if>
+      <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+            <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}">
+              <span class="ogrid"><span class="ot">{{ r.name }}</span><span class="om tnum">{{ r.meta }}</span></span>
+              <span class="ms chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </sc-for>
+        </div>
+        <span class="tnum" style="align-self: center; padding: 2px 0 8px 0; font-size: 13px; line-height: 18px; color: #71717A">{{ countText }}</span>
+      </sc-if>
+      <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+          <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">search_off</span>
+          <span style="font-size: 20px; line-height: 25px; font-weight: 600">No accounts match</span>
+          <button type="button" onClick="{{ clearAll }}" class="tlink">Clear search and filter</button>
+        </div>
+      </sc-if>
+  </div>
+
+  <div class="pushbar">
+    <a href="Main.dc.html" aria-label="Back to Finance" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+    <span style="display: flex; gap: 4px">
+      <button type="button" onClick="{{ openExport }}" aria-label="Export financial accounts" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">ios_share</span></span></button>
+      <button type="button" onClick="{{ openNew }}" aria-label="New account" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">add</span></span></button>
+    </span>
+  </div>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ fm.title }}" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ fm.title }}</span><sc-if value="{{ fm.isEdit }}" hint-placeholder-val="{{ false }}"><button type="button" class="xbtn" aria-label="Activity" onClick="{{ showActivity }}"><span style="background: transparent"><span class="ms" aria-hidden="true" style="font-size: 24px; color: #2563EB">history</span></span></button></sc-if><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label class="{{ fm.nameCls }}"><span class="fld-body"><input placeholder="Enter account name" class="fld-in" type="text" autocapitalize="words" enterkeyhint="next" value="{{ fm.name }}" onInput="{{ fm.onName }}"><span class="fld-lbl">Name</span></span></label>
+          <sc-if value="{{ fm.nameErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ fm.nameErrText }}</span></sc-if>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button type="button" onClick="{{ openGroups }}" class="{{ fm.groupCls }}" aria-label="{{ fm.groupAria }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">account_tree</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="pl">Group</span><span class="{{ fm.groupValCls }}">{{ fm.group }}</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+          <sc-if value="{{ fm.groupErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Group is required.</span></sc-if>
+          <button type="button" onClick="{{ groupsHelp }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">info</span>Accounting ledger groups</button>
+        </div>
+      </div>
+      <div class="sfoot" style="display: flex; flex-direction: column; gap: 4px">
+        <button type="button" onClick="{{ fm.save }}" class="btn pri">{{ fm.cta }}</button>
+        <sc-if value="{{ fm.isEdit }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ askDelete }}" class="dlink"><span class="ms" aria-hidden="true">delete</span>Delete account</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isGroups }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ gp.title }}" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <sc-if value="{{ gp.isFilter }}" hint-placeholder-val="{{ false }}"><div class="shead"><span class="stitle">{{ gp.title }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div></sc-if>
+      <sc-if value="{{ gp.isPick }}" hint-placeholder-val="{{ true }}"><div class="shead" style="padding-left: 4px"><button type="button" onClick="{{ gp.back }}" aria-label="Back to the account form" class="xbtn"><span style="background: transparent"><span class="ms" aria-hidden="true" style="font-size: 26px">chevron_left</span></span></button><span class="stitle">{{ gp.title }}</span></div></sc-if>
+      <div style="padding: 0 16px 4px 16px"><label class="search" style="background: #F4F4F5; box-shadow: none"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" aria-label="Search groups" placeholder="Search groups"></label></div>
+      <div class="sbody" style="gap: 14px; padding-top: 8px; padding-bottom: {{ gp.padB }}">
+        <sc-if value="{{ gp.hasAny }}" hint-placeholder-val="{{ false }}">
+          <button type="button" role="radio" aria-checked="{{ gp.anyChecked }}" onClick="{{ gp.pickAny }}" class="row" style="padding-left: 4px; min-height: 52px"><span class="ot" style="flex: 1">Any group</span><sc-if value="{{ gp.anyOn }}" hint-placeholder-val="{{ true }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB">check</span></sc-if></button>
+        </sc-if>
+        <sc-for list="{{ gp.types }}" as="ty" hint-placeholder-count="3">
+          <section aria-label="{{ ty.name }}" style="display: flex; flex-direction: column; gap: 4px">
+            <div class="sech caps"><span>{{ ty.name }}</span></div>
+            <div>
+              <sc-for list="{{ ty.rows }}" as="r" hint-placeholder-count="3">
+                <button type="button" role="radio" aria-checked="{{ r.checked }}" onClick="{{ r.pick }}" class="row" style="border-top: {{ r.sep }}; padding-left: 4px; min-height: 52px">
+                  <span class="ot" style="flex: 1; min-width: 0">{{ r.name }}</span>
+                  <sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB">check</span></sc-if>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+      <sc-if value="{{ gp.isFilter }}" hint-placeholder-val="{{ false }}"><div class="sfoot"><button type="button" onClick="{{ gp.apply }}" class="{{ gp.showCls }}" style="width: 100%">{{ gp.showCta }}</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isExport }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Export financial accounts" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Export financial accounts</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 12px">
+        <span class="tnum" style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #52525B">{{ exportSub }}</span>
+        <div role="radiogroup" aria-label="Format" class="rcard"><sc-for list="{{ formats }}" as="f" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ f.checked }}" onClick="{{ f.pick }}" class="rrow" style="border-top: {{ f.sep }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">{{ f.icon }}</span><span style="flex: 1">{{ f.label }}</span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB; opacity: {{ f.on }}">check</span></button></sc-for></div>
+      </div>
+      <div style="padding: 20px 16px 34px 16px"><button type="button" onClick="{{ doExport }}" class="btn pri" style="width: 100%"><span class="ms" aria-hidden="true">ios_share</span>{{ exportCta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">Enter your 4-digit passcode to confirm.</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0"><sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for></div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px"><button type="button" onClick="{{ forgotPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 500">Forgot passcode?</button><button type="button" onClick="{{ cancelPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span class="tnum" style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["live","filtered","duplicate"],"default":"live","section":"State"},"openSheet":{"editor":"enum","options":["none","new","edit","groups","filter","export","passcode"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : (v === 'duplicate' ? 'new' : null);
+    const editing = sheet === 'edit' || sheet === 'passcode';
+    this.state = {
+      q: '', fmt: 'pdf', group: v === 'filtered' ? 'Indirect Expenses' : null, draftGroup: null,
+      sheet: sheet === 'edit' ? 'form' : (sheet === 'new' ? 'form' : (sheet === 'groups' ? 'groups' : sheet)), editId: editing ? 'Generator fuel' : null,
+      name: editing ? 'Generator fuel' : (v === 'duplicate' ? 'Electricity' : (sheet === 'groups' ? 'Generator repairs' : '')), fgroup: editing || v === 'duplicate' ? 'Indirect Expenses' : null,
+      tried: v === 'duplicate', dup: v === 'duplicate', groupsFor: sheet === 'filter' ? 'filter' : 'form', pc: sheet === 'passcode' ? '25' : '', pcErr: '', pcShakeN: 0, list: null, toast: null
+    };
+    if (sheet === 'filter') { this.state.sheet = 'groups'; this.state.draftGroup = 'Indirect Expenses'; }
+  }
+  componentWillUnmount() { [this.t2, this.t3].forEach(clearTimeout); }
+  money(n) { return (n < 0 ? '−' : '') + 'RWF ' + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  seed() {
+    return [['Equity Bank', 'Bank Accounts', '031'], ['Bad debts', 'Indirect Expenses', '028'], ['Kitchen supplies', 'Direct Expenses', '029'], ['Owner capital', 'Capital Account', '030'], ['Furniture and fittings', 'Fixed Assets', '026'], ['RRA taxes', 'Duties & Taxes', '025'], ['Owner drawings', 'Capital Account', '024'], ['Commission income', 'Indirect Incomes', '023'], ['Event hall hire', 'Indirect Incomes', '022'], ['Generator fuel', 'Indirect Expenses', '021'], ['Security', 'Indirect Expenses', '020'], ['Staff wages', 'Indirect Expenses', '019'], ['Rent', 'Indirect Expenses', '018'], ['Water', 'Indirect Expenses', '017'], ['Electricity', 'Indirect Expenses', '016'], ['Bank of Kigali', 'Bank Accounts', '015']];
+  }
+  types() {
+    return [
+      ['Expenses', ['Indirect Expenses', 'Direct Expenses', 'Purchase Accounts']],
+      ['Income', ['Indirect Incomes', 'Direct Incomes', 'Sales Accounts']],
+      ['Equity', ['Capital Account', 'Reserves & Surplus', 'Retained Earnings']],
+      ['Liabilities', ['Current Liabilities', 'Duties & Taxes', 'Provisions', 'Sundry Creditors', 'Loans (Liability)', 'Secured Loans', 'Unsecured Loans', 'Bank OD A/c', 'Bank OCC A/c', 'Branch / Divisions']],
+      ['Assets', ['Bank Accounts', 'Cash In Hand', 'Deposits (Asset)', 'Loans & Advances (Asset)', 'Sundry Debtors', 'Fixed Assets', 'Current Assets', 'Investments', 'Misc. Expenses (ASSET)']]
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const list = s.list || this.seed();
+    const q = s.q.trim().toLowerCase();
+    const shown = list.filter((a) => (!s.group || a[1] === s.group) && (!q || a[0].toLowerCase().indexOf(q) >= 0 || a[2].indexOf(q) >= 0));
+    const rows = shown.map((a, i) => ({ name: a[0], meta: a[1] + ' · Code ' + a[2], sep: sep(i), aria: a[0] + ', ' + a[1] + ', code ' + a[2] + '. Edit', open: () => this.setState({ sheet: 'form', editId: a[0], name: a[0], fgroup: a[1], tried: false, dup: false }) }));
+    const isEdit = !!s.editId;
+    const nameBlank = !s.name.trim();
+    const fm = {
+      title: isEdit ? 'Edit account' : 'New account', isEdit, cta: isEdit ? 'Update account' : 'Add account',
+      name: s.name, onName: (e) => this.setState({ name: e.target.value, dup: false }), nameErr: (s.tried && nameBlank) || s.dup, nameCls: (s.tried && nameBlank) || s.dup ? 'fld err' : 'fld',
+      nameErrText: s.dup ? s.name.trim() + ' already exists. Use another name.' : 'Name is required.',
+      group: s.fgroup || 'Select account group', groupValCls: s.fgroup ? 'pv' : 'pv ph', groupCls: s.tried && !s.fgroup ? 'pick err' : 'pick', groupErr: s.tried && !s.fgroup, groupAria: 'Group, ' + (s.fgroup || 'none selected'),
+      save: () => {
+        if (nameBlank || !s.fgroup) { this.setState({ tried: true }); return; }
+        const n = s.name.trim();
+        if (list.some((a) => a[0].toLowerCase() === n.toLowerCase() && a[0] !== s.editId)) { this.setState({ tried: true, dup: true }); return; }
+        if (isEdit) { this.setState({ list: list.map((a) => a[0] === s.editId ? [n, s.fgroup, a[2]] : a), sheet: null, editId: null }); this.showToast('Financial account updated successfully.'); }
+        else { this.setState({ list: [[n, s.fgroup, '032']].concat(list), sheet: null }); this.showToast('Financial account created successfully.'); }
+      }
+    };
+    const forFilter = s.groupsFor === 'filter';
+    const curG = forFilter ? s.draftGroup : s.fgroup;
+    const draftN = list.filter((a) => !s.draftGroup || a[1] === s.draftGroup).length;
+    const gp = {
+      title: forFilter ? 'Filter by group' : 'Group', isFilter: forFilter, hasAny: forFilter, anyOn: forFilter && !s.draftGroup, anyChecked: forFilter && !s.draftGroup ? 'true' : 'false', pickAny: () => this.setState({ draftGroup: null }),
+      isPick: !forFilter, back: () => this.setState({ sheet: 'form' }), padB: forFilter ? '8px' : '34px',
+      types: this.types().map(([t, gs]) => ({ name: t, rows: gs.map((g, i) => ({ name: g, on: curG === g, checked: curG === g ? 'true' : 'false', sep: sep(i), pick: () => this.setState(forFilter ? { draftGroup: g } : { fgroup: g, sheet: 'form' }) })) })),
+      showCta: draftN ? 'Show ' + draftN + (draftN === 1 ? ' account' : ' accounts') : 'No accounts in this group', showCls: draftN ? 'btn pri tnum' : 'btn off', apply: () => { if (draftN) this.setState({ group: s.draftGroup, sheet: null }); }
+    };
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const FMT = { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' };
+    return {
+      q: s.q, onSearch: (e) => this.setState({ q: e.target.value }), hasFilter: !!s.group, group: s.group || '', chipAria: 'Remove filter ' + (s.group || ''), clearFilter: () => this.setState({ group: null }),
+      filterAria: s.group ? 'Filter, 1 applied' : 'Filter', openFilter: () => this.setState({ sheet: 'groups', groupsFor: 'filter', draftGroup: s.group }),
+      hasRows: rows.length > 0, noRows: rows.length === 0, rows, countText: rows.length + (rows.length === 1 ? ' account' : ' accounts'), clearAll: () => this.setState({ q: '', group: null }),
+      openExport: () => this.setState({ sheet: 'export' }), isExport: s.sheet === 'export', exportSub: rows.length + (rows.length === 1 ? ' account' : ' accounts') + (s.group ? ' · ' + s.group : '') + (q ? ' · “' + s.q + '”' : ''),
+      formats: [['pdf', 'PDF', 'picture_as_pdf'], ['xlsx', 'Excel', 'table_view'], ['csv', 'CSV', 'description']].map(([k, label, icon], i) => ({ label, icon, checked: s.fmt === k ? 'true' : 'false', on: s.fmt === k ? '1' : '0', sep: sep(i), pick: () => this.setState({ fmt: k }) })),
+      exportCta: 'Export ' + FMT[s.fmt], doExport: () => { this.setState({ sheet: null }); this.showToast('Opens the share sheet with the ' + FMT[s.fmt] + ' file.'); },
+      openNew: () => this.setState({ sheet: 'form', editId: null, name: '', fgroup: null, tried: false, dup: false }),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null, editId: null }),
+      isForm: s.sheet === 'form', fm, openGroups: () => this.setState({ sheet: 'groups', groupsFor: 'form' }), groupsHelp: () => this.showToast('Opens the ledger groups guide (PDF).'), showActivity: () => this.showToast('Opens who changed ' + s.editId + ' and when.'),
+      isGroups: s.sheet === 'groups', gp,
+      askDelete: () => this.setState({ sheet: 'passcode', pc: '', pcErr: '' }), isPasscode: s.sheet === 'passcode', pcTitle: 'Delete ' + (s.editId || '') + '?', pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys,
+      cancelPasscode: () => this.setState({ sheet: 'form', pc: '', pcErr: '' }), forgotPasscode: () => this.showToast('Opens Forgot passcode.'),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Please try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      const list = (t.list || this.seed()).filter((a) => a[0] !== t.editId);
+      this.setState({ pc: '', sheet: null, editId: null, list });
+      this.showToast('Financial account deleted successfully.');
+    }, 150);
+  }
+}
+</script>
+</body>
+</html>

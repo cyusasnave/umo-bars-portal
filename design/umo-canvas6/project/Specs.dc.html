@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 4200px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Reports · specs</h1>
+    <p style="margin: 0; max-width: 1040px; font-size: 17px; line-height: 24px; color: #52525B">Built from the portal’s latest main (a583312) and its Reports menu: Inventory report, Client loans, Business loans, and Financial reports with Balance sheet, Income statement, Cash flow statement, General ledger and Trial balance. Each screen shows what the portal shows for that report, laid out for a phone: the same figures, columns, filters, totals and export. Totals come only from the API’s own metadata. Sales and Business overview are left out because the menu doesn’t offer them.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="12">
+      <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">{{ sec.title }}</h2>
+        <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #52525B">{{ r.how }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (title, rows) => ({ title, rows: rows.map(([what, how]) => ({ what, how })) });
+    return { sections: [
+      S('The Reports tab', [
+        ['Navigation only', 'Like Inventory and Finance, the tab loads nothing. It lists the portal’s Reports menu in the same order: Inventory report, Client loans, Business loans, then Financial reports: Balance sheet, Income statement, Cash flow statement, General ledger, Trial balance. Rows show only an icon, the title and a chevron.'],
+        ['Who sees which row', 'The first three need INVENTORY_REPORT, CLIENT_LOANS_REPORT and SHOP_LOANS_REPORT on /reports, as on the portal. Financial reports need READ on their own route; the portal shows them to everyone and then bounces, so the app hides them instead.'],
+        ['Left out', 'Sales (/reports/sales) and Business overview (/reports/business-overview): the pages exist, but the portal’s menu doesn’t offer them.']
+      ]),
+      S('Shared list behaviour', [
+        ['Period', 'One blue period button: All time (the portal’s default), Today, Yesterday, This week, This month on the business date, or a custom range picked on From and To day, month and year wheels, as on Home, with “Show 3/11 – 9/11 · 7 days”. Sent as startDate and endDate, as the portal’s date-range filter does.'],
+        ['Filters', 'Only the portal’s: Year on a year wheel (Any year, then the current year back; not the portal’s list down to 1570), Product, Server, Category. Applied filters show as chips that remove with a tap.'],
+        ['Lists', 'Infinite scroll in the server’s order, the count at the end from pagination.totalElements, search sent 300 ms after typing stops and URL-encoded. Rows without a detail page have no chevron and don’t react to taps.'],
+        ['Export', 'Where the portal has it: PDF, Excel or CSV of what the list shows, handed to the share sheet; hidden when the list is empty. Statements export one PDF laid out as the screen. Trial balance has no export, as on the portal.']
+      ]),
+      S('Inventory report and business loans', [
+        ['Inventory report', 'GET /core/report/inventory?page&size&search&productName&startDate&endDate. Filter by product searches every product (the portal offers only the first 10). Row: product, signed quantity with an In or Out chip, operation, when it was recorded (date and time, not the raw timestamp), code and remaining stock. No totals.'],
+        ['Business loans', 'GET /core/report/accounts-payable?page&size&search&year&startDate&endDate. Summary: Total loan balance from metadata. Row: ledger and remaining loan; total loan and paid loan.']
+      ]),
+      S('Client loans', [
+        ['Data', 'GET /core/report/accounts-receivable?page&size&search&seller&startDate&endDate, one row per client. Filter by server (the portal’s chip calls it Seller).'],
+        ['Summary', 'Total loan balance from metadata, then a Charged loans row (the portal’s header button).'],
+        ['Rows', 'Client name, phone and total loan. Under it each loan: amount · date · server; two show, then “+2 more” and “Show less”, as the portal’s chips. No tap target, as the portal has none.']
+      ]),
+      S('Charged loans', [
+        ['Data', 'GET /core/loan-charge?page&size&search&seller&startDate&endDate&reverted. Active and Reverted tabs send reverted=false and reverted=true, the portal’s Reverted filter (it has no “all” view either). Date charged as the period, Filter by server, Total charged from metadata, export.'],
+        ['Rows and details', 'Row: client and amount charged; employee · sale (tab, else voucher no.) · sale date; charged date and what was paid before. Tap opens the details sheet with the portal’s rows: Client, Phone number, Employee, Sale, Sale date, Sale amount, Paid before charge, Amount charged, Note, Charged by, Charged on, and Reverted by, Reverted on, Reason once reverted.'],
+        ['Revert', 'From an active charge: “Revert this charge?” with the portal’s text, the client and charge summary, Reason · optional (255), Revert charge, then the passcode. POST /core/loan-charge/revert {ids, reason}. “Charge reverted successfully.”; a failure keeps the sheet open with the server’s message.']
+      ]),
+      S('Charge to employee', [
+        ['Form', 'Employee (all users), Start date and End date on day, month and year wheels (locked until an employee is picked), Last month and This month shortcuts. Loans come from the client loans endpoint for that employee and period, all ticked, with Select all. Each loan: client, sale, date, phone, paid and loan balance. Total to charge, Notes · optional (255).'],
+        ['Matching', 'The API matches the employee by name with “contains”, so the app keeps only loans whose server is exactly the employee picked. Otherwise “Jean” would also list another Jean’s loans, as on the portal.'],
+        ['Save', 'The button carries the figure, “Charge to employee · RWF 34,000”, and is off until an employee, dates and one loan are set. Passcode, then POST /core/loan-charge {voucherIds, note}. All charged: toast “Loans charged: 3”. Some skipped: a sheet with Loans charged, Total charged and “Loans not charged” with each client, sale, amount and the server’s reason; View charged loans or Close.']
+      ]),
+      S('Financial statements', [
+        ['Filters', 'Year, period and Category (product categories), as the portal. The balance sheet is “as of” a date (Today, Yesterday, or one date on the wheel), because the API ignores the start date; the others take a period.'],
+        ['Layout', 'One card per category with its total. Groups open and close; inside, sub-categories (small caps with their total) and ledger lines. Expand all / Collapse all. Amounts are shown exactly as the API formats them.'],
+        ['Checks and results', 'Balance sheet: Total assets and Liabilities + equity at the top, the two figures the portal shows in its unlabeled column. Income statement: Gross and Operating profit/loss, then Net profit/loss highlighted. Cash flow: inflows and outflows by sub-category, then Net increase or decrease in cash highlighted.'],
+        ['Trial balance', 'Each account on its own line with Debit and Credit below, under one header; empty sides show “–” (the portal tries to hide them but shows “RWF 0”). Total row at the end. No export.']
+      ]),
+      S('General ledger', [
+        ['Ledgers', 'GET /core/report/general-ledger?page&size&search&year&startDate&endDate&categoryId, sorted by name. Row: name, code, balance, total debits and credits. Tap opens its transactions. Export PDF, Excel or CSV.'],
+        ['Transactions', 'GET /core/report/{ledgerId}/transactions with its own period, search and filters (the portal doesn’t carry the list’s over either). Top: Opening balance, Closing balance, Total debits, Total credits from metadata. Row: description and amount, date · voucher no. · voucher type in words (“Payment made”, not PAYMENT), Debit or Credit chip, item when there is one, and the running balance. Export: the server’s PDF.']
+      ]),
+      S('Who sees what', [
+        ['Pages', 'READ on each report’s route; the charged pages use /reports/client-loans and transactions use /reports/financial-reports/general-ledger, as the portal maps them.'],
+        ['Actions', 'Export needs EXPORT. Charge to employee and Revert follow the portal (READ on client loans) until you decide otherwise, see Open questions.']
+      ]),
+      S('Portal behaviours not copied', [
+        ['Display', 'Dates as business days or “Sat 28/11 17:40” instead of raw timestamps; currency on every total; metadata labels translated; voucher types in words; filter chips use the filter’s own name.'],
+        ['Data', 'Search encoded and debounced; product filter searches every product; years start at the current one; employee matched exactly when charging; the sale label is the same everywhere (tab, else voucher no.).'],
+        ['Left out', 'The general ledger’s “Ledger balance” total: it adds every ledger’s balance together, incomes and expenses alike, so it means nothing. Sales and Business overview (not in the menu).']
+      ]),
+      S('Open questions', [
+        ['Ledger balance', 'The portal shows it above the general ledger but it mixes every kind of ledger. Keep it out?'],
+        ['Charge and revert rights', 'On the portal anyone who can read client loans can charge loans to an employee and revert charges. Should the app ask for CREATE to charge and UPDATE to revert?']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Charge to employee</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rep.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lrowck{width:100%;border:0;background:transparent;display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;color:#09090B;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.lrowck:active{background:#F4F4F5}
+</style>
+</helmet>
+<div class="screen" style="display: flex; flex-direction: column">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="pushbar">
+    <a href="ChargedLoans.dc.html" aria-label="Back to Charged loans" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+  </div>
+  <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 20px">
+    <h1 class="bigtitle">Charge to employee</h1>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <button type="button" onClick="{{ openEmployee }}" class="pick" aria-label="{{ empAria }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">person</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="pl">Employee</span><span class="{{ empValCls }}">{{ empText }}</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+<div class="{{ rg.cardCls }}" style="opacity: {{ dateOpacity }}" aria-disabled="{{ datesOff }}">
+            <sc-if value="{{ rg.isRange }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ rg.editFrom }}" aria-expanded="{{ rg.fromExp }}" aria-label="{{ rg.fromAria }}" class="rrow"><span style="flex: 1">{{ rg.fromLabel }}</span><span class="{{ rg.fromPill }}">{{ rg.fromText }}</span></button>
+            <sc-if value="{{ rg.fromOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+            </sc-if>
+            <button type="button" onClick="{{ rg.editTo }}" aria-expanded="{{ rg.toExp }}" aria-label="{{ rg.toAria }}" class="rrow" style="border-top: {{ rg.toSep }}"><span style="flex: 1">{{ rg.toLabel }}</span><span class="{{ rg.toPill }}">{{ rg.toText }}</span></button>
+            <sc-if value="{{ rg.toOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+          </div>
+      <div role="radiogroup" aria-label="Quick periods" class="qchips" style="opacity: {{ dateOpacity }}"><sc-for list="{{ quick }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div>
+    </div>
+
+    <section aria-label="{{ loansTitle }}" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px"><span class="tnum" style="font-size: 17px; line-height: 22px; font-weight: 600">{{ loansTitle }}</span>
+        <sc-if value="{{ hasLoans }}" hint-placeholder-val="{{ true }}"><button type="button" role="checkbox" aria-checked="{{ allChecked }}" onClick="{{ toggleAll }}" style="height: 44px; border: 0; background: transparent; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #09090B; padding: 0"><span class="{{ allCls }}" aria-hidden="true"><span class="ms">{{ allIcon }}</span></span>Select all</button></sc-if>
+      </div>
+      <sc-if value="{{ hasLoans }}" hint-placeholder-val="{{ true }}">
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ loans }}" as="l" hint-placeholder-count="3">
+            <button type="button" role="checkbox" aria-checked="{{ l.checked }}" onClick="{{ l.toggle }}" aria-label="{{ l.aria }}" class="lrowck" style="border-top: {{ l.sep }}">
+              <span class="{{ l.ckCls }}" aria-hidden="true"><span class="ms">check</span></span>
+              <span class="ogrid">
+                <span class="oline"><span class="ot">{{ l.client }}</span><span class="amt">{{ l.balance }}</span></span>
+                <span class="om tnum">{{ l.meta }}</span>
+                <span class="om tnum" style="font-size: 14px; line-height: 19px; color: #71717A">{{ l.sub }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <div class="card" style="padding: 14px 16px; display: flex; align-items: center"><span style="flex: 1; font-size: 17px; line-height: 22px; font-weight: 600">Total to charge</span><span class="amt" style="font-size: 20px; line-height: 25px">{{ totalText }}</span></div>
+      </sc-if>
+      <sc-if value="{{ noLoans }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span class="ms" aria-hidden="true" style="font-size: 40px; color: #A1A1AA">{{ emptyIcon }}</span><span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ emptyText }}</span></div>
+      </sc-if>
+    </section>
+
+    <label class="area"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Notes · optional</span><textarea maxlength="255" aria-label="Notes" placeholder="Enter notes" value="{{ note }}" onInput="{{ onNote }}"></textarea></label>
+  </div>
+
+  <div class="stickybar"><button type="button" onClick="{{ submit }}" class="{{ ctaCls }}" style="width: 100%">{{ cta }}</button></div>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isEmployee }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Employee" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Employee</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px 4px 16px"><label class="search" style="background: #F4F4F5; box-shadow: none"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" aria-label="Search employees" placeholder="Search employees"></label></div>
+      <div class="sbody" style="gap: 0; padding-bottom: 34px">
+        <sc-for list="{{ emps }}" as="e" hint-placeholder-count="5">
+          <button type="button" role="radio" aria-checked="{{ e.checked }}" onClick="{{ e.pick }}" class="row" style="border-top: {{ e.sep }}; padding-left: 4px; min-height: 56px"><span class="ot" style="flex: 1; min-width: 0">{{ e.name }}</span><sc-if value="{{ e.on }}" hint-placeholder-val="{{ false }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB">check</span></sc-if></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">Confirm your passcode</span>
+      <span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">{{ pcSub }}</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0"><sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for></div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px"><a href="/auth/Unlock.dc.html" style="height: 48px; color: #2563EB; font-size: 17px; font-weight: 500; display: flex; align-items: center; text-decoration: none">Forgot passcode?</a><button type="button" onClick="{{ closeSheet }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-label="{{ rs.title }}" class="sheet a-sheet" style="padding: 0 16px 34px 16px; gap: 12px">
+      <div class="grab"><span></span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 4px 4px 0 4px"><span class="mtile" aria-hidden="true" style="background: {{ rs.tileBg }}; color: {{ rs.tileFg }}"><span class="ms">{{ rs.icon }}</span></span><span class="tnum" style="flex: 1; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">{{ rs.title }}</span></div>
+      <sc-if value="{{ rs.hasTotal }}" hint-placeholder-val="{{ true }}"><div class="card" style="padding: 14px 16px; display: flex; align-items: center; box-shadow: inset 0 0 0 1px #E4E4E7"><span style="flex: 1; font-size: 17px; line-height: 22px">Total charged</span><span class="amt">{{ rs.total }}</span></div></sc-if>
+      <div style="border-radius: 16px; background: #FFFBEB; box-shadow: inset 0 0 0 1px #FDE68A; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+        <span class="tnum" style="display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 600; color: #92400E"><span class="ms" aria-hidden="true" style="font-size: 20px">warning</span>{{ rs.skippedTitle }}</span>
+        <sc-for list="{{ rs.skipped }}" as="k" hint-placeholder-count="1"><div style="display: flex; flex-direction: column; gap: 2px"><span class="tnum" style="font-size: 15px; line-height: 20px; font-weight: 500; color: #09090B">{{ k.line }}</span><span style="font-size: 14px; line-height: 19px; color: #78350F">{{ k.reason }}</span></div></sc-for>
+      </div>
+      <sc-if value="{{ rs.hasTotal }}" hint-placeholder-val="{{ true }}"><a href="ChargedLoans.dc.html" class="btn pri" style="margin-top: 4px">View charged loans</a></sc-if>
+      <button type="button" onClick="{{ closeResult }}" class="btn sec">Close</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade" style="bottom: 104px"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span class="tnum" style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["live","start","some"],"default":"live","section":"State"},"openSheet":{"editor":"enum","options":["none","employee","passcode","result","resultNone"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    const start = v === 'start' || sheet === 'employee';
+    this.state = {
+      rg: { from: { y: 2026, m: 11, d: 1 }, to: { y: 2026, m: 11, d: 30 }, edit: null, dirty: false }, customLabel: '', 
+      emp: start ? null : 'Jean Niyonzima', period: start ? null : 'this', off: v === 'some' ? ['l1'] : (sheet === 'resultNone' ? ['l2', 'l3'] : []), note: '',
+      sheet: sheet === 'resultNone' ? 'result' : sheet, pc: sheet === 'passcode' ? '25' : '', pcErr: '', pcShakeN: 0, toast: null
+    };
+  }
+  componentWillUnmount() { [this.t2, this.t3].forEach(clearTimeout); }
+  money(n) { return 'RWF ' + Math.round(n).toLocaleString('en-US'); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  loans() {
+    return {
+      this: [
+        { id: 'l1', client: 'Aline Uwase', phone: '0788 412 330', sale: 'Table 2', no: 'CSV-118', date: 'Sun 29/11', paid: 0, bal: 9500, skip: 'A payment declared for this client is awaiting confirmation' },
+        { id: 'l2', client: 'Aline Uwase', phone: '0788 412 330', sale: 'CSV-097', no: 'CSV-097', date: 'Mon 23/11', paid: 0, bal: 6500 },
+        { id: 'l3', client: 'Patrick Kalisa', phone: '0785 993 120', sale: 'Kalisa', no: 'CSV-088', date: 'Tue 17/11', paid: 2000, bal: 18000 }
+      ],
+      last: [{ id: 'l4', client: 'Grace Ingabire', phone: '0789 551 002', sale: 'Bar 1', no: 'CSV-061', date: 'Fri 30/10', paid: 0, bal: 5000 }]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const P = { this: ['This month', 'Sun 1/11', 'Mon 30/11'], last: ['Last month', 'Thu 1/10', 'Sat 31/10'] };
+    const p = s.period ? P[s.period] : null;
+    const dated = !!s.emp && (!!p || s.rg.dirty);
+    const all = dated ? this.loans()[s.period || 'this'] : [];
+    const ticked = all.filter((l) => s.off.indexOf(l.id) < 0);
+    const total = ticked.reduce((t, l) => t + l.bal, 0);
+    const ready = dated && ticked.length > 0;
+    const allOn = all.length > 0 && ticked.length === all.length;
+    const mixed = ticked.length > 0 && !allOn;
+    const charged = ticked.filter((l) => !l.skip);
+    const skipped = ticked.filter((l) => l.skip);
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const EMPS = ['Claudine Mukamana', 'Diane Uwera', 'Eric Mugisha', 'Jean Niyonzima', 'Olivier Habimana'];
+    const rs = {
+      title: charged.length ? 'Loans charged: ' + charged.length : 'No loans charged', hasTotal: charged.length > 0, total: this.money(charged.reduce((t, l) => t + l.bal, 0)),
+      icon: charged.length ? 'check_circle' : 'block', tileBg: charged.length ? '#ECFDF3' : '#FEF2F2', tileFg: charged.length ? '#15803D' : '#B91C1C',
+      skippedTitle: 'Loans not charged: ' + skipped.length, skipped: skipped.map((l) => ({ line: l.client + ' · ' + l.no + ' · ' + this.money(l.bal), reason: l.skip }))
+    };
+    return {
+      empText: s.emp || 'Select employee', empValCls: s.emp ? 'pv' : 'pv ph', empAria: 'Employee, ' + (s.emp || 'none selected'), openEmployee: () => this.setState({ sheet: 'employee' }),
+      dateOpacity: s.emp ? '1' : '0.45', datesOff: s.emp ? 'false' : 'true', startText: p ? p[1] : 'Pick a date', endText: p ? p[2] : 'Pick a date', startAria: 'Start date, ' + (p ? p[1] : 'not set'), endAria: 'End date, ' + (p ? p[2] : 'not set'),
+      pickStart: () => { if (s.emp) this.showToast('Opens the phone’s date picker.'); }, pickEnd: () => { if (s.emp) this.showToast('Opens the phone’s date picker.'); },
+      quick: [['last', 'Last month'], ['this', 'This month']].map(([k, label]) => { const on = s.period === k && !s.rg.dirty; return { label, checked: on ? 'true' : 'false', cls: on ? 'opt on' : 'opt', pick: () => { if (s.emp) this.setState({ period: k, off: [], rg: { from: k === 'this' ? { y: 2026, m: 11, d: 1 } : { y: 2026, m: 10, d: 1 }, to: k === 'this' ? { y: 2026, m: 11, d: 30 } : { y: 2026, m: 10, d: 31 }, edit: null, dirty: false } }); } }; }),
+      loansTitle: 'Loans (' + ticked.length + ')', hasLoans: all.length > 0, noLoans: all.length === 0, emptyIcon: dated ? 'task_alt' : 'person_search', emptyText: dated ? 'No open loans found' : 'Choose the employee and the period to see the loans',
+      allChecked: allOn ? 'true' : (mixed ? 'mixed' : 'false'), allCls: allOn ? 'ck on' : (mixed ? 'ck mix' : 'ck'), allIcon: mixed ? 'remove' : 'check', toggleAll: () => this.setState({ off: allOn ? all.map((l) => l.id) : [] }),
+      loans: all.map((l, i) => { const on = s.off.indexOf(l.id) < 0; return { client: l.client, balance: this.money(l.bal), meta: l.sale + ' · ' + l.date, sub: l.phone + ' · Paid ' + this.money(l.paid), checked: on ? 'true' : 'false', ckCls: on ? 'ck on' : 'ck', sep: sep(i), aria: l.client + ', ' + l.sale + ', ' + this.money(l.bal), toggle: () => this.setState({ off: on ? s.off.concat([l.id]) : s.off.filter((x) => x !== l.id) }) }; }),
+      totalText: this.money(total), note: s.note, onNote: (e) => this.setState({ note: e.target.value }),
+      cta: 'Charge to employee' + (total ? ' · ' + this.money(total) : ''), ctaCls: ready ? 'btn pri tnum' : 'btn off', submit: () => { if (ready) this.setState({ sheet: 'passcode', pc: '', pcErr: '' }); },
+      isEmployee: s.sheet === 'employee', emps: EMPS.map((n, i) => ({ name: n, on: s.emp === n, checked: s.emp === n ? 'true' : 'false', sep: sep(i), pick: () => this.setState({ emp: n, period: s.period || 'this', off: [], sheet: null, rg: { from: { y: 2026, m: 11, d: 1 }, to: { y: 2026, m: 11, d: 30 }, edit: null, dirty: false } }) })),
+      isPasscode: s.sheet === 'passcode', pcSub: 'Charge ' + this.money(total) + ' to ' + (s.emp || '') + '. Enter your 4-digit passcode.', pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys, forgotPasscode: () => this.showToast('Opens Forgot passcode.'),
+      isResult: s.sheet === 'result', rs, closeResult: () => this.setState({ sheet: null, off: [] }),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      rg: (() => { const r = this.rangeVals({ fromLabel: 'Start date', toLabel: 'End date' }); if (!s.emp) { r.editFrom = () => {}; r.editTo = () => {}; r.fromText = 'Pick a date'; r.toText = 'Pick a date'; r.fromOpen = false; r.toOpen = false; } return r; })(),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Please try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      const ticked = (t.emp && t.period ? this.loans()[t.period] : []).filter((l) => t.off.indexOf(l.id) < 0);
+      if (ticked.some((l) => l.skip)) { this.setState({ pc: '', sheet: 'result' }); return; }
+      this.setState({ pc: '', sheet: null }); this.showToast('Loans charged: ' + ticked.length);
+    }, 150);
+  }
+  ymd(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  dim(y, m) { return new Date(y, m, 0).getDate(); }
+  setRange(field, patch) {
+    const rg = this.state.rg;
+    const MAX = { y: 2026, m: 11, d: 29 }, MIN = { y: 2024, m: 1, d: 1 };
+    let o = { ...rg[field], ...patch };
+    o.d = Math.min(o.d, this.dim(o.y, o.m));
+    if (this.ymd(o) > this.ymd(MAX)) o = { ...MAX };
+    if (this.ymd(o) < this.ymd(MIN)) o = { ...MIN };
+    const next = { ...rg, [field]: o, dirty: true };
+    if (field === 'from' && this.ymd(o) > this.ymd(rg.to)) next.to = { ...o };
+    if (field === 'to' && this.ymd(o) < this.ymd(rg.from)) next.from = { ...o };
+    this.setState({ rg: next });
+  }
+  wheelLook(t, off, future, pick) { const l = off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)']; return { t, fs: l[0], fg: future && off !== 0 ? '#D4D4D8' : l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; }
+  wheelBlank() { return { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} }; }
+  rangeVals(opt) {
+    const rg = this.state.rg;
+    const single = !!opt.single;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MON3 = MONTHS.map((x) => x.slice(0, 3));
+    const fmtPill = (o) => o.d + ' ' + MON3[o.m - 1] + ' ' + o.y;
+    const fmtShort = (o) => o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '');
+    const field = rg.edit === 'from' ? 'from' : 'to';
+    const cur = rg[field];
+    const offs = [-2, -1, 0, 1, 2];
+    const dimC = this.dim(cur.y, cur.m);
+    const days = offs.map((o) => { const d = ((cur.d - 1 + o) % dimC + dimC) % dimC + 1; return this.wheelLook(String(d), o, this.ymd({ y: cur.y, m: cur.m, d }) > 20261129, () => this.setRange(field, { d })); });
+    const months = offs.map((o) => { const m = ((cur.m - 1 + o) % 12 + 12) % 12 + 1; return this.wheelLook(MONTHS[m - 1], o, cur.y * 100 + m > 202611, () => this.setRange(field, { m })); });
+    const years = offs.map((o) => { const y = cur.y + o; return y < 2024 ? this.wheelBlank() : this.wheelLook(String(y), o, y > 2026, () => this.setRange(field, { y })); });
+    const f = rg.from, t = rg.to;
+    const nDays = Math.round((new Date(t.y, t.m - 1, t.d) - new Date(f.y, f.m - 1, f.d)) / 86400000) + 1;
+    const WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const label = single ? WK[new Date(t.y, t.m - 1, t.d).getDay()] + ' ' + fmtShort(t) : (this.ymd(f) === this.ymd(t) ? fmtShort(f) : fmtShort(f) + ' – ' + fmtShort(t));
+    const fromL = opt.fromLabel || 'From', toL = single ? 'Date' : (opt.toLabel || 'To');
+    const editField = (k) => () => this.setState({ rg: { ...this.state.rg, edit: this.state.rg.edit === k ? null : k } });
+    return {
+      title: single ? 'Pick a date' : 'Custom range', isRange: !single, fromLabel: fromL, toLabel: toL, toSep: single ? '0' : '1px solid #E4E4E7',
+      cardCls: opt.active && !rg.dirty ? 'rcard on' : 'rcard',
+      fromText: fmtPill(f), toText: fmtPill(t), fromOpen: rg.edit === 'from', toOpen: rg.edit === 'to', fromExp: rg.edit === 'from' ? 'true' : 'false', toExp: rg.edit === 'to' ? 'true' : 'false',
+      fromPill: rg.edit === 'from' ? 'dpill tnum on' : 'dpill tnum', toPill: rg.edit === 'to' ? 'dpill tnum on' : 'dpill tnum',
+      fromAria: fromL + ', ' + fmtPill(f), toAria: toL + ', ' + fmtPill(t), wheelAria: (rg.edit === 'from' ? fromL : toL) + ' date',
+      days, months, years, editFrom: editField('from'), editTo: editField('to'),
+      dirty: rg.dirty, padB: rg.dirty ? '8px' : '34px', label, nDays,
+      cta: single ? (opt.ctaPrefix || 'Show as of ') + label : 'Show ' + label + ' · ' + nDays + (nDays === 1 ? ' day' : ' days'),
+      apply: () => this.setState({ ...(opt.patch || { period: 'custom' }), customLabel: label, rg: { ...this.state.rg, edit: null, dirty: false }, sheet: null })
+    };
+  }
+  yearVals(cur, set) {
+    const YS = ['', '2026', '2025', '2024', '2023', '2022'];
+    const idx = Math.max(0, YS.indexOf(cur || ''));
+    const open = !!this.state.yearOpen;
+    const cells = [-2, -1, 0, 1, 2].map((o) => { const i = idx + o; if (i < 0 || i >= YS.length) return this.wheelBlank(); const v = YS[i]; return this.wheelLook(v || 'Any year', o, false, () => set(v)); });
+    return { open, exp: open ? 'true' : 'false', toggle: () => this.setState({ yearOpen: !open }), text: cur || 'Any year', pill: open ? 'dpill tnum on' : 'dpill tnum', aria: 'Year, ' + (cur || 'any year'), cells };
+  }
+}
+</script>
+</body>
+</html>

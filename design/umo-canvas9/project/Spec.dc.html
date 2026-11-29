@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion spec</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tbl{display:grid;grid-template-columns:150px 160px minmax(0,1fr) 130px 100px 150px 210px;column-gap:16px}
+.cell{overflow-wrap:anywhere;padding:12px 0;border-top:1px solid #E9ECF1;font-size:14px;line-height:19px;color:#334155}
+.hd{padding:0 0 10px 0;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#64748B}
+.b{font-weight:600;color:#0F172A}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 4100px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Motion spec</h1>
+    <p style="margin: 0; max-width: 1080px; font-size: 17px; line-height: 24px; color: #475569">Every moment that moves, in the order people meet them. “Where” names the canvases and screens that use it. Timings use the tokens on the overview; ease is Cubic(0.2, 0.8, 0.2, 1), ease-in Cubic(0.4, 0, 1, 1). Moves that follow a finger have no fixed time: they track the finger and settle with its speed.</p>
+  </div>
+  <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px">
+    <div class="tbl">
+      <span class="hd">Moment</span><span class="hd">Where</span><span class="hd">What moves</span><span class="hd">Timing</span><span class="hd">Haptic</span><span class="hd">Reduce Motion</span><span class="hd">Flutter</span>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="30">
+        <span class="cell b">{{ r.m }}</span><span class="cell">{{ r.w }}</span><span class="cell">{{ r.x }}</span><span class="cell" style="font-variant-numeric: tabular-nums">{{ r.t }}</span><span class="cell">{{ r.h }}</span><span class="cell">{{ r.r }}</span><span class="cell" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 18px">{{ r.f }}</span>
+      </sc-for>
+    </div>
+  </section>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ notes }}" as="n" hint-placeholder-count="4">
+      <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">{{ n.t }}</h2>
+        <sc-for list="{{ n.rows }}" as="k" hint-placeholder-count="3"><div style="padding: 9px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 20px"><span style="font-weight: 600">{{ k.a }}</span><span style="color: #475569">{{ k.b }}</span></div></sc-for>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = [
+      ['Launch and splash', 'Canvas 1 · first open', 'Native logo, then the mark springs in, the sun rises behind it and the horizon draws out; hand-off cross-fades to Welcome, Passcode or Sign in.', '900 ms spring · 450 ms horizon · 250 ms hand-off', '–', 'Mark fades in over 200 ms, same hand-off', 'flutter_native_splash + one AnimationController with Intervals'],
+      ['Onboarding steps', 'Canvas 1 · sign up, complete setup, recovery', 'Next step slides in 32 pt from the right with a fade; Back slides it out to the right. The step indicator fills.', '380 ms ease', 'Selection on Next', 'Cross-fade 150 ms', 'PageView with animateToPage, or AnimatedSwitcher with SlideTransition + FadeTransition'],
+      ['Passcode unlock', 'Canvas 1 · unlock, create passcode', 'Each digit pops its dot (scale 0.6 → 1). Wrong code: the dots shake three times and clear. Right code: Home cross-fades in.', 'Dot 250 ms spring · shake 380 ms · hand-off 250 ms', 'Selection per digit · error · success', 'No shake: dots clear, red message', 'TweenSequence for the shake; AnimatedScale on each dot'],
+      ['Push to a detail', 'Every list → its detail (orders, products, vouchers, customers, plans, roles)', 'The new screen slides in from the right with a soft left shadow; the list moves left 30% and dims slightly. The tab bar stays.', '300 ms ease', '–', 'Cross-fade 150 ms', 'PageTransitionsTheme with CupertinoPageTransitionsBuilder on iOS and Android'],
+      ['Back', 'Every pushed screen', 'Back button reverses the push. Edge-swipe drags the screen with the finger and finishes or cancels on release. Android shows its predictive-back peek.', '250 ms ease-in · finger-driven', '–', 'Cross-fade 150 ms', 'Cupertino back gesture; PredictiveBackPageTransitionsBuilder on Android 14+'],
+      ['Switching tabs', 'Tab bar · owner and staff', 'The current screen fades out quickly, the new one fades in with a 6 pt rise. The icon fills and the icon and label turn blue. Each tab keeps its own stack and scroll.', '75 ms out · 150 ms in', 'Selection', 'Instant swap', 'IndexedStack of Navigators + FadeTransition; AnimatedDefaultTextStyle on labels'],
+      ['Tap the current tab', 'Tab bar', 'Scrolls the list to the top; a second tap pops back to the tab’s first screen.', '300 ms ease', 'Selection', 'Jump without scrolling', 'ScrollController.animateTo, then Navigator.popUntil(isFirst)'],
+      ['Large title', 'Pushed lists (Payments made, Purchases, Suppliers…)', 'The large title scrolls with the content; once it passes under the bar, the small title fades into the bar and the top fade appears.', 'Scroll-linked · small title 150 ms', '–', 'Small title appears without moving', 'CustomScrollView + SliverAppBar.large or a custom header listening to scroll offset'],
+      ['Open a sheet', 'Filters, pickers, period, account, details sheets on every canvas', 'The scrim fades to 40% and the sheet rises from the bottom to its first height (half or full).', '350 ms ease · scrim 250 ms', '–', 'Sheet and scrim fade in 150 ms', 'showModalBottomSheet + DraggableScrollableSheet(snap: true, snapSizes)'],
+      ['Drag and close a sheet', 'All sheets', 'The sheet follows the finger between its heights and snaps to the nearest; swiping down past the threshold, or tapping the scrim, closes it.', 'Finger-driven · close 250 ms ease-in', 'Selection when it snaps', 'Close fades 150 ms', 'DraggableScrollableController; the inner list hands the drag to the sheet at its top'],
+      ['Full-screen form', 'New purchase, payment, product, plan, business profile…', 'Rises from the bottom over the tab bar; Cancel or a saved form slides it back down. With unsaved input, Cancel asks first.', '350 ms ease in · 250 ms ease-in out', '–', 'Fades 150 ms', 'MaterialPageRoute(fullscreenDialog: true) with a slide-up transition'],
+      ['Keyboard', 'Every form', 'Opens with the first field; the focused field scrolls clear and the sticky save button rides up with the keyboard. Closes on Done, drag or tap outside.', 'Follows the system keyboard (≈250 ms)', '–', 'Same (system)', 'Scaffold resizeToAvoidBottomInset; ScrollView keyboardDismissBehavior: onDrag'],
+      ['First load', 'Every list and Home', 'Grey placeholder rows in the content’s exact shapes pulse gently; the real rows fade in, each 30 ms after the one above (six at most).', 'Pulse 1.2 s loop · rows 200 ms', '–', 'Still placeholders, rows appear at once', 'A shared Skeleton widget with one AnimationController; FadeTransition per row'],
+      ['Pull to refresh', 'Every list and Home', 'The content follows the finger; past the threshold the spinner appears and spins; when the data arrives the list settles back.', 'Finger-driven · settle 300 ms ease', 'Light impact at the threshold', 'Spinner without the pull movement', 'RefreshIndicator.adaptive (Cupertino on iOS)'],
+      ['Figures change', 'Home figures, report totals, filter or period changes', 'Old numbers fade out moving up 4 pt; new ones fade in from 4 pt below, each figure 30 ms after the last. The card resizes smoothly if lines change.', '100 ms out · 150 ms in', '–', 'Numbers swap in place', 'AnimatedSwitcher keyed by value with Fade + Slide; AnimatedSize on the card'],
+      ['New items arrive', 'Orders (auto-refresh), Activity logs, Customers', 'A “2 new orders” pill slides down at the top; tapping it scrolls up and the new rows open in place with a light blue glow that fades.', 'Pill 250 ms ease · rows 200 ms · glow fades over 1.2 s', '–', 'Rows appear at once, no glow', 'SliverAnimatedList.insertItem; a ColorTween for the glow'],
+      ['Row leaves a list', 'A tab paid, an item deleted, a line removed from a form', 'The row fades and its height closes so the rows below slide up; a toast says what happened (Undo where it can be undone).', '250 ms ease-in', '–', 'Row disappears, toast still shows', 'SliverAnimatedList.removeItem with SizeTransition'],
+      ['Expand and collapse', 'Statements, trial balance, resources tree, client loans, permission tree', 'The chevron turns 180° and the lines open or close in place; nothing else on the screen jumps.', '200 ms ease', '–', 'Opens without moving', 'AnimatedSize + AnimatedRotation'],
+      ['Segment tabs', 'Orders (Open, Paid, Closed), versions, finance tabs', 'The blue underline slides to the chosen tab and the label turns blue; the list cross-fades.', '250 ms ease', 'Selection', 'Underline jumps', 'TabBar with a custom indicator, or AnimatedPositioned'],
+      ['Chips, toggles and switches', 'Filters, form choices, plan form, permissions', 'Chip fills blue and its check slides in; a switch’s knob slides and the track turns blue.', '150 ms ease (switch 200 ms)', 'Selection', 'Colour changes without sliding', 'AnimatedContainer; CupertinoSwitch / Switch.adaptive'],
+      ['Press', 'Buttons, rows, quick actions, keys', 'Scales to 0.97 and darkens slightly while held; springs back on release.', '100 ms in · 150 ms out', 'Light impact on primary buttons', 'Darkens only', 'A shared Pressable widget with AnimatedScale'],
+      ['Date and time wheels', 'The reusable date picker, hour wheel, version dates', 'Rows scroll with the finger and snap to the band; the date pill updates as it settles.', 'Finger-driven · snap 200 ms', 'Selection per row', 'Same (finger-driven)', 'ListWheelScrollView + FixedExtentScrollPhysics; HapticFeedback.selectionClick'],
+      ['Inline errors', 'Every form', 'The field’s border turns red and the message slides down 4 pt as it fades in; when fixed, it fades away. Fields never shake.', '150 ms ease', 'Error once per failed save', 'Fades only', 'AnimatedSwitcher under the field; AnimatedContainer for the border'],
+      ['Saving', 'Every save, charge, transfer or delete button', 'The label fades and a spinner takes its place at the same size; the button can’t be tapped twice.', '150 ms', '–', 'Same', 'A shared LoadingButton swapping child with AnimatedSwitcher'],
+      ['Money saved', 'Payments, transfers, purchases, charges', 'The sheet shows a green check that draws itself, the amount and reference, then closes; the new row glows at the top of the list.', 'Check 400 ms ease · sheet 250 ms ease-in', 'Success', 'Check appears whole', 'CustomPainter path with an AnimationController'],
+      ['Passcode confirm', 'Deletes, locks, reverts, policy switches', 'Same dots and shake as unlock; on the right code the sheet closes and the action runs.', 'As unlock', 'Selection · error · success', 'As unlock', 'One shared PasscodeSheet'],
+      ['Toast', 'After every completed action', 'Rises 12 pt and fades in above the tab bar, stays, then fades. A new toast replaces the old one.', '200 ms in · 2.8 s · 200 ms out', '–', 'Fades without rising', 'OverlayEntry with AnimatedSlide + AnimatedOpacity; SemanticsService.announce'],
+      ['Badges', 'Out-of-stock bell, open tabs count, filter count', 'When the count changes the badge pops (scale 1 → 1.15 → 1) and the number cross-fades.', '250 ms spring', '–', 'Number changes in place', 'ScaleTransition with a TweenSequence'],
+      ['Search results', 'Every search field', 'Results cross-fade 300 ms after typing stops; a “No results” card fades in with the query kept.', '150 ms', '–', 'Instant', 'AnimatedSwitcher on the results'],
+      ['Session expiry', 'Canvas 1 · session sheet', 'The countdown ticks once a second with a cross-fade; the sheet uses the standard sheet motion.', '150 ms per tick', 'Warning when it opens', 'Number changes in place', 'Timer.periodic + AnimatedSwitcher']
+    ];
+    const N = [
+      ['Building it once', [['motion.dart', 'One file with the durations, curves and haptic helpers. Every widget reads from it; no screen hard-codes a duration.'], ['Shared widgets', 'Pressable, LoadingButton, Skeleton, AppToast, PasscodeSheet and the sheet shell carry the motion, so each screen gets it for free.'], ['Reduce Motion', 'Read MediaQuery.disableAnimationsOf(context) in the shared widgets and swap to fades.']]],
+      ['Haptics on both platforms', [['Selection and impacts', 'Flutter’s HapticFeedback.selectionClick and lightImpact.'], ['Success, warning, error', 'Need a small plugin (for example haptic_feedback): iOS notification feedback, Android CONFIRM and REJECT where available.'], ['Never alone', 'Every haptic comes with a visible change; nothing relies on the vibration.']]],
+      ['What doesn’t move', [['Money while it’s being read', 'Amounts never count up or roll; they fade in place so the figure is right the moment it appears.'], ['Decoration', 'No looping or idle animation on screens people work in, except the loading pulse and the refresh spinner.'], ['The tab bar', 'It never hides or shrinks on scroll; only full-screen forms cover it.']]],
+      ['How to read the demos', [['Loops', 'Each demo on the Demos page plays its moment on a loop. A grey circle shows where the finger taps or drags.'], ['Same screens', 'They use screens from Canvases 1–8 so the motion can be judged on real content.'], ['Not covered by a demo', 'Onboarding steps, search, badges and session expiry follow the same tokens; see the table.']]]
+    ];
+    return {
+      rows: R.map(([m, w, x, t, h, r, f]) => ({ m, w, x, t, h, r, f })),
+      notes: N.map(([t, rows]) => ({ t, rows: rows.map(([a, b]) => ({ a, b })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

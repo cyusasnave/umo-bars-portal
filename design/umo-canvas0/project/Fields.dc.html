@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fields and keyboards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+input,textarea,button{font-family:inherit}
+input::placeholder,textarea::placeholder{color:#5E6E84}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1200px; height: 1640px; box-sizing: border-box; padding: 56px 64px; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Fields and keyboards</h1>
+    <p style="margin: 0; max-width: 860px; font-size: 17px; line-height: 24px; color: #475569">Labels sit above fields and stay visible. Each field opens the right keyboard with the right return key and autofill. Errors appear when a field is left or on submit, never while typing, and never clear what was typed.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">States</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="f1" style="font-size: 15px; line-height: 20px; font-weight: 600">Supplier name</label>
+        <input id="f1" placeholder="e.g. Bralirwa" style="height: 52px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 16px; font-size: 17px; color: #0F172A; box-sizing: border-box; outline: none">
+        <span style="font-size: 13px; line-height: 18px; color: #475569">Default · 52 tall · control border 3.25:1</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="f2" style="font-size: 15px; line-height: 20px; font-weight: 600">Supplier name</label>
+        <input id="f2" value="Brali" style="height: 52px; border-radius: 12px; border: 2px solid #2563EB; background: #FFFFFF; padding: 0 15px; font-size: 17px; color: #0F172A; box-sizing: border-box; outline: none">
+        <span style="font-size: 13px; line-height: 18px; color: #475569">Focused · 2 pt accent border, white fill</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="f3" style="font-size: 15px; line-height: 20px; font-weight: 600">Phone</label>
+        <input id="f3" class="tnum" value="0788 12" aria-invalid="true" aria-describedby="f3e" style="height: 52px; border-radius: 12px; border: 2px solid #B91C1C; background: #FFFFFF; padding: 0 15px; font-size: 17px; color: #0F172A; box-sizing: border-box; outline: none">
+        <span id="f3e" style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 20px; color: #B91C1C"><span class="ms" aria-hidden="true" style="font-size: 20px">error</span>Enter 4 more digits. Phone numbers have 10, like 0788 123 456.</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="f4" style="font-size: 15px; line-height: 20px; font-weight: 600; color: #475569">Currency</label>
+          <input id="f4" value="RWF" disabled style="height: 52px; border-radius: 12px; border: 1px solid #E2E8F0; background: #F1F5F9; padding: 0 16px; font-size: 17px; color: #64748B; box-sizing: border-box">
+          <span style="font-size: 13px; line-height: 18px; color: #475569">Disabled · says why below the form</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="f5" style="font-size: 15px; line-height: 20px; font-weight: 600">Voucher no.</label>
+          <input id="f5" class="tnum" value="PM-0418" readonly style="height: 52px; border-radius: 12px; border: 0; background: transparent; padding: 0; font-size: 17px; color: #0F172A; box-sizing: border-box; outline: none">
+          <span style="font-size: 13px; line-height: 18px; color: #475569">Read-only · legible, long-press to copy</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between"><label for="f6" style="font-size: 15px; line-height: 20px; font-weight: 600">Reason</label><span style="font-size: 15px; line-height: 20px; color: #475569">Optional</span></div>
+        <textarea id="f6" rows="2" style="border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 12px 16px; font-size: 17px; line-height: 22px; color: #0F172A; box-sizing: border-box; resize: none; outline: none">Client paid part in cash at the door</textarea>
+        <span class="tnum" style="font-size: 13px; line-height: 18px; color: #475569; align-self: flex-end">36 / 255</span>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Special fields</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="s1" style="font-size: 15px; line-height: 20px; font-weight: 600">Amount</label>
+        <div style="height: 64px; border-radius: 12px; border: 2px solid #2563EB; background: #FFFFFF; padding: 0 16px; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
+          <span style="font-size: 17px; font-weight: 600; color: #475569">RWF</span>
+          <input id="s1" class="tnum" inputmode="numeric" value="186,000" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 28px; font-weight: 700; color: #0F172A; text-align: right; outline: none">
+        </div>
+        <span style="font-size: 13px; line-height: 18px; color: #475569">Number pad, no decimals for RWF · separators appear as you type</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span id="q1" style="font-size: 15px; line-height: 20px; font-weight: 600">Quantity · Primus 72 cl</span>
+        <div role="group" aria-labelledby="q1" style="display: flex; align-items: center; gap: 8px">
+          <button type="button" aria-label="Decrease quantity" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #F1F5F9; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">remove</span></button>
+          <input aria-label="Quantity" class="tnum" inputmode="numeric" value="48" style="width: 80px; height: 48px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; text-align: center; font-size: 20px; font-weight: 700; box-sizing: border-box">
+          <button type="button" aria-label="Increase quantity" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #F1F5F9; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">add</span></button>
+          <span style="width: 8px"></span>
+          <button type="button" class="tnum" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 12px; font-size: 15px; font-weight: 600">+12</button>
+          <button type="button" class="tnum" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 12px; font-size: 15px; font-weight: 600">+24 crate</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span id="p1" style="font-size: 15px; line-height: 20px; font-weight: 600">Payment mode</span>
+        <button type="button" aria-labelledby="p1 p1v" style="height: 60px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left">
+          <span id="p1v" style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; line-height: 22px; font-weight: 600; color: #0F172A">Cash</span><span class="tnum" style="font-size: 13px; line-height: 18px; color: #475569">Balance RWF 1,200,000</span></span>
+          <span class="ms" aria-hidden="true" style="font-size: 24px; color: #475569">unfold_more</span>
+        </button>
+        <span style="font-size: 13px; line-height: 18px; color: #475569">Picker field · opens the large picker sheet · last used is the default</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 600">Verification code</span>
+        <div role="group" aria-label="6-digit code" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+          <div class="tnum" style="height: 56px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700">4</div>
+          <div class="tnum" style="height: 56px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700">8</div>
+          <div class="tnum" style="height: 56px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700">2</div>
+          <div style="height: 56px; border-radius: 12px; border: 2px solid #2563EB; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 2px; height: 26px; background: #2563EB"></span></div>
+          <div style="height: 56px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC"></div>
+          <div style="height: 56px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC"></div>
+        </div>
+        <span style="font-size: 13px; line-height: 18px; color: #475569">One hidden field behind 6 boxes · SMS code autofill · paste fills all · submits on the 6th digit</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="pw" style="font-size: 15px; line-height: 20px; font-weight: 600">Password</label>
+        <div style="height: 52px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 4px 0 16px; display: flex; align-items: center; box-sizing: border-box">
+          <input id="pw" type="password" value="kigali2026" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 17px; outline: none">
+          <button type="button" aria-label="Show password" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #475569">visibility</span></button>
+        </div>
+      </div>
+
+      <div style="height: 48px; border-radius: 12px; background: #F1F5F9; display: flex; align-items: center; gap: 8px; padding: 0 12px">
+        <span class="ms" aria-hidden="true" style="font-size: 22px; color: #475569">search</span>
+        <input aria-label="Search payments" placeholder="Search payments, suppliers, notes" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 17px; outline: none">
+      </div>
+    </section>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Keyboard per field</h2>
+      <div style="display: grid; grid-template-columns: 150px 170px 90px minmax(0, 1fr); font-size: 15px; line-height: 20px">
+        <div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Field</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Keyboard</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Return</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Autofill · format</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Phone</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Phone pad</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Next</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">telephoneNumber · 0788 123 456, sent as typed</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Password</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Text, secure</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Go</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">password / newPassword · paste allowed</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Code</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Number pad</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">—</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">oneTimeCode · SMS consent on Android</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Amount</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Number pad</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Done bar</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">Separators live · decimals only if the currency has them</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Quantity</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Number pad</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Done bar</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">Stepper + presets where real (crate of 12 or 24)</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Email</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Email</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Next</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">email · lowercase · no autocorrect</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Names</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Text</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Next</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">givenName · familyName · organizationName · Word caps</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">TIN, MoMo code</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Number pad</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Done bar</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">Digits only</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Notes, reason</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Multiline text</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">New line</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">Sentence caps · counter when limited</div>
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">Search</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Text</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">Search</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">Clear button · recent searches</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Keyboard behaviour</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 20px">
+        <div><span style="font-weight: 600">Opens</span> <span style="color: #475569">on the first field when a form or sheet appears, unless the form starts with a choice.</span></div>
+        <div><span style="font-weight: 600">Moves</span> <span style="color: #475569">with Next; Done on the last field submits.</span></div>
+        <div><span style="font-weight: 600">Closes</span> <span style="color: #475569">when a list is dragged, on a tap outside, on submit, when leaving, and when a picker opens.</span></div>
+        <div><span style="font-weight: 600">Never covers</span> <span style="color: #475569">the focused field or the sticky total and action.</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Accessory bar over iOS number pads</div>
+        <div style="height: 48px; border-radius: 12px; background: #F1F5F9; display: flex; align-items: center; padding: 0 4px">
+          <button type="button" aria-label="Previous field" style="width: 48px; height: 48px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">keyboard_arrow_up</span></button>
+          <button type="button" aria-label="Next field" style="width: 48px; height: 48px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">keyboard_arrow_down</span></button>
+          <span style="flex: 1"></span>
+          <button type="button" style="height: 48px; border: 0; background: transparent; padding: 0 12px; color: #2563EB; font-size: 17px; font-weight: 600">Done</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

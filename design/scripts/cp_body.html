@@ -1,0 +1,90 @@
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; isolation: isolate; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A">
+  <img src="/_blob/006d54f743fa8f3850d35a883f8c0cd1" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1">
+
+  <div class="floathead">
+    <a href="Main.dc.html" aria-label="Back to Settings" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+  </div>
+
+  <div class="edge" style="position: absolute; left: 0; right: 0; top: 0; bottom: {{ barSpace }}; overflow-y: auto">
+    <div class="a-step" style="padding: 118px 20px 24px 20px; display: flex; flex-direction: column; gap: 16px">
+      <div class="intro">
+        <h1>Change password</h1>
+        <p>Your passcode stays the same.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label class="fld has-act {{ curCls }}"><span class="ms fld-ic" aria-hidden="true">key</span><span class="fld-body"><input placeholder=" " class="fld-in" type="{{ curType }}" autocomplete="current-password" aria-describedby="curErr" value="{{ cur }}" onInput="{{ onCur }}" onFocus="{{ focusCur }}" onBlur="{{ blurField }}"><span class="fld-lbl">Current password</span></span><button type="button" class="fld-act" onClick="{{ toggleCur }}" aria-label="{{ curEyeLabel }}"><span class="ms" aria-hidden="true">{{ curEye }}</span></button></label>
+        <sc-if value="{{ hasCurErr }}" hint-placeholder-val="{{ false }}"><span id="curErr" role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>That isn’t your current password. Check it and try again.</span></sc-if>
+      </div>
+      <label class="fld has-act"><span class="ms fld-ic" aria-hidden="true">lock</span><span class="fld-body"><input placeholder=" " class="fld-in" type="{{ newType }}" autocomplete="new-password" value="{{ np }}" onInput="{{ onNew }}" onFocus="{{ focusNew }}" onBlur="{{ blurField }}"><span class="fld-lbl">New password</span></span><button type="button" class="fld-act" onClick="{{ toggleNew }}" aria-label="{{ newEyeLabel }}"><span class="ms" aria-hidden="true">{{ newEye }}</span></button></label>
+      <label class="fld has-act {{ confCls }}"><span class="ms fld-ic" aria-hidden="true">lock</span><span class="fld-body"><input placeholder=" " class="fld-in" type="{{ confType }}" autocomplete="new-password" value="{{ cp }}" onInput="{{ onConf }}" onFocus="{{ focusConf }}" onBlur="{{ blurField }}"><span class="fld-lbl">Type it again</span></span><button type="button" class="fld-act" onClick="{{ toggleConf }}" aria-label="{{ confEyeLabel }}"><span class="ms" aria-hidden="true">{{ confEye }}</span></button></label>
+      <div aria-live="polite" style="padding: 0 4px"><span class="help" style="color: {{ matchColor }}"><span class="ms {{ matchFill }}" aria-hidden="true">{{ matchIcon }}</span>Both passwords match</span></div>
+    </div>
+  </div>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="a-fade" style="position: absolute; left: 16px; right: 16px; bottom: 114px; min-height: 52px; border-radius: 16px; background: #0F172A; color: #FFFFFF; padding: 0 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(15,23,42,0.16)">
+      <span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span>
+      <span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">Password changed. Use it next time you sign in.</span>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: {{ kbdHeight }}; padding: 12px 16px {{ ctaPad }} 16px">
+    <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ save }}" aria-disabled="{{ saveDisabled }}" style="width: 100%; height: 56px; border: 0; border-radius: 16px; background: {{ saveBg }}; color: {{ saveFg }}; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #FFFFFF; box-sizing: border-box"></span></sc-if>{{ saveLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" style="height: 56px; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Done</a>
+    </sc-if>
+  </div>
+  <sc-if value="{{ kbdOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="kbd" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 336px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #475569"><span style="font-size: 13px; font-weight: 600">System keyboard</span><span style="font-size: 12px">{{ kbdLabel }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cur: '', np: '', cp: '', show: {}, focus: null, saving: false, done: false, curErr: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.tb); }
+  renderVals() {
+    const s = this.state;
+    const match = s.np.length > 0 && s.np === s.cp;
+    const can = s.cur.length > 0 && match && !s.saving && !s.done;
+    const eye = (k) => s.show[k] ? 'visibility_off' : 'visibility';
+    const eyeLabel = (k) => s.show[k] ? 'Hide password' : 'Show password';
+    const kbd = s.focus ? 336 : 0;
+    const focus = (k) => () => { clearTimeout(this.tb); this.setState({ focus: k }); };
+    const toggle = (k) => () => this.setState({ show: { ...s.show, [k]: !s.show[k] } });
+    return {
+      cur: s.cur, np: s.np, cp: s.cp,
+      curType: s.show.cur ? 'text' : 'password', newType: s.show.np ? 'text' : 'password', confType: s.show.cp ? 'text' : 'password',
+      curEye: eye('cur'), newEye: eye('np'), confEye: eye('cp'),
+      curEyeLabel: eyeLabel('cur'), newEyeLabel: eyeLabel('np'), confEyeLabel: eyeLabel('cp'),
+      toggleCur: toggle('cur'), toggleNew: toggle('np'), toggleConf: toggle('cp'),
+      onCur: (e) => this.setState({ cur: e.target.value, curErr: false }), onNew: (e) => this.setState({ np: e.target.value }), onConf: (e) => this.setState({ cp: e.target.value }),
+      focusCur: focus('cur'), focusNew: focus('np'), focusConf: focus('cp'),
+      blurField: () => { this.tb = setTimeout(() => this.setState({ focus: null }), 180); },
+      curCls: s.curErr ? 'err' : '', confCls: s.cp.length > 0 && !match && s.focus !== 'cp' ? 'err' : '',
+      hasCurErr: s.curErr,
+      matchColor: match ? '#166534' : '#475569', matchIcon: match ? 'check_circle' : 'radio_button_unchecked', matchFill: match ? 'fill' : '',
+      kbdOpen: kbd > 0, kbdHeight: kbd + 'px', ctaPad: kbd > 0 ? '12px' : '34px', barSpace: (kbd > 0 ? kbd + 80 : 102) + 'px',
+      kbdLabel: 'Letters · strong-password suggestion · ' + (s.focus === 'cp' ? 'Done' : 'Next'),
+      saving: s.saving, isDone: s.done, notDone: !s.done,
+      saveLabel: s.saving ? 'Saving' : 'Save new password',
+      saveBg: can || s.saving ? '#2563EB' : '#FFFFFF', saveFg: can || s.saving ? '#FFFFFF' : '#475569', saveDisabled: can ? 'false' : 'true',
+      save: () => {
+        if (!can) return;
+        this.setState({ saving: true, focus: null });
+        this.t1 = setTimeout(() => {
+          if (this.state.cur !== 'kigali2026') this.setState({ saving: false, curErr: true });
+          else this.setState({ saving: false, done: true });
+        }, 900);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

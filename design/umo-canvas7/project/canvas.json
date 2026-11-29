@@ -1,0 +1,66 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T13:00:00Z" },
+  "title": "Umo Bars Portal · 7 Administration",
+  "launch": { "view": "canvas", "page": "flows" },
+  "pages": [
+    { "id": "flows", "name": "Prototype" },
+    { "id": "states", "name": "Screens and states" },
+    { "id": "specs", "name": "Specs" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 393, "h": 852, "title": "Administration · home", "page": "flows", "is_interactive": true },
+    "BusinessProfile.dc.html": { "x": 473, "y": 0, "w": 393, "h": 852, "title": "Business profile", "page": "flows", "is_interactive": true },
+    "BusinessForm.dc.html": { "x": 946, "y": 0, "w": 393, "h": 852, "title": "Update business profile", "page": "flows", "is_interactive": true },
+    "Employees.dc.html": { "x": 1419, "y": 0, "w": 393, "h": 852, "title": "Employees · details and actions", "page": "flows", "is_interactive": true },
+    "EmployeeForm.dc.html": { "x": 1892, "y": 0, "w": 393, "h": 852, "title": "New employee", "page": "flows", "is_interactive": true },
+    "Roles.dc.html": { "x": 0, "y": 1272, "w": 393, "h": 852, "title": "Role permissions", "page": "flows", "is_interactive": true },
+    "RoleDetails.dc.html": { "x": 473, "y": 1272, "w": 393, "h": 852, "title": "Role details · permissions", "page": "flows", "is_interactive": true },
+    "Permissions.dc.html": { "x": 946, "y": 1272, "w": 393, "h": 852, "title": "Permissions", "page": "flows", "is_interactive": true },
+    "ActivityLogs.dc.html": { "x": 1419, "y": 1272, "w": 393, "h": 852, "title": "Activity logs", "page": "flows", "is_interactive": true },
+
+    "BizErrors.dc.html": { "x": 0, "y": 0, "w": 393, "h": 852, "title": "Business form · errors", "page": "states" },
+    "BizDayEnd.dc.html": { "x": 473, "y": 0, "w": 393, "h": 852, "title": "Day ends at · hour wheel", "page": "states" },
+    "BizEmpty.dc.html": { "x": 946, "y": 0, "w": 393, "h": 852, "title": "No active business", "page": "states" },
+
+    "EmpDetail.dc.html": { "x": 0, "y": 1272, "w": 393, "h": 852, "title": "Employee · actions", "page": "states" },
+    "EmpManage.dc.html": { "x": 473, "y": 1272, "w": 393, "h": 852, "title": "Manage business access", "page": "states" },
+    "EmpLock.dc.html": { "x": 946, "y": 1272, "w": 393, "h": 852, "title": "Lock account · passcode", "page": "states" },
+    "EmpDelete.dc.html": { "x": 1419, "y": 1272, "w": 393, "h": 852, "title": "Delete employee · passcode", "page": "states" },
+    "EmpErrors.dc.html": { "x": 1892, "y": 1272, "w": 393, "h": 852, "title": "Employee form · errors", "page": "states" },
+    "EmpEdit.dc.html": { "x": 2365, "y": 1272, "w": 393, "h": 852, "title": "Update employee", "page": "states" },
+    "EmpPeriod.dc.html": { "x": 2838, "y": 1272, "w": 393, "h": 852, "title": "Employees · date range", "page": "states" },
+    "EmpNoResults.dc.html": { "x": 3311, "y": 1272, "w": 393, "h": 852, "title": "Employees · no results", "page": "states" },
+
+    "RoleNew.dc.html": { "x": 0, "y": 2544, "w": 393, "h": 852, "title": "New role", "page": "states" },
+    "RoleDelete.dc.html": { "x": 473, "y": 2544, "w": 393, "h": 852, "title": "Delete role · passcode", "page": "states" },
+    "PermResource.dc.html": { "x": 946, "y": 2544, "w": 393, "h": 852, "title": "Permissions · who has a menu", "page": "states" },
+    "PermSubject.dc.html": { "x": 1419, "y": 2544, "w": 393, "h": 852, "title": "Permissions · a role’s scopes", "page": "states" },
+    "PermAssign.dc.html": { "x": 1892, "y": 2544, "w": 393, "h": 852, "title": "Permissions · assign a role", "page": "states" },
+
+    "ActFilter.dc.html": { "x": 0, "y": 3816, "w": 393, "h": 852, "title": "Activity logs · filter", "page": "states" },
+    "ActDetail.dc.html": { "x": 473, "y": 3816, "w": 393, "h": 852, "title": "Activity logs · view more", "page": "states" },
+    "ActEmpty.dc.html": { "x": 946, "y": 3816, "w": 393, "h": 852, "title": "Activity logs · nothing found", "page": "states" },
+    "ActError.dc.html": { "x": 1419, "y": 3816, "w": 393, "h": 852, "title": "Activity logs · error", "page": "states" },
+
+    "Specs.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 3800, "title": "Specs · Administration", "page": "specs" }
+  },
+  "order": [
+    "Main.dc.html", "BusinessProfile.dc.html", "BusinessForm.dc.html", "Employees.dc.html", "EmployeeForm.dc.html",
+    "Roles.dc.html", "RoleDetails.dc.html", "Permissions.dc.html", "ActivityLogs.dc.html",
+    "BizErrors.dc.html", "BizDayEnd.dc.html", "BizEmpty.dc.html",
+    "EmpDetail.dc.html", "EmpManage.dc.html", "EmpLock.dc.html", "EmpDelete.dc.html", "EmpErrors.dc.html", "EmpEdit.dc.html", "EmpPeriod.dc.html", "EmpNoResults.dc.html",
+    "RoleNew.dc.html", "RoleDelete.dc.html", "PermResource.dc.html", "PermSubject.dc.html", "PermAssign.dc.html",
+    "ActFilter.dc.html", "ActDetail.dc.html", "ActEmpty.dc.html", "ActError.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "tMain": { "x": 0, "y": -300, "text": "Business and employees", "kind": "title1", "maxW": 2285, "page": "flows" },
+    "tAccess": { "x": 0, "y": 972, "text": "Roles, permissions and activity", "kind": "title1", "maxW": 1812, "page": "flows" },
+    "gBiz": { "x": 0, "y": -300, "text": "Business profile", "kind": "title1", "maxW": 1339, "page": "states" },
+    "gEmp": { "x": 0, "y": 972, "text": "Employees", "kind": "title1", "maxW": 3704, "page": "states" },
+    "gAccess": { "x": 0, "y": 2244, "text": "Roles and permissions", "kind": "title1", "maxW": 2285, "page": "states" },
+    "gAct": { "x": 0, "y": 3516, "text": "Activity logs", "kind": "title1", "maxW": 1812, "page": "states" }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,307 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-28T16:10:00Z"
+  },
+  "title": "Umo Bars Portal · 3 Orders",
+  "launch": {
+    "view": "canvas",
+    "page": "flows"
+  },
+  "pages": [
+    {
+      "id": "flows",
+      "name": "Prototype"
+    },
+    {
+      "id": "states",
+      "name": "Lists, sheets and screens"
+    },
+    {
+      "id": "specs",
+      "name": "Specs"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Orders · prototype",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "ListOpen.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Open · today, with an earlier night",
+      "page": "states"
+    },
+    "ListPaid.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Paid · today",
+      "page": "states"
+    },
+    "ListClosed.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Closed · today",
+      "page": "states"
+    },
+    "ListFiltered.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Closed · filters applied",
+      "page": "states"
+    },
+    "ListWeek.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Closed · last 7 days, loading more",
+      "page": "states"
+    },
+    "ListSearch.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Search · no results",
+      "page": "states"
+    },
+    "ListEmpty.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Open · nothing open",
+      "page": "states"
+    },
+    "ListLoading.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "First load",
+      "page": "states"
+    },
+    "ListOffline.dc.html": {
+      "x": 3784,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "No connection",
+      "page": "states"
+    },
+    "SheetOpen.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Open tab details",
+      "page": "states"
+    },
+    "SheetPaidSplit.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Bill · split with a tip",
+      "page": "states"
+    },
+    "SheetPaidCredit.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Bill · on credit",
+      "page": "states"
+    },
+    "SheetPaidLoan.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Bill · with a loan payment",
+      "page": "states"
+    },
+    "SheetFilter.dc.html": {
+      "x": 1892,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Filter closed sales",
+      "page": "states"
+    },
+    "SheetPeriod.dc.html": {
+      "x": 2365,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Period",
+      "page": "states"
+    },
+    "SheetExport.dc.html": {
+      "x": 2838,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Export",
+      "page": "states"
+    },
+    "SaleCredit.dc.html": {
+      "x": 0,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Sale · credit, partly paid",
+      "page": "states"
+    },
+    "SaleSplit.dc.html": {
+      "x": 473,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Sale · split with a tip",
+      "page": "states"
+    },
+    "SheetReceive.dc.html": {
+      "x": 946,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Receive payment",
+      "page": "states"
+    },
+    "SheetPasscode.dc.html": {
+      "x": 1419,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Confirm with passcode",
+      "page": "states"
+    },
+    "SheetReceipt.dc.html": {
+      "x": 1892,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Receipt",
+      "page": "states"
+    },
+    "Clients.dc.html": {
+      "x": 2365,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Clients",
+      "page": "states"
+    },
+    "SheetClient.dc.html": {
+      "x": 2838,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Client",
+      "page": "states"
+    },
+    "SheetClientForm.dc.html": {
+      "x": 3311,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "New client",
+      "page": "states"
+    },
+    "Specs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1400,
+      "h": 3000,
+      "title": "Specs",
+      "page": "specs"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "ListOpen.dc.html",
+    "ListPaid.dc.html",
+    "ListClosed.dc.html",
+    "ListFiltered.dc.html",
+    "ListWeek.dc.html",
+    "ListSearch.dc.html",
+    "ListEmpty.dc.html",
+    "ListLoading.dc.html",
+    "ListOffline.dc.html",
+    "SheetOpen.dc.html",
+    "SheetPaidSplit.dc.html",
+    "SheetPaidCredit.dc.html",
+    "SheetPaidLoan.dc.html",
+    "SheetFilter.dc.html",
+    "SheetPeriod.dc.html",
+    "SheetExport.dc.html",
+    "SaleCredit.dc.html",
+    "SaleSplit.dc.html",
+    "SheetReceive.dc.html",
+    "SheetPasscode.dc.html",
+    "SheetReceipt.dc.html",
+    "Clients.dc.html",
+    "SheetClient.dc.html",
+    "SheetClientForm.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "tFlows": {
+      "x": 0,
+      "y": -300,
+      "text": "Orders",
+      "kind": "title1",
+      "maxW": 866,
+      "page": "flows"
+    },
+    "nMain": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "text": "Switch Open, Paid and Closed. Tap a tab or bill for its details, a closed sale for the sale screen (Receive payment on unpaid credit, then the passcode 2580; Receipt to share or print). The period chip opens Home's period sheet; Filter works on Closed. The people button opens Clients. Search filters as you type.",
+      "page": "flows"
+    },
+    "tLists": {
+      "x": 0,
+      "y": -300,
+      "text": "Lists",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    },
+    "tSheets": {
+      "x": 0,
+      "y": 972,
+      "text": "Details, filter, period and export",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    },
+    "tSale": {
+      "x": 0,
+      "y": 2244,
+      "text": "Sale, payment, receipt and clients",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    }
+  },
+  "designSystems": []
+}

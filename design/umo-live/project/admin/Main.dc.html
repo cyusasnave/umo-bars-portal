@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Administration</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="adm.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 132px 16px 124px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <nav aria-label="Quick actions" style="display: flex; justify-content: center; gap: 4px">
+      <a href="EmployeeForm.dc.html" class="qa" aria-label="New employee" style="flex: 0 0 calc(25% - 3px)"><span class="qa-c"><span class="ms" aria-hidden="true">person</span><span class="qplus" aria-hidden="true"><span class="ms">add</span></span></span><span class="qa-t"><span>New</span><span>employee</span></span></a>
+      <a href="BusinessForm.dc.html" class="qa" aria-label="Edit business profile" style="flex: 0 0 calc(25% - 3px)"><span class="qa-c"><span class="ms" aria-hidden="true">storefront</span></span><span class="qa-t"><span>Edit</span><span>business</span></span></a>
+    </nav>
+    <nav aria-label="Administration" class="card" style="margin-top: 12px; overflow: hidden">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+        <a href="{{ r.href }}" class="row" style="border-top: {{ r.sep }}; min-height: 56px">
+          <span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">{{ r.icon }}</span></span>
+          <span class="ot" style="flex: 1; min-width: 0">{{ r.title }}</span>
+          <span class="ms chev" aria-hidden="true">chevron_right</span>
+        </a>
+      </sc-for>
+    </nav>
+  </div>
+  <div class="topbar">
+    <img src="/_blob/5c22452e5187d7d3649af6f7766c2c96" alt="Umo" style="display: block; height: 40px; width: auto">
+    <h1 style="margin: 0; text-align: center; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap">Administration</h1>
+    <span></span>
+  </div>
+  <div aria-hidden="true" class="botfade"></div>
+  <nav aria-label="Main" class="nav">
+    <a href="/home/Main.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">home</span>Home</a>
+    <a href="/inventory/Main.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">inventory_2</span>Inventory</a>
+    <a href="/finance/Main.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">account_balance_wallet</span>Finance</a>
+    <a href="/admin/Main.dc.html" aria-current="page" class="btab on" style="text-decoration: none"><span class="ms fill" aria-hidden="true">shield_person</span>Admin</a>
+    <a href="/reports/Main.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">bar_chart</span>Reports</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = [['BusinessProfile.dc.html', 'storefront', 'Business profile'], ['Employees.dc.html', 'group', 'Employees'], ['Permissions.dc.html', 'admin_panel_settings', 'Permissions'], ['ActivityLogs.dc.html', 'history', 'Activity logs']];
+    return {
+      rows: R.map(([href, icon, title], i) => ({ href, icon, title, sep: i ? '1px solid #E4E4E7' : '0' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up the business</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input,a{font-family:inherit;color:inherit}
+input{border:0;background:transparent;outline:none;padding:0;margin:0}
+input::placeholder{color:#5E6E84;font-weight:500}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+.scroll::-webkit-scrollbar{display:none}
+@keyframes uStep{0%{opacity:0;transform:translateX(32px)}100%{opacity:1;transform:none}}
+@keyframes uFade{0%{opacity:0}100%{opacity:1}}
+@keyframes uSheet{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes uSpin{to{transform:rotate(360deg)}}
+.a-step{animation:uStep 380ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-fade{animation:uFade 250ms ease both}
+.a-sheet{animation:uSheet 350ms cubic-bezier(0.2,0.8,0.2,1) both}
+.spin{animation:uSpin 800ms linear infinite}
+.kbd{background:repeating-linear-gradient(135deg,#E9ECF1 0 10px,#EEF1F5 10px 20px)}
+@media (prefers-reduced-motion: reduce){.a-step,.a-sheet{animation:uFade 200ms ease both}.spin{animation-duration:2s}}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; isolation: isolate; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A">
+  <img src="/_blob/814785c145b79458c886e6aa857549c3" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1">
+
+  <sc-if value="{{ inForm }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; top: 54px; height: 56px; padding: 0 8px; display: flex; align-items: center; gap: 12px; z-index: 2">
+      <sc-if value="{{ isBusiness }}" hint-placeholder-val="{{ true }}"><a href="SignUp.dc.html" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.04); display: flex; align-items: center; justify-content: center; text-decoration: none"><span class="ms" aria-hidden="true" style="font-size: 24px">arrow_back</span></a></sc-if>
+      <sc-if value="{{ notBusiness }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ back }}" aria-label="Back" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.04); display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">arrow_back</span></button></sc-if>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; padding-right: 12px">
+        <span class="tnum" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #334155">{{ stepText }}</span>
+        <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="4"><span style="height: 6px; border-radius: 3px; background: {{ b.bg }}"></span></sc-for></div>
+      </div>
+    </div>
+
+    <div class="scroll" style="position: absolute; left: 0; right: 0; top: 110px; bottom: {{ scrollBottom }}; overflow-y: auto; padding: 8px 20px 24px 20px; box-sizing: border-box">
+
+      <sc-if value="{{ isBusiness }}" hint-placeholder-val="{{ true }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 style="margin: 0; font-size: 30px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">About your business</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: #475569">This is what your staff see on the POS and what prints on receipts.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 4px 0">
+            <button type="button" onClick="{{ openLogo }}" aria-label="{{ logoAria }}" style="position: relative; flex-shrink: 0; width: 96px; height: 96px; border: {{ logoBorder }}; border-radius: 28px; padding: 0; background: {{ logoBg }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+              <span style="font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em; color: {{ logoInk }}">{{ bizInitials }}</span>
+              <span aria-hidden="true" style="position: absolute; right: -8px; bottom: -8px; width: 36px; height: 36px; border-radius: 18px; background: #2563EB; color: #FFFFFF; box-shadow: 0 0 0 3px #FFFFFF, 0 2px 6px rgba(15,23,42,0.18); display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 20px">{{ logoBadgeIcon }}</span></span>
+            </button>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ logoTitle }}</span>
+              <span style="font-size: 15px; line-height: 20px; color: #475569">{{ logoSub }}</span>
+            </div>
+          </div>
+          <label style="height: 64px; border-radius: 18px; background: {{ bgName }}; box-shadow: inset 0 0 0 {{ ringName }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+            <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #475569">Business name</span>
+            <input type="text" autocomplete="organization" autocapitalize="words" value="{{ bizName }}" onInput="{{ onName }}" onFocus="{{ focusName }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label style="height: 64px; border-radius: 18px; background: {{ bgTin }}; box-shadow: inset 0 0 0 {{ ringTin }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+              <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #475569">TIN or registration number</span>
+              <input class="tnum" type="text" inputmode="numeric" value="{{ tin }}" onInput="{{ onTin }}" onFocus="{{ focusTin }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+            </label>
+            <span style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #475569">The 9-digit TIN from RRA, or your RDB registration number.</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 style="margin: 0; font-size: 30px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">Contact and payments</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: #475569">Printed on receipts so clients can reach and pay you.</p>
+          </div>
+          <label style="height: 64px; border-radius: 18px; background: {{ bgAddr }}; box-shadow: inset 0 0 0 {{ ringAddr }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+            <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #475569">Address</span>
+            <input type="text" autocomplete="street-address" value="{{ addr }}" onInput="{{ onAddr }}" onFocus="{{ focusAddr }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+          </label>
+          <label style="height: 64px; border-radius: 18px; background: {{ bgPhone }}; box-shadow: inset 0 0 0 {{ ringPhone }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+            <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #475569">Business phone</span>
+            <input class="tnum" type="tel" inputmode="numeric" autocomplete="tel" value="{{ bizPhone }}" onInput="{{ onBizPhone }}" onFocus="{{ focusPhone }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+          </label>
+          <label style="height: 64px; border-radius: 18px; background: {{ bgEmail }}; box-shadow: inset 0 0 0 {{ ringEmail }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; font-weight: 600; color: #475569"><span>Email</span><span style="font-weight: 500">Optional</span></span>
+            <input type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@business.rw" value="{{ email }}" onInput="{{ onEmail }}" onFocus="{{ focusEmail }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span id="curLbl" style="padding: 0 4px; font-size: 15px; line-height: 20px; font-weight: 600">Currency</span>
+            <div role="radiogroup" aria-labelledby="curLbl" style="display: flex; gap: 8px">
+              <sc-for list="{{ currencies }}" as="c" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}" style="height: 40px; border: 0; border-radius: 20px; padding: 0 16px; font-size: 15px; font-weight: {{ c.weight }}; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; align-items: center; gap: 4px">{{ c.label }}</button></sc-for>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px">
+            <label style="height: 64px; border-radius: 18px; background: {{ bgMomo }}; box-shadow: inset 0 0 0 {{ ringMomo }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+              <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #475569">MoMo pay code</span>
+              <input class="tnum" type="text" inputmode="numeric" placeholder="Optional" value="{{ momo }}" onInput="{{ onMomo }}" onFocus="{{ focusMomo }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+            </label>
+            <label style="height: 64px; border-radius: 18px; background: {{ bgMomoName }}; box-shadow: inset 0 0 0 {{ ringMomoName }}; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: text">
+              <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #475569">Name on MoMo</span>
+              <input type="text" autocapitalize="words" placeholder="Optional" value="{{ momoName }}" onInput="{{ onMomoName }}" onFocus="{{ focusMomoName }}" onBlur="{{ blurField }}" style="font-size: 20px; line-height: 26px; font-weight: 700; width: 100%">
+            </label>
+          </div>
+          <span style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #475569">Clients see the pay code and name on their receipt to pay by MoMo.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 style="margin: 0; font-size: 30px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">Choose a plan</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: #475569">You can change plan later from Administration.</p>
+          </div>
+          <div role="radiogroup" aria-label="Plans" style="display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+              <button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" style="border: 0; border-radius: 18px; background: {{ p.bg }}; box-shadow: inset 0 0 0 {{ p.ring }}; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left">
+                <span style="display: flex; align-items: flex-start; gap: 12px; width: 100%">
+                  <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ p.name }}</span><span class="tnum" style="font-size: 20px; line-height: 25px; font-weight: 700">{{ p.price }}</span></span>
+                  <span class="ms" aria-hidden="true" style="font-size: 24px; color: {{ p.iconColor }}; font-variation-settings: 'FILL' {{ p.fill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ p.icon }}</span>
+                </span>
+                <span style="font-size: 15px; line-height: 20px; color: #475569">{{ p.desc }}</span>
+                <sc-if value="{{ p.hasTrial }}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; height: 24px; border-radius: 12px; background: #F0FDF4; color: #166534; padding: 0 8px 0 4px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 4px"><span class="ms" aria-hidden="true" style="font-size: 16px">redeem</span>{{ p.trial }}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 4px 4px 0 4px">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Businesses</span><span style="font-size: 15px; line-height: 20px; color: #475569">Price tiers by number of businesses</span></span>
+            <button type="button" onClick="{{ qtyDown }}" aria-label="Fewer businesses" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.04); display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">remove</span></button>
+            <span class="tnum" aria-live="polite" style="width: 28px; text-align: center; font-size: 20px; font-weight: 700">{{ qty }}</span>
+            <button type="button" onClick="{{ qtyUp }}" aria-label="More businesses" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.04); display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">add</span></button>
+          </div>
+          <div style="border-radius: 12px; background: #FFFBEB; padding: 12px 16px; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #0F172A"><span class="ms" aria-hidden="true" style="font-size: 18px; color: #B45309">info</span>Mockup data: plan names, prices, trials and tiers come from the server. Brackets mark the live values.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 style="margin: 0; font-size: 30px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">{{ reviewTitle }}</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: #475569">Check everything before you start.</p>
+          </div>
+          <div style="border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E9ECF1; font-size: 15px; line-height: 20px">
+            <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #E9ECF1"><span style="color: #475569">Business</span><span style="font-weight: 600; text-align: right">{{ bizName }}</span></div>
+            <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #E9ECF1"><span style="color: #475569">Plan</span><span style="font-weight: 600">{{ selName }}</span></div>
+            <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #E9ECF1"><span style="color: #475569">Businesses</span><span class="tnum" style="font-weight: 600">{{ qty }}</span></div>
+            <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 600">{{ dueLabel }}</span><span class="tnum" style="font-size: 17px; font-weight: 700">{{ dueValue }}</span></div>
+          </div>
+          <sc-if value="{{ selTrial }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px">
+              <span style="font-size: 15px; line-height: 20px; font-weight: 600">What happens next</span>
+              <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px 12px; font-size: 15px; line-height: 20px">
+                <span class="ms fill" aria-hidden="true" style="font-size: 20px; color: #166534">play_circle</span><span><span style="font-weight: 600">Today</span> · full access, no payment</span>
+                <span class="ms" aria-hidden="true" style="font-size: 20px; color: #475569">event</span><span><span style="font-weight: 600">[Trial end date]</span> · the trial ends</span>
+                <span class="ms" aria-hidden="true" style="font-size: 20px; color: #475569">payments</span><span>After that, <span class="tnum" style="font-weight: 600">RWF [price] / [cycle]</span> through IremboPay to keep going</span>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ selPaid }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 8px; align-items: flex-start; padding: 0 4px; font-size: 15px; line-height: 20px; color: #475569"><span class="ms" aria-hidden="true" style="font-size: 20px">lock</span>You'll pay on IremboPay's secure page. Umo never sees your card or MoMo PIN.</div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="position: absolute; left: 0; right: 0; bottom: {{ kbdHeight }}; padding: 12px 16px {{ ctaPad }} 16px; display: flex; flex-direction: column; gap: 4px">
+      <button type="button" onClick="{{ next }}" aria-disabled="{{ nextDisabled }}" class="tnum" style="width: 100%; height: 56px; border: 0; border-radius: 16px; background: {{ nextBg }}; color: {{ nextFg }}; font-size: 17px; font-weight: 600">{{ nextLabel }}</button>
+      <sc-if value="{{ showAltPay }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ openIrembo }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Pay now instead</button></sc-if>
+    </div>
+    <sc-if value="{{ kbdOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="kbd" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{ kbdHeight }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #475569"><span style="font-size: 13px; font-weight: 600">System keyboard</span><span style="font-size: 12px">{{ kbdLabel }}</span></div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ logoOpen }}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Cancel" onClick="{{ closeLogo }}" class="a-fade" style="position: absolute; inset: 0; border: 0; background: rgba(15,23,42,0.4); z-index: 5"></button>
+    <div class="a-sheet" style="position: absolute; left: 8px; right: 8px; bottom: 30px; display: flex; flex-direction: column; gap: 8px; z-index: 6">
+      <div style="border-radius: 16px; background: #FFFFFF; overflow: hidden">
+        <div style="padding: 12px 16px; text-align: center; font-size: 13px; line-height: 18px; color: #475569; border-bottom: 1px solid #E9ECF1">Square images look best. Up to 2 MB; we shrink bigger photos for you.</div>
+        <button type="button" onClick="{{ addLogo }}" style="width: 100%; height: 56px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; border-bottom: 1px solid #E9ECF1">Take photo</button>
+        <button type="button" onClick="{{ addLogo }}" style="width: 100%; height: 56px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; border-bottom: 1px solid #E9ECF1">Choose from Photos</button>
+        <button type="button" onClick="{{ addLogo }}" style="width: 100%; height: 56px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px">Choose a file</button>
+        <sc-if value="{{ hasLogo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ removeLogo }}" style="width: 100%; height: 56px; border: 0; border-top: 1px solid #E9ECF1; background: transparent; color: #DC2626; font-size: 17px">Remove logo</button></sc-if>
+      </div>
+      <button type="button" onClick="{{ closeLogo }}" style="height: 56px; border: 0; border-radius: 16px; background: #FFFFFF; color: #1D4ED8; font-size: 17px; font-weight: 600">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ iremboOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; background: rgba(15,23,42,0.4); z-index: 5"></div>
+    <div role="dialog" aria-label="IremboPay checkout" class="a-sheet" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; background: #FFFFFF; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; z-index: 6">
+      <div style="height: 20px; display: flex; justify-content: center; align-items: center"><span style="width: 36px; height: 5px; border-radius: 3px; background: #CBD5E1"></span></div>
+      <div style="height: 52px; padding: 0 8px; display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; align-items: center; border-bottom: 1px solid #E9ECF1">
+        <button type="button" onClick="{{ closeIrembo }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 500; text-align: left; padding: 0 8px">Close</button>
+        <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 15px; line-height: 20px; font-weight: 600">IremboPay</span><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: #475569"><span class="ms" aria-hidden="true" style="font-size: 14px">lock</span>Secure page</span></div>
+        <div></div>
+      </div>
+      <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+        <div style="flex: 1; border-radius: 16px; border: 2px dashed #CBD5E1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center">
+          <span class="ms" aria-hidden="true" style="font-size: 32px; color: #475569">web</span>
+          <span style="font-size: 17px; line-height: 22px; font-weight: 600">IremboPay's checkout loads here</span>
+          <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">Their page, in an in-app browser, for invoice [number] · {{ dueValue }}. Umo doesn't draw or control it.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: #F7F8FA">
+          <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Prototype only · pretend IremboPay answers</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button type="button" onClick="{{ simPaid }}" style="height: 48px; border: 0; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CBD5E1; font-size: 15px; font-weight: 600">Paid</button>
+            <button type="button" onClick="{{ simFailed }}" style="height: 48px; border: 0; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CBD5E1; font-size: 15px; font-weight: 600">Failed</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPending }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" role="status" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; text-align: center">
+      <span class="spin" aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; border: 3px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Confirming your payment</span>
+      <span style="font-size: 15px; line-height: 20px; color: #475569">IremboPay usually answers in a few seconds. Don't pay again: we keep checking even if you close the app.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPaid }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; text-align: center">
+      <span class="ms fill" aria-hidden="true" style="font-size: 48px; color: #166534">check_circle</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Payment received</span>
+      <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">{{ dueValue }} paid for {{ selName }}. Invoice [number] is in Administration. {{ bizName }} is ready.</span>
+    </div>
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 34px"><a href="Main.dc.html" style="height: 56px; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Open {{ bizName }}</a></div>
+  </sc-if>
+
+  <sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; text-align: center">
+      <span class="ms" aria-hidden="true" style="font-size: 48px; color: #B91C1C">error</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Payment didn't go through</span>
+      <span style="font-size: 15px; line-height: 20px; color: #475569">You weren't charged. Your business details are saved, so you can try again or pick another plan.</span>
+    </div>
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 30px; display: flex; flex-direction: column; gap: 4px">
+      <button type="button" onClick="{{ openIrembo }}" style="height: 56px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600">Try again</button>
+      <button type="button" onClick="{{ toPlan }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Choose another plan</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isTrialDone }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; text-align: center">
+      <span class="ms fill" aria-hidden="true" style="font-size: 48px; color: #166534">redeem</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Your free trial has started</span>
+      <span style="font-size: 15px; line-height: 20px; color: #475569">Full access until [trial end date]. Pay any time from Administration to keep going after that.</span>
+    </div>
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 34px"><a href="Main.dc.html" style="height: 56px; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Open {{ bizName }}</a></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'business', focus: null, bizName: 'Kigali Heights Lounge', tin: '108234567', logo: false, logoOpen: false, addr: 'KG 7 Ave, Kacyiru', bizPhone: '0788 123 456', email: '', currency: 'RWF', momo: '', momoName: '', plan: null, qty: 1, irembo: false, outcome: null };
+  }
+  componentWillUnmount() { [this.t1, this.tb].forEach(clearTimeout); }
+  renderVals() {
+    const s = this.state;
+    const steps = ['business', 'contact', 'plan', 'review'];
+    const stepNo = steps.indexOf(s.step) + 1;
+    const plans = [
+      { id: 'a', name: '[Plan name]', price: 'RWF [price] / month', desc: '[What this plan includes, from the server]', trial: '[N]-day free trial', hasTrial: true },
+      { id: 'b', name: '[Plan name]', price: 'RWF [price] / month', desc: '[What this plan includes, from the server]', hasTrial: false },
+      { id: 'c', name: '[Plan name]', price: 'RWF [price] / year', desc: '[What this plan includes, from the server]', hasTrial: false }
+    ];
+    const sel = plans.find((p) => p.id === s.plan) || null;
+    const okMap = { business: s.bizName.trim().length >= 3 && s.tin.replace(/\D/g, '').length >= 3, contact: s.addr.trim().length >= 3 && s.bizPhone.replace(/\D/g, '').length === 10, plan: !!sel, review: true };
+    const can = okMap[s.step];
+    const f = s.focus;
+    const numeric = f === 'tin' || f === 'phone' || f === 'momo';
+    const kbd = f ? (numeric ? 291 : 336) : 0;
+    const kbdLabels = { name: 'Letters · Words capitalised · Next', tin: 'Number pad · accessory bar: ↑ ↓ Done', addr: 'Letters · address suggestions · Next', phone: 'Number pad · accessory bar: ↑ ↓ Done', email: 'Email keyboard · no autocorrect · Next', momo: 'Number pad · accessory bar: ↑ ↓ Done', momoName: 'Letters · Words capitalised · Done' };
+    const ring = (k) => f === k ? '2px #2563EB' : '1px #8190A5';
+    const bg = (k) => f === k ? '#FFFFFF' : '#FFFFFF';
+    const focus = (k) => () => { clearTimeout(this.tb); this.setState({ focus: k }); };
+    const set = (k) => (e) => this.setState({ [k]: e.target.value });
+    const trialPlan = sel ? sel.hasTrial : false;
+    let nextLabel = 'Continue';
+    if (s.step === 'review') nextLabel = trialPlan ? 'Start free trial' : 'Pay ' + (s.qty > 1 ? 'RWF [total]' : 'RWF [price]') + ' with IremboPay';
+    const ctaHeightExtra = s.step === 'review' && trialPlan ? 52 : 0;
+    return {
+      inForm: steps.indexOf(s.step) >= 0,
+      isBusiness: s.step === 'business', notBusiness: s.step !== 'business', isContact: s.step === 'contact', isPlan: s.step === 'plan', isReview: s.step === 'review',
+      isPending: s.step === 'pending', isPaid: s.step === 'paid', isFailed: s.step === 'failed', isTrialDone: s.step === 'trialDone',
+      stepText: 'Business setup · step ' + stepNo + ' of 4', bars: [1, 2, 3, 4].map((i) => ({ bg: i <= stepNo ? '#1D4ED8' : 'rgba(15,23,42,0.16)' })),
+      back: () => this.setState({ step: steps[Math.max(0, stepNo - 2)], focus: null }),
+      bizName: s.bizName, tin: s.tin, addr: s.addr, bizPhone: s.bizPhone, email: s.email, momo: s.momo, momoName: s.momoName,
+      onName: set('bizName'), onTin: (e) => this.setState({ tin: e.target.value.replace(/\D/g, '').slice(0, 12) }), onAddr: set('addr'), onEmail: set('email'), onMomoName: set('momoName'),
+      onBizPhone: (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 10); this.setState({ bizPhone: [d.slice(0, 4), d.slice(4, 7), d.slice(7, 10)].filter(Boolean).join(' ') }); },
+      onMomo: (e) => this.setState({ momo: e.target.value.replace(/\D/g, '').slice(0, 8) }),
+      focusName: focus('name'), focusTin: focus('tin'), focusAddr: focus('addr'), focusPhone: focus('phone'), focusEmail: focus('email'), focusMomo: focus('momo'), focusMomoName: focus('momoName'),
+      blurField: () => { this.tb = setTimeout(() => this.setState({ focus: null }), 180); },
+      bgName: bg('name'), ringName: ring('name'), bgTin: bg('tin'), ringTin: ring('tin'), bgAddr: bg('addr'), ringAddr: ring('addr'), bgPhone: bg('phone'), ringPhone: ring('phone'), bgEmail: bg('email'), ringEmail: ring('email'), bgMomo: bg('momo'), ringMomo: ring('momo'), bgMomoName: bg('momoName'), ringMomoName: ring('momoName'),
+      hasLogo: s.logo, logoTitle: s.logo ? 'Logo added' : 'Add your logo', logoSub: s.logo ? 'Shown on receipts and the POS. Tap it to change or remove it.' : 'Optional. Shown on receipts and the POS; until then we use your initials.', logoAria: s.logo ? 'Change logo' : 'Add logo, optional', logoBorder: s.logo ? '0' : '2px dashed #8190A5', logoBg: s.logo ? '#1E2A6E' : '#FFFFFF', logoInk: s.logo ? '#EFBE35' : '#475569', logoBadgeIcon: s.logo ? 'edit' : 'photo_camera', bizInitials: s.bizName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''), removeLogo: () => this.setState({ logo: false, logoOpen: false }),
+      logoOpen: s.logoOpen, openLogo: () => this.setState({ logoOpen: true, focus: null }), closeLogo: () => this.setState({ logoOpen: false }), addLogo: () => this.setState({ logo: true, logoOpen: false }),
+      currencies: ['RWF', 'USD', 'More'].map((c) => { const on = s.currency === c; return { label: c, checked: on ? 'true' : 'false', bg: on ? '#2563EB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0F172A', weight: on ? '600' : '500', pick: () => this.setState({ currency: c === 'More' ? s.currency : c }) }; }),
+      plans: plans.map((p) => { const on = s.plan === p.id; return { ...p, checked: on ? 'true' : 'false', bg: on ? '#EFF6FF' : '#FFFFFF', ring: on ? '2px #2563EB' : '1px #8190A5', icon: on ? 'check_circle' : 'radio_button_unchecked', fill: on ? 1 : 0, iconColor: on ? '#2563EB' : '#8190A5', pick: () => this.setState({ plan: p.id }) }; }),
+      qty: String(s.qty), qtyDown: () => this.setState({ qty: Math.max(1, s.qty - 1) }), qtyUp: () => this.setState({ qty: Math.min(20, s.qty + 1) }),
+      selName: '[Plan name]', selTrial: trialPlan, selPaid: !trialPlan,
+      reviewTitle: trialPlan ? 'Start your free trial' : 'Review and pay',
+      dueLabel: trialPlan ? 'Due today' : 'Total today', dueValue: trialPlan ? 'RWF 0' : (s.qty > 1 ? 'RWF [total]' : 'RWF [price]'),
+      showAltPay: s.step === 'review' && trialPlan,
+      kbdOpen: kbd > 0, kbdHeight: kbd + 'px', kbdLabel: kbdLabels[f] || '', ctaPad: kbd > 0 ? '12px' : '34px',
+      scrollBottom: (kbd + (kbd > 0 ? 80 : 102) + ctaHeightExtra) + 'px',
+      nextLabel, nextBg: can ? '#2563EB' : '#FFFFFF', nextFg: can ? '#FFFFFF' : '#475569', nextDisabled: can ? 'false' : 'true',
+      next: () => {
+        if (!can) return;
+        if (s.step === 'review') { if (trialPlan) this.setState({ step: 'trialDone' }); else this.setState({ irembo: true }); return; }
+        this.setState({ step: steps[stepNo], focus: null });
+      },
+      iremboOpen: s.irembo,
+      openIrembo: () => this.setState({ irembo: true, step: s.step === 'failed' ? 'review' : s.step }),
+      closeIrembo: () => { this.setState({ irembo: false, step: 'pending' }); this.t1 = setTimeout(() => this.setState({ step: this.state.outcome === 'paid' ? 'paid' : 'failed' }), 1500); },
+      simPaid: () => { this.setState({ irembo: false, outcome: 'paid', step: 'pending' }); this.t1 = setTimeout(() => this.setState({ step: 'paid' }), 1500); },
+      simFailed: () => { this.setState({ irembo: false, outcome: 'failed', step: 'pending' }); this.t1 = setTimeout(() => this.setState({ step: 'failed' }), 1500); },
+      toPlan: () => this.setState({ step: 'plan', outcome: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

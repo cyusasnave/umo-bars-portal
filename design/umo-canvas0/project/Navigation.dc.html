@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+input::placeholder{color:#5E6E84}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:0;padding:8px 6px 26px 6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 -0.5px 0 rgba(15,23,42,0.10),0 -6px 18px rgba(15,23,42,0.05);box-sizing:border-box;z-index:3}
+.btab{min-width:0;border:0;background:transparent;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;color:#64748B;font-size:12px;line-height:14px;font-weight:500;letter-spacing:0;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.btab .ms{width:auto;height:auto;border-radius:0;background:transparent;font-size:26px;transition:color 150ms ease,transform 120ms cubic-bezier(0.2,0.8,0.2,1)}
+.btab:active .ms{transform:scale(0.92)}
+.btab.on{background:transparent;color:#2563EB;font-weight:600}
+.btab.on .ms{background:transparent;color:#2563EB}
+</style>
+</helmet>
+<div style="width: 1360px; height: 1400px; box-sizing: border-box; padding: 56px 48px; background: #EEF1F5; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Navigation</h1>
+    <p style="margin: 0; max-width: 980px; font-size: 17px; line-height: 24px; color: #475569">Five tabs, each with its own stack and scroll position. Tab roots open with a large title, the avatar and, where it matters, the alerts bell. Drill-downs push with a back button named after the previous screen. Full-screen forms hide the tab bar. The status-bar area is left empty on purpose.</p>
+    <p style="margin: 0; max-width: 980px; font-size: 17px; line-height: 24px; color: #475569">The tab bar is simple and full width: white at 92% with a light blur, a hairline on top and a soft upward shadow, 84 px tall including the home-indicator area. Content scrolls under it and fades softly over the last 130 px, so lists never end in a hard edge. Five equal tabs, each a 26 pt icon over a 12 pt label on one line. The selected tab only changes colour: its icon fills and the icon and label turn app blue. No pill, circle or underline. The bar never hides on scroll; with Reduce Transparency it turns solid white.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 393px); gap: 32px">
+
+    <div style="width: 393px; height: 852px; border-radius: 48px; background: #F7F8FA; overflow: hidden; position: relative; box-shadow: 0 0 0 1px #D5DCE5">
+      <div style="height: 54px"></div>
+      <div style="height: 48px; padding: 0 8px; display: flex; justify-content: flex-end; align-items: center; gap: 4px">
+        <button type="button" aria-label="Alerts, 6 products out of stock" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; position: relative; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">notifications</span><span class="tnum" style="position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: #DC2626; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-sizing: border-box">6</span></button>
+        <button type="button" aria-label="Account, Aimable Nkurunziza" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center"><span style="width: 36px; height: 36px; border-radius: 18px; background: #DBEAFE; color: #1D4ED8; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">AN</span></button>
+      </div>
+      <div style="padding: 0 16px 12px 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Finance</div>
+        <div style="display: flex"><button type="button" style="height: 36px; border: 0; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 1px #E9ECF1; padding: 0 8px 0 16px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px">Today<span class="ms" aria-hidden="true" style="font-size: 18px">expand_more</span></button></div>
+      </div>
+      <div style="margin: 0 16px; background: #FFFFFF; border-radius: 16px; border: 1px solid #E9ECF1">
+        <div style="min-height: 64px; padding: 8px 12px 8px 16px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #E9ECF1"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Payments received</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">RWF 412,500 · 9 payments</span></span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+        <div style="min-height: 64px; padding: 8px 12px 8px 16px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #E9ECF1"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Payments made</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">RWF 156,500 · 3 payments</span></span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+        <div style="min-height: 64px; padding: 8px 12px 8px 16px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #E9ECF1"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Money transfers</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">RWF 200,000 · 1 transfer</span></span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+        <div style="min-height: 64px; padding: 8px 12px 8px 16px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #E9ECF1"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Journal</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">No entries today</span></span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+        <div style="min-height: 64px; padding: 8px 12px 8px 16px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Accounts</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">18 accounts · Cash RWF 1,200,000</span></span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(247,248,250,0) 0%, rgba(247,248,250,0.6) 70%, rgba(247,248,250,0.85) 100%); pointer-events: none"></div>
+      <nav aria-label="Main" class="nav">
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">home</span>Home</a>
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">inventory_2</span>Inventory</a>
+        <a href="#" aria-current="page" class="btab on"><span class="ms fill" aria-hidden="true">account_balance_wallet</span>Finance</a>
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">shield_person</span>Admin</a>
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">bar_chart</span>Reports</a>
+      </nav>
+    </div>
+
+    <div style="width: 393px; height: 852px; border-radius: 48px; background: #F7F8FA; overflow: hidden; position: relative; box-shadow: 0 0 0 1px #D5DCE5">
+      <div style="background: rgba(255,255,255,0.94); box-shadow: 0 1px 0 #E9ECF1; padding-bottom: 10px">
+        <div style="height: 54px"></div>
+        <div style="height: 48px; padding: 0 4px; display: grid; grid-template-columns: 120px minmax(0, 1fr) 120px; align-items: center">
+          <a href="#" style="height: 48px; display: flex; align-items: center; gap: 0; color: #2563EB; text-decoration: none; font-size: 17px; font-weight: 500"><span class="ms" aria-hidden="true" style="font-size: 30px">chevron_left</span>Finance</a>
+          <div style="text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Payments made</div>
+          <div style="display: flex; justify-content: flex-end">
+            <button type="button" aria-label="Filter" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 24px">tune</span></button>
+            <button type="button" aria-label="New payment" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #2563EB; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 26px">add</span></button>
+          </div>
+        </div>
+        <div style="padding: 4px 16px 0 16px">
+          <div style="height: 48px; border-radius: 12px; background: #F1F5F9; display: flex; align-items: center; gap: 8px; padding: 0 12px">
+            <span class="ms" aria-hidden="true" style="font-size: 20px; color: #475569">search</span>
+            <input aria-label="Search payments" placeholder="Search payments, suppliers, notes" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 17px; outline: none">
+          </div>
+        </div>
+        <div style="padding: 10px 16px 0 16px; display: flex; gap: 8px; overflow: hidden">
+          <button type="button" aria-pressed="true" style="height: 36px; border: 0; border-radius: 18px; background: #2563EB; color: #FFFFFF; padding: 0 16px; font-size: 15px; font-weight: 600; white-space: nowrap">This week</button>
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500; white-space: nowrap">This month</button>
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500; white-space: nowrap">All</button>
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500; white-space: nowrap">Custom</button>
+        </div>
+      </div>
+      <div style="padding: 16px 16px 0 16px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; padding: 0 16px"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Thu 26/11</span><span class="tnum" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">RWF 245,000</span></div>
+        <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #E9ECF1">
+          <div style="min-height: 72px; padding: 12px 12px 12px 16px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #E9ECF1"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Staff wages</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">PM-0412 · Bank of Kigali · 10:05</span></span><span class="tnum" style="font-size: 17px; line-height: 22px; font-weight: 600">RWF 210,000</span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+          <div style="min-height: 72px; padding: 12px 12px 12px 16px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Water bill</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">PM-0411 · MoMo · 09:12</span></span><span class="tnum" style="font-size: 17px; line-height: 22px; font-weight: 600">RWF 35,000</span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 16px 0 16px"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Wed 25/11</span><span class="tnum" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">RWF 42,000</span></div>
+        <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #E9ECF1">
+          <div style="min-height: 72px; padding: 12px 12px 12px 16px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Cleaning supplies</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">PM-0409 · Cash · 16:48</span></span><span class="tnum" style="font-size: 17px; line-height: 22px; font-weight: 600">RWF 42,000</span><span class="ms" aria-hidden="true" style="font-size: 20px; color: #8190A5">chevron_right</span></div>
+        </div>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(247,248,250,0) 0%, rgba(247,248,250,0.6) 70%, rgba(247,248,250,0.85) 100%); pointer-events: none"></div>
+      <nav aria-label="Main" class="nav">
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">home</span>Home</a>
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">inventory_2</span>Inventory</a>
+        <a href="#" aria-current="page" class="btab on"><span class="ms fill" aria-hidden="true">account_balance_wallet</span>Finance</a>
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">shield_person</span>Admin</a>
+        <a href="#" class="btab"><span class="ms" aria-hidden="true">bar_chart</span>Reports</a>
+      </nav>
+    </div>
+
+    <div style="width: 393px; height: 852px; border-radius: 48px; background: #F7F8FA; overflow: hidden; position: relative; box-shadow: 0 0 0 1px #D5DCE5">
+      <div style="height: 54px"></div>
+      <div style="height: 48px; padding: 0 4px; display: grid; grid-template-columns: 100px minmax(0, 1fr) 100px; align-items: center">
+        <button type="button" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 500; text-align: left; padding: 0 12px">Cancel</button>
+        <div style="text-align: center; font-size: 17px; line-height: 22px; font-weight: 600">New payment</div>
+        <div></div>
+      </div>
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Amount</span>
+          <div style="height: 64px; border-radius: 12px; border: 2px solid #2563EB; background: #FFFFFF; padding: 0 16px; display: flex; align-items: center; gap: 12px; box-sizing: border-box"><span style="font-size: 17px; font-weight: 600; color: #475569">RWF</span><span class="tnum" style="flex: 1; text-align: right; font-size: 28px; font-weight: 700">18,500</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Payment for</span>
+          <div style="height: 52px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 16px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 17px">Ice and lemons</span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #475569">unfold_more</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Payment mode</span>
+          <div style="height: 60px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 16px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Cash</span><span class="tnum" style="font-size: 13px; line-height: 18px; color: #475569">RWF 1,200,000 → RWF 1,181,500</span></span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #475569">unfold_more</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Date</span>
+          <div style="height: 52px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 16px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 17px">Today · Sat 28/11</span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #475569">calendar_today</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Narration</span><span style="font-size: 15px; line-height: 20px; color: #475569">Optional</span></div>
+          <div style="height: 52px; border-radius: 12px; border: 1px solid #8190A5; background: #F8FAFC; padding: 0 16px; display: flex; align-items: center; font-size: 17px; color: #5E6E84">What was it for?</div>
+        </div>
+      </div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; padding: 12px 16px 34px 16px">
+        <button type="button" class="tnum" style="width: 100%; height: 52px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600">Save payment · RWF 18,500</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 393px); gap: 32px; font-size: 15px; line-height: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Tab root</span><span style="color: #475569">Large title collapses on scroll. Bell only for users who can create purchases; badge counts, never decorates. The gear on Home opens Settings; Administration is its own tab, labelled Admin. Actions that create something carry a blue + badge on their circle. Hub rows show a real figure for the chosen period.</span></div>
+    <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Drill-down list</span><span style="color: #475569">Back is labelled with the previous title; edge-swipe and Android predictive back work too. Search and period chips pin under the bar; the bar turns opaque with a hairline once content scrolls beneath it. One add action, in the bar.</span></div>
+    <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Full-screen form</span><span style="color: #475569">Tab bar hidden. Cancel top-left (asks before discarding typed input). The primary action lives in the sticky bar at thumb height and carries the figure, so the nav bar has no second Save.</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home and account specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1400px; height: 2600px; box-sizing: border-box; padding: 56px 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Specs · Home and account</h1>
+    <p style="margin: 0; max-width: 1000px; font-size: 17px; line-height: 24px; color: #475569">Where every figure on Home comes from, how the period works, what the Settings screen does, who sees what, and the portal behaviours we deliberately don't copy. Existing API only.</p>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Figures · GET /core/report/daily-report?startDate=yyyy-MM-dd&amp;endDate=yyyy-MM-dd → data.daily_report</h2>
+    <div style="display: grid; grid-template-columns: 260px 380px minmax(0, 1fr); font-size: 15px; line-height: 20px">
+      <div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">On Home</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Field</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Notes</div>
+      <sc-for list="{{ figures }}" as="f" hint-placeholder-count="10">
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">{{ f.what }}</div><div class="tnum" style="padding: 8px 16px 8px 0; border-top: 1px solid #E9ECF1">{{ f.field }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ f.note }}</div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Out-of-stock button</h2>
+      <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ attention }}" as="a" hint-placeholder-count="4">
+          <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ a.what }}</span><span class="tnum" style="color: #475569">{{ a.how }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Period</h2>
+      <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ period }}" as="p" hint-placeholder-count="6">
+          <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ p.what }}</span><span class="tnum" style="color: #475569">{{ p.how }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Settings screen</h2>
+    <div style="display: grid; grid-template-columns: 220px 420px minmax(0, 1fr); font-size: 15px; line-height: 20px">
+      <div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Row</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Call</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Behaviour</div>
+      <sc-for list="{{ account }}" as="r" hint-placeholder-count="8">
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">{{ r.row }}</div><div class="tnum" style="padding: 8px 16px 8px 0; border-top: 1px solid #E9ECF1">{{ r.call }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ r.how }}</div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Who sees what</h2>
+      <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ perms }}" as="p" hint-placeholder-count="5">
+          <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ p.what }}</span><span style="color: #475569">{{ p.rule }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Refresh, states and colour</h2>
+      <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ states }}" as="p" hint-placeholder-count="6">
+          <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ p.what }}</span><span class="tnum" style="color: #475569">{{ p.how }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Portal behaviours we don't copy</h2>
+      <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ notCopied }}" as="n" hint-placeholder-count="7">
+          <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ n.what }}</span><span style="color: #475569">{{ n.instead }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Questions before code</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ questions }}" as="q" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ q.title }}</span><span style="color: #475569">{{ q.body }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":2600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      figures: [
+        { what: 'Welcome title', field: 'user/configuration · activeBusiness.name', note: 'The portal’s key "welcome to" (en, fr, rw exist) on the top line, level with the floating buttons, and the business name under it as the large title. No subtitle.' },
+        { what: 'Total sales', field: 'totals.sales', note: 'Hero figure, in full: RWF 1,284,500. Opens the breakdown.' },
+        { what: 'Figure icons', field: 'same icons as the portal dashboard cards', note: 'A 32 pt soft tile (9 pt corners) before each figure: Total sales trending_up and Paid account_balance_wallet on green #ECFDF3 / #15803D, Credits credit_card on amber #FFFBEB / #B45309, Credit payments handshake on blue #EFF6FF / #2563EB. Servers lead with a 36 pt initials avatar. Icons are one outline style, 400 weight. After scrolling, a soft fade in the page colour sits behind the status bar and the floating buttons.' },
+        { what: 'Total sales breakdown', field: 'categories[] where sales > 0 · {name, sales}', note: 'Ranked bars, one hue, share in %. Sorted by amount.' },
+        { what: 'Paid', field: 'totals.paid_with_loans', note: 'Breakdown: categories[].paid > 0 plus a Credit payments line for loan_payments. With a credit category: categories[].paid_with_loans (can be negative).' },
+        { what: 'Credits', field: 'totals.credit · credit_holders[]', note: 'Breakdown per holder: name, Client or Server tag (is_server), amount, then credits[] as "server · note" with each amount. Links to Reports › Client loans.' },
+        { what: 'Credit payments', field: 'totals.loan_payments', note: 'No breakdown in the API, so the row doesn’t open.' },
+        { what: 'BY PAYMENT METHOD', field: 'ledgers[] · {name, amount, categories[]}', note: 'One white card, one row per mode: a neutral grey icon circle, the mode name with its share of paid under it, the amount in full and a chevron. No coloured or sideways-scrolling cards (user’s call 29/11: they drew too much attention). Any number of modes fits. Tapping a row opens its categories in a sheet. With a credit category the API sends no ledger categories, so the sheet shows the total only.' },
+        { what: 'BY SERVER', field: 'servers[] · {name, paid, loans, categories[]}', note: 'Row shows paid; meta shows the server’s credits; expands to categories and Credit payments.' },
+        { what: 'BY SERVER · credit category', field: 'servers[] · {sales, credit, loans, to_hand_in, to_hand_in_categories}', note: 'Only when daily_report.credit_category is set; the row amount is to_hand_in, labelled Paid as on the portal. Expanded: Sales, − Credits, + Credit payments, Paid. A negative Paid shows in red with a minus sign.' },
+        { what: 'Currency', field: '/administration/user/configuration · activeBusiness.currency.code', note: 'Every amount is "CODE 1,234", whole numbers without decimals; empty or NaN shows "CODE 0".' }
+      ],
+      attention: [
+        { what: 'Source', how: 'GET /core/report/out-of-stock-alerts?page=1&size=10 → pagination.totalElements for the badge; the sheet pages on with size=10 as you scroll.' },
+        { what: 'Look', how: 'Over the blue header it is a bare white cart icon (22 pt, 48 pt tap area). Once Home scrolls 96 pt, as the first card reaches it, it fades into a white 40 pt circle with a dark icon (200 ms). The account button stays a white circle.' },
+        { what: 'Dot', how: 'A small red dot with a white ring when anything is out of stock. Screen readers hear the count; at zero the button disappears, as on the portal.' },
+        { what: 'Sheet', how: 'Each row: productImage as a 44 pt tile (a grey inventory_2 product icon when there is none), the product name, a red “Out of stock” status with an icon, the code, and Purchase, which opens a new purchase with productId (and productVariantId) filled in. The API sends no quantity, so no count is shown.' },
+        { what: 'Who sees it', how: 'Only users with CREATE on /inventory/purchases.' },
+        { what: 'Refresh', how: 'After a purchase, return, stock adjustment or sale edit, and whenever Home refreshes.' }
+      ],
+      period: [
+        { what: 'Presets', how: 'Eight tiles in two columns (60 pt, 14 pt corners, #F1F5F9): Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year, Last year, as on the portal, each with its dates. The current one is blue-tinted with a 1.5 pt blue edge and a check. One tap applies and closes.' },
+        { what: 'Custom range', how: 'From and To rows that start on the current period’s dates. Tapping a date opens the phone’s own date picker inline: on iOS the system date wheel (day, month, year; CupertinoDatePicker in date mode), on Android the system Material date range picker (showDateRangePicker). Dates after the business date are greyed and spring back; To can’t be before From. A “Show 3/11 – 9/11 · 7 days” button appears once a date changes.' },
+        { what: 'Business day', how: 'GET /core/business-day → cutoffTime and timezone. The date is worked out on the phone (before the cutoff it is still yesterday) and checked every 60 s, so Today rolls over at the cutoff.' },
+        { what: 'Query', how: 'startDate and endDate as inclusive business dates, yyyy-MM-dd.' },
+        { what: 'Button label', how: 'Above the sales card: "Today · Sat 28/11", "Last 7 days · 22/11 – 28/11", or the custom range. The period stays for the session, per business.' }
+      ],
+      account: [
+        { row: 'Opening', call: 'none', how: 'The gear button at the top right of Home (bare white icon on the blue header, white circle once scrolled, like the out-of-stock button). It pushes a full Settings screen (slides in from the right, back chevron top left, large title). Switch business, Language and Change passcode open as sheets over it.' },
+        { row: 'Header', call: 'JWT fullName, authorities[0]', how: 'Initials avatar, name, role in words, phone.' },
+        { row: 'Business', call: 'GET /administration/business/user', how: 'Only when user/configuration says assignedToMultipleBusinesses; otherwise the business is shown without Switch.' },
+        { row: 'Switch business', call: 'POST /administration/business/activate/{id}', how: 'Closes the sheet and Settings, back on Home, reloads data in place with a skeleton (no app restart), then a toast names the business.' },
+        { row: 'Settings · Language', call: 'none · Accept-Language header', how: 'English, Français, Kinyarwanda with flags; saved on the phone; strings switch without signing out.' },
+        { row: 'Settings · App version', call: 'app build info', how: 'Read-only row: version and build, e.g. 1.0.0 (12), for support calls.' },
+        { row: 'Change password', call: 'PATCH /auth/user/update-password {currentPassword, newPassword, confirmationPassword}', how: 'Full screen on Home’s #EEF1F9 background (not the auth backdrop), built with Canvas 1’s onboarding pieces: the floating glass back button, a 28 pt title with a one-line subtitle, 56 pt glass fields with a leading icon (key, lock, lock), an eye on each, “Both passwords match”, and the 56 pt button at the bottom that rises with the keyboard. Server rule message under the field; toast on success.' },
+        { row: 'Change passcode', call: 'PATCH /auth/user/update-passcode {currentPasscode, newPasscode, confirmationPasscode}', how: 'Keypad sheet: current → new → again. Changes the POS passcode too.' },
+        { row: 'Lock now', call: 'none', how: 'Opens Canvas 1’s unlock screen; tokens stay.' },
+        { row: 'Sign out', call: 'none (the portal makes no server call)', how: 'Alert first. Removes both tokens from secure storage, then Welcome.' },
+        { row: 'Umo staff', call: 'super-admin or support role', how: 'Staff open on their own tabs (Home, Customers, Plans, Apps, Resources) on Canvas 8, not through Settings.' }
+      ],
+      perms: [
+        { what: 'Home', rule: 'Not gated, like the portal’s /dashboard. Everyone with portal access sees it.' },
+        { what: 'Bell, out-of-stock sheet, Purchase', rule: 'CREATE on /inventory/purchases. Hidden while the check is pending (the portal shows it first, then hides).' },
+        { what: 'All client loans link', rule: 'Shown only with READ on /reports/client-loans.' },
+        { what: 'Admin tab', rule: 'READ on any /administration route; without it the tab bar has four tabs. No Administration row in Settings any more.' },
+        { what: 'Staff tabs', rule: 'Super-admin and support roles get Canvas 8’s tab bar instead of the business tabs.' }
+      ],
+      states: [
+        { what: 'Layout (direction B, user’s pick 2026-11-28)', how: 'Light #EEF1F9 page with two soft rotated shapes behind the content. Fixed top bar: the Umo mark (blue UM with the gold sun, 40 pt tall, decorative) at the left, centred “Home”, out-of-stock button with a red count and the settings button. A centred greeting by time of day, “Good evening, Aimable”, with the business switcher in app blue under it. Four round quick actions with two-word labels: Open tabs (with the open count), New purchase, Payment made, Client loans. Actions that create something (New purchase, Payment made) carry a blue + badge at the bottom right of the circle, so they read as “add” at a glance; the other two open a list. The period sits above the sales card as a blue text button, “Today · Sat 28/11” with a chevron, 44 pt tall, aligned to the right edge of the card; it stays visible while figures load. A “Today’s sales” card with its title, a dashed divider and the four figures with their portal icons; Total sales, Paid and Credits open their breakdown sheet and show a chevron after their label so they read as tappable (user’s call 29/11); Credit payments has no breakdown, so no chevron. Payment methods as one white card of rows; Servers as a white card with initials avatars. A plain white tab bar, five equal tabs (Home, Inventory, Finance, Admin, Reports; Orders lives inside Inventory and Administration is its own tab since 29/11), no raised button: grey outline icons with labels, the current tab in app blue with a filled icon, lifted by a soft shadow instead of a line. No Hide figures control (removed at the user’s request); amounts always show.' },
+        { what: 'First load', how: 'Skeleton in the real shapes: hero card, mode bar, rows.' },
+        { what: 'Refresh', how: 'Pull down, coming back to the app, a new period or business. Figures stay on screen, dimmed to 70%, until the new ones arrive. No “Updated …” line under the figures (user’s call); the system pull-to-refresh spinner is the only cue.' },
+        { what: 'Sheets', how: 'Every sheet is as tall as its content plus the 34 pt home-indicator margin, so none leaves empty space below (user’s call). A sheet taller than the screen stops 64 pt from the top and scrolls inside.' },
+        { what: 'Error with figures on screen', how: 'Keep them and show an inline notice with Try again; never wipe what the owner is reading.' },
+        { what: 'No connection', how: 'Online only: no figures from earlier. Explains why and offers Try again.' },
+        { what: 'New business', how: 'RWF 0 hero and one empty-state card: what will appear, plus Add your products.' },
+        { what: 'Payment modes', how: 'Neutral rows like every other list: grey icon circle, name, share of paid, amount. No mode colours on Home.' },
+      ],
+      notCopied: [
+        { what: 'An error replaces the whole report', instead: 'Keep figures already on screen; inline notice.' },
+        { what: 'Business switch reloads the whole page', instead: 'Refetch in place with a skeleton and a toast.' },
+        { what: 'Wide tables with a column per category', instead: 'Rows with a total that expand to their categories.' },
+        { what: '"Payment Method" missing from all dictionaries', instead: '"Payment mode" everywhere, translated (Canvas 0 glossary).' },
+        { what: 'rw "Today" mismatch keeps Reset visible', instead: 'Presets compare by id, not by translated label.' },
+        { what: 'Cashiers’ "change credentials" does nothing', instead: 'Password and passcode rows work for every role.' },
+        { what: 'Out-of-stock control vanishes on error', instead: 'Bell stays; the sheet shows the error with Try again.' }
+      ],
+      questions: [
+        { title: 'Decided 28/11', body: 'No comparison chip (one daily-report call, as on the portal). No Needs attention section. Credit-category servers keep the portal’s "Paid" label. Sign-out works like the portal: tokens removed from the phone, no server call. App version shows under Settings.' },
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

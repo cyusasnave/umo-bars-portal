@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Large title on scroll</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes lC{0%{transform:translateY(0)}20%{transform:translateY(0);animation-timing-function:cubic-bezier(0.25,0.6,0.3,1)}45%{transform:translateY(-180px)}70%{transform:translateY(-180px);animation-timing-function:cubic-bezier(0.25,0.6,0.3,1)}85%{transform:translateY(0)}100%{transform:translateY(0)}}
+@keyframes lBig{0%{opacity:1}28%{opacity:1;animation-timing-function:linear}34%{opacity:0}76%{opacity:0;animation-timing-function:linear}82%{opacity:1}100%{opacity:1}}
+@keyframes lSmall{0%{opacity:0;transform:translateY(4px)}32%{opacity:0;transform:translateY(4px);animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}35%{opacity:1;transform:translateY(0)}74%{opacity:1;transform:translateY(0);animation-timing-function:cubic-bezier(0.4,0,1,1)}77%{opacity:0;transform:translateY(4px)}100%{opacity:0;transform:translateY(4px)}}
+@keyframes lFade{0%{opacity:0}24%{opacity:0;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}28%{opacity:1}80%{opacity:1;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}84%{opacity:0}100%{opacity:0}}
+@keyframes lF{0%{left:196px;top:620px;opacity:0;transform:scale(1)}18%{left:196px;top:620px;opacity:0;transform:scale(1)}20%{left:196px;top:620px;opacity:1;transform:scale(1)}45%{left:196px;top:440px;opacity:1;transform:scale(1)}47%{left:196px;top:440px;opacity:0;transform:scale(1)}68%{left:196px;top:360px;opacity:0;transform:scale(1)}70%{left:196px;top:360px;opacity:1;transform:scale(1)}85%{left:196px;top:540px;opacity:1;transform:scale(1)}87%{left:196px;top:540px;opacity:0;transform:scale(1)}100%{left:196px;top:540px;opacity:0;transform:scale(1)}}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="layer">
+    <div style="position: absolute; left: 16px; right: 16px; top: 114px; display: flex; flex-direction: column; gap: 14px; animation:lC 6s linear infinite">
+      <h1 class="bigtitle" style="animation:lBig 6s linear infinite">Payments made</h1>
+      <span class="periodbtn tnum">This week · 29/11 – 5/12<span class="ms" aria-hidden="true">expand_more</span></span>
+      <div class="card" style="overflow: hidden"><div class="orow" style="border-top: 1px solid #E4E4E7; border-top: 0"><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Staff wages</span><span class="amt">RWF 210,000</span></span><span class="om tnum">PM-0412 · Bank of Kigali · 10:05</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Water bill</span><span class="amt">RWF 35,000</span></span><span class="om tnum">PM-0411 · MoMo · 09:12</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Cleaning supplies</span><span class="amt">RWF 42,000</span></span><span class="om tnum">PM-0409 · Cash · 16:48</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Ice and lemons</span><span class="amt">RWF 18,500</span></span><span class="om tnum">PM-0408 · Cash · 15:20</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Generator fuel</span><span class="amt">RWF 32,000</span></span><span class="om tnum">PM-0407 · Cash · 11:02</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Gas refill</span><span class="amt">RWF 24,000</span></span><span class="om tnum">PM-0405 · MoMo · 09:40</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Security</span><span class="amt">RWF 15,000</span></span><span class="om tnum">PM-0402 · Cash · 08:15</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Napkins</span><span class="amt">RWF 6,000</span></span><span class="om tnum">PM-0401 · Cash · 08:02</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div></div>
+    </div>
+    <div class="topfade" style="opacity: 0; animation:lFade 6s linear infinite"></div>
+    <div class="pushbar"><span class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></span><span style="position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 600; pointer-events: none; opacity: 0; animation:lSmall 6s linear infinite">Payments made</span><span class="wbtn" style="margin-right: 8px"><span class="ms" aria-hidden="true">add</span></span></div>
+  </div>
+  <nav aria-label="Main" class="nav" style="z-index: 6"><span class="btab" style=""><span class="ms" aria-hidden="true" style="">home</span>Home</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">inventory_2</span>Inventory</span><span class="btab on" style=""><span class="ms fill" aria-hidden="true" style="">account_balance_wallet</span>Finance</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">shield_person</span>Admin</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">bar_chart</span>Reports</span></nav>
+  <span class="finger" aria-hidden="true" style="animation:lF 6s linear infinite"></span>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

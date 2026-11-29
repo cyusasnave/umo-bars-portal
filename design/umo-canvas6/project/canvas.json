@@ -1,0 +1,74 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T12:00:00Z" },
+  "title": "Umo Bars Portal · 6 Reports",
+  "launch": { "view": "canvas", "page": "flows" },
+  "pages": [
+    { "id": "flows", "name": "Prototype" },
+    { "id": "states", "name": "Screens and states" },
+    { "id": "specs", "name": "Specs" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 393, "h": 852, "title": "Reports · home", "page": "flows", "is_interactive": true },
+    "ReportList.dc.html": { "x": 473, "y": 0, "w": 393, "h": 852, "title": "Inventory report", "page": "flows", "is_interactive": true },
+    "BusinessLoans.dc.html": { "x": 946, "y": 0, "w": 393, "h": 852, "title": "Business loans", "page": "flows", "is_interactive": true },
+    "ClientLoans.dc.html": { "x": 0, "y": 1272, "w": 393, "h": 852, "title": "Client loans", "page": "flows", "is_interactive": true },
+    "ChargedLoans.dc.html": { "x": 473, "y": 1272, "w": 393, "h": 852, "title": "Charged loans · details and revert", "page": "flows", "is_interactive": true },
+    "ChargeForm.dc.html": { "x": 946, "y": 1272, "w": 393, "h": 852, "title": "Charge to employee", "page": "flows", "is_interactive": true },
+    "Statement.dc.html": { "x": 0, "y": 2544, "w": 393, "h": 852, "title": "Balance sheet", "page": "flows", "is_interactive": true },
+    "IncomeStatement.dc.html": { "x": 473, "y": 2544, "w": 393, "h": 852, "title": "Income statement", "page": "flows", "is_interactive": true },
+    "CashFlow.dc.html": { "x": 946, "y": 2544, "w": 393, "h": 852, "title": "Cash flow statement", "page": "flows", "is_interactive": true },
+    "TrialBalance.dc.html": { "x": 1419, "y": 2544, "w": 393, "h": 852, "title": "Trial balance", "page": "flows", "is_interactive": true },
+    "GeneralLedger.dc.html": { "x": 1892, "y": 2544, "w": 393, "h": 852, "title": "General ledger · transactions", "page": "flows", "is_interactive": true },
+
+    "ListPeriod.dc.html": { "x": 0, "y": 0, "w": 393, "h": 852, "title": "Period", "page": "states" },
+    "ListFilter.dc.html": { "x": 473, "y": 0, "w": 393, "h": 852, "title": "Filter · year", "page": "states" },
+    "ListExport.dc.html": { "x": 946, "y": 0, "w": 393, "h": 852, "title": "Export", "page": "states" },
+    "InvProduct.dc.html": { "x": 1419, "y": 0, "w": 393, "h": 852, "title": "Inventory · pick a product", "page": "states" },
+    "ListNoResults.dc.html": { "x": 1892, "y": 0, "w": 393, "h": 852, "title": "No results", "page": "states" },
+    "ListEmpty.dc.html": { "x": 2365, "y": 0, "w": 393, "h": 852, "title": "Nothing in this period", "page": "states" },
+    "ListLoading.dc.html": { "x": 2838, "y": 0, "w": 393, "h": 852, "title": "Loading", "page": "states" },
+
+    "LoansExpanded.dc.html": { "x": 0, "y": 1272, "w": 393, "h": 852, "title": "Client loans · all loans shown", "page": "states" },
+    "LoansFilter.dc.html": { "x": 473, "y": 1272, "w": 393, "h": 852, "title": "Client loans · filter by server", "page": "states" },
+    "ChargedDetail.dc.html": { "x": 946, "y": 1272, "w": 393, "h": 852, "title": "Charged loan details", "page": "states" },
+    "ChargedRevert.dc.html": { "x": 1419, "y": 1272, "w": 393, "h": 852, "title": "Revert this charge?", "page": "states" },
+    "ChargedPasscode.dc.html": { "x": 1892, "y": 1272, "w": 393, "h": 852, "title": "Revert · passcode", "page": "states" },
+    "ChargedReverted.dc.html": { "x": 2365, "y": 1272, "w": 393, "h": 852, "title": "Reverted charge", "page": "states" },
+
+    "ChargeStart.dc.html": { "x": 0, "y": 2544, "w": 393, "h": 852, "title": "Charge · before picking", "page": "states" },
+    "ChargeEmployee.dc.html": { "x": 473, "y": 2544, "w": 393, "h": 852, "title": "Charge · pick employee", "page": "states" },
+    "ChargeSome.dc.html": { "x": 946, "y": 2544, "w": 393, "h": 852, "title": "Charge · some loans unticked", "page": "states" },
+    "ChargePasscode.dc.html": { "x": 1419, "y": 2544, "w": 393, "h": 852, "title": "Charge · passcode", "page": "states" },
+    "ChargeResult.dc.html": { "x": 1892, "y": 2544, "w": 393, "h": 852, "title": "Charge · some skipped", "page": "states" },
+    "ChargeNone.dc.html": { "x": 2365, "y": 2544, "w": 393, "h": 852, "title": "Charge · none charged", "page": "states" },
+
+    "StatementAll.dc.html": { "x": 0, "y": 3816, "w": 393, "h": 852, "title": "Balance sheet · expand all", "page": "states" },
+    "StatementFilter.dc.html": { "x": 473, "y": 3816, "w": 393, "h": 852, "title": "Statement filters", "page": "states" },
+    "StatementExport.dc.html": { "x": 946, "y": 3816, "w": 393, "h": 852, "title": "Statement · export PDF", "page": "states" },
+    "LedgerTransactions.dc.html": { "x": 1419, "y": 3816, "w": 393, "h": 852, "title": "Ledger transactions", "page": "states" },
+    "LedgerFilter.dc.html": { "x": 1892, "y": 3816, "w": 393, "h": 852, "title": "General ledger filters", "page": "states" },
+
+    "Specs.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 4200, "title": "Specs · Reports", "page": "specs" }
+  },
+  "order": [
+    "Main.dc.html", "ReportList.dc.html", "BusinessLoans.dc.html",
+    "ClientLoans.dc.html", "ChargedLoans.dc.html", "ChargeForm.dc.html",
+    "Statement.dc.html", "IncomeStatement.dc.html", "CashFlow.dc.html", "TrialBalance.dc.html", "GeneralLedger.dc.html",
+    "ListPeriod.dc.html", "ListFilter.dc.html", "ListExport.dc.html", "InvProduct.dc.html", "ListNoResults.dc.html", "ListEmpty.dc.html", "ListLoading.dc.html",
+    "LoansExpanded.dc.html", "LoansFilter.dc.html", "ChargedDetail.dc.html", "ChargedRevert.dc.html", "ChargedPasscode.dc.html", "ChargedReverted.dc.html",
+    "ChargeStart.dc.html", "ChargeEmployee.dc.html", "ChargeSome.dc.html", "ChargePasscode.dc.html", "ChargeResult.dc.html", "ChargeNone.dc.html",
+    "StatementAll.dc.html", "StatementFilter.dc.html", "StatementExport.dc.html", "LedgerTransactions.dc.html", "LedgerFilter.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "tLists": { "x": 0, "y": -300, "text": "Reports home, stock and loans", "kind": "title1", "maxW": 1339, "page": "flows" },
+    "tLoans": { "x": 0, "y": 972, "text": "Client loans", "kind": "title1", "maxW": 1339, "page": "flows" },
+    "tFin": { "x": 0, "y": 2244, "text": "Financial reports", "kind": "title1", "maxW": 2285, "page": "flows" },
+    "gLists": { "x": 0, "y": -300, "text": "Report lists", "kind": "title1", "maxW": 3231, "page": "states" },
+    "gLoans": { "x": 0, "y": 972, "text": "Client and charged loans", "kind": "title1", "maxW": 2758, "page": "states" },
+    "gCharge": { "x": 0, "y": 2244, "text": "Charge to employee", "kind": "title1", "maxW": 2758, "page": "states" },
+    "gFin": { "x": 0, "y": 3516, "text": "Financial reports", "kind": "title1", "maxW": 2285, "page": "states" }
+  },
+  "designSystems": []
+}

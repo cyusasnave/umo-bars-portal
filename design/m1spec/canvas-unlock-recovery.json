@@ -1,0 +1,638 @@
+{
+ "screens": [
+  {
+   "name": "Unlock · passcode keypad (lock step: empty, typing, wrong passcode + shake)",
+   "board": "Unlock.dc.html — canvas title '4 · Unlock with passcode' (page 'Prototype flows', x 1419, 393x852, interactive). State step='lock'.",
+   "purpose": "A returning user on this phone unlocks with their 4-digit POS passcode. Canvas note: 'Returning on this phone. 1234 unlocks; anything else shakes and counts down tries. Forgot passcode walks the SMS reset.' Specs route: 'Signed in before and the sign-in is still valid' → 'Passcode unlock (flow 4)'. Splash storyboard: 'saved session → Passcode'.",
+   "stepsAndStates": [
+    "Initial state: step 'lock', entry '', tries 5, err '', shakeN 0, forgot false.",
+    "Empty: 4 hollow dots, error line blank (keeps its 20 pt min height), keypad and bottom links visible. No back button on this step (floathead is empty).",
+    "Typing: each digit fills the next dot; error text clears on every digit press (not on delete). Presses beyond 4 digits are ignored. Delete removes the last digit.",
+    "4th digit: evaluated 220 ms after the press. Board's correct code is '1234' → goes to the Unlocked result (title 'Unlocked').",
+    "Wrong passcode: entry cleared (dots empty), tries decrements, dots row shakes, error shows 'Wrong passcode. 4 tries left.' → '3 tries left.' → '2 tries left.' → 'Wrong passcode. 1 try left.' (singular 'try' when 1 left).",
+    "5th wrong try: error 'Too many wrong tries.' and the screen switches to the locked-out state (separate entry).",
+    "Shake restarts on every wrong try: two identical keyframe classes alternate (odd count = A, even = B) so the animation replays each time.",
+    "tries is not reset when coming back to this step via the back button from the reset flow."
+   ],
+   "copy": [
+    "Avatar initials (sample): AN",
+    "Title (sample name): Welcome back, Aimable",
+    "Subtitle (sample business): Kigali Heights Lounge · your POS passcode",
+    "Dots accessibility label: {n} of 4 digits entered (e.g. '0 of 4 digits entered')",
+    "Error line (wrong, tries left > 1): Wrong passcode. {n} tries left.",
+    "Error line (wrong, 1 left): Wrong passcode. 1 try left.",
+    "Error line (no tries left): Too many wrong tries.",
+    "Keypad keys: 1 2 3 4 5 6 7 8 9 (blank) 0 (delete icon)",
+    "Delete key accessibility label: Delete last digit",
+    "Bottom-left text button: Forgot passcode?",
+    "Bottom-right text link: Use password"
+   ],
+   "layout": [
+    "Frame 393x852, background #F7F8FA with full-bleed background image /_blob/814785c145b79458c886e6aa857549c3 (object-fit cover, drawn behind everything; same image on all auth boards). Font Inter (fallback -apple-system, system-ui). Default text #0F172A. Icons: Material Symbols Rounded, FILL 0, wght 400, GRAD 0, opsz 24 unless noted.",
+    "Screen is a full-height column: floathead (absolute, top 54, height 56, padding 0 8, z 3, empty on this step), then a flex:1 content area, then the bottom links row.",
+    "Content area: padding 110 top, 24 left/right, 24 bottom; children centred horizontally and vertically; gap 24 between header, dots block, keypad.",
+    "Header: column, centred, gap 12, text centred. Avatar circle 64x64, radius 32, fill #DBEAFE, initials #1D4ED8 22 pt weight 700. Text column gap 4: title 22/28 weight 700 letter-spacing -0.02em (-0.44 pt); subtitle 15/20 weight 400 #475569.",
+    "Dots block: column, centred, gap 12. Dots row gap 18; each dot 14x14 radius 7. Filled dot: fill #0F172A with 2 pt inner ring #0F172A. Empty dot: transparent fill with 2 pt inner ring #8190A5.",
+    "Error line under dots: min-height 20, 15/20, colour #B91C1C, centred, polite live region.",
+    "Keypad: grid 3 columns of 76 pt; row gap 12, column gap 28 (total width 284). Digit key 76x76, radius 38, fill #FFFFFF, shadow 0 1 blur 2 rgba(15,23,42,0.08)=#140F172A plus 0 0 0 spread 1 rgba(15,23,42,0.04)=#0A0F172A (hairline), label 28 pt weight 600 tabular figures, colour #0F172A. Position 10 is an empty cell. Delete key 76x76 radius 38, transparent, icon 'backspace' 28 pt centred.",
+    "Bottom links row: padding 0 16 left/right, 30 bottom; space-between. 'Forgot passcode?' text button height 48, horizontal padding 8, colour #1D4ED8, 15 pt weight 400, no fill. 'Use password' link height 48, horizontal padding 8, colour #1D4ED8, 15 pt weight 400, no underline."
+   ],
+   "fields": [
+    "4-digit passcode — in-app keypad only (no system keyboard); return key: none; autofill: none. Specs Fields row: Screen 'Passcodes' · Field '4-digit passcode' · Keyboard 'In-app keypad' · Return key '—' · Autofill '—' · Rule 'Entered twice when created; mismatch shakes and restarts'.",
+    "Validation: auto-submits 220 ms after the 4th digit (no submit button). Wrong-try errors as listed in copy. Limit: Specs timing 'Wrong passcode tries before password (app)' = 5."
+   ],
+   "interactions": [
+    "Digit key → append digit (max 4), clear error; on the 4th digit wait 220 ms then verify.",
+    "Delete key → remove last digit (error text is left as is).",
+    "'Forgot passcode?' → opens the 'Reset your passcode?' bottom sheet over this screen.",
+    "'Use password' → goes to Sign in (SignIn.dc.html, flow 2).",
+    "Correct code → Unlocked result. Wrong code → shake + error + tries countdown. 0 tries → locked-out state."
+   ],
+   "motion": [
+    "Wrong passcode shake on the dots row: 380 ms, cubic-bezier(.36,.07,.19,.97); translateX keyframes 0% 0, 20% -10, 40% +9, 60% -6, 80% +4, 100% 0. Replays on every error (alternating identical animations).",
+    "Verify delay after 4th digit: 220 ms.",
+    "Reduced motion: shake disabled.",
+    "Header on the lock step has no entrance animation."
+   ],
+   "endpoints": [
+    "Verify passcode: POST /auth/passcode/verify/{userId}; tokens refreshed with /auth/user/refresh-token?rotateRefreshToken=true (Specs 'Unlock').",
+    "'Use password' → Sign in flow: POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration (Specs 'Sign in')."
+   ],
+   "notes": [
+    "Board props: only $preview {width 393, height 852}; no other prop variants.",
+    "Name 'Aimable', initials 'AN' and 'Kigali Heights Lounge' are sample values on the board.",
+    "Specs question 'Passcode rules and tries': 'The auth service only requires a passcode to be present; the 4 digits come from the POS. Password sign-ins lock after MAX_LOGIN_ATTEMPTS when ACCOUNT_LOCKING_ENABLED (env). No passcode limit was found, so the app falls back to password sign-in after 5 wrong tries. OK?'",
+    "No other board imports Unlock.dc.html; it is reached as the post-splash route for a saved session."
+   ]
+  },
+  {
+   "name": "Unlock · locked out after 5 wrong tries",
+   "board": "Unlock.dc.html — '4 · Unlock with passcode'. State step='lock' and tries <= 0 (lockedOut).",
+   "purpose": "After 5 wrong passcodes the passcode is disabled and the user must sign in with their password.",
+   "stepsAndStates": [
+    "Shown when tries reaches 0 on the lock step.",
+    "Header (avatar, 'Welcome back, Aimable', subtitle) stays; dots stay (all empty); error line shows 'Too many wrong tries.'.",
+    "Keypad is hidden. Bottom links row ('Forgot passcode?' / 'Use password') is hidden.",
+    "A message and a primary 'Sign in with password' button appear between the dots block and the bottom of the content area."
+   ],
+   "copy": [
+    "Error line: Too many wrong tries.",
+    "Message: For your security, the passcode is off until you sign in with your password.",
+    "Primary button: Sign in with password"
+   ],
+   "layout": [
+    "Same frame, header and dots block as the lock step (content area padding 110/24/24/24, centred column, gap 24).",
+    "Locked-out block: full width, column, gap 12, text centred. Message 15/20 #475569. Button height 56, radius 16, fill #2563EB, label #FFFFFF 17 pt weight 600, centred, full width of the 24 pt-inset content area."
+   ],
+   "fields": [],
+   "interactions": [
+    "'Sign in with password' → Sign in (SignIn.dc.html)."
+   ],
+   "motion": [
+    "The 5th wrong try still plays the 380 ms dots shake before/while switching to this state."
+   ],
+   "endpoints": [
+    "Sign in flow: POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration."
+   ],
+   "notes": [
+    "Specs timing: 'Wrong passcode tries before password (app)' = 5.",
+    "Specs route for a locked account (password sign-in refused) is the separate 'Your account is locked' screen; this passcode lock-out only sends the user to password sign-in."
+   ]
+  },
+  {
+   "name": "Unlock · 'Reset your passcode?' bottom sheet (Forgot passcode)",
+   "board": "Unlock.dc.html — '4 · Unlock with passcode'. State forgot=true over the lock step; sending=true variant.",
+   "purpose": "Confirms sending an SMS code to reset the passcode (password unaffected).",
+   "stepsAndStates": [
+    "Closed (default) → open after tapping 'Forgot passcode?'.",
+    "Idle: 'Send code' button without spinner.",
+    "Sending: spinner appears left of 'Send code' label; after 700 ms the sheet closes and the screen goes to the OTP step ('Check your messages').",
+    "Cancel or scrim tap: closes the sheet and resets sending to false."
+   ],
+   "copy": [
+    "Sheet accessibility label: Reset your passcode",
+    "Scrim accessibility label: Cancel",
+    "Title: Reset your passcode?",
+    "Body: We'll text a 6-digit code to 0788 •••456. Your password doesn't change.",
+    "Primary button: Send code",
+    "Secondary button: Cancel"
+   ],
+   "layout": [
+    "Scrim: full screen, rgba(15,23,42,0.4) = #660F172A, tappable.",
+    "Sheet: pinned to bottom, full width, fill #FFFFFF, top corners radius 28 (bottom 0), padding 24 top, 16 left/right, 34 bottom; column gap 16.",
+    "Text block: horizontal padding 4, column gap 6. Title 22/28 weight 700 letter-spacing -0.02em. Body 15/20 #475569, tabular figures.",
+    "Buttons column gap 8. 'Send code': height 56, radius 16, fill #2563EB, label #FFFFFF 17 pt weight 600, content centred with gap 10 between spinner and label. Spinner 20x20 circle, 2.5 pt stroke rgba(255,255,255,0.35)=#59FFFFFF with the top arc #FFFFFF. 'Cancel': height 48, no fill, label #1D4ED8 17 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "'Send code' → sending spinner → (700 ms on board) close sheet → OTP step.",
+    "'Cancel' → close sheet.",
+    "Tap on scrim → close sheet."
+   ],
+   "motion": [
+    "Sheet enters by sliding up from translateY(100%) to 0: 350 ms, cubic-bezier(0.2,0.8,0.2,1).",
+    "Scrim fades in 0→1: 250 ms ease.",
+    "Spinner: one full rotation per 800 ms, linear, infinite.",
+    "Reduced motion: sheet uses a 200 ms ease fade instead of the slide; spinner slows to 2 s per turn."
+   ],
+   "endpoints": [
+    "'Send code' → POST /auth/passcode/initiate-reset/{userId} (Specs 'Forgot passcode', first call)."
+   ],
+   "notes": [
+    "Phone '0788 •••456' is the masked account number (first 4 digits + ' •••' + last 3).",
+    "The board does not guard against a second tap while sending."
+   ]
+  },
+  {
+   "name": "Unlock · Forgot passcode code entry ('Check your messages')",
+   "board": "Unlock.dc.html — '4 · Unlock with passcode'. State step='otp'.",
+   "purpose": "Enter the 6-digit SMS code to be allowed to choose a new passcode.",
+   "stepsAndStates": [
+    "Empty: 6 boxes; first box is active (85% white fill, blue caret).",
+    "Typing: digits fill boxes left to right; active box = index equal to the number of digits entered (shows caret).",
+    "6th digit: checked 600 ms later. Board's correct code '482913' → step 'Choose a new passcode' (code cleared, err cleared).",
+    "Wrong code: code cleared, all box borders turn 2 pt #B91C1C, error row appears, boxes row shakes (replays on each error). Typing clears the error.",
+    "Expiry line is static on this board: 'Code expires in 4:59'. No resend button, no 'Checking the code' indicator and no step bars on this board's OTP step."
+   ],
+   "copy": [
+    "Back button accessibility label: Back",
+    "Title: Check your messages",
+    "Subtitle: Enter the 6-digit code we sent to 0788 •••456 to choose a new passcode.",
+    "Hidden input accessibility label: 6-digit code",
+    "Error: That code isn’t right. Check the message and try again.",
+    "Expiry: Code expires in 4:59",
+    "Keyboard accessory suggestion chip: From Messages · 482 913",
+    "Keyboard stand-in captions (not real UI): System keyboard / Number pad"
+   ],
+   "layout": [
+    "Frame as lock step (393x852, #F7F8FA + background image).",
+    "Back button (floathead): row absolute top 54, left/right 0, height 56, padding 0 8, z 3, gap 12. Tap area 48x48 with margin-left 6. Visible circle 44x44 radius 22, fill rgba(255,255,255,0.5)=#80FFFFFF, backdrop blur 20 + saturate 1.8, shadows: inset 0 1 0 rgba(255,255,255,0.9)=#E6FFFFFF; inset 0 0 0 1 rgba(255,255,255,0.55)=#8CFFFFFF; 0 0 0 0.5 rgba(15,23,42,0.14)=#240F172A; 0 4 blur 14 rgba(15,23,42,0.08)=#140F172A. Icon chevron_left 30 pt, weight 500, x offset -2, colour #0F172A. Pressed: circle scales to 0.92 and fill rgba(255,255,255,0.75)=#BFFFFFFF.",
+    "Content: absolute top 118, left/right 0, horizontal padding 20, column gap 20.",
+    "Intro: column gap 6. Title 28/34 weight 700 letter-spacing -0.03em (-0.84 pt). Subtitle 15/20 #475569, tabular figures.",
+    "Code boxes: 6 equal columns, gap 8 (each ≈ 51.2 wide at 393). Box height 60, radius 14. Fill: active box rgba(255,255,255,0.85)=#D9FFFFFF, others rgba(255,255,255,0.3)=#4DFFFFFF. Inner border 1 pt #64748B; 2 pt #B91C1C when an error is showing. Digit 26 pt weight 700 tabular, centred. Caret 2x26 #2563EB on the active box.",
+    "Hidden input covers the boxes (opacity 0, font size 16).",
+    "Status column (polite live region) gap 8: error row = icon 'error' 20 pt + text, gap 6, 15/20 #B91C1C, top-aligned; expiry 15/20 #475569 tabular.",
+    "System keyboard area: 335 tall at the bottom, including a 44 pt accessory bar (#F1F5F9) holding the suggestion chip: height 36, radius 10, fill #FFFFFF, horizontal padding 14, 15 pt weight 600 tabular, shadow 0 1 blur 2 rgba(15,23,42,0.12)=#1F0F172A. The striped block (#E9ECF1/#EEF1F5 stripes) is only a stand-in for the system number pad."
+   ],
+   "fields": [
+    "6-digit code — one hidden text field over 6 visual boxes: type text, inputmode numeric (number pad), autocomplete one-time-code, maxlength 6; non-digits stripped, capped at 6. Return key none.",
+    "Specs Fields row: Screen 'Codes' · Field '6-digit code' · Keyboard 'Number pad' · Return key '—' · Autofill 'oneTimeCode / SMS User Consent' · Rule 'Paste fills all six; checks itself on the 6th digit'.",
+    "Error text: 'That code isn’t right. Check the message and try again.'"
+   ],
+   "interactions": [
+    "Back → returns to the lock step and clears entry, new passcode entries, code and error (tries not reset).",
+    "Typing/paste → fills boxes; 6th digit auto-checks after 600 ms.",
+    "Suggestion chip 'From Messages · 482 913' → fills 482913 and auto-checks."
+   ],
+   "motion": [
+    "Step content enters with slide+fade: opacity 0→1 and translateX 32→0, 380 ms, cubic-bezier(0.2,0.8,0.2,1).",
+    "Wrong code shake on the boxes row: 380 ms cubic-bezier(.36,.07,.19,.97), translateX 0 / -10 / +9 / -6 / +4 / 0 at 0/20/40/60/80/100%.",
+    "Check delay after 6th digit: 600 ms.",
+    "Reduced motion: step entrance becomes a 200 ms ease fade; shake disabled."
+   ],
+   "endpoints": [
+    "6th digit → POST /auth/validate-otp/{otp} (Specs 'Forgot passcode', second call)."
+   ],
+   "notes": [
+    "Specs timings: 'Code valid for (OTP_EXPIRATION_MINUTES)' = 5 min; 'Resend code allowed after' = 30 s (the Recovery board shows the resend control; this board does not).",
+    "Specs 'Steps and back': '...on code and passcode screens they sit at the bottom' — this board's passcode-reset flow shows no step bars.",
+    "Expired code UI is on the Error states board ('Code expired' panel)."
+   ]
+  },
+  {
+   "name": "Unlock · Choose a new passcode (new1)",
+   "board": "Unlock.dc.html — '4 · Unlock with passcode'. State step='new1'.",
+   "purpose": "First entry of the new 4-digit passcode after a valid reset code.",
+   "stepsAndStates": [
+    "Entered after a correct reset code, or after a mismatch on 'Enter it again' (then the error 'Those didn’t match. Choose your new passcode again.' shows under the dots and the dots shake).",
+    "Typing fills dots; error clears on the next digit press.",
+    "4th digit → after 220 ms moves to 'Enter it again' (no verification).",
+    "Bottom links are not shown; a 30 pt spacer sits at the bottom instead."
+   ],
+   "copy": [
+    "Back button accessibility label: Back",
+    "Title: Choose a new passcode",
+    "Subtitle: 4 digits you haven’t used here before.",
+    "Dots accessibility label: {n} of 4 digits entered",
+    "Mismatch error (after returning from step 2): Those didn’t match. Choose your new passcode again.",
+    "Delete key accessibility label: Delete last digit"
+   ],
+   "layout": [
+    "Frame as lock step. Floathead shows the back button (same 48/44 glass circle spec as the OTP step: top 54, height 56, padding 0 8, margin-left 6, chevron_left 30 pt weight 500).",
+    "Content area: padding 110/24/24/24, centred column, gap 24.",
+    "Header: column, centred, gap 8, text centred, max width 320. Title 28/34 weight 700 letter-spacing -0.03em. Subtitle 15/20 #475569.",
+    "Dots block, error line (15/20 #B91C1C, min height 20) and keypad identical to the lock step (dots 14x14 radius 7, gap 18; keys 76x76 radius 38, grid gaps 12 row / 28 column).",
+    "Bottom: 30 pt spacer."
+   ],
+   "fields": [
+    "New 4-digit passcode — in-app keypad, no return key, no autofill. Specs: 'Entered twice when created; mismatch shakes and restarts'. Guidance subtitle: '4 digits you haven’t used here before.'"
+   ],
+   "interactions": [
+    "Back → lock step (clears new entries, code, err, entry).",
+    "Digit / delete as on the lock step; 4th digit → 'Enter it again' after 220 ms."
+   ],
+   "motion": [
+    "Header enters with slide+fade (translateX 32→0, opacity 0→1, 380 ms cubic-bezier(0.2,0.8,0.2,1)); reduced motion: 200 ms fade.",
+    "Mismatch return plays the 380 ms dots shake."
+   ],
+   "endpoints": [
+    "No call on this step; the new passcode is sent after confirmation: PATCH /auth/passcode/reset/{otp} {passcode} (Specs 'Forgot passcode', third call)."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Unlock · Enter it again (new2, confirm + mismatch)",
+   "board": "Unlock.dc.html — '4 · Unlock with passcode'. State step='new2'.",
+   "purpose": "Confirm the new passcode.",
+   "stepsAndStates": [
+    "Dots start empty for the second entry.",
+    "4th digit → after 220 ms compares with the first entry.",
+    "Match → Unlocked result with title 'Passcode changed'.",
+    "Mismatch → returns to 'Choose a new passcode' with both entries cleared, dots shake, error 'Those didn’t match. Choose your new passcode again.'"
+   ],
+   "copy": [
+    "Back button accessibility label: Back",
+    "Title: Enter it again",
+    "Subtitle: So we know it’s the one you meant.",
+    "Dots accessibility label: {n} of 4 digits entered",
+    "Delete key accessibility label: Delete last digit"
+   ],
+   "layout": [
+    "Identical to 'Choose a new passcode' (back button, 320-max centred header 28/34 + 15/20 gap 8, dots, error line, keypad, 30 pt bottom spacer)."
+   ],
+   "fields": [
+    "Confirm 4-digit passcode — in-app keypad; must equal the first entry. Error on mismatch (shown on step 1): 'Those didn’t match. Choose your new passcode again.'"
+   ],
+   "interactions": [
+    "Back → lock step.",
+    "4th digit → compare after 220 ms → success or restart."
+   ],
+   "motion": [
+    "Header slide+fade 380 ms cubic-bezier(0.2,0.8,0.2,1) on entry; mismatch → 380 ms shake on the dots of step 1."
+   ],
+   "endpoints": [
+    "Match → PATCH /auth/passcode/reset/{otp} {passcode} (Specs 'Forgot passcode')."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Unlock · result ('Unlocked' / 'Passcode changed')",
+   "board": "Unlock.dc.html — '4 · Unlock with passcode'. State step='unlocked', changed=false|true.",
+   "purpose": "Prototype end state after a correct passcode or a successful passcode reset; in the app Home opens.",
+   "stepsAndStates": [
+    "changed=false (correct passcode on lock step): title 'Unlocked'.",
+    "changed=true (new passcode confirmed): title 'Passcode changed'."
+   ],
+   "copy": [
+    "Title (unlock): Unlocked",
+    "Title (after reset): Passcode changed",
+    "Body: Home opens where you left it. It's designed on Canvas 2.",
+    "Link button: Back to the start"
+   ],
+   "layout": [
+    "Full-screen centred column, gap 12, horizontal padding 32, text centred.",
+    "Icon 'lock_open' filled (FILL 1), 48 pt, #166534.",
+    "Title 22/28 weight 700 letter-spacing -0.02em. Body 15/20 #475569.",
+    "Link button: margin-top 8, height 48, horizontal padding 16, radius 14, fill #EFF6FF, label #1D4ED8 15 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "'Back to the start' → Main.dc.html (prototype restart only)."
+   ],
+   "motion": [
+    "Fades in 0→1, 250 ms ease."
+   ],
+   "endpoints": [],
+   "notes": [
+    "Body text and 'Back to the start' are prototype scaffolding: Home is designed on Canvas 2 and 'opens where you left it'."
+   ]
+  },
+  {
+   "name": "Forgot password · Step 1 of 3 — phone number",
+   "board": "Recovery.dc.html — canvas title '5 · Forgot password' (page 'Prototype flows', x 1892, 393x852, interactive). State step='phone'.",
+   "purpose": "Start password recovery by texting a code to the account's phone number. Canvas note: 'Phone, code (482913 or the suggestion), new password, back to sign in.'",
+   "stepsAndStates": [
+    "Initial demo state: phone '0788123456' (valid), not focused, not sending.",
+    "Unfocused: field at 30% white; no keyboard; CTA block sits at bottom 0 with 34 pt bottom padding.",
+    "Focused: field fill 85% white; system number pad (291 tall) up; CTA block moves to bottom 291 with 12 pt bottom padding. On blur, keyboard hides after 180 ms.",
+    "Valid number (/^07[2389]\\d{7}$/): trailing green filled check_circle; 'Send code' enabled (blue).",
+    "Invalid number: no check; 'Send code' styled disabled (white fill, grey label, aria-disabled) but still tappable.",
+    "Tap 'Send code' while invalid: field gets 2 pt red border, red icon and red label; error help appears under the field. Editing the number hides the error again.",
+    "Sending: spinner in the button; field unfocused; after 800 ms → step 2 with the expiry timer reset to 4:59 (299 s). Repeat taps ignored while sending."
+   ],
+   "copy": [
+    "Back button accessibility label: Back to sign in",
+    "Title: Forgot your password?",
+    "Subtitle: We'll text a code to the phone number on your account.",
+    "Field label: Phone number",
+    "Field placeholder (visible only while focused and empty): 0788 123 456",
+    "Error (≥2 digits not starting 07): Rwandan mobile numbers start with 07.",
+    "Error (otherwise invalid): Enter all 10 digits, like 0788 123 456.",
+    "Step indicator text: 1 of 3",
+    "Step indicator accessibility label: Step 1 of 3",
+    "Primary button: Send code",
+    "Keyboard stand-in captions (not real UI): System keyboard / Number pad · accessory bar with Done"
+   ],
+   "layout": [
+    "Frame 393x852, #F7F8FA + full-bleed background image /_blob/814785c145b79458c886e6aa857549c3, Inter, text #0F172A.",
+    "Back link in floathead: top 54, height 56, padding 0 8; 48x48 tap area, margin-left 6; 44x44 glass circle radius 22 fill rgba(255,255,255,0.5)=#80FFFFFF, backdrop blur 20 saturate 1.8, shadows inset 0 1 0 #E6FFFFFF, inset 0 0 0 1 #8CFFFFFF, 0 0 0 0.5 #240F172A, 0 4 blur 14 #140F172A; chevron_left 30 pt weight 500 x-offset -2; pressed scale 0.92 + fill #BFFFFFFF (120 ms).",
+    "Content: absolute top 118, horizontal padding 20, column gap 16. Intro column gap 6: title 28/34 weight 700 letter-spacing -0.03em; subtitle 15/20 #475569.",
+    "Field + help column gap 8.",
+    "Field: height 56, horizontal padding 16, radius 16, gap 10; fill rgba(255,255,255,0.3)=#4DFFFFFF, 85% white #D9FFFFFF when focused (no ring change); inner border 1 pt #64748B; error border 2 pt #B91C1C. Leading icon 'smartphone' 20 pt in a 20 pt box, #64748B (error #B91C1C). Input text 17/24 weight 500 #0F172A, tabular, sits 8 pt from the field bottom, height 24. Floating label #475569: resting top 17, 17/22 weight 400; floated (focused or filled) top 8, 12/16 weight 600; error colour #B91C1C. Placeholder colour #556378 weight 400 17 pt, only while focused. Trailing check_circle filled 22 pt #15803D when valid.",
+    "Error help: horizontal padding 4, gap 6, 13/18 weight 500 #B91C1C, icon 'error' 16 pt (line height 18), top-aligned.",
+    "CTA block: absolute, left/right 0, bottom = keyboard height (0 or 291); padding 12 top, 16 sides, bottom 34 (keyboard down) or 12 (keyboard up).",
+    "Step indicator: margin 0 4 sides, 14 below (above the button); height 18; gap 12 between bars and text. Bars: 3 equal segments, gap 4, each 4 tall radius 2; done/current #1D4ED8, upcoming rgba(15,23,42,0.16)=#290F172A. Text 13/18 weight 600 #475569 tabular.",
+    "Button: full width, height 56, radius 16, label 17 pt weight 600, centred, gap 10. Enabled fill #2563EB label #FFFFFF; disabled fill #FFFFFF label #475569. Spinner 20x20, 2.5 pt stroke #59FFFFFF with top arc #FFFFFF."
+   ],
+   "fields": [
+    "Phone number — type tel, inputmode numeric (number pad), autocomplete 'tel'; return: Done on the keyboard accessory bar (board keyboard caption 'Number pad · accessory bar with Done'); placeholder '0788 123 456'.",
+    "Input filter: digits only, max 10; displayed grouped 4-3-3 with spaces ('0788 123 456').",
+    "Validation: /^07[2389]\\d{7}$/ (10 digits starting 072, 073, 078 or 079). Error only after tapping Send code: 'Rwandan mobile numbers start with 07.' when ≥2 digits and not starting 07, else 'Enter all 10 digits, like 0788 123 456.'",
+    "Specs has no Forgot-password phone row; the Sign in phone row reads: Keyboard 'Phone pad' · Return 'Next' · Autofill 'telephoneNumber' · Rule '10 digits starting 072, 073, 078 or 079; shown as 0788 123 456; live count of digits left'.",
+    "Computed in renderVals but NOT rendered on this board (no element uses them): phoneHint = 'The number you sign in with, like 0788 123 456.' / 'Rwandan mobile numbers start with 07.' / 'Enter {n} more digit.' or 'Enter {n} more digits.' / 'We’ll text the code here.', hintColor #166534 (valid) or #475569; also unused phoneBg/phoneRing (2px #B91C1C / 2px #2563EB / 1px #8190A5)."
+   ],
+   "interactions": [
+    "Back (link) → Sign in (SignIn.dc.html).",
+    "Focus field → keyboard up, CTA rises; blur → 180 ms later keyboard down.",
+    "'Send code' invalid → show error; valid → spinner → step 2 after 800 ms (board)."
+   ],
+   "motion": [
+    "Step content slide+fade: translateX 32→0, opacity 0→1, 380 ms cubic-bezier(0.2,0.8,0.2,1); reduced motion 200 ms ease fade.",
+    "Field border/shadow transition 150 ms ease; icon colour 150 ms ease; label position and size 150 ms cubic-bezier(0.2,0.8,0.2,1), label colour 150 ms ease.",
+    "Spinner 800 ms per turn linear infinite (2 s with reduced motion).",
+    "Blur-to-keyboard-hide delay 180 ms; send delay on board 800 ms."
+   ],
+   "endpoints": [
+    "'Send code' → POST /auth/initiate-password-reset {emailOrUsername} (Specs 'Forgot password', first call)."
+   ],
+   "notes": [
+    "Entry points: Sign in 'Forgot password?' link; Error states 'Wrong password' panel link 'Reset password' (error 'That password doesn't match this phone number. Try again, or reset it.'); Error states 'Number already has an account' panel link 'Forgot your password?'.",
+    "Specs question 'Phone format': 'Usernames are stored exactly as typed. The app sends the 10 local digits (0788123456), like the POS. Accounts saved as +250… won’t match unless the server normalises numbers.'",
+    "Specs 'Steps and back': back button alone at the top left; step bars (4 pt) with the 'n of N' text sit 14 pt above the main button and rise with it over the keyboard."
+   ]
+  },
+  {
+   "name": "Forgot password · Step 2 of 3 — code ('Check your messages')",
+   "board": "Recovery.dc.html — '5 · Forgot password'. State step='otp'.",
+   "purpose": "Enter the SMS code; resend after 30 s; code valid 5 minutes.",
+   "stepsAndStates": [
+    "On entry secs = 299 → 'Code expires in 4:59', counting down every 1 s while on this step (stops at 0:00).",
+    "Resend locked for the first 30 s: label 'Resend code in 0:29' … 'Resend code in 0:01' (wait = secs − 270), grey, aria-disabled. From secs ≤ 270: 'Resend code' in blue, tappable; tap resets the timer to 4:59 and clears code and error (and re-locks resend for 30 s).",
+    "Typing: boxes fill; active box (index = digits entered) 85% white with caret.",
+    "6th digit: 'Checking the code' row with spinner appears and the caret hides; 700 ms later: '482913' → step 3; otherwise code cleared, error row, red 2 pt borders on all boxes, boxes shake.",
+    "Typing after an error clears the error.",
+    "Expired (after 5 min or a rejected validate-otp): see Error states 'Code expired' entry."
+   ],
+   "copy": [
+    "Back button accessibility label: Back",
+    "Title: Check your messages",
+    "Subtitle: Enter the 6-digit code we sent to {maskedPhone}. (e.g. 'Enter the 6-digit code we sent to 0788 •••456.')",
+    "Hidden input accessibility label: 6-digit code",
+    "Error: That code isn’t right. Check the message and try again.",
+    "Checking: Checking the code",
+    "Expiry: Code expires in {m:ss} (starts 4:59)",
+    "Resend (locked): Resend code in 0:{ss}",
+    "Resend (available): Resend code",
+    "Step indicator text: 2 of 3; accessibility label: Step 2 of 3",
+    "Keyboard accessory suggestion chip: From Messages · 482 913",
+    "Keyboard stand-in captions (not real UI): System keyboard / Number pad"
+   ],
+   "layout": [
+    "Back button: same glass circle spec (floathead top 54, height 56, padding 0 8; 48 tap, 44 circle radius 22, chevron_left 30 pt w500).",
+    "Content: absolute top 118, horizontal padding 20, column gap 20. Intro gap 6: title 28/34 w700 ls -0.03em; subtitle 15/20 #475569 tabular.",
+    "Code boxes: 6 equal columns gap 8, height 60, radius 14; active fill #D9FFFFFF, others #4DFFFFFF; border 1 pt #64748B, 2 pt #B91C1C on error; digit 26 pt w700 tabular; caret 2x26 #2563EB (hidden while checking). Hidden input over the boxes, opacity 0, font 16.",
+    "Status column (live region) gap 8: error row icon 'error' 20 pt, gap 6, 15/20 #B91C1C; checking row gap 8, spinner 16x16 with 2 pt stroke #DBEAFE and top arc #1D4ED8, text 15/20 #475569; expiry 15/20 #475569 tabular.",
+    "Resend: own row; text button height 48, horizontal padding 4, no fill, 15 pt weight 400 tabular; colour #475569 locked, #1D4ED8 available.",
+    "Step indicator: absolute left 20, right 20, bottom 351 (16 above the 335 keyboard); bars 4 tall radius 2 gap 4 (#1D4ED8 for steps 1–2, #290F172A for 3); text 13/18 w600 #475569 tabular; gap 12; height 18.",
+    "Keyboard area 335 tall at the bottom with a 44 pt #F1F5F9 accessory bar and the suggestion chip (36 tall, radius 10, #FFFFFF, padding 0 14, 15 pt w600 tabular, shadow 0 1 blur 2 #1F0F172A). Striped block is a stand-in for the system number pad."
+   ],
+   "fields": [
+    "6-digit code — single hidden field: type text, inputmode numeric (number pad), autocomplete one-time-code, maxlength 6; digits only, capped at 6; return key none.",
+    "Specs: 'Codes' · 'Number pad' · '—' · 'oneTimeCode / SMS User Consent' · 'Paste fills all six; checks itself on the 6th digit'.",
+    "Error: 'That code isn’t right. Check the message and try again.'"
+   ],
+   "interactions": [
+    "Back → step 1 (code and error cleared).",
+    "6th digit / paste / suggestion chip → auto-check (700 ms on board).",
+    "'Resend code' (after 30 s) → new code, timer back to 4:59, code and error cleared."
+   ],
+   "motion": [
+    "Step content slide+fade 380 ms cubic-bezier(0.2,0.8,0.2,1) (reduced motion: 200 ms fade).",
+    "Wrong code shake on boxes: 380 ms cubic-bezier(.36,.07,.19,.97), offsets -10/+9/-6/+4 (disabled with reduced motion).",
+    "Checking spinner 800 ms linear infinite.",
+    "Countdown tick every 1000 ms; check delay 700 ms."
+   ],
+   "endpoints": [
+    "6th digit → POST /auth/validate-otp/{otp} (Specs 'Forgot password', second call).",
+    "Resend: Specs lists no separate resend call for this flow."
+   ],
+   "notes": [
+    "maskedPhone = first 4 digits + ' •••' + digits 8–10 of the entered number.",
+    "Specs timings: code valid 5 min (OTP_EXPIRATION_MINUTES); resend allowed after 30 s.",
+    "Specs 'Steps and back': on code screens the step bars sit at the bottom (here above the keyboard)."
+   ]
+  },
+  {
+   "name": "Forgot password · Step 3 of 3 — choose a new password",
+   "board": "Recovery.dc.html — '5 · Forgot password'. State step='password'.",
+   "purpose": "Set the new password (passcode unaffected).",
+   "stepsAndStates": [
+    "Initial demo values: both fields 'Nyarutarama#7' (match → rule ticked, Save enabled).",
+    "Hidden (default) or shown password per field via its own eye toggle.",
+    "Live rule 'Both passwords match': ticked green when New password is non-empty and equal to Type it again; otherwise grey hollow circle.",
+    "'Type it again' turns red (2 pt #B91C1C border, red icon and label) when it is non-empty, does not match, and is not focused.",
+    "Save enabled only when New password non-empty and both match; otherwise white fill / grey label, aria-disabled, tap does nothing.",
+    "Focus on either field: keyboard (336 tall) up, CTA block rises to bottom 336 with 12 pt bottom padding; blur hides it after 180 ms.",
+    "Save → 'Password changed' screen."
+   ],
+   "copy": [
+    "Back button accessibility label: Back",
+    "Title: Choose a new password",
+    "Subtitle: You'll sign in with it from now on. Your passcode doesn't change.",
+    "Field 1 label: New password",
+    "Field 2 label: Type it again",
+    "Eye toggle accessibility label: Show password / Hide password",
+    "Live rule: Both passwords match",
+    "Step indicator text: 3 of 3; accessibility label: Step 3 of 3",
+    "Primary button: Save new password",
+    "Keyboard stand-in captions (not real UI): System keyboard / Letters · strong-password suggestion · Next, then Done"
+   ],
+   "layout": [
+    "Back button: same glass circle spec as step 2.",
+    "Content: absolute top 118, horizontal padding 20, column gap 16 (intro, field 1, field 2, rules). Intro gap 6: 28/34 w700 ls -0.03em; 15/20 #475569.",
+    "Fields: same .fld spec as step 1 (56 tall, radius 16, padding 16 left, #4DFFFFFF → #D9FFFFFF on focus, 1 pt #64748B inner border, 2 pt #B91C1C on error, floating #475569 label 17/22 → 12/16 w600 at top 8, input 17/24 w500), with trailing action so right padding 4. Leading icon 'lock' 20 pt #64748B. Trailing toggle 48x48 radius 24, no fill, icon 'visibility' (hidden) / 'visibility_off' (shown) 22 pt #475569.",
+    "Rules list: live region, column gap 8, horizontal padding 4; each row gap 6, 13/18; icon (outline) 16 pt: check_circle #166534 when met, radio_button_unchecked #475569 when not; text same colour.",
+    "CTA block: absolute bottom = keyboard height (0 or 336), padding 12 top, 16 sides, 34 bottom (12 with keyboard). Step indicator 14 above button (all three bars #1D4ED8). Button full width, 56 tall, radius 16, 17 pt w600; enabled #2563EB/#FFFFFF, disabled #FFFFFF/#475569. No spinner on this button."
+   ],
+   "fields": [
+    "New password — secure text (type password, toggles to text), autocomplete new-password, placeholder ' ' (blank, only drives the floating label), return key Next (keyboard caption 'Next, then Done').",
+    "Type it again — secure text, autocomplete new-password, return key Done; must equal New password; red state when non-empty, unmatched and unfocused.",
+    "Specs Fields row: Screen 'New password' · Field 'Password, Type it again' · Keyboard 'Text, secure' · Return key 'Next, Done' · Autofill 'newPassword' · Rule 'Server rule PASSWORD_REGEX (auth-service env) checked on save, its message shown under the field; both must match (live tick, server checks too)'.",
+    "Client rule on board: New password non-empty (variable named len8 but checks length > 0 only) and both equal. No length/complexity rule is shown.",
+    "Unused computed values on the board: newBg/newRing, confBg/confRing (2px #2563EB focus, 2px #B91C1C mismatch, 1px #8190A5)."
+   ],
+   "interactions": [
+    "Back → step 2 (code and error cleared; timer not reset).",
+    "Eye toggles → show/hide each field independently.",
+    "'Save new password' (enabled) → Password changed."
+   ],
+   "motion": [
+    "Step content slide+fade 380 ms cubic-bezier(0.2,0.8,0.2,1) (reduced motion: 200 ms fade).",
+    "Field/label transitions 150 ms as on step 1. Blur-to-keyboard-hide 180 ms."
+   ],
+   "endpoints": [
+    "'Save new password' → PATCH /auth/reset-password/{otp} (Specs 'Forgot password', third call)."
+   ],
+   "notes": [
+    "Specs question 'Password rule': 'authentication-service checks every new password (sign-up, set, reset, change) against PASSWORD_REGEX and answers with INVALID_PASSWORD_MESSAGE; both are deployment env values, not in the repo. Share them and the app shows live ticks for the real rule; until then it checks on save and shows the server’s message.'"
+   ]
+  },
+  {
+   "name": "Forgot password · Password changed",
+   "board": "Recovery.dc.html — '5 · Forgot password'. State step='done'.",
+   "purpose": "Confirms the reset and sends the user back to sign in.",
+   "stepsAndStates": [
+    "Single state. No back button (floathead hidden), no step indicator."
+   ],
+   "copy": [
+    "Title: Password changed",
+    "Body: Sign in with your new password. Other phones signed in to this account will be asked to sign in again.",
+    "Primary button: Sign in"
+   ],
+   "layout": [
+    "Centred full-screen column, gap 12, horizontal padding 32, text centred. Icon 'check_circle' filled 48 pt #166534. Title 22/28 w700 letter-spacing -0.02em. Body 15/20 #475569.",
+    "Button pinned: left 16, right 16, bottom 34; height 56, radius 16, fill #2563EB, label #FFFFFF 17 pt w600."
+   ],
+   "fields": [],
+   "interactions": [
+    "'Sign in' → Sign in (SignIn.dc.html)."
+   ],
+   "motion": [
+    "Fade-in 250 ms ease."
+   ],
+   "endpoints": [
+    "'Sign in' leads to the Sign in flow (POST /auth/login …)."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Session about to expire sheet ('Still there?')",
+   "board": "SessionExpiry.dc.html — canvas title 'Session about to expire' (page 'States & device checks', x 946 y 1080, 393x852, static).",
+   "purpose": "Warns that the sign-in will end shortly when the token refresh itself is about to run out.",
+   "stepsAndStates": [
+    "Static board showing 0:42 left of 60 s (progress 70%). No countdown logic or handlers on the board.",
+    "Specs timing: 'Session sheet shows when refresh ends in' = 60 s."
+   ],
+   "copy": [
+    "Sheet accessibility label: Your sign-in is ending",
+    "Title: Still there?",
+    "Body: Your sign-in ends in 0:42 for security. Stay signed in to keep working; nothing you've typed is lost. ('0:42' emphasised)",
+    "Progress accessibility label: Time left (min 0, max 60, now 42)",
+    "Primary button: Stay signed in",
+    "Secondary button: Sign out",
+    "Footnote inside the sheet: Usually never shows: the app refreshes your sign-in quietly. This appears only when the refresh itself is about to run out."
+   ],
+   "layout": [
+    "Frame 393x852, background #F7F8FA (no background image here). Behind the sheet a mock Home: 102 pt spacer; 'Home' 34/41 w700 letter-spacing -0.022em, padding 0 16, 12 below; three placeholder cards 120, 200, 160 tall, margin 0 16 (12 between), radius 16, fill #FFFFFF, 1 pt border #E9ECF1.",
+    "Scrim: full screen rgba(15,23,42,0.4) = #660F172A.",
+    "Sheet: bottom, full width, fill #FFFFFF, top corners radius 28, padding 24 top, 16 sides, 34 bottom, column gap 16.",
+    "Text block: padding 0 4, gap 6. Title 22/28 w700 letter-spacing -0.02em. Body 15/20 #475569 tabular; the time '0:42' #0F172A weight 700.",
+    "Progress bar: 6 tall, radius 3, track #E2E8F0, fill #2563EB at 70% width (42/60), fill radius 3.",
+    "Buttons column gap 4: 'Stay signed in' 56 tall, radius 16, #2563EB, label #FFFFFF 17 w600; 'Sign out' 48 tall, no fill, label #2563EB 17 w600 (note: #2563EB here, not #1D4ED8).",
+    "Footnote: padding 0 4, 13/18 #475569."
+   ],
+   "fields": [],
+   "interactions": [
+    "'Stay signed in' → refresh the session (no handler on board).",
+    "'Sign out' → sign out (no handler on board)."
+   ],
+   "motion": [
+    "None defined on this board (no animation classes)."
+   ],
+   "endpoints": [
+    "'Stay signed in' → GET /auth/user/refresh-token?rotateRefreshToken=true with the refresh token as Bearer (Specs 'Session ending')."
+   ],
+   "notes": [
+    "The footnote text is rendered inside the sheet on the board; it explains when the sheet appears.",
+    "Specs route: 'Sign-in expired and could not be refreshed' → 'Sign in, phone number filled in'."
+   ]
+  },
+  {
+   "name": "Account locked ('Your account is locked' — unlock account entry)",
+   "board": "AccountLocked.dc.html — canvas title 'Account locked' (page 'States & device checks', x 0 y 1080, 393x852, static).",
+   "purpose": "Shown when sign-in is refused because the account is locked; offers an SMS unlock code. Specs route: 'Sign-in refused because the account is locked' → 'Your account is locked'.",
+   "stepsAndStates": [
+    "Single static state. 'Send unlock code' has no handler on the board; the code-entry step and success step of the unlock flow are not drawn on any board (only the endpoint sequence in Specs)."
+   ],
+   "copy": [
+    "Back button accessibility label: Back to sign in",
+    "Title: Your account is locked",
+    "Body: This happens after too many wrong tries, or when your business locks it. We can text a code to 0788 •••456 to unlock it.",
+    "Card title: Locked by your business?",
+    "Card body: The code won't work then. Ask the owner or a manager to unlock you from Administration › Employees.",
+    "Primary button: Send unlock code",
+    "Secondary link: Back to sign in"
+   ],
+   "layout": [
+    "Frame 393x852, #F7F8FA + full-bleed background image /_blob/814785c145b79458c886e6aa857549c3.",
+    "Back link in floathead (top 54, height 56, padding 0 8; 48 tap area, margin-left 6; 44 glass circle radius 22, fill #80FFFFFF, blur 20 saturate 1.8, same shadows; chevron_left 30 pt w500).",
+    "Content: absolute top 126, horizontal padding 20, column gap 16. Icon 'lock' (outline) 40 pt #B45309. Title 28/34 w700 letter-spacing -0.03em. Body 17/24 #475569 tabular.",
+    "Card: radius 16, fill #FFFFFF, padding 12 vertical / 16 horizontal, column gap 4, 15/20; title weight 600; body #475569.",
+    "Bottom actions: absolute left 16, right 16, bottom 30, column gap 4. 'Send unlock code' 56 tall, radius 16, #2563EB, label #FFFFFF 17 w600. 'Back to sign in' 48 tall, centred, #1D4ED8 17 w600, no underline."
+   ],
+   "fields": [],
+   "interactions": [
+    "Back / 'Back to sign in' → Sign in (SignIn.dc.html).",
+    "'Send unlock code' → starts the unlock flow (not wired on board)."
+   ],
+   "motion": [
+    "None defined on this board."
+   ],
+   "endpoints": [
+    "Unlock account: POST /auth/send-otp → POST /auth/validate-otp/{otp} → PATCH /auth/unlock-account/{otp} (Specs 'Account locked')."
+   ],
+   "notes": [
+    "Specs question 'Passcode rules and tries' notes password sign-ins lock after MAX_LOGIN_ATTEMPTS when ACCOUNT_LOCKING_ENABLED (env).",
+    "Any OTP step for unlocking would reuse the code screen pattern, but no such screen is drawn in these files."
+   ]
+  },
+  {
+   "name": "Error state · Code expired (OTP screens)",
+   "board": "ErrorStates.dc.html — canvas title 'Error states' (page 'States & device checks', x 0 y 2115, 2240x900), panel 2 of 5.",
+   "purpose": "What any code screen shows once the code has expired.",
+   "stepsAndStates": [
+    "Panel caption: 'After 5 minutes, or a rejected /auth/validate-otp'.",
+    "Boxes shown empty and neutral; amber notice; primary 'Send a new code' button inline under the notice."
+   ],
+   "copy": [
+    "Panel heading: Code expired",
+    "Panel caption: After 5 minutes, or a rejected /auth/validate-otp",
+    "Title: Check your messages",
+    "Notice (bold lead): This code has expired.",
+    "Notice (rest): Codes last 5 minutes. We'll send a fresh one to 0788 •••456.",
+    "Primary button: Send a new code",
+    "Board intro: Each says what happened, whether anything was lost, and the next step. What people typed stays put. Errors appear after submit, next to the field they belong to."
+   ],
+   "layout": [
+    "Shown in a 393x640 phone frame (radius 40, presentation only) over the same background image.",
+    "Content: padding 118 top, 20 sides; column gap 20. Title 28/34 w700 letter-spacing -0.03em (no subtitle).",
+    "Boxes: 6 equal columns gap 8, height 60, radius 14, fill #F1F5F9, no border.",
+    "Notice: radius 12, fill #FFFBEB, padding 12 vertical / 16 horizontal, gap 8, top-aligned, 15/20; icon 'timer_off' 20 pt #B45309; lead sentence weight 600.",
+    "Button: height 56, radius 16, #2563EB, label #FFFFFF 17 w600, full content width."
+   ],
+   "fields": [],
+   "interactions": [
+    "'Send a new code' → sends a fresh code (no handler on board)."
+   ],
+   "motion": [
+    "None defined on this panel."
+   ],
+   "endpoints": [
+    "Triggered by expiry (5 min, OTP_EXPIRATION_MINUTES) or a rejected POST /auth/validate-otp/{otp}. The resend call is the flow's own send call (e.g. POST /auth/initiate-password-reset or POST /auth/passcode/initiate-reset/{userId}); Specs does not name a separate resend endpoint."
+   ],
+   "notes": [
+    "Related panel 'Wrong password' (caption '401 from /auth/login') links 'Reset password' to the Forgot password flow (15 pt w400 #1D4ED8, 48 tall)."
+   ]
+  }
+ ]
+}

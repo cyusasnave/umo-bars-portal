@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Application versions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="staff.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lbl{padding:0 4px;font-size:13px;line-height:18px;font-weight:600;color:#52525B}
+.swrow{display:flex;align-items:center;gap:12px;min-height:52px;font-size:17px;line-height:22px}
+.vmeta{display:flex;align-items:center;gap:6px;font-size:14px;line-height:19px;color:#3F3F46}
+.vmeta .ms{font-size:16px;color:#71717A}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Versions</h1><span style="font-size: 15px; line-height: 20px; color: #52525B">Umo Bars</span></div>
+    <div role="tablist" aria-label="Version rules" class="seg" style="height: 44px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" class="{{ t.cls }}">{{ t.label }}</button></sc-for>
+    </div>
+    <label class="search"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search versions" placeholder="Search versions" value="{{ q }}" onInput="{{ onSearch }}"></label>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+          <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}; align-items: flex-start">
+            <span class="ogrid" style="gap: 4px">
+              <span class="ot tnum" style="white-space: normal">{{ r.title }}</span>
+              <sc-if value="{{ r.hasScope }}" hint-placeholder-val="{{ false }}"><span class="vmeta"><span class="ms" aria-hidden="true">{{ r.scopeIcon }}</span><span style="min-width: 0">{{ r.scope }}</span></span></sc-if>
+              <span class="vmeta tnum"><span class="ms" aria-hidden="true">calendar_today</span><span style="min-width: 0">{{ r.when }}</span></span>
+              <span style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px"><span class="chip" style="background: {{ r.stBg }}; color: {{ r.stFg }}">{{ r.status }}</span><span class="chip" style="background: {{ r.mBg }}; color: {{ r.mFg }}">{{ r.mand }}</span></span>
+            </span>
+            <span class="ms chev" aria-hidden="true" style="align-self: center">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+      <span class="tnum" style="align-self: center; padding: 2px 0 8px 0; font-size: 13px; line-height: 18px; color: #71717A">{{ countText }}</span>
+    </sc-if>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">{{ emptyIcon }}</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">{{ emptyTitle }}</span>
+        <sc-if value="{{ isSearchEmpty }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clearSearch }}" class="tlink">Clear search</button></sc-if>
+        <sc-if value="{{ isFirstEmpty }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ openNew }}" class="btn sec" style="height: 44px; padding: 0 18px; margin-top: 4px"><span class="ms" aria-hidden="true">add</span>{{ addLabel }}</button></sc-if>
+      </div>
+    </sc-if>
+  </div>
+  <div class="pushbar">
+    <a href="Applications.dc.html" aria-label="Back to Applications" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+    <button type="button" onClick="{{ openNew }}" aria-label="{{ addLabel }}" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">add</span></span></button>
+  </div>
+
+  <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="{{ fm.title }}" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; isolation: isolate; display: flex; flex-direction: column">
+      <div aria-hidden="true" class="shape1"></div>
+      <div aria-hidden="true" class="shape2"></div>
+      <div class="pushbar"><button type="button" onClick="{{ closeForm }}" aria-label="Back to Versions" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></div>
+      <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 18px">
+        <h1 class="bigtitle">{{ fm.title }}</h1>
+        <sc-if value="{{ fm.isPolicy }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px"><label class="{{ fm.verCls }}"><span class="fld-body"><input placeholder="e.g. 2.4.0" class="fld-in" type="text" inputmode="decimal" autocorrect="off" enterkeyhint="done" value="{{ fm.ver }}" onInput="{{ fm.onVer }}"><span class="fld-lbl">Min acceptable version</span></span></label><sc-if value="{{ fm.verErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Min acceptable version is required.</span></sc-if></div>
+        </sc-if>
+        <sc-if value="{{ fm.isAllow }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><label class="{{ fm.verCls }}"><span class="fld-body"><input placeholder="e.g. >=2.2.0 <2.3.0" class="fld-in" type="text" autocapitalize="off" autocorrect="off" enterkeyhint="done" value="{{ fm.ver }}" onInput="{{ fm.onVer }}"><span class="fld-lbl">Version expression</span></span></label><sc-if value="{{ fm.verErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Version expression is required.</span></sc-if></div>
+            <section aria-label="Scope" style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Scope</span><div role="radiogroup" aria-label="Scope" class="qchips"><sc-for list="{{ fm.scopes }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}"><span class="ms" aria-hidden="true">{{ o.icon }}</span>{{ o.label }}</button></sc-for></div><sc-if value="{{ fm.scopeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Scope is required.</span></sc-if></section>
+            <sc-if value="{{ fm.hasScope }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 6px"><button type="button" onClick="{{ fm.openWho }}" class="{{ fm.whoCls }}" aria-label="{{ fm.whoAria }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">{{ fm.whoIcon }}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="pl">{{ fm.whoLabel }}</span><span class="{{ fm.whoPv }}">{{ fm.whoText }}</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></button><sc-if value="{{ fm.whoErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ fm.whoErrText }}</span></sc-if></div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><button type="button" onClick="{{ fm.openFrom }}" class="{{ fm.fromCls }}" aria-label="{{ fm.fromAria }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">calendar_today</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="pl">Effective from</span><span class="{{ fm.fromPv }}">{{ fm.fromText }}</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></button><sc-if value="{{ fm.fromErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Effective from date is required.</span></sc-if></div>
+          <button type="button" onClick="{{ fm.openTo }}" class="pick" aria-label="{{ fm.toAria }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">event</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="pl">Effective to · optional</span><span class="pv tnum">{{ fm.toText }}</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+        </div>
+        <div class="card" style="padding: 0 16px"><div class="swrow"><span style="flex: 1">Mandatory</span><button type="button" role="switch" aria-checked="{{ fm.mandChecked }}" aria-label="Mandatory" onClick="{{ fm.toggleMand }}" class="{{ fm.mandCls }}"><span></span></button></div></div>
+        <label class="area"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">{{ fm.noteLabel }}</span><textarea aria-label="{{ fm.noteAria }}" placeholder="{{ fm.notePh }}" value="{{ fm.note }}" onInput="{{ fm.onNote }}"></textarea></label>
+      </div>
+      <div class="stickybar"><button type="button" onClick="{{ fm.save }}" class="btn pri" style="width: 100%">{{ fm.cta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isItem }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ it.title }}" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle tnum">{{ it.title }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 12px">
+        <div class="card" style="overflow: hidden"><sc-for list="{{ it.rows }}" as="k" hint-placeholder-count="6"><div class="kv tnum" style="border-top: {{ k.sep }}"><span style="flex-shrink: 0; color: #52525B">{{ k.label }}</span><span style="text-align: right">{{ k.value }}</span></div></sc-for></div>
+        <div class="card" style="overflow: hidden">
+          <button type="button" onClick="{{ editItem }}" class="row"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">edit</span><span style="flex: 1">Edit</span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+          <button type="button" onClick="{{ askToggle }}" class="row" style="border-top: 1px solid #E4E4E7"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">{{ it.toggleIcon }}</span><span style="flex: 1">{{ it.toggleLabel }}</span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+        </div>
+      </div>
+      <div style="padding: 0 16px 34px 16px"><button type="button" onClick="{{ askDelete }}" class="dlink" style="width: 100%"><span class="ms" aria-hidden="true">delete</span>{{ it.deleteLabel }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWho }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ fm.whoLabel }}" class="sheet a-sheet" style="top: 64px">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ fm.whoLabel }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeWho }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="flex: 1; gap: 10px">
+        <label class="search" style="background: #F4F4F5; box-shadow: none"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="{{ whoSearchAria }}" placeholder="{{ whoSearchAria }}" value="{{ wq }}" onInput="{{ onWho }}"></label>
+        <div style="display: flex; flex-direction: column">
+          <sc-for list="{{ whoList }}" as="w" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ w.checked }}" onClick="{{ w.pick }}" class="row" style="border-top: {{ w.sep }}; padding-left: 4px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ w.name }}</span><span style="font-size: 13px; line-height: 18px; color: #52525B">{{ w.sub }}</span></span><sc-if value="{{ w.on }}" hint-placeholder-val="{{ false }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB">check</span></sc-if></button></sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDate }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ dt.title }}" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ dt.title }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeDate }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 24px">
+        <div role="radiogroup" aria-label="Quick dates" class="ptiles"><sc-for list="{{ dt.tiles }}" as="p" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" class="{{ p.cls }}"><span class="ptl">{{ p.label }}</span><span class="pts tnum">{{ p.span }}</span><span class="ms fill ptk" aria-hidden="true">check_circle</span></button></sc-for></div>
+        <section aria-label="Pick a date and time" style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps" style="padding: 0 4px"><span>Pick a date and time</span></div>
+          <div class="rcard">
+            <button type="button" onClick="{{ dt.editDate }}" aria-expanded="{{ dt.dateExp }}" aria-label="{{ dt.dateAria }}" class="rrow"><span style="flex: 1">Date</span><span class="{{ dt.datePill }}">{{ dt.dateText }}</span></button>
+            <sc-if value="{{ dt.dateOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="Date"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ dt.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ dt.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ dt.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+            <button type="button" onClick="{{ dt.editTime }}" aria-expanded="{{ dt.timeExp }}" aria-label="{{ dt.timeAria }}" class="rrow" style="border-top: 1px solid #E4E4E7"><span style="flex: 1">Time</span><span class="{{ dt.timePill }}">{{ dt.timeText }}</span></button>
+            <sc-if value="{{ dt.timeOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="Time"><div class="wband" aria-hidden="true"></div><div class="wcol" style="flex: 1; align-items: flex-end; padding-right: 10px"><sc-for list="{{ dt.hours }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; align-items: flex-start; padding-left: 10px"><sc-for list="{{ dt.mins }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+          </div>
+        </section>
+      </div>
+      <div style="padding: 12px 16px 34px 16px; flex-shrink: 0"><button type="button" onClick="{{ dt.apply }}" class="btn pri tnum" style="width: 100%">{{ dt.cta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span class="tnum" style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">{{ pcSub }}</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0"><sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for></div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px"><a href="/auth/Unlock.dc.html" style="height: 48px; color: #2563EB; font-size: 17px; font-weight: 500; display: flex; align-items: center; text-decoration: none">Forgot passcode?</a><button type="button" onClick="{{ backToItem }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["policy","allowance"],"default":"policy","section":"State"},"screen":{"editor":"enum","options":["list","form"],"default":"list","section":"State"},"variant":{"editor":"enum","options":["live","errors","empty"],"default":"live","section":"State"},"openSheet":{"editor":"enum","options":["none","item","deactivate","delete","date","who"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const tab = props.tab || 'policy';
+    const v = props.variant || 'live';
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    const form = props.screen === 'form' || v === 'errors' || sheet === 'date' || sheet === 'who';
+    const errs = v === 'errors';
+    this.state = {
+      tab, v, q: '', sheet: sheet === 'deactivate' || sheet === 'delete' ? 'passcode' : sheet, pcFor: sheet === 'delete' ? 'delete' : 'toggle', pc: sheet === 'deactivate' || sheet === 'delete' ? '25' : '', pcErr: '', pcShakeN: 0,
+      id: tab === 'policy' ? 'p1' : 'a1', removed: [], over: {}, added: [], toast: null,
+      form, editId: null, tried: errs,
+      fVer: errs ? '' : (tab === 'policy' ? '2.5.0' : '>=2.4.0 <2.5.0'), fScope: errs ? '' : 'DEVICE', fWho: errs ? null : 'tab42', fFrom: errs ? null : { y: 2026, m: 12, d: 7, h: 8, mi: 0 }, fTo: null, fMand: tab === 'policy' && !errs, fNote: '',
+      dt: { field: 'from', d: { y: 2026, m: 12, d: 7 }, h: 8, mi: 0, edit: sheet === 'date' ? 'date' : null, tile: null }, wq: ''
+    };
+  }
+  componentWillUnmount() { [this.t2, this.t3].forEach(clearTimeout); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  pad(n) { return (n < 10 ? '0' : '') + n; }
+  fmtDT(o) { if (!o) return ''; const WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; return WK[new Date(o.y, o.m - 1, o.d).getDay()] + ' ' + o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '') + ' · ' + this.pad(o.h) + ':' + this.pad(o.mi); }
+  items() {
+    const D = (y, m, d, h, mi) => ({ y, m, d, h, mi });
+    return {
+      policy: [
+        { id: 'p1', ver: '2.4.0', from: D(2026, 12, 1, 8, 0), to: null, active: true, mand: true, note: 'Fixes the receipt total on split payments.' },
+        { id: 'p2', ver: '2.3.0', from: D(2026, 10, 15, 0, 0), to: D(2026, 12, 1, 8, 0), active: true, mand: false, note: '' },
+        { id: 'p3', ver: '2.1.0', from: D(2026, 6, 1, 0, 0), to: D(2026, 10, 15, 0, 0), active: false, mand: false, note: 'Replaced by 2.3.0.' }
+      ],
+      allowance: [
+        { id: 'a1', ver: '>=2.2.0 <2.3.0', scope: 'DEVICE', who: 'tab42', from: D(2026, 11, 20, 9, 0), to: D(2026, 12, 20, 0, 0), active: true, mand: false, note: 'This counter tablet can’t update until the new one arrives.' },
+        { id: 'a2', ver: '2.1.4', scope: 'USER', who: 'jean', from: D(2026, 11, 1, 0, 0), to: null, active: false, mand: false, note: 'Testing the old printer driver.' }
+      ]
+    };
+  }
+  who() {
+    return { DEVICE: [['tab42', 'Counter tablet 2', 'Kigali Heights Lounge · TAB-0042'], ['tab17', 'Kitchen tablet', 'Kigali Heights Rooftop · TAB-0017'], ['pos03', 'Bar counter POS', 'Inzozi Bar · POS-0003']], USER: [['jean', 'Jean Niyonzima', '0722 615 908'], ['claudine', 'Claudine Mukamana', '0788 412 551'], ['eric', 'Eric Mugisha', '0788 300 120']] };
+  }
+  wheelLook(t, off, pick) { const l = off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)']; return { t, fs: l[0], fg: l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; }
+  wheelBlank() { return { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} }; }
+  setDT(patch) {
+    const dt = this.state.dt;
+    const d = { ...dt.d, ...(patch.d || {}) };
+    d.d = Math.min(d.d, new Date(d.y, d.m, 0).getDate());
+    this.setState({ dt: { ...dt, ...patch, d, tile: null } });
+  }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const W = this.who();
+    const whoName = (scope, id) => { const r = (W[scope] || []).find((x) => x[0] === id); return r ? r[1] : ''; };
+    const isPol = s.tab === 'policy';
+    const base = s.v === 'empty' && !isPol ? [] : this.items()[s.tab];
+    const all = base.concat(s.added.filter((x) => x.tab === s.tab)).filter((x) => s.removed.indexOf(x.id) < 0).map((x) => ({ ...x, ...(s.over[x.id] || {}) }));
+    const q = s.q.trim().toLowerCase();
+    const shown = all.filter((x) => !q || (x.ver + ' ' + (x.scope || '')).toLowerCase().indexOf(q) >= 0);
+    const when = (x) => this.fmtDT(x.from) + ' → ' + (x.to ? this.fmtDT(x.to) : 'no end');
+    const scopeText = (x) => (x.scope === 'DEVICE' ? 'Device · ' : 'User · ') + whoName(x.scope, x.who);
+    const rows = shown.map((x, i) => ({ title: isPol ? 'Min version ' + x.ver : x.ver, hasScope: !isPol, scope: isPol ? '' : scopeText(x), scopeIcon: x.scope === 'DEVICE' ? 'tablet_android' : 'person', when: when(x),
+      status: x.active ? 'Active' : 'Inactive', stBg: x.active ? '#ECFDF3' : '#FFFBEB', stFg: x.active ? '#166534' : '#92400E', mand: x.mand ? 'Mandatory' : 'Not mandatory', mBg: x.mand ? '#EFF6FF' : '#F4F4F5', mFg: x.mand ? '#1D4ED8' : '#3F3F46',
+      sep: sep(i), aria: (isPol ? 'Min version ' : 'Version ') + x.ver + ', ' + (x.active ? 'active' : 'inactive') + ', ' + when(x), open: () => this.setState({ sheet: 'item', id: x.id }) }));
+    const x = all.find((y) => y.id === s.id) || all[0] || this.items()[s.tab][0];
+    const R = isPol ? [['Min acceptable version', x.ver]] : [['Version expression', x.ver], ['Scope', x.scope === 'DEVICE' ? 'Device' : 'User'], [x.scope === 'DEVICE' ? 'Device' : 'User', whoName(x.scope, x.who)]];
+    R.push(['Effective from', this.fmtDT(x.from)], ['Effective to', x.to ? this.fmtDT(x.to) : 'No end date'], ['Status', x.active ? 'Active' : 'Inactive'], ['Mandatory', x.mand ? 'Yes' : 'No']);
+    if (x.note) R.push([isPol ? 'Notes' : 'Reason', x.note]);
+    const noun = isPol ? 'version policy' : 'version allowance';
+    const it = { title: isPol ? 'Min version ' + x.ver : 'Version ' + x.ver, rows: R.map(([label, value], i) => ({ label, value, sep: sep(i) })), toggleIcon: x.active ? 'toggle_off' : 'toggle_on', toggleLabel: x.active ? 'Deactivate' : 'Activate', deleteLabel: 'Delete ' + noun };
+    const t = s.tried;
+    const scope = s.fScope;
+    const fm = {
+      title: (s.editId ? 'Update ' : 'New ') + noun, cta: (s.editId ? 'Update ' : 'Add ') + noun, isPolicy: isPol, isAllow: !isPol,
+      ver: s.fVer, onVer: (ev) => this.setState({ fVer: ev.target.value }), verErr: t && !s.fVer.trim(), verCls: t && !s.fVer.trim() ? 'fld err' : 'fld',
+      scopes: [['DEVICE', 'Device', 'tablet_android'], ['USER', 'User', 'person']].map(([id, label, icon]) => ({ label, icon, checked: scope === id ? 'true' : 'false', cls: scope === id ? 'opt on' : 'opt', pick: () => this.setState({ fScope: id, fWho: scope === id ? this.state.fWho : null }) })),
+      scopeErr: t && !scope, hasScope: !!scope, whoLabel: scope === 'USER' ? 'User' : 'Device', whoIcon: scope === 'USER' ? 'person' : 'tablet_android',
+      whoText: s.fWho ? whoName(scope, s.fWho) : (scope === 'USER' ? 'Pick a user' : 'Pick a device'), whoPv: s.fWho ? 'pv' : 'pv ph', whoCls: t && !s.fWho ? 'pick err' : 'pick', whoErr: t && scope && !s.fWho, whoErrText: (scope === 'USER' ? 'User' : 'Device') + ' is required.',
+      whoAria: (scope === 'USER' ? 'User' : 'Device') + ', ' + (s.fWho ? whoName(scope, s.fWho) : 'not picked'), openWho: () => this.setState({ sheet: 'who', wq: '' }),
+      fromText: s.fFrom ? this.fmtDT(s.fFrom) : 'Pick a date and time', fromPv: s.fFrom ? 'pv tnum' : 'pv ph', fromCls: t && !s.fFrom ? 'pick err' : 'pick', fromErr: t && !s.fFrom, fromAria: 'Effective from, ' + (s.fFrom ? this.fmtDT(s.fFrom) : 'not set'),
+      toText: s.fTo ? this.fmtDT(s.fTo) : 'No end date', toAria: 'Effective to, ' + (s.fTo ? this.fmtDT(s.fTo) : 'no end date'),
+      openFrom: () => { const o = this.state.fFrom || { y: 2026, m: 11, d: 29, h: 8, mi: 0 }; this.setState({ sheet: 'date', dt: { field: 'from', d: { y: o.y, m: o.m, d: o.d }, h: o.h, mi: o.mi, edit: 'date', tile: null } }); },
+      openTo: () => { const o = this.state.fTo || this.state.fFrom || { y: 2026, m: 11, d: 29, h: 0, mi: 0 }; this.setState({ sheet: 'date', dt: { field: 'to', d: { y: o.y, m: o.m, d: o.d }, h: o.h, mi: o.mi, edit: null, tile: this.state.fTo ? null : 'none' } }); },
+      mandChecked: s.fMand ? 'true' : 'false', mandCls: s.fMand ? 'tgl on' : 'tgl', toggleMand: () => this.setState({ fMand: !this.state.fMand }),
+      noteLabel: isPol ? 'Notes · optional' : 'Reason · optional', noteAria: isPol ? 'Notes' : 'Reason', notePh: isPol ? 'Enter note' : 'Enter reason', note: s.fNote, onNote: (ev) => this.setState({ fNote: ev.target.value }),
+      save: () => {
+        const z = this.state;
+        if (!z.fVer.trim() || !z.fFrom || (!isPol && (!z.fScope || !z.fWho))) { this.setState({ tried: true }); return; }
+        const data = { tab: z.tab, ver: z.fVer.trim(), scope: z.fScope, who: z.fWho, from: z.fFrom, to: z.fTo, mand: z.fMand, note: z.fNote.trim() };
+        if (z.editId) this.setState({ over: { ...z.over, [z.editId]: data }, form: false, editId: null });
+        else this.setState({ added: z.added.concat([{ id: 'n' + z.added.length, active: true, ...data }]), form: false, v: 'live' });
+        this.showToast((isPol ? 'Version policy' : 'Version allowance') + (z.editId ? ' updated' : ' created') + ' successfully.');
+      }
+    };
+    const dt = s.dt;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const offs = [-2, -1, 0, 1, 2];
+    const dim = new Date(dt.d.y, dt.d.m, 0).getDate();
+    const cur = { ...dt.d, h: dt.h, mi: dt.mi };
+    const TODAY = { y: 2026, m: 11, d: 29 }, TOM = { y: 2026, m: 11, d: 30 };
+    const same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
+    const tiles = [['today', 'Today', 'Sun 29/11', TODAY], ['tomorrow', 'Tomorrow', 'Mon 30/11', TOM]];
+    if (dt.field === 'to') tiles.push(['none', 'No end date', 'Keeps applying', null]);
+    const tileOn = (id, d) => id === 'none' ? dt.tile === 'none' : dt.tile !== 'none' && same(dt.d, d);
+    const dtv = {
+      title: dt.field === 'from' ? 'Effective from' : 'Effective to',
+      tiles: tiles.map(([id, label, span, d]) => { const on = tileOn(id, d); return { label, span, checked: on ? 'true' : 'false', cls: on ? 'ptile on' : 'ptile', pick: () => id === 'none' ? this.setState({ dt: { ...this.state.dt, tile: 'none', edit: null } }) : this.setState({ dt: { ...this.state.dt, d: { ...d }, tile: null } }) }; }),
+      dateText: dt.d.d + ' ' + MONTHS[dt.d.m - 1].slice(0, 3) + ' ' + dt.d.y, timeText: this.pad(dt.h) + ':' + this.pad(dt.mi),
+      dateOpen: dt.edit === 'date', timeOpen: dt.edit === 'time', dateExp: dt.edit === 'date' ? 'true' : 'false', timeExp: dt.edit === 'time' ? 'true' : 'false',
+      datePill: dt.edit === 'date' ? 'dpill tnum on' : 'dpill tnum', timePill: dt.edit === 'time' ? 'dpill tnum on' : 'dpill tnum',
+      dateAria: 'Date, ' + dt.d.d + ' ' + MONTHS[dt.d.m - 1] + ' ' + dt.d.y, timeAria: 'Time, ' + this.pad(dt.h) + ':' + this.pad(dt.mi),
+      editDate: () => this.setState({ dt: { ...this.state.dt, edit: this.state.dt.edit === 'date' ? null : 'date', tile: this.state.dt.tile === 'none' ? null : this.state.dt.tile } }),
+      editTime: () => this.setState({ dt: { ...this.state.dt, edit: this.state.dt.edit === 'time' ? null : 'time', tile: this.state.dt.tile === 'none' ? null : this.state.dt.tile } }),
+      days: offs.map((o) => { const d = ((dt.d.d - 1 + o) % dim + dim) % dim + 1; return this.wheelLook(String(d), o, () => this.setDT({ d: { d } })); }),
+      months: offs.map((o) => { const m = ((dt.d.m - 1 + o) % 12 + 12) % 12 + 1; return this.wheelLook(MONTHS[m - 1], o, () => this.setDT({ d: { m } })); }),
+      years: offs.map((o) => { const y = dt.d.y + o; return y < 2024 || y > 2030 ? this.wheelBlank() : this.wheelLook(String(y), o, () => this.setDT({ d: { y } })); }),
+      hours: offs.map((o) => { const h = ((dt.h + o) % 24 + 24) % 24; return this.wheelLook(this.pad(h), o, () => this.setDT({ h })); }),
+      mins: offs.map((o) => { const mi = ((dt.mi + o * 5) % 60 + 60) % 60; return this.wheelLook(this.pad(mi), o, () => this.setDT({ mi })); }),
+      cta: dt.tile === 'none' ? 'Use no end date' : 'Use ' + this.fmtDT(cur),
+      apply: () => { const z = this.state.dt; const val = z.tile === 'none' ? null : { ...z.d, h: z.h, mi: z.mi }; this.setState(z.field === 'from' ? { fFrom: val, sheet: null } : { fTo: val, sheet: null }); }
+    };
+    const wl = (W[scope] || W.DEVICE).filter((w) => !s.wq.trim() || (w[1] + ' ' + w[2]).toLowerCase().indexOf(s.wq.trim().toLowerCase()) >= 0);
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const isDel = s.pcFor === 'delete';
+    const label = isPol ? 'version policy ' + x.ver : 'version allowance ' + x.ver;
+    return {
+      tabs: [['policy', 'Version policy'], ['allowance', 'Version allowance']].map(([id, lbl]) => ({ label: lbl, sel: s.tab === id ? 'true' : 'false', cls: s.tab === id ? 'on' : '', pick: () => this.setState({ tab: id, q: '', sheet: null }) })),
+      q: s.q, onSearch: (ev) => this.setState({ q: ev.target.value }), clearSearch: () => this.setState({ q: '' }),
+      hasRows: rows.length > 0, noRows: !rows.length, rows, countText: rows.length + ' ' + (isPol ? (rows.length === 1 ? 'version policy' : 'version policies') : (rows.length === 1 ? 'version allowance' : 'version allowances')),
+      isSearchEmpty: !!q, isFirstEmpty: !q, emptyIcon: q ? 'search_off' : 'rule', emptyTitle: q ? 'No results for “' + s.q + '”' : (isPol ? 'No version policies yet' : 'No version allowances yet'),
+      addLabel: isPol ? 'Add version policy' : 'Add version allowance',
+      openNew: () => this.setState({ form: true, editId: null, tried: false, fVer: '', fScope: '', fWho: null, fFrom: null, fTo: null, fMand: false, fNote: '' }),
+      isForm: s.form, fm, closeForm: () => this.setState({ form: false, sheet: null }),
+      isItem: s.sheet === 'item', it,
+      editItem: () => this.setState({ sheet: null, form: true, editId: x.id, tried: false, fVer: x.ver, fScope: x.scope || '', fWho: x.who || null, fFrom: x.from, fTo: x.to, fMand: x.mand, fNote: x.note }),
+      askToggle: () => this.setState({ sheet: 'passcode', pcFor: 'toggle', pc: '', pcErr: '' }), askDelete: () => this.setState({ sheet: 'passcode', pcFor: 'delete', pc: '', pcErr: '' }), backToItem: () => this.setState({ sheet: 'item', pc: '', pcErr: '' }),
+      isPasscode: s.sheet === 'passcode', pcTitle: isDel ? 'Delete ' + label + '?' : (x.active ? 'Deactivate ' : 'Activate ') + label + '?',
+      pcSub: isDel ? 'This can’t be undone. Enter your passcode.' : (x.active ? 'It stops applying until you activate it again. Enter your passcode.' : 'It applies again from its effective dates. Enter your passcode.'),
+      pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys, forgotPasscode: () => this.showToast('Opens Forgot passcode.'),
+      isDate: s.sheet === 'date', dt: dtv, closeDate: () => this.setState({ sheet: null }),
+      isWho: s.sheet === 'who', closeWho: () => this.setState({ sheet: null }), wq: s.wq, onWho: (ev) => this.setState({ wq: ev.target.value }), whoSearchAria: scope === 'USER' ? 'Search users' : 'Search devices',
+      whoList: wl.map(([id, name, sub], i) => ({ name, sub, on: s.fWho === id, checked: s.fWho === id ? 'true' : 'false', sep: sep(i), pick: () => this.setState({ fWho: id, sheet: null }) })),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Please try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      const noun = t.tab === 'policy' ? 'Version policy' : 'Version allowance';
+      if (t.pcFor === 'delete') { this.setState({ pc: '', sheet: null, removed: t.removed.concat([t.id]) }); this.showToast(noun + ' deleted successfully.'); return; }
+      const cur = this.items()[t.tab].concat(t.added).map((y) => ({ ...y, ...(t.over[y.id] || {}) })).find((y) => y.id === t.id);
+      const active = !(cur && cur.active);
+      this.setState({ pc: '', sheet: 'item', over: { ...t.over, [t.id]: { ...(t.over[t.id] || {}), active } } });
+      this.showToast(noun + (active ? ' activated' : ' deactivated') + ' successfully.');
+    }, 150);
+  }
+}
+</script>
+</body>
+</html>

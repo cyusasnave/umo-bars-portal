@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Permission types</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="staff.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.scrow{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;min-height:64px;box-sizing:border-box}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Cashier</h1><span style="font-size: 15px; line-height: 20px; color: #52525B">Purchases</span></div>
+    <div class="card" style="overflow: hidden">
+      <sc-for list="{{ scopes }}" as="sc" hint-placeholder-count="6">
+        <div class="scrow" style="border-top: {{ sc.sep }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px">{{ sc.name }}</span><span style="font-size: 13px; line-height: 18px; color: #52525B">{{ sc.desc }}</span></span><button type="button" role="switch" aria-checked="{{ sc.checked }}" aria-label="{{ sc.name }}" onClick="{{ sc.toggle }}" class="{{ sc.cls }}"><span></span></button></div>
+      </sc-for>
+    </div>
+    <section aria-label="Permission types only on Purchases" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px">
+      <div class="sech caps"><span>Only on Purchases</span><span class="chip" style="background: #F4F4F5; color: #3F3F46; text-transform: none; letter-spacing: 0">Umo staff</span></div>
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ own }}" as="o" hint-placeholder-count="2">
+          <div class="scrow" style="border-top: {{ o.sep }}; min-height: 60px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px">{{ o.name }}</span><span class="tnum" style="font-size: 13px; line-height: 18px; color: #52525B">{{ o.code }}</span></span><button type="button" onClick="{{ o.remove }}" aria-label="{{ o.removeAria }}" class="rmbtn"><span class="ms" aria-hidden="true">delete</span></button></div>
+        </sc-for>
+        <sc-if value="{{ noOwn }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">None yet.</div></sc-if>
+      </div>
+      <button type="button" onClick="{{ openNew }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">add</span>New permission type</button>
+    </section>
+  </div>
+  <div class="pushbar">
+    <button type="button" onClick="{{ back }}" aria-label="Back to Purchases" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button>
+  </div>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="New permission type" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="stitle">New permission type</span><span style="font-size: 14px; line-height: 19px; color: #52525B">On Purchases</span></span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 8px">
+        <label class="{{ nameCls }}"><span class="fld-body"><input placeholder="Name" class="fld-in" type="text" autocapitalize="sentences" autocorrect="off" enterkeyhint="done" value="{{ name }}" onInput="{{ onName }}"><span class="fld-lbl">Name</span></span></label>
+        <sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Name is required.</span></sc-if>
+        <sc-if value="{{ hasCode }}" hint-placeholder-val="{{ true }}"><span class="help tnum">Saved as {{ code }}</span></sc-if>
+      </div>
+      <div class="sfoot"><button type="button" onClick="{{ save }}" class="btn pri" style="width: 100%">Add permission type</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">Every role and user loses it on Purchases. Enter your passcode.</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0"><sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for></div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px"><button type="button" onClick="{{ forgotPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 500">Forgot passcode?</button><button type="button" onClick="{{ closeSheet }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"openSheet":{"editor":"enum","options":["none","new","delete"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    this.state = { sheet: sheet === 'delete' ? 'passcode' : sheet, target: 'PRINT_SLIP', pc: sheet === 'delete' ? '25' : '', pcErr: '', pcShakeN: 0, name: sheet === 'new' ? 'Complete pending purchases' : '', tried: false,
+      own: [['PRINT_SLIP', 'Print the goods received slip'], ['COMPLETE_PENDING', 'Complete purchases sent from the app']], mine: ['READ', 'CREATE', 'COMPLETE_PENDING'], toast: null };
+  }
+  componentWillUnmount() { [this.t2, this.t3].forEach(clearTimeout); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2600); }
+  title(sc) { return sc.toLowerCase().split('_').map((w, i) => i ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' '); }
+  code(n) { return n.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const BASE = [['READ', 'Open the page and see its data'], ['CREATE', 'Add new records'], ['UPDATE', 'Edit existing records'], ['DELETE', 'Delete records, with the passcode'], ['EXPORT', 'Export the list as PDF, Excel or CSV']];
+    const list = BASE.concat(s.own);
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const code = this.code(s.name);
+    return {
+      scopes: list.map(([sc, desc], i) => { const on = s.mine.indexOf(sc) >= 0; return { name: this.title(sc), desc, sep: sep(i), checked: on ? 'true' : 'false', cls: on ? 'tgl on' : 'tgl', toggle: () => { this.setState({ mine: on ? this.state.mine.filter((x) => x !== sc) : this.state.mine.concat([sc]) }); this.showToast(on ? 'Permission unassigned successfully.' : 'Permission assigned successfully.'); } }; }),
+      own: s.own.map(([sc], i) => ({ name: this.title(sc), code: sc, sep: sep(i), removeAria: 'Remove ' + this.title(sc), remove: () => this.setState({ sheet: 'passcode', target: sc, pc: '', pcErr: '' }) })), noOwn: !s.own.length,
+      openNew: () => this.setState({ sheet: 'new', name: '', tried: false }), isNew: s.sheet === 'new',
+      name: s.name, onName: (ev) => this.setState({ name: ev.target.value }), nameErr: s.tried && !code, nameCls: s.tried && !code ? 'fld err' : 'fld', hasCode: !!code, code,
+      save: () => { if (!code) { this.setState({ tried: true }); return; } this.setState({ own: s.own.concat([[code, 'Only on Purchases']]), sheet: null }); this.showToast('Permission type created successfully.'); },
+      isPasscode: s.sheet === 'passcode', pcTitle: 'Remove ' + this.title(s.target) + '?',
+      pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys, forgotPasscode: () => this.showToast('Opens Forgot passcode.'),
+      back: () => this.showToast('Back to Purchases (Canvas 7, Permissions).'),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Please try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      this.setState({ pc: '', sheet: null, own: t.own.filter((o) => o[0] !== t.target), mine: t.mine.filter((m) => m !== t.target) });
+      this.showToast('Permission type deleted successfully.');
+    }, 150);
+  }
+}
+</script>
+</body>
+</html>

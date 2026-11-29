@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finance specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 4200px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Finance · specs</h1>
+    <p style="margin: 0; max-width: 1040px; font-size: 17px; line-height: 24px; color: #52525B">Built from the portal’s latest main (a583312) and its Finance menu: Payments made, Payments received, Money transfers, Financial accounts. The three voucher types share one set of endpoints, so the app shows them with one list, one details screen and one form. Journal vouchers are left out because the portal’s menu doesn’t offer them. Nothing needs a backend change, and none of these lists returns totals, so no amounts are added up.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="12">
+      <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">{{ sec.title }}</h2>
+        <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #52525B">{{ r.how }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (title, rows) => ({ title, rows: rows.map(([what, how]) => ({ what, how })) });
+    return { sections: [
+      S('The Finance tab', [
+        ['Navigation only', 'Like Inventory, the Finance tab loads nothing: no figures, no period, no counts. Each screen fetches its own data when opened.'],
+        ['Quick actions', 'Payment made, Payment received, Money transfer, New account: the portal’s New Payment, New Transfer and New Account buttons. Each circle carries a blue + badge so it reads as “add”.'],
+        ['Menu', 'One list, no groups (user’s call 29/11), in the portal’s order: Payments made, Payments received, Money transfers, Financial accounts. Rows show only an icon, the title and a chevron. The portal builds its menu from /access/resource/type/MENU, so a row is hidden when the user has no READ scope for it.']
+      ]),
+      S('Voucher lists', [
+        ['Data', 'GET /core/voucher/{payment | receipt | contra}?page&size&search&startDate&endDate&ledger&account. Infinite scroll, newest first (the server’s only order). The count at the end comes from pagination.totalElements.'],
+        ['Period', 'Today, Yesterday, This week, This month, All: the portal’s buttons on the business date, sent as startDate and endDate (voucher date). This month is the default.'],
+        ['Search', 'One field, like the portal’s. The server matches voucher no., narration, party name, ledger and account names or codes. Sent 300 ms after typing stops, URL-encoded.'],
+        ['Filters', 'The portal’s two per list. Payment mode, From account and To account are toggle rows of the money accounts. Payment from and Payment for open a searchable list. “Show 4 payments” counts with a size=1 request. The server matches names with “contains”, so a filter for Cash also returns Petty Cash.'],
+        ['Rows', 'Line 1: who (the party name for a credit-sale payment, otherwise the ledger; “Cash → Bank of Kigali” for transfers) and the amount. Line 2: no., date and payment mode. Line 3: particulars for payments made, the narration for the others.'],
+        ['Export', 'PDF, Excel or CSV of what the list shows (period, search, filters), handed to the share sheet. Hidden when the list is empty, as on the portal.']
+      ]),
+      S('Voucher details', [
+        ['Data', 'The list row already has every field (GET /core/voucher/{id} on a cold open). Shown: amount, date, the two accounts with the portal’s labels, party name when it differs, description, particulars with their total, attachments.'],
+        ['Slip', 'The server’s PDF (preview): Payment receipt, Receipt or Internal transfer slip, with Share and Print. When preview is missing, the app says the slip isn’t ready instead of a blank screen.'],
+        ['Actions', 'Edit (UPDATE). ⋯ Activity (VIEW_ACTIVITY_LOGS, GET /audit/activity-log/table/voucher/record/{id}) and Delete (DELETE): passcode via POST /auth/passcode/verify/{userId}, then DELETE /core/voucher/{id}. The sheet says what happens: “RWF 32,000 goes back into Cash.”'],
+        ['Credit-sale payments', 'Payments made against a credit sale (POS or Orders) land in Payments received with the Credit Sales ledger. Deleting or editing one here doesn’t change what the client still owes, so the passcode sheet says so.']
+      ]),
+      S('Money flow on every form', [
+        ['Amount first', 'The amount is the first field, 36 pt, with the number pad up. A payment made has no amount field: its total is the sum of its particulars, as the server works it out.'],
+        ['Balance before and after', 'Each money account shows the portal’s Current balance from GET /core/ledger/accounts and, once an amount is typed, what it will be after: received + amount; made and the From account − amount; the To account + amount. On edit, only the difference from the saved amount moves it. Negative results are red with a minus sign.'],
+        ['Shortfalls', 'When the account the server checks would go below zero, Save shows the server’s message under it: “Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000.”'],
+        ['The button', 'Carries the figure: “Add payment · RWF 20,000”, “Add transfer · RWF 200,000”, “Update payment · RWF 180,000”. No passcode on save, as the portal: a voucher can still be edited or deleted. The toast names the result: “Transfer added · RWF 200,000 to Bank of Kigali”.']
+      ]),
+      S('Payment made and payment received', [
+        ['Made', 'Payment for, Payment mode, Voucher date, Particulars (Name; Amount across the card; Description · optional as a text area below; Add particular; remove on every card but the last), Total amount, Narration, Attachments. POST /core/voucher/payment with paymentParticulars; PUT /core/voucher/{id}/payment.'],
+        ['Received', 'Amount, Payment from (GET /core/ledger/list), Payment mode (GET /core/ledger/accounts), Voucher date, Narration, Attachments. POST /core/voucher/receipt {voucherDate, description, amount, accountId, ledgerId, attachments}; PUT /core/voucher/{id}/receipt.'],
+        ['Pickers', 'Grouped by ledger group, the likeliest groups first (expenses for made, incomes for received), each row with its code. Payment modes show their current balance, as the portal does under the field. New account at the bottom (CREATE on Financial accounts) adds one and selects it, like the portal’s + button.']
+      ]),
+      S('Money transfer', [
+        ['Fields', 'Amount, From account, To account (both money accounts, each with before → after), Voucher date, Narration, Attachments.'],
+        ['Save', 'POST /core/voucher/contra {totalAmount, creditAccountId: From, debitAccountId: To}; PUT /core/voucher/{id}/contra. From and To must differ: the app blocks it, though the portal and API allow it. No fee field, as the portal.'],
+        ['Dates', 'Voucher date defaults to the business date on every form: Today, Yesterday, Friday, or any earlier day on the reusable date picker’s day, month and year wheel (“Use Thu 19/11”). Future dates can’t be picked. List periods add a custom range on the same picker.']
+      ]),
+      S('Validation', [
+        ['Messages', 'Shown under the field after Save, never by clearing input: Amount is required. / Enter an amount above 0. / Payment for is required. / Payment from is required. / Payment mode is required. / From account is required. / To account is required. / Name is required. (particulars) / From and To must be different accounts.'],
+        ['Fixed from the portal', 'Amounts must be whole numbers above 0 (the portal let “0”, negatives and text through). Empty dates can’t be sent. A blank extra particular is caught on its own card, not by a silent block.'],
+        ['Attachments', 'Camera, Photos or Files, 2 MB each (“File size must be less than 2 MB.”). Uploaded with POST /storage/upload when saving; a failed upload stops the save instead of dropping the file silently.']
+      ]),
+      S('Financial accounts', [
+        ['List', 'What the portal shows: GET /core/ledger?page&size&search&ledgerGroupName, newest first. Each row has the name, group and code; tap it to edit. Search name or code, Filter by group, Export (PDF, Excel, CSV) and + New account at the top. No balances, as on the portal.'],
+        ['New and edit', 'Sheet with Name and Group. Group opens the groups from GET /core/ledger-group, sorted under Expenses, Income, Equity, Liabilities and Assets; Stock In Hand is left out because its accounts never show in any picker. “Accounting ledger groups” opens the portal’s ledger-groups PDF. POST /core/ledger {ledgerName, ledgerGroupId}; PUT /core/ledger/{id}. A taken name shows the server’s 409 under Name.'],
+        ['Delete', 'From the edit sheet, with the passcode: DELETE /core/ledger/{id}. Activity sits in the sheet header (table ledger).'],
+        ['Quick add', 'New account from a voucher picker offers only the groups that picker lists: the four money groups for payment modes and transfers, the common ledger groups for Payment for and Payment from.']
+      ]),
+      S('Who sees what', [
+        ['Pages', 'Each list needs READ on its own route: /finance/payments-made, /finance/payments-received, /finance/money-transfers, /finance/financial-accounts (GET /access/resource/alias/scopes).'],
+        ['Actions', 'New and quick actions need CREATE; Edit needs UPDATE; Delete needs DELETE plus the passcode; Export needs EXPORT; Activity needs VIEW_ACTIVITY_LOGS; New account inside a picker needs CREATE on Financial accounts. Missing scopes hide the action; nothing is shown disabled.']
+      ]),
+      S('Portal behaviours not copied', [
+        ['Data', 'Edit forms keep ledger and account ids instead of finding them again by name. Balances always show the business currency.'],
+        ['Forms', 'No “NaN-NaN-NaN” dates; no zero or negative amounts; the new account is selected after it is added; no “undefined” option after adding a Stock In Hand ledger; uploads don’t repeat on retry.'],
+        ['Lists', 'Search is encoded and debounced; filter chips use the filter’s own name; empty lists explain the period; the Financial accounts list refreshes after every change, on any page; Edit never opens blank after a cancelled delete.'],
+        ['Copy', 'Sentence case everywhere; success messages say what happened instead of the portal’s lowercase “receipt created successfully!”.'],
+        ['Left out', 'Journal vouchers (/transaction/journal): the routes exist but the portal’s menu doesn’t offer them.']
+      ]),
+      S('Open questions', [
+        ['Credit-sale payments', 'They can be edited or deleted here without updating the credit sale, as on the portal. Lock Edit and Delete for them and send people to the sale in Orders instead? Needs your call.']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

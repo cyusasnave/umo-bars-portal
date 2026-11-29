@@ -1,0 +1,260 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-28T14:05:00Z"
+  },
+  "title": "Umo Bars Portal · 2 Home & account",
+  "launch": {
+    "view": "canvas",
+    "page": "flows"
+  },
+  "pages": [
+    {
+      "id": "flows",
+      "name": "Prototype"
+    },
+    {
+      "id": "states",
+      "name": "States and sheets"
+    },
+    {
+      "id": "specs",
+      "name": "Specs"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · prototype",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "ChangePassword.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Change password",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "HomeLoading.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "First load",
+      "page": "states"
+    },
+    "HomeRange.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Last 7 days",
+      "page": "states"
+    },
+    "HomeCredit.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Credit category on",
+      "page": "states"
+    },
+    "HomeCaughtUp.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Nothing out of stock",
+      "page": "states"
+    },
+    "HomeNew.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "New business, no sales yet",
+      "page": "states"
+    },
+    "HomeOffline.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "No connection",
+      "page": "states"
+    },
+    "HomeError.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Couldn't load",
+      "page": "states"
+    },
+    "SheetPeriod.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Period sheet",
+      "page": "states"
+    },
+    "SheetRange.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Custom range · date wheel",
+      "page": "states"
+    },
+    "SheetSales.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Total sales breakdown",
+      "page": "states"
+    },
+    "SheetCredits.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Credits breakdown",
+      "page": "states"
+    },
+    "SheetStock.dc.html": {
+      "x": 1892,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Out of stock",
+      "page": "states"
+    },
+    "SheetAccount.dc.html": {
+      "x": 2365,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Settings · several businesses",
+      "page": "states"
+    },
+    "SheetBusiness.dc.html": {
+      "x": 2838,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Switch business, over Settings",
+      "page": "states"
+    },
+    "SheetPasscode.dc.html": {
+      "x": 3784,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Change passcode, over Settings",
+      "page": "states"
+    },
+    "Specs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1400,
+      "h": 2600,
+      "title": "Specs",
+      "page": "specs"
+    },
+    "ChartThree.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 272,
+      "title": "Payment modes · three",
+      "page": "states"
+    },
+    "ChartSix.dc.html": {
+      "x": 3784,
+      "y": 0,
+      "w": 393,
+      "h": 464,
+      "title": "Payment modes · six",
+      "page": "states"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "ChangePassword.dc.html",
+    "HomeLoading.dc.html",
+    "HomeRange.dc.html",
+    "HomeCredit.dc.html",
+    "HomeCaughtUp.dc.html",
+    "HomeNew.dc.html",
+    "HomeOffline.dc.html",
+    "HomeError.dc.html",
+    "SheetPeriod.dc.html",
+    "SheetRange.dc.html",
+    "SheetSales.dc.html",
+    "SheetCredits.dc.html",
+    "SheetStock.dc.html",
+    "SheetAccount.dc.html",
+    "SheetBusiness.dc.html",
+    "SheetPasscode.dc.html",
+    "Specs.dc.html",
+    "ChartThree.dc.html",
+    "ChartSix.dc.html"
+  ],
+  "notes": {
+    "tFlows": {
+      "x": 0,
+      "y": -300,
+      "text": "Home and account",
+      "kind": "title1",
+      "maxW": 866,
+      "page": "flows"
+    },
+    "nMain": {
+      "x": 0,
+      "y": 940,
+      "w": 393,
+      "text": "Tap the period chip, Total sales, Paid, Credits, the payment modes and servers, the out-of-stock button and the settings gear. Pull down to refresh, as in any iOS or Android list; there is no “Updated” line. Everything comes from one call, GET /core/report/daily-report, as on the portal.",
+      "page": "flows"
+    },
+    "nPwd": {
+      "x": 473,
+      "y": 940,
+      "w": 393,
+      "text": "Opened from Settings › Change password. Same rules as the portal's change-password page: current password, new password checked by the server's PASSWORD_REGEX, confirmation must match.",
+      "page": "flows"
+    },
+    "tStates": {
+      "x": 0,
+      "y": -300,
+      "text": "Home states",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    },
+    "tSheets": {
+      "x": 0,
+      "y": 972,
+      "text": "Sheets",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    },
+    "nCharts": {
+      "x": 3311,
+      "y": 340,
+      "w": 866,
+      "text": "By payment method is a row of cards that scrolls sideways and snaps to each card, with the next one peeking in. Every payment mode gets its own card, so more modes just means more cards to swipe. Tap a card for its categories.",
+      "page": "states"
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,843 @@
+{
+ "screens": [
+  {
+   "name": "Shared auth components (background, back button, field, helper, intro, step bars, CTA, keyboard stand-in, motion)",
+   "board": "SignIn.dc.html + FirstSignIn.dc.html (identical <style> blocks; SignInSE/SignInAndroid/SignInLargeText/ErrorStates reuse the same classes). None of the device-check boards import SignIn; each is a standalone static copy.",
+   "purpose": "Building blocks every screen below uses. Later entries say 'standard field', 'standard CTA' etc. and mean exactly this spec.",
+   "stepsAndStates": [
+    "Field states: rest (30% white fill, 1 pt #64748B inset border, label centred at 17 pt), focused (fill 85% white, label floats; no ring, no colour change), filled (label stays floated), error (.err: 2 pt #B91C1C inset border, leading icon and label turn #B91C1C, also while focused).",
+    "Back button: rest and pressed (scale 0.92, fill 75% white).",
+    "Primary CTA: enabled (#2563EB fill, #FFFFFF text), disabled (#FFFFFF fill, #475569 text, aria-disabled=true but still tappable), loading (spinner + changed label).",
+    "Step bars: segment active (index <= current step) #1D4ED8, inactive rgba(15,23,42,0.16)."
+   ],
+   "copy": [
+    "Back button accessibility label: Back (Sign in and device checks) / Back to sign in (First sign-in, Account locked)",
+    "Keyboard stand-in title (prototype only, represents the real system keyboard): System keyboard"
+   ],
+   "layout": [
+    "Frame: 393 x 852 (iPhone, Dynamic Island). Root background #F7F8FA with a full-bleed image behind everything (object-fit cover, z-index -1, blob id 814785c145b79458c886e6aa857549c3, the same image on every auth board; the canvas assets folder holds auth3-light.png 1920x1080 but the blob-to-file mapping is not stated in the files).",
+    "Font: Inter (fallback -apple-system, system-ui), default text colour #0F172A. Tabular figures (font-variant-numeric: tabular-nums) on phone numbers, codes, timers, keypad digits, step counts.",
+    "Icons: Material Symbols Rounded, optical size 24, weight 400, grade 0, FILL 0 (outlined); class 'fill' = FILL 1.",
+    "Float header: absolute, top 54, height 56, left/right 0, horizontal padding 8, row with gap 12, z above content.",
+    "Back button: hit area 48 x 48 with margin-left 6 (hit x 14-62, y 58-106); visible glass circle 44 x 44, radius 22 (x 16-60, y 60-104), fill rgba(255,255,255,0.5), backdrop blur 20 + saturate 1.8, shadows: inset 0 1 0 rgba(255,255,255,0.9), inset 0 0 0 1 rgba(255,255,255,0.55), 0 0 0 0.5 rgba(15,23,42,0.14), 0 4 14 rgba(15,23,42,0.08). Icon chevron_left 30 pt, weight 500, nudged -2 left, colour #0F172A.",
+    "Step intro (.intro): column gap 6. Title 28/34, weight 700, letter-spacing -0.03em. Subtitle 15/20, #475569. Then 16 to first field (screen column gap).",
+    "Standard field (.fld): height 56, padding 0 16 (right padding 4 when it has a trailing action button), radius 16, fill rgba(255,255,255,0.3), inset border 1 #64748B, row gap 10, flex-shrink 0.",
+    "Field leading icon: 20 pt in a 20 wide slot, #64748B (#B91C1C on error).",
+    "Field floating label: resting top 17, 17/22, weight 400, #475569, single line with ellipsis. Floated (focused or non-empty): top 8, 12/16, weight 600. Error colour #B91C1C.",
+    "Field value: positioned bottom 8, height 24, 17/24, weight 500, #0F172A. Placeholder transparent except while focused: #556378, 17 pt weight 400.",
+    "Field trailing action (password eye): 48 x 48, radius 24, transparent, icon 22 pt #475569.",
+    "Field valid tick (.fld-ok): check_circle FILLED, 22 pt, #15803D, trailing.",
+    "Helper/error line (.help): row gap 6, padding 0 4, 13/18, #475569; icon 16 pt (line-height 18). Error variant: #B91C1C, weight 500, icon 'error'. Sits 8 below its field.",
+    "Standard primary CTA: full width, height 56, radius 16, no border, 17 pt weight 600, centred content with gap 10. Container: absolute left/right 0, padding 12 16 {34 when keyboard down / 12 when keyboard up} 16, bottom = keyboard height.",
+    "Text link button: height 48, padding 0 4, 15 pt, #1D4ED8, weight 400 (weight 600 for Create an account).",
+    "Step indicator (.steps): row, gap 12, height 18. Bars: equal-width grid columns, gap 4, each bar height 4, radius 2. Count text: 13/18, weight 600, #475569, tabular, e.g. '2 of 3'; accessibility label 'Step 2 of 3'.",
+    "Scroll edge mask (.edge): vertical alpha mask transparent at 0-40, ramps to opaque by 112, opaque until (height - 20), transparent at the bottom edge.",
+    "Keyboard stand-in (prototype placeholder for the real keyboard; do not build): diagonal stripes 135deg #E9ECF1 0-10 / #EEF1F5 10-20, centred caption 13 pt weight 600 + 12 pt sublabel, #475569, gap 4.",
+    "Spinner on blue CTA: 20 x 20, radius 10, border 2.5 rgba(255,255,255,0.35) with top segment #FFFFFF. Spinner on light surface: 28 x 28 border 3 (or 16 x 16 border 2) #DBEAFE with top #1D4ED8."
+   ],
+   "fields": [
+    "Generic field anatomy: the whole field is a <label>, so tapping anywhere in the 56 pt field focuses the input (cursor: text)."
+   ],
+   "interactions": [
+    "Back button press: circle scales to 0.92 and fill to 75% white while pressed.",
+    "Focus leaving a field is applied 180 ms late (blur timer) and cancelled if another field takes focus, so moving between fields never drops the keyboard."
+   ],
+   "motion": [
+    "Step enter (.a-step): 380 ms cubic-bezier(0.2,0.8,0.2,1), opacity 0 -> 1 and translateX 32 -> 0, fill both.",
+    "Fade (.a-fade): 250 ms ease, opacity 0 -> 1.",
+    "Shake (.a-shakeA / .a-shakeB, alternated per error so a repeat error replays): 380 ms cubic-bezier(.36,.07,.19,.97); translateX 0 -> -10 (20%) -> 9 (40%) -> -6 (60%) -> 4 (80%) -> 0.",
+    "Spinner: 360 deg rotation, 800 ms linear, infinite.",
+    "Field label float: top and font-size 150 ms cubic-bezier(0.2,0.8,0.2,1), colour 150 ms ease. Field border (box-shadow) 150 ms ease; icon colour 150 ms ease. Fill change is not transitioned.",
+    "Back button press: transform 120 ms cubic-bezier(0.2,0.8,0.2,1), background 120 ms ease.",
+    "Sheet (.a-sheet, translateY 100% -> 0, 350 ms cubic-bezier(0.2,0.8,0.2,1)) is defined in SignIn but not used by any element.",
+    "Reduce Motion: step and sheet become a 200 ms ease fade, shakes are removed, spinner slows to 2 s per turn."
+   ],
+   "endpoints": [],
+   "notes": [
+    "Specs 'Onboarding field' (verbatim): 56 pt, radius 16, 30% white fill with a 1 pt #64748B border; focus only raises the fill to 85% (no ring, no colour change); errors get a 2 pt red border; #475569 label inside that moves up on focus or once filled; 20 pt leading icon on single fields only; the MoMo pair shares one card with no icons; first and last name are separate fields; 13 pt helper or error below",
+    "Specs 'Steps and back' (verbatim): back button alone at the top left; step bars (4 pt) with \"2 of 5\" sit 14 pt above the main button and rise with it over the keyboard; on code and passcode screens they sit at the bottom",
+    "Specs 'Step intro' (verbatim): 28 pt title and an optional 15 pt subtitle, 6 pt apart, then 16 pt to the first field; no icon tile",
+    "Specs endpoints header: 'Endpoints per flow (existing API, no changes)'.",
+    "Old focus-ring values (phoneRing/pwdRing/newRing/confRing = 2px #2563EB, rest 1px #8190A5, phoneBg/pwdBg #FFFFFF) are still computed in renderVals but no markup uses them; follow the field spec above (no ring)."
+   ]
+  },
+  {
+   "name": "Sign in – form, keyboard down (incl. phone error and loading states)",
+   "board": "SignIn.dc.html (canvas title '2 · Sign in', page 'Prototype flows', 393 x 852, interactive)",
+   "purpose": "Existing account signs in with phone number + password. On success the active business opens (no business picker, no passcode step).",
+   "stepsAndStates": [
+    "Board steps (state.step): 'form' -> 'opening' -> 'done'. Leftover 'pass1'/'pass2' passcode logic, keypad and dots values exist in renderVals but SignIn has no markup for them (canvas note: no passcode step here).",
+    "Prototype initial values: phone '0788123456' (shown '0788 123 456', valid), password 'kigali2026', password hidden, focus none, so the CTA starts enabled.",
+    "Keyboard down: scroll content bottom padding 152; CTA container bottom padding 34; 'New to Umo? Create an account' row visible under the CTA.",
+    "Phone valid (regex ^07[2389]\\d{7}$): filled green check_circle at the field's trailing edge.",
+    "CTA enabled only when phone is valid AND password length >= 4; otherwise white fill + #475569 text + aria-disabled=true.",
+    "Phone error (after submit with an invalid phone): field gets the error style and an error line appears 8 below it (role=alert). Error clears as soon as the phone text changes (phoneTried reset on input).",
+    "Loading: tapping an enabled CTA dismisses the keyboard (focus cleared), shows the white spinner and label 'Signing in'; repeat taps ignored while loading. Prototype: 800 ms, then step 'opening'.",
+    "Password shown/hidden via eye button (input type text/password)."
+   ],
+   "copy": [
+    "Back button accessibility label: Back",
+    "Title (h1): Sign in",
+    "Subtitle: Use the phone number and password your business set up for you.",
+    "Phone field label: Phone number",
+    "Phone field placeholder (visible only while focused and empty): 0788 123 456",
+    "Phone error (first 2 digits typed and not starting 07): Rwandan mobile numbers start with 07.",
+    "Phone error (any other invalid phone): Enter all 10 digits, like 0788 123 456.",
+    "Password field label: Password",
+    "Password eye accessibility label: Show password / Hide password",
+    "Link under password: Forgot password?",
+    "CTA: Sign in",
+    "CTA while loading: Signing in",
+    "Row under CTA: New to Umo?",
+    "Row under CTA link: Create an account",
+    "Computed but NOT rendered live phone hints (logic only): Use the number your business added, like 0788 123 456. / Rwandan mobile numbers start with 07. / Enter 3 more digits. (pattern 'Enter ' + n + ' more digit|digits.') / Looks right / Rwandan mobile numbers start with 072, 073, 078 or 079."
+   ],
+   "layout": [
+    "Root 393 x 852, background image + #F7F8FA (see shared).",
+    "Float header with back button (shared) at top 54.",
+    "Scrolling column: fills the screen, overflow-y auto, edge mask, padding 118 top / 20 sides / 152 bottom (keyboard down), column gap 16.",
+    "Order: intro (h1 + subtitle, gap 6) -> phone block (column gap 8: field, optional error line) -> password field -> link row.",
+    "Phone field: standard field, leading icon 'smartphone', no trailing action (right padding 16); trailing filled check_circle 22 pt #15803D when valid.",
+    "Password field: standard field with trailing action (right padding 4), leading icon 'lock', trailing 48 x 48 eye button with icon 'visibility' (hidden) / 'visibility_off' (shown), 22 pt #475569.",
+    "Forgot password? link: own row, height 48, padding 0 4, 15 pt weight 400, #1D4ED8, left aligned.",
+    "CTA container: absolute bottom 0, padding 12 16 34 16. Button 56 high full width (y 710-766 in the 852 frame), radius 16, 17 pt weight 600, gap 10 between spinner and label.",
+    "CTA colours: enabled #2563EB / #FFFFFF; disabled #FFFFFF / #475569.",
+    "Join row: margin-top 4, height 48, centred, gap 4, 15/20; 'New to Umo?' #475569; 'Create an account' link #1D4ED8 weight 600, height 48, padding 0 4 (row y 770-818).",
+    "Error line: help.err (13/18, #B91C1C, weight 500, 16 pt 'error' icon, gap 6, padding 0 4)."
+   ],
+   "fields": [
+    "Phone number — keyboard: Specs 'Phone pad' (board input type=tel, inputmode=numeric; keyboard stand-in caption 'Number pad'); return key: Next; autofill: Specs telephoneNumber (board autocomplete=tel); input filter: strip non-digits, max 10 digits; display format 4-3-3 with spaces ('0788 123 456'); validation: ^07[2389]\\d{7}$ i.e. 10 digits starting 072, 073, 078 or 079; Specs guidance: 'live count of digits left' (board computes it but does not render it); error text after submit: 'Rwandan mobile numbers start with 07.' when >=2 digits and not starting 07, else 'Enter all 10 digits, like 0788 123 456.'; valid tick shown when the regex passes.",
+    "Password — keyboard: Text, secure; return key: Go; autofill: Specs 'password' (board autocomplete=current-password); validation: none shown at sign-in (CTA needs length >= 4); show/hide toggle; paste allowed (Specs rule: 'No rules shown at sign-in; show/hide toggle; paste allowed'); placeholder is a single space (no visible placeholder)."
+   ],
+   "interactions": [
+    "Back -> Welcome (Main.dc.html). Android system back gesture also returns to Welcome (canvas note nChecks).",
+    "Tap phone field -> phone keyboard up state; tap password field -> letters keyboard up state.",
+    "Phone return key 'Next' moves to password; password return key 'Go' submits (per stand-in captions and Specs).",
+    "Eye button toggles password visibility.",
+    "Forgot password? -> Forgot password flow (Recovery.dc.html, flow 5).",
+    "Create an account -> Sign up flow (SignUp.dc.html, flow 6).",
+    "Sign in tap: if phone invalid -> show phone error (no request). Else if password < 4 chars or already loading -> nothing. Else -> loading, then the app routes by result (see endpoints/notes)."
+   ],
+   "motion": [
+    "Form column enters with .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1), slide 32 from the right + fade).",
+    "Field label float 150 ms; error border 150 ms ease.",
+    "CTA spinner 800 ms linear infinite.",
+    "Error line appears without its own animation."
+   ],
+   "endpoints": [
+    "Sign in button: POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration (opens activeBusiness) (Specs 'Sign in').",
+    "Wrong password: 401 from /auth/login -> Wrong password error state (ErrorStates).",
+    "Forgot password? leads to the Forgot password flow: POST /auth/initiate-password-reset {emailOrUsername} → POST /auth/validate-otp/{otp} → PATCH /auth/reset-password/{otp}.",
+    "Create an account leads to Sign up: POST /auth/register/user → PATCH /auth/activate-account/{otp} → POST /auth/passcode/set/{userId}?secretKey=…"
+   ],
+   "notes": [
+    "Canvas note nSignIn (verbatim): Fields are real: tap one to see where the keyboard sits. Sign in and you're in: the app opens the active business, even when the account has several; switching comes later from the profile. No passcode step here: existing accounts already have one, the same 4 digits as on the POS.",
+    "Specs routes after sign-in: 'Password is the default one an admin set' -> 'First sign-in: code, new password, new passcode (flow 3)'; 'Account is in several businesses' -> 'Home of the active business; switch later from the profile (Canvas 2)'; 'No business yet, allowed to create one' -> 'Business setup, resuming any saved step (flow 7)'; 'No business yet, not allowed to create one' -> 'You’re not in a business yet'; 'Sign-in refused because the account is locked' -> 'Your account is locked'; 'Sign-in expired and could not be refreshed' -> 'Sign in, phone number filled in'.",
+    "Specs question 'Phone format' (verbatim): Usernames are stored exactly as typed. The app sends the 10 local digits (0788123456), like the POS. Accounts saved as +250… won’t match unless the server normalises numbers.",
+    "Specs question 'Default password check' (verbatim): The portal spots the default password on the device by comparing with a bundled value. A server flag such as \"must change password\" would keep that value out of the app. Report only; no backend change planned.",
+    "The phone input's aria-describedby='phoneHint' points at the error line (id phoneHint), which only exists while the error shows.",
+    "Prototype timings (800 ms loading, 900 ms opening) are stand-ins for the real requests."
+   ]
+  },
+  {
+   "name": "Sign in – phone field focused (number pad up)",
+   "board": "SignIn.dc.html (state focus='phone')",
+   "purpose": "Shows where the CTA and content sit while the phone keyboard is open.",
+   "stepsAndStates": [
+    "Entered by focusing the phone field; left 180 ms after blur unless the password field takes focus.",
+    "Keyboard height 291; CTA container rises to bottom 291; join row hidden; scroll bottom padding = 291 + 100 = 391.",
+    "Phone field fill 85% white, label floated (12/16 weight 600); if empty, placeholder '0788 123 456' shows in #556378.",
+    "Error, valid-tick and CTA enabled/disabled rules are the same as the keyboard-down form."
+   ],
+   "copy": [
+    "Keyboard stand-in caption: System keyboard",
+    "Keyboard stand-in sublabel: Number pad · return key: Next",
+    "All form copy as in the keyboard-down form except 'New to Umo? Create an account' which is hidden."
+   ],
+   "layout": [
+    "Keyboard (stand-in) absolute bottom 0, full width, height 291.",
+    "CTA container: bottom 291, padding 12 16 12 16 -> button y 493-549 in the 852 frame.",
+    "Scroll column padding-bottom 391 so the last content can scroll above the CTA.",
+    "Back button, intro, fields and link unchanged (scroll column top padding 118)."
+   ],
+   "fields": [
+    "Phone number: number/phone pad, return key Next, autofill telephoneNumber (see form entry for all rules)."
+   ],
+   "interactions": [
+    "Return key Next moves focus to Password (keyboard swaps to letters, 336 high).",
+    "Tapping Sign in submits and dismisses the keyboard."
+   ],
+   "motion": [
+    "No transition is specified for the keyboard or the CTA jump in the board (CTA bottom follows keyboard height); label float 150 ms."
+   ],
+   "endpoints": [
+    "Same as the form: Sign in -> POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration."
+   ],
+   "notes": [
+    "Board keyboard height values: phone 291, password 336 (prototype stand-ins of the real iOS keyboards)."
+   ]
+  },
+  {
+   "name": "Sign in – password field focused (letters keyboard up)",
+   "board": "SignIn.dc.html (state focus='pwd')",
+   "purpose": "Shows the layout while typing the password.",
+   "stepsAndStates": [
+    "Entered by focusing the password field.",
+    "Keyboard height 336; CTA container bottom 336; join row hidden; scroll bottom padding = 336 + 100 = 436.",
+    "Password field fill 85% white; eye toggle still available."
+   ],
+   "copy": [
+    "Keyboard stand-in caption: System keyboard",
+    "Keyboard stand-in sublabel: Letters · return key: Go"
+   ],
+   "layout": [
+    "Keyboard (stand-in) height 336 at the bottom.",
+    "CTA container: bottom 336, padding 12 16 12 16 -> button y 448-504.",
+    "Scroll column padding-bottom 436."
+   ],
+   "fields": [
+    "Password: text, secure, return key Go, autofill password / current-password, show-hide toggle, no rules."
+   ],
+   "interactions": [
+    "Return key Go = Sign in.",
+    "Tapping the eye button does not dismiss the keyboard (blur is delayed 180 ms)."
+   ],
+   "motion": [
+    "Same as phone-focused state."
+   ],
+   "endpoints": [
+    "Go / Sign in -> POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Sign in – Opening {business}",
+   "board": "SignIn.dc.html (step 'opening')",
+   "purpose": "Full-screen status after a successful sign-in while the active business opens.",
+   "stepsAndStates": [
+    "Shown after loading completes; prototype holds it 900 ms then goes to 'done'.",
+    "Business name = the active business (prototype default 'Kigali Heights Lounge')."
+   ],
+   "copy": [
+    "Status line: Opening Kigali Heights Lounge (template: 'Opening ' + business name)"
+   ],
+   "layout": [
+    "Full screen over the background image, column centred both ways, gap 16, role=status.",
+    "Spinner 28 x 28, radius 14, border 3 #DBEAFE with top #1D4ED8.",
+    "Text 17/22, weight 600, #0F172A.",
+    "No back button, no header."
+   ],
+   "fields": [],
+   "interactions": [
+    "None; continues automatically."
+   ],
+   "motion": [
+    "Screen fades in: .a-fade 250 ms ease.",
+    "Spinner 800 ms linear infinite (2 s with Reduce Motion)."
+   ],
+   "endpoints": [
+    "Part of the Sign in chain: GET /administration/user/configuration (opens activeBusiness). The board does not split which call runs during 'Signing in' vs 'Opening'."
+   ],
+   "notes": [
+    "Prototype list of businesses in logic (not rendered): Kigali Heights Lounge (role Owner, initials KH, tint #DBEAFE, ink #1D4ED8); Nyamirambo Corner Bar (role Manager, initials NC, tint #FEF3C7, ink #92400E). Only the first is used, as bizName."
+   ]
+  },
+  {
+   "name": "Sign in – You're in (prototype end card)",
+   "board": "SignIn.dc.html (step 'done')",
+   "purpose": "Prototype end of flow 2; in the app Home opens instead.",
+   "stepsAndStates": [
+    "Final step of the SignIn prototype."
+   ],
+   "copy": [
+    "Title: You're in",
+    "Body: Kigali Heights Lounge, your active business, opens on Home. Switch businesses any time from your profile. Next time, unlock with your passcode: the same 4 digits as on the POS.",
+    "Button: Back to the start"
+   ],
+   "layout": [
+    "Full screen column centred, gap 12, padding 0 32, text centred.",
+    "Icon check_circle FILLED 48 pt #166534.",
+    "Title 22/28 weight 700, letter-spacing -0.02em.",
+    "Body 15/20 #475569.",
+    "Button: margin-top 8, height 48, padding 0 16, radius 14, fill #EFF6FF, text #1D4ED8 15 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Back to the start -> Welcome (Main.dc.html) (prototype navigation)."
+   ],
+   "motion": [
+    ".a-fade 250 ms ease."
+   ],
+   "endpoints": [],
+   "notes": [
+    "This card explains the behaviour for reviewers; the real app goes straight to Home of the active business."
+   ]
+  },
+  {
+   "name": "Business picker – not designed (active business opens directly)",
+   "board": "SignIn.dc.html (logic only) + Specs.dc.html",
+   "purpose": "Clarifies that no business-picker screen exists in these boards.",
+   "stepsAndStates": [
+    "No markup for a picker in any board. Accounts in several businesses go straight to Home of the active business."
+   ],
+   "copy": [
+    "Specs route (verbatim): Account is in several businesses -> Home of the active business; switch later from the profile (Canvas 2)"
+   ],
+   "layout": [],
+   "fields": [],
+   "interactions": [
+    "Switching business is a later, profile-level action on Canvas 2, not part of sign-in."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Specs: Switching later: GET /administration/business/user → POST /administration/business/activate/{id}"
+   ],
+   "notes": [
+    "Only data present: the two-item bizList in SignIn renderVals (Kigali Heights Lounge / Owner / KH / #DBEAFE / #1D4ED8; Nyamirambo Corner Bar / Manager / NC / #FEF3C7 / #92400E); unused in markup."
+   ]
+  },
+  {
+   "name": "Error – Wrong password",
+   "board": "ErrorStates.dc.html, panel 1 (canvas title 'Error states', page 'States & device checks')",
+   "purpose": "Sign in rejected because the password does not match the phone number.",
+   "stepsAndStates": [
+    "Trigger (panel subtitle): 401 from /auth/login.",
+    "Password field in error style with the message under it; phone stays filled; typed password kept."
+   ],
+   "copy": [
+    "Panel label: Wrong password",
+    "Panel subtitle: 401 from /auth/login",
+    "Title (h2): Sign in",
+    "Phone label: Phone number (value 0788 123 456)",
+    "Password label: Password (sample value kigali2025)",
+    "Password error: That password doesn't match this phone number. Try again, or reset it.",
+    "Link: Reset password",
+    "Board intro (applies to all error states): Each says what happened, whether anything was lost, and the next step. What people typed stays put. Errors appear after submit, next to the field they belong to."
+   ],
+   "layout": [
+    "Preview frame 393 x 640, radius 40 (presentation only).",
+    "Content column: padding 118 20 0 20, gap 16 (same as the sign-in form). Intro shows only the title (no subtitle) in this frame.",
+    "Phone field: standard field, icon smartphone.",
+    "Password block: column gap 8; field .err (2 pt #B91C1C border, red lock icon and label), aria-invalid=true; help.err line (13/18, #B91C1C, weight 500, 'error' icon 16).",
+    "Link 'Reset password': height 48, padding 0 4, 15 pt weight 400 #1D4ED8.",
+    "The panel's password field omits the eye button and the CTA is not drawn (static frame)."
+   ],
+   "fields": [
+    "Password: same as sign-in; error text 'That password doesn't match this phone number. Try again, or reset it.'"
+   ],
+   "interactions": [
+    "Reset password -> Forgot password flow (Recovery.dc.html).",
+    "Editing and resubmitting retries sign-in."
+   ],
+   "motion": [
+    "No animation specified for this error state."
+   ],
+   "endpoints": [
+    "Source: POST /auth/login returning 401.",
+    "Reset password: POST /auth/initiate-password-reset {emailOrUsername} → POST /auth/validate-otp/{otp} → PATCH /auth/reset-password/{otp}."
+   ],
+   "notes": [
+    "Specs question 'Passcode rules and tries' mentions: Password sign-ins lock after MAX_LOGIN_ATTEMPTS when ACCOUNT_LOCKING_ENABLED (env) -> then the Account locked screen."
+   ]
+  },
+  {
+   "name": "Error – No connection (sign in)",
+   "board": "ErrorStates.dc.html, panel 3",
+   "purpose": "Sign in attempted offline; request never sent.",
+   "stepsAndStates": [
+    "Trigger (panel subtitle): Online only: the request never left the phone.",
+    "Banner above the intro; both fields keep their values; CTA becomes Try again."
+   ],
+   "copy": [
+    "Panel label: No connection",
+    "Panel subtitle: Online only: the request never left the phone",
+    "Banner (bold part): No internet connection.",
+    "Banner (rest): Umo needs a connection to sign you in. Check Wi-Fi or mobile data.",
+    "Title (h2): Sign in",
+    "Fields: Phone number (0788 123 456), Password (kigali2026)",
+    "CTA: Try again"
+   ],
+   "layout": [
+    "Content column: padding 118 20 0 20, gap 16.",
+    "Banner (role=alert) first in the column: radius 12, fill #FFFFFF, padding 12 16, row gap 8, 15/20; icon wifi_off 20 pt #475569; bold sentence weight 600.",
+    "Then intro title only, phone field (smartphone), password field (lock).",
+    "CTA: absolute left 16, right 16, bottom 30; height 56, radius 16, #2563EB, #FFFFFF, 17 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Try again resubmits sign-in with the kept values."
+   ],
+   "motion": [
+    "None specified."
+   ],
+   "endpoints": [
+    "Try again -> POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Your account is locked",
+   "board": "AccountLocked.dc.html (canvas title 'Account locked', page 'States & device checks')",
+   "purpose": "Sign-in refused because the account is locked.",
+   "stepsAndStates": [
+    "Static board; Specs route: Sign-in refused because the account is locked -> Your account is locked."
+   ],
+   "copy": [
+    "Back accessibility label: Back to sign in",
+    "Title: Your account is locked",
+    "Body: This happens after too many wrong tries, or when your business locks it. We can text a code to 0788 •••456 to unlock it.",
+    "Card title: Locked by your business?",
+    "Card body: The code won't work then. Ask the owner or a manager to unlock you from Administration › Employees.",
+    "Primary button: Send unlock code",
+    "Secondary link: Back to sign in"
+   ],
+   "layout": [
+    "Float header with back button (shared).",
+    "Content: absolute top 126, padding 0 20, column gap 16.",
+    "Icon lock 40 pt #B45309 (outlined).",
+    "Title 28/34 weight 700 letter-spacing -0.03em.",
+    "Body 17/24 #475569, tabular figures.",
+    "Card: radius 16, fill #FFFFFF, padding 12 16, column gap 4, 15/20; title weight 600; body #475569.",
+    "Bottom actions: absolute left 16, right 16, bottom 30, column gap 4. Button height 56 radius 16 #2563EB / #FFFFFF 17 pt weight 600. Link height 48, centred, #1D4ED8, 17 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Back / Back to sign in -> Sign in.",
+    "Send unlock code starts the SMS unlock (no further unlock screens on this board)."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Specs 'Account locked': POST /auth/send-otp → POST /auth/validate-otp/{otp} → PATCH /auth/unlock-account/{otp}"
+   ],
+   "notes": [
+    "Phone is masked as 0788 •••456 (three U+2022 bullets)."
+   ]
+  },
+  {
+   "name": "You're not in a business yet",
+   "board": "NoBusiness.dc.html (canvas title 'No business yet', page 'States & device checks')",
+   "purpose": "Signed in, but the account has no business and is not allowed to create one.",
+   "stepsAndStates": [
+    "Static board. Specs route: No business yet, not allowed to create one -> You’re not in a business yet. (If allowed to create one -> Business setup, flow 7.)",
+    "No back button on this screen."
+   ],
+   "copy": [
+    "Title: You're not in a business yet",
+    "Body: Ask your business owner or manager to add 0788 123 456 as an employee in Umo. Then check again here.",
+    "Card line 1: Signed in as Aimable Nkurunziza",
+    "Card line 2: 0788 123 456",
+    "Primary button: Check again",
+    "Secondary link: Sign out"
+   ],
+   "layout": [
+    "Content: absolute top 150, padding 0 20, column gap 16.",
+    "Icon storefront 40 pt #475569 (outlined).",
+    "Title 28/34 weight 700 letter-spacing -0.03em.",
+    "Body 17/24 #475569, tabular.",
+    "Card: radius 16, fill #FFFFFF, padding 12 16, column gap 4, 15/20; line 1 weight 600; line 2 #475569 tabular.",
+    "Bottom actions: absolute left 16, right 16, bottom 30, gap 4. Check again: 56 high, radius 16, #2563EB / #FFFFFF, 17 pt weight 600. Sign out: 48 high link, #1D4ED8, 17 pt weight 600, centred."
+   ],
+   "fields": [],
+   "interactions": [
+    "Check again re-checks whether the account has been added to a business (no handler in the board).",
+    "Sign out -> Welcome (Main.dc.html)."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Specs names no dedicated endpoint for Check again; the sign-in chain decides the business via GET /administration/user/configuration (opens activeBusiness)."
+   ],
+   "notes": [
+    "Name and phone are the signed-in user's (sample data)."
+   ]
+  },
+  {
+   "name": "First sign-in step 1 – Check your messages (OTP, keyboard up)",
+   "board": "FirstSignIn.dc.html (canvas title '3 · First sign-in', step 'otp')",
+   "purpose": "Account created by an admin with the default password: confirm the phone with a 6-digit SMS code.",
+   "stepsAndStates": [
+    "Board steps: 'otp' (1 of 3) -> 'password' (2 of 3) -> 'pass1' / 'pass2' (3 of 3) -> 'done'.",
+    "Initial: code empty, timer 299 s (shows 4:59), code input focused, keyboard up.",
+    "Typing: each digit fills the next box; the box at the next index has 85% fill and a blue caret.",
+    "Checking: on the 6th digit, 'Checking the code' row with spinner shows, caret hidden; prototype waits 700 ms. 482913 -> step 'password'.",
+    "Wrong code: code is cleared, all six boxes get a 2 pt #B91C1C border, boxes shake, error row shows. Typing again clears the error.",
+    "Resend locked: first 29 s (secs > 270) label 'Resend code in 0:29' counting down to 0:01, grey, aria-disabled. Then 'Resend code' in blue; tapping resets timer to 4:59, clears code and error.",
+    "Keyboard-down variant: only when the code input is not focused; then the bottom step bar and keyboard are both hidden (kbdOpen = codeFocus). The board never unfocuses on this step."
+   ],
+   "copy": [
+    "Back accessibility label: Back to sign in",
+    "Title: Check your messages",
+    "Subtitle: First time on this account? We sent a 6-digit code to 0788 •••456 to confirm it's you.",
+    "Code input accessibility label: 6-digit code",
+    "Error: That code isn’t right. Check the message and try again.",
+    "Checking row: Checking the code",
+    "Timer: Code expires in 4:59 (m:ss, counts down every second)",
+    "Resend (locked): Resend code in 0:29",
+    "Resend (available): Resend code",
+    "Step count: 1 of 3 (accessibility label: Step 1 of 3)",
+    "Keyboard suggestion chip: From Messages · 482 913",
+    "Keyboard stand-in caption: System keyboard",
+    "Keyboard stand-in sublabel: Number pad · the code suggestion comes from the phone"
+   ],
+   "layout": [
+    "Float header with back button (shown on every step except done).",
+    "Content: absolute top 118, padding 0 20, column gap 20.",
+    "Intro: title 28/34 weight 700; subtitle 15/20 #475569, tabular.",
+    "Code boxes: 6-column grid, gap 8 (each box about 52.17 wide in 353), height 60, radius 14, digit 26 pt weight 700 tabular, centred.",
+    "Box fill: the box at index == digits entered: rgba(255,255,255,0.85); others rgba(255,255,255,0.3). Border: 1 #64748B inset; with an error 2 #B91C1C on all boxes.",
+    "Caret: 2 x 26, #2563EB, in the active box while focused and not checking.",
+    "Real input: invisible (opacity 0) and covers the whole box row, font 16.",
+    "Status column (aria-live polite), gap 8: error row 15/20 #B91C1C, 'error' icon 20 pt, gap 6; checking row 15/20 #475569, spinner 16 x 16 border 2 #DBEAFE top #1D4ED8, gap 8; timer 15/20 #475569 tabular.",
+    "Resend button: height 48, padding 0 4, 15 pt weight 400, transparent, #475569 when locked / #1D4ED8 when available, tabular.",
+    "Step bar: absolute left 20, right 20, bottom 351 (16 above the keyboard), 3 bars, first #1D4ED8, others rgba(15,23,42,0.16), text '1 of 3'.",
+    "Keyboard stand-in: height 335 at bottom. Suggestion strip on top: height 44, fill #F1F5F9, centred chip: height 36, radius 10, fill #FFFFFF, padding 0 14, 15 pt weight 600, shadow 0 1 2 rgba(15,23,42,0.12). Captions below at margin-top 96 (13 pt weight 600) and 12 pt."
+   ],
+   "fields": [
+    "6-digit code — keyboard: number pad (inputmode numeric); return key: none; autofill: oneTimeCode / SMS User Consent (board autocomplete=one-time-code); max 6, non-digits stripped; paste fills all six; checks itself on the 6th digit (no button); error: 'That code isn’t right. Check the message and try again.'"
+   ],
+   "interactions": [
+    "Back -> Sign in.",
+    "Tapping the boxes focuses the hidden input.",
+    "Tapping the 'From Messages · 482 913' suggestion fills 482913 and checks it.",
+    "6th digit -> validate automatically.",
+    "Resend code (after the lock) -> new code, timer 4:59, boxes cleared."
+   ],
+   "motion": [
+    "Step enters with .a-step (380 ms slide + fade).",
+    "Wrong code: box row shakes 380 ms cubic-bezier(.36,.07,.19,.97), alternating classes so each error replays.",
+    "Checking spinner 800 ms linear infinite."
+   ],
+   "endpoints": [
+    "Specs 'First sign-in' chain: POST /auth/send-otp → POST /auth/validate-otp/{otp} → PATCH /auth/set-account-password/{otp} → POST /auth/passcode/set/{userId}?secretKey=…",
+    "Code sent on entering the step and on Resend: POST /auth/send-otp (first call of the chain).",
+    "6th digit: POST /auth/validate-otp/{otp}."
+   ],
+   "notes": [
+    "Canvas note nFirst (verbatim): An account created by an admin with the default password. Tap the code suggestion above the keyboard, or type 482913; any other code shows the error. Then choose a password and a passcode.",
+    "Specs timings: Code valid for (OTP_EXPIRATION_MINUTES) 5 min; Resend code allowed after 30 s. (Board timer starts at 299 s, so resend unlocks after 29 s in the prototype.)",
+    "Specs route: Password is the default one an admin set -> First sign-in: code, new password, new passcode (flow 3).",
+    "Board OTP keyboard stand-in is 335 high; the password step uses 336."
+   ]
+  },
+  {
+   "name": "First sign-in step 1 – Code expired",
+   "board": "ErrorStates.dc.html, panel 2",
+   "purpose": "The code timed out or validate-otp rejected it as expired.",
+   "stepsAndStates": [
+    "Trigger (panel subtitle): After 5 minutes, or a rejected /auth/validate-otp.",
+    "Boxes empty and dimmed; warning banner; primary button sends a fresh code."
+   ],
+   "copy": [
+    "Panel label: Code expired",
+    "Panel subtitle: After 5 minutes, or a rejected /auth/validate-otp",
+    "Title (h2): Check your messages",
+    "Banner (bold): This code has expired.",
+    "Banner (rest): Codes last 5 minutes. We'll send a fresh one to 0788 •••456.",
+    "Button: Send a new code"
+   ],
+   "layout": [
+    "Content column: padding 118 20 0 20, gap 20.",
+    "Intro title only.",
+    "6 boxes: grid gap 8, height 60, radius 14, fill #F1F5F9, no border, empty.",
+    "Banner: radius 12, fill #FFFBEB, padding 12 16, row gap 8, 15/20; icon timer_off 20 pt #B45309; bold part weight 600.",
+    "Button in the column (not pinned): height 56, radius 16, #2563EB, #FFFFFF, 17 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Send a new code -> sends a code, returns boxes to the active OTP state with the timer reset."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Send a new code: POST /auth/send-otp (the send call of the First sign-in chain; Specs gives no separate resend endpoint)."
+   ],
+   "notes": [
+    "Specs timing: Code valid for (OTP_EXPIRATION_MINUTES) 5 min."
+   ]
+  },
+  {
+   "name": "First sign-in step 2 – Choose your password",
+   "board": "FirstSignIn.dc.html (step 'password')",
+   "purpose": "Replace the admin-set default password.",
+   "stepsAndStates": [
+    "Prototype initial values: both fields 'Kigali#2026' (match), keyboard down, CTA enabled.",
+    "Keyboard down: CTA container bottom 0 with bottom padding 34.",
+    "Keyboard up (either field focused): keyboard 336 high, CTA container bottom 336 with bottom padding 12; step bar rises with the CTA.",
+    "Match rule: 'Both passwords match' row shows a check_circle (outlined) in #166534 when New password is non-empty and equals Type it again; otherwise radio_button_unchecked in #475569.",
+    "Mismatch error: 'Type it again' gets the error style when it is non-empty, does not match, and is not focused.",
+    "CTA 'Save password' enabled only when New password is non-empty AND both match; disabled style white / #475569 / aria-disabled.",
+    "Each field has its own show/hide eye."
+   ],
+   "copy": [
+    "Title: Choose your password",
+    "Subtitle: It replaces the temporary one your business gave you.",
+    "Field 1 label: New password",
+    "Field 2 label: Type it again",
+    "Eye accessibility labels: Show password / Hide password",
+    "Rule row: Both passwords match",
+    "CTA: Save password",
+    "Step count: 2 of 3 (accessibility label: Step 2 of 3)",
+    "Keyboard stand-in caption: System keyboard",
+    "Keyboard stand-in sublabel: Letters · strong-password suggestion · return key: Next, then Done"
+   ],
+   "layout": [
+    "Content: absolute top 118 to bottom 0, padding 0 20, column gap 16.",
+    "Intro (title + subtitle).",
+    "Two separate standard fields with trailing eye (right padding 4), both leading icon 'lock'.",
+    "Rules column: aria-live polite, gap 8, padding 0 4; each row .help (13/18, icon 16, gap 6) coloured per state (#166534 ok / #475569 not yet).",
+    "Bottom block: absolute left/right 0, bottom = keyboard height (0 or 336), padding 12 16 {34 / 12} 16.",
+    "Step bar inside the bottom block: margin 0 4 14 4 (14 above the button), bars 1-2 #1D4ED8, bar 3 rgba(15,23,42,0.16), text '2 of 3'.",
+    "CTA: 56 high, full width, radius 16, 17 pt weight 600; enabled #2563EB / #FFFFFF.",
+    "Keyboard stand-in: height 336."
+   ],
+   "fields": [
+    "New password — keyboard: Text, secure; return key: Next; autofill: newPassword (board autocomplete=new-password); rule: Server rule PASSWORD_REGEX (auth-service env) checked on save, its message shown under the field; board client rule only requires non-empty; eye toggle.",
+    "Type it again — keyboard: Text, secure; return key: Done; autofill: newPassword (new-password); rule: must equal New password (live tick, server checks too); error style when non-empty, not matching and not focused (no error text; the rule row shows the unchecked state); eye toggle."
+   ],
+   "interactions": [
+    "Back -> Sign in (board link).",
+    "Return key Next moves to Type it again; Done finishes.",
+    "Save password (enabled) -> keyboard dismissed, step 'pass1'. Server rejection of PASSWORD_REGEX shows the server message under the field (Specs)."
+   ],
+   "motion": [
+    "Step enters .a-step 380 ms.",
+    "Field label float 150 ms; error border 150 ms ease.",
+    "Bottom block jumps with keyboard height (no transition specified)."
+   ],
+   "endpoints": [
+    "Save password: PATCH /auth/set-account-password/{otp} (third call of the Specs 'First sign-in' chain)."
+   ],
+   "notes": [
+    "Specs question 'Password rule' (verbatim): authentication-service checks every new password (sign-up, set, reset, change) against PASSWORD_REGEX and answers with INVALID_PASSWORD_MESSAGE; both are deployment env values, not in the repo. Share them and the app shows live ticks for the real rule; until then it checks on save and shows the server’s message.",
+    "The renderVals variable named len8 only checks length > 0; there is no 8-character rule in the board."
+   ]
+  },
+  {
+   "name": "First sign-in step 3a – Create a passcode",
+   "board": "FirstSignIn.dc.html (step 'pass1')",
+   "purpose": "Set the 4-digit passcode used to open Umo and confirm deletes and payments.",
+   "stepsAndStates": [
+    "Entry from Save password; dots empty.",
+    "Each key press fills the next dot; delete removes the last digit; presses beyond 4 ignored.",
+    "On the 4th digit, after 220 ms -> step 'pass2'.",
+    "Return-after-mismatch variant: same screen with both entries cleared, error line 'Those didn’t match. Choose your passcode again.' and the dots shake; the error clears on the next digit."
+   ],
+   "copy": [
+    "Title: Create a passcode",
+    "Subtitle: 4 digits to open Umo on this phone and to confirm deletes and payments.",
+    "Dots accessibility label: 0 of 4 digits entered (pattern: n + ' of 4 digits entered')",
+    "Mismatch error: Those didn’t match. Choose your passcode again.",
+    "Keypad digits: 1 2 3 4 5 6 7 8 9 0",
+    "Delete key accessibility label: Delete last digit",
+    "Step count: 3 of 3 (accessibility label: Step 3 of 3)"
+   ],
+   "layout": [
+    "Back button header still shown.",
+    "Step bar: absolute left 20, right 20, bottom 34, all 3 bars #1D4ED8, text '3 of 3'.",
+    "Content: absolute top 118 to bottom 0, padding 0 24 32 24, column centred horizontally and vertically, gap 24.",
+    "Heading block: max width 320, column gap 8, centred text; title 28/34 weight 700 letter-spacing -0.03em; subtitle 15/20 #475569.",
+    "Dots block: column gap 12. Dots row gap 18; each dot 14 x 14, radius 7; filled: fill #0F172A + 2 inset #0F172A; empty: transparent + 2 inset #8190A5.",
+    "Error line: min-height 20, 15/20 #B91C1C, centred, padding 0 24, aria-live polite.",
+    "Keypad: 3 columns of 76, row gap 12, column gap 28 (284 x 340). Order 1-9, empty cell, 0, delete.",
+    "Digit key: 76 x 76 circle (radius 38), fill #FFFFFF, shadows 0 1 2 rgba(15,23,42,0.08) and 0 0 0 1 rgba(15,23,42,0.04), 28 pt weight 600 tabular.",
+    "Delete key: 76 x 76, transparent, icon backspace 28 pt."
+   ],
+   "fields": [
+    "4-digit passcode — keyboard: in-app keypad (no system keyboard); return key: —; autofill: —; rule: entered twice when created; mismatch shakes and restarts."
+   ],
+   "interactions": [
+    "Back -> Sign in (board link; FirstSignIn has no in-flow step back).",
+    "Tap digit / delete as described; auto-advance on 4 digits after 220 ms."
+   ],
+   "motion": [
+    "Heading block enters .a-step 380 ms.",
+    "Mismatch: dots row shakes 380 ms (alternating shake classes).",
+    "220 ms pause after the 4th dot before advancing."
+   ],
+   "endpoints": [
+    "None on this step; the passcode is saved after confirmation (step 3b)."
+   ],
+   "notes": [
+    "Specs question 'Passcode rules and tries' (verbatim): The auth service only requires a passcode to be present; the 4 digits come from the POS. Password sign-ins lock after MAX_LOGIN_ATTEMPTS when ACCOUNT_LOCKING_ENABLED (env). No passcode limit was found, so the app falls back to password sign-in after 5 wrong tries. OK?"
+   ]
+  },
+  {
+   "name": "First sign-in step 3b – Enter it again",
+   "board": "FirstSignIn.dc.html (step 'pass2')",
+   "purpose": "Confirm the passcode.",
+   "stepsAndStates": [
+    "Dots start empty (shows confirm entry).",
+    "4th digit, after 220 ms: match -> step 'done'; mismatch -> back to step 3a with both cleared, error and shake."
+   ],
+   "copy": [
+    "Title: Enter it again",
+    "Subtitle: So we know it's the one you meant.",
+    "Dots accessibility label: n of 4 digits entered",
+    "Delete key accessibility label: Delete last digit",
+    "Step count: 3 of 3"
+   ],
+   "layout": [
+    "Identical to step 3a (same dots, keypad, step bar at bottom 34); only the heading text changes."
+   ],
+   "fields": [
+    "4-digit passcode (confirm) — in-app keypad, must equal the first entry."
+   ],
+   "interactions": [
+    "Back -> Sign in.",
+    "Digit / delete; auto-check on the 4th digit."
+   ],
+   "motion": [
+    "Heading enters .a-step 380 ms; shake on mismatch happens on the returned step 3a."
+   ],
+   "endpoints": [
+    "On match: POST /auth/passcode/set/{userId}?secretKey=… (last call of the Specs 'First sign-in' chain)."
+   ],
+   "notes": [
+    "Specs question 'secretKey on passcode set' (verbatim): The create-passcode call sends a secret from the client, so it ships inside the app as it does in the POS. Report only."
+   ]
+  },
+  {
+   "name": "First sign-in – You're set (prototype end card)",
+   "board": "FirstSignIn.dc.html (step 'done')",
+   "purpose": "End of flow 3; in the app Home opens next.",
+   "stepsAndStates": [
+    "Back button header hidden (showChrome false)."
+   ],
+   "copy": [
+    "Title: You're set",
+    "Body: Your password and passcode are saved. Home opens next; it's designed on Canvas 2.",
+    "Button: Back to the start"
+   ],
+   "layout": [
+    "Same as the SignIn 'You're in' card: centred column, gap 12, padding 0 32; check_circle FILLED 48 pt #166534; title 22/28 weight 700 letter-spacing -0.02em; body 15/20 #475569; button margin-top 8, height 48, padding 0 16, radius 14, #EFF6FF / #1D4ED8, 15 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Back to the start -> Welcome (prototype only)."
+   ],
+   "motion": [
+    ".a-fade 250 ms ease."
+   ],
+   "endpoints": [],
+   "notes": [
+    "Reviewer card; the app routes to Home of the active business (Canvas 2)."
+   ]
+  },
+  {
+   "name": "Device check – iPhone SE, phone keyboard up",
+   "board": "SignInSE.dc.html (canvas title 'Check · iPhone SE', 375 x 667, static)",
+   "purpose": "Proves both fields and the CTA stay visible above the keyboard on a 4.7-inch phone.",
+   "stepsAndStates": [
+    "Phone field focused (85% fill), valid with tick; password filled; CTA enabled.",
+    "Subtitle hidden while the keyboard is up (title only)."
+   ],
+   "copy": [
+    "Back accessibility label: Back",
+    "Title: Sign in",
+    "Phone label: Phone number (0788 123 456)",
+    "Password label: Password",
+    "CTA: Sign in",
+    "Keyboard accessory bar: Done",
+    "Keyboard stand-in caption: System keyboard",
+    "Keyboard stand-in sublabel: Number pad on a 4.7-inch phone"
+   ],
+   "layout": [
+    "Frame 375 x 667.",
+    "Float header: top 20, height 52.",
+    "Content: absolute top 0 to bottom 336, overflow hidden, padding 76 16 0 16, column gap 12 (note: 16 sides and 12 gap here, vs 20 / 16 on the 393 frame).",
+    "Fields: standard; password field drawn without the eye button.",
+    "CTA container: absolute bottom 260, height 76, padding 10 16; button 56 high, #2563EB / #FFFFFF, radius 16.",
+    "Keyboard stand-in height 260 with an accessory bar on top: height 44, fill #F1F5F9, padding 0 8, space-between. Left: keyboard_arrow_up (24 pt, #94A3B8, 44 wide) and keyboard_arrow_down (24 pt, 44 wide), gap 4. Right: 'Done' #1D4ED8 17 pt weight 600, padding 0 8. Captions at margin-top 76."
+   ],
+   "fields": [
+    "Phone number on SE: number pad with an accessory bar (previous/next arrows + Done) because the pad has no return key."
+   ],
+   "interactions": [
+    "Done closes the keyboard; arrows move between fields (up disabled on the first field)."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Same as Sign in."
+   ],
+   "notes": [
+    "Canvas note nChecks (verbatim): Device checks. iPhone SE: the subtitle hides while the keyboard is up so both fields stay visible. Android: Gboard with Google autofill above the keys; system back gesture returns to Welcome. Largest text: cards and the button grow, nothing is cut, the form scrolls."
+   ]
+  },
+  {
+   "name": "Device check – Android, password focused with Gboard autofill",
+   "board": "SignInAndroid.dc.html (canvas title 'Check · Android', 412 x 915, static)",
+   "purpose": "Shows the Android layout with Google autofill above Gboard and gesture navigation.",
+   "stepsAndStates": [
+    "Phone valid with tick; password field focused with eye button; CTA enabled and pinned above the keyboard."
+   ],
+   "copy": [
+    "Back accessibility label: Back",
+    "Title: Sign in",
+    "Subtitle: Use the phone number and password your business set up for you.",
+    "Phone label: Phone number (0788 123 456)",
+    "Password label: Password; eye: Show password",
+    "CTA: Sign in",
+    "Autofill chip: Saved password for 0788 123 456",
+    "Keyboard stand-in caption: System keyboard (Gboard)",
+    "Keyboard stand-in sublabel: Letters · Google autofill above the keys · Enter key: Go"
+   ],
+   "layout": [
+    "Frame 412 x 915.",
+    "Float header: top 40 (height 56).",
+    "Content in flow: padding 104 20 0 20, column gap 16; intro with subtitle; phone field; password field (has eye).",
+    "CTA container: absolute bottom 382, padding 12 16; button 56, radius 16, #2563EB / #FFFFFF.",
+    "Keyboard stand-in: bottom 24, height 358. Autofill strip: height 48, fill #F1F5F9, centred chip height 34, radius 17, fill #FFFFFF, padding 0 14, gap 6, 14 pt weight 600 #0F172A, shadow 0 1 2 rgba(15,23,42,0.12), leading icon 'key' 18 pt. Captions at margin-top 110.",
+    "Gesture nav bar: bottom 0, height 24, fill #E9ECF1, centred handle 108 x 4, radius 2, #475569."
+   ],
+   "fields": [
+    "Password on Android: Enter key Go; Google autofill offers the saved password for the phone number."
+   ],
+   "interactions": [
+    "System back gesture returns to Welcome (canvas note)."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Same as Sign in."
+   ],
+   "notes": [
+    "Forgot password? and the join row are not drawn in this keyboard-up frame."
+   ]
+  },
+  {
+   "name": "Device check – Largest text (accessibility size)",
+   "board": "SignInLargeText.dc.html (canvas title 'Check · largest text', 393 x 852, static)",
+   "purpose": "Shows how the sign-in form grows at the largest Dynamic Type size without cutting text.",
+   "stepsAndStates": [
+    "Keyboard down, both fields filled, phone valid; CTA enabled; form area scrolls (edge-masked)."
+   ],
+   "copy": [
+    "Back accessibility label: Back",
+    "Title: Sign in",
+    "Subtitle: Use the phone number and password your business set up for you.",
+    "Phone label: Phone number (0788 123 456)",
+    "Password label: Password",
+    "CTA: Sign in",
+    "Join row: New to Umo? / Create an account"
+   ],
+   "layout": [
+    "Float header height 64; large back button: 56 x 56 hit, circle 56 x 56 radius 28, chevron 40 pt.",
+    "Content: absolute top 0 to bottom 220, overflow hidden with edge mask, padding 126 16 0 16, column gap 16.",
+    "Intro large: title 44/50 (weight 700), subtitle 29/36 #475569.",
+    "Large field (.fld.lg): height auto, min-height 112, padding 12 16, gap 14; icon 32 pt (32 wide); label placed ABOVE the value (column-reverse, centred, gap 4): label 23/28 weight 600 #475569, value 34/42 weight 500; tick 32 pt. Password field drawn without the eye button.",
+    "Bottom: absolute bottom 0, padding 12 16 30 16. Button min-height 80, radius 16, 33/40 weight 600, padding 8 16, #2563EB / #FFFFFF.",
+    "Join row: margin-top 4, min-height 56, wraps, centred, column gap 8, 29/36; 'New to Umo?' #475569; 'Create an account' #1D4ED8 weight 600."
+   ],
+   "fields": [
+    "Same fields as Sign in; at the largest size the label stops floating and sits above the value."
+   ],
+   "interactions": [
+    "Form scrolls when content exceeds the area above the pinned CTA."
+   ],
+   "motion": [],
+   "endpoints": [
+    "Same as Sign in."
+   ],
+   "notes": [
+    "Canvas note: Largest text: cards and the button grow, nothing is cut, the form scrolls."
+   ]
+  }
+ ]
+}

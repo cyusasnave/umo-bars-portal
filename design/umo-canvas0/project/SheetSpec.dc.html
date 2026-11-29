@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sheet anatomy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 900px; height: 852px; box-sizing: border-box; padding: 48px 56px; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px">
+  <div style="height: 756px; border-radius: 40px; background: rgba(15,23,42,0.4); overflow: hidden; position: relative; box-shadow: 0 0 0 1px #D5DCE5">
+    <div style="position: absolute; left: 0; right: 0; top: 64px; border-top: 2px dashed rgba(255,255,255,0.7)"></div>
+    <div style="position: absolute; right: 10px; top: 40px; font-size: 12px; font-weight: 600; color: #FFFFFF">Large · 92%</div>
+    <div style="position: absolute; left: 0; right: 0; top: 380px; border-top: 2px dashed rgba(255,255,255,0.7)"></div>
+    <div style="position: absolute; right: 10px; top: 356px; font-size: 12px; font-weight: 600; color: #FFFFFF">Medium · 50%</div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 380px; background: #FFFFFF; border-radius: 28px 28px 0 0; display: flex; flex-direction: column">
+      <div style="height: 20px; display: flex; justify-content: center; align-items: center"><div style="width: 36px; height: 5px; border-radius: 3px; background: #CBD5E1"></div></div>
+      <div style="height: 44px; padding: 0 12px 0 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #E9ECF1"><span style="flex: 1; font-size: 16px; font-weight: 600">Title</span><span style="width: 32px; height: 32px; border-radius: 16px; background: #F1F5F9; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 18px">close</span></span></div>
+      <div style="flex: 1; margin: 12px 16px; border-radius: 12px; border: 1px dashed #8190A5; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #475569">Scrolling content</div>
+      <div style="padding: 10px 16px 26px 16px"><div style="height: 44px; border-radius: 14px; background: #2563EB; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Sticky action</div></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em">Sheets</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 24px; color: #475569">The main secondary surface. Draggable between detents, dismissed by swiping down or tapping the scrim.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 16px; font-size: 15px; line-height: 20px">
+      <span style="font-weight: 600">Grabber</span><span style="color: #475569">36 × 5, slate 300, centred in a 20 pt strip. Also a button for screen readers: "Expand" / "Collapse".</span>
+      <span style="font-weight: 600">Header</span><span style="color: #475569">Title on the left, Close (or Cancel for forms) on the right. Short forms put Save on the right instead.</span>
+      <span style="font-weight: 600">Content</span><span style="color: #475569">Scrolls inside the sheet. At the top of its scroll, a further drag moves the sheet itself.</span>
+      <span style="font-weight: 600">Sticky action</span><span style="color: #475569">Pinned above the home indicator; rides up with the keyboard.</span>
+      <span style="font-weight: 600">Corners</span><span style="color: #475569">28 at the top; modal elevation over a 40% scrim.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Detents</h2>
+      <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 16px; font-size: 15px; line-height: 20px">
+        <span style="font-weight: 600">Medium · 50%</span><span style="color: #475569">Filters, period, account, business switcher, export, order preview.</span>
+        <span style="font-weight: 600">Large · 92%</span><span style="color: #475569">Pickers with search, short forms, a dragged-up preview. The screen behind stays visible at the top.</span>
+        <span style="font-weight: 600">Fit content</span><span style="color: #475569">Money summary, passcode, session expiry. Not resizable.</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Rules</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 20px; color: #475569">
+        <span>One sheet at a time; never a sheet on a sheet. A picker inside a form sheet replaces it and returns.</span>
+        <span>Typed input makes dismissal ask first: Discard changes / Keep editing.</span>
+        <span>Focus moves into the sheet when it opens and back to the control that opened it when it closes.</span>
+        <span>350 ms in with the ease curve, 250 ms out with ease-in. Reduce Motion: fade.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

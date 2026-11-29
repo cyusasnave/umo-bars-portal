@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filter sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A">
+  <div aria-hidden="true">
+    <div style="height: 54px"></div>
+    <div style="padding: 48px 16px 12px 16px; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Orders</div>
+    <div style="margin: 0 16px; height: 40px; border-radius: 12px; background: #E9ECF1"></div>
+    <div style="margin: 16px; background: #FFFFFF; border-radius: 16px; height: 300px"></div>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(15,23,42,0.4)"></div>
+  <div role="dialog" aria-label="Filter sales" style="position: absolute; left: 0; right: 0; bottom: 0; top: 400px; background: #FFFFFF; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; box-shadow: 0 -8px 24px rgba(15,23,42,0.10)">
+    <div style="height: 20px; display: flex; justify-content: center; align-items: center"><button type="button" aria-label="Expand" style="width: 64px; height: 20px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span style="width: 36px; height: 5px; border-radius: 3px; background: #CBD5E1"></span></button></div>
+    <div style="height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px">
+      <span style="flex: 1; font-size: 20px; line-height: 25px; font-weight: 600">Filter sales</span>
+      <button type="button" aria-label="Close" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center"><span style="width: 32px; height: 32px; border-radius: 16px; background: #F1F5F9; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button>
+    </div>
+    <div style="flex: 1; overflow: hidden; padding: 4px 16px 0 16px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 600">Server</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500">All</button>
+          <button type="button" aria-pressed="true" style="height: 36px; border: 0; border-radius: 18px; background: #2563EB; color: #FFFFFF; padding: 0 16px 0 10px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px"><span class="ms" aria-hidden="true" style="font-size: 18px">check</span>Jean</button>
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500">Claudine</button>
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500">Eric</button>
+          <button type="button" aria-pressed="false" style="height: 36px; border: 0; border-radius: 18px; background: #F1F5F9; padding: 0 16px; font-size: 15px; font-weight: 500">Divine</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 600">Sold on credit</span>
+        <div role="radiogroup" aria-label="Sold on credit" style="height: 40px; border-radius: 12px; background: #F1F5F9; padding: 3px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; box-sizing: border-box">
+          <button type="button" role="radio" aria-checked="false" style="border: 0; border-radius: 9px; background: transparent; font-size: 15px; color: #475569">Any</button>
+          <button type="button" role="radio" aria-checked="true" style="border: 0; border-radius: 9px; background: #FFFFFF; font-size: 15px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.06)">Yes</button>
+          <button type="button" role="radio" aria-checked="false" style="border: 0; border-radius: 9px; background: transparent; font-size: 15px; color: #475569">No</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 600">Payment mode</span>
+        <div style="min-height: 48px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #E9ECF1"><span class="ms fill" aria-hidden="true" style="font-size: 24px; color: #2563EB">check_box</span><span style="flex: 1; font-size: 17px">Cash</span></div>
+        <div style="min-height: 48px; display: flex; align-items: center; gap: 12px"><span class="ms" aria-hidden="true" style="font-size: 24px; color: #8190A5">check_box_outline_blank</span><span style="flex: 1; font-size: 17px">MoMo</span></div>
+      </div>
+    </div>
+    <div style="padding: 12px 16px 34px 16px; display: flex; gap: 12px; align-items: center; background: #FFFFFF">
+      <button type="button" style="height: 52px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600; padding: 0 8px">Clear all</button>
+      <button type="button" class="tnum" style="flex: 1; height: 52px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600">Show 24 sales</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

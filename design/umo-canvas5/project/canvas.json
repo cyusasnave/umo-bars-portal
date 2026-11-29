@@ -1,0 +1,78 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T10:30:00Z" },
+  "title": "Umo Bars Portal · 5 Finance",
+  "launch": { "view": "canvas", "page": "flows" },
+  "pages": [
+    { "id": "flows", "name": "Prototype" },
+    { "id": "states", "name": "Screens and states" },
+    { "id": "specs", "name": "Specs" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 393, "h": 852, "title": "Finance · home", "page": "flows", "is_interactive": true },
+    "ListMade.dc.html": { "x": 473, "y": 0, "w": 393, "h": 852, "title": "Payments made", "page": "flows", "is_interactive": true },
+    "NewMade.dc.html": { "x": 946, "y": 0, "w": 393, "h": 852, "title": "New payment made", "page": "flows", "is_interactive": true },
+    "Vouchers.dc.html": { "x": 1419, "y": 0, "w": 393, "h": 852, "title": "Payments received · list and details", "page": "flows", "is_interactive": true },
+    "VoucherForm.dc.html": { "x": 1892, "y": 0, "w": 393, "h": 852, "title": "New payment received", "page": "flows", "is_interactive": true },
+    "ListTransfers.dc.html": { "x": 0, "y": 1272, "w": 393, "h": 852, "title": "Money transfers", "page": "flows", "is_interactive": true },
+    "NewTransfer.dc.html": { "x": 473, "y": 1272, "w": 393, "h": 852, "title": "New transfer", "page": "flows", "is_interactive": true },
+    "Accounts.dc.html": { "x": 946, "y": 1272, "w": 393, "h": 852, "title": "Financial accounts", "page": "flows", "is_interactive": true },
+    "EditMade.dc.html": { "x": 0, "y": 2544, "w": 393, "h": 852, "title": "Edit payment made", "page": "flows", "is_interactive": true },
+    "EditReceived.dc.html": { "x": 473, "y": 2544, "w": 393, "h": 852, "title": "Edit payment received", "page": "flows", "is_interactive": true },
+    "EditTransfer.dc.html": { "x": 946, "y": 2544, "w": 393, "h": 852, "title": "Edit transfer", "page": "flows", "is_interactive": true },
+
+    "DetMade.dc.html": { "x": 0, "y": 0, "w": 393, "h": 852, "title": "Payment made · particulars", "page": "states" },
+    "DetReceived.dc.html": { "x": 473, "y": 0, "w": 393, "h": 852, "title": "Payment received · credit sale", "page": "states" },
+    "DetTransfer.dc.html": { "x": 946, "y": 0, "w": 393, "h": 852, "title": "Money transfer · details", "page": "states" },
+    "DetActions.dc.html": { "x": 1419, "y": 0, "w": 393, "h": 852, "title": "More actions", "page": "states" },
+    "DetSlip.dc.html": { "x": 1892, "y": 0, "w": 393, "h": 852, "title": "Slip · share or print", "page": "states" },
+    "DetDelete.dc.html": { "x": 2365, "y": 0, "w": 393, "h": 852, "title": "Delete · passcode", "page": "states" },
+
+    "ListFilter.dc.html": { "x": 0, "y": 1272, "w": 393, "h": 852, "title": "Filter sheet", "page": "states" },
+    "ListFilterLedger.dc.html": { "x": 473, "y": 1272, "w": 393, "h": 852, "title": "Filter · pick a ledger", "page": "states" },
+    "ListPeriod.dc.html": { "x": 946, "y": 1272, "w": 393, "h": 852, "title": "Period", "page": "states" },
+    "ListExport.dc.html": { "x": 1419, "y": 1272, "w": 393, "h": 852, "title": "Export", "page": "states" },
+    "ListNoResults.dc.html": { "x": 1892, "y": 1272, "w": 393, "h": 852, "title": "No results", "page": "states" },
+    "ListEmpty.dc.html": { "x": 2365, "y": 1272, "w": 393, "h": 852, "title": "Nothing yet", "page": "states" },
+    "ListLoading.dc.html": { "x": 2838, "y": 1272, "w": 393, "h": 852, "title": "Loading", "page": "states" },
+
+    "FormErrors.dc.html": { "x": 0, "y": 2544, "w": 393, "h": 852, "title": "Saved empty · errors", "page": "states" },
+    "FormAccountPicker.dc.html": { "x": 473, "y": 2544, "w": 393, "h": 852, "title": "Payment mode · with balances", "page": "states" },
+    "FormLedgerPicker.dc.html": { "x": 946, "y": 2544, "w": 393, "h": 852, "title": "Payment for · by group", "page": "states" },
+    "FormNewAccount.dc.html": { "x": 1419, "y": 2544, "w": 393, "h": 852, "title": "New account from a picker", "page": "states" },
+    "FormDate.dc.html": { "x": 1892, "y": 2544, "w": 393, "h": 852, "title": "Voucher date", "page": "states" },
+    "MadeErrors.dc.html": { "x": 2365, "y": 2544, "w": 393, "h": 852, "title": "Particulars · errors", "page": "states" },
+    "TransferShort.dc.html": { "x": 2838, "y": 2544, "w": 393, "h": 852, "title": "Transfer · not enough in Cash", "page": "states" },
+    "TransferSame.dc.html": { "x": 3311, "y": 2544, "w": 393, "h": 852, "title": "Transfer · same account", "page": "states" },
+
+    "AccExport.dc.html": { "x": 0, "y": 3816, "w": 393, "h": 852, "title": "Export", "page": "states" },
+    "AccNew.dc.html": { "x": 473, "y": 3816, "w": 393, "h": 852, "title": "New account", "page": "states" },
+    "AccGroups.dc.html": { "x": 946, "y": 3816, "w": 393, "h": 852, "title": "Pick a group", "page": "states" },
+    "AccEdit.dc.html": { "x": 1419, "y": 3816, "w": 393, "h": 852, "title": "Edit account", "page": "states" },
+    "AccDelete.dc.html": { "x": 1892, "y": 3816, "w": 393, "h": 852, "title": "Delete account · passcode", "page": "states" },
+    "AccDuplicate.dc.html": { "x": 2365, "y": 3816, "w": 393, "h": 852, "title": "Name already used", "page": "states" },
+    "AccFilter.dc.html": { "x": 2838, "y": 3816, "w": 393, "h": 852, "title": "Filter by group", "page": "states" },
+
+    "Specs.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 4200, "title": "Specs · Finance", "page": "specs" }
+  },
+  "order": [
+    "Main.dc.html", "ListMade.dc.html", "NewMade.dc.html", "Vouchers.dc.html", "VoucherForm.dc.html",
+    "ListTransfers.dc.html", "NewTransfer.dc.html", "Accounts.dc.html",
+    "EditMade.dc.html", "EditReceived.dc.html", "EditTransfer.dc.html",
+    "DetMade.dc.html", "DetReceived.dc.html", "DetTransfer.dc.html", "DetActions.dc.html", "DetSlip.dc.html", "DetDelete.dc.html",
+    "ListFilter.dc.html", "ListFilterLedger.dc.html", "ListPeriod.dc.html", "ListExport.dc.html", "ListNoResults.dc.html", "ListEmpty.dc.html", "ListLoading.dc.html",
+    "FormErrors.dc.html", "FormAccountPicker.dc.html", "FormLedgerPicker.dc.html", "FormNewAccount.dc.html", "FormDate.dc.html", "MadeErrors.dc.html", "TransferShort.dc.html", "TransferSame.dc.html",
+    "AccExport.dc.html", "AccNew.dc.html", "AccGroups.dc.html", "AccEdit.dc.html", "AccDelete.dc.html", "AccDuplicate.dc.html", "AccFilter.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "tPay": { "x": 0, "y": -300, "text": "Finance home and payments", "kind": "title1", "maxW": 2285, "page": "flows" },
+    "tMore": { "x": 0, "y": 972, "text": "Transfers and accounts", "kind": "title1", "maxW": 1339, "page": "flows" },
+    "tEdit": { "x": 0, "y": 2244, "text": "Editing a voucher", "kind": "title1", "maxW": 1339, "page": "flows" },
+    "gDetails": { "x": 0, "y": -300, "text": "Voucher details", "kind": "title1", "maxW": 2758, "page": "states" },
+    "gLists": { "x": 0, "y": 972, "text": "Voucher lists", "kind": "title1", "maxW": 3231, "page": "states" },
+    "gForms": { "x": 0, "y": 2244, "text": "Voucher forms", "kind": "title1", "maxW": 3704, "page": "states" },
+    "gAccounts": { "x": 0, "y": 3516, "text": "Financial accounts", "kind": "title1", "maxW": 3231, "page": "states" }
+  },
+  "designSystems": []
+}

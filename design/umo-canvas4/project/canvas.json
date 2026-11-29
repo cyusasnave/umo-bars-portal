@@ -1,0 +1,672 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-28T18:05:00Z"
+  },
+  "title": "Umo Bars Portal · 4 Inventory",
+  "launch": {
+    "view": "canvas",
+    "page": "flows"
+  },
+  "pages": [
+    {
+      "id": "flows",
+      "name": "Prototype"
+    },
+    {
+      "id": "states",
+      "name": "Screens and states"
+    },
+    {
+      "id": "specs",
+      "name": "Specs"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Inventory · home",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Products.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Products · list and details",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "ProductForm.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "New or edit product",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "OpeningStock.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Set opening stock",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Categories.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Categories",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "PortionSizes.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Portion sizes",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Purchases.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Purchases · list, pending, details",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "PurchaseForm.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New or complete purchase",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Suppliers.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Suppliers",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Returns.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Supplier returns",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Movements.dc.html": {
+      "x": 0,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Stock adjustments",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "StockCount.dc.html": {
+      "x": 473,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "New stock adjustment",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Removal.dc.html": {
+      "x": 946,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Record a damage",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Specs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3200,
+      "title": "Specs · Inventory",
+      "page": "specs"
+    },
+    "ProductsLow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Products · low stock chip",
+      "page": "states"
+    },
+    "ProductsFilter.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Products · filter sheet",
+      "page": "states"
+    },
+    "ProductsNoResults.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Products · nothing matches",
+      "page": "states"
+    },
+    "ProductsLoading.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Products · loading",
+      "page": "states"
+    },
+    "ProductPortion.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Details · portion pricing",
+      "page": "states"
+    },
+    "ProductVariable.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Details · variable pricing",
+      "page": "states"
+    },
+    "ProductPromo.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Details · promotion",
+      "page": "states"
+    },
+    "ProductDelete.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Delete product · passcode",
+      "page": "states"
+    },
+    "FormErrors.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New product · missing fields",
+      "page": "states"
+    },
+    "FormVariable.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New product · variable pricing",
+      "page": "states"
+    },
+    "FormService.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New product · made to order",
+      "page": "states"
+    },
+    "FormPromotion.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New product · promotion",
+      "page": "states"
+    },
+    "FormEdit.dc.html": {
+      "x": 1892,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Edit product",
+      "page": "states"
+    },
+    "FormOpeningPrompt.dc.html": {
+      "x": 2365,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Saved · set opening stock?",
+      "page": "states"
+    },
+    "OpeningCount.dc.html": {
+      "x": 2838,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Opening stock · count portions left",
+      "page": "states"
+    },
+    "OpeningPlain.dc.html": {
+      "x": 3311,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Opening stock · fixed price product",
+      "page": "states"
+    },
+    "OpeningVariable.dc.html": {
+      "x": 3784,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Opening stock · variants",
+      "page": "states"
+    },
+    "CategoryEdit.dc.html": {
+      "x": 0,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Category · update",
+      "page": "states"
+    },
+    "CategoryBlocked.dc.html": {
+      "x": 473,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Category · can’t delete",
+      "page": "states"
+    },
+    "PortionEdit.dc.html": {
+      "x": 946,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Portion size · edit",
+      "page": "states"
+    },
+    "PortionHelper.dc.html": {
+      "x": 1419,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Portion size · not sure?",
+      "page": "states"
+    },
+    "PortionChanged.dc.html": {
+      "x": 1892,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Portion sizes · confirm change",
+      "page": "states"
+    },
+    "PendingList.dc.html": {
+      "x": 0,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Pending from app",
+      "page": "states"
+    },
+    "DraftSheet.dc.html": {
+      "x": 473,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Pending purchase · details",
+      "page": "states"
+    },
+    "DraftRefused.dc.html": {
+      "x": 946,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Discard refused · already sold",
+      "page": "states"
+    },
+    "PurchaseDetail.dc.html": {
+      "x": 1419,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Purchase details",
+      "page": "states"
+    },
+    "PurchasePreview.dc.html": {
+      "x": 1892,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Purchase document",
+      "page": "states"
+    },
+    "PurchaseDelete.dc.html": {
+      "x": 2365,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Delete purchase · passcode",
+      "page": "states"
+    },
+    "PurchaseFormDraft.dc.html": {
+      "x": 2838,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Complete a pending purchase",
+      "page": "states"
+    },
+    "PurchaseFormErrors.dc.html": {
+      "x": 3311,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "New purchase · missing fields",
+      "page": "states"
+    },
+    "PurchaseFormVariant.dc.html": {
+      "x": 3784,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Add product · pick a variant",
+      "page": "states"
+    },
+    "SupplierView.dc.html": {
+      "x": 0,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Supplier · details",
+      "page": "states"
+    },
+    "SupplierErrors.dc.html": {
+      "x": 473,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "New supplier · missing fields",
+      "page": "states"
+    },
+    "ReturnNew.dc.html": {
+      "x": 946,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "New return · items picked",
+      "page": "states"
+    },
+    "ReturnExpired.dc.html": {
+      "x": 1419,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "New return · window ended",
+      "page": "states"
+    },
+    "ReturnWindow.dc.html": {
+      "x": 1892,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Return window",
+      "page": "states"
+    },
+    "MovementsDamages.dc.html": {
+      "x": 0,
+      "y": 6360,
+      "w": 393,
+      "h": 852,
+      "title": "Damages list",
+      "page": "states"
+    },
+    "CountView.dc.html": {
+      "x": 473,
+      "y": 6360,
+      "w": 393,
+      "h": 852,
+      "title": "Adjustment · details",
+      "page": "states"
+    },
+    "CountMissing.dc.html": {
+      "x": 946,
+      "y": 6360,
+      "w": 393,
+      "h": 852,
+      "title": "Adjustment · open bottle missing",
+      "page": "states"
+    },
+    "CountErrors.dc.html": {
+      "x": 1419,
+      "y": 6360,
+      "w": 393,
+      "h": 852,
+      "title": "Adjustment · reason missing",
+      "page": "states"
+    },
+    "RemovalInsufficient.dc.html": {
+      "x": 1892,
+      "y": 6360,
+      "w": 393,
+      "h": 852,
+      "title": "Damage · not enough stock",
+      "page": "states"
+    },
+    "RemovalGift.dc.html": {
+      "x": 2365,
+      "y": 6360,
+      "w": 393,
+      "h": 852,
+      "title": "Sample or gift",
+      "page": "states"
+    },
+    "MovDamages.dc.html": {
+      "x": 1419,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Damages",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "MovLosses.dc.html": {
+      "x": 1892,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Thefts and losses",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "MovGifts.dc.html": {
+      "x": 2365,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Samples and gifts",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "RemovalLoss.dc.html": {
+      "x": 2838,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Record a theft or loss",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "RemovalSample.dc.html": {
+      "x": 3311,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Record a sample or gift",
+      "page": "flows",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Products.dc.html",
+    "ProductForm.dc.html",
+    "OpeningStock.dc.html",
+    "Categories.dc.html",
+    "PortionSizes.dc.html",
+    "Purchases.dc.html",
+    "PurchaseForm.dc.html",
+    "Suppliers.dc.html",
+    "Returns.dc.html",
+    "Movements.dc.html",
+    "StockCount.dc.html",
+    "Removal.dc.html",
+    "MovDamages.dc.html",
+    "MovLosses.dc.html",
+    "MovGifts.dc.html",
+    "RemovalLoss.dc.html",
+    "RemovalSample.dc.html",
+    "ProductsLow.dc.html",
+    "ProductsFilter.dc.html",
+    "ProductsNoResults.dc.html",
+    "ProductsLoading.dc.html",
+    "ProductPortion.dc.html",
+    "ProductVariable.dc.html",
+    "ProductPromo.dc.html",
+    "ProductDelete.dc.html",
+    "FormErrors.dc.html",
+    "FormVariable.dc.html",
+    "FormService.dc.html",
+    "FormPromotion.dc.html",
+    "FormEdit.dc.html",
+    "FormOpeningPrompt.dc.html",
+    "OpeningCount.dc.html",
+    "OpeningPlain.dc.html",
+    "OpeningVariable.dc.html",
+    "CategoryEdit.dc.html",
+    "CategoryBlocked.dc.html",
+    "PortionEdit.dc.html",
+    "PortionHelper.dc.html",
+    "PortionChanged.dc.html",
+    "PendingList.dc.html",
+    "DraftSheet.dc.html",
+    "DraftRefused.dc.html",
+    "PurchaseDetail.dc.html",
+    "PurchasePreview.dc.html",
+    "PurchaseDelete.dc.html",
+    "PurchaseFormDraft.dc.html",
+    "PurchaseFormErrors.dc.html",
+    "PurchaseFormVariant.dc.html",
+    "SupplierView.dc.html",
+    "SupplierErrors.dc.html",
+    "ReturnNew.dc.html",
+    "ReturnExpired.dc.html",
+    "ReturnWindow.dc.html",
+    "MovementsDamages.dc.html",
+    "CountView.dc.html",
+    "CountMissing.dc.html",
+    "CountErrors.dc.html",
+    "RemovalInsufficient.dc.html",
+    "RemovalGift.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "tProducts": {
+      "x": 0,
+      "y": -300,
+      "text": "Home and products",
+      "kind": "title1",
+      "maxW": 3231,
+      "page": "flows"
+    },
+    "tPurchases": {
+      "x": 0,
+      "y": 972,
+      "text": "Purchases, suppliers and returns",
+      "kind": "title1",
+      "maxW": 1812,
+      "page": "flows"
+    },
+    "tMovements": {
+      "x": 0,
+      "y": 2244,
+      "text": "Stock movements",
+      "kind": "title1",
+      "maxW": 3704,
+      "page": "flows"
+    },
+    "gProducts": {
+      "x": 0,
+      "y": -300,
+      "text": "Products",
+      "kind": "title1",
+      "maxW": 3704,
+      "page": "states"
+    },
+    "gForms": {
+      "x": 0,
+      "y": 972,
+      "text": "Product form and opening stock",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    },
+    "gSetup": {
+      "x": 0,
+      "y": 2244,
+      "text": "Setup",
+      "kind": "title1",
+      "maxW": 2758,
+      "page": "states"
+    },
+    "gPurchases": {
+      "x": 0,
+      "y": 3516,
+      "text": "Purchases",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    },
+    "gReturns": {
+      "x": 0,
+      "y": 4788,
+      "text": "Suppliers and returns",
+      "kind": "title1",
+      "maxW": 2285,
+      "page": "states"
+    },
+    "gMovements": {
+      "x": 0,
+      "y": 6060,
+      "text": "Stock movements",
+      "kind": "title1",
+      "maxW": 2758,
+      "page": "states"
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colour tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1200px; height: 2200px; box-sizing: border-box; padding: 56px 64px; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Colour</h1>
+    <p style="margin: 0; max-width: 820px; font-size: 17px; line-height: 24px; color: #475569">Three tiers. Primitives hold the raw palette, semantic roles give it meaning, component tokens point at roles. Screens only ever use roles, so dark mode later is a remap, not a redesign. Ratios are measured against white unless noted.</p>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 4px">
+    <h2 style="margin: 0 0 12px 0; font-size: 20px; line-height: 25px; font-weight: 600">Semantic roles</h2>
+    <div style="display: grid; grid-template-columns: 44px 170px 200px 90px 150px minmax(0, 1fr); column-gap: 16px; row-gap: 0; align-items: center; font-size: 15px; line-height: 20px">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding-bottom: 8px"></div>
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding-bottom: 8px">Role</div>
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding-bottom: 8px">Token</div>
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding-bottom: 8px">Value</div>
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding-bottom: 8px">Contrast</div>
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding-bottom: 8px">Used for</div>
+
+      <div style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding: 12px 0 6px 0; border-top: 1px solid #E9ECF1">Surfaces</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #F7F8FA; border: 1px solid #E2E8F0; margin: 6px 0"></div><div style="font-weight: 600">Canvas</div><div style="color: #475569">surface.canvas</div><div class="tnum">#F7F8FA</div><div style="color: #475569">—</div><div style="color: #475569">Page background behind grouped sections</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E8F0; margin: 6px 0"></div><div style="font-weight: 600">Surface</div><div style="color: #475569">surface.default</div><div class="tnum">#FFFFFF</div><div style="color: #475569">—</div><div style="color: #475569">Cards, rows, sheets, bars</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #F1F5F9; border: 1px solid #E2E8F0; margin: 6px 0"></div><div style="font-weight: 600">Surface pressed</div><div style="color: #475569">surface.pressed</div><div class="tnum">#F1F5F9</div><div style="color: #475569">—</div><div style="color: #475569">Row and card pressed state, segmented track</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; margin: 6px 0"></div><div style="font-weight: 600">Surface sunken</div><div style="color: #475569">surface.sunken</div><div class="tnum">#F8FAFC</div><div style="color: #475569">—</div><div style="color: #475569">Field fill on white</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(15,23,42,0.4); margin: 6px 0"></div><div style="font-weight: 600">Scrim</div><div style="color: #475569">surface.scrim</div><div class="tnum">#0F172A 40%</div><div style="color: #475569">—</div><div style="color: #475569">Behind sheets and dialogs</div>
+
+      <div style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding: 12px 0 6px 0; border-top: 1px solid #E9ECF1">Text and icons</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #0F172A; margin: 6px 0"></div><div style="font-weight: 600">Primary</div><div style="color: #475569">text.primary</div><div class="tnum">#0F172A</div><div class="tnum">17.85 · on canvas 16.80</div><div style="color: #475569">Titles, body, amounts</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #475569; margin: 6px 0"></div><div style="font-weight: 600">Secondary</div><div style="color: #475569">text.secondary</div><div class="tnum">#475569</div><div class="tnum">7.58 · on canvas 7.13</div><div style="color: #475569">Meta lines, section headers, any small text on canvas</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #64748B; margin: 6px 0"></div><div style="font-weight: 600">Tertiary</div><div style="color: #475569">text.tertiary</div><div class="tnum">#64748B</div><div class="tnum">4.76 · on canvas <span style="color: #B91C1C; font-weight: 600">4.48</span></div><div style="color: #475569">Captions on white only. Never on canvas.</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #5E6E84; margin: 6px 0"></div><div style="font-weight: 600">Placeholder</div><div style="color: #475569">text.placeholder</div><div class="tnum">#5E6E84</div><div class="tnum">4.97 on field fill</div><div style="color: #475569">Field hints only. Never the only label.</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #2563EB; margin: 6px 0"></div><div style="font-weight: 600">Link</div><div style="color: #475569">text.link</div><div class="tnum">#2563EB</div><div class="tnum">5.17 · on canvas 4.86</div><div style="color: #475569">Text buttons and links</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E8F0; margin: 6px 0"></div><div style="font-weight: 600">On primary</div><div style="color: #475569">text.onPrimary</div><div class="tnum">#FFFFFF</div><div class="tnum">5.17 on primary</div><div style="color: #475569">Labels on filled buttons and selected chips</div>
+
+      <div style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding: 12px 0 6px 0; border-top: 1px solid #E9ECF1">Borders</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #E9ECF1; margin: 6px 0"></div><div style="font-weight: 600">Hairline</div><div style="color: #475569">border.subtle</div><div class="tnum">#E9ECF1</div><div style="color: #475569">decorative</div><div style="color: #475569">Row separators, card outlines</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #8190A5; margin: 6px 0"></div><div style="font-weight: 600">Control</div><div style="color: #475569">border.control</div><div class="tnum">#8190A5</div><div class="tnum">3.25 · on canvas 3.06</div><div style="color: #475569">Field outlines, checkbox and switch-off outlines (3:1 for controls)</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #2563EB; margin: 6px 0"></div><div style="font-weight: 600">Focus</div><div style="color: #475569">border.focus</div><div class="tnum">#2563EB 2 pt</div><div class="tnum">5.17</div><div style="color: #475569">Focused field, keyboard focus ring</div>
+
+      <div style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding: 12px 0 6px 0; border-top: 1px solid #E9ECF1">Actions</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #2563EB; margin: 6px 0"></div><div style="font-weight: 600">Primary</div><div style="color: #475569">action.primary</div><div class="tnum">#2563EB</div><div class="tnum">white label 5.17</div><div style="color: #475569">The one main action, selection</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #1D4ED8; margin: 6px 0"></div><div style="font-weight: 600">Primary pressed</div><div style="color: #475569">action.primaryPressed</div><div class="tnum">#1D4ED8</div><div class="tnum">white label 6.70</div><div style="color: #475569">Pressed state, selected text on subtle</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #EFF6FF; border: 1px solid #E2E8F0; margin: 6px 0"></div><div style="font-weight: 600">Primary subtle</div><div style="color: #475569">action.primarySubtle</div><div class="tnum">#EFF6FF</div><div class="tnum">#1D4ED8 text 6.16</div><div style="color: #475569">Secondary buttons, selected rows</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #DC2626; margin: 6px 0"></div><div style="font-weight: 600">Destructive</div><div style="color: #475569">action.destructive</div><div class="tnum">#DC2626</div><div class="tnum">white label 4.83</div><div style="color: #475569">Delete, revert, discard (after a summary)</div>
+
+      <div style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; font-weight: 600; color: #475569; padding: 12px 0 6px 0; border-top: 1px solid #E9ECF1">Feedback · strong on subtle</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #F0FDF4; border: 2px solid #15803D; box-sizing: border-box; margin: 6px 0"></div><div style="font-weight: 600">Success</div><div style="color: #475569">feedback.success</div><div class="tnum">#15803D / #F0FDF4</div><div class="tnum">4.79</div><div style="color: #475569">Paid, active, balance above zero</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFFBEB; border: 2px solid #B45309; box-sizing: border-box; margin: 6px 0"></div><div style="font-weight: 600">Warning</div><div style="color: #475569">feedback.warning</div><div class="tnum">#B45309 / #FFFBEB</div><div class="tnum">4.84</div><div style="color: #475569">Low stock, earlier day, inactive</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #FEF2F2; border: 2px solid #B91C1C; box-sizing: border-box; margin: 6px 0"></div><div style="font-weight: 600">Danger</div><div style="color: #475569">feedback.danger</div><div class="tnum">#B91C1C / #FEF2F2</div><div class="tnum">5.91</div><div style="color: #475569">Out of stock, errors, negative balance</div>
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #EFF6FF; border: 2px solid #1D4ED8; box-sizing: border-box; margin: 6px 0"></div><div style="font-weight: 600">Info</div><div style="color: #475569">feedback.info</div><div class="tnum">#1D4ED8 / #EFF6FF</div><div class="tnum">6.16</div><div style="color: #475569">Neutral notices. Replaces the portal's cyan.</div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Primitives</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Slate</div>
+        <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; font-size: 11px; line-height: 13px; color: #475569">
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0"></div>50</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #F1F5F9"></div>100</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #E2E8F0"></div>200</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #CBD5E1"></div>300</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #94A3B8"></div>400</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #64748B"></div>500</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #475569"></div>600</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #334155"></div>700</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #1E293B"></div>800</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #0F172A"></div>900</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Blue</div>
+        <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; font-size: 11px; line-height: 13px; color: #475569">
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #EFF6FF; border: 1px solid #E2E8F0"></div>50</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #DBEAFE"></div>100</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #BFDBFE"></div>200</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #93C5FD"></div>300</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #60A5FA"></div>400</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #3B82F6"></div>500</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #2563EB"></div>600</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #1D4ED8"></div>700</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #1E40AF"></div>800</div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 8px; background: #172554"></div>950</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Green</div><div style="display: flex; gap: 8px"><div style="flex: 1; height: 40px; border-radius: 8px; background: #F0FDF4; border: 1px solid #E2E8F0"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #22C55E"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #15803D"></div></div></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Amber</div><div style="display: flex; gap: 8px"><div style="flex: 1; height: 40px; border-radius: 8px; background: #FFFBEB; border: 1px solid #E2E8F0"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #F59E0B"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #B45309"></div></div></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Red</div><div style="display: flex; gap: 8px"><div style="flex: 1; height: 40px; border-radius: 8px; background: #FEF2F2; border: 1px solid #E2E8F0"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #DC2626"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #B91C1C"></div></div></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Brand</div><div style="display: flex; gap: 8px"><div style="flex: 1; height: 40px; border-radius: 8px; background: #3751B2"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #EFBE35"></div><div style="flex: 1; height: 40px; border-radius: 8px; background: #1E2A6E"></div></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid #E9ECF1">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Component tokens point at roles</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 15px; line-height: 20px">
+          <div><span style="font-weight: 600">button.primary.bg</span> <span style="color: #475569">→ action.primary</span></div>
+          <div><span style="font-weight: 600">chip.selected.bg</span> <span style="color: #475569">→ action.primary</span></div>
+          <div><span style="font-weight: 600">button.secondary.bg</span> <span style="color: #475569">→ action.primarySubtle</span></div>
+          <div><span style="font-weight: 600">chip.default.bg</span> <span style="color: #475569">→ surface.pressed</span></div>
+          <div><span style="font-weight: 600">field.bg</span> <span style="color: #475569">→ surface.sunken</span></div>
+          <div><span style="font-weight: 600">field.border</span> <span style="color: #475569">→ border.control</span></div>
+          <div><span style="font-weight: 600">row.separator</span> <span style="color: #475569">→ border.subtle</span></div>
+          <div><span style="font-weight: 600">amount.negative</span> <span style="color: #475569">→ feedback.danger + minus sign</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="border-radius: 16px; overflow: hidden; background: #3751B2; padding: 28px; display: flex; flex-direction: column; gap: 16px; color: #FFFFFF">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #D7DCF0">Brand moments only · splash, welcome, app icon</div>
+      <div style="font-size: 34px; line-height: 38px; font-weight: 800; letter-spacing: -0.03em">Your bar, in your pocket.</div>
+      <div style="font-size: 15px; line-height: 20px; color: #D7DCF0">White on brand blue 7.04 · 80% white 5.16</div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <div style="width: 56px; height: 56px; border-radius: 28px; background: #1E2A6E; display: flex; align-items: center; justify-content: center; color: #EFBE35; font-weight: 800; font-size: 15px">RWF</div>
+        <div style="font-size: 15px; line-height: 20px; color: #D7DCF0">Gold on navy 7.5 · gold on blue 4.05, large text only</div>
+      </div>
+      <div style="height: 56px; border-radius: 16px; background: #EFBE35; color: #0F172A; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">Get started</div>
+      <div style="font-size: 13px; line-height: 18px; color: #D7DCF0">Navy label on gold 10.28. Inside the app the accent is #2563EB; brand blue never appears there.</div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

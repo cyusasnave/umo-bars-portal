@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Employees</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="adm.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.av{flex-shrink:0;width:40px;height:40px;border-radius:20px;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.bizc{width:100%;border:0;border-radius:16px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E4E4E7;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;color:#09090B;box-sizing:border-box}
+.bizc.on{background:#EFF6FF;box-shadow:inset 0 0 0 1.5px #2563EB}
+.btn.red{background:#B91C1C;color:#FFFFFF}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <h1 class="bigtitle">Employees</h1>
+    <div class="card" style="overflow: hidden"><a href="Roles.dc.html" class="row" style="min-height: 56px"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">shield_person</span></span><span class="ot" style="flex: 1">Role permissions</span><span class="ms chev" aria-hidden="true">chevron_right</span></a></div>
+    <div style="display: flex; gap: 8px; align-items: center; margin: -2px 0 -6px 0">
+      <button type="button" onClick="{{ openPeriod }}" aria-label="{{ periodAria }}" class="periodbtn tnum">{{ periodLabel }}<span class="ms" aria-hidden="true">expand_more</span></button>
+    </div>
+    <label class="search"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search employees" placeholder="Search employees" value="{{ q }}" onInput="{{ onSearch }}"></label>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}; gap: 12px">
+            <span class="av" aria-hidden="true">{{ r.initials }}</span>
+            <span class="ogrid">
+              <span class="oline"><span class="ot">{{ r.name }}</span></span>
+              <span class="om tnum" style="white-space: normal">{{ r.meta }}</span>
+              <span style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px"><span class="chip" style="background: {{ r.stBg }}; color: {{ r.stFg }}">{{ r.status }}</span><sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: #FEF2F2; color: #B91C1C"><span class="ms" aria-hidden="true">lock</span>Locked</span></sc-if></span>
+            </span>
+            <span class="ms chev" aria-hidden="true">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+      <span class="tnum" style="align-self: center; padding: 2px 0 8px 0; font-size: 13px; line-height: 18px; color: #71717A">{{ countText }}</span>
+    </sc-if>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">search_off</span>
+        <span class="tnum" style="font-size: 20px; line-height: 25px; font-weight: 600">{{ emptyTitle }}</span>
+        <button type="button" onClick="{{ clearAll }}" class="tlink">Clear search and period</button>
+      </div>
+    </sc-if>
+  </div>
+  <div class="pushbar">
+    <a href="Main.dc.html" aria-label="Back to Administration" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+    <button type="button" onClick="{{ openNew }}" aria-label="New employee" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">person_add</span></span></button>
+  </div>
+
+  <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="{{ fm.title }}" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; isolation: isolate; display: flex; flex-direction: column">
+      <div aria-hidden="true" class="shape1"></div>
+      <div aria-hidden="true" class="shape2"></div>
+      <div class="pushbar"><button type="button" onClick="{{ closeForm }}" aria-label="Back to Employees" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></div>
+      <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 18px">
+        <h1 class="bigtitle">{{ fm.title }}</h1>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><label class="{{ fm.firstCls }}"><span class="fld-body"><input placeholder="First name" class="fld-in" type="text" autocapitalize="words" autocomplete="given-name" enterkeyhint="next" value="{{ fm.first }}" onInput="{{ fm.onFirst }}"><span class="fld-lbl">First name</span></span></label><sc-if value="{{ fm.firstErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>First name is required.</span></sc-if></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label class="{{ fm.lastCls }}"><span class="fld-body"><input placeholder="Last name" class="fld-in" type="text" autocapitalize="words" autocomplete="family-name" enterkeyhint="next" value="{{ fm.last }}" onInput="{{ fm.onLast }}"><span class="fld-lbl">Last name</span></span></label><sc-if value="{{ fm.lastErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Last name is required.</span></sc-if></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label class="{{ fm.phoneCls }}"><span class="ms fld-ic" aria-hidden="true">call</span><span class="fld-body"><input placeholder="0788 123 456" class="fld-in" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" value="{{ fm.phone }}" onInput="{{ fm.onPhone }}"><span class="fld-lbl">Phone number</span></span></label><sc-if value="{{ fm.phoneErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ fm.phoneErrText }}</span></sc-if></div>
+        <section aria-label="Employee role" style="display: flex; flex-direction: column; gap: 10px">
+          <div class="sech caps"><span>Employee role</span></div>
+          <div role="group" aria-label="Employee role" class="qchips"><sc-for list="{{ fm.roles }}" as="o" hint-placeholder-count="5"><button type="button" role="checkbox" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><span class="ms" aria-hidden="true">check</span></sc-if>{{ o.label }}</button></sc-for></div>
+          <sc-if value="{{ fm.roleErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Pick at least one role.</span></sc-if>
+        </section>
+      </div>
+      <div class="stickybar"><button type="button" onClick="{{ fm.save }}" class="btn pri" style="width: 100%">{{ fm.cta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ d.name }}" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ d.name }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 12px">
+        <div class="card" style="overflow: hidden"><sc-for list="{{ d.rows }}" as="k" hint-placeholder-count="4"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span>{{ k.value }}</span></div></sc-for></div>
+        <div class="card" style="overflow: hidden">
+          <button type="button" onClick="{{ editEmp }}" class="row"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">edit</span><span style="flex: 1">Edit</span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+          <sc-if value="{{ multiBiz }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openManage }}" class="row" style="border-top: 1px solid #E4E4E7"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">domain</span><span style="flex: 1">Manage business access</span><span class="ms chev" aria-hidden="true">chevron_right</span></button></sc-if>
+          <button type="button" onClick="{{ askLock }}" class="row" style="border-top: 1px solid #E4E4E7"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">{{ d.lockIcon }}</span><span style="flex: 1">{{ d.lockLabel }}</span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+        </div>
+      </div>
+      <div style="padding: 0 16px 34px 16px"><button type="button" onClick="{{ askDelete }}" class="dlink" style="width: 100%"><span class="ms" aria-hidden="true">delete</span>Delete employee</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isManage }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Manage business access" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Manage business access</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ backToDetail }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 10px">
+        <span style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #52525B">{{ d.name }}</span>
+        <sc-for list="{{ bizList }}" as="b" hint-placeholder-count="3">
+          <button type="button" role="checkbox" aria-checked="{{ b.checked }}" aria-disabled="{{ b.fixed }}" onClick="{{ b.toggle }}" class="{{ b.cls }}"><span class="{{ b.ck }}" aria-hidden="true"><span class="ms">check</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 500">{{ b.name }}</span><span style="font-size: 13px; line-height: 18px; color: #52525B">{{ b.sub }}</span></span></button>
+        </sc-for>
+      </div>
+      <div class="sfoot"><button type="button" onClick="{{ saveManage }}" class="{{ manageCls }}" style="width: 100%">Save changes</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">{{ pcSub }}</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0"><sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for></div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px"><button type="button" onClick="{{ forgotPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 500">Forgot passcode?</button><button type="button" onClick="{{ backToDetail }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPeriod }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Period" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Period</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="padding-bottom: {{ rg.padB }}; gap: 24px">
+        <div role="radiogroup" aria-label="Quick periods" class="ptiles"><sc-for list="{{ presets }}" as="p" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" class="{{ p.cls }}"><span class="ptl">{{ p.label }}</span><span class="pts tnum">{{ p.span }}</span><span class="ms fill ptk" aria-hidden="true">check_circle</span></button></sc-for></div>
+        <section aria-label="{{ rg.title }}" style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps" style="padding: 0 4px"><span>{{ rg.title }}</span></div>
+          <div class="{{ rg.cardCls }}">
+            <sc-if value="{{ rg.isRange }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ rg.editFrom }}" aria-expanded="{{ rg.fromExp }}" aria-label="{{ rg.fromAria }}" class="rrow"><span style="flex: 1">{{ rg.fromLabel }}</span><span class="{{ rg.fromPill }}">{{ rg.fromText }}</span></button>
+            <sc-if value="{{ rg.fromOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+            </sc-if>
+            <button type="button" onClick="{{ rg.editTo }}" aria-expanded="{{ rg.toExp }}" aria-label="{{ rg.toAria }}" class="rrow" style="border-top: {{ rg.toSep }}"><span style="flex: 1">{{ rg.toLabel }}</span><span class="{{ rg.toPill }}">{{ rg.toText }}</span></button>
+            <sc-if value="{{ rg.toOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+          </div>
+        </section>
+      </div>
+      <sc-if value="{{ rg.dirty }}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px 34px 16px; flex-shrink: 0"><button type="button" onClick="{{ rg.apply }}" class="btn pri tnum" style="width: 100%">{{ rg.cta }}</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["list","form","edit"],"default":"list","section":"State"},"variant":{"editor":"enum","options":["live","errors","noResults"],"default":"live","section":"State"},"openSheet":{"editor":"enum","options":["none","detail","manage","lock","delete","period"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    const form = props.screen === 'form' || props.screen === 'edit' || v === 'errors';
+    const target = sheet === 'lock' ? 'diane' : (sheet === 'delete' ? 'olivier' : 'jean');
+    this.state = {
+      rg: { from: { y: 2026, m: 11, d: 1 }, to: { y: 2026, m: 11, d: 29 }, edit: null, dirty: false }, customLabel: '', period: 'all', q: v === 'noResults' ? 'Kamanzi' : '', sheet: sheet === 'lock' || sheet === 'delete' ? 'passcode' : sheet, pcFor: sheet === 'delete' ? 'delete' : 'lock', id: target, pc: sheet === 'lock' || sheet === 'delete' ? '25' : '', pcErr: '', pcShakeN: 0,
+      screen: form ? 'form' : 'list', editId: props.screen === 'edit' ? 'jean' : null,
+      fFirst: props.screen === 'edit' ? 'Jean' : (v === 'errors' ? '' : 'Grace'), fLast: props.screen === 'edit' ? 'Niyonzima' : (v === 'errors' ? '' : 'Ingabire'), fPhone: props.screen === 'edit' ? '0722 615 908' : (v === 'errors' ? '0788 12a' : '0789 551 002'), fRoles: props.screen === 'edit' ? ['Cashier', 'Waiter'] : (v === 'errors' ? [] : ['Waiter']), tried: v === 'errors',
+      overrides: {}, removed: [], added: [], manage: ['kigali', 'rooftop'], toast: null
+    };
+  }
+  componentWillUnmount() { [this.t2, this.t3].forEach(clearTimeout); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  people() {
+    const E = (id, first, last, phone, roles, enabled, locked, day) => ({ id, first, last, phone, roles, enabled, locked, day });
+    return [E('eric', 'Eric', 'Mugisha', '0788 300 120', ['Business Owner'], true, false, 'mon'), E('claudine', 'Claudine', 'Mukamana', '0788 412 551', ['Cashier'], true, false, 'thu'), E('jean', 'Jean', 'Niyonzima', '0722 615 908', ['Cashier', 'Waiter'], true, false, 'fri'), E('diane', 'Diane', 'Uwera', '0785 220 314', ['Cashier'], true, false, 'sat'), E('olivier', 'Olivier', 'Habimana', '0789 004 117', ['Waiter'], false, false, 'sat'), E('patrick', 'Patrick', 'Nshuti', '0781 550 662', ['Waiter'], true, true, 'sun')];
+  }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const ALLD = ['sun', 'sat', 'fri', 'thu', 'mon'];
+    const PER = [['all', 'All time', 'Any day', ALLD], ['today', 'Today', 'Sun 29/11', ['sun']], ['yesterday', 'Yesterday', 'Sat 28/11', ['sat']], ['week', 'This week', '29/11 – 5/12', ['sun']], ['month', 'This month', 'November', ALLD]];
+    const per = PER.find((p) => p[0] === s.period) || PER[0];
+    const all = this.people().concat(s.added).filter((p) => s.removed.indexOf(p.id) < 0).map((p) => ({ ...p, ...(s.overrides[p.id] || {}) }));
+    const q = s.q.trim().toLowerCase();
+    const shown = all.filter((p) => per[3].indexOf(p.day) >= 0 && (!q || (p.first + ' ' + p.last + ' ' + p.phone + p.roles.join(' ')).toLowerCase().indexOf(q) >= 0));
+    const rows = shown.map((p, i) => ({ initials: p.first.charAt(0) + p.last.charAt(0), name: p.first + ' ' + p.last, meta: p.phone + ' · ' + p.roles.join(', '), status: p.enabled ? 'Active' : 'Inactive', stBg: p.enabled ? '#ECFDF3' : '#FFFBEB', stFg: p.enabled ? '#166534' : '#92400E', locked: p.locked, sep: sep(i), aria: p.first + ' ' + p.last + ', ' + p.roles.join(', ') + ', ' + (p.enabled ? 'active' : 'inactive') + (p.locked ? ', locked' : ''), open: () => this.setState({ sheet: 'detail', id: p.id }) }));
+    const e = all.find((p) => p.id === s.id) || all[0];
+    const name = e.first + ' ' + e.last;
+    const d = { name, rows: [['First name', e.first], ['Last name', e.last], ['Phone number', e.phone], [e.roles.length > 1 ? 'Roles' : 'Role', e.roles.join(', ')], ['Status', (e.enabled ? 'Active' : 'Inactive') + (e.locked ? ' · Locked' : '')]].map(([label, value], i) => ({ label, value, sep: sep(i) })), lockIcon: e.locked ? 'lock_open' : 'lock', lockLabel: e.locked ? 'Unlock account' : 'Lock account' };
+    const ROLES = ['Business Owner', 'Manager', 'Cashier', 'Waiter', 'Accountant'];
+    const digits = s.fPhone.replace(/[\s-]/g, '');
+    const phoneBad = !/^[+]?[\d\s-]+$/.test(s.fPhone.trim());
+    const fm = {
+      title: s.editId ? 'Update employee' : 'New employee', cta: s.editId ? 'Update employee' : 'Add employee',
+      first: s.fFirst, last: s.fLast, phone: s.fPhone, onFirst: (ev) => this.setState({ fFirst: ev.target.value }), onLast: (ev) => this.setState({ fLast: ev.target.value }), onPhone: (ev) => this.setState({ fPhone: ev.target.value }),
+      firstErr: s.tried && !s.fFirst.trim(), lastErr: s.tried && !s.fLast.trim(), phoneErr: s.tried && (!digits || phoneBad), phoneErrText: !digits ? 'Phone number is required.' : 'Phone number can only contain digits, +, spaces and hyphens.',
+      firstCls: s.tried && !s.fFirst.trim() ? 'fld err' : 'fld', lastCls: s.tried && !s.fLast.trim() ? 'fld err' : 'fld', phoneCls: s.tried && (!digits || phoneBad) ? 'fld err' : 'fld',
+      roles: ROLES.map((r) => { const on = s.fRoles.indexOf(r) >= 0; return { label: r, on, checked: on ? 'true' : 'false', cls: on ? 'opt on' : 'opt', pick: () => this.setState({ fRoles: on ? s.fRoles.filter((x) => x !== r) : s.fRoles.concat([r]) }) }; }), roleErr: s.tried && !s.fRoles.length,
+      save: () => {
+        if (!s.fFirst.trim() || !s.fLast.trim() || !digits || phoneBad || !s.fRoles.length) { this.setState({ tried: true }); return; }
+        if (s.editId) { this.setState({ overrides: { ...s.overrides, [s.editId]: { first: s.fFirst.trim(), last: s.fLast.trim(), phone: s.fPhone.trim(), roles: s.fRoles } }, screen: 'list', editId: null }); this.showToast('Employee updated successfully.'); }
+        else { this.setState({ added: s.added.concat([{ id: 'n' + (s.added.length + 1), first: s.fFirst.trim(), last: s.fLast.trim(), phone: s.fPhone.trim(), roles: s.fRoles, enabled: false, locked: false, day: 'sun' }]), screen: 'list' }); this.showToast('Employee saved successfully.'); }
+      }
+    };
+    const BIZ = [['kigali', 'Kigali Heights Lounge'], ['rooftop', 'Kigali Heights Rooftop'], ['nyamirambo', 'Kigali Heights Nyamirambo']];
+    const had = ['kigali', 'rooftop'];
+    const bizList = BIZ.map(([id, n]) => { const fixed = had.indexOf(id) >= 0; const on = fixed || s.manage.indexOf(id) >= 0; return { name: n, sub: fixed ? 'Has access' : (on ? 'Will get access' : 'Tap to give access'), checked: on ? 'true' : 'false', fixed: fixed ? 'true' : 'false', cls: on ? 'bizc on' : 'bizc', ck: on ? 'ck on' : 'ck', toggle: () => { if (fixed) return; this.setState({ manage: on ? s.manage.filter((x) => x !== id) : s.manage.concat([id]) }); } }; });
+    const changed = s.manage.some((x) => had.indexOf(x) < 0);
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const isDel = s.pcFor === 'delete';
+    return {
+      periodLabel: s.period === 'custom' ? s.customLabel : per[1] + (per[0] === 'all' ? '' : ' · ' + per[2]), periodAria: 'Period, ' + per[1] + '. Change', openPeriod: () => this.setState({ sheet: 'period', rg: { ...this.state.rg, edit: null, dirty: false } }), isPeriod: s.sheet === 'period',
+      presets: PER.map((p) => ({ label: p[1], span: p[2], checked: s.period === p[0] ? 'true' : 'false', cls: s.period === p[0] ? 'ptile on' : 'ptile', pick: () => this.setState({ period: p[0], sheet: null }) })),
+      q: s.q, onSearch: (ev) => this.setState({ q: ev.target.value }), hasRows: rows.length > 0, noRows: rows.length === 0, rows, countText: rows.length + (rows.length === 1 ? ' employee' : ' employees'), emptyTitle: q ? 'No results for “' + s.q + '”' : 'No employees in this period', clearAll: () => this.setState({ q: '', period: 'all' }),
+      openNew: () => this.setState({ screen: 'form', editId: null, fFirst: '', fLast: '', fPhone: '', fRoles: [], tried: false }), isForm: s.screen === 'form', closeForm: () => this.setState({ screen: 'list' }), fm,
+      isDetail: s.sheet === 'detail', d, multiBiz: true,
+      editEmp: () => this.setState({ sheet: null, screen: 'form', editId: e.id, fFirst: e.first, fLast: e.last, fPhone: e.phone, fRoles: e.roles.slice(), tried: false }),
+      openManage: () => this.setState({ sheet: 'manage', manage: had.slice() }), isManage: s.sheet === 'manage', bizList, manageCls: changed ? 'btn pri' : 'btn off', saveManage: () => { if (!changed) return; this.setState({ sheet: 'detail' }); this.showToast('Business assignments updated successfully.'); },
+      askLock: () => this.setState({ sheet: 'passcode', pcFor: 'lock', pc: '', pcErr: '' }), askDelete: () => this.setState({ sheet: 'passcode', pcFor: 'delete', pc: '', pcErr: '' }), backToDetail: () => this.setState({ sheet: 'detail', pc: '', pcErr: '' }),
+      isPasscode: s.sheet === 'passcode', pcTitle: isDel ? 'Delete ' + name + '?' : (e.locked ? 'Unlock ' + name + '’s account?' : 'Lock ' + name + '’s account?'),
+      pcSub: isDel ? 'They lose access to the app and the POS. Enter your passcode.' : (e.locked ? 'They can sign in again. Enter your passcode.' : 'They can’t sign in until you unlock it. Enter your passcode.'),
+      pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys, forgotPasscode: () => this.showToast('Opens Forgot passcode.'),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      rg: this.rangeVals({ active: s.period === 'custom' }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Please try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      if (t.pcFor === 'delete') { this.setState({ pc: '', sheet: null, removed: t.removed.concat([t.id]) }); this.showToast('Employee deleted successfully.'); return; }
+      const cur = this.people().concat(t.added).map((p) => ({ ...p, ...(t.overrides[p.id] || {}) })).find((p) => p.id === t.id);
+      const locked = !(cur && cur.locked);
+      this.setState({ pc: '', sheet: 'detail', overrides: { ...t.overrides, [t.id]: { ...(t.overrides[t.id] || {}), locked } } });
+      this.showToast(locked ? 'Account locked successfully.' : 'Account unlocked successfully.');
+    }, 150);
+  }
+  ymd(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  dim(y, m) { return new Date(y, m, 0).getDate(); }
+  setRange(field, patch) {
+    const rg = this.state.rg;
+    const MAX = { y: 2026, m: 11, d: 29 }, MIN = { y: 2024, m: 1, d: 1 };
+    let o = { ...rg[field], ...patch };
+    o.d = Math.min(o.d, this.dim(o.y, o.m));
+    if (this.ymd(o) > this.ymd(MAX)) o = { ...MAX };
+    if (this.ymd(o) < this.ymd(MIN)) o = { ...MIN };
+    const next = { ...rg, [field]: o, dirty: true };
+    if (field === 'from' && this.ymd(o) > this.ymd(rg.to)) next.to = { ...o };
+    if (field === 'to' && this.ymd(o) < this.ymd(rg.from)) next.from = { ...o };
+    this.setState({ rg: next });
+  }
+  wheelLook(t, off, future, pick) { const l = off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)']; return { t, fs: l[0], fg: future && off !== 0 ? '#D4D4D8' : l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; }
+  wheelBlank() { return { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} }; }
+  rangeVals(opt) {
+    const rg = this.state.rg;
+    const single = !!opt.single;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MON3 = MONTHS.map((x) => x.slice(0, 3));
+    const fmtPill = (o) => o.d + ' ' + MON3[o.m - 1] + ' ' + o.y;
+    const fmtShort = (o) => o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '');
+    const field = rg.edit === 'from' ? 'from' : 'to';
+    const cur = rg[field];
+    const offs = [-2, -1, 0, 1, 2];
+    const dimC = this.dim(cur.y, cur.m);
+    const days = offs.map((o) => { const d = ((cur.d - 1 + o) % dimC + dimC) % dimC + 1; return this.wheelLook(String(d), o, this.ymd({ y: cur.y, m: cur.m, d }) > 20261129, () => this.setRange(field, { d })); });
+    const months = offs.map((o) => { const m = ((cur.m - 1 + o) % 12 + 12) % 12 + 1; return this.wheelLook(MONTHS[m - 1], o, cur.y * 100 + m > 202611, () => this.setRange(field, { m })); });
+    const years = offs.map((o) => { const y = cur.y + o; return y < 2024 ? this.wheelBlank() : this.wheelLook(String(y), o, y > 2026, () => this.setRange(field, { y })); });
+    const f = rg.from, t = rg.to;
+    const nDays = Math.round((new Date(t.y, t.m - 1, t.d) - new Date(f.y, f.m - 1, f.d)) / 86400000) + 1;
+    const WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const label = single ? WK[new Date(t.y, t.m - 1, t.d).getDay()] + ' ' + fmtShort(t) : (this.ymd(f) === this.ymd(t) ? fmtShort(f) : fmtShort(f) + ' – ' + fmtShort(t));
+    const fromL = opt.fromLabel || 'From', toL = single ? 'Date' : (opt.toLabel || 'To');
+    const editField = (k) => () => this.setState({ rg: { ...this.state.rg, edit: this.state.rg.edit === k ? null : k } });
+    return {
+      title: single ? 'Pick a date' : 'Custom range', isRange: !single, fromLabel: fromL, toLabel: toL, toSep: single ? '0' : '1px solid #E4E4E7',
+      cardCls: opt.active && !rg.dirty ? 'rcard on' : 'rcard',
+      fromText: fmtPill(f), toText: fmtPill(t), fromOpen: rg.edit === 'from', toOpen: rg.edit === 'to', fromExp: rg.edit === 'from' ? 'true' : 'false', toExp: rg.edit === 'to' ? 'true' : 'false',
+      fromPill: rg.edit === 'from' ? 'dpill tnum on' : 'dpill tnum', toPill: rg.edit === 'to' ? 'dpill tnum on' : 'dpill tnum',
+      fromAria: fromL + ', ' + fmtPill(f), toAria: toL + ', ' + fmtPill(t), wheelAria: (rg.edit === 'from' ? fromL : toL) + ' date',
+      days, months, years, editFrom: editField('from'), editTo: editField('to'),
+      dirty: rg.dirty, padB: rg.dirty ? '8px' : '34px', label, nDays,
+      cta: single ? (opt.ctaPrefix || 'Show as of ') + label : 'Show ' + label + ' · ' + nDays + (nDays === 1 ? ' day' : ' days'),
+      apply: () => this.setState({ ...(opt.patch || { period: 'custom' }), customLabel: label, rg: { ...this.state.rg, edit: null, dirty: false }, sheet: null })
+    };
+  }
+  yearVals(cur, set) {
+    const YS = ['', '2026', '2025', '2024', '2023', '2022'];
+    const idx = Math.max(0, YS.indexOf(cur || ''));
+    const open = !!this.state.yearOpen;
+    const cells = [-2, -1, 0, 1, 2].map((o) => { const i = idx + o; if (i < 0 || i >= YS.length) return this.wheelBlank(); const v = YS[i]; return this.wheelLook(v || 'Any year', o, false, () => set(v)); });
+    return { open, exp: open ? 'true' : 'false', toggle: () => this.setState({ yearOpen: !open }), text: cur || 'Any year', pill: open ? 'dpill tnum on' : 'dpill tnum', aria: 'Year, ' + (cur || 'any year'), cells };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+{
+ "screens": [
+  {
+   "name": "Setup shell (shared chrome for the five form steps)",
+   "board": "Setup.dc.html (canvas title \"7 · Set up the business\", page \"Prototype flows\", 393 x 852, is_interactive true, x 2838 y 0). Entered from SignUp.dc.html (hidden link #su-to-setup clicked 700 ms after the passcode is confirmed; fallback link \"Prototype: open business setup\" appears 1200 ms later).",
+   "purpose": "The persistent frame around steps business, contact, list, plan, review: floating header (back / Sign out), scrolling content with edge fade, bottom CTA dock with 5-segment step bars, keyboard stand-in, removal toast slot.",
+   "stepsAndStates": [
+    "Steps array: ['business','contact','list','plan','review']; stepNo = index + 1. inForm = step is one of these five (false for pending, failed, home, so the shell disappears on those).",
+    "Header left: back button shown when NOT (step == business AND list is empty). Header right: 'Sign out' link shown only when step == business AND list is empty (first business, very start).",
+    "Step bars: 5 bars, bar i filled #1D4ED8 when i <= stepNo, else rgba(15,23,42,0.14). Text '{stepNo} of 5'.",
+    "Step bars aria-label: when step is business or contact AND list has >= 1 business: 'Business {cur+1} · step {stepNo} of 5'; otherwise 'Business setup · step {stepNo} of 5'.",
+    "Main button enabled/disabled per step validation (okMap): business = name.trim >= 3 chars AND TIN digits >= 3 AND TIN not used by another business in this setup; contact = address.trim >= 3 AND phone digits == 10 AND email valid AND email not used by another business; list = at least 1 business; plan = a plan selected; review = always.",
+    "Main button labels: business 'Next: contact and payments'; contact 'Save business'; list 'Choose a plan'; plan 'Select a plan' (none selected) / 'Continue with {plan name}'; review 'Start free trial' (trial plan) / 'Pay RWF [total]' (paid plan). Fallback 'Continue'.",
+    "Secondary button under main (only on review with a trial plan): 'Pay RWF [total] now instead'.",
+    "Keyboard up (a field focused): dock sits on top of keyboard; keyboard height 291 for numeric fields (TIN, Business phone, MoMo pay code), 336 for text fields; dock bottom padding 12 instead of 34.",
+    "During activation the whole CTA dock fades to opacity 0."
+   ],
+   "copy": [
+    "Header right link: \"Sign out\"",
+    "Back button aria-label: \"Back\"",
+    "Step bars text: \"1 of 5\" … \"5 of 5\"",
+    "Step bars aria-label: \"Business setup · step N of 5\" / \"Business K · step N of 5\"",
+    "Main button: \"Next: contact and payments\" / \"Save business\" / \"Choose a plan\" / \"Select a plan\" / \"Continue with Starter|Standard|Premium\" / \"Start free trial\" / \"Pay RWF [total]\"",
+    "Secondary button (review, trial): \"Pay RWF [total] now instead\"",
+    "Keyboard stand-in (prototype only): \"System keyboard\" + one of: \"Letters · Words capitalised · Next\" (name), \"Number pad · accessory bar: ↑ ↓ Done\" (tin, phone, momo), \"Letters · address suggestions · Next\" (addr), \"Email keyboard · no autocorrect · Next\" (email), \"Letters · Words capitalised · Done\" (momoName)"
+   ],
+   "layout": [
+    "Device frame 393 x 852, overflow hidden, background #F7F8FA plus a full-bleed background image (/_blob/814785c145b79458c886e6aa857549c3, object-fit cover, behind everything); font Inter (fallback -apple-system, system-ui), text colour #0F172A.",
+    "Floating header: absolute, top 54, left 0, right 0, height 56, horizontal padding 8, row with gap 12, z-index 3, sits above the scroll view.",
+    "Back button (navback): 48 x 48 tap target, margin-left 6; visible circle 44 x 44, radius 22, fill rgba(255,255,255,0.5) with backdrop blur 20 + saturate 1.8; shadows: inset 0 1 0 rgba(255,255,255,0.9), inset 0 0 0 1 rgba(255,255,255,0.55), 0 0 0 0.5 rgba(15,23,42,0.14), 0 4 14 rgba(15,23,42,0.08). Icon Material Symbols Rounded 'chevron_left' 30 pt, weight 500, nudged -2 left, colour #0F172A. Pressed: scale 0.92 and fill rgba(255,255,255,0.75).",
+    "Sign out link: pushed to the right (margin-left auto), height 48, horizontal padding 12, colour #B91C1C, 15 pt weight 400.",
+    "Scroll view: absolute top 0 to bottom = scrollBottom, padding 118 top / 20 sides / 24 bottom, scrollbar hidden. scrollBottom = keyboardHeight + (keyboard up ? 80 : 102) + extra + 32, where extra = 52 on review with a trial plan + 60 while the removal toast shows.",
+    "Edge fade mask on the scroll view: linear gradient to bottom: transparent at 0–40, opaque from 112 to (100% - 20), transparent at 100%.",
+    "Each step's content column: gap 16 between blocks.",
+    "Step intro (.intro): title 28 pt / 34 line, weight 700, letter-spacing -0.03em; subtitle 15 pt / 20 line, #475569; 6 pt apart.",
+    "CTA dock: absolute left 0, right 0, bottom = keyboardHeight; padding 12 top, 16 sides, bottom 34 (no keyboard) or 12 (keyboard up); column gap 4.",
+    "Step bars row: height 18, gap 12, margin 0 4 10 4 (so 14 pt above the main button incl. the 4 pt column gap). Bars: equal-width grid, gap 4, each 4 pt tall, radius 2. Text 13 pt / 18, weight 600, #475569, tabular figures.",
+    "Main button: full width, height 56, radius 16, 17 pt weight 600, tabular figures. Enabled: background #2563EB, text #FFFFFF. Disabled: background #FFFFFF, text #475569 (aria-disabled, tap does nothing).",
+    "Secondary 'Pay … now instead': height 48, transparent, #1D4ED8, 17 pt weight 600.",
+    "Keyboard stand-in (prototype only): bottom-anchored block of the keyboard height with diagonal stripes #E9ECF1/#EEF1F5 (10 pt bands), labels 13 pt 600 and 12 pt, #475569."
+   ],
+   "fields": [
+    "Shared field style (.fld) used by every input: height 56, horizontal padding 16, radius 16, fill rgba(255,255,255,0.3), 1 pt inner border #64748B, gap 10 between icon and text. Focus: fill rises to rgba(255,255,255,0.85); no ring, no colour change. Error (.err): 2 pt inner border #B91C1C, icon and label turn #B91C1C.",
+    "Leading icon: 20 pt wide, 20 pt glyph, #64748B (error #B91C1C).",
+    "Input text: 17 pt / 24 line, weight 500, #0F172A, baseline area 24 tall placed 8 pt above the bottom edge.",
+    "Floating label: resting top 17, 17 pt / 22, weight 400, #475569, single line with ellipsis. Raised (focused or filled): top 8, 12 pt / 16, weight 600.",
+    "Placeholder: hidden until focused, then #556378, 17 pt weight 400.",
+    "Helper/error line (.help): row, gap 6, padding 0 4, 13 pt / 18, #475569; icon 16 pt. Error helper uses #B91C1C.",
+    "Grouped card (.grp, MoMo pair): one card radius 16, 30% white fill, 1 pt #64748B inner border; inner fields have no border/fill of their own; 1 pt #64748B divider between them; a focused row gets 85% white fill.",
+    "Focus behaviour: on focus the field is scrolled (smooth) so it is centred in the visible scroll area, 60 ms after focus. Blur clears the focus state after 180 ms (so tapping the next field keeps the keyboard up)."
+   ],
+   "interactions": [
+    "Back (header): business → list (draft discarded; only reachable when list not empty); contact → business (draft kept); list → loads the LAST business (index n-1) into the draft and opens its contact step; plan → list; review → plan.",
+    "Sign out (first business only): navigates to Main.dc.html (Launch/Welcome board).",
+    "Main button: if disabled nothing happens. contact: commits the draft into the list at the current index and opens list. review: trial → start activation (outcome 'trial'); paid → open IremboPay sheet. All other steps: go to next step. Moving step clears focus, the 'copied' flag and any pending removal toast.",
+    "Opening the logo sheet clears field focus (keyboard drops)."
+   ],
+   "motion": [
+    "Step content enters with uStep: opacity 0 → 1 and translateX 32 → 0, 380 ms, cubic-bezier(0.2, 0.8, 0.2, 1).",
+    "Field label float: top and font-size 150 ms cubic-bezier(0.2, 0.8, 0.2, 1); label colour 150 ms ease; border (box-shadow) 150 ms ease; icon colour 150 ms ease.",
+    "Back button press: transform/background 120 ms cubic-bezier(0.2, 0.8, 0.2, 1).",
+    "CTA dock opacity 200 ms ease (fades out when activation starts).",
+    "Focus scroll: smooth scroll, starts 60 ms after focus.",
+    "Reduced motion: step entry and sheets become a 200 ms ease fade; spinners slow to 2 s per turn; activation column moves without transition."
+   ],
+   "endpoints": [
+    "Business setup chain (Specs, existing API, no changes): GET /process (resume) → POST /storage/upload (logo, per business) → GET /core/lookup/currency → POST /process/with-step or PUT /process/step/{id} (BUSINESS_DETAILS payload = the list of businesses) → GET /subscription/plan → GET /subscription/plan/{id}/balance?quantity=N (N = businesses added; the app shows totalAmount; no setup fee is charged) → POST /administration/onboarding/process {planId, isFreeTrial, quantity: N} → IremboPay checkout → PATCH /process/{id}/complete → activation steps → Home"
+   ],
+   "notes": [
+    "Specs route: 'No business yet, allowed to create one' → 'Business setup, resuming any saved step (flow 7)'. Resume comes from GET /process; the board itself starts at step business with an empty list and has no separate resume screen.",
+    "Specs timing row 'Steps and back': back button alone at the top left; step bars (4 pt) with \"2 of 5\" sit 14 pt above the main button and rise with it over the keyboard.",
+    "Specs timing row 'Step intro': 28 pt title and an optional 15 pt subtitle, 6 pt apart, then 16 pt to the first field; no icon tile.",
+    "Specs timing row 'Onboarding field': 56 pt, radius 16, 30% white fill with a 1 pt #64748B border; focus only raises the fill to 85% (no ring, no colour change); errors get a 2 pt red border; #475569 label inside that moves up on focus or once filled; 20 pt leading icon on single fields only; the MoMo pair shares one card with no icons; 13 pt helper or error below.",
+    "Canvas note (nSetup, verbatim): \"Business, contact and payments, your businesses, plan, review. Add as many businesses as you run; each gets the same two steps, and the plan is priced for that number, so nobody types a count. Pay opens the IremboPay page in an in-app browser; tap Paid there (or start a trial) and the portal’s activation steps run over a blur, then Home opens by itself. Plan names and prices are placeholders until real plans load from the server.\"",
+    "renderVals also returns ring*/bg*/tinRing/emailRing/priceLabel ('Plan · N businesses') values that the markup never uses; the CSS field style above is what renders.",
+    "Icons are Material Symbols Rounded (FILL 0, wght 400, GRAD 0, opsz 24 unless stated)."
+   ]
+  },
+  {
+   "name": "Business details step (About your business / Add another business / Edit business)",
+   "board": "Setup.dc.html, step 'business' (step 1 of 5)",
+   "purpose": "Name, TIN/registration number and optional logo for one business. Repeated for every business the owner adds.",
+   "stepsAndStates": [
+    "Title variants: list empty → 'About your business'; list not empty and adding a new one (cur >= n) → 'Add another business'; editing an existing one → 'Edit business'.",
+    "Header: list empty → no back button, 'Sign out' at top right; otherwise back button only.",
+    "Logo tile empty: dashed 2 pt #8190A5 border, white fill, initials in #475569, camera badge. Logo added: no border, fill #1E2A6E, initials in #EFBE35 (stand-in for the uploaded image), pencil badge.",
+    "Initials: first letter of the first two words of the business name, uppercased; empty name → tile shows nothing (the board computes '?' only for list tiles).",
+    "TIN normal: neutral helper. TIN duplicate (same TIN as another business in this setup): field turns red (.err), helper becomes an alert with an error icon in #B91C1C; main button disabled.",
+    "'Remove this business' shown only when editing an existing business AND there are 2 or more businesses.",
+    "Main button disabled until name trimmed >= 3 chars and TIN >= 3 digits and not duplicate.",
+    "Prototype initial values: Business name 'Kigali Heights Lounge', TIN '108234567', no logo."
+   ],
+   "copy": [
+    "Title: \"About your business\" / \"Add another business\" / \"Edit business\"",
+    "Logo title: \"Add your logo\" / \"Logo added\"",
+    "Logo subtitle: \"Optional. Shown on receipts and the POS; until then we use your initials.\" / \"Shown on receipts and the POS. Tap it to change or remove it.\"",
+    "Logo tile aria-label: \"Add logo, optional\" / \"Change logo\"",
+    "Field label: \"Business name\"",
+    "Field label: \"TIN or registration number\"",
+    "TIN helper: \"The 9-digit TIN from RRA, or your RDB registration number.\"",
+    "TIN duplicate error: \"{other business name} already uses this number. Each business needs its own.\"",
+    "Remove button: \"Remove this business\"",
+    "Main button: \"Next: contact and payments\""
+   ],
+   "layout": [
+    "Content column gap 16. Title block: column gap 8 containing only the h1 (28 pt / 34, weight 700, letter-spacing -0.03em, margin 0). No subtitle on this step.",
+    "Logo row: row, centred vertically, gap 16, vertical padding 4.",
+    "Logo tile button: 96 x 96, radius 28, padding 0, centred content. Empty: border 2 pt dashed #8190A5, background #FFFFFF. With logo: border 0, background #1E2A6E.",
+    "Initials: 30 pt / 34, weight 800, letter-spacing -0.02em, colour #475569 (empty) / #EFBE35 (logo).",
+    "Badge: absolute right -8, bottom -8, 36 x 36, radius 18, background #2563EB, icon #FFFFFF 20 pt ('photo_camera' empty / 'edit' with logo); shadow 0 0 0 3 #FFFFFF (white ring) plus 0 2 6 rgba(15,23,42,0.18).",
+    "Logo text column: flex 1, gap 4; title 17 pt / 22 weight 600; subtitle 15 pt / 20 #475569.",
+    "Business name field: shared 56 pt field, leading icon 'storefront'.",
+    "TIN block: column gap 8: field (leading icon 'badge', tabular figures) then helper line (13 pt / 18; colour #475569 normal / #B91C1C duplicate; 16 pt 'error' icon only when duplicate). Helper uses class help without the bold error weight.",
+    "Remove button: left-aligned, height 48, radius 24, horizontal padding 4, transparent, #B91C1C, 17 pt weight 600, 'delete' icon 22 pt, gap 6."
+   ],
+   "fields": [
+    "Business name: label 'Business name'; type text; keyboard text with words capitalised (autocapitalize words; keyboard label 'Letters · Words capitalised · Next'); return key Next; autofill autocomplete=organization (Specs: organizationName); rule 3 or more characters (trimmed); no live helper; no error text.",
+    "TIN or registration number: label 'TIN or registration number'; inputmode numeric, tabular figures; keyboard number pad with accessory bar ↑ ↓ Done (Specs: 'Number pad', return 'Done bar'); autofill none; input strips non-digits and caps at 12 digits; rule 3 or more digits and unique per business (Specs: server checks all businesses, the app checks this setup); guidance 'The 9-digit TIN from RRA, or your RDB registration number.'; error '{name} already uses this number. Each business needs its own.' (role alert)."
+   ],
+   "interactions": [
+    "Tap logo tile → opens the logo source sheet (and drops the keyboard).",
+    "Remove this business → removes it from the list, returns to the list step and shows the 'Removed {name}' toast with Undo for 5000 ms.",
+    "Main button → contact step for the same business (draft kept).",
+    "Back (only when list has businesses) → list step; an unsaved new business draft is discarded."
+   ],
+   "motion": [
+    "Step content uStep entry 380 ms cubic-bezier(0.2, 0.8, 0.2, 1) (opacity + 32 pt slide from the right).",
+    "Field focus/label transitions 150 ms as in the shell."
+   ],
+   "endpoints": [
+    "Logo: POST /storage/upload (logo, per business).",
+    "Business data is saved with the contact step: POST /process/with-step or PUT /process/step/{id} (BUSINESS_DETAILS payload = the list of businesses).",
+    "Resume on entry: GET /process."
+   ],
+   "notes": [
+    "TIN uniqueness in the app compares exact digit strings against other businesses in this setup only; the server checks across all businesses (Specs).",
+    "Specs field row: Setup · Business name · Text, words capitalised · Next · organizationName · 3 or more characters.",
+    "Specs field row: Setup · TIN or registration no. · Number pad · Done bar · — · 3 or more digits; unique per business (server checks all businesses, the app checks this setup); hint names RRA TIN or RDB number."
+   ]
+  },
+  {
+   "name": "Logo source sheet",
+   "board": "Setup.dc.html, overlay logoOpen over the business step",
+   "purpose": "Choose where the business logo comes from: camera, Photos, a file, or remove the current logo.",
+   "stepsAndStates": [
+    "No logo: three source rows.",
+    "Logo present: three source rows plus 'Remove logo' in red at the bottom of the group."
+   ],
+   "copy": [
+    "Sheet header: \"Square images look best. Up to 2 MB; we shrink bigger photos for you.\"",
+    "Row: \"Take photo\"",
+    "Row: \"Choose from Photos\"",
+    "Row: \"Choose a file\"",
+    "Row (only with a logo): \"Remove logo\"",
+    "Separate button: \"Cancel\"",
+    "Scrim aria-label: \"Cancel\""
+   ],
+   "layout": [
+    "Scrim: full screen, rgba(15,23,42,0.4), z-index 5, tappable.",
+    "Sheet: absolute left 8, right 8, bottom 30, column gap 8, z-index 6.",
+    "Option group: radius 16, background #FFFFFF, clipped.",
+    "Header text: padding 12 vertical / 16 horizontal, centred, 13 pt / 18, #475569, 1 pt #E9ECF1 bottom divider.",
+    "Option rows: full width, height 56, transparent, #1D4ED8, 17 pt regular weight, 1 pt #E9ECF1 divider between rows. 'Remove logo': height 56, 1 pt #E9ECF1 top divider, colour #DC2626, 17 pt.",
+    "Cancel: separate card, height 56, radius 16, background #FFFFFF, #1D4ED8, 17 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Take photo / Choose from Photos / Choose a file → sets the logo (prototype sets logo = true) and closes the sheet.",
+    "Remove logo → clears the logo and closes the sheet.",
+    "Cancel or tap the scrim → closes the sheet without changes."
+   ],
+   "motion": [
+    "Scrim fades in: 250 ms ease.",
+    "Sheet slides up from translateY(100%) to 0: 350 ms cubic-bezier(0.2, 0.8, 0.2, 1). Reduced motion: 200 ms fade."
+   ],
+   "endpoints": [
+    "POST /storage/upload (logo, per business)."
+   ],
+   "notes": [
+    "Specs 'Timings and limits': Logo upload limit 2 MB.",
+    "Focus brief names camera/photos as sources; the board also includes 'Choose a file'."
+   ]
+  },
+  {
+   "name": "Contact and payments step",
+   "board": "Setup.dc.html, step 'contact' (step 2 of 5)",
+   "purpose": "Address, business phone, email, currency and optional MoMo details printed on receipts; saving adds/updates the business in the list.",
+   "stepsAndStates": [
+    "Copy-from card shown only for business 2 and later (cur > 0). Before tap: blue 'Copy from {first business}'. After tap: green check, 'Copied from {first business}'.",
+    "Email helper hidden for the very first business unless duplicate; shown when list has >= 1 business AND (cur > 0 OR email duplicate). Normal: 'Each business needs its own email.' Duplicate: red alert with error icon, field in error state.",
+    "Currency chips RWF / USD / More; selected chip filled blue. 'More' does not change the selection in the prototype.",
+    "Main button 'Save business' disabled until address >= 3 chars, phone exactly 10 digits, email valid and not duplicate.",
+    "Prototype initial values: Address 'KG 7 Ave, Kacyiru', Business phone '0788 123 456', Email 'hello@kigaliheights.rw', Currency RWF, MoMo fields empty. New businesses start blank with currency RWF."
+   ],
+   "copy": [
+    "Title: \"Contact and payments\"",
+    "Subtitle: \"Printed on receipts so clients can reach and pay you.\"",
+    "Copy card title: \"Copy from {first business name}\" / \"Copied from {first business name}\"",
+    "Copy card subtitle: \"Phone, currency and MoMo. Address and email stay this business’s own.\" / \"Change anything that is different here.\"",
+    "Field label: \"Address\"",
+    "Field label: \"Business phone\"",
+    "Field label: \"Email\"; placeholder (on focus): \"name@business.rw\"",
+    "Email helper: \"Each business needs its own email.\"",
+    "Email duplicate error: \"{other business name} already uses this email. Each business needs its own.\"",
+    "Section label: \"Currency\"",
+    "Chips: \"RWF\", \"USD\", \"More\"",
+    "Section title: \"Mobile money (MoMo)\"; right tag: \"Optional\"",
+    "Field label: \"MoMo pay code\"; placeholder: \"e.g. 182345\"",
+    "Field label: \"MoMo account name\"; placeholder: \"As registered with MTN or Airtel\"",
+    "MoMo helper: \"Printed on receipts so clients can pay you by MoMo.\"",
+    "Main button: \"Save business\""
+   ],
+   "layout": [
+    "Content column gap 16; intro block (28 pt title, 15 pt subtitle, 6 apart).",
+    "Copy card: radius 16, background #FFFFFF, 1 pt inner border #E9ECF1, padding 12 vertical / 16 horizontal, row gap 12, left-aligned text. Icon 24 pt: 'content_copy' #1D4ED8 FILL 0 (before) / 'check_circle' #166534 FILL 1 (after). Title 15 pt / 20 weight 600, #1D4ED8 (before) / #0F172A (after); subtitle 13 pt / 18 #475569; title/subtitle gap 2.",
+    "Address field icon 'location_on'; Business phone icon 'call' (tabular figures); Email icon 'mail'. Email block: column gap 8 with helper below.",
+    "Currency block: column gap 8. Label 15 pt / 20 weight 600, padding 0 4. Chips row gap 8; chip height 40, radius 20, horizontal padding 16, 15 pt; selected background #2563EB, text #FFFFFF, weight 600; unselected background #FFFFFF, text #0F172A, weight 500.",
+    "MoMo block: column gap 8, top padding 8. Header row space-between on baseline, padding 0 4: title 17 pt / 22 weight 600; 'Optional' 13 pt / 18 weight 500 #475569. Grouped card with two 56 pt fields, no icons, 1 pt #64748B divider. Helper 13 pt / 18 #475569 below."
+   ],
+   "fields": [
+    "Address: label 'Address'; type text; keyboard letters with address suggestions (no autocapitalize attribute); return Next; autofill autocomplete=street-address (Specs: streetAddress); rule 3 or more characters (trimmed); no helper/error.",
+    "Business phone: label 'Business phone'; type tel, inputmode numeric, tabular; keyboard number pad with accessory bar ↑ ↓ Done (Specs: 'Phone pad', return 'Done bar'); autofill autocomplete=tel (Specs: telephoneNumber); live format strips non-digits, caps at 10 digits, groups 4-3-3 with spaces ('0788 123 456'); rule exactly 10 digits; Specs: 'Filled from the account; 10 digits'.",
+    "Email: label 'Email'; type email, inputmode email, autocapitalize off; keyboard email, no autocorrect; return Next; autofill autocomplete=email; placeholder 'name@business.rw'; rule matches /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/ after trim and not used by another business in this setup (case-insensitive, trimmed); Specs: 'Required, valid and unique per business (server); lowercase, no autocorrect'; guidance 'Each business needs its own email.'; error '{name} already uses this email. Each business needs its own.' (role alert).",
+    "Currency: radio group RWF / USD / More (RWF default). Options from GET /core/lookup/currency.",
+    "MoMo pay code: label 'MoMo pay code'; inputmode numeric, tabular; keyboard number pad with ↑ ↓ Done bar; autofill none; placeholder 'e.g. 182345'; strips non-digits, max 8 digits; optional.",
+    "MoMo account name: label 'MoMo account name'; autocapitalize words; keyboard letters, words capitalised; return Done; autofill none; placeholder 'As registered with MTN or Airtel'; optional."
+   ],
+   "interactions": [
+    "Copy from {first} → copies Business phone, Currency, MoMo pay code and MoMo account name from business 1 (address and email untouched); card switches to its 'Copied' state.",
+    "Currency chip tap → selects RWF or USD; 'More' keeps the current currency (placeholder for a fuller list).",
+    "Save business → writes the draft into the list at the current index and opens 'Your businesses'.",
+    "Back → business step of the same draft."
+   ],
+   "motion": [
+    "Step entry uStep 380 ms cubic-bezier(0.2, 0.8, 0.2, 1).",
+    "Copy card state change is instant (no transition defined)."
+   ],
+   "endpoints": [
+    "GET /core/lookup/currency (currency options).",
+    "Save business: POST /process/with-step or PUT /process/step/{id} (BUSINESS_DETAILS payload = the list of businesses)."
+   ],
+   "notes": [
+    "Specs field row: Setup · Mobile money (MoMo): pay code, account name · Number pad, Text · Done bar, Done · — · Both optional; printed on receipts. Business 2 and later can copy phone, currency and MoMo from the first.",
+    "Save failure is drawn on the Error states board (see 'Couldn't save the business')."
+   ]
+  },
+  {
+   "name": "Your businesses (list) with Removed toast",
+   "board": "Setup.dc.html, step 'list' (step 3 of 5)",
+   "purpose": "Shows every business added in this setup, lets the owner edit one or add another; the plan is priced for this count.",
+   "stepsAndStates": [
+    "One row per saved business; tile shows initials on #E9ECF1/#475569, or #1E2A6E/#EFBE35 when the business has a logo.",
+    "Always ends with the 'Add another business' row.",
+    "Removed toast state: after 'Remove this business' the list shows a dark toast 'Removed {name}' with Undo for 5000 ms; scroll area gains 60 pt bottom space while it shows.",
+    "Main button 'Choose a plan' enabled when at least 1 business."
+   ],
+   "copy": [
+    "Title: \"Your businesses\"",
+    "Subtitle: \"Add every bar you run. Your plan is priced for all of them.\"",
+    "Row title: \"{business name}\"",
+    "Row meta: \"TIN {tin} · {address}\"",
+    "Row aria-label: \"Edit {business name}\"",
+    "Add row: \"Add another business\"",
+    "Footer: \"Tap a business to edit it. After setup you switch between them from your profile.\"",
+    "Toast: \"Removed {business name}\"; action \"Undo\"",
+    "Main button: \"Choose a plan\""
+   ],
+   "layout": [
+    "List card: radius 16, background #FFFFFF, 1 pt inner border #E9ECF1, clipped.",
+    "Business row: full width, min height 76, 1 pt #E9ECF1 bottom border, padding 12 top/bottom, 16 left, 8 right, row gap 12. Tile 48 x 48, radius 14, initials 17 pt weight 800 letter-spacing -0.02em. Text column gap 2: name 17 pt / 22 weight 600 single-line ellipsis; meta 15 pt / 20 #475569 tabular single-line ellipsis. Trailing 'chevron_right' 24 pt #64748B.",
+    "Add row: min height 72, padding 12 / 16, gap 12, colour #1D4ED8, 17 pt weight 600; tile 48 x 48 radius 14 background #EFF6FF with 'add' icon 24 pt.",
+    "Footer text: padding 0 4, 15 pt / 20, #475569.",
+    "Toast: absolute left 16, right 16, bottom 110, min height 52, radius 14, background #0F172A, text #FFFFFF, padding 0 4 0 16, row gap 12, shadow 0 8 24 rgba(15,23,42,0.18), z-index 3. Text 15 pt / 20 single-line ellipsis; Undo button height 48, padding 0 12, #93C5FD, 15 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Tap a business row → loads it into the draft and opens its business step titled 'Edit business'.",
+    "Add another business → blank draft (currency RWF) at index n, business step titled 'Add another business'.",
+    "Undo on toast → reinserts the removed business at its original position; toast closes.",
+    "Toast auto-dismisses after 5000 ms.",
+    "Back → contact step of the last business in the list.",
+    "Choose a plan → plan step."
+   ],
+   "motion": [
+    "Step entry uStep 380 ms.",
+    "Toast fades in 250 ms ease."
+   ],
+   "endpoints": [
+    "List is the BUSINESS_DETAILS payload saved via POST /process/with-step or PUT /process/step/{id}."
+   ],
+   "notes": [
+    "The only business cannot be removed ('Remove this business' requires 2 or more)."
+   ]
+  },
+  {
+   "name": "Choose a plan",
+   "board": "Setup.dc.html, step 'plan' (step 4 of 5)",
+   "purpose": "Pick a subscription plan priced for the number of businesses added.",
+   "stepsAndStates": [
+    "Summary line: 'Priced for 1 business' or 'Priced for N businesses' (N = max(1, businesses)).",
+    "Price line per plan: 1 business → 'RWF [price] / {cycle}'; 2+ → 'RWF [total] / {cycle}' plus a per-business line 'RWF [price per business] × N'.",
+    "Plan card unselected: white, 1 pt #8190A5 ring, empty radio. Selected: #EFF6FF fill, 2 pt #2563EB ring, filled check.",
+    "Trial badge only on plans with a trial (Starter in the mockup).",
+    "Main button 'Select a plan' (disabled) until a card is chosen, then 'Continue with {name}'."
+   ],
+   "copy": [
+    "Title: \"Choose a plan\"",
+    "Subtitle: \"You can change plan later from Administration.\"",
+    "Summary title: \"Priced for 1 business\" / \"Priced for N businesses\"",
+    "Summary subtitle: business names joined with \", \"",
+    "Summary button: \"Edit\" (aria-label \"Edit businesses\")",
+    "Radiogroup aria-label: \"Plans\"",
+    "Plan names (placeholders): \"Starter\" (month, trial), \"Standard\" (month), \"Premium\" (year)",
+    "Plan price: \"RWF [price] / month\" | \"RWF [total] / month\" | \"RWF [price] / year\" | \"RWF [total] / year\"",
+    "Per-business line: \"RWF [price per business] × N\"",
+    "Plan description: \"[What this plan includes, from the server]\"",
+    "Trial badge: \"[N]-day free trial\"",
+    "Mockup notice: \"Mockup data: Starter, Standard and Premium stand in for the real plans. Names, prices, trials and tiers come from the server, priced for the number of businesses you added.\"",
+    "Main button: \"Select a plan\" / \"Continue with {plan name}\""
+   ],
+   "layout": [
+    "Summary card: radius 16, background #FFFFFF, 1 pt inner border #E9ECF1, padding 8 top/right/bottom, 16 left, row gap 12. Icon 'storefront' 24 pt #475569. Text column gap 2: title 17 pt / 22 weight 600 tabular; names 15 pt / 20 #475569 single-line ellipsis. Edit button height 48, padding 0 8, #1D4ED8, 17 pt weight 600.",
+    "Plans column gap 12.",
+    "Plan card: radius 18, padding 16, column gap 10, left-aligned. Fill #EFF6FF selected / #FFFFFF; inner ring 2 pt #2563EB selected / 1 pt #8190A5.",
+    "Plan top row: gap 12, top-aligned. Text column gap 2: name 17 pt / 22 weight 600; price 20 pt / 25 weight 700 tabular; per-business 13 pt / 18 #475569 tabular. Radio icon 24 pt: 'check_circle' FILL 1 #2563EB (selected) / 'radio_button_unchecked' #8190A5.",
+    "Description: 15 pt / 20 #475569.",
+    "Trial badge: left-aligned, height 24, radius 12, background #F0FDF4, text #166534, padding 0 8 0 4, 13 pt weight 600, gap 4, 'redeem' icon 16 pt.",
+    "Mockup notice: radius 12, background #FFFBEB, padding 12 / 16, gap 8, 13 pt / 18 #0F172A, 'info' icon 18 pt #B45309."
+   ],
+   "fields": [],
+   "interactions": [
+    "Tap a plan card → selects it (radio).",
+    "Edit → back to 'Your businesses'.",
+    "Back → list step.",
+    "Continue with {name} → review step."
+   ],
+   "motion": [
+    "Step entry uStep 380 ms; selection change is instant."
+   ],
+   "endpoints": [
+    "GET /subscription/plan (plan names, cycles, trial days, tiers).",
+    "GET /subscription/plan/{id}/balance?quantity=N (N = businesses added; the app shows totalAmount; no setup fee is charged)."
+   ],
+   "notes": [
+    "Specs question 'Plans': Mockups show bracketed placeholders. Share the live plan names, prices, trial days and tiers, or keep placeholders until the build reads /subscription/plan.",
+    "The amber mockup notice is a prototype annotation explaining placeholder data."
+   ]
+  },
+  {
+   "name": "Review · free trial (Start your free trial)",
+   "board": "Setup.dc.html, step 'review' (step 5 of 5) with a trial plan selected",
+   "purpose": "Confirm businesses and plan, show RWF 0 due today and the trial timeline, start the trial (or pay now instead).",
+   "stepsAndStates": [
+    "Business row label: 'Business' for 1, 'N businesses' for 2+; right column lists each name.",
+    "Due row: 'Due today' / 'RWF 0'.",
+    "Timeline 'What happens next' shown.",
+    "Secondary button 'Pay RWF [total] now instead' shown; scroll area gets 52 pt extra bottom space."
+   ],
+   "copy": [
+    "Title: \"Start your free trial\"",
+    "Subtitle: \"Check everything before you start.\"",
+    "Row 1 label: \"Business\" / \"N businesses\"; values: business names",
+    "Row 2: \"Plan\" — \"{plan name}\"",
+    "Row 3: \"Due today\" — \"RWF 0\"",
+    "Section: \"What happens next\"",
+    "Timeline 1: \"Today\" (bold) + \" · full access, no payment\"",
+    "Timeline 2: \"[Trial end date]\" (bold) + \" · the trial ends\"",
+    "Timeline 3: \"After that, \" + \"RWF [price] / [cycle]\" (+ \" for N businesses\" when 2+) (bold, tabular) + \" through IremboPay to keep going\"",
+    "Main button: \"Start free trial\"",
+    "Secondary: \"Pay RWF [total] now instead\""
+   ],
+   "layout": [
+    "Summary card: radius 16, background #FFFFFF, 1 pt inner border #E9ECF1, 15 pt / 20 text.",
+    "Row 1: padding 16, space-between, gap 12, 1 pt #E9ECF1 bottom border; label #475569 tabular, no shrink; names column right-aligned, gap 4, weight 600.",
+    "Row 2: min height 52, padding 0 16, centred, space-between, gap 12, 1 pt #E9ECF1 bottom border; 'Plan' #475569; value weight 600.",
+    "Row 3: min height 52, padding 0 16; label weight 600; value 17 pt weight 700 tabular.",
+    "Timeline block: padding 4, column gap 12; heading 15 pt / 20 weight 600; grid 24 pt icon column + flexible text column, 12 x 12 gaps, 15 pt / 20.",
+    "Timeline icons 20 pt: 'play_circle' FILL 1 #166534; 'event' #475569; 'payments' #475569."
+   ],
+   "fields": [],
+   "interactions": [
+    "Start free trial → starts activation with outcome 'trial' (no IremboPay).",
+    "Pay RWF [total] now instead → opens the IremboPay sheet.",
+    "Back → plan step."
+   ],
+   "motion": [
+    "Step entry uStep 380 ms."
+   ],
+   "endpoints": [
+    "POST /administration/onboarding/process {planId, isFreeTrial: true, quantity: N}, then PATCH /process/{id}/complete during activation step 1."
+   ],
+   "notes": [
+    "[Trial end date] and [price]/[cycle] are placeholders filled from the selected plan."
+   ]
+  },
+  {
+   "name": "Review and pay (paid plan)",
+   "board": "Setup.dc.html, step 'review' (step 5 of 5) with a paid plan selected",
+   "purpose": "Confirm businesses and plan, show the total due, then pay through IremboPay.",
+   "stepsAndStates": [
+    "Business row label: 'Business' for 1, 'N businesses' for 2+.",
+    "Due row: 'Total today' / 'RWF [total]'.",
+    "IremboPay reassurance line shown instead of the trial timeline.",
+    "No secondary button."
+   ],
+   "copy": [
+    "Title: \"Review and pay\"",
+    "Subtitle: \"Check everything before you start.\"",
+    "Row 1 label: \"Business\" / \"N businesses\"; values: business names",
+    "Row 2: \"Plan\" — \"{plan name}\"",
+    "Row 3: \"Total today\" — \"RWF [total]\"",
+    "Note: \"You'll pay securely with IremboPay.\"",
+    "Main button: \"Pay RWF [total]\""
+   ],
+   "layout": [
+    "Same summary card as the trial review.",
+    "Note row: gap 8, top-aligned, padding 0 4, 15 pt / 20, #475569, 'lock' icon 20 pt."
+   ],
+   "fields": [],
+   "interactions": [
+    "Pay RWF [total] → opens the IremboPay sheet.",
+    "Back → plan step."
+   ],
+   "motion": [
+    "Step entry uStep 380 ms."
+   ],
+   "endpoints": [
+    "POST /administration/onboarding/process {planId, isFreeTrial: false, quantity: N} → IremboPay checkout."
+   ],
+   "notes": [
+    "Specs question 'IremboPay on iPhone': Paying a subscription inside an iOS app may need Apple’s in-app purchase. Payment is one replaceable step; check before release."
+   ]
+  },
+  {
+   "name": "IremboPay checkout sheet (in-app browser)",
+   "board": "Setup.dc.html, overlay iremboOpen",
+   "purpose": "Hosts IremboPay's own checkout page in an in-app browser sheet; the app does not draw it.",
+   "stepsAndStates": [
+    "Open from 'Pay RWF [total]', 'Pay RWF [total] now instead', or 'Try again · RWF [total]' on the failed screen (which first resets the step to review).",
+    "Prototype panel 'Paid' / 'Failed' simulates IremboPay's answer."
+   ],
+   "copy": [
+    "Dialog aria-label: \"IremboPay checkout\"",
+    "Header left: \"Close\"",
+    "Header title: \"IremboPay\"; subtitle: \"Secure page\" (with lock icon)",
+    "Placeholder title: \"IremboPay's checkout loads here\"",
+    "Placeholder body: \"Their page, in an in-app browser, for invoice [number] · {RWF [total] | RWF 0}. Umo doesn't draw or control it.\"",
+    "Prototype panel: \"Prototype only · pretend IremboPay answers\"; buttons \"Paid\", \"Failed\""
+   ],
+   "layout": [
+    "Scrim: full screen rgba(15,23,42,0.4), z-index 5 (not tappable).",
+    "Sheet: absolute top 64, left 0, right 0, bottom 0, background #FFFFFF, top corners radius 28, column, z-index 6.",
+    "Grabber area height 20; handle 36 x 5, radius 3, #CBD5E1, centred.",
+    "Header: height 52, padding 0 8, 3-column grid 80 / flexible / 80, 1 pt #E9ECF1 bottom border. Close: height 48, #1D4ED8, 17 pt weight 500, left-aligned, padding 0 8. Title column centred: 'IremboPay' 15 pt / 20 weight 600; 'Secure page' 12 pt / 16 #475569 with 'lock' 14 pt, gap 4.",
+    "Body: flex 1, padding 16, column gap 16.",
+    "Placeholder: flex 1, radius 16, 2 pt dashed #CBD5E1 border, padding 24, centred, gap 8; 'web' icon 32 pt #475569; title 17 pt / 22 weight 600; body 15 pt / 20 #475569 tabular.",
+    "Prototype panel: padding 12, radius 16, background #F7F8FA, gap 8; label 13 pt / 18 weight 600 #475569; 2-column grid gap 8; buttons height 48, radius 12, background #FFFFFF, 1 pt inner border #CBD5E1, 15 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Close → sheet closes, 'Confirming your payment' shows; after 1500 ms: if the outcome is already 'paid' → activation; otherwise → payment failed.",
+    "Paid (prototype) → activation starts immediately with outcome 'paid'.",
+    "Failed (prototype) → sheet closes, outcome 'failed', pending screen for 1500 ms, then payment failed."
+   ],
+   "motion": [
+    "Scrim fade 250 ms ease; sheet slides up 350 ms cubic-bezier(0.2, 0.8, 0.2, 1) (reduced motion: 200 ms fade)."
+   ],
+   "endpoints": [
+    "IremboPay checkout (after POST /administration/onboarding/process).",
+    "Specs 'IremboPay status checks': every 3 s, 2 min."
+   ],
+   "notes": [
+    "The Paid/Failed panel and dashed placeholder are prototype stand-ins; the real sheet shows IremboPay's page."
+   ]
+  },
+  {
+   "name": "Confirming your payment (pending)",
+   "board": "Setup.dc.html, step 'pending'",
+   "purpose": "Shown after the IremboPay page closes while the app checks the payment status.",
+   "stepsAndStates": [
+    "Only the background image and this centred message show (form shell hidden).",
+    "Leads to activation (paid) or 'Payment didn't go through' (failed) — prototype after 1500 ms."
+   ],
+   "copy": [
+    "Title: \"Confirming your payment\"",
+    "Body: \"IremboPay usually answers in a few seconds. Don't pay again: we keep checking even if you close the app.\""
+   ],
+   "layout": [
+    "Full screen, centred column, gap 16, padding 0 32, centred text, role status.",
+    "Spinner: 32 x 32 circle, 3 pt ring #DBEAFE with top segment #1D4ED8.",
+    "Title 22 pt / 28, weight 700, letter-spacing -0.02em.",
+    "Body 15 pt / 20, #475569."
+   ],
+   "fields": [],
+   "interactions": [
+    "No buttons."
+   ],
+   "motion": [
+    "Fades in 250 ms ease.",
+    "Spinner rotates 360° every 800 ms linear, infinite (2 s with reduced motion)."
+   ],
+   "endpoints": [
+    "Payment status polled every 3 s for 2 min (Specs)."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Payment didn't go through (failed)",
+   "board": "Setup.dc.html, step 'failed'",
+   "purpose": "Payment failed; nothing charged, setup data kept; retry or choose another plan.",
+   "stepsAndStates": [
+    "Body varies by count: 1 business 'Your business details are saved'; 2+ 'Your N businesses are saved'."
+   ],
+   "copy": [
+    "Title: \"Payment didn't go through\"",
+    "Body: \"You weren't charged. Your business details are saved, so you can try again or pick another plan.\" / \"You weren't charged. Your N businesses are saved, so you can try again or pick another plan.\"",
+    "Primary button: \"Try again · RWF [total]\"",
+    "Secondary button: \"Choose another plan\""
+   ],
+   "layout": [
+    "Message: full screen centred column, gap 12, padding 0 32, centred text. Icon 'error' 48 pt #B91C1C; title 22 pt / 28 weight 700 letter-spacing -0.02em; body 15 pt / 20 #475569.",
+    "Buttons: absolute left 16, right 16, bottom 30, column gap 4. Primary height 56, radius 16, #2563EB, white, 17 pt weight 600. Secondary height 48, transparent, #1D4ED8, 17 pt weight 600."
+   ],
+   "fields": [],
+   "interactions": [
+    "Try again · RWF [total] → step back to review and opens the IremboPay sheet.",
+    "Choose another plan → plan step, outcome cleared."
+   ],
+   "motion": [
+    "Fades in 250 ms ease."
+   ],
+   "endpoints": [
+    "Retry reopens IremboPay checkout."
+   ],
+   "notes": []
+  },
+  {
+   "name": "Activation progress",
+   "board": "Setup.dc.html, overlay isActivating (over the review step)",
+   "purpose": "After payment or trial start, the portal's five activation steps run over a blurred backdrop, then Home opens by itself.",
+   "stepsAndStates": [
+    "act = 0..5. Row i is done when act > i, current when act == i, waiting otherwise. Current index capped at 4.",
+    "Current row: spinner, weight 600, #0F172A. Done row: filled 'check_circle' #15803D, weight 400, #0F172A. Waiting row: 'radio_button_unchecked' #8190A5, weight 400, #475569.",
+    "Row opacity = max(1 - |i - current| × 0.2, 0.2).",
+    "Label 2 varies: 1 business 'Creating and activating your business'; 2+ 'Creating and activating your N businesses'.",
+    "Prototype timing: act 1 at 1400 ms, then +1200 ms each (2600, 3800, 5000, 6200); Home at 6800 ms.",
+    "CTA dock fades out (opacity 0); form stays underneath, blurred."
+   ],
+   "copy": [
+    "Row 1: \"Completing your onboarding\"",
+    "Row 2: \"Creating and activating your business\" / \"Creating and activating your N businesses\"",
+    "Row 3: \"Activating your subscription\"",
+    "Row 4: \"Optimizing your dashboard for peak performance\"",
+    "Row 5: \"Getting everything ready for you\"",
+    "Live region aria-label = current row's text"
+   ],
+   "layout": [
+    "Backdrop: full screen, z-index 7, backdrop blur 40; a white layer masked by a radial gradient 900 pt at centre, transparent to 30% then white.",
+    "Content: absolute left 40, right 28, top 50%, height 0, z-index 8; role status, aria-live polite.",
+    "Column gap 16, moved by translateY(actShift). actShift = -(sum of (rowHeight + 16) for rows before current) - 12, rowHeight = 48 if label longer than 34 characters else 24. Keeps the current row centred.",
+    "Row: row, top-aligned, gap 12. Icon box 24 x 24: icon 24 pt, or spinner 20 x 20 with 2.5 pt ring #DBEAFE and top segment #1D4ED8. Text 17 pt / 24."
+   ],
+   "fields": [],
+   "interactions": [
+    "No controls; Home opens automatically."
+   ],
+   "motion": [
+    "Backdrop fades in 250 ms ease.",
+    "Column shift: transform 500 ms cubic-bezier(0.2, 0.8, 0.2, 1).",
+    "Row opacity: 500 ms ease.",
+    "Spinner 800 ms linear infinite.",
+    "Reduced motion: no column transition; spinner 2 s."
+   ],
+   "endpoints": [
+    "Step 1 waits for PATCH /process/{id}/complete; the rest advance on a timer."
+   ],
+   "notes": [
+    "Specs 'Activation steps after payment or trial': portal’s 5 steps over the portal’s backdrop (40 pt blur of the screen behind plus a white radial vignette, 900 pt, clear to 30%); step 1 waits for PATCH /process/{id}/complete, the rest 1.2 s each (3 s on the portal), then Home opens by itself with a toast.",
+    "Specs 'If completing fails after payment': steps stop on “Payment received; setup didn’t finish” with Try again, which retries only the complete call; never asks to pay again. This failure state is described in Specs only, not drawn on the board."
+   ]
+  },
+  {
+   "name": "Done · Home hand-off with toast",
+   "board": "Setup.dc.html, step 'home'",
+   "purpose": "Setup is finished: Home of the first business opens by itself (no success screen), with a confirmation toast.",
+   "stepsAndStates": [
+    "Toast trial: 'Free trial started' / 'Full access until [trial end date].'",
+    "Toast paid: 'Payment received · RWF [total]' / 'Invoice [number] is in Administration.'",
+    "Toast hides after 4000 ms.",
+    "Header shows the first business's name above 'Home'."
+   ],
+   "copy": [
+    "Header eyebrow: \"{first business name}\"",
+    "Header title: \"Home\"",
+    "Placeholder title: \"Home opens here by itself\"",
+    "Placeholder body: \"Designed on Canvas 2. No success screen or button in between.\"",
+    "Prototype button: \"Replay setup\"",
+    "Toast title: \"Free trial started\" / \"Payment received · RWF [total]\"",
+    "Toast subtitle: \"Full access until [trial end date].\" / \"Invoice [number] is in Administration.\""
+   ],
+   "layout": [
+    "Full screen, z-index 9, background #F7F8FA, column.",
+    "Header: padding 62 top, 16 sides; gap 2; eyebrow 15 pt / 20 weight 600 #475569; title 34 pt / 41 weight 700 letter-spacing -0.022em.",
+    "Placeholder area (prototype): margin 16 / 16 / 112 / 16, radius 16, 2 pt dashed #CBD5E1, padding 24, gap 8; 'space_dashboard' 32 pt #475569; title 17 pt / 22 600; body 15 pt / 20 #475569. Replay button height 48, radius 24, white, 1 pt inner border #CBD5E1, padding 0 20, 15 pt 600 #1D4ED8, top margin 8.",
+    "Toast: absolute left 16, right 16, bottom 40, radius 14, background #0F172A, white text, padding 12 / 16, row gap 12, top-aligned, shadow 0 8 24 rgba(15,23,42,0.18). Icon 'check_circle' FILL 1, 22 pt, #86EFAC. Title 15 pt / 20 weight 600 tabular; subtitle 13 pt / 18 #CBD5E1 tabular; gap 2."
+   ],
+   "fields": [],
+   "interactions": [
+    "Replay setup (prototype only) → clears timers and restarts the board at its initial state."
+   ],
+   "motion": [
+    "Home and toast fade in 250 ms ease. Toast auto-hides at 4000 ms (no exit animation defined)."
+   ],
+   "endpoints": [
+    "After PATCH /process/{id}/complete; Home is designed on Canvas 2."
+   ],
+   "notes": [
+    "The dashed placeholder and Replay button are prototype stand-ins for the real Home (Canvas 2)."
+   ]
+  },
+  {
+   "name": "Error · Couldn't save the business",
+   "board": "ErrorStates.dc.html (canvas title \"Error states\", page \"States & device checks\"), 5th frame; frame 393 x 640, radius 40, 1 pt #D5DCE5 outline",
+   "purpose": "Saving the contact step failed (5xx or timeout from /process/with-step); typed values stay and the user retries.",
+   "stepsAndStates": [
+    "Contact step with filled fields, an alert above the main button, main button reads 'Try again'."
+   ],
+   "copy": [
+    "Frame caption: \"Couldn't save the business\" / \"5xx or timeout from /process/with-step\"",
+    "Title: \"Contact and payments\"",
+    "Fields shown: \"Address\" = \"KG 7 Ave, Kacyiru\", \"Business phone\" = \"0788 123 456\"",
+    "Alert: \"Not saved yet.\" (bold) + \" Nothing you typed was lost. Check your connection and try again.\"",
+    "Button: \"Try again\"",
+    "Board intro (verbatim): \"Each says what happened, whether anything was lost, and the next step. What people typed stays put. Errors appear after submit, next to the field they belong to.\""
+   ],
+   "layout": [
+    "Content: padding 118 top, 20 sides; column gap 16; intro title 28 pt; fields use the shared 56 pt field style with icons 'location_on' and 'call'.",
+    "Bottom area: absolute left 0, right 0, bottom 0, padding 12 / 16 / 30 / 16, column gap 12.",
+    "Alert: role alert, radius 12, background #FEF2F2, padding 12 / 16, gap 8, top-aligned, 15 pt / 20; 'error' icon 20 pt #B91C1C.",
+    "Button: height 56, radius 16, #2563EB, white, 17 pt weight 600."
+   ],
+   "fields": [
+    "Same as the contact step; values kept."
+   ],
+   "interactions": [
+    "Try again → re-sends the save."
+   ],
+   "motion": [],
+   "endpoints": [
+    "POST /process/with-step (or PUT /process/step/{id})."
+   ],
+   "notes": [
+    "This board is static (renderVals returns {})."
+   ]
+  }
+ ]
+}
