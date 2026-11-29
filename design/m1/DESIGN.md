@@ -1,5 +1,7 @@
 # M1 — Splash and auth: build design
 
+> Paths: this file was written on the owner's machine. Read `…/scratchpad/m1spec/` as `design/m1/`, `…/scratchpad/umo-canvas1/project` as `design/umo-canvas1/project`, and the repo path as the repo root.
+
 **Repo and branch:** the repo is `/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal`, on branch `feature/auth`. The M0 foundation is already merged.
 
 **Inputs in this folder** (`…/scratchpad/m1spec/`):
