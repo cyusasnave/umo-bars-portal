@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create an account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input,a{font-family:inherit;color:inherit}
+input{border:0;background:transparent;outline:none;padding:0;margin:0}
+input::placeholder{color:#5E6E84;font-weight:500}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+@keyframes uStep{0%{opacity:0;transform:translateX(32px)}100%{opacity:1;transform:none}}
+@keyframes uFade{0%{opacity:0}100%{opacity:1}}
+@keyframes uShakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes uShakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes uSpin{to{transform:rotate(360deg)}}
+.a-step{animation:uStep 380ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-fade{animation:uFade 250ms ease both}
+.a-shakeA{animation:uShakeA 380ms cubic-bezier(.36,.07,.19,.97)}
+.a-shakeB{animation:uShakeB 380ms cubic-bezier(.36,.07,.19,.97)}
+.spin{animation:uSpin 800ms linear infinite}
+.kbd{background:repeating-linear-gradient(135deg,#E9ECF1 0 10px,#EEF1F5 10px 20px)}
+@media (prefers-reduced-motion: reduce){.a-step{animation:uFade 200ms ease both}.a-shakeA,.a-shakeB{animation:none}.spin{animation-duration:2s}}
+.fld{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #64748B;box-sizing:border-box;cursor:text;flex-shrink:0;transition:box-shadow 150ms ease}
+.fld:focus-within,.fld.focus{background:rgba(255,255,255,0.85)}
+.fld.err,.fld.err:focus-within{box-shadow:inset 0 0 0 2px #B91C1C}
+.fld.has-act{padding-right:4px}
+.fld-ic{flex-shrink:0;width:20px;font-size:20px;text-align:center;color:#64748B;transition:color 150ms ease}
+.fld.err .fld-ic{color:#B91C1C}
+.fld-body{position:relative;flex:1;min-width:0;align-self:stretch}
+.fld-in{position:absolute;left:0;right:0;bottom:8px;width:100%;height:24px;margin:0;padding:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:17px;line-height:24px;font-weight:500;color:#0F172A}
+.fld-in::placeholder{color:transparent;font-weight:400;font-size:17px}
+.fld-in:focus::placeholder{color:#556378}
+.fld-lbl{position:absolute;left:0;right:0;top:17px;font-size:17px;line-height:22px;font-weight:400;color:#475569;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top 150ms cubic-bezier(0.2,0.8,0.2,1),font-size 150ms cubic-bezier(0.2,0.8,0.2,1),color 150ms ease}
+.fld-in:focus~.fld-lbl,.fld-in:not(:placeholder-shown)~.fld-lbl{top:8px;font-size:12px;line-height:16px;font-weight:600}
+.fld.err .fld-lbl{color:#B91C1C}
+.fld-act{flex-shrink:0;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center;color:#475569}
+.fld-act .ms{font-size:22px}
+.fld-ok{flex-shrink:0;font-size:22px;color:#15803D}
+.grp{display:flex;flex-direction:column;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #64748B}
+.grp>.fld{border-radius:0;box-shadow:none;background:transparent}
+.grp>.fld:first-child{border-radius:16px 16px 0 0}
+.grp>.fld:last-child{border-radius:0 0 16px 16px}
+.grp>.fld+.fld::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:#64748B}
+.grp>.fld:focus-within,.grp>.fld.focus{background:rgba(255,255,255,0.85)}
+.help{display:flex;gap:6px;align-items:flex-start;padding:0 4px;font-size:13px;line-height:18px;color:#475569}
+.help .ms{flex-shrink:0;font-size:16px;line-height:18px}
+.help.err{color:#B91C1C;font-weight:500}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1,.intro h2{margin:0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.03em}
+.intro p{margin:0;font-size:15px;line-height:20px;color:#475569}
+.fld.lg{height:auto;min-height:112px;padding:12px 16px;gap:14px}
+.fld.lg .fld-ic{font-size:32px;width:32px}
+.fld.lg .fld-body{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px}
+.fld.lg .fld-body .fld-in{position:static;height:auto;font-size:34px;line-height:42px}
+.fld.lg .fld-body .fld-lbl{position:static;font-size:23px;line-height:28px;font-weight:600;color:#475569}
+.fld.lg .fld-ok{font-size:32px}
+.intro.lg h1{font-size:44px;line-height:50px}
+.intro.lg p{font-size:29px;line-height:36px}
+.navback{flex-shrink:0;margin-left:6px;width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#0F172A;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.navback>span{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.5);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),inset 0 0 0 1px rgba(255,255,255,0.55),0 0 0 0.5px rgba(15,23,42,0.14),0 4px 14px rgba(15,23,42,0.08);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background 120ms ease}
+.navback:active>span{transform:scale(0.92);background:rgba(255,255,255,0.75)}
+.navback .ms{font-size:30px;margin-left:-2px;font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24}
+.navback.lg{width:56px;height:56px}.navback.lg>span{width:56px;height:56px;border-radius:28px}.navback.lg .ms{font-size:40px}
+.steps{display:flex;align-items:center;gap:12px;height:18px}
+.steps-bars{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.steps-bars>span{height:4px;border-radius:2px}
+.steps-txt{flex-shrink:0;font-size:13px;line-height:18px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}
+.floathead{position:absolute;left:0;right:0;top:54px;height:56px;padding:0 8px;display:flex;align-items:center;gap:12px;z-index:3;pointer-events:none}
+.floathead a,.floathead button{pointer-events:auto}
+.edge{-webkit-mask-image:linear-gradient(to bottom,transparent 40px,#000 112px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 40px,#000 112px,#000 calc(100% - 20px),transparent 100%)}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; isolation: isolate; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A">
+  <img src="/_blob/814785c145b79458c886e6aa857549c3" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1">
+
+  <sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+    <div class="floathead" style="padding: 0 8px 0 {{ headPadL }}">
+      <sc-if value="{{ isName }}" hint-placeholder-val="{{ true }}"><a href="SignIn.dc.html" aria-label="Back to sign in" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a></sc-if>
+      <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ back }}" aria-label="Back" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isName }}" hint-placeholder-val="{{ true }}">
+    <div class="a-step" style="position: absolute; left: 0; right: 0; top: 118px; padding: 0 20px; display: flex; flex-direction: column; gap: 16px">
+      <div class="intro">
+        <h1>What's your name?</h1>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <label class="fld"><span class="ms fld-ic" aria-hidden="true">person</span><span class="fld-body"><input placeholder=" " class="fld-in" type="text" autocomplete="given-name" autocapitalize="words" maxlength="150" value="{{ first }}" onInput="{{ onFirst }}" onFocus="{{ focusFirst }}" onBlur="{{ blurField }}"><span class="fld-lbl">First name</span></span></label>
+        <label class="fld"><span class="ms fld-ic" aria-hidden="true">person</span><span class="fld-body"><input placeholder=" " class="fld-in" type="text" autocomplete="family-name" autocapitalize="words" maxlength="150" value="{{ last }}" onInput="{{ onLast }}" onFocus="{{ focusLast }}" onBlur="{{ blurField }}"><span class="fld-lbl">Last name</span></span></label>
+      </div>
+      <span aria-live="polite" class="help">{{ namePreview }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+    <div class="a-step" style="position: absolute; left: 0; right: 0; top: 118px; padding: 0 20px; display: flex; flex-direction: column; gap: 16px">
+      <div class="intro">
+        <h1>Your phone number</h1>
+        <p>You'll sign in with it. We'll text a code to check it's yours.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label class="fld {{ phoneCls }}"><span class="ms fld-ic" aria-hidden="true">smartphone</span><span class="fld-body"><input class="fld-in tnum" type="tel" inputmode="numeric" autocomplete="tel" value="{{ phoneText }}" placeholder="0788 123 456" onInput="{{ onPhone }}" onFocus="{{ focusPhone }}" onBlur="{{ blurField }}"><span class="fld-lbl">Phone number</span></span><sc-if value="{{ phoneOk }}" hint-placeholder-val="{{ true }}"><span class="ms fill fld-ok" aria-hidden="true">check_circle</span></sc-if></label>
+        <sc-if value="{{ phoneErrShown }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ phoneErr }}</span></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPassword }}" hint-placeholder-val="{{ false }}">
+    <div class="a-step" style="position: absolute; left: 0; right: 0; top: 118px; padding: 0 20px; display: flex; flex-direction: column; gap: 16px">
+      <div class="intro">
+        <h1>Choose a password</h1>
+        <p>You'll use it on this app and on the web portal.</p>
+      </div>
+      <label class="fld has-act"><span class="ms fld-ic" aria-hidden="true">lock</span><span class="fld-body"><input placeholder=" " class="fld-in" type="{{ pwdType }}" autocomplete="new-password" value="{{ newPwd }}" onInput="{{ onNew }}" onFocus="{{ focusNew }}" onBlur="{{ blurField }}"><span class="fld-lbl">Password</span></span><button type="button" class="fld-act" onClick="{{ togglePwd }}" aria-label="{{ pwdToggleLabel }}"><span class="ms" aria-hidden="true">{{ pwdIcon }}</span></button></label>
+      <label class="fld has-act {{ confCls }}"><span class="ms fld-ic" aria-hidden="true">lock</span><span class="fld-body"><input placeholder=" " class="fld-in" type="{{ confType }}" autocomplete="new-password" value="{{ confPwd }}" onInput="{{ onConf }}" onFocus="{{ focusConf }}" onBlur="{{ blurField }}"><span class="fld-lbl">Type it again</span></span><button type="button" class="fld-act" onClick="{{ toggleConf }}" aria-label="{{ confToggleLabel }}"><span class="ms" aria-hidden="true">{{ confIcon }}</span></button></label>
+      <div aria-live="polite" style="display: flex; flex-direction: column; gap: 8px; padding: 0 4px">
+        <sc-for list="{{ rules }}" as="r" hint-placeholder-count="2"><span class="help" style="color: {{ r.color }}"><span class="ms" aria-hidden="true">{{ r.icon }}</span>{{ r.text }}</span></sc-for>
+      </div>
+      <p style="margin: 0; padding: 0 4px; font-size: 13px; line-height: 18px; color: #475569">By selecting Agree and continue, you agree to Umo's <a href="#" style="color: #1D4ED8; font-weight: 600; text-decoration: underline">Terms of Service</a> and <a href="#" style="color: #1D4ED8; font-weight: 600; text-decoration: underline">Privacy Policy</a>.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isOtp }}" hint-placeholder-val="{{ false }}">
+    <div class="a-step" style="position: absolute; left: 0; right: 0; top: 118px; padding: 0 20px; display: flex; flex-direction: column; gap: 20px">
+      <div class="intro">
+        <h1>Check your messages</h1>
+        <p class="tnum">Enter the 6-digit code we sent to {{ maskedPhone }} to turn on your account.</p>
+      </div>
+      <div class="{{ boxClass }}" style="position: relative">
+        <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span class="tnum" style="height: 60px; border-radius: 14px; background: {{ b.bg }}; box-shadow: inset 0 0 0 {{ b.ring }}; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700">{{ b.ch }}<sc-if value="{{ b.caret }}" hint-placeholder-val="{{ false }}"><span style="width: 2px; height: 26px; background: #2563EB"></span></sc-if></span></sc-for>
+        </div>
+        <input aria-label="6-digit code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onInput="{{ onCode }}" style="position: absolute; inset: 0; opacity: 0; font-size: 16px">
+      </div>
+      <div aria-live="polite" style="display: flex; flex-direction: column; gap: 8px">
+        <sc-if value="{{ hasCodeErr }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; align-items: flex-start; font-size: 15px; line-height: 20px; color: #B91C1C"><span class="ms" aria-hidden="true" style="font-size: 20px">error</span>{{ codeErr }}</span></sc-if>
+        <sc-if value="{{ checking }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 20px; color: #475569"><span class="spin" aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span>Checking the code</span></sc-if>
+        <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">Code expires in {{ expiresText }}</span>
+      </div>
+      <div style="display: flex"><button type="button" onClick="{{ resend }}" aria-disabled="{{ resendDisabled }}" class="tnum" style="height: 48px; border: 0; background: transparent; padding: 0 4px; font-size: 15px; font-weight: 400; color: {{ resendColor }}">{{ resendLabel }}</button></div>
+    </div>
+    <div class="steps" role="img" aria-label="{{ stepText }}" style="position: absolute; left: 20px; right: 20px; bottom: 351px"><span class="steps-bars"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="5"><span style="background: {{ b.bg }}"></span></sc-for></span><span class="steps-txt">{{ stepShort }}</span></div>
+    <div class="kbd" style="position: absolute; left: 0; right: 0; bottom: 0; height: 335px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #475569">
+      <div style="width: 100%; height: 44px; background: #F1F5F9; display: flex; align-items: center; justify-content: center"><button type="button" onClick="{{ autofill }}" class="tnum" style="height: 36px; border: 0; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 15px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.12)">From Messages · 482 913</button></div>
+      <span aria-hidden="true" style="margin-top: 96px; font-size: 13px; font-weight: 600">System keyboard</span><span aria-hidden="true" style="font-size: 12px">Number pad</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPass }}" hint-placeholder-val="{{ false }}">
+    <div class="steps" role="img" aria-label="{{ stepText }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px"><span class="steps-bars"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="5"><span style="background: {{ b.bg }}"></span></sc-for></span><span class="steps-txt">{{ stepShort }}</span></div>
+    <div style="position: absolute; left: 0; right: 0; top: 118px; bottom: 0; padding: 0 24px 32px 24px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px">
+      <div class="a-step" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; max-width: 320px">
+        <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">{{ passTitle }}</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 20px; color: #475569">{{ passSub }}</p>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+        <div class="{{ dotsClass }}" role="img" aria-label="{{ dotsLabel }}" style="display: flex; gap: 18px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ d.bg }}; box-shadow: inset 0 0 0 2px {{ d.ring }}"></span></sc-for></div>
+        <div aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: {{ passMsgColor }}; text-align: center; padding: 0 24px; display: flex; gap: 8px; align-items: center; justify-content: center"><sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span></sc-if>{{ passMsg }}</div>
+      </div>
+      <div style="display: flex; justify-content: center">
+        <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+          <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+            <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="tnum" style="width: 76px; height: 76px; border: 0; border-radius: 38px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.04); font-size: 28px; font-weight: 600">{{ k.label }}</button></sc-if>
+            <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+            <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" style="width: 76px; height: 76px; border: 0; border-radius: 38px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasCta }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: {{ kbdHeight }}; padding: 12px 16px {{ ctaPad }} 16px">
+      <div class="steps" role="img" aria-label="{{ stepText }}" style="margin: 0 4px 14px"><span class="steps-bars"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="5"><span style="background: {{ b.bg }}"></span></sc-for></span><span class="steps-txt">{{ stepShort }}</span></div>
+      <button type="button" onClick="{{ next }}" aria-disabled="{{ nextDisabled }}" style="width: 100%; height: 56px; border: 0; border-radius: 16px; background: {{ nextBg }}; color: {{ nextFg }}; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #FFFFFF; box-sizing: border-box"></span></sc-if>{{ nextLabel }}</button>
+    </div>
+    <sc-if value="{{ kbdOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="kbd" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{ kbdHeight }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #475569"><span style="font-size: 13px; font-weight: 600">System keyboard</span><span style="font-size: 12px">{{ kbdLabel }}</span></div>
+    </sc-if>
+  </sc-if>
+
+  <a id="su-to-setup" href="Setup.dc.html" aria-hidden="true" tabindex="-1" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none">Business setup</a>
+  <sc-if value="{{ showFallback }}" hint-placeholder-val="{{ false }}">
+    <a href="Setup.dc.html" class="a-fade" style="position: absolute; left: 16px; right: 16px; bottom: 30px; height: 48px; display: flex; align-items: center; justify-content: center; color: #1D4ED8; font-size: 15px; font-weight: 600; text-decoration: none">Prototype: open business setup</a>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'name', first: 'Aimable', last: 'Nkurunziza', phone: '0788123456', newPwd: 'Kigali#2026', confPwd: 'Kigali#2026', showPwd: false, focus: null, busy: false, code: '', checking: false, codeErr: '', codeErrN: 0, p1: '', p2: '', passErr: '', shakeN: 0, secs: 299, saving: false, fallback: false };
+  }
+  componentDidMount() { this.tick = setInterval(() => { if (this.state.step === 'otp' && this.state.secs > 0) this.setState({ secs: this.state.secs - 1 }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.tick); [this.t1, this.t2, this.t3, this.t4, this.t5, this.tb].forEach(clearTimeout); }
+  fmt(d) { return [d.slice(0, 4), d.slice(4, 7), d.slice(7, 10)].filter(Boolean).join(' '); }
+  setCode(v) {
+    const code = v.replace(/\D/g, '').slice(0, 6);
+    this.setState({ code, codeErr: '' });
+    if (code.length === 6) {
+      this.setState({ checking: true });
+      this.t2 = setTimeout(() => {
+        if (code === '482913') this.setState({ checking: false, step: 'pass1', code: '' });
+        else this.setState({ checking: false, code: '', codeErr: 'That code isn’t right. Check the message and try again.', codeErrN: this.state.codeErrN + 1 });
+      }, 700);
+    }
+  }
+  press(k) {
+    const s = this.state, key = s.step === 'pass1' ? 'p1' : 'p2';
+    if (s.saving) return;
+    if (k === 'del') { this.setState({ [key]: s[key].slice(0, -1) }); return; }
+    if (s[key].length >= 4) return;
+    const v = s[key] + k;
+    this.setState({ [key]: v, passErr: '' });
+    if (v.length === 4) this.t3 = setTimeout(() => {
+      const t = this.state;
+      if (t.step === 'pass1') this.setState({ step: 'pass2' });
+      else if (t.p2 === t.p1) {
+        this.setState({ saving: true });
+        this.t4 = setTimeout(() => { const a = document.getElementById('su-to-setup'); if (a) a.click(); this.t5 = setTimeout(() => this.setState({ fallback: true }), 1200); }, 700);
+      }
+      else this.setState({ step: 'pass1', p1: '', p2: '', passErr: 'Those didn’t match. Choose your passcode again.', shakeN: t.shakeN + 1 });
+    }, 220);
+  }
+  renderVals() {
+    const s = this.state;
+    const order = ['name', 'phone', 'password', 'otp', 'pass1'];
+    const stepNo = s.step === 'pass2' ? 5 : order.indexOf(s.step) + 1;
+    const d = s.phone, ok = /^07[2389]\d{7}$/.test(d);
+    let hint = 'A Rwandan mobile number, like 0788 123 456.';
+    if (d.length >= 2 && !/^07/.test(d)) hint = 'Rwandan mobile numbers start with 07.';
+    else if (d.length > 0 && d.length < 10) hint = 'Enter ' + (10 - d.length) + ' more ' + (10 - d.length === 1 ? 'digit' : 'digits') + '.';
+    else if (ok) hint = 'Looks right';
+    const nameOk = s.first.trim().length > 0 && s.last.trim().length > 0;
+    const len8 = s.newPwd.length > 0, match = s.newPwd.length > 0 && s.newPwd === s.confPwd;
+    const canMap = { name: nameOk, phone: ok, password: len8 && match };
+    const can = !!canMap[s.step];
+    const f = s.focus;
+    const kbd = f === 'phone' ? 291 : (f ? 336 : 0);
+    const kbdLabels = { first: 'Letters · Words capitalised · Next', last: 'Letters · Words capitalised · Continue', phone: 'Number pad · accessory bar with Done', new: 'Letters · strong-password suggestion · Next', conf: 'Letters · Continue' };
+    const ring = (key) => f === key ? '2px #2563EB' : '1px #8190A5';
+    const bg = (key) => f === key ? '#FFFFFF' : '#FFFFFF';
+    const cur = s.step === 'pass2' ? s.p2 : s.p1;
+    const nextLabels = { name: 'Next: phone number', phone: 'Next: create a password', password: s.busy ? 'Creating your account' : 'Agree and continue' };
+    return {
+      showChrome: true, headPadL: (s.step === 'name' || (['phone', 'password', 'pass2'].includes(s.step) && !s.saving)) ? '8px' : '20px', phoneCls: s.step === 'phone' && s.phoneTried && !ok ? 'err' : '', confCls: s.confPwd && !match && f !== 'conf' ? 'err' : '', isName: s.step === 'name', showBack: ['phone', 'password', 'pass2'].includes(s.step) && !s.saving,
+      isPhone: s.step === 'phone', isPassword: s.step === 'password', isOtp: s.step === 'otp', isPass: s.step === 'pass1' || s.step === 'pass2',
+      hasCta: s.step === 'name' || s.step === 'phone' || s.step === 'password',
+      stepText: 'Step ' + stepNo + ' of 5', stepShort: stepNo + ' of 5', bars: [1, 2, 3, 4, 5].map((i) => ({ bg: i <= stepNo ? '#1D4ED8' : 'rgba(15,23,42,0.14)' })),
+      back: () => {
+        const prev = { phone: 'name', password: 'phone', otp: 'password', pass1: 'otp', pass2: 'pass1' }[s.step];
+        this.setState({ step: prev, focus: null, code: '', codeErr: '', p1: '', p2: '' });
+      },
+      first: s.first, last: s.last,
+      namePreview: nameOk ? 'You’ll appear as ' + s.first.trim() + ' ' + s.last.trim() + '.' : 'First and last name, as your staff know you.',
+      onFirst: (e) => this.setState({ first: e.target.value }), onLast: (e) => this.setState({ last: e.target.value }),
+      focusFirst: () => { clearTimeout(this.tb); this.setState({ focus: 'first' }); }, focusLast: () => { clearTimeout(this.tb); this.setState({ focus: 'last' }); },
+      firstBg: bg('first'), firstRing: ring('first'), lastBg: bg('last'), lastRing: ring('last'),
+      phoneErrShown: s.step === 'phone' && !!s.phoneTried && !ok, phoneErr: d.length >= 2 && !/^07/.test(d) ? 'Rwandan mobile numbers start with 07.' : 'Enter all 10 digits, like 0788 123 456.',
+      phoneText: this.fmt(d), phoneOk: ok, phoneHint: hint, hintColor: ok ? '#166534' : '#475569', phoneBg: bg('phone'), phoneRing: (s.step === 'phone' && s.phoneTried && !ok) ? '2px #B91C1C' : ring('phone'),
+      onPhone: (e) => this.setState({ phone: e.target.value.replace(/\D/g, '').slice(0, 10), phoneTried: false }),
+      focusPhone: () => { clearTimeout(this.tb); this.setState({ focus: 'phone' }); },
+      newPwd: s.newPwd, confPwd: s.confPwd, pwdType: s.showPwd ? 'text' : 'password', pwdIcon: s.showPwd ? 'visibility_off' : 'visibility', pwdToggleLabel: s.showPwd ? 'Hide password' : 'Show password',
+      togglePwd: () => this.setState({ showPwd: !s.showPwd }),
+      confType: s.showConf ? 'text' : 'password', confIcon: s.showConf ? 'visibility_off' : 'visibility', confToggleLabel: s.showConf ? 'Hide password' : 'Show password', toggleConf: () => this.setState({ showConf: !s.showConf }),
+      onNew: (e) => this.setState({ newPwd: e.target.value }), onConf: (e) => this.setState({ confPwd: e.target.value }),
+      focusNew: () => { clearTimeout(this.tb); this.setState({ focus: 'new' }); }, focusConf: () => { clearTimeout(this.tb); this.setState({ focus: 'conf' }); },
+      newBg: bg('new'), newRing: ring('new'), confBg: bg('conf'), confRing: f === 'conf' ? '2px #2563EB' : (s.confPwd && !match ? '2px #B91C1C' : '1px #8190A5'),
+      rules: [{ text: 'Both passwords match', ok: match }].map((r) => ({ text: r.text, icon: r.ok ? 'check_circle' : 'radio_button_unchecked', color: r.ok ? '#166534' : '#475569' })),
+      blurField: () => { this.tb = setTimeout(() => this.setState({ focus: null }), 180); },
+      kbdOpen: kbd > 0, kbdHeight: kbd + 'px', kbdLabel: kbdLabels[f] || '', ctaPad: kbd > 0 ? '12px' : '34px',
+      nextLabel: nextLabels[s.step] || 'Continue', busy: s.busy,
+      nextBg: can ? '#2563EB' : '#FFFFFF', nextFg: can ? '#FFFFFF' : '#475569', nextDisabled: can ? 'false' : 'true',
+      next: () => {
+        if (s.step === 'phone' && !ok) { this.setState({ phoneTried: true }); return; }
+        if (!can || s.busy) return;
+        if (s.step === 'name') this.setState({ step: 'phone', focus: null });
+        else if (s.step === 'phone') this.setState({ step: 'password', focus: null });
+        else { this.setState({ busy: true, focus: null }); this.t1 = setTimeout(() => this.setState({ busy: false, step: 'otp', secs: 299 }), 800); }
+      },
+      expiresText: Math.floor(s.secs / 60) + ':' + String(s.secs % 60).padStart(2, '0'),
+      resendLabel: s.secs <= 270 ? 'Resend code' : 'Resend code in 0:' + String(s.secs - 270).padStart(2, '0'),
+      resendColor: s.secs <= 270 ? '#1D4ED8' : '#475569', resendDisabled: s.secs <= 270 ? 'false' : 'true',
+      resend: () => { if (s.secs <= 270) this.setState({ secs: 299, code: '', codeErr: '' }); },
+      maskedPhone: d.slice(0, 4) + ' •••' + d.slice(7, 10),
+      code: s.code, checking: s.checking,
+      boxes: [0, 1, 2, 3, 4, 5].map((i) => { const a = i === s.code.length; return { ch: s.code[i] || '', caret: a && !s.checking, bg: (i === s.code.length ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.3)'), ring: s.codeErr ? '2px #B91C1C' : '1px #64748B' }; }),
+      boxClass: s.codeErrN === 0 ? '' : (s.codeErrN % 2 ? 'a-shakeA' : 'a-shakeB'),
+      hasCodeErr: !!s.codeErr, codeErr: s.codeErr,
+      onCode: (e) => this.setCode(e.target.value), autofill: () => this.setCode('482913'),
+      passTitle: s.step === 'pass1' ? 'Create a passcode' : 'Enter it again',
+      passSub: s.step === 'pass1' ? '4 digits to open Umo on this phone and to confirm deletes and payments.' : 'So we know it’s the one you meant.',
+      dots: [0, 1, 2, 3].map((i) => ({ bg: i < cur.length ? '#0F172A' : 'transparent', ring: i < cur.length ? '#0F172A' : '#8190A5' })),
+      dotsLabel: cur.length + ' of 4 digits entered', dotsClass: s.shakeN === 0 ? '' : (s.shakeN % 2 ? 'a-shakeA' : 'a-shakeB'), passErr: s.passErr, saving: s.saving, passMsg: s.saving ? 'Saving your passcode' : s.passErr, passMsgColor: s.saving ? '#475569' : '#B91C1C', showFallback: s.saving && s.fallback,
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.press(k) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Categories</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="inv.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Categories</h1>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B">Products are added by category. Each product takes the type of its category.</span>
+    </div>
+    <label class="search"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search categories" placeholder="Search categories" value="{{ q }}" onInput="{{ onSearch }}"></label>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}">
+            <span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">{{ r.icon }}</span></span>
+            <span class="ogrid"><span class="ot">{{ r.name }}</span><span class="om">{{ r.sub }}</span></span>
+            <span class="chip" style="background: {{ r.bg }}; color: {{ r.fg }}">{{ r.label }}</span>
+            <span class="ms chev" aria-hidden="true">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">category</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">{{ emptyTitle }}</span>
+        <span style="font-size: 15px; line-height: 20px; color: #52525B">{{ emptyBody }}</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="pushbar">
+    <a href="Products.dc.html" aria-label="Back to Products" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+    <button type="button" onClick="{{ newCat }}" aria-label="Add category" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">add</span></span></button>
+  </div>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ f.title }}" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ f.title }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label class="{{ f.nameCls }}"><span class="fld-body"><input placeholder="e.g. Bar, Kitchen, Cafe" class="fld-in" type="text" autocapitalize="words" value="{{ f.name }}" onInput="{{ onName }}"><span class="fld-lbl">Name</span></span></label>
+          <sc-if value="{{ f.nameErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ f.nameErrText }}</span></sc-if>
+        </div>
+        <section aria-label="Type" style="display: flex; flex-direction: column; gap: 10px">
+          <div class="fhd"><span class="t">Type</span><span class="s">Choose the type of this category’s products.</span></div>
+          <div role="radiogroup" aria-label="Type" style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ f.types }}" as="t" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ t.checked }}" aria-disabled="{{ t.disabled }}" onClick="{{ t.pick }}" class="{{ t.cls }}"><span class="sc-ic" aria-hidden="true"><span class="ms">{{ t.icon }}</span></span><span style="display: flex; flex-direction: column; gap: 2px"><span class="sc-t">{{ t.label }} · {{ t.title }}</span><span class="sc-s">{{ t.desc }}</span></span><span class="ms fill sc-k" aria-hidden="true">check_circle</span></button></sc-for>
+          </div>
+          <sc-if value="{{ f.hasLock }}" hint-placeholder-val="{{ false }}"><span class="help"><span class="ms" aria-hidden="true">lock</span>{{ f.lockText }}</span></sc-if>
+        </section>
+      </div>
+      <div class="sfoot" style="display: flex; flex-direction: column; gap: 4px">
+        <button type="button" onClick="{{ saveCat }}" class="btn pri">{{ f.cta }}</button>
+        <sc-if value="{{ f.canDelete }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ askDelete }}" class="dlink"><span class="ms" aria-hidden="true">delete</span>Delete category</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">Products can’t be added to it any more. Enter your passcode to delete.</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0">
+        <sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for>
+      </div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{ cancelPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isBlocked }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-label="Can’t delete this category" class="sheet a-sheet" style="padding: 0 16px 34px 16px; gap: 10px">
+      <div class="grab"><span></span></div>
+      <span class="mtile" aria-hidden="true" style="margin: 4px 4px 0 4px; background: #FEF2F2; color: #B91C1C"><span class="ms">block</span></span>
+      <span style="padding: 0 4px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Can’t delete {{ blockedName }}</span>
+      <span style="padding: 0 4px 8px 4px; font-size: 17px; line-height: 24px; color: #52525B">‘{{ blockedName }}’ still holds {{ blockedCount }} products. Move them to another category or delete them first. Nothing was deleted.</span>
+      <a href="Products.dc.html" class="btn pri">See products</a>
+      <button type="button" onClick="{{ closeSheet }}" class="btn sec">Close</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"openSheet":{"editor":"enum","options":["none","new","edit","editOther","passcode","blocked"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const o = props.openSheet || 'none';
+    const cats = [
+      { id: 'bar', name: 'Bar', type: 'STANDARD', products: 9 }, { id: 'soft', name: 'Soft drinks', type: 'STANDARD', products: 3 },
+      { id: 'kitchen', name: 'Kitchen', type: 'SERVICE', products: 5 }, { id: 'cafe', name: 'Cafe', type: 'SERVICE', products: 2 },
+      { id: 'cork', name: 'Corkage', type: 'OTHER_INCOME', products: 0 }, { id: 'snacks', name: 'Snacks', type: 'STANDARD', products: 0 }
+    ];
+    const editId = o === 'edit' || o === 'passcode' ? 'snacks' : (o === 'editOther' ? 'cork' : (o === 'blocked' ? 'bar' : null));
+    this.state = {
+      cats, q: '', sheet: o === 'none' ? null : (o === 'new' ? 'form' : (o === 'editOther' || o === 'edit' ? 'form' : o)),
+      editId, draft: o === 'new' ? { name: '', type: 'STANDARD' } : (editId ? { name: cats.find((c) => c.id === editId).name, type: cats.find((c) => c.id === editId).type } : null),
+      tried: false, pc: o === 'passcode' ? '25' : '', pcErr: '', pcShakeN: 0, toast: null
+    };
+  }
+  componentWillUnmount() { [this.t1, this.t2, this.t3].forEach(clearTimeout); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  typeInfo() {
+    return {
+      STANDARD: { label: 'Standard', title: 'Stock item', desc: 'Counted in stock. Bottles, cans, packs.', icon: 'inventory_2', bg: '#EFF6FF', fg: '#1D4ED8' },
+      SERVICE: { label: 'Service', title: 'Made to order', desc: 'Prepared when ordered, no stock count. Food, coffee.', icon: 'restaurant', bg: '#F0FDF4', fg: '#166534' },
+      OTHER_INCOME: { label: 'Other Income', title: 'Not a sale', desc: 'Money received that is not a sale. Holds no product.', icon: 'payments', bg: '#F4F4F5', fg: '#3F3F46' }
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const T = this.typeInfo();
+    const q = s.q.trim().toLowerCase();
+    const list = s.cats.filter((c) => !q || c.name.toLowerCase().indexOf(q) >= 0);
+    const rows = list.map((c, i) => { const t = T[c.type]; return { name: c.name, sub: t.title, icon: t.icon, label: t.label, bg: t.bg, fg: t.fg, sep: i ? '1px solid #E4E4E7' : '0', aria: c.name + ', ' + t.label + ', ' + t.title, open: () => this.setState({ sheet: 'form', editId: c.id, draft: { name: c.name, type: c.type }, tried: false }) }; });
+    const editing = s.cats.find((c) => c.id === s.editId);
+    const d = s.draft || { name: '', type: 'STANDARD' };
+    const dup = s.cats.some((c) => c.id !== s.editId && c.name.toLowerCase() === d.name.trim().toLowerCase());
+    const nameBad = s.tried && (!d.name.trim() || dup);
+    const lockTo = editing ? (editing.type === 'OTHER_INCOME' ? 'other' : 'product') : null;
+    const types = ['STANDARD', 'SERVICE', 'OTHER_INCOME'].map((k) => {
+      const t = T[k];
+      const disabled = (lockTo === 'other' && k !== 'OTHER_INCOME') || (lockTo === 'product' && k === 'OTHER_INCOME');
+      const on = d.type === k;
+      return { label: t.label, title: t.title, desc: t.desc, icon: t.icon, checked: on ? 'true' : 'false', disabled: disabled ? 'true' : 'false', cls: 'selcard' + (on ? ' on' : '') + (disabled ? ' dis' : ''), pick: () => { if (!disabled) this.setState({ draft: { ...d, type: k } }); } };
+    });
+    let lockText = '';
+    if (lockTo === 'other') lockText = 'An other income category can’t become a product category.';
+    else if (lockTo === 'product') lockText = 'A product category can’t become an other income category. Switching between Standard and Service works only while it holds no products of the other type.';
+    const f = {
+      title: editing ? 'Update category' : 'Add category', name: d.name, nameCls: nameBad ? 'fld err' : 'fld', nameErr: nameBad, nameErrText: !d.name.trim() ? 'Give the category a name.' : 'Another category already has this name.',
+      types, hasLock: !!lockText, lockText, cta: editing ? 'Save changes' : 'Add category', canDelete: !!editing
+    };
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    return {
+      q: s.q, onSearch: (e) => this.setState({ q: e.target.value }), hasRows: rows.length > 0, rows, noRows: rows.length === 0,
+      emptyTitle: q ? 'No categories match “' + s.q.trim() + '”' : 'No categories yet', emptyBody: q ? 'Try another name.' : 'Every product goes in a category. Create your first category to start adding products.',
+      newCat: () => this.setState({ sheet: 'form', editId: null, draft: { name: '', type: 'STANDARD' }, tried: false }),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }), isForm: s.sheet === 'form', f,
+      onName: (e) => this.setState({ draft: { ...d, name: e.target.value } }),
+      saveCat: () => {
+        if (!d.name.trim() || dup) { this.setState({ tried: true }); return; }
+        if (editing) this.setState({ sheet: null, cats: s.cats.map((c) => c.id === editing.id ? { ...c, name: d.name.trim(), type: d.type } : c) });
+        else this.setState({ sheet: null, cats: s.cats.concat([{ id: 'n' + s.cats.length, name: d.name.trim(), type: d.type, products: 0 }]) });
+        this.showToast(editing ? 'Category updated.' : 'Added ' + d.name.trim() + '.');
+      },
+      askDelete: () => this.setState({ sheet: 'passcode', pc: '', pcErr: '' }),
+      isPasscode: s.sheet === 'passcode', pcTitle: 'Delete ' + (editing ? editing.name : 'this category') + '?', pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys,
+      cancelPasscode: () => this.setState({ sheet: 'form', pc: '', pcErr: '' }),
+      isBlocked: s.sheet === 'blocked', blockedName: editing ? editing.name : 'Bar', blockedCount: String(editing ? editing.products : 9),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      const c = t.cats.find((x) => x.id === t.editId);
+      if (c && c.products > 0) { this.setState({ pc: '', sheet: 'blocked' }); return; }
+      this.setState({ pc: '', sheet: null, cats: t.cats.filter((x) => x.id !== t.editId), editId: null });
+      this.showToast('Deleted ' + (c ? c.name : 'the category') + '.');
+    }, 150);
+  }
+}
+</script>
+</body>
+</html>

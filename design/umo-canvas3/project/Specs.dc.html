@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1400px; min-height: 3000px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Orders · specs</h1>
+    <p style="margin: 0; max-width: 1000px; font-size: 17px; line-height: 24px; color: #475569">What each list shows and where it comes from, what opens from a row, how payment and clients work, who sees what, and the portal behaviours we deliberately don't copy. Everything uses existing endpoints; no backend changes.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="12">
+      <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">{{ sec.title }}</h2>
+        <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #475569">{{ r.how }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":3000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (title, rows) => ({ title, rows: rows.map(([what, how]) => ({ what, how })) });
+    return { sections: [
+      S('Orders', [
+        ['Layout', 'Direction B, as on Home: light #EEF1F9 page with soft shapes, fixed top bar with a back button to Inventory at the left, centred “Orders” and the Clients button (since 29/11 Orders is the first row of the Inventory tab, and Home’s Open tabs opens it there; the tab bar stays with Inventory selected); Open · Paid · Closed as text tabs with a blue indicator; under them one row with the period on the left (the blue text button “Today · Sat 28/11” with a chevron, as on Home) and Export on the right as a blue icon only; then search across the full width on Open and Paid, and on Closed search with the filter button at its right (a raised white 44 pt button with 12 pt corners and the same soft shadow as the search field, blue icon, count badge on its corner once filters apply) and the applied filters as chips under it; rows on white 20 pt cards; a plain white tab bar with five equal tabs and no raised button; Orders is selected (app blue, filled icon).'],
+        ['Period', 'Home’s period sheet: eight presets plus a custom range on the phone’s own date picker (user’s call). One period for all three tabs, kept for the session.'],
+        ['Earlier days', 'Any row whose businessDate is before the current business date stays in the list as a normal row and gets an amber “Earlier day · Fri 27/11” mark under its meta line, as on the portal. Under Today, Open and Paid include earlier nights because the portal sends only businessDateTo.'],
+        ['Infinite scroll', 'The endpoints are paginated (page, size). The app loads 20 at a time and asks for the next page when the last 5 rows come into view; “Loading more” with a spinner shows at the bottom meanwhile. The list simply ends after the last row: no count or total line under it (user’s call).'],
+        ['Refresh', 'Pull down to refresh from page 1. The tab, period, search, filters and scroll position stay when you come back from a sale.']
+      ]),
+      S('Colour · Zinc neutrals, app-blue accents', [
+        ['Neutrals', 'From the portal’s Zinc theme: page #EEF1F9 from top to bottom (user’s colour), cards and the search field use the portal’s white-card edge and shadow (1 pt #E5E7EB, 0 1 3 at 10% and 0 1 2 at 6%) with the app’s softer corners: 16 pt cards, 12 pt search, buttons and chips, 28 pt sheet tops; text zinc-950 #09090B, secondary zinc-600 #52525B (6.9:1 on the page), icons and placeholders zinc-500 #71717A, chevrons zinc-400 #A1A1AA.'],
+        ['Active = app blue', 'Everything active or selected uses the app blue #2563EB (user’s call): the current Orders tab and its indicator, the tab bar item (#EFF6FF fill, #1D4ED8 text), selected tiles and chips (#EFF6FF, 1.5 pt blue edge, check), applied filters, the filter count, primary buttons, links like Switch and Clear all, and the period text button.'],
+        ['Status', 'Unchanged text-on-tint pairs that pass 4.5:1: Paid / Declared #166534 on #F0FDF4, Partially paid / Earlier day #92400E on #FFFBEB, Unpaid / Not declared #B91C1C on #FEF2F2.'],
+        ['Data colours', 'Only Home’s payment-method cards keep a hue per mode (green, blue, amber, violet, rose, zinc for Other).']
+      ]),
+      S('Rows · priority map', [
+        ['Open', 'P1 tab name (nickname, else reference name) and the total. P2 “No. 1058 · Jean · 6 items”. Items, discount and comment live in the details sheet.'],
+        ['Paid', 'P1 tab name and the amount handed over. P2 “No. 1053 · Claudine · Cash, MoMo”, plus “Credit” or “+ Loan payment” when they apply. Chip: Declared (green) or Not declared (red); before a bill is declared the line has no payment mode.'],
+        ['Closed', 'P1 tab name (tabName, else description) and the sale total. P2 “Sale 1047 · Eric · Credit” or the payment modes. One chip: the credit status (Paid, Partially paid, Unpaid) or Returned / Partially returned.'],
+        ['Row layout', 'Two lines that each own their width: title and amount on the first, details and the status chip on the second, so the details rarely wrap (the chip is narrower than the amount). An earlier-day mark adds a third line. Titles end with an ellipsis; details wrap rather than cut a payment mode off. Amounts are always in full.'],
+        ['Scrolling', 'Once the list scrolls, a soft fade in the page colour sits behind the status bar and the floating Clients button, so rows never run under them unreadably (Apple’s scroll-edge effect).']
+      ]),
+      S('Paid · amount handed over', [
+        ['Rule', 'Declared: received + tip + loan payments, where received is the bill (or paidAmount, clamped to 0…bill, on a credit bill). Not declared: the bill total. Same as the portal’s settlementOf.'],
+        ['Breakdown', 'In the details sheet: Bill, Tip (+), one Loan payment line per claim with the client and the sale it pays (+), On credit (−), then PAID WITH: each part of a split with “Paid by X · Tip RWF Y”, and Handed over.'],
+        ['Fields', 'draft: totalAmount, discount, isCredit, paidAmount, tipAmount, payerName, settledOn, payments[] {accountName, amount, payerName, tipAmount}, loanClaims[] {clientName, amount, accountName, items[] {voucherNo, tabName}}.']
+      ]),
+      S('Details sheet · Open and Paid', [
+        ['Opens', 'Tapping any Open or Paid row (user’s call; the portal has no details here). Medium detent, grows with content, grey surface with white groups.'],
+        ['Content', 'Title = tab. “No. 1053 · Claudine Mukamana · Today 20:40”. Chips: Earlier day, Declared / Not declared, Credit. For declared bills: Payment mode, Paid by, Loan registered to. Items (qty × unit price = line total), Discount, Bill. Payment breakdown for declared bills. Comment when there is one.'],
+        ['Actions', 'None, as on the portal: tabs and bills are settled on the POS.']
+      ]),
+      S('Closed · filter sheet', [
+        ['Filters', 'Category → category, Server → seller, Payment mode → paymentMode (sales accounts), Sold on credit → isCreditSale, Credit payment status → creditPaymentStatus, Product → product (picker with search and scan). Dates come from the period chip (businessDateFrom/To).'],
+        ['Behaviour', 'Options are visible chips, tap again to clear one. The button counts live: “Show 6 sales” (a size=1 request reading totalElements); with no match it reads “No sales match” and is disabled. Applied filters show as removable chips with the field’s own label (“Server: Jean”), plus Clear all.']
+      ]),
+      S('Search', [
+        ['Open and Paid', 'Placeholder “Search tab, number or server”. Server search covers referenceNo, referenceName, nickname, creatorName, payerName and the client.'],
+        ['Closed', 'Placeholder “Search sale number or client”, because the sales search does not cover the tab name or the server (voucherNo, description, partyName, status, account).'],
+        ['Typing', 'Results 300 ms after typing stops (the portal fetches on every key), the query URL-encoded. No results: the query stays, the message says what search covers, and Clear search.']
+      ]),
+      S('Sale screen · Closed', [
+        ['Opens', 'Tapping a closed sale pushes the sale screen (user’s call): back button, “Sale 1047”, business day and time.'],
+        ['Content', 'Total, chips (Credit, Paid / Partially paid / Unpaid, Returned), “RWF 5,500 still to pay”. Details: Tab, Server, Payment mode (each split part with its amount), Paid by, Tip with “Received by X” when someone else took it, Loan registered to, Comment. Items with qty × price, returned quantities, Discount, Total.'],
+        ['Actions', 'Receipt always. Receive payment only on a credit sale with something still to pay. No Edit and no Delete (the portal removed both on 14 Nov).'],
+        ['Source', 'GET /core/voucher/{id}: no, date, createdOn, tabName, creator, account, payments[], payerName, tipAmount, tipRecipient, partyName, type, status, unpaidAmount, discount, items[] {quantity, returnedQuantity, unitPrice, totalPrice}, preview.']
+      ]),
+      S('Receive payment', [
+        ['Sheet', 'Amount prefilled with what is left (“Full balance · RWF 5,500” chip), Payment mode chips from /core/ledger/sales-accounts, and the effect before confirming: “Still to pay: RWF 5,500 → RWF 0”.'],
+        ['Rules', 'More than what is left: “That’s more than the RWF 5,500 left to pay.” Zero: “Enter the amount you received.” The button names the outcome: “Receive RWF 5,500”, enabled once a mode is picked.'],
+        ['Confirm', 'Passcode sheet (POST /auth/passcode/verify/{userId}), then POST /core/voucher/{id}/pay-credit-sale {accountId, amount}. Wrong passcode shakes and says “Wrong passcode. Try again.” Prototype passcode: 2580.'],
+        ['Result', 'Toast “Received RWF 5,500 from Aline Uwase.”; the sale turns Paid or Partially paid and the list updates. Server errors keep the sheet and say nothing was recorded.']
+      ]),
+      S('Receipt and export', [
+        ['Receipt', 'The sale’s preview PDF shown in a sheet that fits its content, with Share (system share sheet) and Print (system print). Printed slips stay in English, as on the POS. No preview: “This sale has no receipt yet.”'],
+        ['Export', 'From the share button: Export open tabs / bills / sales for the current period, search and filters, as PDF, Excel or CSV, then the system share sheet.']
+      ]),
+      S('Clients', [
+        ['Opens', 'The people button on Orders (user’s call). Large title, search (name, phone, email, TIN), list with initials and masked phones “078•••2145”, sorted by name. System-generated clients have no Edit or Delete.'],
+        ['Client sheet', 'Phone, TIN, Email, Address (“Not added” when empty), Edit client, Delete client. Delete asks for the passcode with “Delete Aline Uwase? Their past sales keep their name.”, then DELETE /core/client/{id}.'],
+        ['Form', 'Onboarding-style fields: Name (person), Phone number (smartphone, phone pad), TIN (optional), Email (optional, email keyboard), Address (optional). Errors on save: “Enter the client’s name.”, “Enter all 10 digits, like 0788 123 456.”, “A client with 0788 452 145 already exists.” (the server’s 409), “Check the email, like name@example.com.”. POST or PUT /core/client {name, phone, email, address, tin}; spaces and hyphens stripped from the phone.']
+      ]),
+      S('Who sees what', [
+        ['Orders row', 'READ on /orders (the portal’s route check); without it the row is left out of Inventory. Open and Paid have no extra gating.'],
+        ['Closed', 'READ on /orders. Receive payment: shown on unpaid credit sales, as on the portal (not scope-gated there).'],
+        ['Clients', 'READ on /orders/clients; New client needs CREATE, Edit UPDATE, Delete DELETE. Actions the user can’t use are left out, not dimmed.']
+      ]),
+      S('Portal behaviours not copied', [
+        ['Fixed', '“Earlier day” on every older row; a date filter silently overriding the highlighted day button; raw parameter names on filter chips (“Is Credit Sale : true”); unencoded search; every-keystroke fetching; the clients TIN column showing the email.'],
+        ['Left out', 'Edit sale and Delete sale (removed from the portal on 14 Nov; the edit page also sends you to /sales, which doesn’t exist). The details page’s Particulars card, which never shows for a sale.'],
+        ['Reported, not fixed', 'Split credit sales come back as SALES without a status, so they show no credit chip; credit sales never report returned quantities. Backend items for the service team.']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

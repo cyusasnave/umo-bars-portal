@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Date picker spec</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 900px; min-height: 852px; box-sizing: border-box; padding: 48px 52px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Reusable component</span>
+    <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Date picker</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 24px; color: #52525B">One picker for every date in the app, built once and reused everywhere: quick tiles first, then day, month and year wheels. It is the picker from Home’s period sheet.</p>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 8px 24px">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+      <div style="padding: 12px 0; border-top: {{ r.sep }}; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 20px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #52525B">{{ r.how }}</span></div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = [
+      ['Range', 'Period sheets on every list (Home, Orders, Inventory, Finance, Reports). Quick tiles for the presets, then a Custom range card: From and To rows with the date in a pill. Tapping a row opens the wheel under it. “Show 3/11 – 9/11 · 7 days” applies.'],
+      ['One date', 'Voucher, purchase, stock adjustment and damage dates, and the balance sheet’s “as of”. Quick tiles (Today, Yesterday, the day before), then a Pick a date card with one Date row and its wheel. “Use Thu 19/11” applies.'],
+      ['Year', 'Year filters on reports. A Year row with its value in a pill; tapping it opens a single wheel: Any year, then the current year back.'],
+      ['Wheels', 'Day, month and year columns with the selection band in the middle; the selected row is 21 pt and the ones around it get smaller and lighter. Future dates are greyed and can’t be picked. Years start at 2024. A From after To moves To along, and the other way round.'],
+      ['Behaviour', 'The sheet hugs its content. The apply button only shows once a date was changed. Picking a quick tile applies at once and closes the sheet. The trigger shows the result: “3/11 – 9/11”, “Thu 19/11”, “2026”.'],
+      ['Build', 'One shared Flutter widget with three modes (range, single, year), the same on iOS and Android: Cupertino-style wheels for day, month and year, a single wheel for years. Every screen calls it instead of the phone’s calendar dialog.'],
+      ['Where it is used', 'Home and Orders period; Inventory purchases, supplier returns and stock movements filters, purchase, stock adjustment and damage, loss or gift dates; Finance voucher lists and voucher dates; Reports periods, “as of”, year filters and Charge to employee dates.']
+    ];
+    return { rows: R.map(([what, how], i) => ({ what, how, sep: i ? '1px solid #E9ECF1' : '0' })) };
+  }
+}
+</script>
+</body>
+</html>

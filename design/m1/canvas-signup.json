@@ -1,0 +1,496 @@
+{
+ "screens": [
+  {
+   "name": "Sign-up shell (shared chrome for all five steps)",
+   "board": "SignUp.dc.html — canvas.json title \"6 · Create an account\", page \"flows\" (Prototype flows), x 2365 y 0, 393x852, is_interactive true. HTML <title> \"Create an account\". Not imported by any wrapper board: SignIn.dc.html and SignInLargeText.dc.html only link to it.",
+   "purpose": "The frame, header, back button, step indicator, bottom CTA dock and field component that every sign-up step reuses. canvas.json note nSignUp: \"Five short steps: name, phone, password, code, passcode. Ends by handing over to business setup.\"",
+   "stepsAndStates": [
+    "state.step values, in order: 'name' (1 of 5), 'phone' (2 of 5), 'password' (3 of 5), 'otp' (4 of 5), 'pass1' (5 of 5), 'pass2' (5 of 5). stepNo = 5 for pass2, else index in ['name','phone','password','otp','pass1'] + 1",
+    "Header back control: step 'name' shows a link back to SignIn.dc.html (aria-label \"Back to sign in\"). Steps 'phone', 'password', 'pass2' show a Back button when not saving. Steps 'otp' and 'pass1' show no back control. pass2 hides it while saving",
+    "Back map: phone→name, password→phone, otp→password, pass1→otp, pass2→pass1. Going back always sets focus null, code '', codeErr '', p1 '', p2 ''",
+    "Header left padding (headPadL): 8 when step is 'name', or step is phone/password/pass2 and not saving; otherwise 20",
+    "CTA dock (hasCta) appears only on name, phone, password. On otp and pass1/pass2 the step indicator sits alone at the bottom instead",
+    "Keyboard mock (kbdOpen): appears when a field has focus. Height 291 when the phone field is focused, 336 for any other focused field, 0 (hidden) with no focus. The CTA dock sits at bottom = keyboard height, so it rises with the keyboard",
+    "CTA button enabled vs disabled: enabled = background #2563EB, text #FFFFFF, aria-disabled false; disabled = background #FFFFFF, text #475569, aria-disabled true",
+    "CTA busy (password step only): 20 pt spinner before the label, label changes to \"Creating your account\"",
+    "Board's initial state (demo data): first 'Aimable', last 'Nkurunziza', phone '0788123456', newPwd and confPwd 'Kigali#2026', showPwd false, secs 299"
+   ],
+   "copy": [
+    "Name-step header link aria-label: \"Back to sign in\"",
+    "Header back button aria-label (phone, password, confirm-passcode steps): \"Back\"",
+    "Step indicator visible text: \"1 of 5\" / \"2 of 5\" / \"3 of 5\" / \"4 of 5\" / \"5 of 5\" (stepNo + ' of 5')",
+    "Step indicator accessibility label (role img): \"Step 1 of 5\" … \"Step 5 of 5\" ('Step ' + stepNo + ' of 5')",
+    "Keyboard mock (prototype stand-in for the system keyboard, not built): \"System keyboard\" then the per-field label",
+    "Hidden prototype anchor (not built): \"Business setup\"",
+    "Prototype-only fallback link (not built): \"Prototype: open business setup\"",
+    "Entry point on SignIn.dc.html below its main button: \"New to Umo?\" (#475569) + link \"Create an account\" (#1D4ED8, weight 600)"
+   ],
+   "layout": [
+    "Frame 393x852, clip, background #F7F8FA, full-bleed background image /_blob/814785c145b79458c886e6aa857549c3 (the same image every auth board uses) BoxFit.cover behind all content. The canvas assets folder holds auth3-light.png (1920x1080), but its md5 does not match the blob id, so they may not be the same file",
+    "Font Inter (fallback -apple-system, system-ui); default text colour #0F172A. Icons: Material Symbols Rounded, FILL 0, wght 400, GRAD 0, opsz 24; class .fill = FILL 1. Digits use tabular figures (.tnum) where noted",
+    "Floating header: absolute left 0 right 0 top 54, height 56, row, center aligned, gap 12, padding 0 8 0 headPadL (8 or 20), z-index 3",
+    "Back button: margin-left 6, 48x48 tap target, transparent. Inner disc 44x44, radius 22, fill rgba(255,255,255,0.5), backdrop blur 20 with saturate 1.8. Shadows: inset 0 1 0 rgba(255,255,255,0.9); inset 0 0 0 1 rgba(255,255,255,0.55); 0 0 0 0.5 rgba(15,23,42,0.14); 0 4 14 rgba(15,23,42,0.08). Icon chevron_left 30 pt, wght 500, margin-left -2, colour #0F172A. Pressed: disc scale 0.92, fill rgba(255,255,255,0.75)",
+    "Step content block: absolute left 0 right 0 top 118, padding 0 20, column, gap 16 (gap 20 on the code step)",
+    "Step intro (.intro): column gap 6. Title 28/34 weight 700 letter-spacing -0.03em (-0.84). Subtitle 15/20 #475569",
+    "Field (.fld): height 56, padding 0 16, radius 16, fill rgba(255,255,255,0.3), inner border 1 #64748B, row gap 10. Focused: fill rgba(255,255,255,0.85), no ring and no colour change. Error (.err, also when focused): inner border 2 #B91C1C. With a trailing action (.has-act): padding-right 4",
+    "Field leading icon: 20 pt in a 20 wide slot, colour #64748B, #B91C1C in error",
+    "Field input text: anchored 8 from the field bottom, height 24, 17/24 weight 500 #0F172A. Placeholder: hidden (transparent) unless focused, then #556378, 17 weight 400",
+    "Field floating label: resting top 17, 17/22 weight 400 #475569, one line with ellipsis. Floated (focused or filled): top 8, 12/16 weight 600. Error: #B91C1C",
+    "Field trailing action button: 48x48, radius 24, transparent, icon 22 pt #475569. Valid tick (.fld-ok): check_circle filled, 22 pt, #15803D",
+    "Helper line (.help): row gap 6, top aligned, padding 0 4, 13/18 #475569. Icon 16 pt, line-height 18. Error variant: #B91C1C weight 500",
+    "CTA dock: absolute left 0 right 0, bottom = keyboard height (0/291/336), padding 12 16 ctaPad 16, where ctaPad = 12 with the keyboard open and 34 with it closed",
+    "Step indicator in the dock: margin 0 4 14 0 4 (14 above the button), row height 18, gap 12. Bars fill the rest: 5 equal columns, gap 4, each 4 high, radius 2. Filled (index <= stepNo) #1D4ED8, else rgba(15,23,42,0.14). Text 13/18 weight 600 #475569 tabular",
+    "CTA button: full width, height 56, radius 16, 17 weight 600, centered row gap 10. Busy spinner 20x20, radius 10, ring 2.5 rgba(255,255,255,0.35) with top segment #FFFFFF",
+    "Keyboard mock (prototype only): striped fill repeating-linear-gradient(135deg, #E9ECF1 0–10, #EEF1F5 10–20), centered labels 13 weight 600 and 12, #475569, gap 4",
+    "Specs 'Onboarding field' row (verbatim): \"56 pt, radius 16, 30% white fill with a 1 pt #64748B border; focus only raises the fill to 85% (no ring, no colour change); errors get a 2 pt red border; #475569 label inside that moves up on focus or once filled; 20 pt leading icon on single fields only; the MoMo pair shares one card with no icons; first and last name are separate fields; 13 pt helper or error below\"",
+    "Specs 'Steps and back' row (verbatim): \"back button alone at the top left; step bars (4 pt) with \"2 of 5\" sit 14 pt above the main button and rise with it over the keyboard; on code and passcode screens they sit at the bottom\"",
+    "Specs 'Step intro' row (verbatim): \"28 pt title and an optional 15 pt subtitle, 6 pt apart, then 16 pt to the first field; no icon tile\""
+   ],
+   "fields": [
+    "No inputs of its own. Field styling is under layout; each step's inputs are in their own entries"
+   ],
+   "interactions": [
+    "Tapping anywhere on a field focuses its input (the field is a <label>, text cursor)",
+    "Focus on any field opens the keyboard mock. Blur clears focus after a 180 ms delay; focusing another field within that window cancels it, so the keyboard does not flicker between fields",
+    "Name-step header link goes to Sign in (SignIn.dc.html). Back on other steps goes to the previous step per the back map and clears code, code error and passcode entries",
+    "Moving forward with the CTA sets focus to null, which closes the keyboard"
+   ],
+   "motion": [
+    "Step enter (.a-step) on each step's content: 380 ms cubic-bezier(0.2,0.8,0.2,1), from opacity 0 and translateX +32 to opacity 1 and no offset, fill both",
+    "Field label float: top and font-size 150 ms cubic-bezier(0.2,0.8,0.2,1); label colour 150 ms ease",
+    "Field border (box-shadow) 150 ms ease; leading icon colour 150 ms ease. The fill change on focus has no transition (instant)",
+    "Back button press: transform 120 ms cubic-bezier(0.2,0.8,0.2,1), background 120 ms ease",
+    "Spinner: 360° rotation every 800 ms, linear, repeating",
+    "Fallback link fade (.a-fade, prototype only): opacity 0→1, 250 ms ease",
+    "Reduced motion: the step enter becomes a fade, 200 ms ease; shakes are off; the spinner slows to 2 s per turn"
+   ],
+   "endpoints": [
+    "Specs 'Endpoints per flow (existing API, no changes)', Sign up row (verbatim): \"POST /auth/register/user → PATCH /auth/activate-account/{otp} → POST /auth/passcode/set/{userId}?secretKey=…\"",
+    "Specs route after the flow: \"No business yet, allowed to create one\" → \"Business setup, resuming any saved step (flow 7)\""
+   ],
+   "notes": [
+    "renderVals also returns firstBg/firstRing, lastBg/lastRing, phoneBg/phoneRing, newBg/newRing, confBg/confRing (ring '2px #2563EB' when focused, '1px #8190A5' at rest, '2px #B91C1C' for phone or confirm errors; bg always '#FFFFFF'). No markup uses them. The CSS classes above win, matching the Specs rule that focus has no ring",
+    "The keyboard mocks, the 'From Messages' chip, the hidden 'Business setup' anchor and 'Prototype: open business setup' only stand in for system behaviour in the prototype"
+   ]
+  },
+  {
+   "name": "Step 1 of 5 · What's your name?",
+   "board": "SignUp.dc.html (state.step = 'name')",
+   "purpose": "Collect first and last name as separate fields, with a live preview of how the person will appear.",
+   "stepsAndStates": [
+    "Valid (nameOk): first.trim() and last.trim() both non-empty → CTA enabled (#2563EB/#FFFFFF) and the preview reads \"You’ll appear as {first} {last}.\"",
+    "Invalid: either trimmed value is empty → CTA disabled look (#FFFFFF/#475569, aria-disabled true); tapping does nothing; the preview falls back to the guidance line",
+    "First name focused: keyboard mock 336 high, label \"Letters · Words capitalised · Next\"; CTA dock rises to bottom 336 with bottom padding 12",
+    "Last name focused: keyboard mock 336 high, label \"Letters · Words capitalised · Continue\"",
+    "No error state on this step",
+    "Header: back link to Sign in; header padding-left 8",
+    "Step indicator \"1 of 5\": bar 1 filled"
+   ],
+   "copy": [
+    "Title: \"What's your name?\" (straight apostrophe in the board)",
+    "No subtitle",
+    "Field 1 label: \"First name\"",
+    "Field 2 label: \"Last name\"",
+    "Helper line, empty name: \"First and last name, as your staff know you.\"",
+    "Helper line, valid name: \"You’ll appear as \" + first.trim() + \" \" + last.trim() + \".\" (curly apostrophe), e.g. \"You’ll appear as Aimable Nkurunziza.\"",
+    "CTA: \"Next: phone number\"",
+    "Step indicator: \"1 of 5\" (a11y \"Step 1 of 5\")",
+    "Back link a11y: \"Back to sign in\"",
+    "Keyboard mock labels: \"Letters · Words capitalised · Next\" (first), \"Letters · Words capitalised · Continue\" (last)"
+   ],
+   "layout": [
+    "Content block top 118, side padding 20, column gap 16: intro (title only) → 16 → fields column → 16 → helper line",
+    "Fields column: two separate 56 pt fields (not grouped), gap 12. Each has the person icon (20 pt #64748B) and no trailing action",
+    "Helper line: .help style (13/18 #475569, padding 0 4), no icon, aria-live polite",
+    "CTA dock at the bottom: step bars then the 56 pt button; bottom padding 34 with no keyboard"
+   ],
+   "fields": [
+    "First name: Material icon 'person'; type text; autocomplete given-name; autocapitalize words; maxlength 150; placeholder ' ' (a space, so nothing shows); floating label \"First name\". Specs: keyboard 'Text, words capitalised'; return key 'Next'; autofill 'givenName'; rule \"Both required; preview line \"You’ll appear as …\"\". Keyboard mock: \"Letters · Words capitalised · Next\"",
+    "Last name: icon 'person'; type text; autocomplete family-name; autocapitalize words; maxlength 150; placeholder ' '; label \"Last name\". Specs: return key 'Continue'; autofill 'familyName'; same rule. Keyboard mock: \"Letters · Words capitalised · Continue\"",
+    "Validation: both must be non-empty after trimming. No error text; the CTA just stays disabled",
+    "Live guidance: helper line switches between \"First and last name, as your staff know you.\" and \"You’ll appear as {first} {last}.\""
+   ],
+   "interactions": [
+    "Typing updates the preview line live",
+    "CTA \"Next: phone number\" when valid: go to step 'phone' and close the keyboard (focus null)",
+    "CTA when invalid: no-op",
+    "Header back link opens Sign in (SignIn.dc.html)",
+    "Return keys per Specs: First name 'Next' (to Last name), Last name 'Continue'"
+   ],
+   "motion": [
+    "Content enters with .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1), opacity 0→1, x +32→0)",
+    "Field label float 150 ms; keyboard mock appears or hides with focus (no transition defined)"
+   ],
+   "endpoints": [
+    "None. Specs lists no call for this step; the board advances locally. The name is sent later with POST /auth/register/user (Sign up endpoint row)"
+   ],
+   "notes": [
+    "Board's demo prefill: first 'Aimable', last 'Nkurunziza'",
+    "Reached from SignIn.dc.html via \"New to Umo?\" + \"Create an account\" (15/20; link #1D4ED8 weight 600; row height 48, margin-top 4, gap 4). SignInLargeText.dc.html has the same link at 29/36"
+   ]
+  },
+  {
+   "name": "Step 2 of 5 · Your phone number",
+   "board": "SignUp.dc.html (state.step = 'phone')",
+   "purpose": "Collect the Rwandan mobile number the person will sign in with and receive the code on.",
+   "stepsAndStates": [
+    "Typing: input keeps digits only, at most 10; shown grouped 4-3-3 with spaces (\"0788 123 456\"); typing resets phoneTried to false, which clears any shown error",
+    "Valid: matches /^07[2389]\\d{7}$/ → trailing check_circle tick (filled, 22 pt, #15803D) and CTA enabled",
+    "Invalid, not yet submitted: CTA shows disabled (#FFFFFF bg, #475569 text, aria-disabled true) but stays tappable; no error shown",
+    "Invalid after a CTA tap (phoneTried): field gets the error style (2 pt #B91C1C border, red icon and label), and an error line (role alert) appears 8 below with the 'error' icon",
+    "Error text: if 2+ digits typed and they don't start with 07 → \"Rwandan mobile numbers start with 07.\"; otherwise → \"Enter all 10 digits, like 0788 123 456.\" (also used for 10 digits starting 07 with a third digit other than 2, 3, 8, 9)",
+    "Focused: keyboard mock 291 high, label \"Number pad · accessory bar with Done\"; CTA dock rises to bottom 291",
+    "Focused and empty: label floats up and placeholder \"0788 123 456\" shows in #556378",
+    "Header: Back button (→ name); padding-left 8. Step indicator \"2 of 5\""
+   ],
+   "copy": [
+    "Title: \"Your phone number\"",
+    "Subtitle: \"You'll sign in with it. We'll text a code to check it's yours.\" (straight apostrophes)",
+    "Field label: \"Phone number\"",
+    "Placeholder (visible only when focused and empty): \"0788 123 456\"",
+    "Error (wrong prefix): \"Rwandan mobile numbers start with 07.\"",
+    "Error (incomplete or invalid): \"Enter all 10 digits, like 0788 123 456.\"",
+    "CTA: \"Next: create a password\"",
+    "Step indicator: \"2 of 5\" (a11y \"Step 2 of 5\")",
+    "Keyboard mock label: \"Number pad · accessory bar with Done\"",
+    "Live hint strings computed in renderVals (phoneHint) but NOT bound in the markup: \"A Rwandan mobile number, like 0788 123 456.\" (default), \"Rwandan mobile numbers start with 07.\" (2+ digits not starting 07), \"Enter N more digits.\" / \"Enter 1 more digit.\" (1–9 digits), \"Looks right\" (valid). hintColor '#166534' when valid else '#475569', also unbound"
+   ],
+   "layout": [
+    "Content block top 118, side padding 20, gap 16: intro (title + subtitle, 6 apart) → 16 → column (gap 8) with the field and the optional error line",
+    "Field: 56 pt; leading icon 'smartphone'; input text tabular figures; no trailing action button, so padding-right stays 16; trailing tick when valid",
+    "Error line: .help.err — 13/18 #B91C1C weight 500, 'error' icon 16 pt, gap 6, padding 0 4",
+    "CTA dock: step bars then 56 pt button; bottom 0 with padding 34, or bottom 291 with padding 12 while focused"
+   ],
+   "fields": [
+    "Phone number: icon 'smartphone'; type tel; inputmode numeric; autocomplete tel; tabular figures; placeholder \"0788 123 456\"; label \"Phone number\"; input filter digits only, max 10; display format 4-3-3 groups joined by spaces",
+    "Validation: /^07[2389]\\d{7}$/ (10 digits starting 072, 073, 078 or 079). Errors only after a CTA tap (phoneTried); editing clears the error",
+    "Keyboard on this board: mock reads \"Number pad · accessory bar with Done\" (291 high). Specs has no Sign-up phone row; its Sign-in phone row (verbatim): keyboard 'Phone pad', return 'Next', autofill 'telephoneNumber', rule \"10 digits starting 072, 073, 078 or 079; shown as 0788 123 456; live count of digits left\"",
+    "Valid indicator: filled check_circle 22 pt #15803D at the trailing edge"
+   ],
+   "interactions": [
+    "CTA \"Next: create a password\": if the number is invalid → set phoneTried (shows the error); if valid → go to step 'password' and close the keyboard",
+    "Header Back → step 'name' (focus cleared)",
+    "Editing after an error clears it straight away (phoneTried false)"
+   ],
+   "motion": [
+    "Content enters with .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1), opacity 0→1, x +32→0)",
+    "Error border animates via the field's box-shadow transition (150 ms ease); icon and label colour 150 ms ease"
+   ],
+   "endpoints": [
+    "None in Specs for this step; the board advances locally. The number is sent with POST /auth/register/user from the password step (see the 'Number already has an account' error entry)",
+    "Specs 'Phone format' question (verbatim): \"Usernames are stored exactly as typed. The app sends the 10 local digits (0788123456), like the POS. Accounts saved as +250… won’t match unless the server normalises numbers.\""
+   ],
+   "notes": [
+    "Board's demo prefill: '0788123456'",
+    "The CTA looks disabled while the number is invalid but still takes the tap so the error can show; name and password CTAs ignore taps when invalid"
+   ]
+  },
+  {
+   "name": "Step 2 error · Number already has an account",
+   "board": "ErrorStates.dc.html (canvas title \"Error states\", page \"states\", 2240x900), 4th column. Caption: \"Number already has an account\" / \"Sign-up, from /auth/register/user\"",
+   "purpose": "What sign-up shows when registration says the phone number already has an account.",
+   "stepsAndStates": [
+    "Static state: phone field in error with the number still filled in (\"0788 123 456\", aria-invalid true), error line under it, then two ways out",
+    "Board intro rule (verbatim): \"Each says what happened, whether anything was lost, and the next step. What people typed stays put. Errors appear after submit, next to the field they belong to.\""
+   ],
+   "copy": [
+    "Board column caption: \"Number already has an account\"",
+    "Board column sub-caption: \"Sign-up, from /auth/register/user\"",
+    "Title: \"Your phone number\" (no subtitle in this mock)",
+    "Field label: \"Phone number\" with value \"0788 123 456\"",
+    "Error line: \"This number already has an Umo account.\"",
+    "Primary link button: \"Sign in instead\"",
+    "Secondary link: \"Forgot your password?\""
+   ],
+   "layout": [
+    "Phone mock 393x640, radius 40, background #F7F8FA plus the shared background image, outline 0 0 0 1 #D5DCE5 (presentation frame)",
+    "Content: padding 118 20 0 20, column gap 16: intro → (field + error line, gap 8) → \"Sign in instead\" → \"Forgot your password?\"",
+    "Field: standard .fld.err (2 pt #B91C1C border, icon 'smartphone' and label in #B91C1C), tabular figures",
+    "Error line: .help.err (13/18 #B91C1C weight 500, 'error' icon 16 pt, gap 6, padding 0 4)",
+    "\"Sign in instead\": height 52, radius 16, background #EFF6FF, text #1D4ED8 17 weight 600, centered, full width",
+    "\"Forgot your password?\": height 48, centered, #1D4ED8 15 weight 400, no underline"
+   ],
+   "fields": [
+    "Phone number: same field as step 2, shown in the error style with the typed value kept"
+   ],
+   "interactions": [
+    "\"Sign in instead\" → SignIn.dc.html",
+    "\"Forgot your password?\" → Recovery.dc.html (flow 5 · Forgot password)"
+   ],
+   "motion": [
+    "None on this board"
+   ],
+   "endpoints": [
+    "Triggered by POST /auth/register/user (named on the board), which belongs to the password step's \"Agree and continue\"",
+    "Forgot password flow per Specs: POST /auth/initiate-password-reset {emailOrUsername} → POST /auth/validate-otp/{otp} → PATCH /auth/reset-password/{otp}"
+   ],
+   "notes": [
+    "The board puts this error on the phone screen, but the call that returns it runs from the password step. The files don't say how the app gets back to step 2; the ErrorStates mock just shows the phone screen in error",
+    "This error is not wired into SignUp.dc.html itself"
+   ]
+  },
+  {
+   "name": "Step 3 of 5 · Choose a password (with terms)",
+   "board": "SignUp.dc.html (state.step = 'password')",
+   "purpose": "Set the account password (typed twice), accept the Terms of Service and Privacy Policy, and create the account.",
+   "stepsAndStates": [
+    "Valid (can): newPwd non-empty AND newPwd === confPwd → CTA enabled. The board checks no length or complexity (the variable is named len8 but only tests length > 0)",
+    "Rule row: \"Both passwords match\" with an outlined check_circle in #166534 when they match, radio_button_unchecked in #475569 when not",
+    "Confirm field error (confCls 'err'): confPwd non-empty AND doesn't match AND the confirm field isn't focused → 2 pt #B91C1C border, red icon and label. No error text; the rule row shows the mismatch",
+    "Show/hide: each field has its own toggle (showPwd, showConf). Hidden = type password with icon 'visibility' and aria-label \"Show password\"; shown = type text with icon 'visibility_off' and aria-label \"Hide password\"",
+    "Password focused: keyboard mock 336, \"Letters · strong-password suggestion · Next\". Confirm focused: 336, \"Letters · Continue\"",
+    "Busy (after tapping Agree and continue): spinner + \"Creating your account\", extra taps ignored; after 800 ms the board moves to 'otp' and resets secs to 299",
+    "Header: Back button (→ phone), padding-left 8. Step indicator \"3 of 5\""
+   ],
+   "copy": [
+    "Title: \"Choose a password\"",
+    "Subtitle: \"You'll use it on this app and on the web portal.\" (straight apostrophe)",
+    "Field 1 label: \"Password\"",
+    "Field 2 label: \"Type it again\"",
+    "Toggle a11y: \"Show password\" / \"Hide password\"",
+    "Rule row: \"Both passwords match\"",
+    "Terms line: \"By selecting Agree and continue, you agree to Umo's Terms of Service and Privacy Policy.\" — \"Terms of Service\" and \"Privacy Policy\" are links",
+    "CTA: \"Agree and continue\"",
+    "CTA busy: \"Creating your account\"",
+    "Step indicator: \"3 of 5\" (a11y \"Step 3 of 5\")",
+    "Keyboard mock labels: \"Letters · strong-password suggestion · Next\" (password), \"Letters · Continue\" (type it again)"
+   ],
+   "layout": [
+    "Content block top 118, side padding 20, column gap 16: intro (title + subtitle) → 16 → Password field → 16 → Type it again field → 16 → rules column → 16 → terms line",
+    "Both fields: 56 pt, .has-act (padding-right 4), leading 'lock' icon, trailing 48x48 toggle (icon 22 pt #475569)",
+    "Rules column: aria-live polite, column gap 8, padding 0 4. Each row is .help (padding 0 4, 13/18, icon 16 pt, gap 6) coloured by state (#166534 or #475569), so text sits 8 in from the field edge",
+    "Terms line: 13/18 #475569, padding 0 4, margin 0. Links #1D4ED8 weight 600, underlined",
+    "CTA dock: step bars + 56 pt button; busy spinner 20 pt (2.5 ring rgba(255,255,255,0.35), top #FFFFFF) left of the label, gap 10"
+   ],
+   "fields": [
+    "Password: icon 'lock'; type password/text via toggle; autocomplete new-password; placeholder ' '; label \"Password\". Specs 'New password' row: keyboard 'Text, secure'; return 'Next'; autofill 'newPassword'. Keyboard mock: \"Letters · strong-password suggestion · Next\"",
+    "Type it again: icon 'lock'; type password/text via its own toggle; autocomplete new-password; placeholder ' '; label \"Type it again\". Specs return 'Done' (row lists \"Next, Done\"); the board's mock says \"Letters · Continue\"",
+    "Specs rule (verbatim): \"Server rule PASSWORD_REGEX (auth-service env) checked on save, its message shown under the field; both must match (live tick, server checks too)\"",
+    "Live guidance: the single rule row \"Both passwords match\" (tick or empty circle)",
+    "Error: confirm field turns red on mismatch when not focused. The server's INVALID_PASSWORD_MESSAGE shows under the field on save (Specs); the board has no mock of that"
+   ],
+   "interactions": [
+    "Eye button on each field toggles that field's visibility only",
+    "\"Terms of Service\" and \"Privacy Policy\" links have href '#' on the board; Specs leaves the URLs open",
+    "CTA \"Agree and continue\" when valid and not busy: set busy, close the keyboard, then (prototype: 800 ms) go to step 'otp' with the countdown reset to 299 s",
+    "CTA when invalid or busy: no-op",
+    "Header Back → step 'phone'"
+   ],
+   "motion": [
+    "Content enters with .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1))",
+    "Confirm field error border via the 150 ms ease box-shadow transition",
+    "Busy spinner 800 ms per turn, linear (2 s with reduced motion)"
+   ],
+   "endpoints": [
+    "\"Agree and continue\" → POST /auth/register/user (first call in the Specs Sign up row; ErrorStates names it as the sign-up call)",
+    "Specs 'Sign-up email' question (verbatim): \"The portal sends \"<phone>@gmail.com\" as the email at sign-up. Copy that, or leave the email empty?\"",
+    "Specs 'Password rule' question (verbatim): \"authentication-service checks every new password (sign-up, set, reset, change) against PASSWORD_REGEX and answers with INVALID_PASSWORD_MESSAGE; both are deployment env values, not in the repo. Share them and the app shows live ticks for the real rule; until then it checks on save and shows the server’s message.\"",
+    "Specs 'Terms and Privacy links' question (verbatim): \"Which URLs should the sign-up links open?\""
+   ],
+   "notes": [
+    "Board's demo prefill: both fields 'Kigali#2026'",
+    "Terms are accepted by the CTA wording itself; there's no checkbox"
+   ]
+  },
+  {
+   "name": "Step 4 of 5 · Check your messages (verify code)",
+   "board": "SignUp.dc.html (state.step = 'otp')",
+   "purpose": "Enter the 6-digit SMS code to activate the new account.",
+   "stepsAndStates": [
+    "Entry: countdown starts at 299 s (\"4:59\") and ticks once per second while on this step, stopping at 0",
+    "Empty or typing: 6 boxes; the next empty box (index === code.length) is the active one (fill rgba(255,255,255,0.85)) and shows a 2x26 #2563EB caret; the others use fill rgba(255,255,255,0.3); all have a 1 pt #64748B inner border",
+    "Checking (6th digit entered): \"Checking the code\" row with a 16 pt spinner; caret hidden; no active box. Prototype check takes 700 ms",
+    "Correct (prototype code 482913): go to step 'pass1', code cleared",
+    "Wrong: code cleared, all six boxes get a 2 pt #B91C1C border, error row \"That code isn’t right. Check the message and try again.\" shows, and the box row shakes (codeErrN alternates shake A/B so it replays each time). Typing clears the error",
+    "Resend locked: secs > 270 → \"Resend code in 0:SS\" with SS = secs − 270 (0:29 down to 0:01), colour #475569, aria-disabled true, tap ignored",
+    "Resend unlocked: secs <= 270 → \"Resend code\" in #1D4ED8; tap resets secs to 299 and clears code and error",
+    "No header back button on this step (showBack false); header padding-left 20",
+    "No CTA dock; step indicator \"4 of 5\" sits alone above the keyboard"
+   ],
+   "copy": [
+    "Title: \"Check your messages\"",
+    "Subtitle: \"Enter the 6-digit code we sent to {maskedPhone} to turn on your account.\" with maskedPhone = first 4 digits + \" •••\" + last 3 digits, e.g. \"Enter the 6-digit code we sent to 0788 •••456 to turn on your account.\"",
+    "Hidden input a11y label: \"6-digit code\"",
+    "Error: \"That code isn’t right. Check the message and try again.\" (curly apostrophe)",
+    "Checking: \"Checking the code\"",
+    "Countdown: \"Code expires in M:SS\" (e.g. \"Code expires in 4:59\")",
+    "Resend locked: \"Resend code in 0:29\" … \"Resend code in 0:01\"",
+    "Resend unlocked: \"Resend code\"",
+    "Step indicator: \"4 of 5\" (a11y \"Step 4 of 5\")",
+    "Keyboard mock (prototype): suggestion chip \"From Messages · 482 913\", then \"System keyboard\" / \"Number pad\""
+   ],
+   "layout": [
+    "Content block top 118, side padding 20, column gap 20: intro (title + subtitle, tabular figures) → code boxes → status column → resend row",
+    "Code boxes: 6 equal columns, gap 8; each box 60 high, radius 14, digit 26 weight 700 tabular, centered; caret 2 wide x 26 high #2563EB",
+    "A transparent input covers the whole box row (opacity 0, font-size 16) and takes the typing",
+    "Status column: aria-live polite, column gap 8. Error row: row gap 6, top aligned, 15/20 #B91C1C, 'error' icon 20 pt. Checking row: row gap 8, center aligned, 15/20 #475569; spinner 16x16, radius 8, ring 2 #DBEAFE with top segment #1D4ED8. Countdown: 15/20 #475569 tabular",
+    "Resend: text button height 48, padding 0 4, transparent, 15 weight 400, tabular, colour #475569 (locked) or #1D4ED8 (ready), left aligned",
+    "Step indicator: absolute left 20 right 20 bottom 351 (16 above the 335 keyboard mock); same bars and text as the dock version",
+    "Keyboard mock (prototype only): bottom 0, height 335, striped. Top bar 44 high, #F1F5F9, with a centered chip 36 high, radius 10, #FFFFFF, padding 0 14, 15 weight 600, shadow 0 1 2 rgba(15,23,42,0.12). Labels \"System keyboard\" (13 weight 600, margin-top 96) and \"Number pad\" (12), #475569"
+   ],
+   "fields": [
+    "6-digit code: one hidden input; type text; inputmode numeric; autocomplete one-time-code; maxlength 6; input filter digits only, first 6 kept (so a paste fills all six); checks itself on the 6th digit",
+    "Specs 'Codes' row (verbatim): keyboard 'Number pad'; return key '—'; autofill 'oneTimeCode / SMS User Consent'; rule \"Paste fills all six; checks itself on the 6th digit\"",
+    "Error text: \"That code isn’t right. Check the message and try again.\""
+   ],
+   "interactions": [
+    "Tap the boxes to focus the hidden input",
+    "Typing or pasting fills boxes left to right; the 6th digit submits automatically (no button)",
+    "The suggestion chip \"From Messages · 482 913\" fills 482913 and submits (prototype stand-in for the iOS one-time-code / Android SMS User Consent suggestion)",
+    "Resend code once unlocked: restart the 5:00 countdown and clear what was entered",
+    "No back control on this screen"
+   ],
+   "motion": [
+    "Content enters with .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1))",
+    "Wrong-code shake on the box row: 380 ms cubic-bezier(.36,.07,.19,.97); translateX 0 → −10 (20%) → +9 (40%) → −6 (60%) → +4 (80%) → 0. Two identical keyframe sets (A/B) alternate so it replays on each wrong code. Off with reduced motion",
+    "Checking spinner: 800 ms per turn, linear (2 s with reduced motion)"
+   ],
+   "endpoints": [
+    "6th digit entered → PATCH /auth/activate-account/{otp} (second call in the Specs Sign up row)",
+    "Resend code: Specs gives no endpoint for resending the sign-up code",
+    "Specs timings: \"Code valid for (OTP_EXPIRATION_MINUTES)\" = \"5 min\"; \"Resend code allowed after\" = \"30 s\""
+   ],
+   "notes": [
+    "The board unlocks resend when secs <= 270, i.e. 29 s after the 299 s start; Specs says 30 s",
+    "The board has no expired state of its own (the countdown just stops at 0:00); the expired screen is in ErrorStates (next entry)",
+    "Prototype test code: 482913 (canvas notes for flows 3 and 5 use the same code)"
+   ]
+  },
+  {
+   "name": "Step 4 error · This code has expired",
+   "board": "ErrorStates.dc.html, 2nd column. Caption: \"Code expired\" / \"After 5 minutes, or a rejected /auth/validate-otp\"",
+   "purpose": "What the code screen shows once the code is no longer valid.",
+   "stepsAndStates": [
+    "Static state: six empty, inactive boxes; an amber notice; a primary \"Send a new code\" button"
+   ],
+   "copy": [
+    "Board column caption: \"Code expired\"",
+    "Board column sub-caption: \"After 5 minutes, or a rejected /auth/validate-otp\"",
+    "Title: \"Check your messages\" (no subtitle in this mock)",
+    "Notice: bold \"This code has expired.\" followed by \" Codes last 5 minutes. We'll send a fresh one to 0788 •••456.\"",
+    "Button: \"Send a new code\""
+   ],
+   "layout": [
+    "Phone mock 393x640, radius 40, #F7F8FA plus the shared background image, outline 1 #D5DCE5 (presentation frame)",
+    "Content: padding 118 20 0 20, column gap 20: intro → boxes → notice → button",
+    "Boxes: 6 equal columns, gap 8, each 60 high, radius 14, fill #F1F5F9, empty",
+    "Notice: radius 12, background #FFFBEB, padding 12 16, row gap 8, top aligned, 15/20; icon 'timer_off' 20 pt #B45309; first sentence weight 600",
+    "Button: height 56, radius 16, background #2563EB, text #FFFFFF 17 weight 600, full width"
+   ],
+   "fields": [
+    "Code boxes shown empty, no input state"
+   ],
+   "interactions": [
+    "\"Send a new code\" sends a fresh code (per the notice copy); the board has no link"
+   ],
+   "motion": [
+    "None on this board"
+   ],
+   "endpoints": [
+    "Board names a rejected /auth/validate-otp as one trigger; for sign up, Specs lists PATCH /auth/activate-account/{otp} as the verify call. Specs gives no endpoint for re-sending the sign-up code"
+   ],
+   "notes": [
+    "\"0788 •••456\" uses the same mask as the code step subtitle",
+    "Board intro rule: \"Each says what happened, whether anything was lost, and the next step. What people typed stays put. Errors appear after submit, next to the field they belong to.\""
+   ]
+  },
+  {
+   "name": "Step 5 of 5 · Create a passcode",
+   "board": "SignUp.dc.html (state.step = 'pass1')",
+   "purpose": "First entry of the 4-digit passcode used to open Umo on this phone and confirm deletes and payments.",
+   "stepsAndStates": [
+    "Entering: dots fill left to right (0–4); keys beyond 4 digits are ignored; Delete removes the last digit",
+    "4th digit: after 220 ms the board moves to 'pass2' (Enter it again), keeping p1",
+    "Returning after a mismatch on pass2: p1 and p2 cleared, the red message \"Those didn’t match. Choose your passcode again.\" shows under the dots, and the dots shake (shakeN alternates A/B). The next digit clears the message",
+    "No header back button on this step (showBack false); header padding-left 20",
+    "Step indicator \"5 of 5\" (all bars filled) at the bottom; no CTA dock"
+   ],
+   "copy": [
+    "Title: \"Create a passcode\"",
+    "Subtitle: \"4 digits to open Umo on this phone and to confirm deletes and payments.\"",
+    "Dots a11y label: \"N of 4 digits entered\" (e.g. \"0 of 4 digits entered\")",
+    "Mismatch message: \"Those didn’t match. Choose your passcode again.\" (curly apostrophe)",
+    "Keys: \"1\" \"2\" \"3\" \"4\" \"5\" \"6\" \"7\" \"8\" \"9\" (blank) \"0\" and a Delete key",
+    "Delete key a11y: \"Delete last digit\"",
+    "Step indicator: \"5 of 5\" (a11y \"Step 5 of 5\")"
+   ],
+   "layout": [
+    "Step indicator: absolute left 20 right 20 bottom 34",
+    "Content: absolute top 118 to bottom 0, padding 0 24 32 24, column centered both ways, gap 24: title block → dots + message → keypad",
+    "Title block: centered, max width 320, column gap 8. Title 28/34 weight 700 letter-spacing -0.03em; subtitle 15/20 #475569",
+    "Dots and message: column, centered, gap 12. Dots row gap 18; each dot 14x14, radius 7. Filled: fill #0F172A with a 2 pt #0F172A inner ring. Empty: transparent with a 2 pt #8190A5 inner ring",
+    "Message row: min height 20, 15/20, centered, padding 0 24, row gap 8; colour #B91C1C for the mismatch message",
+    "Keypad: 3 columns of 76, row gap 12, column gap 28 (284 wide, 340 tall). Order 1 2 3 / 4 5 6 / 7 8 9 / blank 0 Delete",
+    "Digit key: 76x76, radius 38, #FFFFFF, shadow 0 1 2 rgba(15,23,42,0.08) plus 0 0 0 1 rgba(15,23,42,0.04), 28 weight 600 tabular",
+    "Delete key: 76x76, radius 38, transparent, icon 'backspace' 28 pt"
+   ],
+   "fields": [
+    "4-digit passcode: in-app keypad only (no system keyboard, no autofill). Specs 'Passcodes' row (verbatim): keyboard 'In-app keypad'; return '—'; autofill '—'; rule \"Entered twice when created; mismatch shakes and restarts\""
+   ],
+   "interactions": [
+    "Tap a digit to add it (max 4); tap Delete to remove the last digit",
+    "Completing 4 digits moves on automatically after 220 ms; no button"
+   ],
+   "motion": [
+    "Title block uses .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1), opacity 0→1, x +32→0)",
+    "Mismatch shake on the dots row: 380 ms cubic-bezier(.36,.07,.19,.97), translateX 0/−10/+9/−6/+4/0 at 0/20/40/60/80/100%; A/B alternate so it replays; off with reduced motion"
+   ],
+   "endpoints": [
+    "None on the first entry; the passcode is saved after the second matching entry (next entry)"
+   ],
+   "notes": [
+    "Specs 'Passcode rules and tries' question (verbatim): \"The auth service only requires a passcode to be present; the 4 digits come from the POS. Password sign-ins lock after MAX_LOGIN_ATTEMPTS when ACCOUNT_LOCKING_ENABLED (env). No passcode limit was found, so the app falls back to password sign-in after 5 wrong tries. OK?\""
+   ]
+  },
+  {
+   "name": "Step 5 of 5 · Enter it again (confirm passcode, save, hand-off)",
+   "board": "SignUp.dc.html (state.step = 'pass2')",
+   "purpose": "Confirm the passcode, save it, then hand over to business setup.",
+   "stepsAndStates": [
+    "Entering: dots show p2's length; Delete removes the last digit",
+    "4th digit, match (p2 === p1): after 220 ms saving starts — header back hides, header padding-left becomes 20, the message row shows a 16 pt spinner and \"Saving your passcode\" in #475569, and key presses are ignored. Prototype: after 700 ms it opens Setup.dc.html",
+    "Prototype fallback: if still here 1200 ms after the hand-off attempt, a \"Prototype: open business setup\" link fades in (prototype only)",
+    "4th digit, mismatch: after 220 ms → back to 'pass1' with both entries cleared, red \"Those didn’t match. Choose your passcode again.\" and the dots shake",
+    "Header: Back button (→ pass1, clears p1 and p2) while not saving; padding-left 8",
+    "Step indicator \"5 of 5\" at the bottom"
+   ],
+   "copy": [
+    "Title: \"Enter it again\"",
+    "Subtitle: \"So we know it’s the one you meant.\" (curly apostrophe)",
+    "Saving: \"Saving your passcode\"",
+    "Dots a11y label: \"N of 4 digits entered\"",
+    "Delete key a11y: \"Delete last digit\"",
+    "Back button a11y: \"Back\"",
+    "Step indicator: \"5 of 5\" (a11y \"Step 5 of 5\")",
+    "Prototype fallback link (not built): \"Prototype: open business setup\""
+   ],
+   "layout": [
+    "Same layout as Create a passcode: content top 118 to bottom 0, padding 0 24 32 24, centered column gap 24; dots 14 pt with 18 gap; keypad 3x76 with 12/28 gaps; step indicator at bottom 34",
+    "Saving row: spinner 16x16, radius 8, ring 2 #DBEAFE with top segment #1D4ED8, then the text, gap 8, 15/20 #475569, centered",
+    "Fallback link (prototype): absolute left 16 right 16 bottom 30, height 48, centered, #1D4ED8 15 weight 600, no underline"
+   ],
+   "fields": [
+    "4-digit passcode confirmation: in-app keypad; must equal the first entry; a mismatch restarts from Create a passcode"
+   ],
+   "interactions": [
+    "Digit and Delete keys as on Create a passcode; all keys ignored while saving",
+    "Header Back (not while saving) → Create a passcode with both entries cleared",
+    "A successful save hands off to business setup (Setup.dc.html, canvas \"7 · Set up the business\"). That board's first business step shows a red \"Sign out\" link (to Main.dc.html) at the top right instead of a back button"
+   ],
+   "motion": [
+    "Title block uses .a-step (380 ms cubic-bezier(0.2,0.8,0.2,1))",
+    "Saving spinner 800 ms per turn, linear (2 s with reduced motion)",
+    "Fallback link fades in over 250 ms ease (prototype only)"
+   ],
+   "endpoints": [
+    "Matching second entry → POST /auth/passcode/set/{userId}?secretKey=… (last call in the Specs Sign up row)",
+    "Then business setup, Specs route \"No business yet, allowed to create one\" → \"Business setup, resuming any saved step (flow 7)\"; that flow starts with GET /process (resume)",
+    "Specs 'secretKey on passcode set' question (verbatim): \"The create-passcode call sends a secret from the client, so it ships inside the app as it does in the POS. Report only.\""
+   ],
+   "notes": [
+    "Timings on the board (220 ms after the 4th digit, 700 ms saving, 1200 ms fallback) are prototype delays",
+    "The board shows no error for a failed passcode save"
+   ]
+  }
+ ]
+}

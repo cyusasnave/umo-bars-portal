@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:umo_bars_portal/core/api/request/network_request.dart';
 import 'package:umo_bars_portal/core/session/token_store.dart';
 
+enum RefreshResult { refreshed, rejected, offline }
+
 /// One refresh at a time: every caller waiting on an expired token shares it.
 class TokenRefresher {
   TokenRefresher({required this.store, required this.dio});
@@ -11,14 +13,23 @@ class TokenRefresher {
   /// A plain Dio without the refresh interceptor, so a refresh never loops.
   final Dio dio;
 
-  Future<String?>? _inFlight;
+  Future<RefreshResult>? _inFlight;
 
-  Future<String?> refresh() =>
+  Future<String?> refresh() async =>
+      await attempt() == RefreshResult.refreshed
+          ? store.readAccessToken()
+          : null;
+
+  /// Tells a refused refresh (sign in again) from one that never reached the
+  /// server (keep the session and try later).
+  Future<RefreshResult> attempt() =>
       _inFlight ??= _refresh().whenComplete(() => _inFlight = null);
 
-  Future<String?> _refresh() async {
+  Future<RefreshResult> _refresh() async {
     final refreshToken = await store.readRefreshToken();
-    if (refreshToken == null || refreshToken.isEmpty) return null;
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return RefreshResult.rejected;
+    }
 
     try {
       final response = await dio.post<Object?>(
@@ -29,12 +40,16 @@ class TokenRefresher {
       final data = body is Map ? body['data'] : null;
       final access = data is Map ? data['accessToken'] : null;
       final refresh = data is Map ? data['refreshToken'] : null;
-      if (access is! String || refresh is! String) return null;
+      if (access is! String || refresh is! String) {
+        return RefreshResult.rejected;
+      }
 
       await store.saveTokens(accessToken: access, refreshToken: refresh);
-      return access;
-    } on DioException {
-      return null;
+      return RefreshResult.refreshed;
+    } on DioException catch (error) {
+      return error.response == null
+          ? RefreshResult.offline
+          : RefreshResult.rejected;
     }
   }
 }
@@ -65,9 +80,12 @@ class RefreshTokenInterceptor extends QueuedInterceptor {
       return;
     }
 
-    final token = await refresher.refresh();
+    final result = await refresher.attempt();
+    final token = result == RefreshResult.refreshed
+        ? await refresher.store.readAccessToken()
+        : null;
     if (token == null) {
-      onSessionExpired();
+      if (result == RefreshResult.rejected) onSessionExpired();
       handler.next(err);
       return;
     }

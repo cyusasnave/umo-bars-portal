@@ -1,0 +1,786 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T20:00:00Z"
+  },
+  "title": "Umo Bars Portal · Live app",
+  "launch": {
+    "view": "focused",
+    "file": "Main.dc.html"
+  },
+  "pages": [
+    {
+      "id": "start",
+      "name": "Start"
+    },
+    {
+      "id": "auth",
+      "name": "Splash and sign in"
+    },
+    {
+      "id": "home",
+      "name": "Home and settings"
+    },
+    {
+      "id": "orders",
+      "name": "Orders"
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory"
+    },
+    {
+      "id": "finance",
+      "name": "Finance"
+    },
+    {
+      "id": "reports",
+      "name": "Reports"
+    },
+    {
+      "id": "admin",
+      "name": "Administration"
+    },
+    {
+      "id": "staff",
+      "name": "Staff"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Start here",
+      "page": "start",
+      "is_interactive": true
+    },
+    "auth/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "1 · Launch, splash, welcome",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "auth/FirstSignIn.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "3 · First sign-in",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "auth/Recovery.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "5 · Forgot password",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "auth/Setup.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "7 · Set up the business",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "auth/SignIn.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "2 · Sign in",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "auth/SignUp.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "6 · Create an account",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "auth/Unlock.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "4 · Unlock with passcode",
+      "page": "auth",
+      "is_interactive": true
+    },
+    "home/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · prototype",
+      "page": "home",
+      "is_interactive": true
+    },
+    "home/ChangePassword.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Change password",
+      "page": "home",
+      "is_interactive": true
+    },
+    "home/SheetAccount.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Settings · several businesses",
+      "page": "home",
+      "is_interactive": true
+    },
+    "orders/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Orders · prototype",
+      "page": "orders",
+      "is_interactive": true
+    },
+    "inventory/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Inventory · home",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Categories.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Categories",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/MovDamages.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Damages",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/MovGifts.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Samples and gifts",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/MovLosses.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Thefts and losses",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Movements.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Stock counts",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/OpeningStock.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Set opening stock",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/PortionSizes.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Portion sizes",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/PrintLabels.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Print labels",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/ProductForm.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New or edit product",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Products.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Products · list and details",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/PurchaseForm.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New or complete purchase",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Purchases.dc.html": {
+      "x": 1892,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Purchases · list, pending, details",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Removal.dc.html": {
+      "x": 2365,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Record a damage",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/RemovalLoss.dc.html": {
+      "x": 2838,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Record a theft or loss",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/RemovalSample.dc.html": {
+      "x": 3311,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Record a sample or gift",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Returns.dc.html": {
+      "x": 0,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Supplier returns",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/StockCount.dc.html": {
+      "x": 473,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "New stock count",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "inventory/Suppliers.dc.html": {
+      "x": 946,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Suppliers",
+      "page": "inventory",
+      "is_interactive": true
+    },
+    "finance/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Finance · home",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/Accounts.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Financial accounts",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/EditMade.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Edit payment made",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/EditReceived.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Edit payment received",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/EditTransfer.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Edit transfer",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/ListMade.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Payments made",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/ListTransfers.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Money transfers",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/NewMade.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "New payment made",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/NewTransfer.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New transfer",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/VoucherForm.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New payment received",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/Vouchers.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Payments received · list and details",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "finance/AccNew.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New account",
+      "page": "finance",
+      "is_interactive": true
+    },
+    "reports/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Reports · home",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/BusinessLoans.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Business loans",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/CashFlow.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Cash flow statement",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/ChargeForm.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Charge to employee",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/ChargedLoans.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Charged loans · details and revert",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/ClientLoans.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Client loans",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/GeneralLedger.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "General ledger · transactions",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/IncomeStatement.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Income statement",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/ReportList.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Inventory report",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/Statement.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Balance sheet",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "reports/TrialBalance.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Trial balance",
+      "page": "reports",
+      "is_interactive": true
+    },
+    "admin/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Administration · home",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/ActivityLogs.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Activity logs",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/BusinessForm.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Update business profile",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/BusinessProfile.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Business profile",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/EmployeeForm.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "New employee",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/Employees.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Employees · details and actions",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/Permissions.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Permissions",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/RoleDetails.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Role details · permissions",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/Roles.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Role permissions",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "admin/PermSubject.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Permissions · a role’s scopes",
+      "page": "admin",
+      "is_interactive": true
+    },
+    "staff/Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Staff home",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/AppVersions.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Application versions",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/Applications.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Applications",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/Customers.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Customers",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/PermissionTypes.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Permission types",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/PlanForm.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "New plan",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/Plans.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Plans · list and details",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/Resources.dc.html": {
+      "x": 3311,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Resources",
+      "page": "staff",
+      "is_interactive": true
+    },
+    "staff/PlanEdit.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Update plan",
+      "page": "staff",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "auth/Main.dc.html",
+    "auth/FirstSignIn.dc.html",
+    "auth/Recovery.dc.html",
+    "auth/Setup.dc.html",
+    "auth/SignIn.dc.html",
+    "auth/SignUp.dc.html",
+    "auth/Unlock.dc.html",
+    "home/Main.dc.html",
+    "home/ChangePassword.dc.html",
+    "home/SheetAccount.dc.html",
+    "orders/Main.dc.html",
+    "inventory/Main.dc.html",
+    "inventory/Categories.dc.html",
+    "inventory/MovDamages.dc.html",
+    "inventory/MovGifts.dc.html",
+    "inventory/MovLosses.dc.html",
+    "inventory/Movements.dc.html",
+    "inventory/OpeningStock.dc.html",
+    "inventory/PortionSizes.dc.html",
+    "inventory/PrintLabels.dc.html",
+    "inventory/ProductForm.dc.html",
+    "inventory/Products.dc.html",
+    "inventory/PurchaseForm.dc.html",
+    "inventory/Purchases.dc.html",
+    "inventory/Removal.dc.html",
+    "inventory/RemovalLoss.dc.html",
+    "inventory/RemovalSample.dc.html",
+    "inventory/Returns.dc.html",
+    "inventory/StockCount.dc.html",
+    "inventory/Suppliers.dc.html",
+    "finance/Main.dc.html",
+    "finance/Accounts.dc.html",
+    "finance/EditMade.dc.html",
+    "finance/EditReceived.dc.html",
+    "finance/EditTransfer.dc.html",
+    "finance/ListMade.dc.html",
+    "finance/ListTransfers.dc.html",
+    "finance/NewMade.dc.html",
+    "finance/NewTransfer.dc.html",
+    "finance/VoucherForm.dc.html",
+    "finance/Vouchers.dc.html",
+    "finance/AccNew.dc.html",
+    "reports/Main.dc.html",
+    "reports/BusinessLoans.dc.html",
+    "reports/CashFlow.dc.html",
+    "reports/ChargeForm.dc.html",
+    "reports/ChargedLoans.dc.html",
+    "reports/ClientLoans.dc.html",
+    "reports/GeneralLedger.dc.html",
+    "reports/IncomeStatement.dc.html",
+    "reports/ReportList.dc.html",
+    "reports/Statement.dc.html",
+    "reports/TrialBalance.dc.html",
+    "admin/Main.dc.html",
+    "admin/ActivityLogs.dc.html",
+    "admin/BusinessForm.dc.html",
+    "admin/BusinessProfile.dc.html",
+    "admin/EmployeeForm.dc.html",
+    "admin/Employees.dc.html",
+    "admin/Permissions.dc.html",
+    "admin/RoleDetails.dc.html",
+    "admin/Roles.dc.html",
+    "admin/PermSubject.dc.html",
+    "staff/Main.dc.html",
+    "staff/AppVersions.dc.html",
+    "staff/Applications.dc.html",
+    "staff/Customers.dc.html",
+    "staff/PermissionTypes.dc.html",
+    "staff/PlanForm.dc.html",
+    "staff/Plans.dc.html",
+    "staff/Resources.dc.html",
+    "staff/PlanEdit.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

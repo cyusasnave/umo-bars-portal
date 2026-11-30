@@ -1,0 +1,190 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T18:30:00Z"
+  },
+  "title": "Umo Bars Portal · 9 Motion",
+  "launch": {
+    "view": "canvas",
+    "page": "overview"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "name": "Overview and spec"
+    },
+    {
+      "id": "demos",
+      "name": "Demos"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 2300,
+      "title": "Motion · overview",
+      "page": "overview",
+      "is_interactive": true
+    },
+    "Spec.dc.html": {
+      "x": 1280,
+      "y": 0,
+      "w": 1440,
+      "h": 4100,
+      "title": "Motion spec",
+      "page": "overview"
+    },
+    "Push.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Push and back",
+      "page": "demos"
+    },
+    "TabSwitch.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Switching tabs",
+      "page": "demos"
+    },
+    "Sheet.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Sheet: open, expand, close",
+      "page": "demos"
+    },
+    "FullScreenForm.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Full-screen form and keyboard",
+      "page": "demos"
+    },
+    "LargeTitle.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Large title on scroll",
+      "page": "demos"
+    },
+    "Splash.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Splash to welcome",
+      "page": "demos"
+    },
+    "Loading.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Loading and pull to refresh",
+      "page": "demos"
+    },
+    "FiguresChange.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Figures change with the period",
+      "page": "demos"
+    },
+    "ListChanges.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New rows and removed rows",
+      "page": "demos"
+    },
+    "Expand.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Expand and collapse",
+      "page": "demos"
+    },
+    "Controls.dc.html": {
+      "x": 1892,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Controls: tabs, chips, switch, press, wheel",
+      "page": "demos"
+    },
+    "Feedback.dc.html": {
+      "x": 2365,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Errors, saving and toasts",
+      "page": "demos"
+    },
+    "Passcode.dc.html": {
+      "x": 2838,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Passcode: wrong, then right",
+      "page": "demos"
+    },
+    "MoneySaved.dc.html": {
+      "x": 3311,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Money saved: sending, then done",
+      "page": "demos"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Spec.dc.html",
+    "Push.dc.html",
+    "TabSwitch.dc.html",
+    "Sheet.dc.html",
+    "FullScreenForm.dc.html",
+    "LargeTitle.dc.html",
+    "Splash.dc.html",
+    "Loading.dc.html",
+    "FiguresChange.dc.html",
+    "ListChanges.dc.html",
+    "Expand.dc.html",
+    "Controls.dc.html",
+    "Feedback.dc.html",
+    "Passcode.dc.html",
+    "MoneySaved.dc.html"
+  ],
+  "notes": {
+    "tMove": {
+      "x": 0,
+      "y": -300,
+      "text": "Moving between screens",
+      "kind": "title1",
+      "maxW": 2758,
+      "page": "demos"
+    },
+    "tFeed": {
+      "x": 0,
+      "y": 972,
+      "text": "Content and feedback",
+      "kind": "title1",
+      "maxW": 3704,
+      "page": "demos"
+    }
+  },
+  "designSystems": []
+}

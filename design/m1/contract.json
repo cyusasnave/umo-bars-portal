@@ -1,0 +1,268 @@
+{
+ "flows": [
+  {
+   "name": "HTTP client conventions (apply to every call below)",
+   "steps": [
+    "Base URL = NEXT_PUBLIC_BASE_URL. The request interceptor adds 'Authorization: Bearer <localStorage.access_token>' only when the caller has not set Authorization, and adds 'Accept-Language: <en|fr|rw>' from the persisted language store (default 'en'). See api/elements/axiosInstance.ts:8-30.",
+    "Errors are normalised to {...responseBody, message, status}. message = body.message (string), else the body when it is a string, else the axios message (for example 'Network Error'), else 'Something went wrong'. Every screen shows error.message as-is. See axiosInstance.ts:34-53.",
+    "Response envelope: every hook reads body.data. useAddData, usePatchData and useUpdateData store res.data.data, so 'data.accessToken' in the forms means body.data.accessToken. See api/elements/hooks.ts:48-49, 95-96, 149-150.",
+    "Filtered GETs (useFetchDataV2) send the filter as a request HEADER named 'query' holding JSON.stringify(queryObject). It is not a query string. See api/elements/crud.ts:63-72.",
+    "Storage: localStorage keys access_token and refresh_token. A mirror cookie access_token (max-age = seconds until JWT exp) exists only for the Next middleware. See hooks/useAuth.ts:134-142 and lib/auth-cookie.ts:35-49.",
+    "JWT claims decoded on the client: sub, aud, id, fullName, email, authorities[], externalReferenceId, timezone, iat, exp. A token is valid only if iat and exp are numbers and exp*1000 > Date.now(). See lib/auth-token.ts:1-13, 44-96."
+   ]
+  },
+  {
+   "name": "Sign in (with default-password detection)",
+   "steps": [
+    "Schema: phoneNumber = phoneValidation; password = min(4) 'your password must be at least 4 characters'. See components/authentication/login/login-form.tsx:31-36.",
+    "emailOrUsername = sanitizePhone(countryCode + phone). countryCode is \"\" (utils/phone.ts:43), so the number is sent exactly as typed, with spaces and hyphens removed. See login-form.tsx:109-113.",
+    "DEFAULT PASSWORD: if password === process.env.NEXT_PUBLIC_DEFAULT_PASSWORD, the portal makes NO API call. It runs router.push('/auth/set-account-password') and does not carry the phone number forward. See login-form.tsx:114-115.",
+    "Otherwise POST /auth/login with body {emailOrUsername, password}. See login-form.tsx:58-60, 117.",
+    "Response fields read: data.accessToken and data.refreshToken. storeAuthToken throws if the access token is not a valid unexpired JWT; the toast is then 'we could not start your session. try again.'. On success: persist both tokens, toast 'logged in to your account successfully', then window.location.replace(redirect). See login-form.tsx:83-99 and hooks/useAuth.ts:144-175.",
+    "Redirect = the callbackUrl query param when it starts with '/' and not '//' and is not '/'; otherwise /dashboard. See login-form.tsx:41-47.",
+    "Errors: no status-code branching. A FormError shows error.message, falling back to 'something went wrong'. See login-form.tsx:217-221.",
+    "Arriving with ?reason=session_expired shows a dismissible warning alert ('session expired' / 'your session has expired. sign in again to continue.') and removes the param from the URL. See login-form.tsx:73-81, 134-156."
+   ]
+  },
+  {
+   "name": "Logged-in user",
+   "steps": [
+    "GET /auth/user/logged-in-user, no body. It is fetched only when the stored token is valid AND (the route is not an auth page ('/' or /auth*) OR useAuth(true) is used). See hooks/useAuth.ts:81-90.",
+    "Fields read from data: id (passcode verify, profile modal, onboarding identifier), fullName, firstName (first letter becomes the avatar), lastName, email, accountLocked. See components/forms/CustomerOnboardingForm.tsx:158-169, components/partials/sidebar/module/footer-menu.tsx:9, logout-footer.tsx:14, components/authentication/check-password/index.tsx:26,36.",
+    "Error 401 -> clearAuthToken(false, 'session_expired'), which leads to /?reason=session_expired. See useAuth.ts:117-124.",
+    "data.accountLocked === true -> clearAuthToken(false). Tokens are removed and the app redirects to '/' with no reason and no message. See useAuth.ts:126-129.",
+    "The header shows sessionUser, built locally from the JWT (initials = first character of the first word of fullName). See auth-token.ts:98-116."
+   ]
+  },
+  {
+   "name": "User configuration + routing",
+   "steps": [
+    "GET /administration/user/configuration. Fields read from data: canCreateConfigurations, hasActiveBusiness, activeBusiness {id, name, logo}, assignedToMultipleBusinesses, assignedToBusiness, superAdministrator, supportStaff, cashier, businessOwner. See contexts/UserConfigProvider.tsx:33-49.",
+    "Gate (UserConfigChecker, runs once when the dashboard layout mounts): superAdministrator OR supportStaff -> enter the dashboard. Else, when !assignedToBusiness: canCreateConfigurations ? push('/complete-setup') : push('/no-business'), and the loader stays up. Else -> enter the dashboard. See provider/user.config.checker.tsx:33-58.",
+    "Error 401 -> clearAuthToken(false, 'session_expired'). Any other error leaves the loader off and the dashboard renders anyway. See user.config.checker.tsx:59-65.",
+    "/complete-setup: once config has loaded, hasActiveBusiness && !isInCompleteSetup -> push('/dashboard'). isInCompleteSetup is never set to true anywhere, so in practice hasActiveBusiness alone sends the user to the dashboard. See app/(onboarding)/complete-setup/page.tsx:23-32 and store/index.ts:285-310.",
+    "/no-business is static text ('No Business Assigned ... contact your administrator') with no logout and no actions. See app/(onboarding)/no-business/page.tsx:1-15.",
+    "Staff: cashier only changes the profile menu. 'change credentials' calls useIsChangePasswordModel().toggle() instead of linking to /auth/change-password (components/partials/header/profile-info.tsx:61-96). businessOwner is never used for routing.",
+    "Logout is client-only: clearAuthToken() -> remove tokens and cookie -> window.location.replace('/'). There is no logout API call. See profile-info.tsx:98, logout-footer.tsx:20, useAuth.ts:92-115."
+   ]
+  },
+  {
+   "name": "Business list + activate",
+   "steps": [
+    "GET /administration/business/user -> data is an array of {id, name, logo, ...}. With exactly one business it is auto-selected; on error the provider only stores the error. See provider/business.selection.provider.tsx:42-62.",
+    "The switcher is shown only when userConfig.data.assignedToMultipleBusinesses is true. The current value is userConfig.data.activeBusiness.id. See components/forms/shop/ManageActiveBusiness.tsx:23-30, 51-55.",
+    "POST /administration/business/activate/{businessId} with body {}. On success: window.location.reload(), a full reload so every scoped query refetches. On error: toast 'Error activating business' (hard-coded English). See ManageActiveBusiness.tsx:32-49.",
+    "Admin view of another user's businesses: GET /administration/business/user/{userId}. See components/forms/ManageUserBusinessesForm.tsx:29."
+   ]
+  },
+  {
+   "name": "Refresh token + session-expiry modal",
+   "steps": [
+    "The modal is mounted only in the dashboard layout (provider/dashboard.layout.provider.tsx:200), not on /complete-setup or /auth/*.",
+    "Timing: SESSION_WARNING_SECONDS = 60 (lib/auth-token.ts:24). msUntilExpiry = JWT exp*1000 - Date.now(). A warning timer fires at max(0, msUntilExpiry - 60 s) and opens the modal. A separate timer at msUntilExpiry forces expiry. An already-expired token on mount expires immediately. See components/auth/SessionExpiryModal.tsx:142-183.",
+    "Countdown: an interval recomputes the seconds from exp every 1 s and shows mm:ss. Colour turns warning at <=10 s and destructive at <=5 s; progress = secondsLeft/initialSeconds. Screen readers are told at 30, 10 and 5 s. Reaching 0 triggers expiry. See SessionExpiryModal.tsx:26-45, 170-177, 220-234.",
+    "Stay signed in: reads localStorage.refresh_token; if it is missing, expire. Otherwise POST /auth/user/refresh-token with NO body and header 'Authorization: Bearer <refreshToken>' (overrides the access token). See SessionExpiryModal.tsx:58-73, 262-271.",
+    "Refresh response: data.accessToken and data.refreshToken. If both are present, updateAuthTokens saves them to localStorage and the cookie, dispatches the session-changed event and closes the modal; the token change reschedules the watch. If either is missing, or the request fails with any status, expire. See SessionExpiryModal.tsx:236-260 and useAuth.ts:177-179.",
+    "On expiry: clearAuthToken(false, 'session_expired') removes both tokens and the cookie, then window.location.replace('/?reason=session_expired'), which shows the banner on the login screen. See SessionExpiryModal.tsx:103-109 and useAuth.ts:92-110.",
+    "Log out button, Esc, or any dismissal counts as a voluntary logout: clearAuthToken(false) -> '/' with no reason. See SessionExpiryModal.tsx:111-140, 288-291, 346-356.",
+    "There is no silent or automatic refresh and no 401 retry interceptor. Outside the modal, a 401 is handled only for logged-in-user and user/configuration. The Next middleware redirects to /?callbackUrl=<path>&reason=session_expired when the cookie token is missing or expired (proxy.ts:24-28, lib/permissions/get-redirect-url.ts:52-65)."
+   ]
+  },
+  {
+   "name": "Account locked handling",
+   "steps": [
+    "There is no locked handling at sign-in: whatever POST /auth/login returns is shown as error.message.",
+    "After sign-in: logged-in-user with data.accountLocked true -> silent logout to '/'. See hooks/useAuth.ts:126-129.",
+    "Self-unlock page /auth/unlock-account: VerifyOtpWrapper validates the OTP with POST /auth/validate-otp/{otp} body {}, then the page automatically sends PATCH /auth/unlock-account/{otp} body {}. States shown: 'unlocking...', 'account unlocked!' or 'error!' plus error.message, and a 'go to login' button (disabled on error). See app/(onboarding)/auth/unlock-account/page.tsx:18-30, 138-154, 159-165.",
+    "Nothing in the portal links to /auth/unlock-account; it is only listed in the AuthLayout whitelist (components/authentication/AuthLayout.tsx:44-53). The OTP must come from outside (Resend in the modal posts to /auth/send-otp).",
+    "Admin unlock of an employee: /auth/user/unlock-account/{userId}. See app/(dashboard)/administration/employees/page.tsx:76."
+   ]
+  },
+  {
+   "name": "Sign up (register/user, email synthesis)",
+   "steps": [
+    "Schema: firstName min(1) 'first name is required.'; lastName min(1) 'last name is required.'; username = phoneValidation; password min(8) with the message 'your password must be at least 4 characters' (BUG); confirmPassword min(1) 'confirm password is required'; refine password === confirmPassword -> 'passwords do not match' on confirmPassword. A second live mismatch check runs through watch(). See components/authentication/register/register-form.tsx:28-43, 91-97.",
+    "phone = sanitizePhone(countryCode + username), with countryCode \"\". POST /auth/register/user with body {firstName, lastName, username: phone, email: `${phone}@gmail.com`, password}. The email is synthesised and may contain '+', for example '+250788...@gmail.com'. See register-form.tsx:68-70, 108-118.",
+    "Response: data.id (the userId). Toast 'account created successfully', then push /auth/verify-account?userId=<id>. See register-form.tsx:99-106.",
+    "Errors: FormError shows error.message, falling back to 'something went wrong'. See register-form.tsx:254-258.",
+    "Admin-created users use the same email synthesis: POST /auth/register/admin (support or super admin) or POST /administration/user. See components/forms/AddUserForm.tsx:73-78, 134-140."
+   ]
+  },
+  {
+   "name": "Activate account OTP",
+   "steps": [
+    "/auth/verify-account?userId= wraps VerifyOtpWrapper with isActivate=true. See app/(onboarding)/auth/verify-account/page.tsx:59-77.",
+    "OTP: 6 boxes, numeric only, Verify disabled until all 6 are filled. A 300 s 'code will expire in X min YY sec' countdown is shown for display only and blocks nothing. See components/authentication/verify/verify-form.tsx:50, 58, 99-114, 156-166, 199, 245.",
+    "PATCH /auth/activate-account/{otp} with body {}. The OTP comes from the global zustand otp store. See verify-form.tsx:79-88, 116-124.",
+    "Success: setValidOtp, handleSuccess -> push /auth/create-passcode?userId=<userId from the query>. See verify-form.tsx:126-136 and verify-account/page.tsx:66-70.",
+    "Error: toast error.message and clear the 6 boxes. See verify-form.tsx:148-154."
+   ]
+  },
+  {
+   "name": "Send / validate OTP (shared VerifyOtpWrapper modal)",
+   "steps": [
+    "The modal cannot be closed (setModalVisibility no-op). The child page receives the validated OTP as an 'otp' prop. See components/global/VerifyOtpWrapper.tsx:16-41.",
+    "Validate (isActivate=false): POST /auth/validate-otp/{otp} with body {}. It is fired automatically when the otp store changes. Success closes the modal and hands the same OTP to the page, which reuses it in the next PATCH, so validate does not consume the OTP. See verify-form.tsx:73-77, 116-136.",
+    "Resend: the 'resend' link opens step 2, a phone form (phoneValidation). It sends POST <resendOtpPath ?? '/auth/send-otp'> with body {emailOrUsername: sanitizePhone(phone)}. Success: toast 'otp sent successfully', back to step 1, timer reset to 300. Error: FormError shows otpError.message. See verify-form.tsx:90-97, 138-146, 192-197, 299.",
+    "Error on validate: toast error.message and clear the boxes. See verify-form.tsx:148-154."
+   ]
+  },
+  {
+   "name": "Set account password (default-password users)",
+   "steps": [
+    "Entry: only from sign-in when the typed password equals NEXT_PUBLIC_DEFAULT_PASSWORD. The portal does NOT send an OTP before navigating; the user either already has one from account creation or taps Resend -> POST /auth/send-otp {emailOrUsername}. See login-form.tsx:114-115.",
+    "OTP: VerifyOtpWrapper validates with POST /auth/validate-otp/{otp}. See app/(onboarding)/auth/set-account-password/page.tsx:12-27.",
+    "Form schema: password min(4) and confirmPassword min(4), both with the message 'your password must be at least 4 characters'. There is NO client-side equality check. See components/authentication/create-password/create-password-form.tsx:21-28.",
+    "PATCH /auth/set-account-password/{otp} with body {newPassword, confirmationPassword}. See create-password-form.tsx:52, 67-73.",
+    "Success: toast 'password updated successfully'; read data.id; push /auth/create-passcode?userId=<id>. The branch is chosen by url.includes('set-account-password'). See create-password-form.tsx:54-65.",
+    "Error: FormError shows error.message. See create-password-form.tsx:176."
+   ]
+  },
+  {
+   "name": "Create passcode (secretKey)",
+   "steps": [
+    "/auth/create-passcode?userId= reads userId from the query, defaulting to \"\". See app/(onboarding)/auth/create-passcode/page.tsx:8-13.",
+    "Keypad 0-9, exactly 4 digits. At 4 digits it moves to the verify step after 300 ms. On a mismatch: 'passcodes do not match. please try again.' and only the confirmation is cleared. See components/authentication/create-passcode/index.tsx:50-99.",
+    "POST /auth/passcode/set/{userId}?secretKey={NEXT_PUBLIC_SECRET_KEY} with body {passcode}. The secret key is a client-bundled env var sent as a query param. See create-passcode/index.tsx:20, 29-31, 98.",
+    "Response: data.accessToken and data.refreshToken -> toast 'passcode created successfully!' -> storeAuthToken(..., '/dashboard'), which signs the user in directly. See create-passcode/index.tsx:42-48.",
+    "Error: inline text shows error.message, falling back to 'an error occurred. please try again.'. See create-passcode/index.tsx:33-40."
+   ]
+  },
+  {
+   "name": "Forgot / reset password",
+   "steps": [
+    "/auth/forgot: phone = phoneValidation -> POST /auth/initiate-password-reset with body {emailOrUsername}. See components/authentication/forgot/forgot-form.tsx:24-26, 46-55, 69, 82-87.",
+    "Success: setIsForgot(true) (never read), toast 'password reset code has been sent to your phone number', push /auth/reset-password. Error: FormError shows error.message. See forgot-form.tsx:71-80, 134.",
+    "/auth/reset-password: VerifyOtpWrapper validates with POST /auth/validate-otp/{otp}; resend uses /auth/send-otp. See app/(onboarding)/auth/reset-password/page.tsx:12-27.",
+    "PATCH /auth/reset-password/{otp} with body {newPassword, confirmationPassword}, same schema as set-account-password (min 4, no match check). Success: toast 'password updated successfully', push '/'. See create-password-form.tsx:54-73."
+   ]
+  },
+  {
+   "name": "Forgot / reset passcode (initiate-reset by userId)",
+   "steps": [
+    "Entry: the 'forgot passcode' key in the passcode dialog saves the return path (pathname + search) in sessionStorage 'umo_passcode_reset_return' (relative paths only), then push /auth/forgot-passcode. See components/authentication/check-password/index.tsx:84-91 and lib/passcode-reset-return-url.ts:1-15.",
+    "userId source: useAuth(true).sessionUser.id, which is the 'id' claim decoded locally from the stored access_token JWT, not an API call. With no valid token, initiateUrl is null, the button is disabled, and the screen shows 'please sign in first to continue'. See app/(onboarding)/auth/forgot-passcode/page.tsx:11-14 and forgot-form.tsx:89-93, 129-135.",
+    "POST /auth/passcode/initiate-reset/{userId} with body {} and no phone field (identityRequired=false). Success: toast 'passcode reset code has been sent to your phone number', push /auth/reset-passcode. See forgot-passcode/page.tsx:16-25 and forgot-form.tsx:71-80.",
+    "/auth/reset-passcode: VerifyOtpWrapper validates with POST /auth/validate-otp/{otp}. resendOtpPath = /auth/passcode/initiate-reset/{jwt id}, but the resend step still collects a phone number and posts {emailOrUsername}. See app/(onboarding)/auth/reset-passcode/page.tsx:17-27.",
+    "Passcode keypad: 4 digits plus a confirmation, which must match ('passcodes do not match. please try again.'). Then PATCH /auth/passcode/reset/{otp} with body {passcode} only; the confirmation is not sent. See components/authentication/reset-passcode/reset-passcode-form.tsx:24-29, 90-107.",
+    "Success: toast 'passcode reset successfully' -> router.replace(saved return URL ?? '/dashboard'). Error: inline error.message, falling back to 'an error occurred. please try again.'. See reset-passcode-form.tsx:33-50."
+   ]
+  },
+  {
+   "name": "Passcode verify (confirm-action dialog)",
+   "steps": [
+    "POST /auth/passcode/verify/{user.id} with body {passcode}. user.id comes from GET /auth/user/logged-in-user, not the JWT. It is sent automatically 300 ms after the 4th digit. See components/authentication/check-password/index.tsx:26, 30-36, 55-67.",
+    "Success: setTruePassword(true), clear, close. The caller's action runs through usePasscodeConfirmation. See check-password/index.tsx:47-53 and hooks/usePasscodeConfirmation.ts:9-33.",
+    "Error: inline error.message, falling back to 'wrong passcode. please try again.', and the dots are cleared. See check-password/index.tsx:38-45."
+   ]
+  },
+  {
+   "name": "Update password / passcode (change credentials)",
+   "steps": [
+    "PATCH /auth/user/update-password with body {currentPassword, newPassword, confirmationPassword}. Each field is only min(1): 'current password is required', 'new password is required', 'confirmation password is required'. No length or match check. See components/forms/ChangePasswordForm.tsx:17-25, 53-55, 98-100.",
+    "Success: toast 'password updated successfully!' -> toggleModel() or push('/dashboard'). Error: FormError shows error.message. See ChangePasswordForm.tsx:65-75 and line 301.",
+    "PATCH /auth/user/update-passcode with body {currentPasscode, newPasscode, confirmationPasscode}. Steps verify -> create -> confirm, 4 digits each; the old passcode is NOT checked against the server first. Client checks: new === confirm, else 'new passcodes do not match. please try again.'; old !== new, else 'new passcode must be different from the old passcode.' and back to create. See ChangePasswordForm.tsx:57-63, 136-186.",
+    "Passcode success: toast 'passcode updated successfully!'. Error: inline passcodeError = error.message, falling back to 'an error occurred. please try again.'. See ChangePasswordForm.tsx:77-96."
+   ]
+  },
+  {
+   "name": "Onboarding: process resume + business step",
+   "steps": [
+    "Who sees it: only users routed to /complete-setup (not assigned to a business and canCreateConfigurations). Constants: process 'CUSTOMER_ONBOARDING', steps 'BUSINESS_DETAILS' (position 1) and 'SUBSCRIPTION_SELECTION'. See components/forms/CustomerOnboardingForm.tsx:134-136.",
+    "GET /process with header query = {\"filters\":[{\"field\":\"identifier\",\"operator\":\"EQUALS\",\"value\":\"<logged-in user id>\"}]}. It is first sent with value \"\" before the user has loaded. From data[], pick the item with name === 'CUSTOMER_ONBOARDING'. Fields used: id, name, status, steps[] {id, name, payload}. See CustomerOnboardingForm.tsx:223-244, 253-261.",
+    "Status 'completed' (case-insensitive) -> push('/dashboard'). See CustomerOnboardingForm.tsx:247-251.",
+    "Resume: when the BUSINESS_DETAILS payload is a non-empty array, the form resets to it (momoCode and momoName default to \"\"), logo previews are restored, and the flow auto-advances once to step 1. When a SUBSCRIPTION_SELECTION payload exists, planId and isFreeTrial are preselected. See CustomerOnboardingForm.tsx:358-402.",
+    "Resume on step 1 with a subscription payload: isFreeTrial -> PATCH /process/{id}/complete {}. Otherwise, if payload.invoiceNumber is set and the status is not completed, reopen IremboPay with that invoice. See CustomerOnboardingForm.tsx:405-452.",
+    "Save & Continue (step 0), first time: POST /process/with-step with body {process:{identifier:userId, name:'CUSTOMER_ONBOARDING'}, step:{position:1, name:'BUSINESS_DETAILS', payload:[business...]}}. See CustomerOnboardingForm.tsx:221, 625-636.",
+    "If the step already exists: PUT /process/step/{businessStepId} with body {processId, position:1, name:'BUSINESS_DETAILS', payload:[business...]}. See CustomerOnboardingForm.tsx:282-286, 616-623.",
+    "Business item: {name, registrationNumber, address, contactEmail, contactPhone, logo, currencyId, momoCode, momoName, businessType:'BAR'}. Several businesses are allowed (add/remove, minimum 1). Currency options: GET /core/lookup/currency -> data[] {id, name, code}. See CustomerOnboardingForm.tsx:206-208, 342-348, 608-613, 654-685.",
+    "Save result: success -> refetch /process, toast 'Business details saved successfully', go to step 1. Error -> toast error.message, falling back to 'An error occurred. Please try again.'. See CustomerOnboardingForm.tsx:454-492.",
+    "Logo upload: POST /storage/upload, multipart field 'file' -> data.fileUrl becomes business.logo. A base64 preview appears first. Toasts 'Logo uploaded successfully' / 'Failed to upload logo'. See CustomerOnboardingForm.tsx:687-734."
+   ]
+  },
+  {
+   "name": "Onboarding: plans, balance, initiate, trial, complete",
+   "steps": [
+    "GET /subscription/plan is a plain GET with no query header and no filters. Client-side, plans with basePrice === 0 (custom / 'contact us' plans) are hidden and the rest are sorted by ordering ascending. Plan fields: id, name, description, planType, billingCycle, basePrice, currency, ordering, trialPeriodDays, isHighlighted, features[{id, name, typeName, value, ordering, isHighlighted}], pricingTiers[{id, planId, minQuantity, maxQuantity|null, unitPrice}]. See CustomerOnboardingForm.tsx:42-72, 210-214, 331-338.",
+    "Price shown: the tier where minQuantity <= businessCount <= maxQuantity (null = no upper bound). With a match it shows unitPrice with basePrice struck through; otherwise basePrice. Per-plan text '/ billingCycle.toLowerCase()'. See CustomerOnboardingForm.tsx:751-772, 1136-1148.",
+    "The trial button appears when trialPeriodDays > 0 ('start your N day free trial') and sets planId plus isFreeTrial=true. Get started sets isFreeTrial=false. See CustomerOnboardingForm.tsx:1187-1225.",
+    "GET /subscription/plan/{planId}/balance?quantity={businessCount} -> data {basePrice, currency, totalAmount ?? total}. It is fetched whenever a plan is selected, trial included. See CustomerOnboardingForm.tsx:308-318, 1289-1350.",
+    "POST /administration/onboarding/process with body {processId: existingProcess.id, stepName:'SUBSCRIPTION_SELECTION', planId, isFreeTrial, quantity: businessCount}. 'Confirm Trial' sends isFreeTrial true; the pay button sends false. See CustomerOnboardingForm.tsx:296-302, 736-749, 1355-1397.",
+    "Response data {invoiceNumber, continueToPayment}. continueToPayment true -> IremboPay.initiate with invoiceNumber; false (free trial) -> PATCH /process/{processId}/complete {}. Error -> toast error.message, falling back to 'An error occurred. Please try again.'. See CustomerOnboardingForm.tsx:494-539.",
+    "PATCH /process/{processId}/complete with body {}. Success -> MultiStepLoader with 5 labels, one every 3 s, then push('/dashboard') at 15 s. completeError is never shown: the loader simply disappears. See CustomerOnboardingForm.tsx:320-329, 548-600."
+   ]
+  }
+ ],
+ "sessionRules": [
+  "Every request carries the stored access token as a Bearer token. The one exception is POST /auth/user/refresh-token, which sends the refresh token as the Bearer and has no body.",
+  "The portal works out expiry itself from the JWT exp claim against the device clock; it does not ask the server. A token counts as invalid when it is missing, malformed, lacks a numeric iat or exp, or is past exp. An invalid stored token is purged on read (useAuth.ts:45-66).",
+  "The 'stay signed in' modal opens 60 s before exp and counts down once per second. Expiry is forced at exp, either by a separate timeout or when the countdown reaches 0.",
+  "Stay signed in = refresh. Success saves the new access and refresh tokens and reschedules the watch. Any failure, any missing token, or no refresh token at all counts as expiry.",
+  "Expiry = remove both tokens and the cookie, then a hard replace to '/?reason=session_expired', where the sign-in screen shows a 'session expired' banner. A voluntary logout (button, Esc, dismiss, menu) goes to '/' without the reason.",
+  "There is no proactive or silent refresh and no 401 retry. Only GET /auth/user/logged-in-user and GET /administration/user/configuration treat a 401 as session expired; other screens just show the error.",
+  "The modal exists only in the dashboard shell. /complete-setup has no expiry warning or refresh.",
+  "accountLocked=true on logged-in-user means a silent logout to '/'.",
+  "On a successful sign-in, a successful passcode creation, or a successful refresh, both tokens are stored. After sign-in or passcode creation the app also does a hard navigation, so no cached data survives the account change.",
+  "When a user is already signed in, the auth screens (except the whitelisted reset, change and unlock pages) redirect to /dashboard. They clear the stored session instead when ?reason=session_expired is present (AuthLayout.tsx:86-115).",
+  "Language is sent on every request as Accept-Language: en, fr or rw."
+ ],
+ "validationRules": [
+  "Phone (sign in, sign up, forgot, OTP resend): min(1) 'phone number is required'; regex /^[+]?[\\d\\s-]+$/ 'phone number can only contain digits, +, spaces, and hyphens'. Before sending: trim, then remove every space and hyphen. No country code is added because defaultCountryCode is \"\", and there is no length or format check (utils/phone.ts:9-30, 43).",
+  "Sign-in password: min(4) 'your password must be at least 4 characters' (login-form.tsx:33-35).",
+  "Sign-up: firstName min(1) 'first name is required.'; lastName min(1) 'last name is required.'; password min(8) but the message says 'your password must be at least 4 characters' (BUG); confirmPassword min(1) 'confirm password is required'; refine equal -> 'passwords do not match' (register-form.tsx:28-43). Names are not trimmed, so a single space passes.",
+  "Set-account-password and reset-password: password min(4) and confirmPassword min(4), both with the message 'your password must be at least 4 characters'. There is no equality check; the server receives both as newPassword and confirmationPassword (create-password-form.tsx:21-28). This conflicts with sign-up's min 8.",
+  "Change password: currentPassword, newPassword and confirmationPassword are each min(1) only ('current password is required' / 'new password is required' / 'confirmation password is required'). No length or match check (ChangePasswordForm.tsx:17-25).",
+  "Passcode: exactly 4 digits from a keypad (0-9), submitted automatically 300 ms after the 4th digit. Create and reset need a matching confirmation ('passcodes do not match. please try again.'). Update needs new === confirm ('new passcodes do not match. please try again.') and new !== old ('new passcode must be different from the old passcode.').",
+  "OTP: 6 single-digit boxes, accepted when !isNaN(Number(v)) && length <= 1. A space passes, because Number(' ') is 0. Submit stays disabled until all 6 are filled. There is no paste support. The 300 s timer is cosmetic (verify-form.tsx:50, 58, 156-166, 199).",
+  "Onboarding business: name min(3) 'name must be at least 3 characters long'; registrationNumber min(3) 'registration number must be 3 characters long'; address min(3) 'address must be at least 3 characters long'; contactEmail .email() 'invalid email address'; contactPhone min(3) but the message says 'phone number must be at least 7 characters long' (BUG), with no phone regex; logo optional; currencyId min(1) 'currency is required'; momoCode min(1) 'momo code is required'; momoName min(1) 'momo name is required'; businessType literal 'BAR'; businesses array min(1) 'at least one business is required' (CustomerOnboardingForm.tsx:76-99).",
+  "Subscription: planId min(1) 'subscription plan is required'; isFreeTrial defaults to false; quantity min(1), defaulting to 1, but the sent quantity is always the business count (CustomerOnboardingForm.tsx:101-105, 1363-1397)."
+ ],
+ "onboarding": [
+  "Order for new users: sign up (/auth/register/user) -> activate the OTP (PATCH /auth/activate-account/{otp}) -> create a passcode (POST /auth/passcode/set/{userId}?secretKey=) which returns tokens -> /dashboard -> UserConfigChecker -> /complete-setup when !assignedToBusiness && canCreateConfigurations.",
+  "Order for admin-created staff: sign in with the default password -> /auth/set-account-password (validate the OTP, then PATCH /auth/set-account-password/{otp}) -> create a passcode -> tokens -> /dashboard.",
+  "Process lookup: GET /process with header query = {\"filters\":[{\"field\":\"identifier\",\"operator\":\"EQUALS\",\"value\":userId}]}. Only the entry with name 'CUSTOMER_ONBOARDING' is used. Step names are exactly 'BUSINESS_DETAILS' and 'SUBSCRIPTION_SELECTION'.",
+  "Create: POST /process/with-step with body {process:{identifier,name}, step:{position:1,name:'BUSINESS_DETAILS',payload:Business[]}}. Update: PUT /process/step/{stepId} with body {processId, position:1, name:'BUSINESS_DETAILS', payload:Business[]}. The payload is the raw array of business objects.",
+  "The portal never writes the SUBSCRIPTION_SELECTION step itself. The server creates it during POST /administration/onboarding/process, and the portal later reads payload.planId, payload.isFreeTrial and payload.invoiceNumber from it.",
+  "Resume rules: status completed -> dashboard. A business payload means prefill and jump to step 1. A subscription payload with isFreeTrial means PATCH complete. A subscription payload with an invoiceNumber means reopen IremboPay with the saved invoice; no new invoice is created.",
+  "Plans: GET /subscription/plan with no filters; basePrice === 0 plans are hidden; sorted by ordering. Balance: GET /subscription/plan/{id}/balance?quantity={number of businesses} -> {basePrice, currency, totalAmount|total}.",
+  "Initiate: POST /administration/onboarding/process with body {processId, stepName:'SUBSCRIPTION_SELECTION', planId, isFreeTrial, quantity}. The response data is {invoiceNumber, continueToPayment}.",
+  "Free trial: a plan with trialPeriodDays > 0 -> Confirm Trial sends the same POST with isFreeTrial:true. continueToPayment false leads to PATCH /process/{processId}/complete {}.",
+  "Paid: continueToPayment true -> IremboPay inline modal. In the callback, no err -> PATCH /process/{processId}/complete {} and IremboPay.closeModal().",
+  "Completion: on PATCH success, a 15 s cosmetic loader, then /dashboard. The backend creates and activates the businesses and the subscription (per the loader labels); the portal makes no other calls.",
+  "Logo: POST /storage/upload, multipart 'file' -> data.fileUrl, stored in business.logo, so the logo is part of the step payload."
+ ],
+ "iremboPay": [
+  "Script: https://dashboard.irembopay.com/assets/payment/inline.js, loaded with next/script strategy afterInteractive in app/layout.tsx:47-50. It exposes a global IremboPay with initiate(options), closeModal() and locale {EN, FR, RW} (global.d.ts:7-29).",
+  "initiate options: {publicKey: NEXT_PUBLIC_IREMBOPAY_PUBLIC_KEY (the .env value is a pk_live_ key), invoiceNumber, locale, callback(err, resp)}. See CustomerOnboardingForm.tsx:433-446, 507-519.",
+  "Callback payload type: err is Error|null; resp is {invoiceNumber, status, ...any}. The portal ignores resp entirely.",
+  "Success test: !err only; resp.status is not checked. On success: PATCH /process/{id}/complete {}, then IremboPay.closeModal().",
+  "Failure: err set -> toast 'Payment failed. Please try again.'. If initiate throws -> toast 'Failed to initiate payment'. On the resume path it also resets hasHandledSubscriptionStep, but the effect does not re-run without a dependency change, so retrying effectively needs a page reload.",
+  "Locale: app language en -> IremboPay.locale.EN, fr -> FR, rw -> RW, anything else -> EN. Read from useLanguage.getState().currentLanguage.",
+  "The modal is made non-dismissible by CSS: .irembopay-modal-right-footer and #irembopay-modalCloseButton get display:none !important (app/assets/scss/globals.scss:429-432).",
+  "For Flutter: there is no native SDK in the portal. Replicating this needs a WebView page that loads inline.js, calls IremboPay.initiate with the same options, and reports the callback (err/resp) back over a JS channel; then call PATCH complete from Dart."
+ ],
+ "gotchas": [
+  "Portal root: /Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-pos-bars-portal. All file:line references are relative to it.",
+  "Response envelope: the payload is always under body.data, and the forms' 'data.x' means body.data.x. Filtered list calls put their filters in a 'query' HTTP header, not in URL params.",
+  "Client-bundled secrets: NEXT_PUBLIC_DEFAULT_PASSWORD (compared on the client) and NEXT_PUBLIC_SECRET_KEY (sent as ?secretKey= on /auth/passcode/set) are both shipped to browsers. A Flutter app would have to embed them too, so do not hard-code them in source; read them from build-time config.",
+  "Default-password sign-in skips /auth/login completely and does not send an OTP. Anyone typing the default password, even someone who has already changed it, lands on the set-password flow. The phone number is not passed on, so Resend makes the user type it again.",
+  "Sign-up: password min is 8 but the message says 4. Set/reset password: min 4 and no match check. Change password: no minimum. These rules are inconsistent; the server is the real authority.",
+  "Onboarding contactPhone: min(3) but the message says 7. Clearing the currency sets currencyId to the number 0, which then fails the string check.",
+  "forgot-passcode needs a valid stored access token, because the userId is the JWT 'id' claim decoded on the client. A signed-out user cannot reset a passcode ('please sign in first to continue'). On reset-passcode, Resend still asks for a phone number even though the endpoint is by userId.",
+  "Passcode verify uses logged-in-user.id, while forgot-passcode uses the JWT id. Both should be the same user id.",
+  "OTP validate (POST /auth/validate-otp/{otp}) is called before every OTP-consuming PATCH (set-account-password, reset-password, passcode/reset, unlock-account), and the same OTP is reused afterwards. Activation is the exception: PATCH /auth/activate-account/{otp} is called directly without validate.",
+  "There is no logout endpoint; logout only clears tokens on the client. Nothing invalidates the refresh token on the server.",
+  "The session modal text says 'you've been inactive for a while', but it is driven purely by token exp, not by inactivity.",
+  "/complete-setup has no session-expiry modal and never refreshes the token. A long onboarding (IremboPay) can outlive the access token without warning.",
+  "GET /process is sent once with identifier \"\" before logged-in-user loads. Gate it on the user id in Flutter.",
+  "POST /administration/onboarding/process sends processId from the last /process fetch, which may be undefined if the refetch has not finished. PATCH complete without a process id fails silently because completeError is never shown.",
+  "IremboPay success is only !err; resp.status is not checked. Consider verifying status or the invoice on the server before calling complete. The close button is hidden by CSS, so the user cannot cancel the modal.",
+  "Plans with basePrice === 0 are hidden, so the 'contact us' (isCustom) branch is dead code. /subscription/plan takes no filters.",
+  "The cashier 'change credentials' menu item toggles useIsChangePasswordModel, but nothing renders that modal, so the item does nothing for cashiers.",
+  "isInCompleteSetup and isForgot are written or read but never set or used meaningfully. useChangePassword is imported in login but unused.",
+  "no-business is a dead end with no logout. accountLocked logs out silently with no explanation. Login has no special handling for locked or unverified accounts; the server message is shown as-is.",
+  "Nothing in the portal links to /auth/unlock-account; the OTP has to arrive from outside, for example SMS.",
+  "Translated validation messages are computed once at module load, so they stay in the language active when the module was imported.",
+  "There is no paste support for OTP, and a space character passes as a digit."
+ ]
+}

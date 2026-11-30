@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up the business</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input,a{font-family:inherit;color:inherit}
+input{border:0;background:transparent;outline:none;padding:0;margin:0}
+input::placeholder{color:#5E6E84;font-weight:400;font-size:17px}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+.scroll::-webkit-scrollbar{display:none}
+@keyframes uStep{0%{opacity:0;transform:translateX(32px)}100%{opacity:1;transform:none}}
+@keyframes uFade{0%{opacity:0}100%{opacity:1}}
+@keyframes uSheet{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes uSpin{to{transform:rotate(360deg)}}
+.a-step{animation:uStep 380ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-fade{animation:uFade 250ms ease both}
+.a-sheet{animation:uSheet 350ms cubic-bezier(0.2,0.8,0.2,1) both}
+.spin{animation:uSpin 800ms linear infinite}
+.act-col{transition:transform 500ms cubic-bezier(0.2,0.8,0.2,1)}
+.act-row{transition:opacity 500ms ease}
+.kbd{background:repeating-linear-gradient(135deg,#E9ECF1 0 10px,#EEF1F5 10px 20px)}
+@media (prefers-reduced-motion: reduce){.a-step,.a-sheet{animation:uFade 200ms ease both}.spin{animation-duration:2s}.act-col{transition:none}}
+.fld{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #64748B;box-sizing:border-box;cursor:text;flex-shrink:0;transition:box-shadow 150ms ease}
+.fld:focus-within,.fld.focus{background:rgba(255,255,255,0.85)}
+.fld.err,.fld.err:focus-within{box-shadow:inset 0 0 0 2px #B91C1C}
+.fld.has-act{padding-right:4px}
+.fld-ic{flex-shrink:0;width:20px;font-size:20px;text-align:center;color:#64748B;transition:color 150ms ease}
+.fld.err .fld-ic{color:#B91C1C}
+.fld-body{position:relative;flex:1;min-width:0;align-self:stretch}
+.fld-in{position:absolute;left:0;right:0;bottom:8px;width:100%;height:24px;margin:0;padding:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:17px;line-height:24px;font-weight:500;color:#0F172A}
+.fld-in::placeholder{color:transparent;font-weight:400;font-size:17px}
+.fld-in:focus::placeholder{color:#556378}
+.fld-lbl{position:absolute;left:0;right:0;top:17px;font-size:17px;line-height:22px;font-weight:400;color:#475569;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top 150ms cubic-bezier(0.2,0.8,0.2,1),font-size 150ms cubic-bezier(0.2,0.8,0.2,1),color 150ms ease}
+.fld-in:focus~.fld-lbl,.fld-in:not(:placeholder-shown)~.fld-lbl{top:8px;font-size:12px;line-height:16px;font-weight:600}
+.fld.err .fld-lbl{color:#B91C1C}
+.fld-act{flex-shrink:0;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center;color:#475569}
+.fld-act .ms{font-size:22px}
+.fld-ok{flex-shrink:0;font-size:22px;color:#15803D}
+.grp{display:flex;flex-direction:column;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #64748B}
+.grp>.fld{border-radius:0;box-shadow:none;background:transparent}
+.grp>.fld:first-child{border-radius:16px 16px 0 0}
+.grp>.fld:last-child{border-radius:0 0 16px 16px}
+.grp>.fld+.fld::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:#64748B}
+.grp>.fld:focus-within,.grp>.fld.focus{background:rgba(255,255,255,0.85)}
+.help{display:flex;gap:6px;align-items:flex-start;padding:0 4px;font-size:13px;line-height:18px;color:#475569}
+.help .ms{flex-shrink:0;font-size:16px;line-height:18px}
+.help.err{color:#B91C1C;font-weight:500}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1,.intro h2{margin:0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.03em}
+.intro p{margin:0;font-size:15px;line-height:20px;color:#475569}
+.fld.lg{height:auto;min-height:112px;padding:12px 16px;gap:14px}
+.fld.lg .fld-ic{font-size:32px;width:32px}
+.fld.lg .fld-body{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px}
+.fld.lg .fld-body .fld-in{position:static;height:auto;font-size:34px;line-height:42px}
+.fld.lg .fld-body .fld-lbl{position:static;font-size:23px;line-height:28px;font-weight:600;color:#475569}
+.fld.lg .fld-ok{font-size:32px}
+.intro.lg h1{font-size:44px;line-height:50px}
+.intro.lg p{font-size:29px;line-height:36px}
+.navback{flex-shrink:0;margin-left:6px;width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#0F172A;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.navback>span{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.5);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),inset 0 0 0 1px rgba(255,255,255,0.55),0 0 0 0.5px rgba(15,23,42,0.14),0 4px 14px rgba(15,23,42,0.08);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background 120ms ease}
+.navback:active>span{transform:scale(0.92);background:rgba(255,255,255,0.75)}
+.navback .ms{font-size:30px;margin-left:-2px;font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24}
+.navback.lg{width:56px;height:56px}.navback.lg>span{width:56px;height:56px;border-radius:28px}.navback.lg .ms{font-size:40px}
+.steps{display:flex;align-items:center;gap:12px;height:18px}
+.steps-bars{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.steps-bars>span{height:4px;border-radius:2px}
+.steps-txt{flex-shrink:0;font-size:13px;line-height:18px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}
+.floathead{position:absolute;left:0;right:0;top:54px;height:56px;padding:0 8px;display:flex;align-items:center;gap:12px;z-index:3;pointer-events:none}
+.floathead a,.floathead button{pointer-events:auto}
+.edge{-webkit-mask-image:linear-gradient(to bottom,transparent 40px,#000 112px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 40px,#000 112px,#000 calc(100% - 20px),transparent 100%)}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; isolation: isolate; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A">
+  <img src="/_blob/8cdfaca50e3248865b4aed862c747d48" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1">
+
+  <sc-if value="{{ inForm }}" hint-placeholder-val="{{ true }}">
+    <div class="floathead" style="padding: 0 8px">
+      
+      <sc-if value="{{ backInApp }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ back }}" aria-label="Back" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></sc-if>
+      <sc-if value="{{ backToSignUp }}" hint-placeholder-val="{{ true }}"><a href="Main.dc.html" style="margin-left: auto; height: 48px; padding: 0 12px; display: flex; align-items: center; color: #B91C1C; font-size: 15px; font-weight: 400; text-decoration: none">Sign out</a></sc-if>
+    </div>
+
+    <div class="scroll edge" style="position: absolute; left: 0; right: 0; top: 0; bottom: {{ scrollBottom }}; overflow-y: auto; padding: 118px 20px 24px 20px; box-sizing: border-box">
+
+      <sc-if value="{{ isBusiness }}" hint-placeholder-val="{{ true }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.03em">{{ bizTitle }}</h1>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 4px 0">
+            <button type="button" onClick="{{ openLogo }}" aria-label="{{ logoAria }}" style="position: relative; flex-shrink: 0; width: 96px; height: 96px; border: {{ logoBorder }}; border-radius: 28px; padding: 0; background: {{ logoBg }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+              <span style="font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em; color: {{ logoInk }}">{{ bizInitials }}</span>
+              <span aria-hidden="true" style="position: absolute; right: -8px; bottom: -8px; width: 36px; height: 36px; border-radius: 18px; background: #2563EB; color: #FFFFFF; box-shadow: 0 0 0 3px #FFFFFF, 0 2px 6px rgba(15,23,42,0.18); display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 20px">{{ logoBadgeIcon }}</span></span>
+            </button>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ logoTitle }}</span>
+              <span style="font-size: 15px; line-height: 20px; color: #475569">{{ logoSub }}</span>
+            </div>
+          </div>
+          <label class="fld"><span class="ms fld-ic" aria-hidden="true">storefront</span><span class="fld-body"><input placeholder=" " class="fld-in" type="text" autocomplete="organization" autocapitalize="words" value="{{ bizName }}" onInput="{{ onName }}" onFocus="{{ focusName }}" onBlur="{{ blurField }}"><span class="fld-lbl">Business name</span></span></label>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label class="fld {{ tinCls }}"><span class="ms fld-ic" aria-hidden="true">badge</span><span class="fld-body"><input placeholder=" " class="fld-in tnum" type="text" inputmode="numeric" value="{{ tin }}" onInput="{{ onTin }}" onFocus="{{ focusTin }}" onBlur="{{ blurField }}"><span class="fld-lbl">TIN or registration number</span></span></label>
+            <span role="{{ tinRole }}" class="help" style="color: {{ tinHintColor }}"><sc-if value="{{ tinDup }}" hint-placeholder-val="{{ false }}"><span class="ms" aria-hidden="true">error</span></sc-if>{{ tinHint }}</span>
+          </div>
+          <sc-if value="{{ canRemove }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ removeBiz }}" style="align-self: flex-start; height: 48px; border: 0; border-radius: 24px; background: transparent; padding: 0 4px; color: #B91C1C; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 6px"><span class="ms" aria-hidden="true" style="font-size: 22px">delete</span>Remove this business</button></sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="intro">
+            <h1>Contact and payments</h1>
+            <p>Printed on receipts so clients can reach and pay you.</p>
+          </div>
+          <sc-if value="{{ canCopy }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ copyFrom }}" style="border: 0; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E9ECF1; padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left">
+              <span class="ms" aria-hidden="true" style="font-size: 24px; color: {{ copyIconColor }}; font-variation-settings: 'FILL' {{ copyFill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ copyIcon }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600; color: {{ copyTitleColor }}">{{ copyTitle }}</span><span style="font-size: 13px; line-height: 18px; color: #475569">{{ copySub }}</span></span>
+            </button>
+          </sc-if>
+          <label class="fld"><span class="ms fld-ic" aria-hidden="true">location_on</span><span class="fld-body"><input placeholder=" " class="fld-in" type="text" autocomplete="street-address" value="{{ addr }}" onInput="{{ onAddr }}" onFocus="{{ focusAddr }}" onBlur="{{ blurField }}"><span class="fld-lbl">Address</span></span></label>
+          <label class="fld"><span class="ms fld-ic" aria-hidden="true">call</span><span class="fld-body"><input placeholder=" " class="fld-in tnum" type="tel" inputmode="numeric" autocomplete="tel" value="{{ bizPhone }}" onInput="{{ onBizPhone }}" onFocus="{{ focusPhone }}" onBlur="{{ blurField }}"><span class="fld-lbl">Business phone</span></span></label>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label class="fld {{ emailCls }}"><span class="ms fld-ic" aria-hidden="true">mail</span><span class="fld-body"><input class="fld-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@business.rw" value="{{ email }}" onInput="{{ onEmail }}" onFocus="{{ focusEmail }}" onBlur="{{ blurField }}"><span class="fld-lbl">Email</span></span></label>
+            <sc-if value="{{ showEmailHint }}" hint-placeholder-val="{{ false }}"><span role="{{ emailRole }}" class="help" style="color: {{ emailHintColor }}"><sc-if value="{{ emailDup }}" hint-placeholder-val="{{ false }}"><span class="ms" aria-hidden="true">error</span></sc-if>{{ emailHint }}</span></sc-if>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span id="curLbl" style="padding: 0 4px; font-size: 15px; line-height: 20px; font-weight: 600">Currency</span>
+            <div role="radiogroup" aria-labelledby="curLbl" style="display: flex; gap: 8px">
+              <sc-for list="{{ currencies }}" as="c" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}" style="height: 40px; border: 0; border-radius: 20px; padding: 0 16px; font-size: 15px; font-weight: {{ c.weight }}; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; align-items: center; gap: 4px">{{ c.label }}</button></sc-for>
+            </div>
+          </div>
+          <div role="group" aria-labelledby="momoLbl" style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px"><span id="momoLbl" style="font-size: 17px; line-height: 22px; font-weight: 600">Mobile money (MoMo)</span><span style="font-size: 13px; line-height: 18px; font-weight: 500; color: #475569">Optional</span></div>
+            <div class="grp">
+              <label class="fld"><span class="fld-body"><input class="fld-in tnum" type="text" inputmode="numeric" placeholder="e.g. 182345" value="{{ momo }}" onInput="{{ onMomo }}" onFocus="{{ focusMomo }}" onBlur="{{ blurField }}"><span class="fld-lbl">MoMo pay code</span></span></label>
+              <label class="fld"><span class="fld-body"><input class="fld-in" type="text" autocapitalize="words" placeholder="As registered with MTN or Airtel" value="{{ momoName }}" onInput="{{ onMomoName }}" onFocus="{{ focusMomoName }}" onBlur="{{ blurField }}"><span class="fld-lbl">MoMo account name</span></span></label>
+            </div>
+            <span class="help">Printed on receipts so clients can pay you by MoMo.</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="intro">
+            <h1>Your businesses</h1>
+            <p>Add every bar you run. Your plan is priced for all of them.</p>
+          </div>
+          <div style="border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E9ECF1; overflow: hidden">
+            <sc-for list="{{ bizList }}" as="b" hint-placeholder-count="2">
+              <button type="button" onClick="{{ b.edit }}" aria-label="{{ b.aria }}" style="width: 100%; min-height: 76px; border: 0; border-bottom: 1px solid #E9ECF1; background: transparent; padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left">
+                <span aria-hidden="true" style="flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; background: {{ b.tileBg }}; color: {{ b.tileInk }}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; letter-spacing: -0.02em">{{ b.initials }}</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; line-height: 22px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ b.name }}</span>
+                  <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ b.meta }}</span>
+                </span>
+                <span class="ms" aria-hidden="true" style="font-size: 24px; color: #64748B">chevron_right</span>
+              </button>
+            </sc-for>
+            <button type="button" onClick="{{ addBusiness }}" style="width: 100%; min-height: 72px; border: 0; background: transparent; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #1D4ED8; font-size: 17px; font-weight: 600; text-align: left">
+              <span aria-hidden="true" style="flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; background: #EFF6FF; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 24px">add</span></span>
+              Add another business
+            </button>
+          </div>
+          <span style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #475569">Tap a business to edit it. After setup you switch between them from your profile.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="intro">
+            <h1>Choose a plan</h1>
+            <p>You can change plan later from Administration.</p>
+          </div>
+          <div style="border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E9ECF1; padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 12px">
+            <span class="ms" aria-hidden="true" style="font-size: 24px; color: #475569">storefront</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="tnum" style="font-size: 17px; line-height: 22px; font-weight: 600">{{ forCount }}</span><span style="font-size: 15px; line-height: 20px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ bizNames }}</span></span>
+            <button type="button" onClick="{{ toList }}" aria-label="Edit businesses" style="height: 48px; border: 0; background: transparent; padding: 0 8px; color: #1D4ED8; font-size: 17px; font-weight: 600">Edit</button>
+          </div>
+          <div role="radiogroup" aria-label="Plans" style="display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+              <button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" style="border: 0; border-radius: 18px; background: {{ p.bg }}; box-shadow: inset 0 0 0 {{ p.ring }}; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left">
+                <span style="display: flex; align-items: flex-start; gap: 12px; width: 100%">
+                  <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ p.name }}</span><span class="tnum" style="font-size: 20px; line-height: 25px; font-weight: 700">{{ p.price }}</span><sc-if value="{{ p.hasEach }}" hint-placeholder-val="{{ false }}"><span class="tnum" style="font-size: 13px; line-height: 18px; color: #475569">{{ p.each }}</span></sc-if></span>
+                  <span class="ms" aria-hidden="true" style="font-size: 24px; color: {{ p.iconColor }}; font-variation-settings: 'FILL' {{ p.fill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ p.icon }}</span>
+                </span>
+                <span style="font-size: 15px; line-height: 20px; color: #475569">{{ p.desc }}</span>
+                <sc-if value="{{ p.hasTrial }}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; height: 24px; border-radius: 12px; background: #F0FDF4; color: #166534; padding: 0 8px 0 4px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 4px"><span class="ms" aria-hidden="true" style="font-size: 16px">redeem</span>{{ p.trial }}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <div style="border-radius: 12px; background: #FFFBEB; padding: 12px 16px; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #0F172A"><span class="ms" aria-hidden="true" style="font-size: 18px; color: #B45309">info</span>Mockup data: Starter, Standard and Premium stand in for the real plans. Names, prices, trials and tiers come from the server, priced for the number of businesses you added.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+        <div class="a-step" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="intro">
+            <h1>{{ reviewTitle }}</h1>
+            <p>Check everything before you start.</p>
+          </div>
+          <div style="border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E9ECF1; font-size: 15px; line-height: 20px">
+            <div style="padding: 16px; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #E9ECF1"><span class="tnum" style="flex-shrink: 0; color: #475569">{{ bizCountLabel }}</span><span style="min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-weight: 600; text-align: right"><sc-for list="{{ bizRows }}" as="r" hint-placeholder-count="2"><span>{{ r.name }}</span></sc-for></span></div>
+            <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #E9ECF1"><span style="color: #475569">Plan</span><span style="font-weight: 600">{{ selName }}</span></div>
+            <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 600">{{ dueLabel }}</span><span class="tnum" style="font-size: 17px; font-weight: 700">{{ dueValue }}</span></div>
+          </div>
+          <sc-if value="{{ selTrial }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px">
+              <span style="font-size: 15px; line-height: 20px; font-weight: 600">What happens next</span>
+              <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px 12px; font-size: 15px; line-height: 20px">
+                <span class="ms fill" aria-hidden="true" style="font-size: 20px; color: #166534">play_circle</span><span><span style="font-weight: 600">Today</span> · full access, no payment</span>
+                <span class="ms" aria-hidden="true" style="font-size: 20px; color: #475569">event</span><span><span style="font-weight: 600">[Trial end date]</span> · the trial ends</span>
+                <span class="ms" aria-hidden="true" style="font-size: 20px; color: #475569">payments</span><span>After that, <span class="tnum" style="font-weight: 600">{{ afterTrial }}</span> through IremboPay to keep going</span>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ selPaid }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 8px; align-items: flex-start; padding: 0 4px; font-size: 15px; line-height: 20px; color: #475569"><span class="ms" aria-hidden="true" style="font-size: 20px">lock</span>You'll pay securely with IremboPay.</div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+      <div role="status" class="a-fade" style="position: absolute; left: 16px; right: 16px; bottom: 110px; min-height: 52px; border-radius: 14px; background: #0F172A; color: #FFFFFF; padding: 0 4px 0 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(15,23,42,0.18); z-index: 3">
+        <span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ toastText }}</span>
+        <button type="button" onClick="{{ undoRemove }}" style="height: 48px; border: 0; background: transparent; padding: 0 12px; color: #93C5FD; font-size: 15px; font-weight: 600">Undo</button>
+      </div>
+    </sc-if>
+    <div style="position: absolute; left: 0; right: 0; bottom: {{ kbdHeight }}; padding: 12px 16px {{ ctaPad }} 16px; display: flex; flex-direction: column; gap: 4px; opacity: {{ ctaOpacity }}; transition: opacity 200ms ease">
+      <div class="steps" role="img" aria-label="{{ stepText }}" style="margin: 0 4px 10px"><span class="steps-bars"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="5"><span style="background: {{ b.bg }}"></span></sc-for></span><span class="steps-txt">{{ stepShort }}</span></div>
+      <button type="button" onClick="{{ next }}" aria-disabled="{{ nextDisabled }}" class="tnum" style="width: 100%; height: 56px; border: 0; border-radius: 16px; background: {{ nextBg }}; color: {{ nextFg }}; font-size: 17px; font-weight: 600">{{ nextLabel }}</button>
+      <sc-if value="{{ showAltPay }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ openIrembo }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Pay RWF [total] now instead</button></sc-if>
+    </div>
+    <sc-if value="{{ kbdOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="kbd" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{ kbdHeight }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #475569"><span style="font-size: 13px; font-weight: 600">System keyboard</span><span style="font-size: 12px">{{ kbdLabel }}</span></div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ logoOpen }}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Cancel" onClick="{{ closeLogo }}" class="a-fade" style="position: absolute; inset: 0; border: 0; background: rgba(15,23,42,0.4); z-index: 5"></button>
+    <div class="a-sheet" style="position: absolute; left: 8px; right: 8px; bottom: 30px; display: flex; flex-direction: column; gap: 8px; z-index: 6">
+      <div style="border-radius: 16px; background: #FFFFFF; overflow: hidden">
+        <div style="padding: 12px 16px; text-align: center; font-size: 13px; line-height: 18px; color: #475569; border-bottom: 1px solid #E9ECF1">Square images look best. Up to 2 MB; we shrink bigger photos for you.</div>
+        <button type="button" onClick="{{ addLogo }}" style="width: 100%; height: 56px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; border-bottom: 1px solid #E9ECF1">Take photo</button>
+        <button type="button" onClick="{{ addLogo }}" style="width: 100%; height: 56px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; border-bottom: 1px solid #E9ECF1">Choose from Photos</button>
+        <button type="button" onClick="{{ addLogo }}" style="width: 100%; height: 56px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px">Choose a file</button>
+        <sc-if value="{{ hasLogo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ removeLogo }}" style="width: 100%; height: 56px; border: 0; border-top: 1px solid #E9ECF1; background: transparent; color: #DC2626; font-size: 17px">Remove logo</button></sc-if>
+      </div>
+      <button type="button" onClick="{{ closeLogo }}" style="height: 56px; border: 0; border-radius: 16px; background: #FFFFFF; color: #1D4ED8; font-size: 17px; font-weight: 600">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ iremboOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; background: rgba(15,23,42,0.4); z-index: 5"></div>
+    <div role="dialog" aria-label="IremboPay checkout" class="a-sheet" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; background: #FFFFFF; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; z-index: 6">
+      <div style="height: 20px; display: flex; justify-content: center; align-items: center"><span style="width: 36px; height: 5px; border-radius: 3px; background: #CBD5E1"></span></div>
+      <div style="height: 52px; padding: 0 8px; display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; align-items: center; border-bottom: 1px solid #E9ECF1">
+        <button type="button" onClick="{{ closeIrembo }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 500; text-align: left; padding: 0 8px">Close</button>
+        <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 15px; line-height: 20px; font-weight: 600">IremboPay</span><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: #475569"><span class="ms" aria-hidden="true" style="font-size: 14px">lock</span>Secure page</span></div>
+        <div></div>
+      </div>
+      <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+        <div style="flex: 1; border-radius: 16px; border: 2px dashed #CBD5E1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center">
+          <span class="ms" aria-hidden="true" style="font-size: 32px; color: #475569">web</span>
+          <span style="font-size: 17px; line-height: 22px; font-weight: 600">IremboPay's checkout loads here</span>
+          <span class="tnum" style="font-size: 15px; line-height: 20px; color: #475569">Their page, in an in-app browser, for invoice [number] · {{ dueValue }}. Umo doesn't draw or control it.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: #F7F8FA">
+          <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Prototype only · pretend IremboPay answers</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button type="button" onClick="{{ simPaid }}" style="height: 48px; border: 0; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CBD5E1; font-size: 15px; font-weight: 600">Paid</button>
+            <button type="button" onClick="{{ simFailed }}" style="height: 48px; border: 0; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CBD5E1; font-size: 15px; font-weight: 600">Failed</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPending }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" role="status" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; text-align: center">
+      <span class="spin" aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; border: 3px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Confirming your payment</span>
+      <span style="font-size: 15px; line-height: 20px; color: #475569">IremboPay usually answers in a few seconds. Don't pay again: we keep checking even if you close the app.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isActivating }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" aria-hidden="true" style="position: absolute; inset: 0; z-index: 7; -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px)"><div style="position: absolute; inset: 0; background: #FFFFFF; -webkit-mask-image: radial-gradient(900px at center, transparent 30%, #FFFFFF); mask-image: radial-gradient(900px at center, transparent 30%, #FFFFFF)"></div></div>
+    <div role="status" aria-live="polite" aria-label="{{ actAnnounce }}" style="position: absolute; left: 40px; right: 28px; top: 50%; height: 0; z-index: 8">
+      <div class="act-col" style="display: flex; flex-direction: column; gap: 16px; transform: translateY({{ actShift }})">
+        <sc-for list="{{ actRows }}" as="r" hint-placeholder-count="5">
+          <div class="act-row" style="display: flex; align-items: flex-start; gap: 12px; opacity: {{ r.opacity }}">
+            <span style="width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+              <sc-if value="{{ r.spin }}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; border: 2.5px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span></sc-if>
+              <sc-if value="{{ r.still }}" hint-placeholder-val="{{ true }}"><span class="ms" aria-hidden="true" style="font-size: 24px; color: {{ r.iconColor }}; font-variation-settings: 'FILL' {{ r.fill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ r.icon }}</span></sc-if>
+            </span>
+            <span style="font-size: 17px; line-height: 24px; font-weight: {{ r.weight }}; color: {{ r.color }}">{{ r.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; z-index: 9; background: #F7F8FA; display: flex; flex-direction: column">
+      <div style="padding: 62px 16px 0 16px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 600; color: #475569">{{ firstName }}</span>
+        <span style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Home</span>
+      </div>
+      <div style="margin: 16px 16px 112px 16px; flex: 1; border-radius: 16px; border: 2px dashed #CBD5E1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 32px; color: #475569">space_dashboard</span>
+        <span style="font-size: 17px; line-height: 22px; font-weight: 600">Your business is ready</span>
+        <a href="/home/Main.dc.html" style="margin-top: 8px; height: 48px; padding: 0 20px; border-radius: 14px; background: #2563EB; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Open Home</a>
+        <button type="button" onClick="{{ restart }}" style="margin-top: 8px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CBD5E1; padding: 0 20px; font-size: 15px; font-weight: 600; color: #1D4ED8">Replay setup</button>
+      </div>
+      <sc-if value="{{ showHomeToast }}" hint-placeholder-val="{{ true }}">
+        <div role="status" class="a-fade" style="position: absolute; left: 16px; right: 16px; bottom: 40px; border-radius: 14px; background: #0F172A; color: #FFFFFF; padding: 12px 16px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 8px 24px rgba(15,23,42,0.18)">
+          <span class="ms" aria-hidden="true" style="font-size: 22px; color: #86EFAC; font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24">check_circle</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="tnum" style="font-size: 15px; line-height: 20px; font-weight: 600">{{ homeToastTitle }}</span><span class="tnum" style="font-size: 13px; line-height: 18px; color: #CBD5E1">{{ homeToastSub }}</span></span>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+    <div class="a-fade" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; text-align: center">
+      <span class="ms" aria-hidden="true" style="font-size: 48px; color: #B91C1C">error</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Payment didn't go through</span>
+      <span style="font-size: 15px; line-height: 20px; color: #475569">You weren't charged. {{ savedText }}, so you can try again or pick another plan.</span>
+    </div>
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 30px; display: flex; flex-direction: column; gap: 4px">
+      <button type="button" onClick="{{ openIrembo }}" style="height: 56px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 600">Try again · RWF [total]</button>
+      <button type="button" onClick="{{ toPlan }}" style="height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Choose another plan</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'business', focus: null, list: [], cur: 0, copied: false, removed: null, bizName: 'Kigali Heights Lounge', tin: '108234567', logo: false, logoOpen: false, addr: 'KG 7 Ave, Kacyiru', bizPhone: '0788 123 456', email: 'hello@kigaliheights.rw', currency: 'RWF', momo: '', momoName: '', plan: null, irembo: false, outcome: null, act: 0, activating: false, homeToast: false };
+    this.init = { ...this.state };
+  }
+  componentWillUnmount() { [this.t1, this.tb, this.tr, this.th].concat(this.ta || []).forEach(clearTimeout); }
+  startActivation(extra) {
+    (this.ta || []).forEach(clearTimeout);
+    this.setState({ ...extra, irembo: false, focus: null, step: 'review', activating: true, act: 0 });
+    const first = 1400, each = 1200;
+    this.ta = [1, 2, 3, 4, 5].map((i) => setTimeout(() => this.setState({ act: i }), first + (i - 1) * each));
+    this.ta.push(setTimeout(() => { this.setState({ step: 'home', activating: false, homeToast: true }); this.th = setTimeout(() => this.setState({ homeToast: false }), 4000); }, first + 4 * each + 600));
+  }
+  renderVals() {
+    const s = this.state;
+    const FIELDS = ['bizName', 'tin', 'logo', 'addr', 'bizPhone', 'email', 'currency', 'momo', 'momoName'];
+    const blank = { bizName: '', tin: '', logo: false, addr: '', bizPhone: '', email: '', currency: 'RWF', momo: '', momoName: '' };
+    const draft = () => FIELDS.reduce((o, k) => { o[k] = s[k]; return o; }, {});
+    const initials = (n) => n.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
+    const fresh = { focus: null, copied: false, removed: null };
+    const steps = ['business', 'contact', 'list', 'plan', 'review'];
+    const stepNo = steps.indexOf(s.step) + 1;
+    const n = s.list.length;
+    const qty = Math.max(1, n);
+    const isNew = s.cur >= n;
+    const first = s.list[0] || draft();
+    const others = s.list.filter((_, i) => i !== s.cur);
+    const norm = (v) => v.trim().toLowerCase();
+    const tinOwner = others.find((b) => s.tin && b.tin === s.tin);
+    const emailOwner = others.find((b) => s.email.trim() && norm(b.email) === norm(s.email));
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim());
+    const plans = [
+      { id: 'a', name: 'Starter', cycle: 'month', desc: '[What this plan includes, from the server]', trial: '[N]-day free trial', hasTrial: true },
+      { id: 'b', name: 'Standard', cycle: 'month', desc: '[What this plan includes, from the server]', hasTrial: false },
+      { id: 'c', name: 'Premium', cycle: 'year', desc: '[What this plan includes, from the server]', hasTrial: false }
+    ];
+    const sel = plans.find((p) => p.id === s.plan) || null;
+    const okMap = {
+      business: s.bizName.trim().length >= 3 && s.tin.replace(/\D/g, '').length >= 3 && !tinOwner,
+      contact: s.addr.trim().length >= 3 && s.bizPhone.replace(/\D/g, '').length === 10 && emailOk && !emailOwner,
+      list: n >= 1, plan: !!sel, review: true
+    };
+    const can = okMap[s.step];
+    const f = s.focus;
+    const numeric = f === 'tin' || f === 'phone' || f === 'momo';
+    const kbd = f ? (numeric ? 291 : 336) : 0;
+    const kbdLabels = { name: 'Letters · Words capitalised · Next', tin: 'Number pad · accessory bar: ↑ ↓ Done', addr: 'Letters · address suggestions · Next', phone: 'Number pad · accessory bar: ↑ ↓ Done', email: 'Email keyboard · no autocorrect · Next', momo: 'Number pad · accessory bar: ↑ ↓ Done', momoName: 'Letters · Words capitalised · Done' };
+    const ring = (k) => f === k ? '2px #2563EB' : '1px #8190A5';
+    const bg = () => '#FFFFFF';
+    const focus = (k) => (e) => {
+      clearTimeout(this.tb); this.setState({ focus: k });
+      const el = e && e.target, sc = el && el.closest ? el.closest('.scroll') : null;
+      if (sc) setTimeout(() => {
+        const r = el.closest('.fld').getBoundingClientRect(), c = sc.getBoundingClientRect(), k2 = sc.offsetHeight / (c.height || 1);
+        const top = sc.scrollTop + (r.top - c.top) * k2 - (sc.clientHeight - r.height * k2) / 2;
+        sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }, 60);
+    };
+    const set = (k) => (e) => this.setState({ [k]: e.target.value });
+    const trialPlan = sel ? sel.hasTrial : false;
+    const plural = (k) => k + (k === 1 ? ' business' : ' businesses');
+    const commit = () => { const list = s.list.slice(); list[s.cur] = draft(); this.setState({ list, step: 'list', ...fresh }); };
+    const edit = (i) => () => this.setState({ ...s.list[i], cur: i, step: 'business', ...fresh });
+    const nextLabels = {
+      business: 'Next: contact and payments',
+      contact: 'Save business',
+      list: 'Choose a plan',
+      plan: sel ? 'Continue with ' + sel.name : 'Select a plan',
+      review: trialPlan ? 'Start free trial' : 'Pay RWF [total]'
+    };
+    const nextLabel = nextLabels[s.step] || 'Continue';
+    const showToast = s.step === 'list' && !!s.removed;
+    const ctaHeightExtra = (s.step === 'review' && trialPlan ? 52 : 0) + (showToast ? 60 : 0);
+    const inBizSteps = s.step === 'business' || s.step === 'contact';
+    const actLabels = ['Completing your onboarding', qty > 1 ? 'Creating and activating your ' + qty + ' businesses' : 'Creating and activating your business', 'Activating your subscription', 'Optimizing your dashboard for peak performance', 'Getting everything ready for you'];
+    const actIdx = Math.min(s.act, 4);
+    const heights = actLabels.map((t) => t.length > 34 ? 48 : 24);
+    const actRows = actLabels.map((text, i) => {
+      const done = s.act > i, now = !done && s.act === i;
+      return { text, spin: now, still: !now, icon: done ? 'check_circle' : 'radio_button_unchecked', fill: done ? 1 : 0, iconColor: done ? '#15803D' : '#8190A5', weight: now ? '600' : '400', color: done || now ? '#0F172A' : '#475569', opacity: String(Math.max(1 - Math.abs(i - actIdx) * 0.2, 0.2)) };
+    });
+    return {
+      inForm: steps.indexOf(s.step) >= 0,
+      isBusiness: s.step === 'business', isContact: s.step === 'contact', isList: s.step === 'list', isPlan: s.step === 'plan', isReview: s.step === 'review',
+      isPending: s.step === 'pending', isFailed: s.step === 'failed', isActivating: s.activating, ctaOpacity: s.activating ? '0' : '1', isHome: s.step === 'home',
+      backToSignUp: s.step === 'business' && n === 0, backInApp: !(s.step === 'business' && n === 0),
+      stepText: (inBizSteps && n > 0 ? 'Business ' + (s.cur + 1) : 'Business setup') + ' · step ' + stepNo + ' of 5', stepShort: stepNo + ' of 5',
+      bars: [1, 2, 3, 4, 5].map((i) => ({ bg: i <= stepNo ? '#1D4ED8' : 'rgba(15,23,42,0.14)' })),
+      back: () => {
+        if (s.step === 'business') this.setState({ step: 'list', ...fresh });
+        else if (s.step === 'contact') this.setState({ step: 'business', focus: null });
+        else if (s.step === 'list') this.setState({ ...s.list[n - 1], cur: n - 1, step: 'contact', ...fresh });
+        else this.setState({ step: steps[stepNo - 2], focus: null });
+      },
+      bizTitle: n === 0 ? 'About your business' : (isNew ? 'Add another business' : 'Edit business'),
+      bizName: s.bizName, tin: s.tin, addr: s.addr, bizPhone: s.bizPhone, email: s.email, momo: s.momo, momoName: s.momoName,
+      onName: set('bizName'), onTin: (e) => this.setState({ tin: e.target.value.replace(/\D/g, '').slice(0, 12) }), onAddr: set('addr'), onEmail: set('email'), onMomoName: set('momoName'),
+      onBizPhone: (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 10); this.setState({ bizPhone: [d.slice(0, 4), d.slice(4, 7), d.slice(7, 10)].filter(Boolean).join(' ') }); },
+      onMomo: (e) => this.setState({ momo: e.target.value.replace(/\D/g, '').slice(0, 8) }),
+      focusName: focus('name'), focusTin: focus('tin'), focusAddr: focus('addr'), focusPhone: focus('phone'), focusEmail: focus('email'), focusMomo: focus('momo'), focusMomoName: focus('momoName'),
+      blurField: () => { this.tb = setTimeout(() => this.setState({ focus: null }), 180); },
+      bgName: bg(), ringName: ring('name'), bgTin: bg(), bgAddr: bg(), ringAddr: ring('addr'), bgPhone: bg(), ringPhone: ring('phone'), bgEmail: bg(), bgMomo: bg(), ringMomo: ring('momo'), bgMomoName: bg(), ringMomoName: ring('momoName'),
+      tinCls: tinOwner ? 'err' : '', emailCls: emailOwner ? 'err' : '',
+      tinDup: !!tinOwner, tinRing: tinOwner ? '2px #B91C1C' : ring('tin'), tinRole: tinOwner ? 'alert' : 'note', tinHintColor: tinOwner ? '#B91C1C' : '#475569',
+      tinHint: tinOwner ? tinOwner.bizName + ' already uses this number. Each business needs its own.' : 'The 9-digit TIN from RRA, or your RDB registration number.',
+      emailDup: !!emailOwner, emailRing: emailOwner ? '2px #B91C1C' : ring('email'), emailRole: emailOwner ? 'alert' : 'note', emailHintColor: emailOwner ? '#B91C1C' : '#475569',
+      showEmailHint: n > 0 && (s.cur > 0 || !!emailOwner), emailHint: emailOwner ? emailOwner.bizName + ' already uses this email. Each business needs its own.' : 'Each business needs its own email.',
+      canRemove: !isNew && n > 1,
+      removeBiz: () => { const at = s.cur; this.setState({ list: s.list.filter((_, i) => i !== at), step: 'list', focus: null, copied: false, removed: { biz: s.list[at], at } }); clearTimeout(this.tr); this.tr = setTimeout(() => this.setState({ removed: null }), 5000); },
+      showToast, toastText: s.removed ? 'Removed ' + s.removed.biz.bizName : '',
+      undoRemove: () => { if (!s.removed) return; clearTimeout(this.tr); const list = s.list.slice(); list.splice(s.removed.at, 0, s.removed.biz); this.setState({ list, removed: null }); },
+      canCopy: s.step === 'contact' && s.cur > 0,
+      copyFrom: () => this.setState({ bizPhone: first.bizPhone, currency: first.currency, momo: first.momo, momoName: first.momoName, copied: true }),
+      copyIcon: s.copied ? 'check_circle' : 'content_copy', copyFill: s.copied ? 1 : 0, copyIconColor: s.copied ? '#166534' : '#1D4ED8', copyTitleColor: s.copied ? '#0F172A' : '#1D4ED8',
+      copyTitle: (s.copied ? 'Copied from ' : 'Copy from ') + first.bizName,
+      copySub: s.copied ? 'Change anything that is different here.' : 'Phone, currency and MoMo. Address and email stay this business’s own.',
+      bizList: s.list.map((b, i) => ({ name: b.bizName, initials: initials(b.bizName), meta: 'TIN ' + b.tin + ' · ' + b.addr, aria: 'Edit ' + b.bizName, tileBg: b.logo ? '#1E2A6E' : '#E9ECF1', tileInk: b.logo ? '#EFBE35' : '#475569', edit: edit(i) })),
+      addBusiness: () => this.setState({ ...blank, cur: n, step: 'business', ...fresh }),
+      toList: () => this.setState({ step: 'list', ...fresh }),
+      hasLogo: s.logo, logoTitle: s.logo ? 'Logo added' : 'Add your logo', logoSub: s.logo ? 'Shown on receipts and the POS. Tap it to change or remove it.' : 'Optional. Shown on receipts and the POS; until then we use your initials.', logoAria: s.logo ? 'Change logo' : 'Add logo, optional', logoBorder: s.logo ? '0' : '2px dashed #8190A5', logoBg: s.logo ? '#1E2A6E' : '#FFFFFF', logoInk: s.logo ? '#EFBE35' : '#475569', logoBadgeIcon: s.logo ? 'edit' : 'photo_camera', bizInitials: s.bizName.trim() ? initials(s.bizName) : '', removeLogo: () => this.setState({ logo: false, logoOpen: false }),
+      logoOpen: s.logoOpen, openLogo: () => this.setState({ logoOpen: true, focus: null }), closeLogo: () => this.setState({ logoOpen: false }), addLogo: () => this.setState({ logo: true, logoOpen: false }),
+      currencies: ['RWF', 'USD', 'More'].map((c) => { const on = s.currency === c; return { label: c, checked: on ? 'true' : 'false', bg: on ? '#2563EB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0F172A', weight: on ? '600' : '500', pick: () => this.setState({ currency: c === 'More' ? s.currency : c }) }; }),
+      forCount: 'Priced for ' + plural(qty), bizNames: s.list.map((b) => b.bizName).join(', '),
+      plans: plans.map((p) => { const on = s.plan === p.id; return { ...p, price: (qty > 1 ? 'RWF [total]' : 'RWF [price]') + ' / ' + p.cycle, hasEach: qty > 1, each: 'RWF [price per business] × ' + qty, checked: on ? 'true' : 'false', bg: on ? '#EFF6FF' : '#FFFFFF', ring: on ? '2px #2563EB' : '1px #8190A5', icon: on ? 'check_circle' : 'radio_button_unchecked', fill: on ? 1 : 0, iconColor: on ? '#2563EB' : '#8190A5', pick: () => this.setState({ plan: p.id }) }; }),
+      selName: sel ? sel.name : '', selTrial: trialPlan, selPaid: !trialPlan,
+      reviewTitle: trialPlan ? 'Start your free trial' : 'Review and pay',
+      bizCountLabel: qty > 1 ? plural(qty) : 'Business', bizRows: s.list.map((b) => ({ name: b.bizName })),
+      priceLabel: 'Plan · ' + plural(qty),
+      afterTrial: 'RWF [price] / [cycle]' + (qty > 1 ? ' for ' + plural(qty) : ''),
+      dueLabel: trialPlan ? 'Due today' : 'Total today', dueValue: trialPlan ? 'RWF 0' : 'RWF [total]',
+      firstName: first.bizName,
+      savedText: qty > 1 ? 'Your ' + qty + ' businesses are saved' : 'Your business details are saved',
+      showAltPay: s.step === 'review' && trialPlan,
+      kbdOpen: kbd > 0, kbdHeight: kbd + 'px', kbdLabel: kbdLabels[f] || '', ctaPad: kbd > 0 ? '12px' : '34px',
+      scrollBottom: (kbd + (kbd > 0 ? 80 : 102) + ctaHeightExtra + 32) + 'px',
+      nextLabel, nextBg: can ? '#2563EB' : '#FFFFFF', nextFg: can ? '#FFFFFF' : '#475569', nextDisabled: can ? 'false' : 'true',
+      next: () => {
+        if (!can) return;
+        if (s.step === 'contact') { commit(); return; }
+        if (s.step === 'review') { if (trialPlan) this.startActivation({ outcome: 'trial' }); else this.setState({ irembo: true }); return; }
+        this.setState({ step: steps[stepNo], ...fresh });
+      },
+      iremboOpen: s.irembo,
+      openIrembo: () => this.setState({ irembo: true, step: s.step === 'failed' ? 'review' : s.step }),
+      closeIrembo: () => { this.setState({ irembo: false, step: 'pending' }); this.t1 = setTimeout(() => { if (this.state.outcome === 'paid') this.startActivation({}); else this.setState({ step: 'failed' }); }, 1500); },
+      simPaid: () => this.startActivation({ outcome: 'paid' }),
+      simFailed: () => { this.setState({ irembo: false, outcome: 'failed', step: 'pending' }); this.t1 = setTimeout(() => this.setState({ step: 'failed' }), 1500); },
+      toPlan: () => this.setState({ step: 'plan', outcome: null }),
+      actRows, actShift: (-(heights.slice(0, actIdx).reduce((x, y) => x + y + 16, 0)) - 12) + 'px', actAnnounce: actLabels[actIdx] || actLabels[4],
+      showHomeToast: s.homeToast,
+      homeToastTitle: s.outcome === 'trial' ? 'Free trial started' : 'Payment received · RWF [total]',
+      homeToastSub: s.outcome === 'trial' ? 'Full access until [trial end date].' : 'Invoice [number] is in Administration.',
+      restart: () => { [this.t1, this.tr, this.th].concat(this.ta || []).forEach(clearTimeout); this.setState({ ...this.init }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

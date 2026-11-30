@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New stock adjustment</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="inv.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pick{width:100%;min-height:60px;border:0;border-radius:16px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #A1A1AA;padding:8px 12px 8px 16px;display:flex;align-items:center;gap:12px;text-align:left;color:#09090B;box-sizing:border-box}
+.pick .pl{font-size:12px;line-height:16px;font-weight:600;color:#52525B}
+.pick .pv{font-size:17px;line-height:22px;font-weight:500}
+.lbl{font-size:12px;line-height:16px;font-weight:600;color:#52525B}
+</style>
+</helmet>
+<div class="screen" style="display: flex; flex-direction: column">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="pushbar"><a href="Movements.dc.html" aria-label="Back to Stock adjustments" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a></div>
+  <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">New stock adjustment</h1>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B">Enter what is on the shelf. The difference is saved as the adjustment.</span>
+    </div>
+    <button type="button" onClick="{{ openDate }}" class="pick" aria-label="{{ dateAria }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">calendar_today</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="pl">Date</span><span class="pv tnum">{{ dateText }}</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+
+    <sc-for list="{{ entries }}" as="e" hint-placeholder-count="2">
+      <div class="card" style="padding: 12px 12px 14px 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 8px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ e.name }}</span><span class="tnum" style="font-size: 14px; line-height: 19px; color: #52525B">System quantity {{ e.system }}</span></span><button type="button" onClick="{{ e.remove }}" aria-label="{{ e.removeAria }}" class="rmbtn" style="margin-top: -2px"><span class="ms" aria-hidden="true">delete</span></button></div>
+
+        <sc-if value="{{ e.isPlain }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px">Physical quantity</span><span style="font-size: 13px; line-height: 18px; color: #52525B">What you counted, in pc</span></span><span class="step"><button type="button" onClick="{{ e.dec }}" aria-label="One fewer" class="{{ e.decCls }}"><span class="ms" aria-hidden="true">remove</span></button><span class="sv">{{ e.counted }}</span><button type="button" onClick="{{ e.inc }}" aria-label="One more"><span class="ms" aria-hidden="true">add</span></button></span></div>
+        </sc-if>
+
+        <sc-if value="{{ e.isPortion }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 17px; line-height: 22px">Full pc (sealed)</span><span class="step"><button type="button" onClick="{{ e.decSealed }}" aria-label="One fewer sealed" class="{{ e.decSealedCls }}"><span class="ms" aria-hidden="true">remove</span></button><span class="sv">{{ e.sealed }}</span><button type="button" onClick="{{ e.incSealed }}" aria-label="One more sealed"><span class="ms" aria-hidden="true">add</span></button></span></div>
+            <sc-if value="{{ e.hasOpen }}" hint-placeholder-val="{{ true }}">
+              <div style="border-radius: 14px; background: #F4F4F5; padding: 10px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 600">Open 1</span><button type="button" onClick="{{ e.removeOpen }}" aria-label="Remove open 1" class="rmbtn" style="width: 36px; height: 36px; border-radius: 10px"><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></button></div>
+                <div role="radiogroup" aria-label="How to count open 1" class="seg" style="background: #E4E4E7"><button type="button" role="radio" aria-checked="{{ e.weighChecked }}" onClick="{{ e.toWeigh }}" class="{{ e.weighCls }}">Weigh it</button><button type="button" role="radio" aria-checked="{{ e.countChecked }}" onClick="{{ e.toCount }}" class="{{ e.countCls }}">Count portions left</button></div>
+                <sc-if value="{{ e.isWeigh }}" hint-placeholder-val="{{ true }}"><label class="{{ e.gCls }}"><span class="ms fld-ic" aria-hidden="true">scale</span><span class="fld-body"><input placeholder="e.g. 700" class="fld-in tnum" type="text" inputmode="numeric" value="{{ e.grams }}" onInput="{{ e.onGrams }}"><span class="fld-lbl">Open 1: weight on the scale (g)</span></span></label></sc-if>
+                <sc-if value="{{ e.isCountMode }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 15px; line-height: 20px">Shots left</span><span class="step" style="background: #FFFFFF"><button type="button" onClick="{{ e.decLeft }}" aria-label="One fewer left"><span class="ms" aria-hidden="true">remove</span></button><span class="sv">{{ e.left }}</span><button type="button" onClick="{{ e.incLeft }}" aria-label="One more left"><span class="ms" aria-hidden="true">add</span></button></span></div></sc-if>
+                <span aria-live="polite" class="{{ e.openHelpCls }}" style="padding: 0"><span class="ms" aria-hidden="true">{{ e.openHelpIcon }}</span>{{ e.openHelp }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ e.noOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="border-radius: 14px; background: #FFFBEB; padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start"><span class="ms" aria-hidden="true" style="font-size: 18px; color: #B45309">warning</span><span style="flex: 1; font-size: 14px; line-height: 19px; color: #78350F">The system expects an open one with 18 Shot left. Add it, or leave it out if it is finished: it will then be taken off the stock.</span></div>
+              <button type="button" onClick="{{ e.addOpen }}" class="tlink" style="align-self: flex-start; padding-left: 0"><span class="ms" aria-hidden="true">add</span>Add an open pc</button>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <div class="tnum" style="border-top: 1px solid #E4E4E7; padding-top: 10px; display: flex; align-items: baseline; gap: 8px; font-size: 15px; line-height: 20px"><span style="flex: 1; color: #52525B">{{ e.countedLine }}</span><span style="font-weight: 600; color: {{ e.changeColor }}">Change {{ e.change }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label class="{{ e.reasonCls }}"><span class="fld-body"><input placeholder="e.g. Broken, not recorded" class="fld-in" type="text" value="{{ e.reason }}" onInput="{{ e.onReason }}"><span class="fld-lbl">Reason</span></span></label>
+          <sc-if value="{{ e.reasonErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Reason is required.</span></sc-if>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="display: flex; align-items: center; padding: 0 4px">
+      <button type="button" onClick="{{ addEntry }}" class="tlink" style="padding-left: 0"><span class="ms" aria-hidden="true">add</span>Add entry</button>
+    </div>
+    <span class="tnum" style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #52525B">Total entries: {{ total }}</span>
+  </div>
+  <div class="stickybar"><button type="button" onClick="{{ save }}" class="btn pri tnum" style="width: 100%">{{ cta }}</button></div>
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isDate }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ dateLabel }}" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ dateLabel }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="padding-bottom: {{ rg.padB }}; gap: 24px">
+        <div role="radiogroup" aria-label="Quick dates" class="ptiles"><sc-for list="{{ days }}" as="p" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" class="{{ p.cls }}"><span class="ptl">{{ p.label }}</span><span class="pts tnum">{{ p.span }}</span><span class="ms fill ptk" aria-hidden="true">check_circle</span></button></sc-for></div>
+        <section aria-label="{{ rg.title }}" style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps" style="padding: 0 4px"><span>{{ rg.title }}</span></div>
+          <div class="{{ rg.cardCls }}">
+            <sc-if value="{{ rg.isRange }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ rg.editFrom }}" aria-expanded="{{ rg.fromExp }}" aria-label="{{ rg.fromAria }}" class="rrow"><span style="flex: 1">{{ rg.fromLabel }}</span><span class="{{ rg.fromPill }}">{{ rg.fromText }}</span></button>
+            <sc-if value="{{ rg.fromOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+            </sc-if>
+            <button type="button" onClick="{{ rg.editTo }}" aria-expanded="{{ rg.toExp }}" aria-label="{{ rg.toAria }}" class="rrow" style="border-top: {{ rg.toSep }}"><span style="flex: 1">{{ rg.toLabel }}</span><span class="{{ rg.toPill }}">{{ rg.toText }}</span></button>
+            <sc-if value="{{ rg.toOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+          </div>
+        </section>
+      </div>
+      <sc-if value="{{ rg.dirty }}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px 34px 16px; flex-shrink: 0"><button type="button" onClick="{{ rg.apply }}" class="btn pri tnum" style="width: 100%">{{ rg.cta }}</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade" style="bottom: 104px"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: {{ toastColor }}">{{ toastIcon }}</span><span class="tnum" style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["live","errors","openMissing","countPortions"],"default":"live","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    this.state = {
+      rg: { from: { y: 2026, m: 11, d: 1 }, to: { y: 2026, m: 11, d: 28 }, edit: null, dirty: false }, customLabel: '', sheet: null, day: 'today', entries: [
+        { id: 'mutzig', name: 'Mützig 33 cl', kind: 'plain', system: 9, counted: 7, reason: v === 'errors' ? '' : 'Two broken bottles, not recorded' },
+        { id: 'redlabel', name: 'Red Label 75 cl', kind: 'portion', system: 0.61, sealed: 0, open: v !== 'openMissing', mode: v === 'countPortions' ? 'count' : 'weigh', grams: '900', left: 16, reason: v === 'errors' ? '' : 'Counted by weight' }
+      ],
+      tried: v === 'errors', toast: null, toastErr: false
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t2); }
+  showToast(t, err) { clearTimeout(this.t2); this.setState({ toast: t, toastErr: !!err }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  fq(n) { const r = Math.round(Math.abs(n) * 100) / 100; return (n < 0 ? '−' : (n > 0 ? '+' : '')) + r.toLocaleString('en-US') + ' pc'; }
+  renderVals() {
+    const s = this.state;
+    const FULL = 1240, EMPTY = 520, LIQ = FULL - EMPTY, SHOTS = 30;
+    const entries = s.entries.map((e, i) => {
+      const set = (patch) => this.setState({ entries: this.state.entries.map((x, j) => j === i ? { ...x, ...patch } : x) });
+      let counted = e.counted, openHelp = '', openHelpIcon = 'scale', openHelpCls = 'help', gBad = false;
+      if (e.kind === 'portion') {
+        let frac = 0;
+        if (e.open && e.mode === 'weigh') {
+          const g = parseInt((e.grams || '').replace(/\D/g, '') || '0', 10);
+          if (g > FULL) { openHelp = 'Heavier than a full one (' + FULL.toLocaleString('en-US') + ' g). Check the number.'; openHelpIcon = 'error'; openHelpCls = 'help err'; gBad = true; }
+          else if (g && g < EMPTY) { openHelp = 'Lighter than an empty one (' + EMPTY + ' g). Check the number.'; openHelpIcon = 'error'; openHelpCls = 'help err'; gBad = true; }
+          else if (g) { frac = (g - EMPTY) / LIQ; openHelp = Math.round(frac * 100) + '% of a full one · ' + (g - EMPTY) + ' g of content'; openHelpIcon = 'check_circle'; openHelpCls = 'help ok'; }
+        }
+        if (e.open && e.mode === 'count') { frac = e.left / SHOTS; openHelp = e.left + ' Shot left'; openHelpIcon = 'check_circle'; openHelpCls = 'help ok'; }
+        counted = e.sealed + frac;
+      }
+      const change = Math.round((counted - e.system) * 1000) / 1000;
+      const reasonBad = s.tried && !e.reason.trim();
+      return {
+        name: e.name, system: e.kind === 'portion' ? '0 full + 1 open (' + Math.round(e.system * SHOTS) + ' Shot)' : e.system + ' pc', isPlain: e.kind === 'plain', isPortion: e.kind === 'portion',
+        counted: String(e.counted), decCls: e.counted <= 0 ? 'dis' : '', dec: () => set({ counted: Math.max(0, e.counted - 1) }), inc: () => set({ counted: e.counted + 1 }),
+        sealed: String(e.sealed || 0), decSealedCls: !e.sealed ? 'dis' : '', decSealed: () => set({ sealed: Math.max(0, (e.sealed || 0) - 1) }), incSealed: () => set({ sealed: (e.sealed || 0) + 1 }),
+        hasOpen: e.kind === 'portion' && e.open, noOpen: e.kind === 'portion' && !e.open, addOpen: () => set({ open: true, grams: '' }), removeOpen: () => set({ open: false }),
+        weighChecked: e.mode === 'weigh' ? 'true' : 'false', countChecked: e.mode === 'count' ? 'true' : 'false', weighCls: e.mode === 'weigh' ? 'on' : '', countCls: e.mode === 'count' ? 'on' : '',
+        toWeigh: () => set({ mode: 'weigh' }), toCount: () => set({ mode: 'count' }), isWeigh: e.mode === 'weigh', isCountMode: e.mode === 'count',
+        grams: e.grams, onGrams: (ev) => set({ grams: ev.target.value }), gCls: gBad ? 'fld err' : 'fld', left: String(e.left || 0), decLeft: () => set({ left: Math.max(0, (e.left || 0) - 1) }), incLeft: () => set({ left: Math.min(SHOTS - 1, (e.left || 0) + 1) }),
+        openHelp, openHelpIcon, openHelpCls,
+        countedLine: 'Counted ' + (Math.round(counted * 100) / 100).toLocaleString('en-US') + ' pc', change: this.fq(change), changeColor: change < 0 ? '#B91C1C' : (change > 0 ? '#166534' : '#52525B'),
+        reason: e.reason, onReason: (ev) => set({ reason: ev.target.value }), reasonCls: reasonBad ? 'fld err' : 'fld', reasonErr: reasonBad,
+        remove: () => this.setState({ entries: this.state.entries.filter((x, j) => j !== i) }), removeAria: 'Remove ' + e.name, gBad
+      };
+    });
+    const n = s.entries.length;
+    return {
+      entries, total: String(n), cta: 'Adjust stock · ' + n + (n === 1 ? ' product' : ' products'),
+      
+      addEntry: () => this.showToast('Opens the product picker. Each product can be counted once per count.'), scan: () => this.showToast('Opens the camera to scan a barcode.'),
+      save: () => {
+        if (s.entries.some((e) => !e.reason.trim())) { this.setState({ tried: true }); return; }
+        if (entries.some((e) => e.gBad)) { this.showToast('Finish counting the full and open units before saving.', true); return; }
+        this.showToast('Stock adjustment recorded successfully.');
+      },
+      dateLabel: 'Date', dateText: s.day === 'custom' ? s.customLabel : ({ today: 'Today · Sat 28/11', yesterday: 'Yesterday · Fri 27/11', thu: 'Thursday · Thu 26/11' })[s.day], dateAria: 'Date, ' + (s.day === 'custom' ? s.customLabel : s.day) + '. Change',
+      openDate: () => this.setState({ sheet: 'date', rg: { ...this.state.rg, edit: null, dirty: false } }), isDate: s.sheet === 'date', showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      days: [['today', 'Today', 'Sat 28/11'], ['yesterday', 'Yesterday', 'Fri 27/11'], ['thu', 'Thursday', 'Thu 26/11']].map((d) => ({ label: d[1], span: d[2], checked: s.day === d[0] ? 'true' : 'false', cls: s.day === d[0] ? 'ptile on' : 'ptile', pick: () => this.setState({ day: d[0], sheet: null }) })),
+      rg: this.rangeVals({ single: true, active: s.day === 'custom', patch: { day: 'custom' }, ctaPrefix: 'Use ' }),
+      hasToast: !!s.toast, toast: s.toast, toastIcon: s.toastErr ? 'error' : 'check_circle', toastColor: s.toastErr ? '#F87171' : '#4ADE80'
+    };
+  }
+  ymd(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  dim(y, m) { return new Date(y, m, 0).getDate(); }
+  setRange(field, patch) {
+    const rg = this.state.rg;
+    const MAX = { y: 2026, m: 11, d: 28 }, MIN = { y: 2024, m: 1, d: 1 };
+    let o = { ...rg[field], ...patch };
+    o.d = Math.min(o.d, this.dim(o.y, o.m));
+    if (this.ymd(o) > this.ymd(MAX)) o = { ...MAX };
+    if (this.ymd(o) < this.ymd(MIN)) o = { ...MIN };
+    const next = { ...rg, [field]: o, dirty: true };
+    if (field === 'from' && this.ymd(o) > this.ymd(rg.to)) next.to = { ...o };
+    if (field === 'to' && this.ymd(o) < this.ymd(rg.from)) next.from = { ...o };
+    this.setState({ rg: next });
+  }
+  wheelLook(t, off, future, pick) { const l = off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)']; return { t, fs: l[0], fg: future && off !== 0 ? '#D4D4D8' : l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; }
+  wheelBlank() { return { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} }; }
+  rangeVals(opt) {
+    const rg = this.state.rg;
+    const single = !!opt.single;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MON3 = MONTHS.map((x) => x.slice(0, 3));
+    const fmtPill = (o) => o.d + ' ' + MON3[o.m - 1] + ' ' + o.y;
+    const fmtShort = (o) => o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '');
+    const field = rg.edit === 'from' ? 'from' : 'to';
+    const cur = rg[field];
+    const offs = [-2, -1, 0, 1, 2];
+    const dimC = this.dim(cur.y, cur.m);
+    const days = offs.map((o) => { const d = ((cur.d - 1 + o) % dimC + dimC) % dimC + 1; return this.wheelLook(String(d), o, this.ymd({ y: cur.y, m: cur.m, d }) > 20261128, () => this.setRange(field, { d })); });
+    const months = offs.map((o) => { const m = ((cur.m - 1 + o) % 12 + 12) % 12 + 1; return this.wheelLook(MONTHS[m - 1], o, cur.y * 100 + m > 202611, () => this.setRange(field, { m })); });
+    const years = offs.map((o) => { const y = cur.y + o; return y < 2024 ? this.wheelBlank() : this.wheelLook(String(y), o, y > 2026, () => this.setRange(field, { y })); });
+    const f = rg.from, t = rg.to;
+    const nDays = Math.round((new Date(t.y, t.m - 1, t.d) - new Date(f.y, f.m - 1, f.d)) / 86400000) + 1;
+    const WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const label = single ? WK[new Date(t.y, t.m - 1, t.d).getDay()] + ' ' + fmtShort(t) : (this.ymd(f) === this.ymd(t) ? fmtShort(f) : fmtShort(f) + ' – ' + fmtShort(t));
+    const fromL = opt.fromLabel || 'From', toL = single ? 'Date' : (opt.toLabel || 'To');
+    const editField = (k) => () => this.setState({ rg: { ...this.state.rg, edit: this.state.rg.edit === k ? null : k } });
+    return {
+      title: single ? 'Pick a date' : 'Custom range', isRange: !single, fromLabel: fromL, toLabel: toL, toSep: single ? '0' : '1px solid #E4E4E7',
+      cardCls: opt.active && !rg.dirty ? 'rcard on' : 'rcard',
+      fromText: fmtPill(f), toText: fmtPill(t), fromOpen: rg.edit === 'from', toOpen: rg.edit === 'to', fromExp: rg.edit === 'from' ? 'true' : 'false', toExp: rg.edit === 'to' ? 'true' : 'false',
+      fromPill: rg.edit === 'from' ? 'dpill tnum on' : 'dpill tnum', toPill: rg.edit === 'to' ? 'dpill tnum on' : 'dpill tnum',
+      fromAria: fromL + ', ' + fmtPill(f), toAria: toL + ', ' + fmtPill(t), wheelAria: (rg.edit === 'from' ? fromL : toL) + ' date',
+      days, months, years, editFrom: editField('from'), editTo: editField('to'),
+      dirty: rg.dirty, padB: rg.dirty ? '8px' : '34px', label, nDays,
+      cta: single ? (opt.ctaPrefix || 'Show as of ') + label : 'Show ' + label + ' · ' + nDays + (nDays === 1 ? ' day' : ' days'),
+      apply: () => this.setState({ ...(opt.patch || { period: 'custom' }), customLabel: label, rg: { ...this.state.rg, edit: null, dirty: false }, sheet: null })
+    };
+  }
+  yearVals(cur, set) {
+    const YS = ['', '2026', '2025', '2024', '2023', '2022'];
+    const idx = Math.max(0, YS.indexOf(cur || ''));
+    const open = !!this.state.yearOpen;
+    const cells = [-2, -1, 0, 1, 2].map((o) => { const i = idx + o; if (i < 0 || i >= YS.length) return this.wheelBlank(); const v = YS[i]; return this.wheelLook(v || 'Any year', o, false, () => set(v)); });
+    return { open, exp: open ? 'true' : 'false', toggle: () => this.setState({ yearOpen: !open }), text: cur || 'Any year', pill: open ? 'dpill tnum on' : 'dpill tnum', aria: 'Year, ' + (cur || 'any year'), cells };
+  }
+}
+</script>
+</body>
+</html>

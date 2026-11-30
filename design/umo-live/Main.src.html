@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Start here</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.go{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:#FFFFFF;color:#0F172A;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,0.08),0 8px 20px rgba(15,23,42,0.14);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1)}
+.go:active{transform:scale(0.97)}
+.go .ic{flex-shrink:0;width:44px;height:44px;border-radius:12px;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center}
+.go .ic .ms{font-size:24px}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; background: #3751B2; font-family: Inter, -apple-system, system-ui, sans-serif; color: #FFFFFF">
+  <div role="img" aria-label="Umo" style="position: absolute; left: 24px; top: 96px; width: 120px; height: 91px">
+    <div style="position: absolute; left: 0; top: 0; width: 120px; height: 80px; overflow: hidden"><img src="/_blob/44907afb083956fd5da9e1e20b6e656c" alt="" style="position: absolute; left: 0; top: 0; width: 120px; height: 91px"></div>
+    <img src="/_blob/a7d7e353834f79636c1cba5b40385f99" alt="" style="position: absolute; inset: 0; width: 120px; height: 91px">
+    <img src="/_blob/3f3693b366d0991a0dfa82acfe839791" alt="" style="position: absolute; inset: 0; width: 120px; height: 91px">
+  </div>
+  <div style="position: absolute; left: 24px; right: 24px; top: 214px; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 36px; line-height: 40px; font-weight: 800; letter-spacing: -0.03em">Umo Bars Portal</span>
+    <span style="font-size: 17px; line-height: 24px; color: rgba(255,255,255,0.85)">The whole app, linked together. Pick who you are and tap through it like the real thing.</span>
+  </div>
+  <div style="position: absolute; left: 16px; right: 16px; top: 380px; display: flex; flex-direction: column; gap: 12px">
+    <a href="/auth/Main.dc.html" class="go"><span class="ic"><span class="ms" aria-hidden="true">storefront</span></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Business owner</span><span style="font-size: 14px; line-height: 19px; color: #475569">Splash, welcome and sign in, then Home</span></span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #94A3B8">chevron_right</span></a>
+    <a href="/home/Main.dc.html" class="go"><span class="ic"><span class="ms" aria-hidden="true">home</span></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Straight to Home</span><span style="font-size: 14px; line-height: 19px; color: #475569">Already signed in as the owner</span></span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #94A3B8">chevron_right</span></a>
+    <a href="/staff/Main.dc.html" class="go"><span class="ic"><span class="ms" aria-hidden="true">support_agent</span></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Umo staff</span><span style="font-size: 14px; line-height: 19px; color: #475569">Staff home, customers, plans, apps and resources</span></span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #94A3B8">chevron_right</span></a>
+  </div>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 48px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 19px; color: rgba(255,255,255,0.85)"><span class="ms" aria-hidden="true" style="font-size: 20px">dialpad</span><span>The passcode in every passcode sheet is 2580. Sign in with the number and password already filled in.</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

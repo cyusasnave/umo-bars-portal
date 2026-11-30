@@ -1,0 +1,256 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-28T14:10:00Z"
+  },
+  "title": "Umo Bars Portal · 1 Splash & auth",
+  "launch": {
+    "view": "canvas",
+    "page": "flows"
+  },
+  "pages": [
+    {
+      "id": "flows",
+      "name": "Prototype flows"
+    },
+    {
+      "id": "states",
+      "name": "States & device checks"
+    },
+    {
+      "id": "specs",
+      "name": "Specs"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "1 · Launch, splash, welcome",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "SignIn.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "2 · Sign in",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "FirstSignIn.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "3 · First sign-in",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Unlock.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "4 · Unlock with passcode",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Recovery.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "5 · Forgot password",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "SignUp.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "6 · Create an account",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Setup.dc.html": {
+      "x": 2838,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "7 · Set up the business",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "SplashStoryboard.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1720,
+      "h": 960,
+      "title": "Splash storyboard",
+      "page": "states"
+    },
+    "AccountLocked.dc.html": {
+      "x": 0,
+      "y": 1080,
+      "w": 393,
+      "h": 852,
+      "title": "Account locked",
+      "page": "states"
+    },
+    "NoBusiness.dc.html": {
+      "x": 473,
+      "y": 1080,
+      "w": 393,
+      "h": 852,
+      "title": "No business yet",
+      "page": "states"
+    },
+    "SessionExpiry.dc.html": {
+      "x": 946,
+      "y": 1080,
+      "w": 393,
+      "h": 852,
+      "title": "Session about to expire",
+      "page": "states"
+    },
+    "SignInSE.dc.html": {
+      "x": 1419,
+      "y": 1080,
+      "w": 375,
+      "h": 667,
+      "title": "Check · iPhone SE",
+      "page": "states"
+    },
+    "SignInAndroid.dc.html": {
+      "x": 1874,
+      "y": 1080,
+      "w": 412,
+      "h": 915,
+      "title": "Check · Android",
+      "page": "states"
+    },
+    "SignInLargeText.dc.html": {
+      "x": 2366,
+      "y": 1080,
+      "w": 393,
+      "h": 852,
+      "title": "Check · largest text",
+      "page": "states"
+    },
+    "ErrorStates.dc.html": {
+      "x": 0,
+      "y": 2115,
+      "w": 2240,
+      "h": 900,
+      "title": "Error states",
+      "page": "states"
+    },
+    "Specs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1400,
+      "h": 3050,
+      "title": "Specs",
+      "page": "specs"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "SignIn.dc.html",
+    "FirstSignIn.dc.html",
+    "Unlock.dc.html",
+    "Recovery.dc.html",
+    "SignUp.dc.html",
+    "Setup.dc.html",
+    "SplashStoryboard.dc.html",
+    "AccountLocked.dc.html",
+    "NoBusiness.dc.html",
+    "SessionExpiry.dc.html",
+    "SignInSE.dc.html",
+    "SignInAndroid.dc.html",
+    "SignInLargeText.dc.html",
+    "ErrorStates.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "flowsTitle": {
+      "x": 0,
+      "y": -300,
+      "text": "Splash & auth · press Play on any flow",
+      "kind": "title1",
+      "maxW": 3231,
+      "page": "flows"
+    },
+    "nMain": {
+      "x": 0,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "Plays the native launch, then the splash (mark springs in, sun rises behind it), then hands off to Welcome at 1.1 s. Language opens a sheet. Get started opens Sign in (flow 2), which links to Create an account (flow 6). Press Play again to replay."
+    },
+    "nSignIn": {
+      "x": 473,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "Fields are real: tap one to see where the keyboard sits. Sign in and you're in: the app opens the active business, even when the account has several; switching comes later from the profile. No passcode step here: existing accounts already have one, the same 4 digits as on the POS."
+    },
+    "nFirst": {
+      "x": 946,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "An account created by an admin with the default password. Tap the code suggestion above the keyboard, or type 482913; any other code shows the error. Then choose a password and a passcode."
+    },
+    "nUnlock": {
+      "x": 1419,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "Returning on this phone. 1234 unlocks; anything else shakes and counts down tries. Forgot passcode walks the SMS reset."
+    },
+    "nRecovery": {
+      "x": 1892,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "Phone, code (482913 or the suggestion), new password, back to sign in."
+    },
+    "nSignUp": {
+      "x": 2365,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "Five short steps: name, phone, password, code, passcode. Ends by handing over to business setup."
+    },
+    "nSetup": {
+      "x": 2838,
+      "y": 940,
+      "w": 393,
+      "page": "flows",
+      "fill": "blue",
+      "text": "Business, contact and payments, your businesses, plan, review. Add as many businesses as you run; each gets the same two steps, and the plan is priced for that number, so nobody types a count. Pay opens the IremboPay page in an in-app browser; tap Paid there (or start a trial) and the portal’s activation steps run over a blur, then Home opens by itself. Plan names and prices are placeholders until real plans load from the server."
+    },
+    "nChecks": {
+      "x": 2839,
+      "y": 1080,
+      "w": 360,
+      "page": "states",
+      "fill": "blue",
+      "text": "Device checks. iPhone SE: the subtitle hides while the keyboard is up so both fields stay visible. Android: Gboard with Google autofill above the keys; system back gesture returns to Welcome. Largest text: cards and the button grow, nothing is cut, the form scrolls."
+    }
+  },
+  "designSystems": []
+}

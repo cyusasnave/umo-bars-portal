@@ -1,0 +1,582 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T15:00:00Z"
+  },
+  "title": "Umo Bars Portal · 8 Staff only",
+  "launch": {
+    "view": "canvas",
+    "page": "flows"
+  },
+  "pages": [
+    {
+      "id": "flows",
+      "name": "Prototype"
+    },
+    {
+      "id": "states",
+      "name": "Screens and states"
+    },
+    {
+      "id": "specs",
+      "name": "Specs"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Staff home",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Customers.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Customers",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Plans.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plans · list and details",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "PlanForm.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "New plan",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Applications.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Applications",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "AppVersions.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Application versions",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "Resources.dc.html": {
+      "x": 0,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Resources",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "PermissionTypes.dc.html": {
+      "x": 473,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Permission types",
+      "page": "flows",
+      "is_interactive": true
+    },
+    "HomeOverdue.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · overdue invoices",
+      "page": "states"
+    },
+    "HomeRenewals.dc.html": {
+      "x": 473,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · renewals this week",
+      "page": "states"
+    },
+    "HomeTrials.dc.html": {
+      "x": 946,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · trials ending",
+      "page": "states"
+    },
+    "HomeCaughtUp.dc.html": {
+      "x": 1419,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · all caught up",
+      "page": "states"
+    },
+    "HomePeriod.dc.html": {
+      "x": 1892,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · period",
+      "page": "states"
+    },
+    "HomeError.dc.html": {
+      "x": 2365,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Home · error",
+      "page": "states"
+    },
+    "PlanDetails.dc.html": {
+      "x": 0,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plan details",
+      "page": "states"
+    },
+    "PlanActions.dc.html": {
+      "x": 473,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plan actions",
+      "page": "states"
+    },
+    "PlanDelete.dc.html": {
+      "x": 946,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Delete plan",
+      "page": "states"
+    },
+    "PlanError.dc.html": {
+      "x": 1419,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plans · error",
+      "page": "states"
+    },
+    "PlanNoResults.dc.html": {
+      "x": 1892,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "No plans found",
+      "page": "states"
+    },
+    "PlanEdit.dc.html": {
+      "x": 2365,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Update plan",
+      "page": "states"
+    },
+    "PlanFeatures.dc.html": {
+      "x": 2838,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plan form · features",
+      "page": "states"
+    },
+    "PlanTiers.dc.html": {
+      "x": 3311,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plan form · pricing tiers",
+      "page": "states"
+    },
+    "PlanAddOns.dc.html": {
+      "x": 3784,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plan form · add-ons",
+      "page": "states"
+    },
+    "PlanErrors.dc.html": {
+      "x": 4257,
+      "y": 1272,
+      "w": 393,
+      "h": 852,
+      "title": "Plan form · errors",
+      "page": "states"
+    },
+    "AppSheet.dc.html": {
+      "x": 0,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Application details",
+      "page": "states"
+    },
+    "AppForm.dc.html": {
+      "x": 473,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "New application",
+      "page": "states"
+    },
+    "AppFormErrors.dc.html": {
+      "x": 946,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Application form · errors",
+      "page": "states"
+    },
+    "AppDelete.dc.html": {
+      "x": 1419,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Delete application",
+      "page": "states"
+    },
+    "VerAllowance.dc.html": {
+      "x": 1892,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Version allowance",
+      "page": "states"
+    },
+    "VerSheet.dc.html": {
+      "x": 2365,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Version policy details",
+      "page": "states"
+    },
+    "VerForm.dc.html": {
+      "x": 2838,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "New version policy",
+      "page": "states"
+    },
+    "VerDate.dc.html": {
+      "x": 3311,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Effective from · date and time",
+      "page": "states"
+    },
+    "VerAllowForm.dc.html": {
+      "x": 3784,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "New version allowance",
+      "page": "states"
+    },
+    "VerDeactivate.dc.html": {
+      "x": 4257,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "Deactivate version policy",
+      "page": "states"
+    },
+    "VerEmpty.dc.html": {
+      "x": 4730,
+      "y": 2544,
+      "w": 393,
+      "h": 852,
+      "title": "No version allowances",
+      "page": "states"
+    },
+    "ResSheet.dc.html": {
+      "x": 0,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Resource details",
+      "page": "states"
+    },
+    "ResForm.dc.html": {
+      "x": 473,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "New resource",
+      "page": "states"
+    },
+    "ResChildForm.dc.html": {
+      "x": 946,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "New child resource",
+      "page": "states"
+    },
+    "ResDelete.dc.html": {
+      "x": 1419,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Delete resource",
+      "page": "states"
+    },
+    "ResPolicy.dc.html": {
+      "x": 1892,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Switch policy type",
+      "page": "states"
+    },
+    "ResPeriod.dc.html": {
+      "x": 2365,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Resources · filter by date",
+      "page": "states"
+    },
+    "PermTypeNew.dc.html": {
+      "x": 2838,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "New permission type",
+      "page": "states"
+    },
+    "PermTypeDelete.dc.html": {
+      "x": 3311,
+      "y": 3816,
+      "w": 393,
+      "h": 852,
+      "title": "Remove permission type",
+      "page": "states"
+    },
+    "CustDetail.dc.html": {
+      "x": 0,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customer · combined owner",
+      "page": "states"
+    },
+    "CustSingle.dc.html": {
+      "x": 473,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customer · one record",
+      "page": "states"
+    },
+    "CustSuspended.dc.html": {
+      "x": 946,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customer · suspended",
+      "page": "states"
+    },
+    "CustNoContact.dc.html": {
+      "x": 1419,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customer · no contact or business",
+      "page": "states"
+    },
+    "CustFilter.dc.html": {
+      "x": 1892,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customers · filters",
+      "page": "states"
+    },
+    "CustPeriod.dc.html": {
+      "x": 2365,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customers · filter by date",
+      "page": "states"
+    },
+    "CustExport.dc.html": {
+      "x": 2838,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customers · export",
+      "page": "states"
+    },
+    "CustNoResults.dc.html": {
+      "x": 3311,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "No customers found",
+      "page": "states"
+    },
+    "CustError.dc.html": {
+      "x": 3784,
+      "y": 5088,
+      "w": 393,
+      "h": 852,
+      "title": "Customers · error",
+      "page": "states"
+    },
+    "Specs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4400,
+      "title": "Specs · Staff only",
+      "page": "specs"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Customers.dc.html",
+    "Plans.dc.html",
+    "PlanForm.dc.html",
+    "Applications.dc.html",
+    "AppVersions.dc.html",
+    "Resources.dc.html",
+    "PermissionTypes.dc.html",
+    "HomeOverdue.dc.html",
+    "HomeRenewals.dc.html",
+    "HomeTrials.dc.html",
+    "HomeCaughtUp.dc.html",
+    "HomePeriod.dc.html",
+    "HomeError.dc.html",
+    "PlanDetails.dc.html",
+    "PlanActions.dc.html",
+    "PlanDelete.dc.html",
+    "PlanError.dc.html",
+    "PlanNoResults.dc.html",
+    "PlanEdit.dc.html",
+    "PlanFeatures.dc.html",
+    "PlanTiers.dc.html",
+    "PlanAddOns.dc.html",
+    "PlanErrors.dc.html",
+    "AppSheet.dc.html",
+    "AppForm.dc.html",
+    "AppFormErrors.dc.html",
+    "AppDelete.dc.html",
+    "VerAllowance.dc.html",
+    "VerSheet.dc.html",
+    "VerForm.dc.html",
+    "VerDate.dc.html",
+    "VerAllowForm.dc.html",
+    "VerDeactivate.dc.html",
+    "VerEmpty.dc.html",
+    "ResSheet.dc.html",
+    "ResForm.dc.html",
+    "ResChildForm.dc.html",
+    "ResDelete.dc.html",
+    "ResPolicy.dc.html",
+    "ResPeriod.dc.html",
+    "PermTypeNew.dc.html",
+    "PermTypeDelete.dc.html",
+    "CustDetail.dc.html",
+    "CustSingle.dc.html",
+    "CustSuspended.dc.html",
+    "CustNoContact.dc.html",
+    "CustFilter.dc.html",
+    "CustPeriod.dc.html",
+    "CustExport.dc.html",
+    "CustNoResults.dc.html",
+    "CustError.dc.html",
+    "Specs.dc.html"
+  ],
+  "notes": {
+    "tHome": {
+      "x": 0,
+      "y": -300,
+      "text": "Home and customers",
+      "kind": "title1",
+      "maxW": 866,
+      "page": "flows"
+    },
+    "tPlans": {
+      "x": 0,
+      "y": 972,
+      "text": "Plans and applications",
+      "kind": "title1",
+      "maxW": 1812,
+      "page": "flows"
+    },
+    "tAccess": {
+      "x": 0,
+      "y": 2244,
+      "text": "Resources",
+      "kind": "title1",
+      "maxW": 866,
+      "page": "flows"
+    },
+    "gHome": {
+      "x": 0,
+      "y": -300,
+      "text": "Staff home",
+      "kind": "title1",
+      "maxW": 2758,
+      "page": "states"
+    },
+    "gPlans": {
+      "x": 0,
+      "y": 972,
+      "text": "Plans",
+      "kind": "title1",
+      "maxW": 4650,
+      "page": "states"
+    },
+    "gApps": {
+      "x": 0,
+      "y": 2244,
+      "text": "Applications and versions",
+      "kind": "title1",
+      "maxW": 5123,
+      "page": "states"
+    },
+    "gRes": {
+      "x": 0,
+      "y": 3516,
+      "text": "Resources and permission types",
+      "kind": "title1",
+      "maxW": 3704,
+      "page": "states"
+    },
+    "gCust": {
+      "x": 0,
+      "y": 4788,
+      "text": "Customers",
+      "kind": "title1",
+      "maxW": 4177,
+      "page": "states"
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customers</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="staff.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cmeta{display:flex;align-items:flex-start;gap:6px;font-size:14px;line-height:19px;color:#3F3F46}
+.cmeta .ms{font-size:16px;line-height:19px;color:#71717A;flex-shrink:0}
+.fsec{display:flex;flex-direction:column;gap:8px}
+.av{flex-shrink:0;width:40px;height:40px;border-radius:20px;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.drow{padding:12px 16px;display:flex;flex-direction:column;gap:3px}
+.dline{display:flex;align-items:baseline;gap:12px}
+.dline>span:first-child{flex:1;min-width:0}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 124px 16px 124px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; gap: 8px; align-items: center; margin: -6px 0 -6px 0">
+      <button type="button" onClick="{{ openPeriod }}" aria-label="{{ periodAria }}" class="periodbtn tnum">{{ periodLabel }}<span class="ms" aria-hidden="true">expand_more</span></button>
+      <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openExport }}" aria-label="Export customers" class="ibtn" style="margin-left: auto"><span class="ms" aria-hidden="true">ios_share</span></button></sc-if>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <label class="search" style="flex: 1; min-width: 0"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search customers" placeholder="Search customers" value="{{ q }}" onInput="{{ onSearch }}"></label>
+      <button type="button" onClick="{{ openFilter }}" aria-label="{{ filterAria }}" class="gbtn"><span class="ms" aria-hidden="true">tune</span><sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}"><span class="badge tnum" aria-hidden="true" style="position: absolute; top: -5px; right: -5px; box-shadow: 0 0 0 2px #EEF1F9">{{ filterCount }}</span></sc-if></button>
+    </div>
+    <sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><sc-for list="{{ chips }}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{ c.clear }}" aria-label="{{ c.aria }}" class="gchip">{{ c.label }}<span class="ms" aria-hidden="true">close</span></button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}; gap: 12px; align-items: flex-start">
+            <span class="av" aria-hidden="true">{{ r.initials }}</span>
+            <span class="ogrid" style="gap: 4px">
+              <span class="dline"><span class="ot" style="white-space: normal">{{ r.name }}</span><span class="chip" style="background: {{ r.stBg }}; color: {{ r.stFg }}">{{ r.status }}</span></span>
+              <span class="cmeta tnum"><span class="ms" aria-hidden="true">tag</span><span>{{ r.codes }}</span></span>
+              <span class="cmeta"><span class="ms" aria-hidden="true">storefront</span><span>{{ r.biz }}</span></span>
+              <span class="cmeta tnum"><span class="ms" aria-hidden="true">account_balance_wallet</span><span>{{ r.balance }}</span></span>
+            </span>
+            <span class="ms chev" aria-hidden="true" style="align-self: center">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+      <span class="tnum" style="align-self: center; padding: 2px 0 8px 0; font-size: 13px; line-height: 18px; color: #71717A">{{ countText }}</span>
+    </sc-if>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">search_off</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">{{ emptyTitle }}</span>
+        <button type="button" onClick="{{ clearAll }}" class="tlink">Clear search, filters and date</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #B91C1C">cloud_off</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">Couldn’t load customers</span>
+        <span style="font-size: 15px; line-height: 20px; color: #52525B">Something went wrong while loading the customers.</span>
+        <button type="button" onClick="{{ retry }}" class="btn sec" style="height: 44px; padding: 0 18px; margin-top: 4px"><span class="ms" aria-hidden="true">refresh</span>Try again</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div aria-hidden="true" class="topfade"></div>
+  <div class="topbar">
+    <img src="/_blob/5c22452e5187d7d3649af6f7766c2c96" alt="Umo" style="display: block; height: 40px; width: auto">
+    <h1 style="margin: 0; text-align: center; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Customers</h1>
+    <span></span>
+  </div>
+  <div aria-hidden="true" class="botfade"></div>
+  <nav aria-label="Main" class="nav">
+    <a href="Main.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">home</span>Home</a>
+    <a href="Customers.dc.html" aria-current="page" class="btab on" style="text-decoration: none"><span class="ms fill" aria-hidden="true">groups</span>Customers</a>
+    <a href="Plans.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">workspace_premium</span>Plans</a>
+    <a href="Applications.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">apps</span>Apps</a>
+    <a href="Resources.dc.html" class="btab" style="text-decoration: none"><span class="ms" aria-hidden="true">tune</span>Resources</a>
+  </nav>
+
+  <sc-if value="{{ isDetails }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="{{ d.name }}" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; isolation: isolate">
+      <div aria-hidden="true" class="shape1"></div>
+      <div aria-hidden="true" class="shape2"></div>
+      <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+        <div style="padding: 0 4px 4px 4px; display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">{{ d.name }}</h1>
+          <span style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span class="chip" style="background: {{ d.stBg }}; color: {{ d.stFg }}">{{ d.status }}</span><span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B">{{ d.sub }}</span></span>
+        </div>
+
+        <div class="sech caps"><span>{{ d.balTitle }}</span></div>
+        <div class="card" style="overflow: hidden"><sc-for list="{{ d.records }}" as="k" hint-placeholder-count="2"><div class="drow tnum" style="border-top: {{ k.sep }}"><span class="dline"><span style="font-size: 17px; line-height: 22px; font-weight: 500">{{ k.code }}</span><span class="amt">{{ k.balance }}</span></span><span class="dline" style="font-size: 14px; line-height: 19px; color: #52525B"><span>{{ k.status }}</span><span>Limit {{ k.limit }}</span></span></div></sc-for></div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>{{ d.bizTitle }}</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ d.businesses }}" as="b" hint-placeholder-count="3"><div class="orow" style="border-top: {{ b.sep }}; gap: 12px; align-items: flex-start"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46; margin-top: 2px"><span class="ms">storefront</span></span><span class="ogrid"><span class="ot" style="white-space: normal">{{ b.name }}</span><span class="om" style="white-space: normal">{{ b.meta }}</span></span></div></sc-for>
+          <sc-if value="{{ d.noBiz }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">No businesses on this account.</div></sc-if>
+        </div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>{{ d.subTitle }}</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ d.subs }}" as="s" hint-placeholder-count="2"><div class="drow tnum" style="border-top: {{ s.sep }}"><span class="dline"><span style="font-size: 17px; line-height: 22px; font-weight: 500">{{ s.plan }}</span><span class="chip" style="background: {{ s.stBg }}; color: {{ s.stFg }}">{{ s.status }}</span></span><span style="font-size: 14px; line-height: 19px; color: #3F3F46">{{ s.line1 }}</span><span style="font-size: 14px; line-height: 19px; color: #52525B">{{ s.line2 }}</span></div></sc-for>
+          <sc-if value="{{ d.noSubs }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">No subscriptions.</div></sc-if>
+        </div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>Latest invoices</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ d.invoices }}" as="v" hint-placeholder-count="3"><div class="drow tnum" style="border-top: {{ v.sep }}"><span class="dline"><span style="font-size: 17px; line-height: 22px; font-weight: 500">{{ v.no }}</span><span class="amt">{{ v.total }}</span></span><span class="dline" style="font-size: 14px; line-height: 19px; color: #52525B"><span>{{ v.dates }}</span><span class="chip" style="background: {{ v.stBg }}; color: {{ v.stFg }}">{{ v.status }}</span></span><sc-if value="{{ v.hasDue }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; line-height: 19px; color: #B45309; font-weight: 600">{{ v.due }}</span></sc-if></div></sc-for>
+          <sc-if value="{{ d.noInv }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">No invoices yet.</div></sc-if>
+        </div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>Latest payments</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ d.payments }}" as="p" hint-placeholder-count="2"><div class="drow tnum" style="border-top: {{ p.sep }}"><span class="dline"><span style="font-size: 17px; line-height: 22px; font-weight: 500">{{ p.no }}</span><span class="amt">{{ p.amount }}</span></span><span class="dline" style="font-size: 14px; line-height: 19px; color: #52525B"><span>{{ p.meta }}</span><span class="chip" style="background: {{ p.stBg }}; color: {{ p.stFg }}">{{ p.status }}</span></span></div></sc-for>
+          <sc-if value="{{ d.noPay }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">No payments yet.</div></sc-if>
+        </div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>Contacts</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ d.contacts }}" as="c" hint-placeholder-count="1"><div class="drow" style="border-top: {{ c.sep }}"><span class="dline"><span style="font-size: 17px; line-height: 22px; font-weight: 500">{{ c.name }}</span><sc-if value="{{ c.primary }}" hint-placeholder-val="{{ true }}"><span class="chip" style="background: #EFF6FF; color: #1D4ED8">Primary</span></sc-if></span><span style="font-size: 14px; line-height: 19px; color: #52525B">{{ c.position }}</span><span class="cmeta tnum"><span class="ms" aria-hidden="true">call</span><span>{{ c.phone }}</span></span><span class="cmeta"><span class="ms" aria-hidden="true">mail</span><span style="overflow-wrap: anywhere">{{ c.email }}</span></span></div></sc-for>
+          <sc-if value="{{ d.noContacts }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">No contacts saved.</div></sc-if>
+        </div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>Payment methods</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ d.methods }}" as="m" hint-placeholder-count="2"><div class="orow" style="border-top: {{ m.sep }}; gap: 12px; align-items: flex-start"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46; margin-top: 2px"><span class="ms">{{ m.icon }}</span></span><span class="ogrid"><span class="ot" style="white-space: normal">{{ m.title }}</span><span class="om tnum">{{ m.detail }}</span><span style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px"><sc-for list="{{ m.tags }}" as="t" hint-placeholder-count="2"><span class="chip" style="background: #F4F4F5; color: #3F3F46">{{ t.label }}</span></sc-for></span></span></div></sc-for>
+          <sc-if value="{{ d.noMethods }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; font-size: 15px; line-height: 20px; color: #52525B">No payment methods saved.</div></sc-if>
+        </div>
+
+        <div class="sech caps" style="margin-top: 8px"><span>Account</span></div>
+        <div class="card" style="overflow: hidden"><sc-for list="{{ d.account }}" as="k" hint-placeholder-count="5"><div class="kv tnum" style="border-top: {{ k.sep }}"><span style="flex-shrink: 0; color: #52525B">{{ k.label }}</span><span style="text-align: right; overflow-wrap: anywhere">{{ k.value }}</span></div></sc-for></div>
+      </div>
+      <div class="pushbar"><button type="button" onClick="{{ closeDetails }}" aria-label="Back to Customers" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isFilter }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Filter customers" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Filter customers</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 22px">
+        <section aria-label="Account status" class="fsec"><div class="sech caps"><span>Account status</span></div><div role="radiogroup" aria-label="Account status" class="qchips"><sc-for list="{{ fStatus }}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div></section>
+        <section aria-label="Currency" class="fsec"><div class="sech caps"><span>Currency</span></div><div role="radiogroup" aria-label="Currency" class="qchips"><sc-for list="{{ fCur }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for></div></section>
+      </div>
+      <div class="sfoot" style="display: flex; gap: 10px"><button type="button" onClick="{{ clearDraft }}" class="btn sec" style="flex: 0 0 auto; padding: 0 18px">Clear all</button><button type="button" onClick="{{ applyFilter }}" class="{{ showCls }}" style="flex: 1">{{ showCta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isExport }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Export customers" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Export customers</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 12px">
+        <span class="tnum" style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #52525B">{{ exportSub }}</span>
+        <div role="radiogroup" aria-label="Format" class="rcard"><sc-for list="{{ formats }}" as="f" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ f.checked }}" onClick="{{ f.pick }}" class="rrow" style="border-top: {{ f.sep }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">{{ f.icon }}</span><span style="flex: 1">{{ f.label }}</span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB; opacity: {{ f.on }}">check</span></button></sc-for></div>
+      </div>
+      <div style="padding: 20px 16px 34px 16px"><button type="button" onClick="{{ doExport }}" class="btn pri" style="width: 100%"><span class="ms" aria-hidden="true">ios_share</span>{{ exportCta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPeriod }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Customer since" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Customer since</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="padding-bottom: {{ rg.padB }}; gap: 24px">
+        <div role="radiogroup" aria-label="Quick periods" class="ptiles"><sc-for list="{{ presets }}" as="p" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" class="{{ p.cls }}"><span class="ptl">{{ p.label }}</span><span class="pts tnum">{{ p.span }}</span><span class="ms fill ptk" aria-hidden="true">check_circle</span></button></sc-for></div>
+        <section aria-label="{{ rg.title }}" style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps" style="padding: 0 4px"><span>{{ rg.title }}</span></div>
+          <div class="{{ rg.cardCls }}">
+            <button type="button" onClick="{{ rg.editFrom }}" aria-expanded="{{ rg.fromExp }}" aria-label="{{ rg.fromAria }}" class="rrow"><span style="flex: 1">{{ rg.fromLabel }}</span><span class="{{ rg.fromPill }}">{{ rg.fromText }}</span></button>
+            <sc-if value="{{ rg.fromOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+            <button type="button" onClick="{{ rg.editTo }}" aria-expanded="{{ rg.toExp }}" aria-label="{{ rg.toAria }}" class="rrow" style="border-top: 1px solid #E4E4E7"><span style="flex: 1">{{ rg.toLabel }}</span><span class="{{ rg.toPill }}">{{ rg.toText }}</span></button>
+            <sc-if value="{{ rg.toOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+          </div>
+        </section>
+      </div>
+      <sc-if value="{{ rg.dirty }}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px 34px 16px; flex-shrink: 0"><button type="button" onClick="{{ rg.apply }}" class="btn pri tnum" style="width: 100%">{{ rg.cta }}</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast tab a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["list","details"],"default":"list","section":"State"},"customer":{"editor":"enum","options":["combined","single","suspended","noContact"],"default":"combined","section":"State"},"variant":{"editor":"enum","options":["live","noResults","error"],"default":"live","section":"State"},"openSheet":{"editor":"enum","options":["none","filter","period","export"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    const pick = { combined: 'a1', single: 'a2', suspended: 'a3', noContact: 'a5' }[props.customer || 'combined'];
+    this.state = { v, rg: { from: { y: 2026, m: 11, d: 1 }, to: { y: 2026, m: 11, d: 29 }, edit: null, dirty: false }, customLabel: '', period: 'all', q: v === 'noResults' ? 'CUS-9' : '',
+      status: null, cur: null, dStatus: sheet === 'filter' ? 'Active' : null, dCur: null, fmt: 'xlsx', sheet, account: props.screen === 'details' ? pick : null, toast: null };
+  }
+  componentWillUnmount() { clearTimeout(this.t2); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  records() {
+    const C = (code, accountId, currency, status, balance, limit, billing, shipping, notes, contacts, created, day) => ({ code, accountId, currency, status, balance, limit, billing, shipping, notes, contacts, created, day });
+    const K = (name, position, phone, email, primary) => ({ name, position, phone, email, primary });
+    return [
+      C('CUS-0131', 'a1', 'USD', 'ACTIVE', 0, 500, 'KG 7 Ave, Kacyiru, Kigali', 'KG 7 Ave, Kacyiru, Kigali', 'Rooftop billed in dollars', [], 'Thu 26/11/2026', 'nov'),
+      C('CUS-0124', 'a1', 'RWF', 'ACTIVE', 30000, 100000, 'KG 7 Ave, Kacyiru, Kigali', 'KG 7 Ave, Kacyiru, Kigali', '', [K('Jean-Paul Habimana', 'Owner', '0788 300 120', 'jeanpaul@kigaliheights.rw', true), K('Claudine Mukamana', 'Manager', '0788 412 551', 'claudine@kigaliheights.rw', false)], 'Tue 24/11/2026', 'nov'),
+      C('CUS-0123', 'a2', 'RWF', 'ACTIVE', 0, 50000, 'KG 11 Ave, Remera, Kigali', '', '', [K('Aline Uwase', 'Owner', '0785 440 210', 'aline.uwase@gmail.com', true)], 'Mon 23/11/2026', 'nov'),
+      C('CUS-0119', 'a3', 'RWF', 'SUSPENDED', 75000, 50000, 'KG 15 Rd, Kimironko, Kigali', '', 'Card payment failed twice in November', [K('Patrick Nshimiyimana', 'Owner', '0722 318 904', 'patrick.n@gmail.com', true)], 'Fri 13/11/2026', 'nov'),
+      C('CUS-0102', 'a4', 'USD', 'ACTIVE', 120, 500, 'NM 3 St, Musanze', '', '', [K('Claire Mukeshimana', 'General manager', '0789 610 033', 'claire@musanzehills.rw', true)], 'Wed 7/10/2026', 'old'),
+      C('CUS-0087', 'a5', 'RWF', 'CLOSED', 15000, 30000, 'KN 2 St, Nyamirambo, Kigali', '', '', [], 'Sat 12/9/2026', 'old')
+    ];
+  }
+  businesses() {
+    return {
+      a1: [['Kigali Heights Lounge', 'KG 7 Ave, Kacyiru · RWF'], ['Kigali Heights Rooftop', 'KG 7 Ave, 6th floor · USD'], ['Kigali Heights Nyamirambo', 'KN 2 St, Nyamirambo · RWF']],
+      a2: [['Inzozi Bar', 'KG 11 Ave, Remera · RWF']], a3: [['Kimironko Corner Bar', 'KG 15 Rd, Kimironko · RWF']],
+      a4: [['Musanze Hills Hotel', 'NM 3 St, Musanze · USD'], ['Musanze Hills Pool Bar', 'NM 3 St, Musanze · USD']], a5: []
+    };
+  }
+  billing() {
+    return {
+      a1: { subs: [['Growth', 'Active', 'CUS-0124 · 2 businesses · RWF 60,000 every month', 'Next billing Thu 24/12 · Auto-renew on'], ['Hotel and restaurant chains', 'Trial', 'CUS-0131 · 1 business · USD 1,200 every year', 'Trial ends Thu 10/12 · Auto-renew off']],
+        inv: [['INV-2026-0318', 'USD 1,200', 'Thu 26/11 · due Thu 3/12', 'Pending', 'USD 1,200 due'], ['INV-2026-0311', 'RWF 60,000', 'Tue 24/11 · due Tue 1/12', 'Paid', ''], ['INV-2026-0274', 'RWF 60,000', 'Sat 24/10 · due Sat 31/10', 'Paid', '']],
+        pay: [['PAY-0451', 'RWF 60,000', 'Tue 24/11 · Mobile money', 'Completed'], ['PAY-0409', 'RWF 60,000', 'Sat 24/10 · Mobile money', 'Completed']],
+        methods: [['phone_iphone', 'Mobile money · MTN', '078•••0120', ['Default', 'Verified']], ['credit_card', 'Card · Visa', '•••• 4242 · expires 08/2028', ['Verified']]] },
+      a2: { subs: [['Starter', 'Active', 'CUS-0123 · 1 business · RWF 15,000 every month', 'Next billing Wed 23/12 · Auto-renew on']], inv: [['INV-2026-0309', 'RWF 15,000', 'Mon 23/11 · due Mon 30/11', 'Paid', '']], pay: [['PAY-0448', 'RWF 15,000', 'Mon 23/11 · Mobile money', 'Completed']], methods: [['phone_iphone', 'Mobile money · Airtel', '073•••0210', ['Default']]] },
+      a3: { subs: [['Starter', 'Past due', 'CUS-0119 · 1 business · RWF 15,000 every month', 'Payment failed Sat 28/11 · Auto-renew on']], inv: [['INV-2026-0297', 'RWF 15,000', 'Fri 13/11 · due Fri 20/11', 'Overdue', 'RWF 15,000 due']], pay: [['PAY-0450', 'RWF 15,000', 'Sat 28/11 · Card', 'Failed'], ['PAY-0442', 'RWF 15,000', 'Sat 21/11 · Card', 'Failed']], methods: [['credit_card', 'Card · Mastercard', '•••• 5521 · expires 02/2027', ['Default']]] },
+      a5: { subs: [['Starter', 'Cancelled', 'CUS-0087 · 1 business · RWF 15,000 every month', 'Ended Thu 12/11']], inv: [['INV-2026-0233', 'RWF 15,000', 'Mon 12/10 · due Mon 19/10', 'Overdue', 'RWF 15,000 due']], pay: [], methods: [] }
+    };
+  }
+  title(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const ST = { Active: ['#ECFDF3', '#166534'], Suspended: ['#FFFBEB', '#92400E'], Closed: ['#F4F4F5', '#3F3F46'] };
+    const BS = { Active: ['#ECFDF3', '#166534'], Trial: ['#EFF6FF', '#1D4ED8'], 'Past due': ['#FEF2F2', '#B91C1C'], Cancelled: ['#F4F4F5', '#3F3F46'], Paid: ['#ECFDF3', '#166534'], Pending: ['#FFFBEB', '#92400E'], Overdue: ['#FEF2F2', '#B91C1C'], Completed: ['#ECFDF3', '#166534'], Failed: ['#FEF2F2', '#B91C1C'] };
+    const PER = [['all', 'All time', 'Any day', ['old', 'nov']], ['today', 'Today', 'Sun 29/11', []], ['yesterday', 'Yesterday', 'Sat 28/11', []], ['week', 'This week', '29/11 – 5/12', []], ['month', 'This month', 'November', ['nov']]];
+    const per = PER.find((p) => p[0] === s.period) || PER[0];
+    const money = (c, n) => c + ' ' + n.toLocaleString('en-US');
+    const q = s.q.trim().toLowerCase();
+    const all = this.records();
+    const BZ = this.businesses();
+    const match = (x, st, cu) => per[3].indexOf(x.day) >= 0 && (!st || this.title(x.status) === st) && (!cu || x.currency === cu) && (!q || (x.code + ' ' + x.accountId + ' ' + x.notes + ' ' + x.currency + ' ' + x.billing).toLowerCase().indexOf(q) >= 0);
+    const group = (list) => { const g = []; list.forEach((x) => { const e = g.find((y) => y.id === x.accountId); if (e) e.recs.push(x); else g.push({ id: x.accountId, recs: [x] }); }); g.forEach((y) => y.recs.sort((a, b) => a.code < b.code ? -1 : 1)); return g; };
+    const nameOf = (recs) => { const c = recs.reduce((a, r) => a.concat(r.contacts), []); const p = c.find((k) => k.primary) || c[0]; return p ? p.name : recs[recs.length - 1].code; };
+    const statusOf = (recs) => this.title((recs.find((r) => r.status === 'ACTIVE') || recs[0]).status);
+    const groups = s.v === 'error' ? [] : group(all.filter((x) => match(x, s.status, s.cur)));
+    const rows = groups.map((g, i) => {
+      const name = nameOf(g.recs); const st = statusOf(g.recs); const bz = BZ[g.id] || [];
+      const codes = g.recs.map((r) => r.code).sort().join(' · ');
+      const bal = g.recs.map((r) => money(r.currency, r.balance)).join(' · ');
+      return { name, initials: /^CUS/.test(name) ? '#' : name.split(' ').map((w) => w.charAt(0)).slice(0, 2).join(''), status: st, stBg: ST[st][0], stFg: ST[st][1], codes,
+        biz: bz.length ? bz.length + (bz.length === 1 ? ' business' : ' businesses') : 'No businesses', balance: 'Balance ' + bal, sep: sep(i),
+        aria: name + ', ' + st + ', ' + codes + ', ' + bz.length + ' businesses, balance ' + bal, open: () => this.setState({ account: g.id }) };
+    });
+    const draftCount = group(all.filter((x) => match(x, s.dStatus, s.dCur))).length;
+    const chips = [];
+    if (s.status) chips.push({ label: s.status, aria: 'Remove filter ' + s.status, clear: () => this.setState({ status: null }) });
+    if (s.cur) chips.push({ label: s.cur, aria: 'Remove filter ' + s.cur, clear: () => this.setState({ cur: null }) });
+    const tog = (key, list) => list.map((o) => ({ label: o, checked: s[key] === o ? 'true' : 'false', cls: s[key] === o ? 'opt on' : 'opt', pick: () => this.setState({ [key]: s[key] === o ? null : o }) }));
+    const FMT = { pdf: 'PDF', xlsx: 'Excel' };
+    const aid = s.account || 'a1';
+    const recs = all.filter((r) => r.accountId === aid).sort((a, b) => a.code < b.code ? -1 : 1);
+    const dst = statusOf(recs);
+    const bz = BZ[aid] || [];
+    const bl = this.billing()[aid] || { subs: [], inv: [], pay: [], methods: [] };
+    const contacts = recs.reduce((a, r) => a.concat(r.contacts), []);
+    const ACC = [['Account ID', '3f9c2e71-8a4d-4b6e-9d21-' + (aid === 'a1' ? '5c0a7e1b42f8' : aid === 'a2' ? '6b1d8f2c53a9' : '7e2f9a3d64b0')], ['Currency', recs.map((r) => r.currency).filter((c, i, a) => a.indexOf(c) === i).join(', ')], ['Billing address', recs[0].billing], ['Shipping address', recs.find((r) => r.shipping) ? recs.find((r) => r.shipping).shipping : 'Same as billing'], ['Customer since', recs.map((r) => r.created).sort()[0]]];
+    recs.forEach((r) => { if (r.notes) ACC.push(['Note · ' + r.code, r.notes]); });
+    const d = {
+      name: nameOf(recs), status: dst, stBg: ST[dst][0], stFg: ST[dst][1], sub: recs.length > 1 ? recs.length + ' customer records, one owner' : (contacts.length ? recs[0].code : 'No contact saved'),
+      balTitle: recs.length > 1 ? 'Balances' : 'Balance',
+      records: recs.map((r, i) => ({ code: r.code, balance: money(r.currency, r.balance), limit: money(r.currency, r.limit), status: this.title(r.status), sep: sep(i) })),
+      bizTitle: 'Businesses · ' + bz.length, businesses: bz.map(([name, meta], i) => ({ name, meta, sep: sep(i) })), noBiz: !bz.length,
+      subTitle: bl.subs.length > 1 ? 'Subscriptions · ' + bl.subs.length : 'Subscription', subs: bl.subs.map(([plan, st, line1, line2], i) => ({ plan, status: st, stBg: BS[st][0], stFg: BS[st][1], line1, line2, sep: sep(i) })), noSubs: !bl.subs.length,
+      invoices: bl.inv.map(([no, total, dates, st, due], i) => ({ no, total, dates, status: st, stBg: BS[st][0], stFg: BS[st][1], due, hasDue: !!due, sep: sep(i) })), noInv: !bl.inv.length,
+      payments: bl.pay.map(([no, amount, meta, st], i) => ({ no, amount, meta, status: st, stBg: BS[st][0], stFg: BS[st][1], sep: sep(i) })), noPay: !bl.pay.length,
+      contacts: contacts.map((c, i) => ({ ...c, sep: sep(i) })), noContacts: !contacts.length,
+      methods: bl.methods.map(([icon, title, detail, tags], i) => ({ icon, title, detail, tags: tags.map((t) => ({ label: t })), sep: sep(i) })), noMethods: !bl.methods.length,
+      account: ACC.map(([label, value], i) => ({ label, value, sep: sep(i) }))
+    };
+    return {
+      periodLabel: s.period === 'custom' ? s.customLabel : per[1] + (per[0] === 'all' ? '' : ' · ' + per[2]), periodAria: 'Customer since, ' + per[1] + '. Change', openPeriod: () => this.setState({ sheet: 'period', rg: { ...this.state.rg, edit: null, dirty: false } }), isPeriod: s.sheet === 'period',
+      presets: PER.map((p) => ({ label: p[1], span: p[2], checked: s.period === p[0] ? 'true' : 'false', cls: s.period === p[0] ? 'ptile on' : 'ptile', pick: () => this.setState({ period: p[0], sheet: null }) })),
+      q: s.q, onSearch: (ev) => this.setState({ q: ev.target.value }),
+      hasRows: rows.length > 0, noRows: !rows.length && s.v !== 'error', isError: s.v === 'error', retry: () => this.setState({ v: 'live' }),
+      rows, countText: rows.length + (rows.length === 1 ? ' customer' : ' customers'), emptyTitle: q ? 'No results for “' + s.q + '”' : 'No customers match',
+      clearAll: () => this.setState({ q: '', status: null, cur: null, period: 'all' }),
+      hasFilter: chips.length > 0, chips, filterCount: String(chips.length), filterAria: chips.length ? 'Filter, ' + chips.length + ' applied' : 'Filter',
+      openFilter: () => this.setState({ sheet: 'filter', dStatus: s.status, dCur: s.cur }), isFilter: s.sheet === 'filter',
+      fStatus: tog('dStatus', ['Active', 'Suspended', 'Closed']), fCur: tog('dCur', ['RWF', 'USD']),
+      clearDraft: () => this.setState({ dStatus: null, dCur: null }),
+      showCls: draftCount ? 'btn pri' : 'btn off', showCta: draftCount ? 'Show ' + draftCount + (draftCount === 1 ? ' customer' : ' customers') : 'No customers match',
+      applyFilter: () => { if (!draftCount) return; this.setState({ status: this.state.dStatus, cur: this.state.dCur, sheet: null }); },
+      openExport: () => this.setState({ sheet: 'export' }), isExport: s.sheet === 'export', exportSub: rows.length + ' customers · ' + per[1] + (s.status ? ' · ' + s.status : '') + (s.cur ? ' · ' + s.cur : ''),
+      formats: [['pdf', 'PDF', 'picture_as_pdf'], ['xlsx', 'Excel', 'table_view']].map(([id, label, icon], i) => ({ label, icon, sep: sep(i), on: s.fmt === id ? '1' : '0', checked: s.fmt === id ? 'true' : 'false', pick: () => this.setState({ fmt: id }) })),
+      exportCta: 'Export ' + FMT[s.fmt], doExport: () => { this.setState({ sheet: null }); this.showToast('Opens the share sheet with the ' + FMT[s.fmt] + ' file.'); },
+      isDetails: !!s.account, d, closeDetails: () => this.setState({ account: null }),
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      rg: this.rangeVals({ active: s.period === 'custom' }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  ymd(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  dim(y, m) { return new Date(y, m, 0).getDate(); }
+  setRange(field, patch) {
+    const rg = this.state.rg;
+    const MAX = { y: 2026, m: 11, d: 29 }, MIN = { y: 2024, m: 1, d: 1 };
+    let o = { ...rg[field], ...patch };
+    o.d = Math.min(o.d, this.dim(o.y, o.m));
+    if (this.ymd(o) > this.ymd(MAX)) o = { ...MAX };
+    if (this.ymd(o) < this.ymd(MIN)) o = { ...MIN };
+    const next = { ...rg, [field]: o, dirty: true };
+    if (field === 'from' && this.ymd(o) > this.ymd(rg.to)) next.to = { ...o };
+    if (field === 'to' && this.ymd(o) < this.ymd(rg.from)) next.from = { ...o };
+    this.setState({ rg: next });
+  }
+  wheelLook(t, off, future, pick) { const l = off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)']; return { t, fs: l[0], fg: future && off !== 0 ? '#D4D4D8' : l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; }
+  wheelBlank() { return { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} }; }
+  rangeVals(opt) {
+    const rg = this.state.rg;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MON3 = MONTHS.map((x) => x.slice(0, 3));
+    const fmtPill = (o) => o.d + ' ' + MON3[o.m - 1] + ' ' + o.y;
+    const fmtShort = (o) => o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '');
+    const field = rg.edit === 'from' ? 'from' : 'to';
+    const cur = rg[field];
+    const offs = [-2, -1, 0, 1, 2];
+    const dimC = this.dim(cur.y, cur.m);
+    const days = offs.map((o) => { const d = ((cur.d - 1 + o) % dimC + dimC) % dimC + 1; return this.wheelLook(String(d), o, this.ymd({ y: cur.y, m: cur.m, d }) > 20261129, () => this.setRange(field, { d })); });
+    const months = offs.map((o) => { const m = ((cur.m - 1 + o) % 12 + 12) % 12 + 1; return this.wheelLook(MONTHS[m - 1], o, cur.y * 100 + m > 202611, () => this.setRange(field, { m })); });
+    const years = offs.map((o) => { const y = cur.y + o; return y < 2024 ? this.wheelBlank() : this.wheelLook(String(y), o, y > 2026, () => this.setRange(field, { y })); });
+    const f = rg.from, t = rg.to;
+    const nDays = Math.round((new Date(t.y, t.m - 1, t.d) - new Date(f.y, f.m - 1, f.d)) / 86400000) + 1;
+    const label = this.ymd(f) === this.ymd(t) ? fmtShort(f) : fmtShort(f) + ' – ' + fmtShort(t);
+    const editField = (k) => () => this.setState({ rg: { ...this.state.rg, edit: this.state.rg.edit === k ? null : k } });
+    return {
+      title: 'Custom range', fromLabel: 'From', toLabel: 'To', cardCls: opt.active && !rg.dirty ? 'rcard on' : 'rcard',
+      fromText: fmtPill(f), toText: fmtPill(t), fromOpen: rg.edit === 'from', toOpen: rg.edit === 'to', fromExp: rg.edit === 'from' ? 'true' : 'false', toExp: rg.edit === 'to' ? 'true' : 'false',
+      fromPill: rg.edit === 'from' ? 'dpill tnum on' : 'dpill tnum', toPill: rg.edit === 'to' ? 'dpill tnum on' : 'dpill tnum',
+      fromAria: 'From, ' + fmtPill(f), toAria: 'To, ' + fmtPill(t), wheelAria: (rg.edit === 'from' ? 'From' : 'To') + ' date',
+      days, months, years, editFrom: editField('from'), editTo: editField('to'),
+      dirty: rg.dirty, padB: rg.dirty ? '8px' : '34px', cta: 'Show ' + label + ' · ' + nDays + (nDays === 1 ? ' day' : ' days'),
+      apply: () => this.setState({ period: 'custom', customLabel: label, rg: { ...this.state.rg, edit: null, dirty: false }, sheet: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

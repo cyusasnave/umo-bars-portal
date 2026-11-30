@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Administration specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 3800px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Administration · specs</h1>
+    <p style="margin: 0; max-width: 1040px; font-size: 17px; line-height: 24px; color: #52525B">Built from the portal’s latest main (a583312): Business profile, Employees with Role permissions, Permissions and Activity logs. Each screen shows what the portal shows on that page, laid out for a phone, with the same fields, rules, endpoints and messages. Staff-only parts (the Resources tab, creating and removing scopes) are left for Canvas 8.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="12">
+      <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">{{ sec.title }}</h2>
+        <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #52525B">{{ r.how }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (title, rows) => ({ title, rows: rows.map(([what, how]) => ({ what, how })) });
+    return { sections: [
+      S('The Administration screen', [
+        ['Where it opens', 'Its own tab, “Admin”, between Finance and Reports (user’s call 29/11; the full word doesn’t fit a tab label). Tab root like the others: Umo mark, centred “Administration”, the tab bar with Admin selected. Settings no longer has an Administration row.'],
+        ['Navigation only', 'Like the hubs, it loads nothing. Rows follow the portal’s Administration menu: Business profile, Employees, Permissions, Activity logs. Each shows only an icon, the title and a chevron, and is hidden without READ on its route. Above them, two round quick actions, centred (user’s call 29/11): New employee with the blue + badge, and Edit business. There is no Add business, because the portal never reaches it.'],
+        ['Roles', 'Reached from the Employees list’s Role permissions row, as the portal reaches it from the Role Permissions button on that page.']
+      ]),
+      S('Business profile', [
+        ['Data', 'GET /administration/business/active. One card: logo (or the name’s initial), name and a TIN chip, then Address, Contact email, Contact phone, Currency as “Rwandan Franc (RWF)”, Momo code, Momo name, Day ends at (04:00) and Credit category (or None).'],
+        ['Edit', 'Edit business profile (UPDATE) opens the full-screen form: logo from Camera, Photos or Files, Name, TIN number, Address, Contact email address, Contact phone number, Momo code, Momo name, Operation currency as toggles (GET /core/lookup/currency), Day ends at on an hour wheel (00:00 to 23:00, “Use 05:00”), and Credit category as toggles (None, then product categories).'],
+        ['Save', 'The logo uploads first (POST /storage/upload), then PUT /administration/business/{id} with businessType BAR, cutoffTime and creditCategoryId. The button reads “Update business info”; “Business info updated successfully.” A failure keeps everything typed.'],
+        ['Rules', 'Name, TIN, address and phone need at least 3 characters (the phone message says 7, so the app checks 7); email must be valid; Momo code and name are required. Errors show under each field after the first try.'],
+        ['Left out', 'Add business: the portal’s code for it is never reached. Switching business stays in the Account sheet.']
+      ]),
+      S('Employees', [
+        ['Data', 'GET /administration/user?page&size&search&startDate&endDate. Infinite scroll; search sent 300 ms after typing stops and URL-encoded; the blue period button (All time by default) uses the reusable date picker.'],
+        ['Rows', 'Initials avatar, full name (never cut), phone · roles, an Active or Inactive chip from accountEnabled, and a Locked chip when the account is locked. Tap opens the employee sheet.'],
+        ['Employee sheet', 'First name, Last name, Phone number, Role(s), Status, then the actions the user is allowed: Edit employee, Manage business access, Lock or Unlock account, Delete employee (red, last).'],
+        ['No results', '“No employees found” keeps the query and offers Clear search.']
+      ]),
+      S('New and edit employee', [
+        ['Form', 'First name and Last name side by side, Phone number (digits, +, spaces and hyphens; stripped before sending), Employee role as multi-select toggles from GET /administration/user/role, at least one.'],
+        ['Save', 'New: POST /administration/user with firstName, lastName, username, roleId[] and the email the portal builds. Edit: GET /auth/user/{id}, then PATCH /auth/user/update-basic-information/{id}. “Employee saved successfully.” or “Employee updated successfully.”'],
+        ['Password', 'No password field. The employee signs in with the default password and sets their own (Canvas 1).']
+      ]),
+      S('Lock, unlock and delete', [
+        ['Lock and unlock', 'Need LOCK_AND_UNLOCK_ACCOUNTS. The passcode sheet is titled with the full name, “Lock Diane Uwera’s account?” or “Unlock…”. DELETE /auth/user/lock-account/{id} or PATCH /auth/user/unlock-account/{id}. “Account locked successfully.” / “Account unlocked successfully.”'],
+        ['Delete', 'Needs DELETE. Passcode sheet “Delete Olivier Habimana?”, then DELETE /auth/user/{id}. “Employee deleted successfully.” The row leaves the list.'],
+        ['One passcode per action', 'Each action has its own passcode sheet, so a delete can’t be sent as a lock (the portal shares one flag).']
+      ]),
+      S('Manage business access', [
+        ['When it shows', 'UPDATE, the viewer is not staff, and the viewer has more than one business, as the portal.'],
+        ['Data', 'The viewer’s businesses (GET /administration/business/user) with the employee’s ticked (GET /administration/business/user/{userId}).'],
+        ['Add only', 'POST /administration/business/user/{userId} {businessIds} only adds. Businesses already assigned show as fixed “Has access” rows instead of ticks that look removable. “Business assignments updated successfully.”']
+      ]),
+      S('Roles', [
+        ['List', 'GET /administration/user/role (not paged): name and description. + New role (CREATE). Roles are shared by every business.'],
+        ['Role details', 'GET /access/resource/role/{id}: the menu tree, each item with a check or cross for READ, its other scopes as chips, children indented. View only, as the portal.'],
+        ['Actions', 'The ⋯ menu: Edit role (UPDATE), Change permissions (opens Permissions), Delete role (DELETE, red, passcode, DELETE /auth/role/{id}).'],
+        ['Form', 'A sheet with Role name and Description, both required. POST /auth/role or PUT /auth/role/{id}. “Role added successfully.” / “Role updated successfully.” The list refreshes after every change (the portal’s doesn’t).']
+      ]),
+      S('Permissions', [
+        ['Menu structure', 'GET /access/resource sorted by ordering. Parents expand; each has an “All of Finance” row for the parent itself.'],
+        ['Who has a menu', 'GET /access/resource/{id}/permission: each role or user with “4 permissions”. Assign role (a sheet listing those not yet assigned) sends POST …/permission with READ.'],
+        ['A role’s scopes', 'GET /access/scope/resource/{id}: each scope in words with its description and a switch. On sends POST, off sends DELETE …/permission/{permissionId}. “Permission assigned successfully.” / “Permission unassigned successfully.”'],
+        ['Staff only', 'The Resources tab and creating or removing scopes go to Canvas 8.']
+      ]),
+      S('Activity logs', [
+        ['Data', 'GET /administration/user/activity-logs?page&size=10&search&operationType&startDate&endDate, infinite scroll, “You’ve reached the end” at the bottom.'],
+        ['Filters', 'Search, the period button, and Operation type (Any, Create, Update, Delete) as toggles in the filter sheet. No user filter: the backend ignores it.'],
+        ['Rows', 'A dot by operation, “Eric Mugisha · updated product Primus 72 cl”, the operation chip and the time. Up to three changes as old (struck, red) → new (green), then “and 1 more change” and View more.'],
+        ['Details sheet', 'User, All changes, System (Request time, IP address, User agent), Related activities.'],
+        ['Empty and error', '“No activity logs found” with Clear search and filters; “Couldn’t load activity logs” with Try again.']
+      ]),
+      S('Who sees what', [
+        ['Pages', 'READ on /administration/business, /administration/employees, /administration/roles, /administration/permissions and /administration/activity-logs.'],
+        ['Actions', 'CREATE for new employees and roles; UPDATE for edits, business access and switching scopes; DELETE for deletes; LOCK_AND_UNLOCK_ACCOUNTS for lock and unlock. Hidden, not dimmed, without them.']
+      ]),
+      S('Portal behaviours not copied', [
+        ['Data', 'Search encoded and debounced; the role list refreshes after a change; the business form isn’t sent again when the app regains focus; an edit doesn’t replace the employee’s email with a made-up one.'],
+        ['Display', 'Locked accounts show it; activity filter chips show names, not ids; every message has its text (the portal is missing some English keys).']
+      ]),
+      S('Open questions', [
+        ['Removing business access', 'The API only adds businesses. Should someone be able to take access away? That needs a backend change, so it is reported, not built.'],
+        ['Locked chip', 'The portal shows only Active or Inactive. The app adds Locked so Lock and Unlock make sense. Keep it?'],
+        ['Activity by employee', 'Filtering logs by user needs the backend to honour userId. Report it?']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

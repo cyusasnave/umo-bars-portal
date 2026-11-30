@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splash and auth specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1400px; height: 3050px; box-sizing: border-box; padding: 56px 64px; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Specs · splash and auth</h1>
+    <p style="margin: 0; max-width: 980px; font-size: 17px; line-height: 24px; color: #475569">What the build follows: where the app opens, every field's keyboard and autofill, the endpoints behind each step, timings, and the questions that need an answer before code.</p>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Where the app opens after the splash</h2>
+    <div style="display: grid; grid-template-columns: 460px minmax(0, 1fr); font-size: 15px; line-height: 20px">
+      <sc-for list="{{ routes }}" as="r" hint-placeholder-count="7">
+        <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; font-weight: 600">{{ r.when }}</div><div style="padding: 10px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ r.then }}</div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Fields</h2>
+    <div style="display: grid; grid-template-columns: 150px 180px 170px 110px 190px minmax(0, 1fr); font-size: 15px; line-height: 20px">
+      <div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Screen</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Field</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Keyboard</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Return key</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Autofill</div><div style="font-size: 13px; font-weight: 600; color: #475569; padding-bottom: 8px">Rule and guidance</div>
+      <sc-for list="{{ fields }}" as="f" hint-placeholder-count="12">
+        <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ f.screen }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600">{{ f.field }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">{{ f.kbd }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1">{{ f.ret }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ f.auto }}</div><div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ f.rule }}</div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Endpoints per flow (existing API, no changes)</h2>
+    <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); font-size: 15px; line-height: 20px">
+      <sc-for list="{{ endpoints }}" as="e" hint-placeholder-count="9">
+        <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; font-weight: 600">{{ e.flow }}</div><div class="tnum" style="padding: 10px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ e.calls }}</div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Timings and limits</h2>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ timings }}" as="t" hint-placeholder-count="7">
+          <div style="padding: 8px 0; border-top: 1px solid #E9ECF1; color: #475569">{{ t.what }}</div><div class="tnum" style="padding: 8px 0; border-top: 1px solid #E9ECF1; font-weight: 600; text-align: right">{{ t.value }}</div>
+        </sc-for>
+      </div>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Questions before code</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 20px">
+        <sc-for list="{{ questions }}" as="q" hint-placeholder-count="9">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ q.title }}</span><span style="color: #475569">{{ q.body }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":3050}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      routes: [
+        { when: 'First launch on this phone', then: 'Welcome' },
+        { when: 'Signed in before and the sign-in is still valid', then: 'Passcode unlock (flow 4)' },
+        { when: 'Sign-in expired and could not be refreshed', then: 'Sign in, phone number filled in' },
+        { when: 'Password is the default one an admin set', then: 'First sign-in: code, new password, new passcode (flow 3)' },
+        { when: 'Account is in several businesses', then: 'Home of the active business; switch later from the profile (Canvas 2)' },
+        { when: 'No business yet, allowed to create one', then: 'Business setup, resuming any saved step (flow 7)' },
+        { when: 'No business yet, not allowed to create one', then: 'You’re not in a business yet' },
+        { when: 'Sign-in refused because the account is locked', then: 'Your account is locked' }
+      ],
+      fields: [
+        { screen: 'Sign in', field: 'Phone number', kbd: 'Phone pad', ret: 'Next', auto: 'telephoneNumber', rule: '10 digits starting 072, 073, 078 or 079; shown as 0788 123 456; live count of digits left' },
+        { screen: 'Sign in', field: 'Password', kbd: 'Text, secure', ret: 'Go', auto: 'password', rule: 'No rules shown at sign-in; show/hide toggle; paste allowed' },
+        { screen: 'Codes', field: '6-digit code', kbd: 'Number pad', ret: '—', auto: 'oneTimeCode / SMS User Consent', rule: 'Paste fills all six; checks itself on the 6th digit' },
+        { screen: 'New password', field: 'Password, Type it again', kbd: 'Text, secure', ret: 'Next, Done', auto: 'newPassword', rule: 'Server rule PASSWORD_REGEX (auth-service env) checked on save, its message shown under the field; both must match (live tick, server checks too)' },
+        { screen: 'Sign up', field: 'First name, Last name', kbd: 'Text, words capitalised', ret: 'Next, Continue', auto: 'givenName, familyName', rule: 'Both required; preview line "You’ll appear as …"' },
+        { screen: 'Setup', field: 'Business name', kbd: 'Text, words capitalised', ret: 'Next', auto: 'organizationName', rule: '3 or more characters' },
+        { screen: 'Setup', field: 'TIN or registration no.', kbd: 'Number pad', ret: 'Done bar', auto: '—', rule: '3 or more digits; unique per business (server checks all businesses, the app checks this setup); hint names RRA TIN or RDB number' },
+        { screen: 'Setup', field: 'Address', kbd: 'Text', ret: 'Next', auto: 'streetAddress', rule: '3 or more characters' },
+        { screen: 'Setup', field: 'Business phone', kbd: 'Phone pad', ret: 'Done bar', auto: 'telephoneNumber', rule: 'Filled from the account; 10 digits' },
+        { screen: 'Setup', field: 'Email', kbd: 'Email', ret: 'Next', auto: 'email', rule: 'Required, valid and unique per business (server); lowercase, no autocorrect' },
+        { screen: 'Setup', field: 'Mobile money (MoMo): pay code, account name', kbd: 'Number pad, Text', ret: 'Done bar, Done', auto: '—', rule: 'Both optional; printed on receipts. Business 2 and later can copy phone, currency and MoMo from the first' },
+        { screen: 'Passcodes', field: '4-digit passcode', kbd: 'In-app keypad', ret: '—', auto: '—', rule: 'Entered twice when created; mismatch shakes and restarts' }
+      ],
+      endpoints: [
+        { flow: 'Sign in', calls: 'POST /auth/login → GET /auth/user/logged-in-user → GET /administration/user/configuration (opens activeBusiness). Switching later: GET /administration/business/user → POST /administration/business/activate/{id}' },
+        { flow: 'First sign-in', calls: 'POST /auth/send-otp → POST /auth/validate-otp/{otp} → PATCH /auth/set-account-password/{otp} → POST /auth/passcode/set/{userId}?secretKey=…' },
+        { flow: 'Unlock', calls: 'POST /auth/passcode/verify/{userId}; tokens refreshed with /auth/user/refresh-token?rotateRefreshToken=true' },
+        { flow: 'Forgot passcode', calls: 'POST /auth/passcode/initiate-reset/{userId} → POST /auth/validate-otp/{otp} → PATCH /auth/passcode/reset/{otp} {passcode}' },
+        { flow: 'Forgot password', calls: 'POST /auth/initiate-password-reset {emailOrUsername} → POST /auth/validate-otp/{otp} → PATCH /auth/reset-password/{otp}' },
+        { flow: 'Sign up', calls: 'POST /auth/register/user → PATCH /auth/activate-account/{otp} → POST /auth/passcode/set/{userId}?secretKey=…' },
+        { flow: 'Business setup', calls: 'GET /process (resume) → POST /storage/upload (logo, per business) → GET /core/lookup/currency → POST /process/with-step or PUT /process/step/{id} (BUSINESS_DETAILS payload = the list of businesses) → GET /subscription/plan → GET /subscription/plan/{id}/balance?quantity=N (N = businesses added; the app shows totalAmount; no setup fee is charged) → POST /administration/onboarding/process {planId, isFreeTrial, quantity: N} → IremboPay checkout → PATCH /process/{id}/complete → activation steps → Home' },
+        { flow: 'Account locked', calls: 'POST /auth/send-otp → POST /auth/validate-otp/{otp} → PATCH /auth/unlock-account/{otp}' },
+        { flow: 'Session ending', calls: 'GET /auth/user/refresh-token?rotateRefreshToken=true with the refresh token as Bearer' }
+      ],
+      timings: [
+        { what: 'Splash hand-off', value: '1.1 s, cap 3 s' },
+        { what: 'Code valid for (OTP_EXPIRATION_MINUTES)', value: '5 min' },
+        { what: 'Resend code allowed after', value: '30 s' },
+        { what: 'Wrong passcode tries before password (app)', value: '5' },
+        { what: 'Session sheet shows when refresh ends in', value: '60 s' },
+        { what: 'Logo upload limit', value: '2 MB' },
+        { what: 'Onboarding field', value: '56 pt, radius 16, 30% white fill with a 1 pt #64748B border; focus only raises the fill to 85% (no ring, no colour change); errors get a 2 pt red border; #475569 label inside that moves up on focus or once filled; 20 pt leading icon on single fields only; the MoMo pair shares one card with no icons; first and last name are separate fields; 13 pt helper or error below' },
+        { what: 'Steps and back', value: 'back button alone at the top left; step bars (4 pt) with "2 of 5" sit 14 pt above the main button and rise with it over the keyboard; on code and passcode screens they sit at the bottom' },
+        { what: 'Step intro', value: '28 pt title and an optional 15 pt subtitle, 6 pt apart, then 16 pt to the first field; no icon tile' },
+        { what: 'IremboPay status checks', value: 'every 3 s, 2 min' },
+        { what: 'Activation steps after payment or trial', value: 'portal’s 5 steps over the portal’s backdrop (40 pt blur of the screen behind plus a white radial vignette, 900 pt, clear to 30%); step 1 waits for PATCH /process/{id}/complete, the rest 1.2 s each (3 s on the portal), then Home opens by itself with a toast' },
+        { what: 'If completing fails after payment', value: 'steps stop on “Payment received; setup didn’t finish” with Try again, which retries only the complete call; never asks to pay again' }
+      ],
+      questions: [
+        { title: 'Phone format', body: 'Usernames are stored exactly as typed. The app sends the 10 local digits (0788123456), like the POS. Accounts saved as +250… won’t match unless the server normalises numbers.' },
+        { title: 'Default password check', body: 'The portal spots the default password on the device by comparing with a bundled value. A server flag such as "must change password" would keep that value out of the app. Report only; no backend change planned.' },
+        { title: 'secretKey on passcode set', body: 'The create-passcode call sends a secret from the client, so it ships inside the app as it does in the POS. Report only.' },
+        { title: 'Sign-up email', body: 'The portal sends "<phone>@gmail.com" as the email at sign-up. Copy that, or leave the email empty?' },
+        { title: 'Password rule', body: 'authentication-service checks every new password (sign-up, set, reset, change) against PASSWORD_REGEX and answers with INVALID_PASSWORD_MESSAGE; both are deployment env values, not in the repo. Share them and the app shows live ticks for the real rule; until then it checks on save and shows the server’s message.' },
+        { title: 'Passcode rules and tries', body: 'The auth service only requires a passcode to be present; the 4 digits come from the POS. Password sign-ins lock after MAX_LOGIN_ATTEMPTS when ACCOUNT_LOCKING_ENABLED (env). No passcode limit was found, so the app falls back to password sign-in after 5 wrong tries. OK?' },
+        { title: 'Plans', body: 'Mockups show bracketed placeholders. Share the live plan names, prices, trial days and tiers, or keep placeholders until the build reads /subscription/plan.' },
+        { title: 'IremboPay on iPhone', body: 'Paying a subscription inside an iOS app may need Apple’s in-app purchase. Payment is one replaceable step; check before release.' },
+        { title: 'Terms and Privacy links', body: 'Which URLs should the sign-up links open?' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

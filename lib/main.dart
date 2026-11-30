@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,8 @@ const _env = String.fromEnvironment('ENV', defaultValue: 'dev');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // White status bar over the blue launch screen while env and prefs load.
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   await dotenv.load(fileName: '.env.$_env');
   final prefs = await SharedPreferences.getInstance();
 

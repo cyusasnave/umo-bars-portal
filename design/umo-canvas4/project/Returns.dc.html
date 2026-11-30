@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Supplier returns</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="inv.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ckb{flex-shrink:0;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #A1A1AA;display:flex;align-items:center;justify-content:center;color:#FFFFFF}
+.ckb.on{background:#2563EB;box-shadow:none}
+.ckb .ms{font-size:18px}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <h1 class="bigtitle">Supplier returns</h1>
+    <div style="display: flex; gap: 8px; align-items: center; margin: -4px 0 -6px 0">
+      <button type="button" onClick="{{ openPeriod }}" aria-label="{{ periodAria }}" class="periodbtn tnum">{{ periodLabel }}<span class="ms" aria-hidden="true">expand_more</span></button>
+    </div>
+    <label class="search"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search notes" placeholder="Search notes" value="{{ q }}" onInput="{{ onSearch }}"></label>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+          <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}">
+            <span class="ogrid"><span class="oline"><span class="ot">{{ r.title }}</span><span class="amt">{{ r.total }}</span></span><span class="om tnum">{{ r.meta }}</span><span class="om tnum" style="font-size: 14px; line-height: 19px; color: #71717A">{{ r.items }}</span></span>
+            <span class="ms chev" aria-hidden="true">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">assignment_return</span><span style="font-size: 20px; line-height: 25px; font-weight: 600">No returns in this period</span><span style="font-size: 15px; line-height: 20px; color: #52525B">Goods sent back to a supplier show here.</span></div>
+    </sc-if>
+  </div>
+  <div class="pushbar">
+    <a href="Main.dc.html" aria-label="Back to Inventory" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+    <span style="display: flex; gap: 4px">
+      <button type="button" onClick="{{ openWindow }}" aria-label="{{ windowAria }}" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">event_repeat</span></span></button>
+      <button type="button" onClick="{{ openNew }}" aria-label="New supplier return" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">add</span></span></button>
+    </span>
+  </div>
+
+  <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="New supplier return" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; isolation: isolate; display: flex; flex-direction: column">
+      <div aria-hidden="true" class="shape1"></div>
+      <div aria-hidden="true" class="shape2"></div>
+      <div class="pushbar"><button type="button" onClick="{{ closeNew }}" aria-label="Back to Supplier returns" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button></div>
+      <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 20px">
+        <h1 class="bigtitle">New return</h1>
+        <section aria-label="Find the purchase receipt" style="display: flex; flex-direction: column; gap: 10px">
+          <div class="fhd"><span class="t">Find the purchase receipt</span></div>
+          <div style="display: flex; gap: 8px; align-items: stretch">
+            <label class="{{ lookupCls }}" style="flex: 1"><span class="fld-body"><input placeholder="e.g. P-0043" class="fld-in tnum" type="text" autocapitalize="characters" enterkeyhint="search" value="{{ no }}" onInput="{{ onNo }}"><span class="fld-lbl">Purchase number</span></span></label>
+            <button type="button" onClick="{{ lookup }}" class="btn sec" style="height: 56px; padding: 0 18px">{{ searchLabel }}</button>
+          </div>
+          <sc-if value="{{ hasLookupErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ lookupErr }}</span></sc-if>
+        </section>
+
+        <sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ pRows }}" as="k" hint-placeholder-count="4"><div class="kv tnum" style="border-top: {{ k.sep }}; padding-top: 11px; padding-bottom: 11px"><span>{{ k.label }}</span><span>{{ k.value }}</span></div></sc-for>
+          </div>
+          <sc-if value="{{ expired }}" hint-placeholder-val="{{ false }}">
+            <div class="card" style="padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start"><span class="mtile" aria-hidden="true" style="background: #FEF2F2; color: #B91C1C"><span class="ms">event_busy</span></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">Ineligible for return</span><span style="font-size: 15px; line-height: 20px; color: #52525B">The 7-day return window for this purchase ended on Thu 26/11.</span></span></div>
+          </sc-if>
+          <sc-if value="{{ eligible }}" hint-placeholder-val="{{ true }}">
+            <section aria-label="Products purchased" style="display: flex; flex-direction: column; gap: 10px">
+              <div class="fhd"><span class="t">Products purchased</span><span class="s">Select the ones to return.</span></div>
+              <sc-for list="{{ items }}" as="i" hint-placeholder-count="2">
+                <div class="card" style="padding: 12px 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; opacity: {{ i.opacity }}">
+                  <button type="button" role="checkbox" aria-checked="{{ i.checked }}" aria-disabled="{{ i.disabled }}" onClick="{{ i.toggle }}" style="border: 0; background: transparent; padding: 0; display: flex; align-items: flex-start; gap: 12px; text-align: left; color: #09090B">
+                    <span class="{{ i.ckCls }}" aria-hidden="true"><span class="ms">check</span></span>
+                    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ i.name }}</span><span class="tnum" style="font-size: 14px; line-height: 19px; color: #52525B">{{ i.counts }}</span><span class="tnum" style="font-size: 14px; line-height: 19px; color: #52525B">Unit price {{ i.price }}</span></span>
+                  </button>
+                  <sc-if value="{{ i.on }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; align-items: center; gap: 12px; border-top: 1px solid #E4E4E7; padding-top: 10px"><span style="flex: 1; font-size: 15px; line-height: 20px">Return quantity</span><span class="step"><button type="button" onClick="{{ i.dec }}" aria-label="One fewer" class="{{ i.decCls }}"><span class="ms" aria-hidden="true">remove</span></button><span class="sv">{{ i.q }}</span><button type="button" onClick="{{ i.inc }}" aria-label="One more" class="{{ i.incCls }}"><span class="ms" aria-hidden="true">add</span></button></span></div>
+                  </sc-if>
+                </div>
+              </sc-for>
+              <sc-if value="{{ itemsErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Select at least one item to return.</span></sc-if>
+            </section>
+            <section aria-label="Payment mode" style="display: flex; flex-direction: column; gap: 10px">
+              <div class="fhd"><span class="t">Payment mode</span><span class="s">Where the supplier’s refund goes.</span></div>
+              <div role="radiogroup" aria-label="Payment mode" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}" class="{{ m.cls }}">{{ m.label }}</button></sc-for></div>
+              <sc-if value="{{ modeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Select a payment method.</span></sc-if>
+            </section>
+            <label class="area"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Notes · optional</span><textarea aria-label="Notes" placeholder="Why it is going back" value="{{ notes }}" onInput="{{ onNotes }}"></textarea></label>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{ notFound }}" hint-placeholder-val="{{ false }}">
+          <div class="card" style="padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span class="ms" aria-hidden="true" style="font-size: 40px; color: #A1A1AA">receipt_long</span><span style="font-size: 15px; line-height: 21px; color: #52525B">Enter the purchase number from the receipt, like P-0043, to see what can go back.</span></div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ canSubmit }}" hint-placeholder-val="{{ true }}"><div class="stickybar"><button type="button" onClick="{{ submit }}" class="btn pri tnum" style="width: 100%">{{ submitCta }}</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isView }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Supplier return details" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Return for {{ v.no }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 16px">
+        <div class="card" style="overflow: hidden"><sc-for list="{{ v.rows }}" as="k" hint-placeholder-count="4"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span>{{ k.value }}</span></div></sc-for></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><div class="sech caps"><span>Return items</span></div><div class="card" style="overflow: hidden"><sc-for list="{{ v.items }}" as="i" hint-placeholder-count="1"><div class="line tnum" style="border-top: {{ i.sep }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ i.name }}</span><span class="lh">{{ i.qtyLine }}</span></span><span class="amt">{{ i.total }}</span></div></sc-for></div></div>
+      </div>
+      <div style="padding: 8px 16px 34px 16px"><button type="button" onClick="{{ askDelete }}" class="dlink" style="width: 100%"><span class="ms" aria-hidden="true">delete</span>Delete return</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWindow }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Return window" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Return window</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody">
+        <div class="card" style="box-shadow: inset 0 0 0 1px #E4E4E7"><div class="trow"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>Return window days</span><span style="font-size: 14px; line-height: 19px; color: #52525B">Whole days, at least 1.</span></span><span class="step"><button type="button" onClick="{{ decDays }}" aria-label="One day fewer" class="{{ decDaysCls }}"><span class="ms" aria-hidden="true">remove</span></button><span class="sv">{{ days }}</span><button type="button" onClick="{{ incDays }}" aria-label="One day more"><span class="ms" aria-hidden="true">add</span></button></span></div></div>
+        <span class="help"><span class="ms" aria-hidden="true">info</span>How long after a purchase its goods can go back to the supplier. The same setting covers client returns.</span>
+      </div>
+      <div class="sfoot"><button type="button" onClick="{{ saveWindow }}" class="btn pri tnum" style="width: 100%">Update return window</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPeriod }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Filter by date" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Filter by date</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="padding-bottom: {{ rg.padB }}; gap: 24px">
+        <div role="radiogroup" aria-label="Quick periods" class="ptiles"><sc-for list="{{ presets }}" as="p" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" class="{{ p.cls }}"><span class="ptl">{{ p.label }}</span><span class="pts tnum">{{ p.span }}</span><span class="ms fill ptk" aria-hidden="true">check_circle</span></button></sc-for></div>
+        <section aria-label="{{ rg.title }}" style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps" style="padding: 0 4px"><span>{{ rg.title }}</span></div>
+          <div class="{{ rg.cardCls }}">
+            <sc-if value="{{ rg.isRange }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ rg.editFrom }}" aria-expanded="{{ rg.fromExp }}" aria-label="{{ rg.fromAria }}" class="rrow"><span style="flex: 1">{{ rg.fromLabel }}</span><span class="{{ rg.fromPill }}">{{ rg.fromText }}</span></button>
+            <sc-if value="{{ rg.fromOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+            </sc-if>
+            <button type="button" onClick="{{ rg.editTo }}" aria-expanded="{{ rg.toExp }}" aria-label="{{ rg.toAria }}" class="rrow" style="border-top: {{ rg.toSep }}"><span style="flex: 1">{{ rg.toLabel }}</span><span class="{{ rg.toPill }}">{{ rg.toText }}</span></button>
+            <sc-if value="{{ rg.toOpen }}" hint-placeholder-val="{{ false }}"><div class="wheel" role="group" aria-label="{{ rg.wheelAria }}"><div class="wband" aria-hidden="true"></div><div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ rg.days }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ rg.months }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div><div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ rg.years }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div></div></sc-if>
+          </div>
+        </section>
+      </div>
+      <sc-if value="{{ rg.dirty }}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px 34px 16px; flex-shrink: 0"><button type="button" onClick="{{ rg.apply }}" class="btn pri tnum" style="width: 100%">{{ rg.cta }}</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">Delete this return?</span>
+      <span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">{{ pcSub }}</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0"><sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for></div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{ cancelPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span class="tnum" style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["list","new","newExpired","newEmpty"],"default":"list","section":"State"},"openSheet":{"editor":"enum","options":["none","view","window","period","passcode"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const sc = props.screen || 'list';
+    const sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    this.state = {
+      rg: { from: { y: 2026, m: 11, d: 1 }, to: { y: 2026, m: 11, d: 28 }, edit: null, dirty: false }, customLabel: '', period: 'week', q: '', sheet, viewId: sheet === 'view' || sheet === 'passcode' ? 'r1' : null,
+      returns: [{ id: 'r1', no: 'P-0043', date: 'Fri 27/11', day: 'fri', items: [{ n: 'Absolut Vodka 1 L', q: 1, price: 26000 }], by: 'Aimable Nkurunziza', notes: 'Seal broken on delivery' }],
+      newOpen: sc !== 'list', no: sc === 'newEmpty' ? '' : (sc === 'newExpired' ? 'P-0039' : 'P-0043'), looked: sc !== 'newEmpty' ? (sc === 'newExpired' ? 'P-0039' : 'P-0043') : null,
+      sel: sc === 'new' ? { red: 1 } : {}, mode: sc === 'new' ? 'bk' : null, notes: '', tried: false, lookupErr: '', days: 7, pc: sheet === 'passcode' ? '25' : '', pcErr: '', pcShakeN: 0, toast: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t2); clearTimeout(this.t3); }
+  money(n) { return 'RWF ' + Math.round(n).toLocaleString('en-US'); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  renderVals() {
+    const s = this.state;
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const PER = [['all', 'All', 'Any day', ['sat', 'fri']], ['today', 'Today', 'Sat 28/11', ['sat']], ['yesterday', 'Yesterday', 'Fri 27/11', ['fri']], ['week', 'This week', '23/11 – 28/11', ['sat', 'fri']], ['month', 'This month', 'November', ['sat', 'fri']]];
+    const per = PER.find((x) => x[0] === s.period) || PER[3];
+    const q = s.q.trim().toLowerCase();
+    const list = s.returns.filter((r) => per[3].indexOf(r.day) >= 0 && (!q || (r.notes || '').toLowerCase().indexOf(q) >= 0));
+    const tot = (r) => r.items.reduce((t, i) => t + i.q * i.price, 0);
+    const rows = list.map((r, i) => ({ title: 'Return for ' + r.no, total: this.money(tot(r)), meta: r.date + ' · by ' + r.by, items: r.items.map((x) => x.q + ' pc × ' + x.n).join(', '), sep: sep(i), aria: 'Return for ' + r.no + ', ' + r.date + ', ' + this.money(tot(r)), open: () => this.setState({ sheet: 'view', viewId: r.id }) }));
+    const cur = s.returns.find((r) => r.id === s.viewId) || s.returns[0];
+    const v = { no: cur.no, rows: [['Date', cur.date], ['Reference purchase no.', cur.no], ['Total return amount', this.money(tot(cur))], ['Notes', cur.notes || 'None'], ['Creator', cur.by]].map(([label, value], i) => ({ label, value, sep: sep(i) })), items: cur.items.map((x, i) => ({ name: x.n, qtyLine: x.q + ' pc × ' + this.money(x.price), total: this.money(x.q * x.price), sep: sep(i) })) };
+    const P = { 'P-0043': { date: 'Fri 27/11', supplier: 'Kigali Spirits Ltd', total: 100000, expired: false, items: [{ id: 'red', n: 'Red Label 75 cl', bought: 2, ret: 0, price: 24000 }, { id: 'abs', n: 'Absolut Vodka 1 L', bought: 2, ret: 1, price: 26000 }] }, 'P-0039': { date: 'Thu 19/11', supplier: 'Bralirwa Ltd', total: 75600, expired: true, items: [] } };
+    const pur = s.looked ? P[s.looked] : null;
+    const items = pur ? pur.items.map((it) => {
+      const avail = it.bought - it.ret, on = !!s.sel[it.id], q = s.sel[it.id] || 0;
+      const setQ = (n) => { const sel = { ...this.state.sel }; if (n <= 0) delete sel[it.id]; else sel[it.id] = Math.min(avail, n); this.setState({ sel }); };
+      return { name: it.n, counts: 'Purchased ' + it.bought + ' · Returned ' + it.ret + ' · Available ' + avail, price: this.money(it.price), on, checked: on ? 'true' : 'false', disabled: avail ? 'false' : 'true', opacity: avail ? '1' : '0.5', ckCls: on ? 'ckb on' : 'ckb',
+        toggle: () => { if (!avail) return; setQ(on ? 0 : 1); }, q: String(q), decCls: q <= 1 ? 'dis' : '', incCls: q >= avail ? 'dis' : '', dec: () => setQ(Math.max(1, q - 1)), inc: () => setQ(q + 1) };
+    }) : [];
+    const value = pur ? pur.items.reduce((t, it) => t + (s.sel[it.id] || 0) * it.price, 0) : 0;
+    const MODES = [['cash', 'Cash'], ['momo', 'MoMo'], ['bk', 'Bank of Kigali']];
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    return {
+      periodLabel: s.period === 'custom' ? s.customLabel : per[1] + (per[0] === 'all' ? '' : ' · ' + per[2]), periodAria: 'Filter by date, ' + per[1] + '. Change', openPeriod: () => this.setState({ sheet: 'period', rg: { ...this.state.rg, edit: null, dirty: false } }), isPeriod: s.sheet === 'period',
+      presets: PER.map((x) => ({ label: x[1], span: x[2], checked: s.period === x[0] ? 'true' : 'false', cls: s.period === x[0] ? 'ptile on' : 'ptile', pick: () => this.setState({ period: x[0], sheet: null }) })),
+      q: s.q, onSearch: (e) => this.setState({ q: e.target.value }), hasRows: rows.length > 0, noRows: rows.length === 0, rows,
+      windowAria: 'Return window, ' + s.days + ' days', openWindow: () => this.setState({ sheet: 'window' }), isWindow: s.sheet === 'window',
+      days: String(s.days), decDaysCls: s.days <= 1 ? 'dis' : '', decDays: () => this.setState({ days: Math.max(1, s.days - 1) }), incDays: () => this.setState({ days: s.days + 1 }),
+      saveWindow: () => { this.setState({ sheet: null }); this.showToast('Return window set to ' + s.days + (s.days === 1 ? ' day.' : ' days.')); },
+      openNew: () => this.setState({ newOpen: true, no: '', looked: null, sel: {}, mode: null, tried: false, lookupErr: '' }), isNew: s.newOpen, closeNew: () => this.setState({ newOpen: false }),
+      no: s.no, onNo: (e) => this.setState({ no: e.target.value.toUpperCase() }), searchLabel: 'Search',
+      lookup: () => { const k = s.no.trim(); if (!k) { this.setState({ lookupErr: 'Enter a purchase number.' }); return; } if (!P[k]) { this.setState({ lookupErr: 'Purchase not found. Check the number and try again.', looked: null }); return; } this.setState({ looked: k, lookupErr: '', sel: {}, mode: null }); },
+      lookupCls: s.lookupErr ? 'fld err' : 'fld', hasLookupErr: !!s.lookupErr, lookupErr: s.lookupErr,
+      found: !!pur, notFound: !pur, expired: !!pur && pur.expired, eligible: !!pur && !pur.expired,
+      pRows: pur ? [['Purchase no.', s.looked], ['Purchase date', pur.date], ['Supplier', pur.supplier], ['Total amount', this.money(pur.total)]].map(([label, value], i) => ({ label, value, sep: sep(i) })) : [],
+      items, itemsErr: s.tried && value === 0, modes: MODES.map(([k, label]) => ({ label, checked: s.mode === k ? 'true' : 'false', cls: s.mode === k ? 'opt on' : 'opt', pick: () => this.setState({ mode: k }) })), modeErr: s.tried && !s.mode,
+      notes: s.notes, onNotes: (e) => this.setState({ notes: e.target.value }),
+      canSubmit: !!pur && !pur.expired, submitCta: value ? 'Return ' + this.money(value) + ' to ' + pur.supplier.split(' ')[0] + ' ' + (pur.supplier.split(' ')[1] || '') : 'Submit supplier return',
+      submit: () => { if (!value || !s.mode) { this.setState({ tried: true }); return; } const it = pur.items.filter((x) => s.sel[x.id]).map((x) => ({ n: x.n, q: s.sel[x.id], price: x.price })); this.setState({ newOpen: false, returns: [{ id: 'r' + (s.returns.length + 1), no: s.looked, date: 'Sat 28/11', day: 'sat', items: it, by: 'Aimable Nkurunziza', notes: s.notes }].concat(s.returns) }); this.showToast('Supplier return submitted. Stock went down by ' + it.reduce((t, x) => t + x.q, 0) + ' pc.'); },
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }), isView: s.sheet === 'view', v,
+      askDelete: () => this.setState({ sheet: 'passcode', pc: '', pcErr: '' }), isPasscode: s.sheet === 'passcode',
+      pcSub: 'The ' + cur.items.map((x) => x.q + ' pc ' + x.n).join(', ') + ' go back into stock. Enter your passcode to delete.',
+      pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys, cancelPasscode: () => this.setState({ sheet: 'view', pc: '', pcErr: '' }),
+      rg: this.rangeVals({ active: s.period === 'custom' }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      const t = this.state;
+      this.setState({ pc: '', sheet: null, returns: t.returns.filter((r) => r.id !== t.viewId) }); this.showToast('Supplier return deleted. Its items are back in stock.');
+    }, 150);
+  }
+  ymd(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  dim(y, m) { return new Date(y, m, 0).getDate(); }
+  setRange(field, patch) {
+    const rg = this.state.rg;
+    const MAX = { y: 2026, m: 11, d: 28 }, MIN = { y: 2024, m: 1, d: 1 };
+    let o = { ...rg[field], ...patch };
+    o.d = Math.min(o.d, this.dim(o.y, o.m));
+    if (this.ymd(o) > this.ymd(MAX)) o = { ...MAX };
+    if (this.ymd(o) < this.ymd(MIN)) o = { ...MIN };
+    const next = { ...rg, [field]: o, dirty: true };
+    if (field === 'from' && this.ymd(o) > this.ymd(rg.to)) next.to = { ...o };
+    if (field === 'to' && this.ymd(o) < this.ymd(rg.from)) next.from = { ...o };
+    this.setState({ rg: next });
+  }
+  wheelLook(t, off, future, pick) { const l = off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)']; return { t, fs: l[0], fg: future && off !== 0 ? '#D4D4D8' : l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; }
+  wheelBlank() { return { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} }; }
+  rangeVals(opt) {
+    const rg = this.state.rg;
+    const single = !!opt.single;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MON3 = MONTHS.map((x) => x.slice(0, 3));
+    const fmtPill = (o) => o.d + ' ' + MON3[o.m - 1] + ' ' + o.y;
+    const fmtShort = (o) => o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '');
+    const field = rg.edit === 'from' ? 'from' : 'to';
+    const cur = rg[field];
+    const offs = [-2, -1, 0, 1, 2];
+    const dimC = this.dim(cur.y, cur.m);
+    const days = offs.map((o) => { const d = ((cur.d - 1 + o) % dimC + dimC) % dimC + 1; return this.wheelLook(String(d), o, this.ymd({ y: cur.y, m: cur.m, d }) > 20261128, () => this.setRange(field, { d })); });
+    const months = offs.map((o) => { const m = ((cur.m - 1 + o) % 12 + 12) % 12 + 1; return this.wheelLook(MONTHS[m - 1], o, cur.y * 100 + m > 202611, () => this.setRange(field, { m })); });
+    const years = offs.map((o) => { const y = cur.y + o; return y < 2024 ? this.wheelBlank() : this.wheelLook(String(y), o, y > 2026, () => this.setRange(field, { y })); });
+    const f = rg.from, t = rg.to;
+    const nDays = Math.round((new Date(t.y, t.m - 1, t.d) - new Date(f.y, f.m - 1, f.d)) / 86400000) + 1;
+    const WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const label = single ? WK[new Date(t.y, t.m - 1, t.d).getDay()] + ' ' + fmtShort(t) : (this.ymd(f) === this.ymd(t) ? fmtShort(f) : fmtShort(f) + ' – ' + fmtShort(t));
+    const fromL = opt.fromLabel || 'From', toL = single ? 'Date' : (opt.toLabel || 'To');
+    const editField = (k) => () => this.setState({ rg: { ...this.state.rg, edit: this.state.rg.edit === k ? null : k } });
+    return {
+      title: single ? 'Pick a date' : 'Custom range', isRange: !single, fromLabel: fromL, toLabel: toL, toSep: single ? '0' : '1px solid #E4E4E7',
+      cardCls: opt.active && !rg.dirty ? 'rcard on' : 'rcard',
+      fromText: fmtPill(f), toText: fmtPill(t), fromOpen: rg.edit === 'from', toOpen: rg.edit === 'to', fromExp: rg.edit === 'from' ? 'true' : 'false', toExp: rg.edit === 'to' ? 'true' : 'false',
+      fromPill: rg.edit === 'from' ? 'dpill tnum on' : 'dpill tnum', toPill: rg.edit === 'to' ? 'dpill tnum on' : 'dpill tnum',
+      fromAria: fromL + ', ' + fmtPill(f), toAria: toL + ', ' + fmtPill(t), wheelAria: (rg.edit === 'from' ? fromL : toL) + ' date',
+      days, months, years, editFrom: editField('from'), editTo: editField('to'),
+      dirty: rg.dirty, padB: rg.dirty ? '8px' : '34px', label, nDays,
+      cta: single ? (opt.ctaPrefix || 'Show as of ') + label : 'Show ' + label + ' · ' + nDays + (nDays === 1 ? ' day' : ' days'),
+      apply: () => this.setState({ ...(opt.patch || { period: 'custom' }), customLabel: label, rg: { ...this.state.rg, edit: null, dirty: false }, sheet: null })
+    };
+  }
+  yearVals(cur, set) {
+    const YS = ['', '2026', '2025', '2024', '2023', '2022'];
+    const idx = Math.max(0, YS.indexOf(cur || ''));
+    const open = !!this.state.yearOpen;
+    const cells = [-2, -1, 0, 1, 2].map((o) => { const i = idx + o; if (i < 0 || i >= YS.length) return this.wheelBlank(); const v = YS[i]; return this.wheelLook(v || 'Any year', o, false, () => set(v)); });
+    return { open, exp: open ? 'true' : 'false', toggle: () => this.setState({ yearOpen: !open }), text: cur || 'Any year', pill: open ? 'dpill tnum on' : 'dpill tnum', aria: 'Year, ' + (cur || 'any year'), cells };
+  }
+}
+</script>
+</body>
+</html>

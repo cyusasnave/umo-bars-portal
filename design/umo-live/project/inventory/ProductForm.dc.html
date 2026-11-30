@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New product</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="inv.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="screen" style="display: flex; flex-direction: column">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="pushbar">
+    <a href="Products.dc.html" aria-label="Back to Products" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+  </div>
+
+  <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 24px">
+    <h1 class="bigtitle">{{ title }}</h1>
+
+    <sc-if value="{{ isNew }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Category" style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><div class="fhd"><span class="t">Category</span></div><a href="Categories.dc.html" class="tlink" style="padding-right: 0">Manage</a></div>
+        <div role="radiogroup" aria-label="Category" class="qchips">
+          <sc-for list="{{ tabs }}" as="c" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}" class="{{ c.cls }}">{{ c.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ catErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Choose a category.</span></sc-if>
+      </section>
+    </sc-if>
+    <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 12px 14px; display: flex; gap: 12px; align-items: center"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">{{ typeIcon }}</span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ typeLabel }}</span><span style="font-size: 14px; line-height: 19px; color: #52525B">The type can’t change once a product is saved.</span></span></div>
+    </sc-if>
+
+    <sc-if value="{{ showRest }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label class="{{ nameCls }}"><span class="fld-body"><input placeholder="{{ namePh }}" class="fld-in" type="text" autocapitalize="words" enterkeyhint="next" value="{{ name }}" onInput="{{ onName }}"><span class="fld-lbl">Name</span></span></label>
+      <sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Give the product a name.</span></sc-if>
+    </div>
+
+    <sc-if value="{{ hasCatChips }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="{{ catTitle }}" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="fhd"><span class="t">{{ catTitle }}</span></div>
+        <div role="radiogroup" aria-label="{{ catTitle }}" class="qchips">
+          <sc-for list="{{ cats }}" as="c" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}" class="{{ c.cls }}">{{ c.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ posErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Choose where it shows on the POS.</span></sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ hasPricing }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Pricing structure" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="fhd"><span class="t">Pricing structure</span></div>
+        <div role="radiogroup" aria-label="Pricing structure" class="hscroll">
+          <sc-for list="{{ pricings }}" as="t" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ t.checked }}" aria-label="{{ t.aria }}" onClick="{{ t.pick }}" class="{{ t.cls }}"><span class="ht-ic" aria-hidden="true"><span class="ms">{{ t.icon }}</span></span><span class="ht-t">{{ t.label }}</span><span class="ms fill ht-k" aria-hidden="true">check_circle</span></button></sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isFixed }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label class="{{ priceCls }}"><span class="ml">{{ priceLabel }}</span><span class="mrow"><span class="mcur">RWF</span><input placeholder="0" type="text" inputmode="numeric" aria-label="{{ priceLabel }} in RWF" value="{{ priceText }}" onInput="{{ onPrice }}"></span></label>
+        <sc-if value="{{ priceErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Enter a price above 0.</span></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isVariable }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Variants" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="fhd"><span class="t">Variants</span><span class="s">{{ variantHint }}</span></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ variants }}" as="v" hint-placeholder-count="2">
+            <div class="trow" style="border-top: {{ v.sep }}; padding-left: 12px">
+              <label class="{{ v.nameCls }}"><input type="text" placeholder="Variant name" aria-label="Variant name" value="{{ v.name }}" onInput="{{ v.onName }}"></label>
+              <label class="{{ v.priceCls }}"><span class="pre">RWF</span><input type="text" inputmode="numeric" aria-label="{{ v.priceAria }}" value="{{ v.price }}" onInput="{{ v.onPrice }}"></label>
+              <button type="button" onClick="{{ v.remove }}" aria-label="{{ v.removeAria }}" class="rmbtn"><span class="ms" aria-hidden="true">delete</span></button>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ variantErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ variantErrText }}</span></sc-if>
+        <button type="button" onClick="{{ addVariant }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">add</span>Add variant</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isPortion }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Bottle size" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="fhd"><span class="t">Bottle size</span></div>
+        <div role="radiogroup" aria-label="Bottle size" class="qchips">
+          <sc-for list="{{ sizes }}" as="c" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}" class="{{ c.cls }}">{{ c.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ isOtherSize }}" hint-placeholder-val="{{ false }}">
+          <label class="fld"><span class="fld-body"><input placeholder="e.g. 375" class="fld-in tnum" type="text" inputmode="numeric" value="{{ otherMl }}" onInput="{{ onOtherMl }}"><span class="fld-lbl">Size printed on the bottle (ml)</span></span></label>
+        </sc-if>
+      </section>
+      <section aria-label="Portions" style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><div class="fhd"><span class="t">Portions</span></div><a href="PortionSizes.dc.html" class="tlink" style="padding-right: 0">Portion sizes</a></div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ portions }}" as="r" hint-placeholder-count="3">
+            <div style="border-top: {{ r.sep }}; padding: 10px 12px 10px 12px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <label class="{{ r.nameCls }}"><input type="text" placeholder="Portion name" aria-label="Portion name" value="{{ r.name }}" onInput="{{ r.onName }}"></label>
+                <label class="{{ r.priceCls }}"><span class="pre">RWF</span><input type="text" inputmode="numeric" aria-label="{{ r.priceAria }}" value="{{ r.price }}" onInput="{{ r.onPrice }}"></label>
+                <sc-if value="{{ r.canRemove }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ r.remove }}" aria-label="{{ r.removeAria }}" class="rmbtn"><span class="ms" aria-hidden="true">delete</span></button></sc-if>
+                <sc-if value="{{ r.isWhole }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex-shrink: 0; width: 40px"></span></sc-if>
+              </div>
+              <sc-if value="{{ r.isFree }}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 10px; padding-left: 4px; font-size: 14px; line-height: 19px; color: #52525B"><span class="step"><button type="button" onClick="{{ r.dec }}" aria-label="One fewer per bottle" class="{{ r.decCls }}"><span class="ms" aria-hidden="true">remove</span></button><span class="sv">{{ r.count }}</span><button type="button" onClick="{{ r.inc }}" aria-label="One more per bottle"><span class="ms" aria-hidden="true">add</span></button></span>{{ r.countLabel }}</span>
+              </sc-if>
+              <sc-if value="{{ r.isSized }}" hint-placeholder-val="{{ true }}">
+                <span class="tnum" style="display: flex; align-items: center; gap: 6px; padding-left: 4px; font-size: 14px; line-height: 19px; color: {{ r.hintColor }}"><span class="ms" aria-hidden="true" style="font-size: 16px">{{ r.hintIcon }}</span>{{ r.hint }}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ portionErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Give every portion a name and a price above 0.</span></sc-if>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 4px">
+          <sc-if value="{{ hasAddable }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; line-height: 19px; color: #52525B">Add from your portion sizes:</span><sc-for list="{{ addable }}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{ a.add }}" class="opt"><span class="ms" aria-hidden="true">add</span>{{ a.name }}</button></sc-for></sc-if>
+          <button type="button" onClick="{{ addFree }}" class="tlink"><span class="ms" aria-hidden="true">add</span>Add portion</button>
+        </div>
+      </section>
+      <section aria-label="Bottle weight" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="fhd"><span class="t">Bottle weight <span style="font-weight: 400; color: #52525B">· optional</span></span><span class="s">Lets you count an open bottle on a scale.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label class="{{ fullCls }}"><span class="fld-body"><input placeholder="Weigh a sealed bottle, e.g. 1150" class="fld-in tnum" type="text" inputmode="numeric" value="{{ full }}" onInput="{{ onFull }}"><span class="fld-lbl">Weight of a full bottle (g)</span></span></label>
+          <label class="{{ emptyCls }}"><span class="fld-body"><input placeholder="{{ emptyPh }}" class="fld-in tnum" type="text" inputmode="numeric" value="{{ empty }}" onInput="{{ onEmpty }}"><span class="fld-lbl">Weight of an empty bottle (g)</span></span></label>
+        </div>
+        <span aria-live="polite" class="{{ weightHelpCls }}"><span class="ms" aria-hidden="true">{{ weightIcon }}</span>{{ weightHelp }}</span>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isCombo }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label class="{{ priceCls }}"><span class="ml">Promotion price</span><span class="mrow"><span class="mcur">RWF</span><input placeholder="0" type="text" inputmode="numeric" aria-label="Promotion price in RWF" value="{{ priceText }}" onInput="{{ onPrice }}"></span></label>
+        <sc-if value="{{ priceErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Enter a price of at least RWF 1.</span></sc-if>
+      </div>
+      <section aria-label="Promotion items" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="fhd"><span class="t">Promotion items</span><span class="s">Pick products from any category.</span></div>
+        <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ items }}" as="i" hint-placeholder-count="2">
+              <div class="trow" style="border-top: {{ i.sep }}">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ i.name }}</span><span class="tnum" style="font-size: 13px; line-height: 18px; color: #52525B">{{ i.stock }}</span></span>
+                <span class="step"><button type="button" onClick="{{ i.dec }}" aria-label="{{ i.decAria }}"><span class="ms" aria-hidden="true">{{ i.decIcon }}</span></button><span class="sv">{{ i.q }}</span><button type="button" onClick="{{ i.inc }}" aria-label="{{ i.incAria }}" class="{{ i.incCls }}"><span class="ms" aria-hidden="true">add</span></button></span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ itemsErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>Add at least one product.</span></sc-if>
+        <button type="button" onClick="{{ openPick }}" class="tlink" style="align-self: flex-start; padding-left: 4px"><span class="ms" aria-hidden="true">add</span>Add product</button>
+      </section>
+    </sc-if>
+
+    <div class="card" style="overflow: hidden">
+      <div class="trow"><span style="flex: 1">Available for sale</span><button type="button" role="switch" aria-checked="{{ saleChecked }}" aria-label="Available for sale" onClick="{{ toggleSale }}" class="{{ saleCls }}"><span></span></button></div>
+    </div>
+
+    <label class="area"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Description · optional</span><textarea aria-label="Description" placeholder="Enter product description" value="{{ desc }}" onInput="{{ onDesc }}"></textarea></label>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ showRest }}" hint-placeholder-val="{{ true }}"><div class="stickybar"><button type="button" onClick="{{ save }}" class="btn pri" style="width: 100%">{{ saveCta }}</button></div></sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isOpening }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Set its opening stock now?" class="sheet a-sheet" style="padding: 0 16px 34px 16px; gap: 10px">
+      <div class="grab"><span></span></div>
+      <span class="mtile" aria-hidden="true" style="margin: 4px 4px 0 4px; background: #F0FDF4; color: #15803D"><span class="ms fill">check_circle</span></span>
+      <span style="padding: 0 4px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Set opening stock for this product?</span>
+      <span style="padding: 0 4px 8px 4px; font-size: 17px; line-height: 24px; color: #52525B">{{ savedName }} is saved. Until it has opening stock, it can’t be bought, counted or labelled.</span>
+      <a href="OpeningStock.dc.html" class="btn pri">Set opening stock</a>
+      <button type="button" onClick="{{ later }}" class="btn sec">Do it later</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPick }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Add a product" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Add a product</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px 8px 16px"><label class="search" style="background: #F4F4F5; box-shadow: none"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" aria-label="Search products" placeholder="Search products"></label></div>
+      <div class="sbody" style="gap: 0; padding-bottom: 34px">
+        <sc-for list="{{ pickRows }}" as="r" hint-placeholder-count="6">
+          <button type="button" onClick="{{ r.pick }}" aria-disabled="{{ r.disabled }}" class="row" style="border-top: {{ r.sep }}; padding-left: 4px; opacity: {{ r.opacity }}">
+            <span class="ogrid"><span class="ot">{{ r.name }}</span><span class="om tnum">{{ r.sub }}</span></span>
+            <sc-if value="{{ r.hasChip }}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: #FEF2F2; color: #B91C1C">{{ r.chip }}</span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade" style="bottom: 104px"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["new","edit"],"default":"new","section":"State"},"step":{"editor":"enum","options":["form","category"],"default":"form","section":"State"},"type":{"editor":"enum","options":["stock","service","combo"],"default":"stock","section":"State"},"pricing":{"editor":"enum","options":["fixed","variable","portion"],"default":"portion","section":"State"},"showErrors":{"editor":"boolean","default":false,"section":"State"},"openSheet":{"editor":"enum","options":["none","opening","pick"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const type = props.type || 'stock';
+    const want = props.pricing || (type === 'stock' ? 'portion' : 'fixed');
+    const pricing = type === 'combo' ? 'fixed' : (type === 'service' && want === 'portion' ? 'fixed' : want);
+    const errs = props.showErrors === true || props.showErrors === 'true';
+    const edit = props.mode === 'edit';
+    const startPick = !edit && (props.step === 'category' || (props.step !== 'form' && !props.type && !props.pricing && !errs && (!props.openSheet || props.openSheet === 'none')));
+    this.state = {
+      mode: edit ? 'edit' : 'new', type, pricing,
+      name: errs || startPick ? '' : (type === 'combo' ? 'Primus happy hour' : (type === 'service' ? (pricing === 'variable' ? 'Chips' : 'Goat brochette') : (pricing === 'variable' ? 'Heineken 33 cl' : (pricing === 'fixed' ? 'Mützig 33 cl' : (edit ? 'Red Label 75 cl' : 'Jameson 75 cl'))))),
+      cat: errs || startPick ? null : (type === 'service' ? 'Kitchen' : 'Bar'),
+      price: errs ? '' : (type === 'combo' ? '4000' : (type === 'service' ? '3000' : '1500')),
+      variants: type === 'service' ? [{ name: 'Small', price: '2500' }, { name: 'Large', price: '4000' }] : [{ name: 'Bottle', price: '1800' }, { name: 'Six-pack', price: errs ? '' : '10000' }],
+      bottle: 750, otherMl: '',
+      portions: [
+        { id: 'p1', sizeId: 'shot', price: errs ? '' : '1800' },
+        { id: 'p2', sizeId: 'quarter', price: '11000' },
+        { id: 'p3', sizeId: 'whole', price: '40000' }
+      ],
+      full: '1280', empty: errs ? '1300' : '',
+      items: type === 'combo' && !errs ? [{ id: 'primus', q: 3 }] : [],
+      forSale: true, desc: '', tried: errs, catOpen: startPick, sheet: props.openSheet && props.openSheet !== 'none' ? props.openSheet : null, toast: null, nid: 10
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t2); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  digits(v) { return (v || '').replace(/[^0-9]/g, ''); }
+  fmt(v) { const d = this.digits(v); return d ? parseInt(d, 10).toLocaleString('en-US') : ''; }
+  sizesCatalog() {
+    return { shot: { name: 'Shot', kind: 'fixed', ml: 25, addNew: true }, quarter: { name: 'Quarter', kind: 'share', parts: 4, addNew: true }, half: { name: 'Half', kind: 'share', parts: 2 }, whole: { name: 'Full bottle', kind: 'whole' } };
+  }
+  pickables() {
+    return [
+      { id: 'primus', name: 'Primus 72 cl', sub: 'Bar · stock: 86 pc' }, { id: 'mutzig', name: 'Mützig 33 cl', sub: 'Bar · stock: 7 pc' }, { id: 'fanta', name: 'Fanta Orange 30 cl', sub: 'Soft drinks · stock: 120 pc' },
+      { id: 'inyange', name: 'Inyange Water 50 cl', sub: 'Soft drinks · stock: 0 pc', out: true }, { id: 'goat', name: 'Goat brochette', sub: 'Kitchen · made to order' }, { id: 'chipsL', name: 'Chips · Large', sub: 'Kitchen · made to order' }
+    ];
+  }
+  bottleMl() { const s = this.state; return s.bottle === 'other' ? parseInt(this.digits(s.otherMl) || '0', 10) : s.bottle; }
+  portionInfo(r) {
+    const C = this.sizesCatalog(), ml = this.bottleMl();
+    if (!r.sizeId) return { name: r.name || '', count: r.count || 1, hint: '', free: true };
+    const z = C[r.sizeId];
+    const nm = r.name != null ? r.name : z.name;
+    if (z.kind === 'whole') return { name: nm, count: 1, hint: '1 per bottle · the whole bottle' };
+    if (z.kind === 'share') return { name: nm, count: z.parts, hint: z.parts + ' per bottle · from your portion sizes' };
+    if (!ml) return { name: nm, count: null, hint: 'Pick the bottle size above', warn: true };
+    if (z.ml > ml) return { name: nm, count: null, hint: 'Bigger than this bottle', warn: true };
+    return { name: nm, count: Math.floor(ml / z.ml), hint: Math.floor(ml / z.ml) + ' per bottle · ' + z.ml + ' ml, from your portion sizes' };
+  }
+  problems() {
+    const s = this.state, out = {};
+    if (!s.name.trim()) out.name = true;
+    if (!s.cat) out.cat = true;
+    const n = (v) => parseInt(this.digits(v) || '0', 10);
+    if ((s.pricing === 'fixed' || s.type === 'combo') && n(s.price) < 1) out.price = true;
+    if (s.type !== 'combo' && s.pricing === 'variable') { if (!s.variants.length) out.variants = 'Add at least one variant.'; else if (s.variants.some((v) => !v.name.trim() || n(v.price) < 1)) out.variants = 'Give every variant a name and a price above 0.'; }
+    if (s.type === 'stock' && s.pricing === 'portion') {
+      if (s.portions.some((r) => n(r.price) < 1 || !(this.portionInfo(r).name || '').trim())) out.portions = true;
+      const f = n(s.full), e = n(s.empty);
+      if (e && !f) out.weight = 'Add the weight of a full bottle too.';
+      else if (e && f && e >= f) out.weight = 'The empty bottle must weigh less than the full bottle.';
+    }
+    if (s.type === 'combo' && !s.items.length) out.items = true;
+    return out;
+  }
+  renderVals() {
+    const s = this.state;
+    const C = this.sizesCatalog();
+    const pr = s.tried ? this.problems() : {};
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const fldCls = (err) => err ? 'fld err' : 'fld';
+    const TYPES = [['stock', 'inventory_2', 'Stock item', 'Counted in stock: bottles, cans, packs.'], ['service', 'restaurant', 'Made to order', 'Not counted: food, coffee and the like.'], ['combo', 'loyalty', 'Promotion', 'Several products sold together at one price.']];
+    const CAT_TYPE = { 'Bar': 'stock', 'Soft drinks': 'stock', 'Kitchen': 'service', 'Cafe': 'service' };
+    const tabOn = s.type === 'combo' ? 'Promotions' : s.cat;
+    const tabs = ['Bar', 'Soft drinks', 'Kitchen', 'Cafe', 'Promotions'].map((c) => ({ label: c, checked: tabOn === c ? 'true' : 'false', cls: tabOn === c ? 'opt on' : 'opt', pick: () => {
+      if (c === 'Promotions') { this.setState({ type: 'combo', cat: null, tried: false, catOpen: false }); return; }
+      const t = CAT_TYPE[c]; this.setState({ type: t, cat: c, catOpen: false, pricing: t === 'stock' ? s.pricing : (s.pricing === 'portion' ? 'fixed' : s.pricing) });
+    } }));
+    const TINFO = { stock: ['inventory_2', 'Stock item', 'Counted in stock. Bottles, cans, packs.'], service: ['restaurant', 'Made to order', 'Prepared when ordered, no stock count. Food, coffee.'], combo: ['loyalty', 'Promotion', 'Several products sold together at one price.'] }[s.type];
+    const CATS = s.type === 'combo' ? ['Bar', 'Soft drinks', 'Kitchen', 'Cafe'] : Object.keys(CAT_TYPE).filter((c) => CAT_TYPE[c] === s.type);
+    const cats = CATS.map((c) => ({ label: c, checked: s.cat === c ? 'true' : 'false', cls: s.cat === c ? 'opt on' : 'opt', pick: () => this.setState({ cat: c }) }));
+    const PR = s.type === 'stock'
+      ? [['fixed', 'Fixed price', 'One price for the whole item, like a beer or a soda sold bottle by bottle.'], ['variable', 'Variable pricing', 'Same drink, different sizes or packs, each with its own price: a single bottle, a six-pack, a crate.'], ['portion', 'Portion pricing', 'One bottle sold as smaller servings, like tots of whisky. Stock stays on the bottle and drops with every serving.']]
+      : [['fixed', 'Fixed price', 'One price for this product.'], ['variable', 'Variable pricing', 'Different options, each with its own price, like small and large.']];
+    const PICON = { fixed: 'sell', variable: 'stacks', portion: 'local_bar' };
+    const pricings = PR.map(([k, label, hint]) => ({ label, icon: PICON[k], aria: label + '. ' + hint, checked: s.pricing === k ? 'true' : 'false', cls: s.pricing === k ? 'htile on' : 'htile', pick: () => this.setState({ pricing: k }) }));
+    const variants = s.variants.map((v, i) => {
+      const bad = pr.variants && (!v.name.trim() || parseInt(this.digits(v.price) || '0', 10) < 1);
+      const set = (patch) => this.setState({ variants: this.state.variants.map((x, j) => j === i ? { ...x, ...patch } : x) });
+      return { name: v.name, price: this.fmt(v.price), sep: sep(i), nameCls: bad && !v.name.trim() ? 'tfield err' : 'tfield', priceCls: bad && parseInt(this.digits(v.price) || '0', 10) < 1 ? 'pfield err' : 'pfield', priceAria: 'Price of ' + (v.name || 'this variant'), removeAria: 'Remove ' + (v.name || 'this variant'),
+        onName: (e) => set({ name: e.target.value }), onPrice: (e) => set({ price: e.target.value }), remove: () => this.setState({ variants: this.state.variants.filter((x, j) => j !== i) }) };
+    });
+    const ml = this.bottleMl();
+    const sizes = [350, 500, 700, 750, 1000, 'other'].map((v) => ({ label: v === 'other' ? 'Other' : v.toLocaleString('en-US') + ' ml', checked: s.bottle === v ? 'true' : 'false', cls: s.bottle === v ? 'opt on' : 'opt', pick: () => this.setState({ bottle: v }) }));
+    const portions = s.portions.map((r, i) => {
+      const inf = this.portionInfo(r);
+      const set = (patch) => this.setState({ portions: this.state.portions.map((x, j) => j === i ? { ...x, ...patch } : x) });
+      const badPrice = pr.portions && parseInt(this.digits(r.price) || '0', 10) < 1;
+      const isWhole = r.sizeId === 'whole';
+      return { name: inf.name, hint: inf.hint, hintColor: inf.warn ? '#B45309' : '#52525B', hintIcon: inf.warn ? 'warning' : (isWhole ? 'liquor' : 'link'), isFree: !!inf.free, isSized: !inf.free, isWhole, canRemove: !isWhole, count: String(r.count || 1), decCls: (r.count || 1) <= 1 ? 'dis' : '', countLabel: 'in one ' + (s.name.trim() || 'bottle'),
+        nameCls: pr.portions && !(inf.name || '').trim() ? 'tfield err' : 'tfield', priceCls: badPrice ? 'pfield err' : 'pfield', price: this.fmt(r.price), sep: sep(i),
+        priceAria: 'Price of ' + (inf.name || 'this portion'), removeAria: 'Remove ' + (inf.name || 'this portion'),
+        onName: (e) => set({ name: e.target.value }), onPrice: (e) => set({ price: e.target.value }),
+        dec: () => set({ count: Math.max(1, (r.count || 1) - 1) }), inc: () => set({ count: (r.count || 1) + 1 }),
+        remove: () => this.setState({ portions: this.state.portions.filter((x, j) => j !== i) }) };
+    });
+    const used = s.portions.map((r) => r.sizeId).filter(Boolean);
+    const addable = Object.keys(C).filter((k) => used.indexOf(k) < 0).map((k) => ({ name: C[k].name, add: () => { const st = this.state; const whole = st.portions.findIndex((r) => r.sizeId === 'whole'); const row = { id: 'n' + st.nid, sizeId: k, price: '' }; const next = st.portions.slice(); if (whole >= 0) next.splice(whole, 0, row); else next.push(row); this.setState({ portions: next, nid: st.nid + 1 }); } }));
+    const f = parseInt(this.digits(s.full) || '0', 10), e = parseInt(this.digits(s.empty) || '0', 10);
+    const est = f && ml ? Math.round((f - ml * 0.95) / 10) * 10 : 0;
+    const liquid = f ? f - (e || est) : 0;
+    let weightHelp = 'Leave the empty weight blank and it is estimated from the bottle size.', weightIcon = 'scale', weightHelpCls = 'help';
+    if (pr.weight) { weightHelp = pr.weight; weightIcon = 'error'; weightHelpCls = 'help err'; }
+    else if (f && liquid > 0) { const shot = portions.length && this.portionInfo(s.portions[0]).count; weightHelp = 'Content of one full bottle: ' + liquid.toLocaleString('en-US') + ' g' + (e ? '' : ' (empty bottle estimated)') + (shot ? ' · ' + (s.portions[0].name || this.portionInfo(s.portions[0]).name) + ' ≈ ' + Math.round(liquid / shot) + ' g' : ''); weightIcon = 'check_circle'; weightHelpCls = 'help ok'; }
+    const PICK = this.pickables();
+    const items = s.items.map((it, i) => {
+      const p = PICK.find((x) => x.id === it.id) || { name: it.id, sub: '' };
+      const set = (q) => this.setState({ items: q <= 0 ? this.state.items.filter((x, j) => j !== i) : this.state.items.map((x, j) => j === i ? { ...x, q } : x) });
+      return { name: p.name, stock: p.sub, q: String(it.q), sep: sep(i), decIcon: it.q <= 1 ? 'delete' : 'remove', decAria: it.q <= 1 ? 'Remove ' + p.name : 'One fewer ' + p.name, incAria: 'One more ' + p.name, incCls: '', dec: () => set(it.q - 1), inc: () => set(it.q + 1) };
+    });
+    const inPromo = s.items.map((x) => x.id);
+    const pickRows = PICK.filter((p) => inPromo.indexOf(p.id) < 0).map((p, i) => ({ name: p.name, sub: p.sub, sep: sep(i), disabled: p.out ? 'true' : 'false', opacity: p.out ? '0.5' : '1', hasChip: !!p.out, chip: 'Out of stock', pick: () => { if (p.out) return; this.setState({ items: this.state.items.concat([{ id: p.id, q: 1 }]), sheet: null }); } }));
+    const TL = { stock: 'Stock item', service: 'Made to order', combo: 'Promotion' }[s.type] + (s.type === 'combo' ? '' : ' · ' + { fixed: 'Fixed price', variable: 'Variable pricing', portion: 'Portion pricing' }[s.pricing]);
+    return {
+      title: s.mode === 'edit' ? 'Edit product' : 'New product', isNew: s.mode === 'new', isEdit: s.mode === 'edit', typeLabel: TL, tabs,
+      typeIcon: TINFO[0], typeName: TINFO[1], typeDesc: TINFO[2],
+      catOpen: s.mode === 'new' && s.catOpen, catChosen: s.mode === 'new' && !s.catOpen, showRest: !(s.mode === 'new' && s.catOpen),
+      catName: s.type === 'combo' ? 'Promotions' : (s.cat || 'Choose a category'), catNameColor: s.type !== 'combo' && !s.cat ? '#B91C1C' : '#09090B', changeAria: 'Change category, now ' + (s.type === 'combo' ? 'Promotions' : (s.cat || 'none')), changeCat: () => this.setState({ catOpen: true }),
+      catStepHint: tabOn ? 'Pick another one, or keep ' + tabOn + '. Each product takes the type of its category.' : 'Start here. Each product takes the type of its category.',
+      name: s.name, namePh: 'Enter name', nameCls: fldCls(pr.name), nameErr: !!pr.name, onName: (ev) => this.setState({ name: ev.target.value }),
+      hasCatChips: s.type === 'combo' || s.mode === 'edit', catTitle: s.type === 'combo' ? 'Shows on POS under' : 'Category', catHint: s.type === 'combo' ? 'Promotions also have their own tab on the POS.' : 'Only categories of the same type.', cats,
+      catErr: !!pr.cat && s.mode === 'new' && s.type !== 'combo', posErr: !!pr.cat && (s.type === 'combo' || s.mode === 'edit'),
+      hasPricing: s.type !== 'combo', pricings,
+      isFixed: s.type !== 'combo' && s.pricing === 'fixed', priceLabel: s.type === 'service' ? 'Price' : 'Unit price', priceText: this.fmt(s.price), priceCls: pr.price ? 'mfld err' : 'mfld', priceErr: !!pr.price, onPrice: (ev) => this.setState({ price: ev.target.value }),
+      isVariable: s.type !== 'combo' && s.pricing === 'variable', variants, variantHint: s.type === 'stock' ? 'Each variant has its own price, cost and stock.' : 'Each variant has its own price.',
+      variantErr: !!pr.variants, variantErrText: pr.variants || '', addVariant: () => this.setState({ variants: s.variants.concat([{ name: '', price: '' }]) }),
+      isPortion: s.type === 'stock' && s.pricing === 'portion', sizes, isOtherSize: s.bottle === 'other', otherMl: s.otherMl, onOtherMl: (ev) => this.setState({ otherMl: ev.target.value }),
+      portions, portionErr: !!pr.portions, hasAddable: addable.length > 0, addable,
+      addFree: () => { const st = this.state; const whole = st.portions.findIndex((r) => r.sizeId === 'whole'); const row = { id: 'n' + st.nid, name: '', count: 2, price: '' }; const next = st.portions.slice(); if (whole >= 0) next.splice(whole, 0, row); else next.push(row); this.setState({ portions: next, nid: st.nid + 1 }); },
+      full: this.fmt(s.full), empty: this.fmt(s.empty), emptyPh: est ? 'Estimated ' + est.toLocaleString('en-US') : 'e.g. 400', fullCls: fldCls(pr.weight && pr.weight.indexOf('full bottle too') >= 0), emptyCls: fldCls(pr.weight && pr.weight.indexOf('less than') >= 0),
+      onFull: (ev) => this.setState({ full: ev.target.value }), onEmpty: (ev) => this.setState({ empty: ev.target.value }), weightHelp, weightIcon, weightHelpCls,
+      isCombo: s.type === 'combo', hasItems: items.length > 0, items, itemsErr: !!pr.items, openPick: () => this.setState({ sheet: 'pick' }), isPick: s.sheet === 'pick', pickRows,
+      saleChecked: s.forSale ? 'true' : 'false', saleCls: s.forSale ? 'tgl on' : 'tgl', toggleSale: () => this.setState({ forSale: !s.forSale }),
+      desc: s.desc, onDesc: (ev) => this.setState({ desc: ev.target.value }),
+      saveCta: s.mode === 'edit' ? 'Save changes' : 'Save product',
+      save: () => { const p = this.problems(); if (Object.keys(p).length) { this.setState({ tried: true }); return; } if (s.type === 'stock' && s.mode === 'new') this.setState({ sheet: 'opening', tried: false }); else this.showToast('Saved ' + s.name.trim() + '.'); },
+      showScrim: !!s.sheet, closeSheet: () => this.setState({ sheet: null }), isOpening: s.sheet === 'opening', savedName: s.name.trim() || 'Jameson 75 cl',
+      later: () => { this.setState({ sheet: null }); this.showToast('Saved ' + (s.name.trim() || 'the product') + '. Set its opening stock from Products.'); },
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

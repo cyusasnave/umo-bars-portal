@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Products</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="inv.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+
+  <div class="scroll edge" style="position: absolute; inset: 0; overflow-y: auto; padding: 114px 16px 48px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <h1 class="bigtitle">Products</h1>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <label class="search" style="flex: 1; min-width: 0"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search name or code" placeholder="Search name or code" value="{{ q }}" onInput="{{ onSearch }}"><sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clearSearch }}" aria-label="Clear search" style="width: 36px; height: 36px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: #71717A"><span class="ms fill" aria-hidden="true" style="font-size: 20px">cancel</span></button></sc-if></label>
+      <button type="button" onClick="{{ openFilter }}" aria-label="{{ filterAria }}" class="gbtn"><span class="ms" aria-hidden="true">tune</span><sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}"><span class="badge tnum" aria-hidden="true" style="position: absolute; top: -5px; right: -5px; box-shadow: 0 0 0 2px #EEF1F9">{{ filterCount }}</span></sc-if></button>
+    </div>
+    <div role="radiogroup" aria-label="Show" class="qchips">
+      <sc-for list="{{ quickChips }}" as="c" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}" class="{{ c.cls }}">{{ c.label }}<span class="n tnum">{{ c.n }}</span></button></sc-for>
+    </div>
+    <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <sc-for list="{{ appliedChips }}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{ c.remove }}" aria-label="{{ c.aria }}" class="gchip">{{ c.label }}<span class="ms" aria-hidden="true">close</span></button></sc-for>
+        <button type="button" onClick="{{ clearFilters }}" class="tlink">Clear all</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+      <div role="status" aria-label="Loading products" class="card" style="overflow: hidden">
+        <sc-for list="{{ skRows }}" as="r" hint-placeholder-count="6">
+          <div style="padding: 14px 16px; display: flex; gap: 12px; align-items: center; border-top: {{ r.sep }}">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><div class="sk" style="width: {{ r.w1 }}; height: 14px"></div><div class="sk" style="width: {{ r.w2 }}; height: 12px"></div></div>
+            <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end"><div class="sk" style="width: 80px; height: 14px"></div><div class="sk" style="width: 64px; height: 12px; border-radius: 11px"></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 40px; color: #52525B">wifi_off</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">No internet connection</span>
+        <span style="font-size: 15px; line-height: 20px; color: #52525B">Products need a connection, so stock is never shown from an old copy.</span>
+        <button type="button" onClick="{{ retry }}" style="margin-top: 8px; height: 48px; border: 0; border-radius: 14px; background: #2563EB; color: #FFFFFF; padding: 0 20px; font-size: 15px; font-weight: 600">Try again</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">{{ emptyIcon }}</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">{{ emptyTitle }}</span>
+        <span style="font-size: 15px; line-height: 20px; color: #52525B">{{ emptyBody }}</span>
+        <sc-if value="{{ emptyIsNew }}" hint-placeholder-val="{{ false }}"><a href="ProductForm.dc.html" class="btn pri" style="margin-top: 8px; height: 48px; padding: 0 20px; font-size: 15px"><span class="ms" aria-hidden="true">add</span>Add a product</a></sc-if>
+        <sc-if value="{{ emptyCanClear }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clearAll }}" style="margin-top: 6px; height: 44px; border: 0; border-radius: 22px; background: #EFF6FF; color: #1D4ED8; padding: 0 18px; font-size: 15px; font-weight: 600">{{ emptyClearLabel }}</button></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+          <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}">
+            <span class="ogrid"><span class="oline"><span class="ot">{{ r.name }}</span><span class="amt">{{ r.price }}</span></span><span class="oline"><span class="om tnum">{{ r.meta }}</span><sc-if value="{{ r.hasChip }}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: {{ r.chipBg }}; color: {{ r.chipFg }}">{{ r.chip }}</span></sc-if></span></span>
+            <span class="ms chev" aria-hidden="true">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="pushbar">
+    <a href="Main.dc.html" aria-label="Back to Inventory" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></a>
+    <span style="display: flex; gap: 4px">
+      <button type="button" onClick="{{ openTools }}" aria-label="Product setup" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">more_horiz</span></span></button>
+      <a href="ProductForm.dc.html" aria-label="New product" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">add</span></span></a>
+    </span>
+  </div>
+
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="{{ d.name }}" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; isolation: isolate; display: flex; flex-direction: column">
+      <div aria-hidden="true" class="shape1"></div>
+      <div aria-hidden="true" class="shape2"></div>
+      <div class="pushbar">
+        <button type="button" onClick="{{ closeDetail }}" aria-label="Back to Products" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button>
+        <button type="button" onClick="{{ openActions }}" aria-label="More actions" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">more_horiz</span></span></button>
+      </div>
+      <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 20px">
+        <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 6px">
+          <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.022em">{{ d.name }}</h1>
+          <span style="font-size: 15px; line-height: 20px; color: #52525B">{{ d.meta }}</span>
+          <span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px"><sc-for list="{{ d.chips }}" as="c" hint-placeholder-count="2"><span class="chip" style="background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</span></sc-for></span>
+        </div>
+
+        <sc-if value="{{ d.isStock }}" hint-placeholder-val="{{ true }}">
+          <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 15px; line-height: 20px; color: #52525B">{{ d.stockLabel }}</span>
+            <sc-if value="{{ d.hasBig }}" hint-placeholder-val="{{ true }}"><span class="tnum" style="font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em">{{ d.stock }}</span></sc-if>
+            <sc-if value="{{ d.hasStockHint }}" hint-placeholder-val="{{ false }}"><span class="help"><span class="ms" aria-hidden="true">scale</span>{{ d.stockHint }}</span></sc-if>
+            <sc-if value="{{ d.hasCanSell }}" hint-placeholder-val="{{ false }}">
+              <div style="border-top: 1px solid #E4E4E7; padding-top: 10px; display: flex; flex-direction: column; gap: 8px">
+                <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Can still be sold as</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ d.canSell }}" as="c" hint-placeholder-count="3"><span class="tnum" style="height: 32px; border-radius: 16px; background: #F4F4F5; padding: 0 12px; display: inline-flex; align-items: center; font-size: 15px"><b style="font-weight: 600; margin-right: 4px">{{ c.n }}</b>{{ c.name }}</span></sc-for></span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ d.hasVariantStock }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column">
+                <sc-for list="{{ d.variantStock }}" as="v" hint-placeholder-count="2"><div class="tnum" style="display: flex; align-items: center; gap: 10px; padding: 8px 0 0 0; font-size: 17px; line-height: 22px"><span style="flex: 1">{{ v.name }}</span><span style="font-weight: 600">{{ v.qty }}</span><sc-if value="{{ v.hasChip }}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: {{ v.chipBg }}; color: {{ v.chipFg }}">{{ v.chip }}</span></sc-if></div></sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ d.missing }}" hint-placeholder-val="{{ false }}"><span class="help"><span class="ms" aria-hidden="true">info</span>Set its opening stock before you can buy, count or label it.</span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ d.isService }}" hint-placeholder-val="{{ false }}">
+          <div class="card" style="padding: 16px; display: flex; gap: 12px; align-items: center"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">restaurant</span></span><span style="flex: 1; font-size: 15px; line-height: 20px; color: #52525B">Made to order, so it isn’t counted in stock.</span></div>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps"><span>{{ d.priceTitle }}</span></div>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ d.prices }}" as="k" hint-placeholder-count="3"><div class="kv tnum" style="border-top: {{ k.sep }}"><span style="display: flex; flex-direction: column; gap: 2px"><span>{{ k.label }}</span><sc-if value="{{ k.hasHint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 18px; color: #52525B">{{ k.hint }}</span></sc-if></span><span style="font-weight: 600; color: #09090B">{{ k.value }}</span></div></sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{ d.hasItems }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div class="sech caps"><span>In this promotion</span></div>
+            <div class="card" style="overflow: hidden">
+              <sc-for list="{{ d.items }}" as="i" hint-placeholder-count="2"><div class="line tnum" style="border-top: {{ i.sep }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ i.name }}</span><span class="lh">{{ i.stock }}</span></span><span class="amt">× {{ i.q }}</span></div></sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ d.hasBottle }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div class="sech caps"><span>Bottle</span></div>
+            <div class="card" style="overflow: hidden">
+              <sc-for list="{{ d.bottle }}" as="k" hint-placeholder-count="3"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span>{{ k.value }}</span></div></sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps"><span>Details</span></div>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ d.info }}" as="k" hint-placeholder-count="3"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span>{{ k.value }}</span></div></sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 12px 16px 34px 16px; display: grid; grid-template-columns: {{ d.barCols }}; gap: 10px; flex-shrink: 0">
+        <a href="ProductForm.dc.html" class="btn sec"><span class="ms" aria-hidden="true">edit</span>Edit</a>
+        <sc-if value="{{ d.hasPrimary }}" hint-placeholder-val="{{ true }}"><a href="{{ d.primaryHref }}" class="btn pri"><span class="ms" aria-hidden="true">{{ d.primaryIcon }}</span>{{ d.primary }}</a></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="scrim a-fade"></button></sc-if>
+
+  <sc-if value="{{ isFilter }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Filter products" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Filter products</span><button type="button" onClick="{{ resetDraft }}" style="height: 44px; border: 0; background: transparent; padding: 0 8px; color: {{ resetColor }}; font-size: 17px; font-weight: 500">Clear all</button><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="sbody" style="gap: 22px">
+        <sc-for list="{{ filterGroups }}" as="fg" hint-placeholder-count="3">
+          <section aria-label="{{ fg.title }}" style="display: flex; flex-direction: column; gap: 10px">
+            <div class="sech caps"><span>{{ fg.title }}</span></div>
+            <div role="radiogroup" aria-label="{{ fg.title }}" style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{ fg.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+      <div class="sfoot"><button type="button" onClick="{{ applyFilters }}" class="{{ showCls }}" style="width: 100%">{{ showCta }}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isTools }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Product setup" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Product setup</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px 34px 16px">
+        <div class="card" style="overflow: hidden">
+          <a href="Categories.dc.html" class="row"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">category</span></span><span class="ogrid"><span class="ot">Categories</span><span class="om">Where products show on the POS</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></a>
+          <a href="PortionSizes.dc.html" class="row" style="border-top: 1px solid #E4E4E7"><span class="mtile" aria-hidden="true" style="background: #F4F4F5; color: #3F3F46"><span class="ms">liquor</span></span><span class="ogrid"><span class="ot">Portion sizes</span><span class="om">Shots and shares sold from a bottle</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></a>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isActions }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ d.name }}" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ d.name }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 16px">
+        <div class="card" style="overflow: hidden">
+          <button type="button" onClick="{{ askForSale }}" class="row" style="border-top: {{ d.saleSep }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">{{ d.saleIcon }}</span><span style="flex: 1">{{ d.saleLabel }}</span></button>
+          <button type="button" onClick="{{ showActivity }}" class="row" style="border-top: 1px solid #E4E4E7"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">history</span><span style="flex: 1">Activity</span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+        </div>
+      </div>
+      <div style="padding: 8px 16px 34px 16px"><button type="button" onClick="{{ askDelete }}" class="dlink" style="width: 100%"><span class="ms" aria-hidden="true">delete</span>Delete product</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isForSale }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ fs.title }}" class="sheet a-sheet" style="padding: 0 16px 34px 16px; gap: 10px">
+      <div class="grab"><span></span></div>
+      <span style="padding: 4px 4px 0 4px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">{{ fs.title }}</span>
+      <span style="padding: 0 4px 8px 4px; font-size: 17px; line-height: 24px; color: #52525B">{{ fs.body }}</span>
+      <button type="button" onClick="{{ confirmForSale }}" class="btn pri">{{ fs.cta }}</button>
+      <button type="button" onClick="{{ closeSheet }}" class="btn sec">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">{{ pcSub }}</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0">
+        <sc-for list="{{ pcDots }}" as="dd" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ dd.bg }}; box-shadow: inset 0 0 0 2px {{ dd.ring }}"></span></sc-for>
+      </div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <sc-if value="{{ pcBusy }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 20px; color: #52525B"><span class="spin spinner" aria-hidden="true"></span>Deleting…</span></sc-if>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{ cancelPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast a-fade"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span class="tnum" style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["live","filtered","search","noResults","empty","loading","offline"],"default":"live","section":"State"},"quick":{"editor":"enum","options":["all","low","out","notForSale","noOpening"],"default":"all","section":"State"},"openSheet":{"editor":"enum","options":["none","filter","tools","actions","forSale","passcode"],"default":"none","section":"State"},"item":{"editor":"enum","options":["none","absolut","redlabel","primus","heineken","chips","happyhour","coke","lemons"],"default":"none","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    let sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    let item = props.item && props.item !== 'none' ? props.item : null;
+    if (!item && ['actions', 'forSale', 'passcode'].indexOf(sheet) >= 0) item = 'absolut';
+    this.state = {
+      variant: v, quick: props.quick || 'all', q: v === 'search' ? 'mutz' : (v === 'noResults' ? 'gin' : ''),
+      filters: v === 'filtered' ? { cat: 'Bar', sale: 'yes' } : {}, draft: v === 'filtered' ? { cat: 'Bar', sale: 'yes' } : {},
+      sheet, item, products: this.seed(), pc: sheet === 'passcode' ? '25' : '', pcErr: '', pcShakeN: 0, pcBusy: false, toast: null
+    };
+  }
+  componentWillUnmount() { [this.t1, this.t2, this.t3].forEach(clearTimeout); }
+  money(n) { return 'RWF ' + Math.round(n).toLocaleString('en-US'); }
+  num(n) { return (Math.round(n * 1000) / 1000).toLocaleString('en-US'); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+  seed() {
+    const st = (id, name, cat, price, cost, qty, x) => ({ id, name, cat, type: 'stock', pricing: 'fixed', price, cost, qty, forSale: true, ...(x || {}) });
+    const pr = (n, price, per, size) => ({ n, price, per, size });
+    return [
+      st('primus', 'Primus 72 cl', 'Bar', 1500, 1050, 86, { code: '6009801230015' }),
+      st('mutzig', 'Mützig 33 cl', 'Bar', 1500, 1100, 7, { code: '6009801230022' }),
+      st('skol', 'Skol Lager 65 cl', 'Bar', 1200, 900, 48, { code: '6009801230039' }),
+      st('heineken', 'Heineken 33 cl', 'Bar', 0, 0, 0, { pricing: 'variable', code: '8712000900045', variants: [{ n: 'Bottle', price: 1800, cost: 1400, qty: 30 }, { n: 'Six-pack', price: 10000, cost: 7800, qty: 12 }] }),
+      st('redlabel', 'Red Label 75 cl', 'Bar', 0, 24000, 0.5278, { pricing: 'portion', code: '5000267014005', ml: 750, full: 1240, empty: 520, portions: [pr('Shot', 1500, 30, '25 ml'), pr('Quarter', 9000, 4), pr('Full bottle', 32000, 1)] }),
+      st('absolut', 'Absolut Vodka 1 L', 'Bar', 0, 26000, 1.538, { pricing: 'portion', code: '7312040017010', ml: 1000, full: 1530, empty: 600, portions: [pr('Shot', 1500, 40, '25 ml'), pr('Quarter', 10000, 4), pr('Full bottle', 38000, 1)] }),
+      st('amarula', 'Amarula 75 cl', 'Bar', 0, 21000, 0, { pricing: 'portion', code: '6001495062508', ml: 750, full: 1300, empty: 560, emptyEst: true, portions: [pr('Shot', 1500, 30, '25 ml'), pr('Full bottle', 30000, 1)] }),
+      st('fanta', 'Fanta Orange 30 cl', 'Soft drinks', 800, 500, 120, { code: '5449000011527' }),
+      st('inyange', 'Inyange Water 50 cl', 'Soft drinks', 600, 350, 0, { code: '6009880450017' }),
+      st('coke', 'Coca-Cola 50 cl', 'Soft drinks', 1000, null, null, { missing: true, code: '5449000000439' }),
+      st('lemons', 'Lemons', 'Bar', 300, 100, 40, { forSale: false, code: 'LEM-01', desc: 'For cocktails and tea. Not sold on its own.' }),
+      { id: 'goat', name: 'Goat brochette', cat: 'Kitchen', type: 'service', pricing: 'fixed', price: 3000, forSale: true },
+      { id: 'chicken', name: 'Chicken brochette', cat: 'Kitchen', type: 'service', pricing: 'fixed', price: 2500, forSale: true },
+      { id: 'chips', name: 'Chips', cat: 'Kitchen', type: 'service', pricing: 'variable', forSale: true, variants: [{ n: 'Small', price: 2500 }, { n: 'Large', price: 4000 }] },
+      { id: 'isombe', name: 'Isombe', cat: 'Kitchen', type: 'service', pricing: 'fixed', price: 3500, forSale: true },
+      { id: 'cappuccino', name: 'Cappuccino', cat: 'Cafe', type: 'service', pricing: 'fixed', price: 2000, forSale: true },
+      { id: 'mocha', name: 'Mocha', cat: 'Cafe', type: 'service', pricing: 'fixed', price: 3000, forSale: true },
+      { id: 'happyhour', name: 'Primus happy hour', cat: 'Bar', type: 'combo', price: 4000, forSale: true, items: [['Primus 72 cl', 3, '86 pc in stock']] },
+      { id: 'combo', name: 'Brochette combo', cat: 'Kitchen', type: 'combo', price: 9000, forSale: true, items: [['Goat brochette', 2, 'Made to order'], ['Chips · Large', 1, 'Made to order']] }
+    ];
+  }
+  status(p) {
+    if (p.type !== 'stock') return null;
+    if (p.missing) return 'noOpening';
+    const qs = p.pricing === 'variable' ? p.variants.map((v) => v.qty) : [p.qty];
+    if (qs.every((q) => q <= 0)) return 'out';
+    if (qs.some((q) => q > 0 && q < 10)) return 'low';
+    return null;
+  }
+  chipOf(p) {
+    if (!p.forSale) return { label: 'Not for sale', bg: '#F4F4F5', fg: '#3F3F46' };
+    const st = this.status(p);
+    if (st === 'noOpening') return { label: 'No opening stock', bg: '#FFFBEB', fg: '#92400E' };
+    if (st === 'out') return { label: 'Out of stock', bg: '#FEF2F2', fg: '#B91C1C' };
+    if (st === 'low') return { label: 'Low stock', bg: '#FFFBEB', fg: '#92400E' };
+    return null;
+  }
+  bottles(n) { return n + ' pc'; }
+  stockText(p) {
+    if (p.type !== 'stock') return null;
+    if (p.missing) return 'No opening stock yet';
+    if (p.pricing === 'variable') return p.variants.map((v) => v.qty + ' ' + v.n).join(', ');
+    if (p.pricing === 'portion') {
+      const sealed = Math.floor(p.qty + 1e-9), frac = p.qty - sealed;
+      if (frac < 0.001) return this.bottles(sealed);
+      const g = Math.round((p.empty + frac * (p.full - p.empty)) / 10) * 10;
+      return sealed > 0 ? this.bottles(sealed) + ' + ' + g.toLocaleString('en-US') + ' g' : g.toLocaleString('en-US') + ' g';
+    }
+    return this.num(p.qty) + ' pc';
+  }
+  priceText(p) {
+    if (p.pricing === 'variable') return 'From ' + this.money(Math.min.apply(null, p.variants.map((v) => v.price)));
+    if (p.pricing === 'portion') return 'From ' + this.money(Math.min.apply(null, p.portions.map((x) => x.price)));
+    return this.money(p.price);
+  }
+  matches(p, f, quick) {
+    if (f.cat && p.cat !== f.cat) return false;
+    if (f.sale === 'yes' && !p.forSale) return false;
+    if (f.sale === 'no' && p.forSale) return false;
+    const st = this.status(p);
+    if (quick === 'low' && st !== 'low') return false;
+    if (quick === 'out' && st !== 'out') return false;
+    if (quick === 'notForSale' && p.forSale) return false;
+    if (quick === 'noOpening' && st !== 'noOpening') return false;
+    return true;
+  }
+  renderVals() {
+    const s = this.state;
+    const P = s.products;
+    const q = s.q.trim().toLowerCase();
+    const hit = (p) => !q || p.name.toLowerCase().indexOf(q) >= 0 || (p.code || '').toLowerCase().indexOf(q) >= 0;
+    const TYPE = { stock: 'Stock item', service: 'Made to order', combo: 'Promotion' };
+    const list = s.variant === 'empty' ? [] : P.filter((p) => hit(p) && this.matches(p, s.filters, s.quick));
+    const rows = list.map((p, i) => {
+      const c = this.chipOf(p);
+      const meta = p.type === 'stock' ? p.cat + ' · ' + this.stockText(p) : (p.type === 'combo' ? 'Promotion · on ' + p.cat : p.cat + ' · Made to order');
+      return { name: p.name, price: this.priceText(p), meta, hasChip: !!c, chip: c ? c.label : '', chipBg: c ? c.bg : '', chipFg: c ? c.fg : '', sep: i ? '1px solid #E4E4E7' : '0', aria: p.name + ', ' + meta + ', ' + this.priceText(p) + (c ? ', ' + c.label : ''), open: () => this.setState({ item: p.id }) };
+    });
+    const count = (k) => P.filter((p) => hit(p) && this.matches(p, s.filters, k)).length;
+    const quickChips = [['all', 'All'], ['low', 'Low stock'], ['out', 'Out of stock'], ['notForSale', 'Not for sale'], ['noOpening', 'No opening stock']].map(([k, label]) => ({ label, n: String(s.variant === 'empty' ? 0 : count(k)), checked: s.quick === k ? 'true' : 'false', cls: s.quick === k ? 'opt on' : 'opt', pick: () => this.setState({ quick: k }) }));
+    const f = s.filters, dr = s.draft;
+    const nF = Object.keys(f).length;
+    const LBL = { cat: (v) => v, sale: (v) => v === 'yes' ? 'For sale' : 'Not for sale' };
+    const appliedChips = Object.keys(f).map((k) => ({ label: LBL[k](f[k]), aria: 'Remove filter ' + LBL[k](f[k]), remove: () => { const n = { ...f }; delete n[k]; this.setState({ filters: n, draft: n }); } }));
+    const grp = (key, title, opts) => ({ title, opts: opts.map(([val, label]) => { const on = (dr[key] || '') === val; return { label, checked: on ? 'true' : 'false', cls: on ? 'opt on' : 'opt', pick: () => { const n = { ...dr }; if (val) n[key] = val; else delete n[key]; this.setState({ draft: n }); } }; }) });
+    const filterGroups = [
+      grp('cat', 'Category', [['', 'Any'], ['Bar', 'Bar'], ['Soft drinks', 'Soft drinks'], ['Kitchen', 'Kitchen'], ['Cafe', 'Cafe']]),
+      grp('sale', 'Available for sale', [['', 'Any'], ['yes', 'Yes'], ['no', 'No']])
+    ];
+    const draftN = P.filter((p) => hit(p) && this.matches(p, dr, s.quick)).length;
+    let emptyIcon = 'search_off', emptyTitle = 'No products match', emptyBody = '', emptyCanClear = true, emptyClearLabel = 'Clear search', emptyIsNew = false;
+    if (s.variant === 'empty') { emptyIcon = 'inventory_2'; emptyTitle = 'No products yet'; emptyBody = 'Add what you sell. Stock items are counted; made-to-order food and coffee are not.'; emptyCanClear = false; emptyIsNew = true; }
+    else if (q) { emptyTitle = 'Nothing matches “' + s.q.trim() + '”'; emptyBody = 'Search looks at product names and codes.'; }
+    else { emptyTitle = 'No products here'; emptyBody = 'Nothing fits this view and your filters.'; emptyClearLabel = 'Show all products'; }
+
+    const p = P.find((x) => x.id === s.item) || P[5];
+    const sep = (i) => i ? '1px solid #E4E4E7' : '0';
+    const chips = [];
+    chips.push(p.forSale ? { label: 'For sale', bg: '#F0FDF4', fg: '#166534' } : { label: 'Not for sale', bg: '#F4F4F5', fg: '#3F3F46' });
+    const sc = this.status(p);
+    if (sc === 'low') chips.push({ label: 'Low stock', bg: '#FFFBEB', fg: '#92400E' });
+    if (sc === 'out') chips.push({ label: 'Out of stock', bg: '#FEF2F2', fg: '#B91C1C' });
+    if (sc === 'noOpening') chips.push({ label: 'No opening stock', bg: '#FFFBEB', fg: '#92400E' });
+    const pricingName = { fixed: 'Fixed price', variable: 'Variable pricing', portion: 'Portion pricing' }[p.pricing] || '';
+    let prices = [], bottle = [], canSell = [], variantStock = [], stockHint = '';
+    if (p.type === 'combo') prices = [{ label: 'Promotion price', value: this.money(p.price) }];
+    else if (p.pricing === 'fixed') { prices = [{ label: 'Unit price', value: this.money(p.price) }]; if (p.type === 'stock' && p.cost != null) prices.push({ label: 'Unit cost', value: this.money(p.cost), hint: 'Per pc, from purchases' }); }
+    else if (p.pricing === 'variable') prices = p.variants.map((v) => ({ label: v.n, value: this.money(v.price), hint: v.cost ? 'Cost ' + this.money(v.cost) : '' }));
+    else {
+      prices = p.portions.map((x) => ({ label: x.n, value: this.money(x.price), hint: (x.size ? x.size + ' · ' : '') + (x.per === 1 ? 'the whole bottle' : x.per + ' per bottle') }));
+      prices.push({ label: 'Unit cost', value: this.money(p.cost), hint: 'Per bottle, from purchases' });
+      bottle = [{ label: 'Bottle size', value: p.ml.toLocaleString('en-US') + ' ml' }, { label: 'Full bottle', value: p.full.toLocaleString('en-US') + ' g' }, { label: 'Empty bottle', value: p.empty.toLocaleString('en-US') + ' g' + (p.emptyEst ? ' · estimated' : '') }];
+      canSell = p.portions.map((x) => ({ n: String(Math.floor(p.qty * x.per + 1e-9)), name: x.n }));
+      const fr = p.qty - Math.floor(p.qty + 1e-9);
+      if (fr > 0.001) stockHint = 'The open bottle should weigh ' + (Math.round((p.empty + fr * (p.full - p.empty)) / 10) * 10).toLocaleString('en-US') + ' g on the scale.';
+    }
+    if (p.pricing === 'variable' && p.type === 'stock') variantStock = p.variants.map((v) => { const lo = v.qty > 0 && v.qty < 10, out = v.qty <= 0; return { name: v.n, qty: v.qty + ' pc', hasChip: lo || out, chip: out ? 'Out of stock' : 'Low stock', chipBg: out ? '#FEF2F2' : '#FFFBEB', chipFg: out ? '#B91C1C' : '#92400E' }; });
+    const info = [{ label: p.type === 'combo' ? 'Shows on POS under' : 'Category', value: p.cat }];
+    if (p.code) info.push({ label: 'Code', value: p.code });
+    if (p.type === 'stock') info.push({ label: 'Unit', value: 'pc' });
+    info.push({ label: 'Description', value: p.desc || 'None' });
+    const isStock = p.type === 'stock';
+    const primary = !isStock ? null : (p.missing ? ['Set opening stock', 'OpeningStock.dc.html', 'playlist_add'] : ['New purchase', 'PurchaseForm.dc.html', 'add_shopping_cart']);
+    const d = {
+      name: p.name, meta: p.cat + ' · ' + TYPE[p.type] + (pricingName && p.type !== 'combo' ? ' · ' + pricingName : ''), chips,
+      isStock, isService: p.type === 'service', stock: isStock && p.pricing !== 'variable' ? this.stockText(p) : '', hasBig: p.pricing !== 'variable', stockLabel: p.pricing === 'variable' ? 'In stock, by variant' : 'In stock',
+      hasStockHint: !!stockHint, stockHint, hasCanSell: canSell.length > 0 && p.qty > 0, canSell, hasVariantStock: variantStock.length > 0, variantStock, missing: !!p.missing,
+      priceTitle: p.type === 'combo' ? 'Price' : (p.pricing === 'portion' ? 'Portions and prices' : (p.pricing === 'variable' ? 'Variants and prices' : 'Price')),
+      prices: prices.map((k, i) => ({ ...k, sep: sep(i), hasHint: !!k.hint })),
+      hasItems: p.type === 'combo', items: (p.items || []).map((x, i) => ({ name: x[0], q: x[1], stock: x[2], sep: sep(i) })),
+      hasBottle: bottle.length > 0, bottle: bottle.map((k, i) => ({ ...k, sep: sep(i) })), info: info.map((k, i) => ({ ...k, sep: sep(i) })),
+      hasPrimary: !!primary, primary: primary ? primary[0] : '', primaryHref: primary ? primary[1] : '', primaryIcon: primary ? primary[2] : '', barCols: primary ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      saleIcon: p.forSale ? 'visibility_off' : 'visibility', saleLabel: p.forSale ? 'Mark as not for sale' : 'Make available for sale', saleSep: '0'
+    };
+    const fs = p.forSale
+      ? { title: 'Stop selling ' + p.name + '?', body: 'It disappears from the POS straight away. Its stock and history stay, and you can sell it again any time.', cta: 'Mark as not for sale' }
+      : { title: 'Sell ' + p.name + ' again?', body: 'It shows on the POS under ' + p.cat + ' straight away.', cta: 'Make available for sale' };
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const sheetOn = !!s.sheet;
+    return {
+      q: s.q, hasQ: !!s.q, onSearch: (e) => this.setState({ q: e.target.value }), clearSearch: () => this.setState({ q: '' }),
+      quickChips, hasFilters: nF > 0, filterCount: String(nF), filterAria: nF ? 'Filter, ' + nF + ' applied' : 'Filter', appliedChips,
+      clearFilters: () => this.setState({ filters: {}, draft: {} }), clearAll: () => this.setState({ q: '', filters: {}, draft: {}, quick: 'all' }),
+      isLoading: s.variant === 'loading', isOffline: s.variant === 'offline', retry: () => this.setState({ variant: 'live' }),
+      skRows: ['62%', '48%', '70%', '55%', '66%', '44%'].map((w, i) => ({ w1: w, w2: (parseInt(w, 10) - 18) + '%', sep: sep(i) })),
+      isEmpty: s.variant !== 'loading' && s.variant !== 'offline' && rows.length === 0, emptyIcon, emptyTitle, emptyBody, emptyCanClear, emptyClearLabel, emptyIsNew,
+      hasRows: s.variant !== 'loading' && s.variant !== 'offline' && rows.length > 0, rows,
+      openFilter: () => this.setState({ sheet: 'filter', draft: { ...f } }), openTools: () => this.setState({ sheet: 'tools' }),
+      isDetail: !!s.item, d, closeDetail: () => this.setState({ item: null, sheet: null }), openActions: () => this.setState({ sheet: 'actions' }),
+      showScrim: sheetOn, closeSheet: () => this.setState({ sheet: null }),
+      isFilter: s.sheet === 'filter', filterGroups, resetDraft: () => this.setState({ draft: {} }), resetColor: Object.keys(dr).length ? '#2563EB' : '#A1A1AA',
+      showCta: draftN ? 'Show ' + draftN + (draftN === 1 ? ' product' : ' products') : 'No products match', showCls: draftN ? 'btn pri tnum' : 'btn off',
+      applyFilters: () => { if (draftN) this.setState({ filters: { ...dr }, sheet: null }); },
+      isTools: s.sheet === 'tools', isActions: s.sheet === 'actions',
+      askForSale: () => this.setState({ sheet: 'forSale' }), isForSale: s.sheet === 'forSale', fs,
+      confirmForSale: () => { const now = !p.forSale; this.setState({ sheet: null, products: P.map((x) => x.id === p.id ? { ...x, forSale: now } : x) }); this.showToast(now ? p.name + ' is on the POS again.' : p.name + ' is no longer for sale.'); },
+      showActivity: () => { this.setState({ sheet: null }); this.showToast('Opens who changed ' + p.name + ' and when.'); },
+      askDelete: () => this.setState({ sheet: 'passcode', pc: '', pcErr: '' }),
+      isPasscode: s.sheet === 'passcode', pcTitle: 'Delete ' + p.name + '?', pcSub: 'It leaves the POS and your product list' + (p.pricing !== 'fixed' && p.type !== 'combo' ? ', with all its ' + (p.pricing === 'portion' ? 'portions' : 'sizes') : '') + '. Enter your passcode to delete.',
+      pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', pcBusy: s.pcBusy, keys,
+      cancelPasscode: () => this.setState({ sheet: 'actions', pc: '', pcErr: '' }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+  pressPc(k) {
+    const s = this.state;
+    if (s.pcBusy) return;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      this.setState({ pcBusy: true });
+      this.t1 = setTimeout(() => {
+        const t = this.state;
+        const p = t.products.find((x) => x.id === t.item);
+        this.setState({ pcBusy: false, pc: '', sheet: null, item: null, products: t.products.filter((x) => x.id !== t.item) });
+        this.showToast('Deleted ' + (p ? p.name : 'the product') + '.');
+      }, 800);
+    }, 150);
+  }
+}
+</script>
+</body>
+</html>

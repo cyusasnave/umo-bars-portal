@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.card{background:#FFFFFF;border-radius:16px;box-shadow:0 0 0 1px rgba(16,24,40,0.04),0 8px 24px rgba(16,24,40,0.06)}
+.tr{display:grid;gap:16px;padding:11px 0;border-top:1px solid #E9ECF1;font-size:15px;line-height:20px}
+.th{font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#64748B;padding-bottom:8px}
+.demo{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;background:#F7F8FA;text-decoration:none;color:#0F172A}
+.demo:hover{background:#EEF2F7}
+</style>
+</helmet>
+<div style="width: 1200px; min-height: 2300px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #475569">Umo Bars Portal · Canvas 9</span>
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Motion</h1>
+    <p style="margin: 0; max-width: 900px; font-size: 17px; line-height: 24px; color: #475569">How the app moves: screen transitions, sheets, loading, list changes, feedback and the small moments that make it feel alive. Every demo on the Demos page loops on its own; the Motion spec board lists every moment, where it happens across Canvases 1 to 8, its timing, haptic, Reduce Motion version and the Flutter piece that builds it.</p>
+  </div>
+
+  <section class="card" style="padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Principles</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; font-size: 15px; line-height: 21px">
+      <sc-for list="{{ principles }}" as="p" hint-placeholder-count="6"><div style="display: flex; gap: 12px"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB">{{ p.icon }}</span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ p.t }}</span><span style="color: #475569">{{ p.d }}</span></span></div></sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <section class="card" style="padding: 24px 28px">
+      <h2 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: 700">Timing</h2>
+      <div class="tr th" style="grid-template-columns: 1fr 90px; border-top: 0"><span>What moves</span><span>Duration</span></div>
+      <sc-for list="{{ durations }}" as="d" hint-placeholder-count="9"><div class="tr" style="grid-template-columns: 1fr 90px"><span>{{ d.w }}</span><span style="font-variant-numeric: tabular-nums; font-weight: 600">{{ d.v }}</span></div></sc-for>
+    </section>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <section class="card" style="padding: 24px 28px">
+        <h2 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: 700">Curves</h2>
+        <sc-for list="{{ curves }}" as="c" hint-placeholder-count="4"><div class="tr" style="grid-template-columns: 110px 1fr; border-top: {{ c.sep }}"><span style="font-weight: 600">{{ c.n }}</span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-variant-numeric: tabular-nums">{{ c.v }}</span><span style="color: #475569">{{ c.u }}</span></span></div></sc-for>
+      </section>
+      <section class="card" style="padding: 24px 28px">
+        <h2 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: 700">Haptics</h2>
+        <sc-for list="{{ haptics }}" as="h" hint-placeholder-count="5"><div class="tr" style="grid-template-columns: 110px 1fr; border-top: {{ h.sep }}"><span style="font-weight: 600">{{ h.n }}</span><span style="color: #475569">{{ h.u }}</span></div></sc-for>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" style="padding: 24px 28px; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Reduce Motion</h2>
+    <p style="margin: 0; font-size: 15px; line-height: 21px; color: #475569">When the phone’s Reduce Motion (iOS) or Remove animations (Android) is on, slides, springs, shakes and scrolling title changes become 150 ms fades; the skeleton stops pulsing; numbers swap without moving; finger-driven moves still follow the finger. Every change that animates also shows in text or state, so nothing is lost. Haptics stay, since they are separate from motion.</p>
+  </section>
+
+  <section class="card" style="padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Demos</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ demos }}" as="d" hint-placeholder-count="14"><a href="{{ d.href }}" class="demo"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB">play_circle</span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{ d.t }}</span><span style="font-size: 14px; line-height: 19px; color: #475569">{{ d.d }}</span></span></a></sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sep = (i) => i ? '1px solid #E9ECF1' : '0';
+    const P = [
+      ['swap_horiz', 'Motion explains a change', 'It shows where something came from, where it went or what changed. Nothing moves just to decorate.'],
+      ['bolt', 'Quick and calm', 'Most moves take 150–300 ms. Bar owners open Umo many times a night, so nothing makes them wait.'],
+      ['touch_app', 'Follow the finger', 'Sheets, back swipes, pull to refresh and date wheels track the finger 1:1 and can be stopped halfway.'],
+      ['sync', 'One system', 'The same timings, curves and haptics on every screen, on iPhone and Android.'],
+      ['vibration', 'Feel the important moments', 'A light tick for every choice; success and error haptics only for real outcomes.'],
+      ['accessibility_new', 'Never only in motion', 'Every animated change also shows in text or state, and Reduce Motion swaps movement for fades.']
+    ];
+    const D = [['Press feedback (scale 0.97)', '100 ms'], ['Colour, fill and selection changes', '150 ms'], ['Fade out before new content', '75–100 ms'], ['Expand, collapse, inline errors, row insert', '200 ms'], ['Keyboard, toast, sheet close, back', '250 ms'], ['Push to a detail screen', '300 ms'], ['Sheet and full-screen form open', '350 ms'], ['Onboarding step (Canvas 1)', '380 ms'], ['Success check draw', '400 ms'], ['Splash mark (Canvas 1)', '900 ms'], ['Skeleton pulse (loop)', '1.2 s'], ['Toast stays', '2.8 s']];
+    const C = [['Ease', 'Cubic(0.2, 0.8, 0.2, 1)', 'Things entering or moving: push, sheets, forms, fades in.'], ['Ease-in', 'Cubic(0.4, 0, 1, 1)', 'Things leaving: sheet and form close, toast out.'], ['Spring', 'Cubic(0.2, 1.35, 0.4, 1)', 'Splash, welcome, passcode dots and badge pops only.'], ['Finger', 'Linear, then ease to rest', 'While dragging, follow the finger; on release, settle with the remaining velocity.']];
+    const H = [['Selection', 'Tabs, chips, segments, switches, date wheel rows, sheet snapping to a detent.'], ['Light impact', 'Primary buttons, pull-to-refresh passing its threshold.'], ['Success', 'Money saved, purchase completed, unlocked with the passcode.'], ['Warning', 'Session about to expire, unsaved changes prompt.'], ['Error', 'Wrong passcode, a save that failed.']];
+    const X = [['Push.dc.html', 'Push and back', 'Tap a row: the detail slides in; edge-swipe back follows the finger.'], ['TabSwitch.dc.html', 'Switching tabs', 'Quick cross-fade, the icon fills and turns blue.'], ['Sheet.dc.html', 'Sheet', 'Opens to half height, drags up to full, swipes down to close.'], ['FullScreenForm.dc.html', 'Full-screen form and keyboard', 'Rises from the bottom; the save button rides up with the keyboard.'], ['LargeTitle.dc.html', 'Large title on scroll', 'The big title scrolls away and the small one takes its place.'], ['Loading.dc.html', 'Loading and pull to refresh', 'Skeleton pulse, rows fade in in turn, pull to refresh.'], ['FiguresChange.dc.html', 'Figures change', 'New period: old figures fade up, new ones fade in.'], ['ListChanges.dc.html', 'New and removed rows', 'A “2 new orders” pill, rows slide in and glow; a paid tab leaves.'], ['Expand.dc.html', 'Expand and collapse', 'The chevron turns and the lines open in place.'], ['Controls.dc.html', 'Controls', 'Tabs underline, chip, switch, button press and date wheel.'], ['Feedback.dc.html', 'Errors, saving and toasts', 'An inline error, the button working, then a toast.'], ['Passcode.dc.html', 'Passcode', 'Dots pop in; a wrong code shakes; the right one closes the sheet.'], ['MoneySaved.dc.html', 'Money saved', 'Sending in the button, a check draws, the new row glows.'], ['Splash.dc.html', 'Splash to welcome', 'The mark springs in, the sun rises, the welcome fades up.']];
+    return {
+      principles: P.map(([icon, t, d]) => ({ icon, t, d })),
+      durations: D.map(([w, v]) => ({ w, v })),
+      curves: C.map(([n, v, u], i) => ({ n, v, u, sep: sep(i) })),
+      haptics: H.map(([n, u], i) => ({ n, u, sep: sep(i) })),
+      demos: X.map(([href, t, d]) => ({ href, t, d }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New rows and removed rows</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes nPill{0%{opacity:0;transform:translateY(-16px)}12%{opacity:0;transform:translateY(-16px);animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}15.6%{opacity:1;transform:translateY(0)}29%{opacity:1;transform:translateY(0);animation-timing-function:cubic-bezier(0.4,0,1,1)}31%{opacity:0;transform:translateY(0) scale(0.96)}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes nIns{0%{height:0;opacity:0}30%{height:0;opacity:0;animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}32.9%{height:142px;opacity:1}99.9%{height:142px;opacity:1}100%{height:0;opacity:0}}
+@keyframes nFlash{0%{background-color:rgba(219,234,254,1)}33%{background-color:rgba(219,234,254,1);animation-timing-function:ease-out}52%{background-color:rgba(219,234,254,0)}100%{background-color:rgba(219,234,254,0)}}
+@keyframes nDel{0%{height:71px;opacity:1}62%{height:71px;opacity:1;animation-timing-function:cubic-bezier(0.4,0,1,1)}65.6%{height:0;opacity:0}99.9%{height:0;opacity:0}100%{height:71px;opacity:1}}
+@keyframes nToast{0%{opacity:0;transform:translateY(12px)}64%{opacity:0;transform:translateY(12px);animation-timing-function:cubic-bezier(0.2,0.8,0.2,1)}66.9%{opacity:1;transform:translateY(0)}92%{opacity:1;transform:translateY(0);animation-timing-function:cubic-bezier(0.4,0,1,1)}94.9%{opacity:0;transform:translateY(0)}100%{opacity:0;transform:translateY(12px)}}
+@keyframes nF{0%{left:196px;top:252px;opacity:0;transform:scale(1)}26%{left:196px;top:252px;opacity:0;transform:scale(1)}27%{left:196px;top:252px;opacity:1;transform:scale(1)}29%{left:196px;top:252px;opacity:1;transform:scale(0.82)}31%{left:196px;top:252px;opacity:0;transform:scale(1)}100%{left:196px;top:252px;opacity:0;transform:scale(1)}}
+</style>
+</helmet>
+<div class="screen">
+  <div aria-hidden="true" class="shape1"></div>
+  <div aria-hidden="true" class="shape2"></div>
+  <div class="layer">
+    <div class="topbar"><span class="navback" style="margin-left: -2px"><span><span class="ms" aria-hidden="true">chevron_left</span></span></span><h1 style="margin: 0; text-align: center; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Orders</h1><span style="display: flex; justify-content: flex-end"><span class="wbtn"><span class="ms" aria-hidden="true">group</span></span></span></div>
+    <div style="position: absolute; inset: 0; padding: 124px 16px 0 16px; display: flex; flex-direction: column; gap: 14px">
+      <div class="gseg" style="margin: 0 -4px"><span class="on" style="display: flex; align-items: center; justify-content: center">Open</span><span class="" style="display: flex; align-items: center; justify-content: center">Paid</span><span class="" style="display: flex; align-items: center; justify-content: center">Closed</span></div>
+      <span class="periodbtn tnum">Today · Sat 28/11<span class="ms" aria-hidden="true">expand_more</span></span>
+      <div class="card" style="overflow: hidden"><div style="overflow: hidden; animation:nIns 7s linear infinite"><div style="animation:nFlash 7s linear infinite"><div class="orow" style="border-top: 1px solid #E4E4E7; border-top: 0"><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Rooftop 3</span><span class="amt">RWF 7,500</span></span><span class="om tnum">No. 1061 · Eric · 3 items</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Kamanzi’s table</span><span class="amt">RWF 5,000</span></span><span class="om tnum">No. 1060 · Jean · 2 items</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div></div></div><div style="overflow: hidden; "><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Kalisa’s table</span><span class="amt">RWF 14,500</span></span><span class="om tnum">No. 1058 · Jean · 6 items</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div></div><div style="overflow: hidden; "><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Table 4</span><span class="amt">RWF 4,400</span></span><span class="om tnum">No. 1057 · Claudine · 4 items</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div></div><div style="overflow: hidden; "><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Bar · Eric’s friends</span><span class="amt">RWF 15,000</span></span><span class="om tnum">No. 1055 · Eric · 8 items</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div></div><div style="overflow: hidden; animation:nDel 7s linear infinite"><div class="orow" style="border-top: 1px solid #E4E4E7; "><span class="ogrid"><span class="oline"><span class="ot" style="flex: 1; min-width: 0">Terrace 2</span><span class="amt">RWF 9,500</span></span><span class="om tnum">No. 1052 · Jean · 5 items</span></span><span class="ms chev" aria-hidden="true">chevron_right</span></div></div></div>
+    </div>
+    <span style="position: absolute; left: 50%; top: 232px; transform: translateX(-50%); z-index: 3"><span style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; background: #2563EB; color: #FFFFFF; font-size: 15px; font-weight: 600; box-shadow: 0 2px 6px rgba(15,23,42,0.16), 0 8px 20px rgba(15,23,42,0.10); opacity: 0; animation:nPill 7s linear infinite"><span class="ms" aria-hidden="true" style="font-size: 18px">arrow_upward</span>2 new orders</span></span>
+  </div>
+  <div role="status" class="toast tab" style="opacity: 0; animation:nToast 7s linear infinite"><span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span><span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">Terrace 2 was paid · moved to Paid</span></div>
+  <nav aria-label="Main" class="nav" style="z-index: 6"><span class="btab" style=""><span class="ms" aria-hidden="true" style="">home</span>Home</span><span class="btab on" style=""><span class="ms fill" aria-hidden="true" style="">inventory_2</span>Inventory</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">account_balance_wallet</span>Finance</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">shield_person</span>Admin</span><span class="btab" style=""><span class="ms" aria-hidden="true" style="">bar_chart</span>Reports</span></nav>
+  <span class="finger" aria-hidden="true" style="animation:nF 7s linear infinite"></span>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

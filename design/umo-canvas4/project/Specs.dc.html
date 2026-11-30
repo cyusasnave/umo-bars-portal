@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inventory specs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 3200px; box-sizing: border-box; padding: 64px; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -0.03em">Inventory · specs</h1>
+    <p style="margin: 0; max-width: 1040px; font-size: 17px; line-height: 24px; color: #52525B">Built from the portal’s latest main (a583312, 26 Nov: categories, portion sizes, weight-based counting). Every figure, field and action here exists in the API or on the portal already; nothing needs a backend change. The Inventory tab itself is a menu and fetches nothing; no inventory list returns totals, so the app shows no summed amounts it can’t get.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="14">
+      <section style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">{{ sec.title }}</h2>
+        <div style="display: flex; flex-direction: column; font-size: 15px; line-height: 20px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 10px 0; border-top: 1px solid #E9ECF1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.what }}</span><span style="color: #52525B">{{ r.how }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (title, rows) => ({ title, rows: rows.map(([what, how]) => ({ what, how })) });
+    return { sections: [
+      S('The Inventory tab', [
+        ['Navigation only', 'The Inventory tab loads nothing: no counts, no figures, no period. It is a menu, so it opens instantly and never shows a loading or offline state. Each screen fetches its own data when opened.'],
+        ['Layout', 'Direction B, as Home and Orders: #EEF1F9 page with the two soft shapes, Umo mark at the top left, centred “Inventory”, plain tab bar with Inventory selected. Orders is pushed from here and keeps the tab bar with Inventory selected. Pushed screens use the same background, a back button and a 34 pt title, and cover the tab bar.'],
+        ['Quick actions', 'New product, New purchase, New adjustment, Record damage: the portal’s own create pages. Each circle carries a blue + badge so it reads as “add”.'],
+        ['Menu', 'One list, no groups (user’s call 29/11): Orders (with the open count, from the Orders tab that was merged in), Products, Purchases (with pending ones from the bar app), Supplier returns (with the return window), Stock adjustments, Damages, Thefts and losses, Samples and gifts. Categories and portion sizes open from Products’ ⋯ menu; Suppliers from the Purchases bar. Each row shows its icon, title and a chevron.'],
+      ]),
+      S('Products list', [
+        ['Data', 'GET /core/product?page&size&search&category&stockCapacity&isAvailableForSale&missingOpeningStock. Search matches name or code. Infinite scroll, newest first (the server’s only order).'],
+        ['Quick chips', 'All · Low stock · Out of stock · Not for sale · No opening stock, each with its live count. They map to stockCapacity LOW_STOCK / OUT_OF_STOCK, isAvailableForSale=false and missingOpeningStock=true.'],
+        ['Filter sheet', 'Category (sent as the name, product categories only) and Available for sale. The portal’s created-between dates are left out: they filter on when a product was added, which no one asked to see on a phone. Type has no filter in the API, so none here.'],
+        ['Row', 'Line 1: name and price (Unit price; “From RWF …” when the product has variants or portions, the lowest one; promotion price). Line 2: category and stock, then one chip: Not for sale, No opening stock, Out of stock or Low stock, in that order.'],
+        ['Stock text', 'Fixed: “86 pc”. Variable: each variant’s own stock, “30 Bottle, 12 Six-pack”, never one mixed total. Portion with weights: “1 pc + 1,100 g” (sealed pc plus what the open bottle should weigh), “900 g” with no sealed one, “3 pc” with no open one. The unit is the API’s product unit, “pc”.'],
+        ['Low stock', 'The server’s rule: more than 0 and less than 10. Out of stock: 0 or below. alertQuantity is never returned, so it isn’t used.']
+      ]),
+      S('Product details', [
+        ['Data', 'GET /core/product/{id}.'],
+        ['Shown', 'Category and type, pricing structure, For sale or Not for sale, stock (as above) with “Can still be sold as” for portions (floor of stock ÷ conversionQuantity) and the weight the open bottle should show; variant stock with its own chips; prices with portion counts per bottle and unit cost; bottle size and weights (“estimated” when emptyWeightEstimated); promotion items with their stock; code, unit and description.'],
+        ['Actions', 'Edit; New purchase (stock items) or Set opening stock (when missing); ⋯ menu: Print labels, Mark as not for sale / Make available for sale (PATCH /core/product/{id}/availability-for-sale, with a confirm sheet), Activity (GET /audit/activity-log/table/{table}/record/{id}, VIEW_ACTIVITY_LOGS), Delete product (passcode, DELETE /core/product/{id}).']
+      ]),
+      S('New and edit product', [
+        ['Category first', 'Step one shows only the category toggles, one row that scrolls sideways (every product category plus Promotions, as the portal’s tabs). Picking one keeps the row in place with the choice selected, and the rest of the form appears below; switching is one tap. The type follows the category (Standard → Stock item, Service → Made to order). Edit keeps the type and offers only categories of the same type.'],
+        ['Fields', 'Name; Pricing structure as icon cards that scroll sideways (Fixed price, Variable pricing, Portion pricing for stock items; Fixed or Variable for made to order), the portal’s help text read out to screen readers; Unit price / Price; Variants (name + price, Add variant); Available for sale (on by default); Description. No unit or code field: the API sets them.'],
+        ['Portion pricing', 'Bottle size chips 350–1,000 ml or Other (“Size printed on the bottle (ml)”). Portions start from the sizes marked “Add to every new bottle” plus Full bottle. Every row: editable name, price, and its count per bottle, worked out from the portion size and bottle (hints: from your portion sizes, Pick the bottle size above, Bigger than this bottle). Full bottle can’t be removed (the server needs exactly one whole unit). Add from your portion sizes, Add portion (free count). Bottle weight: full and empty (g), empty estimated as full − ml × 0.95 when blank; Content of one full bottle and grams per portion.'],
+        ['Promotion', 'Promotion price (at least RWF 1), Shows on POS under, Promotion items with a quantity stepper. The picker shows stock and disables out-of-stock products, as the portal.'],
+        ['Save', 'POST /core/product/{standard|service|combo}, PUT on edit. A new stock item then asks “Set opening stock for this product?” with Set opening stock / Do it later.'],
+        ['Errors', 'Shown under the field after Save: name, category, price above 0, every variant or portion named and priced, empty lighter than full, full weight needed with an empty one, at least one promotion item.']
+      ]),
+      S('Opening stock', [
+        ['Rules', 'Stock items only, set once. GET /core/product/selection only lists products that have it, so until then a product can’t be bought, counted or labelled.'],
+        ['Portion product', 'Full pc (sealed) stepper; each open one weighed (“Open 1: weight on the scale (g)”, % of a full one and grams of content, too heavy / too light errors) or counted (“Count portions left”); Counted summary. Sends {productId, count:{fullUnits, openContainers}, unitCost}.'],
+        ['Fixed and variable', 'Opening quantity (pc); for variable, each variant without opening stock gets its own quantity and cost.'],
+        ['Cost information', 'Cost for purchase quantity and Purchase quantity give the unit cost per unit. No date, supplier or payment account, as the portal.']
+      ]),
+      S('Categories and portion sizes', [
+        ['Categories', 'GET /core/product-category?kind=ALL. Type Standard · Stock item, Service · Made to order, Other Income · Not a sale. Add / update in a sheet. Other income and product categories can’t swap; the server refuses a type change while products of the other type are inside. Delete needs the passcode; a category that still holds products is refused with the server’s count.'],
+        ['Portion sizes', 'GET /core/configuration/portion-sizes. Each size: name, “A fixed amount, the same for every bottle” (ml, with the Not sure? helper: weigh with water or count from one bottle) or “A share of the bottle” (Half, Third, Quarter), Add to every new bottle, Used by N products. Full bottle is name-only. What this gives you for 700, 750 and 1,000 ml. One Save changes; changing how a used size is measured asks to press it again.'],
+      ]),
+      S('Purchases', [
+        ['Tabs', 'Purchases (GET /core/voucher/purchase) and Pending from app (GET /core/purchase-draft?status=PENDING) with its count.'],
+        ['List', 'Period: All, Today, Yesterday, This week, This month, or a custom range on the reusable date picker (day, month and year wheels). Search no., narration, supplier, account. Filter: Supplier, Payment mode, Product. Export PDF, Excel, CSV or HTML. Row: supplier and total; no., date and payment mode; items “48 pc × Primus 72 cl”, two then “+N more”; Returned / Partially returned chip.'],
+        ['Pending', 'Reference, date received, recorded by, items, total. Sheet: Complete purchase (opens the form with the draft) or Discard (passcode; refused when some of it was already sold, with the server’s message). Stock was added when the bar app saved it.'],
+        ['Details', 'GET /core/voucher/{id}: total, date, supplier, paid from, amount, description, items with returned quantities, attachments. Preview (the purchase document) with Share and Print; Edit; ⋯ Return to supplier, Activity, Delete (passcode; its stock comes back out).']
+      ]),
+      S('New, complete and edit purchase', [
+        ['Fields', 'Voucher date on the reusable date picker (business date; received date for a draft; earlier days on the wheel; no future dates), Supplier (with New supplier), Paid from account with its current balance (with New account), items, Overall amount paid, Narration, Attachments (camera, photos, files; 2 MB each).'],
+        ['Items', 'Product from /core/product/selection or the barcode scanner; variant products open a variant picker (only variants with opening stock); portion products are counted in full bottles. Quantity (pc) stepper, Total amount paid, the new unit cost against the current one, and Update unit cost Yes/No when they differ (No by default).'],
+        ['Save', 'POST /core/voucher/purchase (with purchaseDraftId when completing), PUT /core/voucher/{id}/purchase on edit. The button carries the total: “Add purchase · RWF 79,200”.'],
+        ['Not in the API', 'No paid/unpaid status, discount, tax or crate conversion, so none are shown.']
+      ]),
+      S('Suppliers and returns', [
+        ['Suppliers', 'GET /core/supplier. Name and phone required (digits, +, spaces, hyphens; spaces and hyphens removed on save); TIN, email, address optional. Details sheet with Edit and Delete (passcode).'],
+        ['Supplier returns', 'GET /core/stock-return/purchase-return. Period like purchases, search notes (the only field the API searches). Row: purchase no., total, date and who made it, items. Details: date, reference purchase no., total return amount, notes, creator, items; Delete (passcode; items go back into stock).'],
+        ['New return', 'Purchase number lookup (GET /core/stock-return/voucher-no/{no}); purchase card with supplier; “Ineligible for return” past the window; items with purchased, returned and available, a checkbox and a return quantity up to what is available; payment mode for the refund; notes. POST /core/stock-return/purchase-return.'],
+        ['Return window', 'Return window days, whole number ≥ 1 (POST /core/configuration/return-window). The same setting covers client returns.']
+      ]),
+      S('Stock movements', [
+        ['Four lists', 'Stock adjustments (/core/stock-adjustment/stock-count; called Stock adjustments like the portal’s menu), Damages (damage), Thefts and losses (lost), Samples and gifts (sample), each opened from its own row on the Inventory home; no switcher on the list. + opens that kind’s form. Date filter (presets or a custom range on the reusable date picker), search product or reason. Counts show the signed change and its value; the others the quantity and its value.'],
+        ['Details', 'Date, product, change or quantity, counted (counts), value, reason. Delete with the passcode reverses the stock; the server may refuse with “Insufficient stock” when it was sold since.'],
+        ['New adjustment', 'Date, then one card per product: system quantity, physical quantity (starts at the system one), the change, a required reason. Portion products count sealed and open bottles, by weight or portions left, and warn when the system expects an open bottle that wasn’t added. POST …/stock-count/bulk?autoApprove=true.'],
+        ['Damage, loss, gift', 'Date, product, quantity (whole bottles for portion products), optional reason. The server checks stock and its “Insufficient stock for X. Available: a, Requested: b” shows on the card. Each kind posts to its own expense ledger.']
+      ]),
+      S('Who sees what', [
+        ['Pages', 'READ on /inventory/products covers products, the form, opening stock, categories and portion sizes; READ on /inventory/purchases covers purchases and suppliers; each movement list and supplier returns have their own.'],
+        ['Actions', 'New product, purchase, supplier, category, adjustment, removal and return need CREATE; edits need UPDATE; deletes and Discard need DELETE plus the passcode; Activity needs VIEW_ACTIVITY_LOGS. Actions without the scope are hidden, not disabled. The app checks scopes the portal forgets (product Edit, opening stock, for-sale switch, purchase row edit and delete).']
+      ]),
+      S('Portal behaviours not copied', [
+        ['Display', 'No variable-product stock added across sizes; no raw OUT_OF_STOCK / LOW_STOCK codes; no “-0.375 Bottle” style decimals beyond what is needed; no details rows the API never fills (sale unit, purchase unit, alert quantity).'],
+        ['Forms', 'Full bottle can’t be removed; promotion items start at 1 and show their own errors; a zero-total purchase isn’t silently blocked; dates default to the business date and can’t be in the future; adding a product the picker already holds is refused for counts, scanned or not.'],
+        ['Flow', 'Filters reset to the first page; search is debounced; pending purchases only list the current business; the return window can be set the first time.'],
+        ['Left out', 'Units page (unreachable, unused), the Excel import (dead code with a retail template) and Print labels (user’s call 29/11).']
+      ]),
+      S('Open questions', [
+        ['Pending adjustments', 'Cashier adjustments stay PENDING (autoApprove is ignored for them) and the API has approve and reject, but neither the list nor the portal shows status. Add a Pending chip with Approve / Reject? Needs your call.'],
+        ['Product unit', 'Every product is “pc” because the form never picks a unit. Fine for now; a bottle unit would need the API to accept one.']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

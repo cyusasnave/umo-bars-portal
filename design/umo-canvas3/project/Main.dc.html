@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a,input{font-family:inherit;color:inherit}
+input{border:0;background:transparent;outline:none;padding:0;margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex-shrink:0}
+.topfade{-webkit-mask-image:linear-gradient(to bottom,transparent 26px,#000 62px);mask-image:linear-gradient(to bottom,transparent 26px,#000 62px)}
+.edge{-webkit-mask-image:linear-gradient(to bottom,transparent 40px,#000 112px);mask-image:linear-gradient(to bottom,transparent 40px,#000 112px)}
+.navback{flex-shrink:0;margin-left:6px;width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#09090B;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.navback>span{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.5);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),inset 0 0 0 1px rgba(255,255,255,0.55),0 0 0 0.5px rgba(9,9,11,0.14),0 4px 14px rgba(9,9,11,0.08);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background 120ms ease}
+.navback:active>span{transform:scale(0.92);background:rgba(255,255,255,0.75)}
+.navback .ms{font-size:30px;margin-left:-2px;font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24}
+.tbtn{position:relative;width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.tbtn>.c{width:40px;height:40px;border-radius:20px;background:#FFFFFF;color:#09090B;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(9,9,11,0.06),0 1px 2px rgba(9,9,11,0.06);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1)}
+.tbtn:active>.c{transform:scale(0.94)}
+.tbtn .ms{font-size:22px}
+.card{background:#FFFFFF;border-radius:20px;border:1px solid #E5E7EB;box-shadow:0 1px 3px rgba(16,24,40,0.10),0 1px 2px rgba(16,24,40,0.06)}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px;min-height:22px;font-size:13px;line-height:18px;font-weight:600;color:#52525B}
+.sech.caps>span:first-child{font-size:12px;letter-spacing:0.06em;text-transform:uppercase}
+.search{height:44px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px #E5E7EB,0 1px 3px rgba(16,24,40,0.10),0 1px 2px rgba(16,24,40,0.06);padding:0 6px 0 12px;display:flex;align-items:center;gap:8px;color:#71717A;cursor:text}
+.search input{flex:1;min-width:0;height:44px;font-size:17px;color:#09090B}
+.search input::placeholder{color:#71717A}
+.seg{height:40px;border-radius:12px;background:#E4E4E7;padding:3px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;box-sizing:border-box}
+.seg button{border:0;border-radius:9px;background:transparent;font-size:15px;line-height:20px;font-weight:500;color:#52525B;transition:background-color 150ms ease}
+.seg button.on{background:#FFFFFF;color:#09090B;font-weight:600;box-shadow:0 1px 3px rgba(9,9,11,0.10),0 0 0 0.5px rgba(9,9,11,0.06)}
+.band{background:transparent}
+.tbtn>.c{transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background-color 200ms ease,box-shadow 200ms ease,color 200ms ease}
+.tbtn.bare>.c{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 1px rgba(9,9,11,0),0 1px 2px rgba(9,9,11,0)}
+.glass{background:rgba(9,9,11,0.22);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),inset 0 0 0 1px rgba(255,255,255,0.14)}
+.gseg{height:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:inset 0 -1px 0 #E4E4E7}
+.gseg button{position:relative;border:0;background:transparent;font-size:16px;line-height:20px;font-weight:500;color:#52525B;transition:color 150ms ease}
+.gseg button.on{color:#2563EB;font-weight:700}
+.gseg button.on::after{content:'';position:absolute;left:20px;right:20px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#2563EB}
+.pchip{height:44px;border:0;border-radius:12px;padding:0 12px 0 6px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;color:#FFFFFF;background:#2563EB;white-space:nowrap;box-shadow:0 1px 2px rgba(37,99,235,0.30),0 6px 16px rgba(37,99,235,0.24);transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background-color 120ms ease;-webkit-tap-highlight-color:transparent}
+.pchip:active{transform:scale(0.97);background:#1D4ED8}
+.pchip-ic{width:32px;height:32px;border-radius:6px;background:#FFFFFF;color:#2563EB;display:flex;align-items:center;justify-content:center}
+.pchip-ic .ms{font-size:20px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.gbtn{position:relative;flex-shrink:0;width:44px;height:44px;border:0;border-radius:12px;background:#FFFFFF;color:#2563EB;box-shadow:0 1px 2px rgba(9,9,11,0.20),0 6px 16px rgba(9,9,11,0.22);display:flex;align-items:center;justify-content:center;transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1)}
+.gbtn:active{transform:scale(0.95)}
+.gbtn.on{box-shadow:inset 0 0 0 1.5px #2563EB,0 1px 2px rgba(9,9,11,0.20),0 6px 16px rgba(9,9,11,0.22)}
+.gchip{height:40px;border:0;border-radius:10px;background:#EFF6FF;color:#1D4ED8;padding:0 8px 0 12px;display:flex;align-items:center;gap:4px;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;box-shadow:inset 0 0 0 1px #BFDBFE}
+.gchip .ms{font-size:18px}
+.sqbtn{flex-shrink:0;width:44px;height:44px;border:0;border-radius:12px;background:#FFFFFF;color:#2563EB;box-shadow:0 0 0 1px #E5E7EB,0 1px 3px rgba(16,24,40,0.10),0 1px 2px rgba(16,24,40,0.06);display:flex;align-items:center;justify-content:center;transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1);-webkit-tap-highlight-color:transparent}
+.sqbtn:active{transform:scale(0.95)}
+.wbtn{position:relative;width:44px;height:44px;border:0;border-radius:22px;background:#FFFFFF;color:#09090B;box-shadow:0 0 0 1px #E5E7EB,0 2px 6px rgba(16,24,40,0.06);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.wbtn .ms{font-size:22px}
+.wbtn:active{transform:scale(0.95)}
+.btab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:13px;font-weight:500;color:#71717A}
+.btab .ms{font-size:26px}
+.btab.on{color:#2563EB;font-weight:700}
+.ochip{height:40px;border:0;border-radius:20px;background:#FFFFFF;padding:0 12px 0 5px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;color:#09090B;box-shadow:0 0 0 1px #E4E4E7;white-space:nowrap;transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1);-webkit-tap-highlight-color:transparent}
+.ochip:active{transform:scale(0.97)}
+.ochip-ic{width:30px;height:30px;border-radius:15px;background:#EFF6FF;color:#2563EB;display:flex;align-items:center;justify-content:center}
+.ochip-ic .ms{font-size:18px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ochip.on{box-shadow:0 0 0 1.5px #2563EB;color:#1D4ED8}
+.badge{min-width:20px;height:20px;border-radius:10px;background:#2563EB;color:#FFFFFF;font-size:12px;line-height:20px;font-weight:700;text-align:center;padding:0 6px;box-sizing:border-box}
+.fchip{height:40px;border:0;border-radius:20px;background:#EFF6FF;color:#1D4ED8;padding:0 6px 0 12px;display:flex;align-items:center;gap:4px;font-size:14px;line-height:18px;font-weight:600;white-space:nowrap}
+.fchip .ms{font-size:18px}
+.ogrid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.oline{display:flex;align-items:baseline;gap:12px}
+.oline>.ot,.oline>.om{flex:1;min-width:0}
+.oline>.chip{flex-shrink:0;align-self:center}
+.orow{width:100%;border:0;background:transparent;padding:12px 10px 12px 16px;display:flex;align-items:center;gap:10px;text-align:left;color:#09090B;-webkit-tap-highlight-color:transparent}
+.orow:active{background:#F4F4F5}
+.ol{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ot{font-size:17px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om{font-size:15px;line-height:20px;color:#52525B}
+.or{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.amt{font-size:17px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{height:22px;border-radius:11px;padding:0 8px;font-size:12px;line-height:22px;font-weight:600;white-space:nowrap}
+.chev{font-size:20px;color:#A1A1AA;flex-shrink:0}
+.sk{border-radius:6px;background:#E4E4E7}
+.kv{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:13px 16px;font-size:17px;line-height:22px}
+.kv>span:first-child{color:#52525B;flex-shrink:0}
+.kv>span:last-child{text-align:right;min-width:0}
+.line{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;font-size:17px;line-height:22px}
+.line .lh{font-size:13px;line-height:18px;color:#52525B}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 64px);background:#FFFFFF;border-radius:28px 28px 0 0;display:flex;flex-direction:column;z-index:6;box-shadow:0 -8px 32px rgba(9,9,11,0.10)}
+.sheet.grey{background:#EEF1F9}
+.grab{height:20px;display:flex;justify-content:center;align-items:center;flex-shrink:0}
+.grab>span{width:36px;height:5px;border-radius:3px;background:#D4D4D8}
+.shead{min-height:52px;padding:0 8px 0 20px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.stitle{flex:1;min-width:0;font-size:20px;line-height:25px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xbtn{width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.xbtn>span{width:32px;height:32px;border-radius:16px;background:#E4E4E7;display:flex;align-items:center;justify-content:center}
+.ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ptile{position:relative;min-height:60px;border:0;border-radius:14px;background:#F4F4F5;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;color:#09090B;transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1),background-color 150ms ease;-webkit-tap-highlight-color:transparent}
+.ptile:active{transform:scale(0.97)}
+.ptl{font-size:16px;line-height:21px;font-weight:600}
+.pts{font-size:13px;line-height:18px;color:#52525B}
+.ptk{position:absolute;top:10px;right:10px;font-size:20px;color:#2563EB;opacity:0}
+.ptile.on{background:#EFF6FF;box-shadow:inset 0 0 0 1.5px #2563EB}
+.ptile.on .ptl,.ptile.on .pts{color:#1D4ED8}
+.ptile.on .ptk{opacity:1}
+.rcard{border-radius:16px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E4E4E7;overflow:hidden}
+.rcard.on{box-shadow:inset 0 0 0 1.5px #2563EB}
+.rrow{width:100%;min-height:52px;border:0;background:transparent;padding:0 12px 0 16px;display:flex;align-items:center;gap:12px;font-size:17px;line-height:22px;color:#09090B;text-align:left}
+.dpill{height:34px;border-radius:8px;background:#F4F4F5;padding:0 11px;display:flex;align-items:center;font-size:17px;color:#09090B}
+.dpill.on{color:#2563EB}
+.wheel{position:relative;height:180px;display:flex;padding:0 12px;border-top:1px solid #E4E4E7;overflow:hidden}
+.wband{position:absolute;left:12px;right:12px;top:72px;height:36px;border-radius:8px;background:#F4F4F5}
+.wcol{position:relative;display:flex;flex-direction:column}
+.wcell{height:36px;border:0;background:transparent;padding:0 8px;line-height:36px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:font-size 120ms ease,color 120ms ease}
+.opt{height:40px;border:0;border-radius:20px;background:#F4F4F5;padding:0 14px;display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:500;color:#09090B;white-space:nowrap}
+.opt .ms{font-size:18px}
+.opt.on{background:#EFF6FF;color:#1D4ED8;box-shadow:inset 0 0 0 1.5px #2563EB;font-weight:600}
+.btn{height:56px;border:0;border-radius:16px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn .ms{font-size:22px}
+.btn.pri{background:#2563EB;color:#FFFFFF}
+.btn.sec{background:#FFFFFF;color:#1D4ED8;box-shadow:inset 0 0 0 1px #E4E4E7}
+.btn.off{background:#E4E4E7;color:#52525B}
+.key{width:76px;height:76px;border:0;border-radius:38px;background:#F4F4F5;font-size:28px;font-weight:600}
+.fld{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-radius:16px;background:rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px #71717A;box-sizing:border-box;cursor:text;flex-shrink:0;transition:box-shadow 150ms ease}
+.fld:focus-within{background:rgba(255,255,255,0.85)}
+.fld.err,.fld.err:focus-within{box-shadow:inset 0 0 0 2px #B91C1C}
+.fld-ic{flex-shrink:0;width:20px;font-size:20px;text-align:center;color:#71717A}
+.fld.err .fld-ic{color:#B91C1C}
+.fld-body{position:relative;flex:1;min-width:0;align-self:stretch}
+.fld-in{position:absolute;left:0;right:0;bottom:8px;width:100%;height:24px;margin:0;padding:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:17px;line-height:24px;font-weight:500;color:#09090B}
+.fld-in::placeholder{color:transparent;font-weight:400;font-size:17px}
+.fld-in:focus::placeholder{color:#71717A}
+.fld-lbl{position:absolute;left:0;right:0;top:17px;font-size:17px;line-height:22px;font-weight:400;color:#52525B;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top 150ms cubic-bezier(0.2,0.8,0.2,1),font-size 150ms cubic-bezier(0.2,0.8,0.2,1)}
+.fld-in:focus~.fld-lbl,.fld-in:not(:placeholder-shown)~.fld-lbl{top:8px;font-size:12px;line-height:16px;font-weight:600}
+.fld.err .fld-lbl{color:#B91C1C}
+.help{display:flex;gap:6px;align-items:flex-start;padding:0 4px;font-size:13px;line-height:18px;color:#52525B}
+.help .ms{flex-shrink:0;font-size:16px;line-height:18px}
+.help.err{color:#B91C1C;font-weight:500}
+.slip{background:#FFFFFF;border-radius:6px;box-shadow:0 0 0 1px #E4E4E7,0 6px 20px rgba(9,9,11,0.08);padding:22px 20px;font-size:13px;line-height:19px;color:#09090B;font-variant-numeric:tabular-nums}
+.slip .sl{display:flex;justify-content:space-between;gap:12px}
+.slip .dash{border-top:1px dashed #A1A1AA;margin:10px 0}
+.a-fade{animation:uFade 200ms ease both}
+.a-sheet{animation:uSheet 350ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-push{animation:uPush 300ms cubic-bezier(0.2,0.8,0.2,1) both}
+.a-shake{animation:uShake 380ms cubic-bezier(.36,.07,.19,.97)}
+.spin{animation:uSpin 800ms linear infinite}
+@keyframes uFade{0%{opacity:0}100%{opacity:1}}
+@keyframes uSheet{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes uPush{0%{transform:translateX(100%)}100%{transform:none}}
+@keyframes uShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes uSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.a-sheet,.a-push{animation:uFade 200ms ease both}.a-shake{animation:none}}
+.card{border:0;border-radius:20px;box-shadow:0 0 0 1px rgba(16,24,40,0.04),0 2px 4px rgba(16,24,40,0.04),0 8px 24px rgba(16,24,40,0.07)}
+.wbtn{width:48px;height:48px;border-radius:24px;box-shadow:0 3px 10px rgba(16,24,40,0.12)}
+.btab{font-size:12px;line-height:14px}
+.ot{font-weight:500}
+.search{box-shadow:0 0 0 1px rgba(16,24,40,0.04),0 4px 14px rgba(16,24,40,0.07)}
+.sqbtn{box-shadow:0 0 0 1px rgba(16,24,40,0.04),0 4px 14px rgba(16,24,40,0.07)}
+.btab.on{font-weight:600}
+.gseg button.on{font-weight:600}
+.btab{gap:4px}
+.btab .ms{font-size:24px}
+.pchip{box-shadow:0 1px 2px rgba(16,24,40,0.06),0 6px 16px rgba(16,24,40,0.10)}
+.gbtn{background:transparent;box-shadow:none;margin-left:-10px}
+.gbtn.on{box-shadow:none}
+.ibtn{flex-shrink:0;position:relative;width:44px;height:44px;border:0;background:transparent;color:#2563EB;display:flex;align-items:center;justify-content:center;margin-right:-10px;transition:transform 120ms cubic-bezier(0.2,0.8,0.2,1)}
+.ibtn:active{transform:scale(0.95)}
+.gbtn{margin:0;background:#FFFFFF;border-radius:12px;box-shadow:0 0 0 1px rgba(16,24,40,0.04),0 4px 14px rgba(16,24,40,0.07)}
+.gbtn.on{box-shadow:0 0 0 1px rgba(16,24,40,0.04),0 4px 14px rgba(16,24,40,0.07)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:0;padding:8px 6px 26px 6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 -0.5px 0 rgba(15,23,42,0.10),0 -6px 18px rgba(15,23,42,0.05);box-sizing:border-box;z-index:3}
+.btab{min-width:0;border:0;background:transparent;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;color:#64748B;font-size:12px;line-height:14px;font-weight:500;letter-spacing:0;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.btab .ms{width:auto;height:auto;border-radius:0;background:transparent;font-size:26px;transition:color 150ms ease,transform 120ms cubic-bezier(0.2,0.8,0.2,1)}
+.btab:active .ms{transform:scale(0.92)}
+.btab.on{background:transparent;color:#2563EB;font-weight:600}
+.btab.on .ms{background:transparent;color:#2563EB}
+.botfade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,rgba(238,241,249,0) 0%,rgba(238,241,249,0.6) 70%,rgba(238,241,249,0.85) 100%);pointer-events:none;z-index:2}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; background: #EEF1F9; font-family: Inter, -apple-system, system-ui, sans-serif; color: #09090B">
+
+  <div aria-hidden="true" style="position: absolute; left: -120px; top: -60px; width: 420px; height: 420px; transform: rotate(32deg); background: #F4F6FC; border-radius: 48px"></div>
+  <div aria-hidden="true" style="position: absolute; right: -170px; top: 220px; width: 360px; height: 360px; transform: rotate(28deg); background: #E8ECF7; border-radius: 48px"></div>
+  <div class="scroll" onScroll="{{ onScroll }}" style="position: absolute; inset: 0; overflow-y: auto; padding-bottom: 124px; box-sizing: border-box; display: flex; flex-direction: column">
+    <div class="band" style="padding: 110px 16px 4px 16px; display: flex; flex-direction: column; gap: 14px">
+
+      <div role="tablist" aria-label="Orders" class="gseg">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" class="{{ t.cls }}">{{ t.label }}</button></sc-for>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center; margin: -6px 0 -6px 0">
+        <button type="button" onClick="{{ openPeriod }}" aria-label="{{ periodAria }}" class="tnum" style="height: 44px; border: 0; background: transparent; padding: 0 8px 0 0; color: #2563EB; display: flex; align-items: center; gap: 4px; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">{{ periodName }} · {{ periodSpan }}<span class="ms" aria-hidden="true" style="font-size: 20px; color: #71717A">expand_more</span></button>
+        <button type="button" onClick="{{ openExport }}" aria-label="{{ exportLabel }}" class="ibtn" style="margin-left: auto"><span class="ms" aria-hidden="true" style="font-size: 24px">ios_share</span></button>
+      </div>
+    </div>
+
+    <div style="position: relative; margin-top: 16px; padding: 0 16px; display: flex; flex-direction: column">
+      <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center">
+        <label class="search" style="flex: 1; min-width: 0"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="{{ searchPlaceholder }}" placeholder="{{ searchPlaceholder }}" value="{{ q }}" onInput="{{ onSearch }}"><sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clearSearch }}" aria-label="Clear search" style="width: 36px; height: 36px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: #71717A"><span class="ms fill" aria-hidden="true" style="font-size: 20px">cancel</span></button></sc-if></label>
+        <sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ openFilter }}" aria-label="{{ filterAria }}" class="{{ filterCls }}"><span class="ms" aria-hidden="true" style="font-size: 22px">tune</span><sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}"><span class="badge tnum" aria-hidden="true" style="position: absolute; top: -5px; right: -5px; box-shadow: 0 0 0 2px #EEF1F9">{{ filterCount }}</span></sc-if></button>
+        </sc-if>
+      </div>
+      <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+        <div style="margin: -4px 0 12px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <sc-for list="{{ appliedChips }}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{ c.remove }}" aria-label="{{ c.aria }}" class="gchip">{{ c.label }}<span class="ms" aria-hidden="true">close</span></button></sc-for>
+          <button type="button" onClick="{{ clearFilters }}" style="height: 40px; border: 0; background: transparent; padding: 0 8px; color: #2563EB; font-size: 15px; font-weight: 600">Clear all</button>
+        </div>
+      </sc-if>
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+      <div role="status" aria-label="Loading orders" style="display: flex; flex-direction: column; gap: 8px">
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ skRows }}" as="r" hint-placeholder-count="5">
+            <div style="padding: 14px 16px; display: flex; gap: 12px; align-items: center; border-top: {{ r.sep }}">
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><div class="sk" style="width: {{ r.w1 }}; height: 14px"></div><div class="sk" style="width: {{ r.w2 }}; height: 12px"></div></div>
+              <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end"><div class="sk" style="width: 88px; height: 14px"></div><div class="sk" style="width: 64px; height: 12px; border-radius: 11px"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 40px; color: #52525B">wifi_off</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">No internet connection</span>
+        <span style="font-size: 15px; line-height: 20px; color: #52525B">Orders need a connection. Nothing is kept on this phone, so you never act on old figures.</span>
+        <button type="button" onClick="{{ retry }}" style="margin-top: 8px; height: 48px; border: 0; border-radius: 14px; background: #2563EB; color: #FFFFFF; padding: 0 20px; font-size: 15px; font-weight: 600">Try again</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">{{ emptyIcon }}</span>
+        <span style="font-size: 20px; line-height: 25px; font-weight: 600">{{ emptyTitle }}</span>
+        <span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B">{{ emptyBody }}</span>
+        <sc-if value="{{ emptyHasAction }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ emptyAction }}" style="margin-top: 6px; height: 44px; border: 0; border-radius: 22px; background: #EFF6FF; color: #1D4ED8; padding: 0 18px; font-size: 15px; font-weight: 600">{{ emptyActionLabel }}</button></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ listRows }}" as="r" hint-placeholder-count="5">
+            <button type="button" onClick="{{ r.open }}" aria-label="{{ r.aria }}" class="orow" style="border-top: {{ r.sep }}">
+              <span class="ogrid"><span class="oline"><span class="ot">{{ r.title }}</span><span class="amt">{{ r.amount }}</span></span><span class="oline"><span class="om tnum">{{ r.meta }}</span><sc-if value="{{ r.hasChip }}" hint-placeholder-val="{{ true }}"><span class="chip" style="background: {{ r.chipBg }}; color: {{ r.chipFg }}">{{ r.chip }}</span></sc-if></span><sc-if value="{{ r.earlier }}" hint-placeholder-val="{{ false }}"><span class="chip tnum" style="align-self: flex-start; margin-top: 3px; display: flex; align-items: center; gap: 4px; padding-left: 6px; background: #FFFBEB; color: #92400E"><span class="ms" aria-hidden="true" style="font-size: 14px">history</span>{{ r.earlierText }}</span></sc-if></span>
+              <span class="ms chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ loadingMore }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: #52525B"><span class="spin" aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span>Loading more</div></sc-if>
+      </div>
+    </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ topFade }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" class="a-fade" style="position: absolute; left: 0; right: 0; top: 0; height: 132px; background: linear-gradient(180deg, #EEF1F9 0%, #EEF1F9 82%, rgba(238,241,249,0) 100%); pointer-events: none; z-index: 2"></div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; top: 54px; height: 56px; padding: 0 16px; display: grid; grid-template-columns: 100px minmax(0, 1fr) 100px; align-items: center; z-index: 3">
+    <button type="button" onClick="{{ backToInventory }}" aria-label="Back to Inventory" class="navback" style="margin-left: -2px"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button>
+    <h1 style="margin: 0; text-align: center; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Orders</h1>
+    <span style="display: flex; justify-content: flex-end"><button type="button" onClick="{{ openClients }}" aria-label="Clients" class="wbtn"><span class="ms" aria-hidden="true">group</span></button></span>
+  </div>
+
+  <div aria-hidden="true" class="botfade"></div>
+  <nav aria-label="Main" class="nav">
+    <button type="button" class="btab"><span class="ms" aria-hidden="true">home</span>Home</button>
+    <button type="button" aria-current="page" class="btab on"><span class="ms fill" aria-hidden="true">inventory_2</span>Inventory</button>
+    <button type="button" class="btab"><span class="ms" aria-hidden="true">account_balance_wallet</span>Finance</button>
+    <button type="button" class="btab"><span class="ms" aria-hidden="true">shield_person</span>Admin</button>
+    <button type="button" class="btab"><span class="ms" aria-hidden="true">bar_chart</span>Reports</button>
+  </nav>
+
+  <sc-if value="{{ isSale }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="{{ sale.title }}" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; display: flex; flex-direction: column">
+      <div aria-hidden="true" style="position: absolute; left: -120px; top: -60px; width: 420px; height: 420px; transform: rotate(32deg); background: #F4F6FC; border-radius: 48px; z-index: -1; pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; right: -170px; top: 220px; width: 360px; height: 360px; transform: rotate(28deg); background: #E8ECF7; border-radius: 48px; z-index: -1; pointer-events: none"></div>
+      <div style="position: absolute; left: 0; right: 0; top: 54px; height: 56px; padding: 0 8px; display: flex; align-items: center; z-index: 1">
+        <button type="button" onClick="{{ closeScreen }}" aria-label="Back to Orders" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button>
+      </div>
+      <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 24px 16px; display: flex; flex-direction: column; gap: 20px">
+        <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">{{ sale.title }}</h1>
+          <span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B">{{ sale.when }}</span>
+        </div>
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 15px; line-height: 20px; color: #52525B">Total</span>
+          <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 17px; line-height: 22px; font-weight: 600; color: #52525B">RWF</span><span class="tnum" style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.02em">{{ sale.totalNum }}</span></span>
+          <sc-if value="{{ sale.hasChips }}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ sale.chips }}" as="c" hint-placeholder-count="2"><span class="chip" style="background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</span></sc-for></span></sc-if>
+          <sc-if value="{{ sale.hasUnpaid }}" hint-placeholder-val="{{ false }}"><span class="tnum" style="font-size: 15px; line-height: 20px; font-weight: 600; color: #B91C1C">{{ sale.unpaidText }}</span></sc-if>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps"><span>Details</span></div>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ sale.rows }}" as="k" hint-placeholder-count="5"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span>{{ k.value }}</span><sc-if value="{{ k.hasHint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 18px; color: #52525B">{{ k.hint }}</span></sc-if></span></div></sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps"><span class="tnum">{{ sale.itemsTitle }}</span></div>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ sale.items }}" as="i" hint-placeholder-count="3">
+              <div class="line tnum" style="border-top: {{ i.sep }}">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ i.name }}</span><span class="lh">{{ i.qtyLine }}</span><sc-if value="{{ i.hasReturn }}" hint-placeholder-val="{{ false }}"><span class="chip" style="align-self: flex-start; margin-top: 2px; background: {{ i.retBg }}; color: {{ i.retFg }}">{{ i.ret }}</span></sc-if></span>
+                <span class="amt">{{ i.total }}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ sale.hasDiscount }}" hint-placeholder-val="{{ false }}"><div class="line tnum" style="border-top: 1px solid #E4E4E7"><span style="flex: 1; color: #52525B">Discount</span><span class="amt" style="color: #B45309">{{ sale.discountText }}</span></div></sc-if>
+            <div class="line tnum" style="border-top: 1px solid #E4E4E7"><span style="flex: 1; font-weight: 600">Total</span><span class="amt">{{ sale.totalText }}</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 12px 16px 34px 16px; display: grid; grid-template-columns: {{ sale.barCols }}; gap: 10px; flex-shrink: 0">
+        <button type="button" onClick="{{ openReceipt }}" class="btn sec"><span class="ms" aria-hidden="true">receipt_long</span>Receipt</button>
+        <sc-if value="{{ sale.canReceive }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openReceive }}" class="btn pri tnum">{{ sale.receiveCta }}</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isClients }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="Clients" class="a-push" style="position: absolute; inset: 0; z-index: 4; background: #EEF1F9; overflow: hidden; display: flex; flex-direction: column">
+      <div aria-hidden="true" style="position: absolute; left: -120px; top: -60px; width: 420px; height: 420px; transform: rotate(32deg); background: #F4F6FC; border-radius: 48px; z-index: -1; pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; right: -170px; top: 220px; width: 360px; height: 360px; transform: rotate(28deg); background: #E8ECF7; border-radius: 48px; z-index: -1; pointer-events: none"></div>
+      <div style="position: absolute; left: 0; right: 0; top: 54px; height: 56px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; z-index: 1">
+        <button type="button" onClick="{{ closeScreen }}" aria-label="Back to Orders" class="navback"><span><span class="ms" aria-hidden="true">chevron_left</span></span></button>
+        <button type="button" onClick="{{ newClient }}" aria-label="New client" class="tbtn"><span class="c"><span class="ms" aria-hidden="true">add</span></span></button>
+      </div>
+      <div class="scroll edge" style="flex: 1; min-height: 0; overflow-y: auto; padding: 114px 16px 48px 16px; display: flex; flex-direction: column; gap: 16px">
+        <h1 style="margin: 0; padding: 0 4px; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Clients</h1>
+        <label class="search"><span class="ms" aria-hidden="true" style="font-size: 22px">search</span><input type="search" enterkeyhint="search" aria-label="Search name, phone, email or TIN" placeholder="Search name, phone, email or TIN" value="{{ cq }}" onInput="{{ onClientSearch }}"></label>
+        <sc-if value="{{ hasClients }}" hint-placeholder-val="{{ true }}">
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ clientRows }}" as="c" hint-placeholder-count="6">
+              <button type="button" onClick="{{ c.open }}" aria-label="{{ c.aria }}" class="orow" style="border-top: {{ c.sep }}">
+                <span aria-hidden="true" style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 20px; background: #DBEAFE; color: #1D4ED8; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">{{ c.ini }}</span>
+                <span class="ol"><span class="ot">{{ c.name }}</span><span class="om tnum">{{ c.phoneMasked }}</span></span>
+                <span class="ms chev" aria-hidden="true">chevron_right</span>
+              </button>
+            </sc-for>
+          </div>
+          <div class="tnum" style="text-align: center; font-size: 13px; line-height: 18px; color: #52525B">{{ clientsFooter }}</div>
+        </sc-if>
+        <sc-if value="{{ noClients }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span class="ms" aria-hidden="true" style="font-size: 44px; color: #A1A1AA">person_search</span><span style="font-size: 20px; line-height: 25px; font-weight: 600">No clients match “{{ cq }}”</span><button type="button" onClick="{{ clearClientSearch }}" style="height: 44px; border: 0; border-radius: 22px; background: #EFF6FF; color: #1D4ED8; padding: 0 18px; font-size: 15px; font-weight: 600">Clear search</button></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showScrim }}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Close" onClick="{{ closeSheet }}" class="a-fade" style="position: absolute; inset: 0; border: 0; background: rgba(9,9,11,0.4); z-index: 5"></button>
+  </sc-if>
+
+  <sc-if value="{{ isDetails }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ dt.title }}" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ dt.title }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="scroll" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 0 16px 34px 16px; display: flex; flex-direction: column; gap: 20px">
+        <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 6px">
+          <span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B">{{ dt.meta }}</span>
+          <sc-if value="{{ dt.hasChips }}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ dt.chips }}" as="c" hint-placeholder-count="2"><span class="chip" style="background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</span></sc-for></span></sc-if>
+        </div>
+        <sc-if value="{{ dt.hasInfo }}" hint-placeholder-val="{{ false }}">
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ dt.info }}" as="k" hint-placeholder-count="2"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span>{{ k.value }}</span></div></sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps"><span class="tnum">{{ dt.itemsTitle }}</span></div>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ dt.items }}" as="i" hint-placeholder-count="3">
+              <div class="line tnum" style="border-top: {{ i.sep }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ i.name }}</span><span class="lh">{{ i.qtyLine }}</span></span><span class="amt">{{ i.total }}</span></div>
+            </sc-for>
+            <sc-if value="{{ dt.hasDiscount }}" hint-placeholder-val="{{ false }}"><div class="line tnum" style="border-top: 1px solid #E4E4E7"><span style="flex: 1; color: #52525B">Discount</span><span class="amt" style="color: #B45309">{{ dt.discountText }}</span></div></sc-if>
+            <div class="line tnum" style="border-top: 1px solid #E4E4E7"><span style="flex: 1; font-weight: 600">Bill</span><span class="amt">{{ dt.billText }}</span></div>
+          </div>
+        </div>
+        <sc-if value="{{ dt.hasPayment }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div class="sech caps"><span>Payment</span></div>
+            <div class="card" style="overflow: hidden">
+              <sc-for list="{{ dt.pay }}" as="p" hint-placeholder-count="3">
+                <div class="line tnum" style="border-top: {{ p.sep }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ p.label }}</span><sc-if value="{{ p.hasHint }}" hint-placeholder-val="{{ false }}"><span class="lh">{{ p.hint }}</span></sc-if></span><span class="amt" style="color: {{ p.color }}">{{ p.amount }}</span></div>
+              </sc-for>
+              <sc-if value="{{ dt.hasWith }}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 12px 16px 2px 16px; border-top: 1px solid #E4E4E7; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; color: #52525B">PAID WITH</div>
+                <sc-for list="{{ dt.with }}" as="p" hint-placeholder-count="2">
+                  <div class="line tnum" style="padding-top: 8px; padding-bottom: 10px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span>{{ p.label }}</span><sc-if value="{{ p.hasHint }}" hint-placeholder-val="{{ false }}"><span class="lh">{{ p.hint }}</span></sc-if></span><span class="amt">{{ p.amount }}</span></div>
+                </sc-for>
+              </sc-if>
+              <div class="line tnum" style="border-top: 1px solid #E4E4E7"><span style="flex: 1; font-weight: 600">Handed over</span><span class="amt">{{ dt.handedText }}</span></div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ dt.hasComment }}" hint-placeholder-val="{{ false }}">
+          <div class="card" style="padding: 13px 16px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Comment</span><span style="font-size: 17px; line-height: 24px">{{ dt.comment }}</span></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPeriod }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Period" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Period</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="scroll" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px {{ periodPadB }} 16px; display: flex; flex-direction: column; gap: 24px">
+        <div role="radiogroup" aria-label="Quick periods" class="ptiles">
+          <sc-for list="{{ presets }}" as="p" hint-placeholder-count="8">
+            <button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" class="{{ p.cls }}"><span class="ptl">{{ p.label }}</span><span class="pts tnum">{{ p.span }}</span><span class="ms fill ptk" aria-hidden="true">check_circle</span></button>
+          </sc-for>
+        </div>
+        <section aria-label="Custom range" style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sech caps"><span>Custom range</span></div>
+          <div class="{{ rangeCardCls }}">
+            <button type="button" onClick="{{ editFrom }}" aria-expanded="{{ fromOpen }}" aria-label="{{ fromAria }}" class="rrow"><span style="flex: 1">From</span><span class="{{ fromPillCls }}">{{ fromText }}</span></button>
+            <sc-if value="{{ fromOpenB }}" hint-placeholder-val="{{ false }}">
+            <div class="wheel" role="group" aria-label="{{ wheelAria }}">
+              <div class="wband" aria-hidden="true"></div>
+              <div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ wheelDays }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div>
+              <div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ wheelMonths }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div>
+              <div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ wheelYears }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div>
+            </div>
+            </sc-if>
+            <button type="button" onClick="{{ editTo }}" aria-expanded="{{ toOpen }}" aria-label="{{ toAria }}" class="rrow" style="border-top: 1px solid #E4E4E7"><span style="flex: 1">To</span><span class="{{ toPillCls }}">{{ toText }}</span></button>
+            <sc-if value="{{ toOpenB }}" hint-placeholder-val="{{ false }}">
+            <div class="wheel" role="group" aria-label="{{ wheelAria }}">
+              <div class="wband" aria-hidden="true"></div>
+              <div class="wcol" style="width: 64px; align-items: flex-end"><sc-for list="{{ wheelDays }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div>
+              <div class="wcol" style="flex: 1; min-width: 0; align-items: flex-start; padding-left: 8px"><sc-for list="{{ wheelMonths }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div>
+              <div class="wcol" style="width: 84px; align-items: flex-start"><sc-for list="{{ wheelYears }}" as="w" hint-placeholder-count="5"><button type="button" onClick="{{ w.pick }}" aria-hidden="{{ w.hide }}" class="wcell" style="font-size: {{ w.fs }}; color: {{ w.fg }}; transform: {{ w.tf }}">{{ w.t }}</button></sc-for></div>
+            </div>
+            </sc-if>
+          </div>
+        </section>
+      </div>
+      <sc-if value="{{ showApply }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 12px 16px 34px 16px; flex-shrink: 0">
+          <button type="button" onClick="{{ applyRange }}" class="btn pri tnum" style="width: 100%">{{ rangeCta }}</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isFilter }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Filter sales" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Filter sales</span><button type="button" onClick="{{ resetDraft }}" style="height: 44px; border: 0; background: transparent; padding: 0 8px; color: {{ resetColor }}; font-size: 17px; font-weight: 500">Clear all</button><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="scroll" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 8px 16px; display: flex; flex-direction: column; gap: 22px">
+        <sc-for list="{{ filterGroups }}" as="fg" hint-placeholder-count="5">
+          <section aria-label="{{ fg.title }}" style="display: flex; flex-direction: column; gap: 10px">
+            <div class="sech caps"><span>{{ fg.title }}</span></div>
+            <div role="radiogroup" aria-label="{{ fg.title }}" style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{ fg.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" class="{{ o.cls }}">{{ o.label }}</button></sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <section aria-label="Product" style="display: flex; flex-direction: column; gap: 10px">
+          <div class="sech caps"><span>Product</span></div>
+          <button type="button" class="rcard" style="border: 0; width: 100%; min-height: 52px; padding: 0 12px 0 16px; display: flex; align-items: center; gap: 12px; font-size: 17px; text-align: left"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #71717A">search</span><span style="flex: 1; color: #52525B">Any product</span><span class="ms chev" aria-hidden="true">chevron_right</span></button>
+        </section>
+      </div>
+      <div style="padding: 12px 16px 34px 16px; flex-shrink: 0">
+        <button type="button" onClick="{{ applyFilters }}" class="{{ showCls }}" style="width: 100%">{{ showCta }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isExport }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ exportTitle }}" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ exportTitle }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 12px">
+        <span class="tnum" style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #52525B">{{ exportSub }}</span>
+        <div role="radiogroup" aria-label="Format" class="rcard">
+          <sc-for list="{{ formats }}" as="f" hint-placeholder-count="3">
+            <button type="button" role="radio" aria-checked="{{ f.checked }}" onClick="{{ f.pick }}" class="rrow" style="border-top: {{ f.sep }}"><span class="ms" aria-hidden="true" style="font-size: 22px; color: #52525B">{{ f.icon }}</span><span style="flex: 1">{{ f.label }}</span><span class="ms" aria-hidden="true" style="font-size: 22px; color: #2563EB; opacity: {{ f.on }}">check</span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding: 20px 16px 34px 16px">
+        <button type="button" onClick="{{ doExport }}" class="btn pri" style="width: 100%"><span class="ms" aria-hidden="true">ios_share</span>{{ exportCta }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReceive }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Receive payment" class="sheet a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Receive payment</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeReceive }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="scroll" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 0 16px 8px 16px; display: flex; flex-direction: column; gap: 20px">
+        <span class="tnum" style="padding: 0 4px; font-size: 15px; line-height: 20px; color: #52525B">{{ rcv.sub }}</span>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <label class="{{ rcv.fieldCls }}" style="height: auto; padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 2px"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #52525B">Amount</span><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 20px; line-height: 25px; font-weight: 600; color: #52525B">RWF</span><input type="text" inputmode="numeric" aria-describedby="rcvHelp" class="tnum" value="{{ rcv.amountText }}" onInput="{{ onAmount }}" style="flex: 1; min-width: 0; height: 44px; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.02em"></span></label>
+          <div style="display: flex; gap: 8px"><button type="button" onClick="{{ fillBalance }}" class="{{ rcv.fullCls }}"><span class="ms" aria-hidden="true">account_balance_wallet</span>{{ rcv.fullLabel }}</button></div>
+          <span id="rcvHelp" aria-live="polite" class="{{ rcv.helpCls }}"><span class="ms {{ rcv.helpFill }}" aria-hidden="true">{{ rcv.helpIcon }}</span>{{ rcv.help }}</span>
+        </div>
+        <section aria-label="Payment mode" style="display: flex; flex-direction: column; gap: 10px">
+          <div class="sech caps"><span>Payment mode</span></div>
+          <div role="radiogroup" aria-label="Payment mode" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ rcv.modes }}" as="m" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}" class="{{ m.cls }}"><span class="ms" aria-hidden="true">{{ m.icon }}</span>{{ m.label }}</button></sc-for>
+          </div>
+        </section>
+      </div>
+      <div style="padding: 12px 16px 34px 16px; flex-shrink: 0">
+        <button type="button" onClick="{{ askPasscode }}" aria-disabled="{{ rcv.disabled }}" class="{{ rcv.ctaCls }}" style="width: 100%">{{ rcv.cta }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPasscode }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Confirm with your passcode" class="sheet a-sheet" style="align-items: center; padding: 0 24px 30px 24px; gap: 14px">
+      <div class="grab" style="align-self: stretch"><span></span></div>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: center">{{ pcTitle }}</span>
+      <span class="tnum" style="font-size: 15px; line-height: 20px; color: #52525B; text-align: center">{{ pcSub }}</span>
+      <div role="img" aria-label="{{ pcDotsLabel }}" class="{{ pcShake }}" style="display: flex; gap: 18px; padding: 6px 0">
+        <sc-for list="{{ pcDots }}" as="d" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{ d.bg }}; box-shadow: inset 0 0 0 2px {{ d.ring }}"></span></sc-for>
+      </div>
+      <span aria-live="polite" style="min-height: 20px; font-size: 15px; line-height: 20px; color: #B91C1C; text-align: center">{{ pcErr }}</span>
+      <sc-if value="{{ pcBusy }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 20px; color: #52525B"><span class="spin" aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #DBEAFE; border-top-color: #1D4ED8; box-sizing: border-box"></span>{{ pcBusyText }}</span></sc-if>
+      <div style="display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 28px">
+        <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.press }}" class="key tnum">{{ k.label }}</button></sc-if>
+          <sc-if value="{{ k.isBlank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+          <sc-if value="{{ k.isDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ k.press }}" aria-label="Delete last digit" class="key" style="background: transparent; display: flex; align-items: center; justify-content: center"><span class="ms" aria-hidden="true" style="font-size: 28px">backspace</span></button></sc-if>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{ cancelPasscode }}" style="height: 48px; border: 0; background: transparent; color: #2563EB; font-size: 17px; font-weight: 600">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReceipt }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Receipt" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">Receipt</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="scroll" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 4px 28px 8px 28px">
+        <div class="slip" role="img" aria-label="{{ rc.aria }}">
+          <div style="text-align: center; font-size: 15px; line-height: 20px; font-weight: 700">Kigali Heights Lounge</div>
+          <div style="text-align: center; color: #52525B">Kimihurura, Kigali</div>
+          <div class="dash"></div>
+          <div class="sl"><span>{{ rc.no }}</span><span>{{ rc.date }}</span></div>
+          <div class="sl"><span>Tab</span><span>{{ rc.tab }}</span></div>
+          <div class="sl"><span>Server</span><span>{{ rc.server }}</span></div>
+          <div class="dash"></div>
+          <sc-for list="{{ rc.items }}" as="i" hint-placeholder-count="3"><div class="sl"><span>{{ i.qty }} × {{ i.name }}</span><span>{{ i.total }}</span></div></sc-for>
+          <div class="dash"></div>
+          <sc-for list="{{ rc.sums }}" as="t" hint-placeholder-count="2"><div class="sl" style="font-weight: {{ t.weight }}"><span>{{ t.label }}</span><span>{{ t.value }}</span></div></sc-for>
+          <div class="dash"></div>
+          <div style="text-align: center; color: #52525B">Thank you. Murakoze.</div>
+        </div>
+      </div>
+      <div style="padding: 12px 16px 34px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+        <button type="button" onClick="{{ shareReceipt }}" class="btn sec"><span class="ms" aria-hidden="true">ios_share</span>Share</button>
+        <button type="button" onClick="{{ printReceipt }}" class="btn pri"><span class="ms" aria-hidden="true">print</span>Print</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isClient }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ cl.name }}" class="sheet grey a-sheet">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ cl.name }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 16px">
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ cl.rows }}" as="k" hint-placeholder-count="4"><div class="kv tnum" style="border-top: {{ k.sep }}"><span>{{ k.label }}</span><span style="color: {{ k.color }}">{{ k.value }}</span></div></sc-for>
+        </div>
+        <button type="button" onClick="{{ editClient }}" class="btn sec"><span class="ms" aria-hidden="true">edit</span>Edit client</button>
+      </div>
+      <div style="padding: 8px 16px 34px 16px; display: flex; justify-content: center">
+        <button type="button" onClick="{{ askDeleteClient }}" style="height: 48px; border: 0; background: transparent; padding: 0 16px; display: flex; align-items: center; gap: 8px; color: #B91C1C; font-size: 17px; font-weight: 500"><span class="ms" aria-hidden="true" style="font-size: 22px">delete</span>Delete client</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isClientForm }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ cf.title }}" class="sheet a-sheet" style="bottom: {{ cf.kbd }}">
+      <div class="grab"><span></span></div>
+      <div class="shead"><span class="stitle">{{ cf.title }}</span><button type="button" class="xbtn" aria-label="Close" onClick="{{ closeSheet }}"><span><span class="ms" aria-hidden="true" style="font-size: 20px">close</span></span></button></div>
+      <div class="scroll" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 8px 16px; display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{ cf.fields }}" as="f" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label class="{{ f.cls }}"><span class="ms fld-ic" aria-hidden="true">{{ f.icon }}</span><span class="fld-body"><input placeholder="{{ f.ph }}" class="fld-in" type="{{ f.type }}" inputmode="{{ f.mode }}" autocomplete="{{ f.ac }}" value="{{ f.value }}" onInput="{{ f.onInput }}" onFocus="{{ f.onFocus }}" onBlur="{{ cfBlur }}"><span class="fld-lbl">{{ f.label }}</span></span></label>
+            <sc-if value="{{ f.hasErr }}" hint-placeholder-val="{{ false }}"><span role="alert" class="help err"><span class="ms" aria-hidden="true">error</span>{{ f.err }}</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding: 12px 16px {{ cf.ctaPad }} 16px; flex-shrink: 0">
+        <button type="button" onClick="{{ saveClient }}" class="btn pri" style="width: 100%">{{ cf.cta }}</button>
+      </div>
+    </div>
+    <sc-if value="{{ cf.kbdOpen }}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 291px; z-index: 6; background: repeating-linear-gradient(135deg,#E4E4E7 0 10px,#F4F4F5 10px 20px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #52525B"><span style="font-size: 13px; font-weight: 600">System keyboard</span><span style="font-size: 12px">{{ cf.kbdLabel }}</span></div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="a-fade" style="position: absolute; left: 16px; right: 16px; bottom: 104px; min-height: 52px; border-radius: 16px; background: #09090B; color: #FFFFFF; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(9,9,11,0.16); z-index: 7">
+      <span class="ms fill" aria-hidden="true" style="font-size: 22px; color: #4ADE80">check_circle</span>
+      <span class="tnum" style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 500">{{ toast }}</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["open","paid","closed"],"default":"open","section":"State"},"variant":{"editor":"enum","options":["live","week","filtered","search","empty","loading","offline"],"default":"live","section":"State"},"openSheet":{"editor":"enum","options":["none","details","period","range","filter","export","receive","passcode","receipt","client","clientForm"],"default":"none","section":"State"},"screen":{"editor":"enum","options":["none","sale","clients"],"default":"none","section":"State"},"item":{"editor":"text","default":"","section":"State"},"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const v = props.variant || 'live';
+    let sheet = props.openSheet && props.openSheet !== 'none' ? props.openSheet : null;
+    let screen = props.screen && props.screen !== 'none' ? props.screen : null;
+    const item = props.item || '';
+    const period = v === 'week' ? 'last7' : 'today';
+    let range = { ...this.presetRange(period), rEdit: null, rDirty: false };
+    if (sheet === 'range') { sheet = 'period'; range = { rFrom: { y: 2026, m: 11, d: 23 }, rTo: { y: 2026, m: 11, d: 27 }, rEdit: 'to', rDirty: true }; }
+    const saleId = screen === 'sale' || ['receive', 'passcode', 'receipt'].indexOf(sheet) >= 0 ? (item || 's1047') : null;
+    if (saleId && !screen) screen = 'sale';
+    if (['client', 'clientForm'].indexOf(sheet) >= 0) screen = 'clients';
+    this.state = {
+      tab: props.tab || 'open', variant: v, period, custom: null, ...range,
+      q: v === 'search' ? 'Kevin' : '', scrolled: false,
+      filters: v === 'filtered' ? { server: 'Jean Niyonzima', credit: 'yes' } : {},
+      draft: {},
+      sheet, screen, detailId: sheet === 'details' ? (item || 'p1053') : null, saleId,
+      received: {}, rcvAmount: sheet === 'receive' || sheet === 'passcode' ? '5500' : '', rcvMode: sheet === 'passcode' || sheet === 'receive' ? 'momo' : null, rcvTried: false,
+      pc: sheet === 'passcode' ? '25' : '', pcErr: '', pcShakeN: 0, pcFor: sheet === 'passcode' ? 'receive' : null, pcBusy: false,
+      exportFmt: 'pdf', cq: '', clients: this.seedClients(), clientId: sheet === 'client' ? 'c1' : null,
+      cf: sheet === 'clientForm' ? { name: 'Mutesi', phone: '0788 452 1', tin: '', email: '', address: '' } : null, cfFor: null, cfTried: false, cfFocus: sheet === 'clientForm' ? 'phone' : null, cfServerErr: '',
+      toast: null
+    };
+  }
+  componentWillUnmount() { [this.t1, this.t2, this.t3, this.tb].forEach(clearTimeout); }
+
+  money(n) { return 'RWF ' + Math.round(n).toLocaleString('en-US'); }
+  num(n) { return Math.round(n).toLocaleString('en-US'); }
+  first(name) { return name.split(' ')[0]; }
+  ymd(o) { return o.y * 10000 + o.m * 100 + o.d; }
+  dim(y, m) { return new Date(y, m, 0).getDate(); }
+  showToast(t) { clearTimeout(this.t2); this.setState({ toast: t }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2800); }
+
+  seedClients() {
+    return [
+      { id: 'c1', name: 'Aline Uwase', phone: '0788452145', tin: '', email: 'aline.uwase@gmail.com', address: 'Kimihurura, Kigali' },
+      { id: 'c2', name: 'Patrick Mugisha', phone: '0722318804', tin: '108 442 917', email: '', address: 'Remera, Kigali' },
+      { id: 'c3', name: 'Olivier Nshuti', phone: '0738190276', tin: '', email: '', address: '' },
+      { id: 'c4', name: 'Keza Ishimwe', phone: '0789003412', tin: '', email: 'keza.i@yahoo.fr', address: 'Kacyiru' },
+      { id: 'c5', name: 'Jean-Paul Habineza', phone: '0783556120', tin: '', email: '', address: 'Nyamirambo' },
+      { id: 'c6', name: 'Mutesi', phone: '0785551203', tin: '', email: '', address: '' }
+    ];
+  }
+
+  cat(name) { return /brochette|Chips|Isombe|tilapia/i.test(name) ? 'Kitchen' : 'Drinks'; }
+
+  data() {
+    const P = 1500, S = 1200, H = 1800, F = 800, M = 1500;
+    const it = (q, n, p, ret) => ({ q, n, p, ret: ret || 0 });
+    const open = [
+      { id: 'o1058', no: '1058', tab: 'Kalisa’s table', server: 'Jean Niyonzima', day: 'sat', time: '21:40', items: [it(2, 'Primus 72 cl', P), it(1, 'Mützig 33 cl', M), it(2, 'Goat brochette', 3000), it(1, 'Chips', 4000)] },
+      { id: 'o1057', no: '1057', tab: 'Table 4', server: 'Claudine Mukamana', day: 'sat', time: '21:05', items: [it(3, 'Skol Lager 65 cl', S), it(1, 'Fanta Orange 30 cl', F)] },
+      { id: 'o1055', no: '1055', tab: 'Bar · Eric’s friends', server: 'Eric Habimana', day: 'sat', time: '20:31', discount: 800, comment: 'Regulars, 800 off the brochettes.', items: [it(6, 'Heineken 33 cl', H), it(2, 'Chicken brochette', 2500)] },
+      { id: 'o1052', no: '1052', tab: 'Terrace 2', server: 'Jean Niyonzima', day: 'sat', time: '19:48', items: [it(4, 'Primus 72 cl', P), it(1, 'Isombe', 3500)] },
+      { id: 'o1031', no: '1031', tab: 'Mugisha’s group', server: 'Claudine Mukamana', day: 'fri', time: '23:52', items: [it(8, 'Mützig 33 cl', M), it(2, 'Grilled tilapia', 7000)] }
+    ];
+    const paid = [
+      { id: 'p1056', no: '1056', tab: 'Table 9', server: 'Claudine Mukamana', day: 'sat', time: '21:22', declared: false, items: [it(2, 'Primus 72 cl', P), it(2, 'Beef brochette', 2500), it(1, 'Chips', 4000)] },
+      { id: 'p1054', no: '1054', tab: 'Table 7', server: 'Jean Niyonzima', day: 'sat', time: '20:58', declared: true, pays: [{ acc: 'Cash' }], items: [it(4, 'Skol Lager 65 cl', S), it(2, 'Goat brochette', 3000), it(3, 'Fanta Orange 30 cl', F)] },
+      { id: 'p1053', no: '1053', tab: 'Umuhoza & friends', server: 'Claudine Mukamana', day: 'sat', time: '20:40', declared: true, tip: 1000, pays: [{ acc: 'Cash', amount: 20000, payer: 'Umuhoza' }, { acc: 'MoMo', amount: 13200, payer: 'Keza', tip: 1000 }], items: [it(6, 'Primus 72 cl', P), it(4, 'Heineken 33 cl', H), it(3, 'Goat brochette', 3000), it(2, 'Chips', 4000)] },
+      { id: 'p1050', no: '1050', tab: 'Aline', server: 'Eric Habimana', day: 'sat', time: '19:30', declared: true, credit: true, paidAmount: 4000, client: 'Aline Uwase', pays: [{ acc: 'MoMo' }], items: [it(3, 'Mützig 33 cl', M), it(2, 'Chicken brochette', 2500)] },
+      { id: 'p1049', no: '1049', tab: 'Table 2', server: 'Jean Niyonzima', day: 'sat', time: '19:02', declared: true, pays: [{ acc: 'Cash' }], loans: [{ client: 'Patrick Mugisha', amount: 12000, acc: 'Cash', sale: 'Sale 1032 · Mugisha’s table' }], items: [it(2, 'Primus 72 cl', P), it(1, 'Isombe', 3500), it(1, 'Fanta Orange 30 cl', F)] },
+      { id: 'p1029', no: '1029', tab: 'Terrace 1', server: 'Eric Habimana', day: 'fri', time: '23:10', declared: false, items: [it(10, 'Mützig 33 cl', M), it(2, 'Grilled tilapia', 7000)] }
+    ];
+    const closed = [
+      { id: 's1048', no: '1048', tab: 'Table 5', server: 'Jean Niyonzima', day: 'sat', time: '21:30', pays: [{ acc: 'Cash' }], items: [it(4, 'Primus 72 cl', P), it(2, 'Goat brochette', 3000), it(1, 'Chips', 4000)] },
+      { id: 's1047', no: '1047', tab: 'Aline', server: 'Eric Habimana', day: 'sat', time: '21:14', credit: true, paidBefore: 4000, client: 'Aline Uwase', pays: [{ acc: 'MoMo' }], items: [it(3, 'Mützig 33 cl', M), it(2, 'Chicken brochette', 2500)] },
+      { id: 's1046', no: '1046', tab: 'Kalisa', server: 'Claudine Mukamana', day: 'sat', time: '20:47', credit: true, paidBefore: 0, client: 'Olivier Nshuti', items: [it(8, 'Mützig 33 cl', M)] },
+      { id: 's1045', no: '1045', tab: 'Table 3', server: 'Jean Niyonzima', day: 'sat', time: '20:12', payer: 'Mutesi', tip: 1000, tipBy: 'Claudine Mukamana', pays: [{ acc: 'Cash', amount: 13800 }, { acc: 'MoMo', amount: 10000 }], items: [it(6, 'Heineken 33 cl', H), it(2, 'Goat brochette', 3000), it(1, 'Grilled tilapia', 7000)] },
+      { id: 's1044', no: '1044', tab: 'Bar', server: 'Eric Habimana', day: 'sat', time: '19:40', pays: [{ acc: 'Cash' }], items: [it(2, 'Fanta Orange 30 cl', F, 1), it(2, 'Chicken brochette', 2500), it(1, 'Skol Lager 65 cl', S)] },
+      { id: 's1043', no: '1043', tab: 'Table 4', server: 'Jean Niyonzima', day: 'sat', time: '19:05', credit: true, paidBefore: 8000, client: 'Aline Uwase', pays: [{ acc: 'Cash' }], items: [it(3, 'Primus 72 cl', P), it(1, 'Isombe', 3500)] },
+      { id: 's1039', no: '1039', tab: 'Table 1', server: 'Claudine Mukamana', day: 'fri', time: '22:41', pays: [{ acc: 'Cash' }], items: [it(5, 'Primus 72 cl', P), it(2, 'Grilled tilapia', 7000)] },
+      { id: 's1036', no: '1036', tab: 'Terrace 2', server: 'Jean Niyonzima', day: 'fri', time: '21:20', credit: true, paidBefore: 0, client: 'Keza Ishimwe', pays: [{ acc: 'MoMo' }], items: [it(4, 'Skol Lager 65 cl', S), it(2, 'Beef brochette', 2500)] },
+      { id: 's1027', no: '1027', tab: 'Table 6', server: 'Eric Habimana', day: 'thu', time: '20:05', pays: [{ acc: 'Bank of Kigali' }], items: [it(6, 'Mützig 33 cl', M), it(1, 'Chips', 4000)] }
+    ];
+    const bill = (o) => o.items.reduce((t, i) => t + i.q * i.p, 0) - (o.discount || 0);
+    return { open, paid, closed, bill };
+  }
+
+  periodDefs() {
+    return [
+      ['today', 'Today', 'Sat 28/11'], ['yesterday', 'Yesterday', 'Fri 27/11'], ['last7', 'Last 7 days', '22/11 – 28/11'], ['last30', 'Last 30 days', '30/10 – 28/11'],
+      ['month', 'This month', 'November'], ['lastMonth', 'Last month', 'October'], ['year', 'This year', '2026'], ['lastYear', 'Last year', '2025']
+    ];
+  }
+  presetRange(id) {
+    const r = { today: [[2026, 11, 28], [2026, 11, 28]], yesterday: [[2026, 11, 27], [2026, 11, 27]], last7: [[2026, 11, 22], [2026, 11, 28]], last30: [[2026, 10, 30], [2026, 11, 28]], month: [[2026, 11, 1], [2026, 11, 28]], lastMonth: [[2026, 10, 1], [2026, 10, 31]], year: [[2026, 1, 1], [2026, 11, 28]], lastYear: [[2025, 1, 1], [2025, 12, 31]] }[id] || [[2026, 11, 28], [2026, 11, 28]];
+    const o = (a) => ({ y: a[0], m: a[1], d: a[2] });
+    return { rFrom: o(r[0]), rTo: o(r[1]) };
+  }
+  setDate(field, patch) {
+    const s = this.state;
+    const MAX = { y: 2026, m: 11, d: 28 }, MIN = { y: 2024, m: 1, d: 1 };
+    let o = { ...s[field], ...patch };
+    o.d = Math.min(o.d, this.dim(o.y, o.m));
+    if (this.ymd(o) > this.ymd(MAX)) o = { ...MAX };
+    if (this.ymd(o) < this.ymd(MIN)) o = { ...MIN };
+    const next = { [field]: o, rDirty: true };
+    if (field === 'rFrom' && this.ymd(o) > this.ymd(s.rTo)) next.rTo = { ...o };
+    if (field === 'rTo' && this.ymd(o) < this.ymd(s.rFrom)) next.rFrom = { ...o };
+    this.setState(next);
+  }
+
+  saleState(o, received) {
+    const total = this.data().bill(o);
+    if (!o.credit) return { total, unpaid: 0, status: null };
+    const paid = Math.min(total, (o.paidBefore || 0) + (received[o.id] || 0));
+    const unpaid = total - paid;
+    return { total, unpaid, status: unpaid === 0 ? 'Paid' : (paid > 0 ? 'Partially paid' : 'Unpaid') };
+  }
+  settle(o) {
+    const total = this.data().bill(o);
+    if (!o.declared) return { total, handed: total, received: total, outstanding: 0, tip: 0, loan: 0 };
+    const received = o.credit ? Math.max(0, Math.min(total, o.paidAmount || 0)) : total;
+    const tip = o.tip || 0, loan = (o.loans || []).reduce((t, l) => t + l.amount, 0);
+    return { total, received, outstanding: total - received, tip, loan, handed: received + tip + loan };
+  }
+  modesOf(o) { return (o.pays || []).map((p) => p.acc).filter((x, i, a) => a.indexOf(x) === i).join(', '); }
+  statusChip(st) {
+    if (st === 'Paid') return { label: 'Paid', bg: '#F0FDF4', fg: '#166534' };
+    if (st === 'Partially paid') return { label: 'Partially paid', bg: '#FFFBEB', fg: '#92400E' };
+    return { label: st, bg: '#FEF2F2', fg: '#B91C1C' };
+  }
+  returnOf(o) {
+    const r = o.items.filter((i) => i.ret > 0);
+    if (!r.length) return null;
+    return o.items.every((i) => i.ret >= i.q) ? 'Returned' : 'Partially returned';
+  }
+  matchFilters(o, f, received) {
+    if (f.server && o.server !== f.server) return false;
+    if (f.mode && (o.credit || this.modesOf(o).indexOf(f.mode) < 0)) return false;
+    if (f.credit === 'yes' && !o.credit) return false;
+    if (f.credit === 'no' && o.credit) return false;
+    if (f.status && (!o.credit || this.saleState(o, received).status !== f.status)) return false;
+    if (f.category && !o.items.some((i) => this.cat(i.n) === f.category)) return false;
+    return true;
+  }
+  daysFor(period) {
+    if (period === 'today') return ['sat'];
+    if (period === 'yesterday') return ['fri'];
+    return ['sat', 'fri', 'thu'];
+  }
+
+  renderVals() {
+    const s = this.state;
+    const D = this.data();
+    const defs = this.periodDefs();
+    const def = s.period === 'custom' && s.custom ? ['custom', 'Custom', s.custom.label] : (defs.find((x) => x[0] === s.period) || defs[0]);
+    const DAY = { sat: 'Today · Sat 28/11', fri: 'Fri 27/11', thu: 'Thu 26/11' };
+    const DAYSHORT = { sat: 'Today', fri: 'Fri 27/11', thu: 'Thu 26/11' };
+    const days = s.period === 'custom' ? ['sat', 'fri', 'thu'] : this.daysFor(s.period);
+    const q = s.q.trim().toLowerCase();
+    const isClosed = s.tab === 'closed';
+
+    let list = s.tab === 'open' ? D.open : (s.tab === 'paid' ? D.paid : D.closed);
+    const hits = (o) => !q || (isClosed ? [('sale ' + o.no), o.no, o.client || '', this.modesOf(o)] : [o.no, o.tab, o.server]).some((x) => x.toLowerCase().indexOf(q) >= 0);
+    let rows = list.filter((o) => hits(o));
+    if (isClosed) rows = rows.filter((o) => this.matchFilters(o, s.filters, s.received));
+    const leftovers = !isClosed && s.period === 'today' ? rows.filter((o) => o.day !== 'sat') : [];
+    const inPeriod = rows.filter((o) => days.indexOf(o.day) >= 0);
+
+    const rowOf = (o, i) => {
+      const n = o.items.reduce((t, x) => t + x.q, 0);
+      let meta, amount, chip = null;
+      if (s.tab === 'open') {
+        meta = 'No. ' + o.no + ' · ' + this.first(o.server) + ' · ' + n + ' items';
+        amount = this.money(D.bill(o));
+      } else if (s.tab === 'paid') {
+        const st = this.settle(o);
+        const bits = ['No. ' + o.no, this.first(o.server)];
+        if (o.declared) bits.push(this.modesOf(o) + (o.credit ? ' · Credit' : '') + (o.loans ? ' · + Loan payment' : ''));
+        meta = bits.join(' · ');
+        amount = this.money(st.handed);
+        chip = o.declared ? { label: 'Declared', bg: '#F0FDF4', fg: '#166534' } : { label: 'Not declared', bg: '#FEF2F2', fg: '#B91C1C' };
+      } else {
+        const ss = this.saleState(o, s.received);
+        meta = 'Sale ' + o.no + ' · ' + this.first(o.server) + ' · ' + (o.credit ? 'Credit' : this.modesOf(o));
+        amount = this.money(ss.total);
+        const ret = this.returnOf(o);
+        if (ss.status) chip = this.statusChip(ss.status);
+        else if (ret) chip = ret === 'Returned' ? { label: ret, bg: '#FEF2F2', fg: '#B91C1C' } : { label: ret, bg: '#FFFBEB', fg: '#92400E' };
+      }
+      return {
+        title: o.tab, meta, amount, hasChip: !!chip, chip: chip ? chip.label : '', chipBg: chip ? chip.bg : 'transparent', chipFg: chip ? chip.fg : '#09090B',
+        earlier: o.day !== 'sat', earlierText: 'Earlier day · ' + DAY[o.day],
+        sep: i === 0 ? '0' : '1px solid #E4E4E7', aria: o.tab + ', ' + meta + ', ' + amount + (chip ? ', ' + chip.label : '') + (o.day !== 'sat' ? ', earlier day ' + DAY[o.day] : ''),
+        open: () => isClosed ? this.setState({ screen: 'sale', saleId: o.id }) : this.setState({ sheet: 'details', detailId: o.id })
+      };
+    };
+    const rank = { sat: 3, fri: 2, thu: 1 };
+    const ordered = inPeriod.concat(leftovers.filter((o) => inPeriod.indexOf(o) < 0)).sort((a, b) => (rank[b.day] - rank[a.day]) || (parseInt(b.no, 10) - parseInt(a.no, 10)));
+    const listRows = ordered.map(rowOf);
+    const count = inPeriod.length + leftovers.length;
+    const noun = s.tab === 'open' ? ['open tab', 'open tabs'] : (s.tab === 'paid' ? ['bill', 'bills'] : ['sale', 'sales']);
+    const loading = s.variant === 'loading', offline = s.variant === 'offline';
+    const forcedEmpty = s.variant === 'empty';
+    const empty = !loading && !offline && (forcedEmpty || count === 0);
+    let emptyTitle = '', emptyBody = '', emptyIcon = 'receipt_long', emptyActionLabel = '', emptyAction = null;
+    if (q) { emptyIcon = 'search_off'; emptyTitle = 'No results for “' + s.q.trim() + '”'; emptyBody = isClosed ? 'Closed sales are found by sale number, client or payment mode.' : 'Tabs are found by name, number or server.'; emptyActionLabel = 'Clear search'; emptyAction = () => this.setState({ q: '' }); }
+    else if (isClosed && Object.keys(s.filters).length) { emptyIcon = 'filter_alt_off'; emptyTitle = 'No sales match these filters'; emptyBody = def[1] + ' · ' + def[2]; emptyActionLabel = 'Clear filters'; emptyAction = () => this.setState({ filters: {} }); }
+    else if (s.tab === 'open') { emptyIcon = 'local_bar'; emptyTitle = 'No open tabs'; emptyBody = 'Every tab is paid or closed.'; }
+    else if (s.tab === 'paid') { emptyIcon = 'payments'; emptyTitle = 'No bills waiting'; emptyBody = 'Paid bills show here until they are closed.'; }
+    else { emptyIcon = 'receipt_long'; emptyTitle = 'No sales yet'; emptyBody = def[1] + ' · ' + def[2]; emptyActionLabel = 'Try last 7 days'; emptyAction = () => this.setState({ period: 'last7', ...this.presetRange('last7') }); }
+
+    const tabs = [['open', 'Open'], ['paid', 'Paid'], ['closed', 'Closed']].map(([id, label]) => ({ label, sel: s.tab === id ? 'true' : 'false', cls: s.tab === id ? 'on' : '', pick: () => this.setState({ tab: id, variant: s.variant === 'empty' ? 'live' : s.variant }) }));
+
+    // filters
+    const f = s.filters;
+    const fCount = Object.keys(f).length;
+    const chipText = { server: (v) => 'Server: ' + this.first(v), mode: (v) => 'Payment mode: ' + v, credit: (v) => 'Sold on credit: ' + (v === 'yes' ? 'Yes' : 'No'), status: (v) => v, category: (v) => v };
+    const appliedChips = Object.keys(f).map((k) => ({ label: chipText[k](f[k]), aria: 'Remove filter ' + chipText[k](f[k]), remove: () => { const n = { ...f }; delete n[k]; this.setState({ filters: n }); } }));
+    const dr = s.draft;
+    const opt = (key, val, label) => ({ label, checked: dr[key] === val ? 'true' : 'false', cls: dr[key] === val ? 'opt on' : 'opt', pick: () => { const n = { ...dr }; if (n[key] === val) delete n[key]; else n[key] = val; this.setState({ draft: n }); } });
+    const filterGroups = [
+      { title: 'Category', opts: [opt('category', 'Drinks', 'Drinks'), opt('category', 'Kitchen', 'Kitchen')] },
+      { title: 'Server', opts: ['Jean Niyonzima', 'Claudine Mukamana', 'Eric Habimana'].map((n) => opt('server', n, n)) },
+      { title: 'Payment mode', opts: ['Cash', 'MoMo', 'Bank of Kigali'].map((n) => opt('mode', n, n)) },
+      { title: 'Sold on credit', opts: [opt('credit', 'yes', 'Yes'), opt('credit', 'no', 'No')] },
+      { title: 'Credit payment status', opts: ['Paid', 'Partially paid', 'Unpaid'].map((n) => opt('status', n, n)) }
+    ];
+    const draftCount = D.closed.filter((o) => days.indexOf(o.day) >= 0 && hits(o) && this.matchFilters(o, dr, s.received)).length;
+
+    // period sheet
+    const presets = defs.map((p) => { const on = s.period === p[0]; return { label: p[1], span: p[2], checked: on ? 'true' : 'false', cls: on ? 'ptile on' : 'ptile', pick: () => this.setState({ period: p[0], sheet: null, ...this.presetRange(p[0]) }) }; });
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MON3 = MONTHS.map((x) => x.slice(0, 3));
+    const MAXK = 20261128;
+    const fmtPill = (o) => o.d + ' ' + MON3[o.m - 1] + ' ' + o.y;
+    const fmtShort = (o) => o.d + '/' + o.m + (o.y !== 2026 ? '/' + o.y : '');
+    const field = s.rEdit === 'to' ? 'rTo' : 'rFrom';
+    const cur = s[field];
+    const look = (off) => off === 0 ? ['21px', '#09090B', 'none'] : Math.abs(off) === 1 ? ['19px', '#71717A', 'scaleY(0.9)'] : ['17px', '#A1A1AA', 'scaleY(0.78)'];
+    const cell = (t, off, future, pick) => { const l = look(off); return { t, fs: l[0], fg: future && off !== 0 ? '#D4D4D8' : l[1], tf: l[2], hide: off === 0 ? 'false' : 'true', pick }; };
+    const offs = [-2, -1, 0, 1, 2];
+    const dimC = this.dim(cur.y, cur.m);
+    const wheelDays = offs.map((o) => { const d = ((cur.d - 1 + o) % dimC + dimC) % dimC + 1; return cell(String(d), o, this.ymd({ y: cur.y, m: cur.m, d }) > MAXK, () => this.setDate(field, { d })); });
+    const wheelMonths = offs.map((o) => { const m = ((cur.m - 1 + o) % 12 + 12) % 12 + 1; return cell(MONTHS[m - 1], o, cur.y * 100 + m > 202611, () => this.setDate(field, { m })); });
+    const wheelYears = offs.map((o) => { const y = cur.y + o; return y < 2024 ? { t: '', fs: '17px', fg: 'transparent', tf: 'none', hide: 'true', pick: () => {} } : cell(String(y), o, y > 2026, () => this.setDate(field, { y })); });
+    const rf = s.rFrom, rt = s.rTo;
+    const nDays = Math.round((new Date(rt.y, rt.m - 1, rt.d) - new Date(rf.y, rf.m - 1, rf.d)) / 86400000) + 1;
+    const rangeLabel = this.ymd(rf) === this.ymd(rt) ? fmtShort(rf) : fmtShort(rf) + ' – ' + fmtShort(rt);
+
+    // details sheet
+    let dt = { title: '', meta: '', hasChips: false, chips: [], hasInfo: false, info: [], itemsTitle: '', items: [], hasDiscount: false, discountText: '', billText: '', hasPayment: false, pay: [], hasWith: false, with: [], handedText: '', hasComment: false, comment: '' };
+    const dObj = s.detailId ? D.open.concat(D.paid).find((o) => o.id === s.detailId) : null;
+    if (dObj) {
+      const isPaid = dObj.id[0] === 'p';
+      const chips = [];
+      if (dObj.day !== 'sat') chips.push({ label: 'Earlier day', bg: '#FFFBEB', fg: '#92400E' });
+      if (isPaid) chips.push(dObj.declared ? { label: 'Declared', bg: '#F0FDF4', fg: '#166534' } : { label: 'Not declared', bg: '#FEF2F2', fg: '#B91C1C' });
+      if (dObj.credit) chips.push({ label: 'Credit', bg: '#EFF6FF', fg: '#1D4ED8' });
+      const items = dObj.items.map((x, i) => ({ name: x.n, qtyLine: x.q + ' × ' + this.money(x.p), total: this.money(x.q * x.p), sep: i === 0 ? '0' : '1px solid #E4E4E7' }));
+      const info = [];
+      if (isPaid && dObj.declared) {
+        info.push({ label: 'Payment mode', value: this.modesOf(dObj) });
+        const payers = (dObj.pays || []).map((p) => p.payer).filter(Boolean);
+        if (payers.length) info.push({ label: 'Paid by', value: payers.join(', ') });
+        if (dObj.credit) info.push({ label: 'Loan registered to', value: dObj.client });
+      }
+      const st = this.settle(dObj);
+      const pay = [];
+      if (isPaid && dObj.declared) {
+        pay.push({ label: 'Bill', amount: this.money(st.total), color: '#09090B' });
+        if (st.tip) pay.push({ label: 'Tip', amount: '+' + this.money(st.tip), color: '#166534' });
+        (dObj.loans || []).forEach((l) => pay.push({ label: 'Loan payment · ' + l.client, hint: l.acc + ' · for ' + l.sale, amount: '+' + this.money(l.amount), color: '#166534' }));
+        if (st.outstanding) pay.push({ label: 'On credit', amount: '−' + this.money(st.outstanding), color: '#B91C1C' });
+      }
+      const withRows = isPaid && dObj.declared && (dObj.pays || []).length > 1 ? dObj.pays.map((p) => ({ label: p.acc, hint: [p.payer ? 'Paid by ' + p.payer : '', p.tip ? 'Tip ' + this.money(p.tip) : ''].filter(Boolean).join(' · '), amount: this.money(p.amount + (p.tip || 0)) })) : [];
+      dt = {
+        title: dObj.tab, meta: 'No. ' + dObj.no + ' · ' + dObj.server + ' · ' + (dObj.day === 'sat' ? 'Today' : DAYSHORT[dObj.day]) + ' ' + dObj.time,
+        hasChips: chips.length > 0, chips,
+        hasInfo: info.length > 0, info: info.map((k, i) => ({ ...k, sep: i === 0 ? '0' : '1px solid #E4E4E7' })),
+        itemsTitle: 'Items (' + dObj.items.length + ')', items,
+        hasDiscount: !!dObj.discount, discountText: '−' + this.money(dObj.discount || 0), billText: this.money(D.bill(dObj)),
+        hasPayment: pay.length > 0, pay: pay.map((p, i) => ({ ...p, hasHint: !!p.hint, hint: p.hint || '', sep: i === 0 ? '0' : '1px solid #E4E4E7' })),
+        hasWith: withRows.length > 0, with: withRows.map((p) => ({ ...p, hasHint: !!p.hint })), handedText: this.money(st.handed),
+        hasComment: !!dObj.comment, comment: dObj.comment || ''
+      };
+    }
+
+    // sale screen
+    const so = s.saleId ? D.closed.find((o) => o.id === s.saleId) : null;
+    let sale = { title: '', when: '', totalNum: '', hasChips: false, chips: [], hasUnpaid: false, unpaidText: '', rows: [], itemsTitle: '', items: [], hasDiscount: false, discountText: '', totalText: '', canReceive: false, receiveCta: '', barCols: '1fr' };
+    let unpaidNow = 0;
+    if (so) {
+      const ss = this.saleState(so, s.received);
+      unpaidNow = ss.unpaid;
+      const chips = [];
+      if (so.credit) chips.push({ label: 'Credit', bg: '#EFF6FF', fg: '#1D4ED8' });
+      if (ss.status) chips.push(this.statusChip(ss.status));
+      const ret = this.returnOf(so);
+      if (ret) chips.push(ret === 'Returned' ? { label: ret, bg: '#FEF2F2', fg: '#B91C1C' } : { label: ret, bg: '#FFFBEB', fg: '#92400E' });
+      const rows = [{ label: 'Tab', value: so.tab }, { label: 'Server', value: so.server }];
+      if (so.pays && so.pays.length > 1) so.pays.forEach((p, i) => rows.push({ label: i === 0 ? 'Payment mode' : '', value: p.acc + ' · ' + this.money(p.amount) }));
+      else if (so.credit) rows.push({ label: 'Payment mode', value: 'Credit', hint: (so.paidBefore || s.received[so.id]) ? 'Payments so far by ' + this.modesOf(so) : '' });
+      else rows.push({ label: 'Payment mode', value: this.modesOf(so) });
+      if (so.payer) rows.push({ label: 'Paid by', value: so.payer });
+      if (so.tip) rows.push({ label: 'Tip', value: this.money(so.tip), hint: so.tipBy && so.tipBy !== so.server ? 'Received by ' + this.first(so.tipBy) : '' });
+      if (so.credit) rows.push({ label: 'Loan registered to', value: so.client });
+      const totalQty = so.items.reduce((t, x) => t + x.q, 0);
+      sale = {
+        title: 'Sale ' + so.no, when: (so.day === 'sat' ? 'Today · Sat 28/11' : DAY[so.day]) + ' · ' + so.time,
+        totalNum: this.num(ss.total), hasChips: chips.length > 0, chips,
+        hasUnpaid: ss.unpaid > 0, unpaidText: this.money(ss.unpaid) + ' still to pay',
+        rows: rows.map((k, i) => ({ label: k.label, value: k.value, hasHint: !!k.hint, hint: k.hint || '', sep: i === 0 || !k.label ? (i === 0 ? '0' : '0') : '1px solid #E4E4E7' })),
+        itemsTitle: 'Items (' + so.items.length + ') · ' + totalQty + ' units',
+        items: so.items.map((x, i) => ({ name: x.n, qtyLine: x.q + ' × ' + this.money(x.p), total: this.money(x.q * x.p), sep: i === 0 ? '0' : '1px solid #E4E4E7', hasReturn: x.ret > 0, ret: x.ret >= x.q ? 'Returned' : x.ret + ' returned', retBg: x.ret >= x.q ? '#FEF2F2' : '#FFFBEB', retFg: x.ret >= x.q ? '#B91C1C' : '#92400E' })),
+        hasDiscount: !!so.discount, discountText: '−' + this.money(so.discount || 0), totalText: this.money(ss.total),
+        canReceive: ss.unpaid > 0, receiveCta: 'Receive ' + this.money(ss.unpaid), barCols: ss.unpaid > 0 ? 'minmax(0, 1fr) minmax(0, 1.6fr)' : 'minmax(0, 1fr)'
+      };
+    }
+
+    // receive sheet
+    const amt = parseInt(s.rcvAmount || '0', 10) || 0;
+    const tooMuch = amt > unpaidNow, zero = amt <= 0;
+    const MODES = [['cash', 'Cash', 'payments'], ['momo', 'MoMo', 'smartphone'], ['airtel', 'Airtel Money', 'smartphone'], ['bk', 'Bank of Kigali', 'account_balance']];
+    const canPay = !tooMuch && !zero && !!s.rcvMode;
+    let help = 'Still to pay: ' + this.money(unpaidNow) + ' → ' + this.money(Math.max(0, unpaidNow - amt));
+    let helpCls = 'help', helpIcon = 'info', helpFill = '';
+    if (tooMuch) { help = 'That’s more than the ' + this.money(unpaidNow) + ' left to pay.'; helpCls = 'help err'; helpIcon = 'error'; }
+    else if (zero && s.rcvTried) { help = 'Enter the amount you received.'; helpCls = 'help err'; helpIcon = 'error'; }
+    else if (!zero && amt === unpaidNow) { help = 'Pays the sale in full. ' + this.money(unpaidNow) + ' → RWF 0'; helpIcon = 'check_circle'; helpFill = 'fill'; helpCls = 'help'; }
+    const modeName = (MODES.find((m) => m[0] === s.rcvMode) || [])[1];
+    const rcv = {
+      sub: so ? 'Sale ' + so.no + ' · ' + so.client : '',
+      amountText: amt ? this.num(amt) : '', fieldCls: tooMuch || (zero && s.rcvTried) ? 'fld err' : 'fld',
+      fullLabel: 'Full balance · ' + this.money(unpaidNow), fullCls: amt === unpaidNow ? 'opt on' : 'opt',
+      help, helpCls, helpIcon, helpFill,
+      modes: MODES.map(([id, label, icon]) => ({ label, icon, checked: s.rcvMode === id ? 'true' : 'false', cls: s.rcvMode === id ? 'opt on' : 'opt', pick: () => this.setState({ rcvMode: id }) })),
+      cta: zero ? 'Receive payment' : 'Receive ' + this.money(amt), ctaCls: canPay ? 'btn pri tnum' : 'btn off tnum', disabled: canPay ? 'false' : 'true'
+    };
+
+    // passcode
+    const pcDots = [0, 1, 2, 3].map((i) => ({ bg: i < s.pc.length ? '#09090B' : 'transparent', ring: i < s.pc.length ? '#09090B' : '#A1A1AA' }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({ label: k, isDigit: k !== '' && k !== 'del', isBlank: k === '', isDel: k === 'del', press: () => this.pressPc(k) }));
+    const clientObj = s.clientId ? s.clients.find((c) => c.id === s.clientId) : null;
+    const pcTitle = s.pcFor === 'deleteClient' && clientObj ? 'Delete ' + clientObj.name + '?' : 'Enter your passcode';
+    const pcSub = s.pcFor === 'deleteClient' ? 'Their past sales keep their name. Enter your passcode to delete.' : (so ? 'To receive ' + this.money(amt) + ' from ' + so.client + (modeName ? ' by ' + modeName : '') + '.' : '');
+
+    // receipt
+    const rc = so ? (() => {
+      const ss = this.saleState(so, s.received);
+      const sums = [{ label: 'Total', value: this.money(ss.total), weight: '700' }];
+      if (so.pays && so.pays.length > 1) so.pays.forEach((p) => sums.push({ label: p.acc, value: this.money(p.amount), weight: '400' }));
+      else if (so.credit) { sums.push({ label: 'Paid', value: this.money(ss.total - ss.unpaid), weight: '400' }); sums.push({ label: 'On credit', value: this.money(ss.unpaid), weight: '400' }); }
+      else sums.push({ label: this.modesOf(so), value: this.money(ss.total), weight: '400' });
+      if (so.tip) sums.push({ label: 'Tip', value: this.money(so.tip), weight: '400' });
+      return { aria: 'Receipt for Sale ' + so.no + ', ' + this.money(ss.total), no: 'Sale ' + so.no, date: (so.day === 'sat' ? '28/11/2026' : so.day === 'fri' ? '27/11/2026' : '26/11/2026') + ' ' + so.time, tab: so.tab, server: this.first(so.server), items: so.items.map((x) => ({ qty: x.q, name: x.n, total: this.num(x.q * x.p) })), sums };
+    })() : { aria: '', no: '', date: '', tab: '', server: '', items: [], sums: [] };
+
+    // clients
+    const cq = s.cq.trim().toLowerCase();
+    const mask = (p) => p.slice(0, 3) + '•••' + p.slice(-4);
+    const fmtPhone = (p) => [p.slice(0, 4), p.slice(4, 7), p.slice(7, 10)].filter(Boolean).join(' ');
+    const ini = (n) => n.split(/[\s-]+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    const cl = s.clients.filter((c) => !cq || [c.name, c.phone, c.email, c.tin].some((x) => x.toLowerCase().replace(/\s/g, '').indexOf(cq.replace(/\s/g, '')) >= 0)).sort((a, b) => a.name.localeCompare(b.name));
+    const clientRows = cl.map((c, i) => ({ name: c.name, ini: ini(c.name), phoneMasked: mask(c.phone), sep: i === 0 ? '0' : '1px solid #E4E4E7', aria: c.name + ', ' + mask(c.phone), open: () => this.setState({ sheet: 'client', clientId: c.id }) }));
+    const clv = clientObj ? { name: clientObj.name, rows: [['Phone', fmtPhone(clientObj.phone)], ['TIN', clientObj.tin], ['Email', clientObj.email], ['Address', clientObj.address]].map(([label, value], i) => ({ label, value: value || 'Not added', color: value ? '#09090B' : '#71717A', sep: i === 0 ? '0' : '1px solid #E4E4E7' })) } : { name: '', rows: [] };
+
+    // client form
+    const c = s.cf || { name: '', phone: '', tin: '', email: '', address: '' };
+    const digits = c.phone.replace(/[\s-]/g, '');
+    const errs = {
+      name: !c.name.trim() ? 'Enter the client’s name.' : '',
+      phone: !digits ? 'Enter a phone number, like 0788 123 456.' : (!/^\+?\d+$/.test(digits) ? 'Use digits only, like 0788 123 456.' : (digits.length < 10 ? 'Enter all 10 digits, like 0788 123 456.' : (s.clients.some((x) => x.phone === digits && x.id !== s.cfFor) ? 'A client with ' + fmtPhone(digits) + ' already exists.' : ''))),
+      email: c.email && !/^\S+@\S+\.\S+$/.test(c.email) ? 'Check the email, like name@example.com.' : ''
+    };
+    const fdef = [['name', 'Name', 'person', 'text', 'text', 'name', 'Aline Uwase'], ['phone', 'Phone number', 'smartphone', 'tel', 'tel', 'tel', '0788 123 456'], ['tin', 'TIN (optional)', 'badge', 'text', 'numeric', 'off', '108 442 917'], ['email', 'Email (optional)', 'mail', 'email', 'email', 'email', 'name@example.com'], ['address', 'Address (optional)', 'location_on', 'text', 'text', 'street-address', 'Kimihurura, Kigali']];
+    const kbdFor = { name: 'Letters · word capitals · Next', phone: 'Phone pad · Next', tin: 'Number pad · Next', email: 'Email keyboard · Next', address: 'Letters · Done' };
+    const cfOpen = !!s.cfFocus;
+    const cf = {
+      title: s.cfFor ? 'Edit client' : 'New client', cta: s.cfFor ? 'Save changes' : 'Add client',
+      kbd: cfOpen ? '291px' : '0px', kbdOpen: cfOpen, ctaPad: cfOpen ? '12px' : '34px', kbdLabel: kbdFor[s.cfFocus] || '',
+      fields: fdef.map(([k, label, icon, type, mode, ac, ph]) => {
+        const shownErr = s.cfTried && errs[k] ? errs[k] : '';
+        return { label, icon, type, mode, ac, ph, value: k === 'phone' && /^\d+$/.test(c.phone) ? fmtPhone(c.phone) : c[k], cls: shownErr ? 'fld err' : 'fld', hasErr: !!shownErr, err: shownErr,
+          onInput: (e) => this.setState({ cf: { ...c, [k]: k === 'phone' ? e.target.value.replace(/[^\d+\s-]/g, '') : e.target.value } }),
+          onFocus: () => { clearTimeout(this.tb); this.setState({ cfFocus: k }); } };
+      })
+    };
+
+    const exportNoun = s.tab === 'open' ? 'open tabs' : (s.tab === 'paid' ? 'bills' : 'sales');
+    const sheetOn = !!s.sheet;
+    return {
+      tabs, isClosed, q: s.q, hasQ: !!s.q, searchPlaceholder: isClosed ? 'Search sale number or client' : 'Search tab, number or server',
+      onSearch: (e) => this.setState({ q: e.target.value }), clearSearch: () => this.setState({ q: '' }),
+      onScroll: (e) => { const on = e.target.scrollTop > 24; if (on !== this.state.scrolled) this.setState({ scrolled: on }); }, topCls: 'tbtn', topFade: s.scrolled,
+      periodName: def[1], periodSpan: def[2], periodAria: 'Period: ' + def[1] + ', ' + def[2] + '. Change period',
+      openPeriod: () => this.setState({ sheet: 'period', rEdit: null, rDirty: false, ...(s.period === 'custom' && s.custom ? { rFrom: s.custom.from, rTo: s.custom.to } : this.presetRange(s.period)) }),
+      hasFilters: isClosed && fCount > 0, filterCount: String(fCount), filterCls: fCount ? 'gbtn on' : 'gbtn', filterAria: fCount ? 'Filter, ' + fCount + ' applied' : 'Filter',
+      appliedChips, clearFilters: () => this.setState({ filters: {} }),
+      openFilter: () => this.setState({ sheet: 'filter', draft: { ...s.filters } }),
+      isLoading: loading, isOffline: offline, retry: () => this.setState({ variant: 'live' }),
+      skRows: [['70%', '55%'], ['52%', '62%'], ['64%', '48%'], ['58%', '60%'], ['46%', '52%']].map((w, i) => ({ w1: w[0], w2: w[1], sep: i === 0 ? '0' : '1px solid #E4E4E7' })),
+      isEmpty: empty, emptyIcon, emptyTitle, emptyBody, emptyHasAction: !!emptyAction, emptyActionLabel, emptyAction: emptyAction || (() => {}),
+      hasRows: !loading && !offline && !empty, listRows, footer: count + ' ' + (count === 1 ? noun[0] : noun[1]), loadingMore: s.variant === 'week', listDone: s.variant !== 'week',
+      backToInventory: () => this.showToast('Back to Inventory (Canvas 4).'), openClients: () => this.setState({ screen: 'clients', cq: '' }), openExport: () => this.setState({ sheet: 'export' }), exportLabel: 'Export ' + exportNoun,
+      isSale: s.screen === 'sale' && !!so, sale, isClients: s.screen === 'clients',
+      closeScreen: () => this.setState({ screen: null, sheet: null }),
+      openReceipt: () => this.setState({ sheet: 'receipt' }),
+      openReceive: () => this.setState({ sheet: 'receive', rcvAmount: String(unpaidNow), rcvMode: null, rcvTried: false }),
+      showScrim: sheetOn, closeSheet: () => this.setState({ sheet: null, cfFocus: null }),
+      isDetails: s.sheet === 'details' && !!dObj, dt,
+      isPeriod: s.sheet === 'period', presets,
+      periodPadB: s.rDirty ? '8px' : '34px', showApply: s.rDirty, rangeCardCls: s.period === 'custom' && !s.rDirty ? 'rcard on' : 'rcard',
+      fromText: fmtPill(rf), toText: fmtPill(rt), fromOpenB: s.rEdit === 'from', toOpenB: s.rEdit === 'to', fromOpen: s.rEdit === 'from' ? 'true' : 'false', toOpen: s.rEdit === 'to' ? 'true' : 'false',
+      fromPillCls: s.rEdit === 'from' ? 'dpill tnum on' : 'dpill tnum', toPillCls: s.rEdit === 'to' ? 'dpill tnum on' : 'dpill tnum',
+      fromAria: 'From, ' + fmtPill(rf), toAria: 'To, ' + fmtPill(rt), wheelAria: (s.rEdit === 'to' ? 'To' : 'From') + ' date', wheelDays, wheelMonths, wheelYears,
+      editFrom: () => this.setState({ rEdit: s.rEdit === 'from' ? null : 'from' }), editTo: () => this.setState({ rEdit: s.rEdit === 'to' ? null : 'to' }),
+      rangeCta: 'Show ' + rangeLabel + ' · ' + (nDays === 1 ? '1 day' : nDays + ' days'),
+      applyRange: () => this.setState({ period: 'custom', custom: { label: rangeLabel, from: rf, to: rt }, sheet: null, rEdit: null, rDirty: false }),
+      isFilter: s.sheet === 'filter', filterGroups, resetDraft: () => this.setState({ draft: {} }), resetColor: Object.keys(dr).length ? '#2563EB' : '#A1A1AA',
+      showCta: draftCount === 0 ? 'No sales match' : 'Show ' + draftCount + (draftCount === 1 ? ' sale' : ' sales'), showCls: draftCount === 0 ? 'btn off tnum' : 'btn pri tnum',
+      applyFilters: () => { if (draftCount === 0) return; this.setState({ filters: { ...dr }, sheet: null }); },
+      isExport: s.sheet === 'export', exportTitle: 'Export ' + exportNoun, exportSub: def[1] + ' · ' + def[2] + ' · ' + count + ' ' + (count === 1 ? noun[0] : noun[1]),
+      formats: [['pdf', 'PDF', 'picture_as_pdf'], ['xlsx', 'Excel', 'table_view'], ['csv', 'CSV', 'description']].map(([id, label, icon], i) => ({ label, icon, checked: s.exportFmt === id ? 'true' : 'false', on: s.exportFmt === id ? '1' : '0', sep: i === 0 ? '0' : '1px solid #E4E4E7', pick: () => this.setState({ exportFmt: id }) })),
+      exportCta: 'Export as ' + ({ pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' })[s.exportFmt],
+      doExport: () => { this.setState({ sheet: null }); this.showToast('Export ready. Choose where to send it.'); },
+      isReceive: s.sheet === 'receive' && !!so, rcv,
+      onAmount: (e) => this.setState({ rcvAmount: e.target.value.replace(/\D/g, '').slice(0, 9) }),
+      fillBalance: () => this.setState({ rcvAmount: String(unpaidNow) }),
+      closeReceive: () => this.setState({ sheet: null }),
+      askPasscode: () => { if (!canPay) { this.setState({ rcvTried: true }); return; } this.setState({ sheet: 'passcode', pcFor: 'receive', pc: '', pcErr: '' }); },
+      isPasscode: s.sheet === 'passcode', pcTitle, pcSub, pcDots, pcDotsLabel: s.pc.length + ' of 4 digits entered', pcErr: s.pcErr, pcShake: s.pcShakeN % 2 ? 'a-shake' : '', keys,
+      pcBusy: s.pcBusy, pcBusyText: s.pcFor === 'deleteClient' ? 'Deleting' : 'Recording the payment',
+      cancelPasscode: () => this.setState({ sheet: s.pcFor === 'receive' ? 'receive' : 'client', pc: '', pcErr: '' }),
+      isReceipt: s.sheet === 'receipt' && !!so, rc,
+      shareReceipt: () => this.showToast('Share sheet opens with the receipt PDF.'), printReceipt: () => this.showToast('Print dialog opens with the receipt.'),
+      cq: s.cq, onClientSearch: (e) => this.setState({ cq: e.target.value }), clearClientSearch: () => this.setState({ cq: '' }),
+      hasClients: clientRows.length > 0, noClients: clientRows.length === 0, clientRows, clientsFooter: clientRows.length + (clientRows.length === 1 ? ' client' : ' clients'),
+      newClient: () => this.setState({ sheet: 'clientForm', cf: { name: '', phone: '', tin: '', email: '', address: '' }, cfFor: null, cfTried: false, cfFocus: 'name' }),
+      isClient: s.sheet === 'client' && !!clientObj, cl: clv,
+      editClient: () => this.setState({ sheet: 'clientForm', cf: { ...clientObj }, cfFor: clientObj.id, cfTried: false, cfFocus: null }),
+      askDeleteClient: () => this.setState({ sheet: 'passcode', pcFor: 'deleteClient', pc: '', pcErr: '' }),
+      isClientForm: s.sheet === 'clientForm', cf, cfBlur: () => { this.tb = setTimeout(() => this.setState({ cfFocus: null }), 180); },
+      saveClient: () => {
+        if (errs.name || errs.phone || errs.email) { this.setState({ cfTried: true, cfFocus: null }); return; }
+        const rec = { name: c.name.trim(), phone: digits, tin: (c.tin || '').trim(), email: (c.email || '').trim(), address: (c.address || '').trim() };
+        if (s.cfFor) { this.setState({ clients: s.clients.map((x) => x.id === s.cfFor ? { ...x, ...rec } : x), sheet: 'client', clientId: s.cfFor, cfFocus: null }); this.showToast('Saved changes to ' + rec.name + '.'); }
+        else { const id = 'c' + (s.clients.length + 10); this.setState({ clients: s.clients.concat([{ id, ...rec }]), sheet: null, cfFocus: null }); this.showToast('Added ' + rec.name + ' to your clients.'); }
+      },
+      hasToast: !!s.toast, toast: s.toast || ''
+    };
+  }
+
+  pressPc(k) {
+    const s = this.state;
+    if (s.pcBusy) return;
+    if (k === 'del') { this.setState({ pc: s.pc.slice(0, -1) }); return; }
+    if (s.pc.length >= 4) return;
+    const v = s.pc + k;
+    this.setState({ pc: v, pcErr: '' });
+    if (v.length < 4) return;
+    clearTimeout(this.t3);
+    this.t3 = setTimeout(() => {
+      if (v !== '2580') { this.setState({ pc: '', pcErr: 'Wrong passcode. Try again.', pcShakeN: this.state.pcShakeN + 1 }); return; }
+      this.setState({ pcBusy: true });
+      this.t1 = setTimeout(() => {
+        const t = this.state;
+        if (t.pcFor === 'deleteClient') {
+          const c = t.clients.find((x) => x.id === t.clientId);
+          this.setState({ pcBusy: false, pc: '', sheet: null, clients: t.clients.filter((x) => x.id !== t.clientId), clientId: null });
+          this.showToast('Deleted ' + (c ? c.name : 'the client') + '.');
+        } else {
+          const so = this.data().closed.find((o) => o.id === t.saleId);
+          const amt = parseInt(t.rcvAmount || '0', 10) || 0;
+          this.setState({ pcBusy: false, pc: '', sheet: null, received: { ...t.received, [t.saleId]: (t.received[t.saleId] || 0) + amt } });
+          this.showToast('Received ' + this.money(amt) + ' from ' + (so ? so.client : 'the client') + '.');
+        }
+      }, 800);
+    }, 150);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-28T13:30:00Z"
+  },
+  "title": "Umo Bars Portal · 0 Foundations",
+  "launch": {
+    "view": "canvas",
+    "page": "foundations"
+  },
+  "pages": [
+    {
+      "id": "foundations",
+      "name": "Foundations"
+    },
+    {
+      "id": "components",
+      "name": "Components"
+    },
+    {
+      "id": "sheets",
+      "name": "Sheets"
+    },
+    {
+      "id": "prototype",
+      "name": "Prototype"
+    },
+    {
+      "id": "copy",
+      "name": "Copy & coverage"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 1060,
+      "title": "Overview",
+      "page": "foundations"
+    },
+    "Colour.dc.html": {
+      "x": 1280,
+      "y": 0,
+      "w": 1200,
+      "h": 2200,
+      "title": "Colour",
+      "page": "foundations"
+    },
+    "Type.dc.html": {
+      "x": 2560,
+      "y": 0,
+      "w": 1200,
+      "h": 1500,
+      "title": "Type",
+      "page": "foundations"
+    },
+    "Shape.dc.html": {
+      "x": 3840,
+      "y": 0,
+      "w": 1200,
+      "h": 1360,
+      "title": "Spacing, shape and elevation",
+      "page": "foundations"
+    },
+    "IconsMotion.dc.html": {
+      "x": 5120,
+      "y": 0,
+      "w": 1200,
+      "h": 1200,
+      "title": "Icons and motion",
+      "page": "foundations"
+    },
+    "Buttons.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 1200,
+      "title": "Buttons",
+      "page": "components"
+    },
+    "Fields.dc.html": {
+      "x": 1280,
+      "y": 0,
+      "w": 1200,
+      "h": 1640,
+      "title": "Fields and keyboards",
+      "page": "components"
+    },
+    "Selection.dc.html": {
+      "x": 2560,
+      "y": 0,
+      "w": 1200,
+      "h": 1260,
+      "title": "Selection and status",
+      "page": "components"
+    },
+    "Rows.dc.html": {
+      "x": 3840,
+      "y": 0,
+      "w": 1200,
+      "h": 2060,
+      "title": "Rows and lists",
+      "page": "components"
+    },
+    "Navigation.dc.html": {
+      "x": 5120,
+      "y": 0,
+      "w": 1360,
+      "h": 1400,
+      "title": "Navigation",
+      "page": "components"
+    },
+    "Feedback.dc.html": {
+      "x": 6560,
+      "y": 0,
+      "w": 1200,
+      "h": 1620,
+      "title": "Feedback and view states",
+      "page": "components"
+    },
+    "SheetSpec.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 900,
+      "h": 852,
+      "title": "Sheet anatomy",
+      "page": "sheets"
+    },
+    "SheetFilter.dc.html": {
+      "x": 980,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Filter sheet · medium",
+      "page": "sheets"
+    },
+    "SheetPicker.dc.html": {
+      "x": 1453,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Picker sheet · large",
+      "page": "sheets"
+    },
+    "SheetConfirm.dc.html": {
+      "x": 1926,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Money summary sheet",
+      "page": "sheets"
+    },
+    "SheetPasscode.dc.html": {
+      "x": 2399,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Passcode confirm",
+      "page": "sheets"
+    },
+    "Prototype.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "System in use · Payments made",
+      "page": "prototype",
+      "is_interactive": true
+    },
+    "Glossary.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 1620,
+      "title": "Glossary and copy rules",
+      "page": "copy"
+    },
+    "Coverage.dc.html": {
+      "x": 1280,
+      "y": 0,
+      "w": 1400,
+      "h": 1960,
+      "title": "Coverage checklist",
+      "page": "copy"
+    },
+    "DatePicker.dc.html": {
+      "x": 2872,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Date picker · range",
+      "page": "sheets",
+      "is_interactive": true
+    },
+    "DatePickerOne.dc.html": {
+      "x": 3345,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Date picker · one date",
+      "page": "sheets",
+      "is_interactive": true
+    },
+    "DatePickerYear.dc.html": {
+      "x": 3818,
+      "y": 0,
+      "w": 393,
+      "h": 852,
+      "title": "Date picker · year",
+      "page": "sheets",
+      "is_interactive": true
+    },
+    "DatePickerSpec.dc.html": {
+      "x": 4291,
+      "y": 0,
+      "w": 900,
+      "h": 852,
+      "title": "Date picker · reusable",
+      "page": "sheets"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Colour.dc.html",
+    "Type.dc.html",
+    "Shape.dc.html",
+    "IconsMotion.dc.html",
+    "Buttons.dc.html",
+    "Fields.dc.html",
+    "Selection.dc.html",
+    "Rows.dc.html",
+    "Navigation.dc.html",
+    "Feedback.dc.html",
+    "SheetSpec.dc.html",
+    "SheetFilter.dc.html",
+    "SheetPicker.dc.html",
+    "SheetConfirm.dc.html",
+    "SheetPasscode.dc.html",
+    "DatePicker.dc.html",
+    "DatePickerOne.dc.html",
+    "DatePickerYear.dc.html",
+    "DatePickerSpec.dc.html",
+    "Prototype.dc.html",
+    "Glossary.dc.html",
+    "Coverage.dc.html"
+  ],
+  "notes": {
+    "protoNote": {
+      "x": 473,
+      "y": 0,
+      "text": "Tap through: period chips, Filter (sheet with live count), a row (detail), Delete (summary sheet, then passcode). Back returns.",
+      "w": 300,
+      "page": "prototype",
+      "fill": "blue"
+    }
+  },
+  "designSystems": []
+}

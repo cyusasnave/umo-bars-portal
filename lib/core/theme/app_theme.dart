@@ -18,6 +18,7 @@ ThemeData buildUmoTheme() {
     scaffoldBackgroundColor: UmoColors.page,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
+    iconTheme: const IconThemeData(opticalSize: 24),
     textTheme: TextTheme(
       displayLarge: UmoType.display,
       headlineLarge: UmoType.largeTitle,

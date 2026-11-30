@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage checklist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1400px; height: 1960px; box-sizing: border-box; padding: 56px 64px; background: #F7F8FA; font-family: Inter, -apple-system, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em">Coverage checklist</h1>
+      <p style="margin: 0; max-width: 860px; font-size: 17px; line-height: 24px; color: #475569">Every page the portal’s menu offers lands on a canvas; pages it doesn’t offer are noted where they are left out. A route is ticked only when the canvas that covers it is approved.</p>
+    </div>
+    <div class="tnum" style="font-size: 15px; line-height: 20px; font-weight: 600; color: #475569">{{ approvedText }}</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <sc-for list="{{ colA }}" as="g" hint-placeholder-count="3">
+        <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">{{ g.title }}</h2><span class="tnum" style="font-size: 13px; color: {{ g.countColor }}; font-weight: {{ g.countWeight }}">{{ g.countText }}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ g.routes }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 20px"><span class="ms" aria-hidden="true" style="font-size: 18px; color: {{ g.iconColor }}; font-variation-settings: 'FILL' {{ g.iconFill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ g.icon }}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere">{{ r }}</span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ g.hasExtra }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; line-height: 18px; color: #475569; padding-top: 6px; border-top: 1px solid #E9ECF1">{{ g.extra }}</div></sc-if>
+        </section>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <sc-for list="{{ colB }}" as="g" hint-placeholder-count="2">
+        <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">{{ g.title }}</h2><span class="tnum" style="font-size: 13px; color: {{ g.countColor }}; font-weight: {{ g.countWeight }}">{{ g.countText }}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ g.routes }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 20px"><span class="ms" aria-hidden="true" style="font-size: 18px; color: {{ g.iconColor }}; font-variation-settings: 'FILL' {{ g.iconFill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ g.icon }}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere">{{ r }}</span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ g.hasExtra }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; line-height: 18px; color: #475569; padding-top: 6px; border-top: 1px solid #E9ECF1">{{ g.extra }}</div></sc-if>
+        </section>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <sc-for list="{{ colC }}" as="g" hint-placeholder-count="3">
+        <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">{{ g.title }}</h2><span class="tnum" style="font-size: 13px; color: {{ g.countColor }}; font-weight: {{ g.countWeight }}">{{ g.countText }}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ g.routes }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 20px"><span class="ms" aria-hidden="true" style="font-size: 18px; color: {{ g.iconColor }}; font-variation-settings: 'FILL' {{ g.iconFill }}, 'wght' 400, 'GRAD' 0, 'opsz' 24">{{ g.icon }}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere">{{ r }}</span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ g.hasExtra }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; line-height: 18px; color: #475569; padding-top: 6px; border-top: 1px solid #E9ECF1">{{ g.extra }}</div></sc-if>
+        </section>
+      </sc-for>
+    </div>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9ECF1; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">Portal problems the app won't copy</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; font-size: 14px; line-height: 20px; color: #475569">
+      <span>Edit screens pick ledgers and accounts by matching names</span>
+      <span>Balance-sheet total parsed from formatted text (backend sends strings)</span>
+      <span>Year lists start in 1570</span>
+      <span>Business overview isn't linked from Reports</span>
+      <span>Trial balance has no export</span>
+      <span>"Charge to employee" only needs read access</span>
+      <span>Editing a sale returns to /sales, which doesn't exist</span>
+      <span>Sign-up says 4 characters but requires 8</span>
+      <span>Reset password doesn't check the confirmation matches</span>
+      <span>No way to cancel a plan (needed for honest subscription terms; backend)</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1960}}'>
+class Component extends DCLogic {
+  group(title, routes, extra, approved) {
+    const count = routes.length + (routes.length === 1 ? ' page' : ' pages');
+    return { title, routes, approved: !!approved, n: routes.length, countText: approved ? count + ' · approved ' + approved : count, countColor: approved ? '#166534' : '#475569', countWeight: approved ? '600' : '400', icon: approved ? 'check_circle' : 'radio_button_unchecked', iconFill: approved ? 1 : 0, iconColor: approved ? '#15803D' : '#8190A5', extra: extra || '', hasExtra: !!extra };
+  }
+  renderVals() {
+    const c1 = this.group('1 · Splash & auth', ['/', '/auth/signin', '/auth/signup', '/auth/verify-account', '/auth/create-passcode', '/auth/forgot', '/auth/reset-password', '/auth/set-account-password', '/auth/unlock-account', '/auth/forgot-passcode', '/auth/reset-passcode', '/complete-setup', '/no-business'], 'Plus the splash, welcome and session-expiry sheet, which the portal does not have as pages.', '28/11');
+    const c2 = this.group('2 · Home & account', ['/dashboard', '/auth/change-password'], 'Plus header features without a page: business switcher, language, out-of-stock alerts and the settings screen.', '28/11');
+    const c3 = this.group('3 · Orders', ['/orders · Open, Paid, Closed', '/orders/details/[id]', '/orders/edit/[id]', '/orders/clients'], null, '28/11');
+    const c4 = this.group('4 · Inventory', ['/inventory/products', '/inventory/products/details/[id]', '/inventory/products/new', '/inventory/products/edit/[id]', '/inventory/products/[id]/opening-stock', '/inventory/products/units', '/inventory/purchases', '/inventory/purchases/details/[id]', '/inventory/purchases/new', '/inventory/purchases/edit/[id]', '/inventory/purchases/suppliers', '/inventory/stock-adjustments', '/inventory/stock-adjustments/new', '/inventory/damages', '/inventory/damages/new', '/inventory/thefts-or-losses', '/inventory/thefts-or-losses/new', '/inventory/sample-or-gift', '/inventory/sample-or-gift/new', '/inventory/supplier-returns', '/inventory/supplier-returns/new', '/inventory/supplier-returns/return-window'], 'Print labels (/inventory/products/print-labels) is left out (user’s call 29/11). Orders opens from the first row of the Inventory tab.', '29/11');
+    const c5 = this.group('5 · Finance', ['/finance/payments-received', '/finance/payments-received/new', '/finance/payments-received/edit/[id]', '/finance/payments-made', '/finance/payments-made/new', '/finance/payments-made/edit/[id]', '/finance/money-transfers', '/finance/money-transfers/new', '/finance/money-transfers/edit/[id]', '/finance/financial-accounts'], 'Journal vouchers (/transaction/journal, its new and edit pages) are left out: the portal’s menu doesn’t offer them.', '29/11');
+    const c6 = this.group('6 · Reports', ['/reports', '/reports/inventory-report', '/reports/client-loans', '/reports/client-loans/charged', '/reports/client-loans/charged/new', '/reports/business-loans', '/reports/financial-reports/balance-sheet', '/reports/financial-reports/income-statement', '/reports/financial-reports/cash-flow-statement', '/reports/financial-reports/trial-balance', '/reports/financial-reports/general-ledger', '/reports/financial-reports/general-ledger/transactions/[id]'], 'Sales (/reports/sales) and Business overview (/reports/business-overview) are left out: the portal’s menu doesn’t offer them.', '29/11');
+    const c7 = this.group('7 · Administration', ['/administration/business-profile', '/administration/employees', '/administration/employees/roles', '/administration/employees/roles/details/[roleId]', '/administration/permissions · Permissions tab', '/administration/activity-logs'], null, '29/11');
+    const c8 = this.group('8 · Staff only', ['/administration/plans-billing/plans', '/administration/plans-billing/plans/details/[id]', '/administration/plans-billing/plans/new', '/administration/plans-billing/plans/edit/[id]', '/administration/system-settings/applications', '/administration/system-settings/applications/configure/[id]'], 'Plus the staff home and tab bar, the Resources tab of Permissions and the Customers view of Clients.', '29/11');
+    const all = [c1, c2, c3, c4, c5, c6, c7, c8], total = all.reduce((t, g) => t + g.n, 0), done = all.filter((g) => g.approved).reduce((t, g) => t + g.n, 0);
+    return { colA: [c1, c2, c3], colB: [c4, c7], colC: [c5, c6, c8], approvedText: done + ' of ' + total + ' approved' };
+  }
+}
+</script>
+</body>
+</html>

@@ -54,9 +54,11 @@ class ApiClient<E extends Exception> {
 
   ApiResult<E, T> execute<T>(ApiRequest<T> request) async {
     try {
+      final body = request.body;
       final response = await _dio.request<Object?>(
         request.path,
-        data: request.body,
+        // MultipartRequest builds its FormData asynchronously.
+        data: body is Future ? await body : body,
         queryParameters: request.queryParameters,
         cancelToken: request.cancelToken,
         onSendProgress: request.onSendProgress,
