@@ -1130,4 +1130,680 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signUpPasscodeOfflineBody =>
       'Votre code secret n’est pas encore enregistré. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
+
+  @override
+  String labelValueA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String get listLoadingMore => 'Chargement de la suite';
+
+  @override
+  String get listLoadMoreFailed => 'Impossible de charger la suite.';
+
+  @override
+  String get discardPrompt => 'Vous avez des modifications non enregistrées.';
+
+  @override
+  String get discardChanges => 'Abandonner les modifications';
+
+  @override
+  String get keepEditing => 'Continuer à modifier';
+
+  @override
+  String get tabBarA11y => 'Navigation principale';
+
+  @override
+  String get titleNewPurchase => 'Nouvel achat';
+
+  @override
+  String get titlePaymentMade => 'Paiement effectué';
+
+  @override
+  String get titleClientLoans => 'Crédits clients';
+
+  @override
+  String get homeGreetingMorning => 'Bonjour';
+
+  @override
+  String get homeGreetingAfternoon => 'Bon après-midi';
+
+  @override
+  String get homeGreetingEvening => 'Bonsoir';
+
+  @override
+  String homeGreetingNamed(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String homeSwitchBusinessA11y(String business) {
+    return '$business. Changer d’établissement';
+  }
+
+  @override
+  String homeOutOfStockButtonA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rupture de stock, $count produits',
+      one: 'Rupture de stock, 1 produit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeQuickActionsA11y => 'Actions rapides';
+
+  @override
+  String get homeQuickOpenTabsFirst => 'Notes';
+
+  @override
+  String get homeQuickOpenTabsSecond => 'ouvertes';
+
+  @override
+  String get homeQuickNewPurchaseFirst => 'Nouvel';
+
+  @override
+  String get homeQuickNewPurchaseSecond => 'achat';
+
+  @override
+  String get homeQuickPaymentMadeFirst => 'Paiement';
+
+  @override
+  String get homeQuickPaymentMadeSecond => 'effectué';
+
+  @override
+  String get homeQuickClientLoansFirst => 'Crédits';
+
+  @override
+  String get homeQuickClientLoansSecond => 'clients';
+
+  @override
+  String get homeQuickOpenTabsA11y => 'Notes ouvertes';
+
+  @override
+  String homeQuickOpenTabsCountA11y(int count) {
+    return 'Notes ouvertes, $count';
+  }
+
+  @override
+  String get homeQuickNewPurchaseA11y => 'Nouvel achat';
+
+  @override
+  String get homeQuickPaymentMadeA11y => 'Enregistrer un paiement effectué';
+
+  @override
+  String get homeQuickClientLoansA11y => 'Crédits clients';
+
+  @override
+  String get homeSalesTitleToday => 'Ventes du jour';
+
+  @override
+  String get homeSalesTitleYesterday => 'Ventes d’hier';
+
+  @override
+  String get homeSalesTitle => 'Ventes';
+
+  @override
+  String get homeTotalSales => 'Total des ventes';
+
+  @override
+  String get homePaid => 'Payé';
+
+  @override
+  String get homeCredits => 'Crédits';
+
+  @override
+  String get homeCreditPayments => 'Remboursements';
+
+  @override
+  String homeFigureA11y(String label, String amount) {
+    return '$label, $amount. Afficher le détail';
+  }
+
+  @override
+  String get homePaymentMethods => 'Modes de paiement';
+
+  @override
+  String homeShareOfPaid(String share) {
+    return '$share du payé';
+  }
+
+  @override
+  String homePaymentMethodsListA11y(String items) {
+    return 'Par mode de paiement : $items';
+  }
+
+  @override
+  String homePaymentMethodRowA11y(String name, String amount, String share) {
+    return '$name, $amount, $share du payé. Afficher les catégories';
+  }
+
+  @override
+  String get homeNoPayments => 'Aucun paiement reçu sur cette période';
+
+  @override
+  String get homeServers => 'Serveurs';
+
+  @override
+  String homeServerCredits(String amount) {
+    return 'Crédits $amount';
+  }
+
+  @override
+  String homeServerSales(String amount) {
+    return 'Ventes $amount';
+  }
+
+  @override
+  String get homeNoSalesRecorded =>
+      'Aucune vente enregistrée sur cette période';
+
+  @override
+  String homeMinusA11y(String amount) {
+    return 'moins $amount';
+  }
+
+  @override
+  String homePlusA11y(String amount) {
+    return 'plus $amount';
+  }
+
+  @override
+  String get homeNoneA11y => 'aucun';
+
+  @override
+  String get homeLoadingA11y => 'Chargement des chiffres';
+
+  @override
+  String get homeEmptyTitleToday => 'Pas encore de ventes aujourd’hui';
+
+  @override
+  String get homeEmptyTitlePeriod => 'Aucune vente sur cette période';
+
+  @override
+  String get homeEmptyBody =>
+      'Les ventes s’affichent ici dès que vos serveurs les enregistrent sur le POS : totaux, modes de paiement et recette de chaque serveur.';
+
+  @override
+  String get homeAddProducts => 'Ajoutez vos produits';
+
+  @override
+  String get homeOfflineBody =>
+      'Umo a besoin d’une connexion pour afficher vos chiffres. Les anciens chiffres ne sont pas gardés sur ce téléphone, pour ne jamais agir sur des chiffres dépassés.';
+
+  @override
+  String get homeErrorTitle => 'Impossible de charger vos chiffres';
+
+  @override
+  String get homeErrorBody =>
+      'Le serveur n’a pas répondu. Vos ventes sont en sécurité sur le POS ; rien n’a été perdu.';
+
+  @override
+  String get homeRefreshFailedLead => 'Impossible d’actualiser vos chiffres.';
+
+  @override
+  String get homeRefreshOfflineLead => 'Pas de connexion Internet.';
+
+  @override
+  String get homeRefreshStaleBody =>
+      'Les chiffres ci-dessous ne sont peut-être pas à jour.';
+
+  @override
+  String get homeCreditsServerTag => 'Serveur';
+
+  @override
+  String get homeCreditsClientTag => 'Client';
+
+  @override
+  String get homeAllClientLoans => 'Tous les crédits clients';
+
+  @override
+  String homeCreditLine(String server, String note) {
+    return '$server · $note';
+  }
+
+  @override
+  String get homeNoCredits => 'Aucun crédit sur cette période';
+
+  @override
+  String get homeOutOfStockTitle => 'Rupture de stock';
+
+  @override
+  String homeOutOfStockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produits sont en rupture.',
+      one: '1 produit est en rupture.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePurchase => 'Acheter';
+
+  @override
+  String homePurchaseA11y(String product) {
+    return 'Acheter $product';
+  }
+
+  @override
+  String get homeOutOfStockEmpty => 'Aucun produit en rupture de stock.';
+
+  @override
+  String get homeOutOfStockLoadFailed =>
+      'Impossible de charger les produits en rupture';
+
+  @override
+  String get periodSheetTitle => 'Période';
+
+  @override
+  String get periodQuickA11y => 'Périodes rapides';
+
+  @override
+  String get periodCustomRange => 'Période personnalisée';
+
+  @override
+  String get periodPickADate => 'Choisir une date';
+
+  @override
+  String get periodFrom => 'Du';
+
+  @override
+  String get periodTo => 'Au';
+
+  @override
+  String get periodDate => 'Date';
+
+  @override
+  String get periodYear => 'Année';
+
+  @override
+  String get periodMonth => 'Mois';
+
+  @override
+  String get periodDay => 'Jour';
+
+  @override
+  String get periodAnyYear => 'Toutes les années';
+
+  @override
+  String get periodAnyDay => 'Toutes les dates';
+
+  @override
+  String get periodFromDateA11y => 'Date de début';
+
+  @override
+  String get periodToDateA11y => 'Date de fin';
+
+  @override
+  String periodUnavailableA11y(String value) {
+    return '$value, indisponible';
+  }
+
+  @override
+  String periodLabel(String name, String span) {
+    return '$name · $span';
+  }
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String periodButtonA11y(String name, String span) {
+    return 'Période : $name, $span. Changer de période';
+  }
+
+  @override
+  String periodButtonCustomA11y(String span) {
+    return 'Période : $span. Changer de période';
+  }
+
+  @override
+  String periodShowRange(String span, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return 'Afficher $span · $_temp0';
+  }
+
+  @override
+  String periodUseDate(String date) {
+    return 'Utiliser le $date';
+  }
+
+  @override
+  String get periodApplyFilters => 'Appliquer les filtres';
+
+  @override
+  String get periodToday => 'Aujourd’hui';
+
+  @override
+  String get periodYesterday => 'Hier';
+
+  @override
+  String get periodLast7Days => '7 derniers jours';
+
+  @override
+  String get periodLast30Days => '30 derniers jours';
+
+  @override
+  String get periodThisWeek => 'Cette semaine';
+
+  @override
+  String get periodThisMonth => 'Ce mois-ci';
+
+  @override
+  String get periodLastMonth => 'Mois dernier';
+
+  @override
+  String get periodThisYear => 'Cette année';
+
+  @override
+  String get periodLastYear => 'L’année dernière';
+
+  @override
+  String get periodAllTime => 'Toute la période';
+
+  @override
+  String get periodAll => 'Tout';
+
+  @override
+  String dateWeekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Lun',
+      'tue': 'Mar',
+      'wed': 'Mer',
+      'thu': 'Jeu',
+      'fri': 'Ven',
+      'sat': 'Sam',
+      'sun': 'Dim',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateWeekdayLong(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Lundi',
+      'tue': 'Mardi',
+      'wed': 'Mercredi',
+      'thu': 'Jeudi',
+      'fri': 'Vendredi',
+      'sat': 'Samedi',
+      'sun': 'Dimanche',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateMonthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'jan': 'janv.',
+      'feb': 'févr.',
+      'mar': 'mars',
+      'apr': 'avr.',
+      'may': 'mai',
+      'jun': 'juin',
+      'jul': 'juil.',
+      'aug': 'août',
+      'sep': 'sept.',
+      'oct': 'oct.',
+      'nov': 'nov.',
+      'dec': 'déc.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateMonthLong(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'jan': 'Janvier',
+      'feb': 'Février',
+      'mar': 'Mars',
+      'apr': 'Avril',
+      'may': 'Mai',
+      'jun': 'Juin',
+      'jul': 'Juillet',
+      'aug': 'Août',
+      'sep': 'Septembre',
+      'oct': 'Octobre',
+      'nov': 'Novembre',
+      'dec': 'Décembre',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateDayLabel(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String dateDayMonthYear(String day, String month, String year) {
+    return '$day $month $year';
+  }
+
+  @override
+  String get settingsBackToHome => 'Retour à l’accueil';
+
+  @override
+  String get settingsBusiness => 'Établissement';
+
+  @override
+  String settingsActiveBusinesses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Actif · $count établissements',
+      one: 'Actif · 1 établissement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSwitch => 'Changer';
+
+  @override
+  String get settingsYourBusiness => 'Votre établissement';
+
+  @override
+  String get settingsLanguage => 'Langue';
+
+  @override
+  String get settingsAppVersion => 'Version de l’app';
+
+  @override
+  String get settingsSecurity => 'Sécurité';
+
+  @override
+  String get settingsChangePassword => 'Changer le mot de passe';
+
+  @override
+  String get settingsChangePasscode => 'Changer le code secret';
+
+  @override
+  String get settingsLockNow => 'Verrouiller';
+
+  @override
+  String settingsRoleLine(String role, String phone) {
+    return '$role · $phone';
+  }
+
+  @override
+  String get signOutTitle => 'Se déconnecter ?';
+
+  @override
+  String get signOutBody =>
+      'Il vous faudra votre numéro de téléphone et votre mot de passe pour vous reconnecter sur ce téléphone.';
+
+  @override
+  String get roleBusinessOwner => 'Propriétaire';
+
+  @override
+  String get roleManager => 'Gérant';
+
+  @override
+  String get roleCashier => 'Caissier';
+
+  @override
+  String get roleSuperAdministrator => 'Super administrateur';
+
+  @override
+  String get roleSupportStaff => 'Équipe d’assistance';
+
+  @override
+  String get switchBusinessTitle => 'Changer d’établissement';
+
+  @override
+  String get switchBusinessListA11y => 'Établissements';
+
+  @override
+  String switchBusinessToast(String name) {
+    return 'Affichage de $name';
+  }
+
+  @override
+  String switchBusinessFailed(String name) {
+    return 'Impossible de passer à $name. Réessayez.';
+  }
+
+  @override
+  String switchBusinessOffline(String name) {
+    return 'Pas de connexion Internet. Toujours sur $name.';
+  }
+
+  @override
+  String switchBusinessUnavailable(String name) {
+    return '$name ne vous est plus accessible.';
+  }
+
+  @override
+  String get switchBusinessLoadFailed =>
+      'Impossible de charger vos établissements';
+
+  @override
+  String languageToast(String language) {
+    return 'Umo s’affiche maintenant en $language';
+  }
+
+  @override
+  String get changePasswordBackA11y => 'Retour aux paramètres';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Saisissez votre mot de passe actuel, puis choisissez-en un nouveau.';
+
+  @override
+  String get changePasswordCurrentLabel => 'Mot de passe actuel';
+
+  @override
+  String get changePasswordWrongCurrent =>
+      'Ce n’est pas votre mot de passe actuel. Vérifiez-le et réessayez.';
+
+  @override
+  String get changePasswordSave => 'Enregistrer le nouveau mot de passe';
+
+  @override
+  String get changePasswordSaving => 'Enregistrement';
+
+  @override
+  String get changePasswordDone => 'Terminé';
+
+  @override
+  String get changePasswordToast =>
+      'Mot de passe modifié. Utilisez-le à votre prochaine connexion.';
+
+  @override
+  String get changePasswordOffline =>
+      'Votre nouveau mot de passe n’est pas encore enregistré. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
+
+  @override
+  String get changePasscodeCurrentTitle => 'Saisissez votre code secret';
+
+  @override
+  String get changePasscodeCurrentSubtitle =>
+      'Les 4 chiffres que vous utilisez aujourd’hui, sur cette app et sur le POS.';
+
+  @override
+  String get changePasscodeNewTitle => 'Choisissez un nouveau code secret';
+
+  @override
+  String get changePasscodeNewSubtitle =>
+      'Il change aussi sur le POS, pour vous seulement.';
+
+  @override
+  String get changePasscodeToast =>
+      'Code secret modifié. Utilisez-le aussi sur le POS.';
+
+  @override
+  String get changePasscodeWrongCurrent =>
+      'Ce n’est pas votre code secret actuel. Saisissez-le à nouveau.';
+
+  @override
+  String get changePasscodeSameAsOld =>
+      'Choisissez un code différent de celui que vous utilisez.';
+
+  @override
+  String get changePasscodeFailed =>
+      'Impossible de changer votre code secret. Réessayez.';
+
+  @override
+  String get changePasscodeOffline =>
+      'Pas de connexion Internet. Votre code n’est pas encore enregistré.';
+
+  @override
+  String get passcodeConfirmA11y => 'Confirmer avec votre code secret';
+
+  @override
+  String get passcodeWrong => 'Code secret incorrect. Veuillez réessayer.';
+
+  @override
+  String get homeServerSalesLine => 'Ventes';
+
+  @override
+  String get homeOutOfStockLoadingA11y =>
+      'Chargement des produits en rupture de stock';
+
+  @override
+  String get switchBusinessNoConnectionBody =>
+      'Umo a besoin d’une connexion pour charger vos établissements. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String get switchBusinessLoadingA11y => 'Chargement de vos établissements';
+
+  @override
+  String authPasswordRuleNotMet(String rule) {
+    return '$rule, pas encore';
+  }
+
+  @override
+  String get changePasswordFailedLead =>
+      'Impossible de changer votre mot de passe.';
+
+  @override
+  String get changePasswordFailedBody => 'Rien n’a été modifié. Réessayez.';
+
+  @override
+  String get homeOutOfStockRefreshFailedLead =>
+      'Impossible d’actualiser les produits en rupture.';
+
+  @override
+  String get homeOutOfStockStaleBody =>
+      'Cette liste n’est peut-être pas à jour.';
 }

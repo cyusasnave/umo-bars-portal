@@ -7,6 +7,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
+import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.dart';
 import 'package:umo_bars_portal/features/auth/presentation/widgets/brand_background.dart';
 
@@ -19,6 +20,10 @@ import 'package:umo_bars_portal/features/auth/presentation/widgets/brand_backgro
 /// 16 pt above the keyboard, or on the safe area). Pass [body] instead of
 /// [title]/[children] for a custom layout such as the centred passcode
 /// screens; the header and dock stay.
+///
+/// With [palette] [AuthPalette.app] it sits on the app's page instead of the
+/// photo, its widgets take the zinc colours, and the column comes in with the
+/// route's push instead of the step slide.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -36,6 +41,8 @@ class AuthScaffold extends StatelessWidget {
     this.belowCta,
     this.contentGap = 16,
     this.stepKey,
+    this.palette = AuthPalette.auth,
+    this.canPop,
   });
 
   final String? title;
@@ -76,6 +83,12 @@ class AuthScaffold extends StatelessWidget {
 
   /// Changing it replays the step-enter slide on the column.
   final Object? stepKey;
+  final AuthPalette palette;
+
+  /// Whether Back and the edge swipe may leave without [onBack]; by default
+  /// only when there is no [onBack]. True lets the swipe work while the
+  /// screen has nothing to lose; [onBack] still runs for the back button.
+  final bool? canPop;
 
   /// Header height: 56, or 64 at the largest text sizes.
   static double headerHeight(BuildContext context) =>
@@ -109,6 +122,16 @@ class AuthScaffold extends StatelessWidget {
                   ? stepsHeight + (keyboardUp ? 16 : safeBottom)
                   : 0);
 
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: contentGap,
+      children: [
+        ?banner,
+        if (title != null) AuthIntro(title: title!, subtitle: subtitle),
+        ...children,
+      ],
+    );
+
     final content = body != null
         ? Padding(
             padding: EdgeInsets.only(top: contentTop, bottom: contentBottom),
@@ -124,26 +147,17 @@ class AuthScaffold extends StatelessWidget {
                 20,
                 contentBottom + 24,
               ),
-              child: StepEnter(
-                key: ValueKey(stepKey),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: contentGap,
-                  children: [
-                    ?banner,
-                    if (title != null)
-                      AuthIntro(title: title!, subtitle: subtitle),
-                    ...children,
-                  ],
-                ),
-              ),
+              child: palette.inApp
+                  ? column
+                  : StepEnter(key: ValueKey(stepKey), child: column),
             ),
           );
 
     final scaffold = Scaffold(
-      backgroundColor: AuthColors.page,
+      backgroundColor: palette.inApp ? UmoColors.page : AuthColors.page,
       resizeToAvoidBottomInset: false,
       body: BrandBackground(
+        tone: palette.inApp ? BrandTone.app : BrandTone.light,
         child: Stack(
           children: [
             // Always a Column, so adding or removing the CTA keeps the
@@ -231,11 +245,11 @@ class AuthScaffold extends StatelessWidget {
     // Always there (only canPop changes), so hiding Back while busy doesn't
     // rebuild the step: its state, focus and enter slide are kept.
     return PopScope(
-      canPop: onBack == null,
+      canPop: canPop ?? onBack == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) onBack?.call();
       },
-      child: scaffold,
+      child: AuthPaletteScope(palette: palette, child: scaffold),
     );
   }
 
@@ -267,6 +281,7 @@ class AuthIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AuthPalette.of(context);
     final align = centered ? TextAlign.center : TextAlign.start;
     final column = Column(
       crossAxisAlignment: centered
@@ -279,7 +294,7 @@ class AuthIntro extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: AuthType.title,
+            style: AuthType.title.copyWith(color: palette.text),
             textAlign: align,
             textScaler: AuthType.titleScaler(context),
           ),
@@ -288,6 +303,7 @@ class AuthIntro extends StatelessWidget {
           Text(
             subtitle!,
             style: AuthType.subtitle.copyWith(
+              color: palette.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
             textAlign: align,
@@ -384,6 +400,7 @@ class _AuthBackButtonState extends State<AuthBackButton> {
     final reduced = UmoMotion.reduced(context);
     final large = AuthType.largeText(context);
     final circle = large ? 56.0 : 44.0;
+    final palette = AuthPalette.of(context);
     return Semantics(
       button: true,
       label: widget.label ?? context.l10n.back,
@@ -408,16 +425,9 @@ class _AuthBackButtonState extends State<AuthBackButton> {
               child: Container(
                 width: circle,
                 height: circle,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(color: Color(0x240F172A), spreadRadius: 0.5),
-                    BoxShadow(
-                      color: Color(0x140F172A),
-                      offset: Offset(0, 4),
-                      blurRadius: 14,
-                    ),
-                  ],
+                  boxShadow: palette.backButtonShadow,
                 ),
                 child: ClipOval(
                   child: BackdropFilter(
@@ -448,7 +458,7 @@ class _AuthBackButtonState extends State<AuthBackButton> {
                           Symbols.chevron_left_rounded,
                           size: large ? 40 : 30,
                           weight: 500,
-                          color: AuthColors.text,
+                          color: palette.text,
                         ),
                       ),
                     ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -5,12 +7,18 @@ import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 
-/// Dark toast for completed actions; sits above the tab bar when there is one
-/// and is announced to screen readers.
+OverlayEntry? _current;
+
+/// Dark toast for completed actions, announced to screen readers. It sits
+/// 104 pt above the bottom (over the tab bar, also on Settings), 34 pt with
+/// [aboveTabBar] false, or at [bottom] (Change password: 114). A new toast
+/// replaces the one on screen. Rises 12 pt and fades in over 200 ms, stays
+/// 2.8 s, fades out over 200 ms; Reduce Motion fades without rising.
 void showUmoToast(
   BuildContext context,
   String message, {
   bool aboveTabBar = true,
+  double? bottom,
   bool error = false,
 }) {
   final overlay = Overlay.of(context, rootOverlay: true);
@@ -19,16 +27,29 @@ void showUmoToast(
     message,
     Directionality.of(context),
   );
+  dismissUmoToast();
   late final OverlayEntry entry;
   entry = OverlayEntry(
     builder: (context) => _Toast(
       message: message,
       error: error,
-      bottom: aboveTabBar ? 104.0 : 34.0,
-      onDone: () => entry.remove(),
+      bottom: bottom ?? (aboveTabBar ? 104.0 : 34.0),
+      onDone: () {
+        if (_current == entry) _current = null;
+        entry.remove();
+      },
     ),
   );
+  _current = entry;
   overlay.insert(entry);
+}
+
+/// Removes the toast on screen at once, if any.
+void dismissUmoToast() {
+  final entry = _current;
+  _current = null;
+  // Its state is disposed with it, so its own timer never removes it again.
+  entry?.remove();
 }
 
 class _Toast extends StatefulWidget {
@@ -50,6 +71,9 @@ class _Toast extends StatefulWidget {
 
 class _ToastState extends State<_Toast> {
   bool _shown = false;
+  bool _leaving = false;
+  Timer? _hold;
+  Timer? _out;
 
   @override
   void initState() {
@@ -57,52 +81,75 @@ class _ToastState extends State<_Toast> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _shown = true);
     });
-    Future.delayed(UmoMotion.close + UmoMotion.toastHold, () {
-      if (mounted) setState(() => _shown = false);
-      Future.delayed(UmoMotion.close, widget.onDone);
+    _hold = Timer(UmoMotion.toastFade + UmoMotion.toastHold, () {
+      if (!mounted) return;
+      setState(() {
+        _shown = false;
+        _leaving = true;
+      });
+      _out = Timer(UmoMotion.toastFade, widget.onDone);
     });
+  }
+
+  @override
+  void dispose() {
+    _hold?.cancel();
+    _out?.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final reduced = UmoMotion.reduced(context);
+    // Only the way in rises; the way out is a plain fade.
+    final rise = !_shown && !reduced && !_leaving;
     return Positioned(
       left: 16,
       right: 16,
       bottom: widget.bottom,
       child: IgnorePointer(
-        child: AnimatedSlide(
-          offset: _shown || reduced ? Offset.zero : const Offset(0, 0.4),
-          duration: UmoMotion.close,
-          curve: _shown ? UmoMotion.ease : UmoMotion.easeIn,
+        child: ExcludeSemantics(
           child: AnimatedOpacity(
             opacity: _shown ? 1 : 0,
-            duration: UmoMotion.close,
-            child: Material(
-              color: UmoColors.toast,
-              borderRadius: BorderRadius.circular(16),
-              elevation: 0,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Icon(
-                      widget.error ? Symbols.error_rounded : Symbols.check_circle_rounded,
-                      fill: 1,
-                      size: 22,
-                      color: widget.error ? const Color(0xFFF87171) : const Color(0xFF4ADE80),
-                    ),
-                    Expanded(
-                      child: Text(
-                        widget.message,
-                        style: UmoType.meta.copyWith(
-                          color: UmoColors.onPrimary,
-                          fontWeight: FontWeight.w500,
-                        ),
+            duration: UmoMotion.toastFade,
+            curve: _shown ? UmoMotion.ease : UmoMotion.easeIn,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: rise ? UmoMotion.toastRise : 0),
+              duration: UmoMotion.toastFade,
+              curve: UmoMotion.ease,
+              builder: (context, dy, child) =>
+                  Transform.translate(offset: Offset(0, dy), child: child),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: UmoColors.toast,
+                    borderRadius: BorderRadius.circular(UmoRadius.toast),
+                    boxShadow: UmoShadow.toast,
+                  ),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Icon(
+                        widget.error
+                            ? Symbols.error_rounded
+                            : Symbols.check_circle_rounded,
+                        fill: 1,
+                        size: 22,
+                        color: widget.error
+                            ? UmoColors.toastError
+                            : UmoColors.toastSuccess,
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: Text(widget.message, style: UmoType.toast),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

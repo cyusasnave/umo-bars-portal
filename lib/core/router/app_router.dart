@@ -1,13 +1,15 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
+import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/router/placeholder_screens.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/widgets/tab_shell.dart';
+import 'package:umo_bars_portal/core/widgets/top_bar.dart';
 import 'package:umo_bars_portal/features/auth/presentation/account_locked/account_locked_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/first_sign_in/first_sign_in_flow.dart';
 import 'package:umo_bars_portal/features/auth/presentation/forgot_password/forgot_password_flow.dart';
@@ -18,6 +20,9 @@ import 'package:umo_bars_portal/features/auth/presentation/sign_up/sign_up_flow.
 import 'package:umo_bars_portal/features/auth/presentation/splash/splash_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/unlock/unlock_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/welcome/welcome_screen.dart';
+import 'package:umo_bars_portal/features/home/presentation/home_screen.dart';
+import 'package:umo_bars_portal/features/settings/presentation/change_password_screen.dart';
+import 'package:umo_bars_portal/features/settings/presentation/settings_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -45,6 +50,34 @@ abstract final class Routes {
   static const finance = '/finance';
   static const admin = '/admin';
   static const reports = '/reports';
+
+  /// Pushed on the root navigator, over the tab bar, from the business and
+  /// the staff Home gear. Staff may open it too.
+  static const settings = '/settings';
+  static const changePassword = '/settings/change-password';
+
+  /// Full-screen forms (over the tab bar): push them. Placeholders until
+  /// M4 and M5. Open a purchase for one product with [purchaseNewFor].
+  static const purchaseNew = '/inventory/purchases/new';
+  static const paymentMadeNew = '/finance/payments-made/new';
+
+  /// Reports › Client loans, a drill-down that keeps the tab bar with
+  /// Reports selected: `context.go` it. Placeholder until M6.
+  static const clientLoans = '/reports/client-loans';
+
+  /// New purchase prefilled with an out-of-stock product (query parameters
+  /// `productId` and `productVariantId`).
+  static String purchaseNewFor({String? productId, String? productVariantId}) {
+    final query = {
+      if (productId != null && productId.isNotEmpty) 'productId': productId,
+      if (productVariantId != null && productVariantId.isNotEmpty)
+        'productVariantId': productVariantId,
+    };
+    return Uri(
+      path: purchaseNew,
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+  }
 
   static const staffHome = '/staff/home';
   static const staffCustomers = '/staff/customers';
@@ -82,13 +115,38 @@ abstract final class Routes {
   };
 }
 
-List<UmoTab> _businessTabs(BuildContext context) {
+/// The Admin tab needs READ on some /administration route. Watched only in a
+/// business session, so the menu is never fetched without a token.
+@Riverpod(keepAlive: true)
+bool showAdminTab(Ref ref) {
+  final ready = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.ready),
+  );
+  final owner = ref.watch(permissionsOwnerProvider);
+  if (!ready || owner == null) return false;
+  // Only this user's menu for this business: hidden until it first loads and
+  // when it fails.
+  final menu = ref.watch(menuTreeProvider(owner));
+  if (menu.hasError) return false;
+  return menu.value?.canReadUnder('/administration') ?? false;
+}
+
+/// Five branches always (indexes stay stable); without Admin its bar item is
+/// hidden and /admin redirects to Home.
+List<UmoTab> _businessTabs(BuildContext context, {required bool admin}) {
   final l10n = context.l10n;
   return [
     UmoTab(icon: Symbols.home_rounded, label: l10n.tabHome),
     UmoTab(icon: Symbols.inventory_2_rounded, label: l10n.tabInventory),
-    UmoTab(icon: Symbols.account_balance_wallet_rounded, label: l10n.tabFinance),
-    UmoTab(icon: Symbols.shield_person_rounded, label: l10n.tabAdmin),
+    UmoTab(
+      icon: Symbols.account_balance_wallet_rounded,
+      label: l10n.tabFinance,
+    ),
+    UmoTab(
+      icon: Symbols.shield_person_rounded,
+      label: l10n.tabAdmin,
+      visible: admin,
+    ),
     UmoTab(icon: Symbols.bar_chart_rounded, label: l10n.tabReports),
   ];
 }
@@ -104,10 +162,49 @@ List<UmoTab> _staffTabs(BuildContext context) {
   ];
 }
 
-StatefulShellBranch _branch(String path, Widget Function(BuildContext) root, {List<RouteBase> routes = const []}) =>
-    StatefulShellBranch(
-      routes: [GoRoute(path: path, builder: (context, _) => root(context), routes: routes)],
-    );
+StatefulShellBranch _branch(
+  String path,
+  Widget Function(BuildContext) root,
+  TabStackObserver observer, {
+  List<RouteBase> routes = const [],
+}) => StatefulShellBranch(
+  observers: [observer],
+  routes: [
+    GoRoute(path: path, builder: (context, _) => root(context), routes: routes),
+  ],
+);
+
+/// A pushed screen with the platform slide and the iOS edge swipe back.
+/// go_router 18 looks for `material_ui`'s MaterialApp, not this app's, so a
+/// plain `builder:` would get a page with no transition.
+GoRoute _pushed(
+  String path,
+  Widget Function(BuildContext context, GoRouterState state) build, {
+  GlobalKey<NavigatorState>? parentNavigatorKey,
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  parentNavigatorKey: parentNavigatorKey,
+  routes: routes,
+  pageBuilder: (context, state) => MaterialPage<void>(
+    key: state.pageKey,
+    name: state.name ?? state.path,
+    arguments: {...state.pathParameters, ...state.uri.queryParameters},
+    restorationId: state.pageKey.value,
+    child: build(context, state),
+  ),
+);
+
+/// A placeholder pushed onto the root navigator, over the tab bar.
+GoRoute _fullScreenPlaceholder(
+  GlobalKey<NavigatorState> root,
+  String path,
+  String Function(AppLocalizations) title,
+) => _pushed(
+  path,
+  (context, _) => PlaceholderPushed(title: title(context.l10n)),
+  parentNavigatorKey: root,
+);
 
 /// Auth screens replace each other with a cross-fade (the splash hand-off is
 /// a fade on the same blue).
@@ -133,6 +230,7 @@ String? sessionRedirect(
   SessionState session,
   GoRouterState state, {
   required bool seenWelcome,
+  bool adminAllowed = true,
 }) {
   final location = state.matchedLocation;
   String? only(String route) => location == route ? null : route;
@@ -163,14 +261,20 @@ String? sessionRedirect(
     case SessionStage.noBusiness:
       return only(Routes.noBusiness);
     case SessionStage.ready:
-      if (Routes.authRoutes.contains(location) || location.startsWith('/staff')) {
+      if (Routes.authRoutes.contains(location) ||
+          location.startsWith('/staff')) {
         return Routes.home;
       }
+      if (!adminAllowed && _isUnder(location, Routes.admin)) return Routes.home;
       return null;
     case SessionStage.staff:
+      if (_isUnder(location, Routes.settings)) return null;
       return location.startsWith('/staff') ? null : Routes.staffHome;
   }
 }
+
+bool _isUnder(String location, String root) =>
+    location == root || location.startsWith('$root/');
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
@@ -180,8 +284,14 @@ GoRouter appRouter(Ref ref) {
     sessionControllerProvider.select((s) => (s.stage, s.splashDone)),
     (_, _) => refresh.notify(),
   );
+  ref.listen(showAdminTabProvider, (_, _) => refresh.notify());
+
+  final root = GlobalKey<NavigatorState>(debugLabel: 'root');
+  final business = List.generate(5, (_) => TabStackObserver());
+  final staff = List.generate(5, (_) => TabStackObserver());
 
   return GoRouter(
+    navigatorKey: root,
     initialLocation: Routes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -189,7 +299,10 @@ GoRouter appRouter(Ref ref) {
       return sessionRedirect(
         session,
         state,
-        seenWelcome: ref.read(sessionControllerProvider.notifier).hasSeenWelcome,
+        seenWelcome: ref
+            .read(sessionControllerProvider.notifier)
+            .hasSeenWelcome,
+        adminAllowed: ref.read(showAdminTabProvider),
       );
     },
     routes: [
@@ -212,32 +325,113 @@ GoRouter appRouter(Ref ref) {
       _authRoute(Routes.accountLocked, (_) => const AccountLockedScreen()),
       _authRoute(Routes.noBusiness, (_) => const NoBusinessScreen()),
       _authRoute(Routes.setup, (_) => const SetupFlow()),
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) =>
-            UmoTabShell(navigationShell: shell, tabs: _businessTabs(context)),
-        branches: [
-          _branch(Routes.home, (c) => PlaceholderTabRoot(title: c.l10n.tabHome)),
-          _branch(
-            Routes.inventory,
-            (c) => const PlaceholderInventoryRoot(),
-            routes: [
-              GoRoute(path: 'orders', builder: (_, _) => const PlaceholderPushed(title: 'Orders')),
-            ],
-          ),
-          _branch(Routes.finance, (c) => PlaceholderTabRoot(title: c.l10n.tabFinance)),
-          _branch(Routes.admin, (c) => PlaceholderTabRoot(title: c.l10n.titleAdministration)),
-          _branch(Routes.reports, (c) => PlaceholderTabRoot(title: c.l10n.tabReports)),
+      _pushed(
+        Routes.settings,
+        (_, _) => const SettingsScreen(),
+        routes: [
+          _pushed('change-password', (_, _) => const ChangePasswordScreen()),
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) =>
-            UmoTabShell(navigationShell: shell, tabs: _staffTabs(context)),
+        builder: (context, state, shell) => Consumer(
+          builder: (context, ref, _) => UmoTabShell(
+            navigationShell: shell,
+            tabs: _businessTabs(
+              context,
+              admin: ref.watch(showAdminTabProvider),
+            ),
+            observers: business,
+          ),
+        ),
         branches: [
-          _branch(Routes.staffHome, (c) => PlaceholderTabRoot(title: c.l10n.tabHome)),
-          _branch(Routes.staffCustomers, (c) => PlaceholderTabRoot(title: c.l10n.tabCustomers)),
-          _branch(Routes.staffPlans, (c) => PlaceholderTabRoot(title: c.l10n.tabPlans)),
-          _branch(Routes.staffApps, (c) => PlaceholderTabRoot(title: c.l10n.tabApps)),
-          _branch(Routes.staffResources, (c) => PlaceholderTabRoot(title: c.l10n.tabResources)),
+          _branch(Routes.home, (_) => const HomeScreen(), business[0]),
+          _branch(
+            Routes.inventory,
+            (c) => const PlaceholderInventoryRoot(),
+            business[1],
+            routes: [
+              _pushed(
+                'orders',
+                (_, _) => const PlaceholderPushed(title: 'Orders'),
+              ),
+              _fullScreenPlaceholder(
+                root,
+                'purchases/new',
+                (l10n) => l10n.titleNewPurchase,
+              ),
+            ],
+          ),
+          _branch(
+            Routes.finance,
+            (c) => PlaceholderTabRoot(title: c.l10n.tabFinance),
+            business[2],
+            routes: [
+              _fullScreenPlaceholder(
+                root,
+                'payments-made/new',
+                (l10n) => l10n.titlePaymentMade,
+              ),
+            ],
+          ),
+          _branch(
+            Routes.admin,
+            (c) => PlaceholderTabRoot(title: c.l10n.titleAdministration),
+            business[3],
+          ),
+          _branch(
+            Routes.reports,
+            (c) => PlaceholderTabRoot(title: c.l10n.tabReports),
+            business[4],
+            routes: [
+              _pushed(
+                'client-loans',
+                (c, _) => PlaceholderPushed(title: c.l10n.titleClientLoans),
+              ),
+            ],
+          ),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => UmoTabShell(
+          navigationShell: shell,
+          tabs: _staffTabs(context),
+          observers: staff,
+        ),
+        branches: [
+          _branch(
+            Routes.staffHome,
+            (c) => PlaceholderTabRoot(
+              title: c.l10n.tabHome,
+              trailing: [
+                UmoCircleButton(
+                  icon: Symbols.settings_rounded,
+                  label: c.l10n.settings,
+                  onTap: () => c.push(Routes.settings),
+                ),
+              ],
+            ),
+            staff[0],
+          ),
+          _branch(
+            Routes.staffCustomers,
+            (c) => PlaceholderTabRoot(title: c.l10n.tabCustomers),
+            staff[1],
+          ),
+          _branch(
+            Routes.staffPlans,
+            (c) => PlaceholderTabRoot(title: c.l10n.tabPlans),
+            staff[2],
+          ),
+          _branch(
+            Routes.staffApps,
+            (c) => PlaceholderTabRoot(title: c.l10n.tabApps),
+            staff[3],
+          ),
+          _branch(
+            Routes.staffResources,
+            (c) => PlaceholderTabRoot(title: c.l10n.tabResources),
+            staff[4],
+          ),
         ],
       ),
     ],

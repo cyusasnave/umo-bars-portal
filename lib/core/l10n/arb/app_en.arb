@@ -709,5 +709,533 @@
   "authKeyboardDone": "Done",
   "authPreviousField": "Previous field",
   "authNextField": "Next field",
-  "signUpPasscodeOfflineBody": "Your passcode isn’t saved yet. Check Wi-Fi or mobile data, then try again."
+  "signUpPasscodeOfflineBody": "Your passcode isn’t saved yet. Check Wi-Fi or mobile data, then try again.",
+  "labelValueA11y": "{label}, {value}",
+  "@labelValueA11y": {
+    "description": "Screen-reader label for a row or tile: its label, then its value.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "listLoadingMore": "Loading more",
+  "listLoadMoreFailed": "Couldn’t load more.",
+  "discardPrompt": "You have changes that aren't saved.",
+  "discardChanges": "Discard changes",
+  "keepEditing": "Keep editing",
+  "tabBarA11y": "Main",
+  "@tabBarA11y": {
+    "description": "Name of the tab bar navigation region."
+  },
+  "titleNewPurchase": "New purchase",
+  "titlePaymentMade": "Payment made",
+  "titleClientLoans": "Client loans",
+  "homeGreetingMorning": "Good morning",
+  "homeGreetingAfternoon": "Good afternoon",
+  "homeGreetingEvening": "Good evening",
+  "homeGreetingNamed": "{greeting}, {name}",
+  "@homeGreetingNamed": {
+    "description": "Home greeting; the first name is drawn in weight 600.",
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSwitchBusinessA11y": "{business}. Switch business",
+  "@homeSwitchBusinessA11y": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOutOfStockButtonA11y": "{count, plural, =1{Out of stock, 1 product} other{Out of stock, {count} products}}",
+  "@homeOutOfStockButtonA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeQuickActionsA11y": "Quick actions",
+  "homeQuickOpenTabsFirst": "Open",
+  "homeQuickOpenTabsSecond": "tabs",
+  "homeQuickNewPurchaseFirst": "New",
+  "homeQuickNewPurchaseSecond": "purchase",
+  "homeQuickPaymentMadeFirst": "Payment",
+  "homeQuickPaymentMadeSecond": "made",
+  "homeQuickClientLoansFirst": "Client",
+  "homeQuickClientLoansSecond": "loans",
+  "homeQuickOpenTabsA11y": "Open tabs",
+  "homeQuickOpenTabsCountA11y": "Open tabs, {count}",
+  "@homeQuickOpenTabsCountA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeQuickNewPurchaseA11y": "New purchase",
+  "homeQuickPaymentMadeA11y": "Record a payment made",
+  "homeQuickClientLoansA11y": "Client loans",
+  "homeSalesTitleToday": "Today’s sales",
+  "homeSalesTitleYesterday": "Yesterday’s sales",
+  "homeSalesTitle": "Sales",
+  "homeTotalSales": "Total sales",
+  "homePaid": "Paid",
+  "homeCredits": "Credits",
+  "homeCreditPayments": "Credit payments",
+  "homeFigureA11y": "{label}, {amount}. Show breakdown",
+  "@homeFigureA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homePaymentMethods": "Payment methods",
+  "homeShareOfPaid": "{share} of paid",
+  "@homeShareOfPaid": {
+    "description": "share is a formatted percentage, e.g. 46%.",
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "homePaymentMethodsListA11y": "By payment method: {items}",
+  "@homePaymentMethodsListA11y": {
+    "description": "items: each mode and its share, e.g. \"Cash 46%, MoMo 39%\".",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "homePaymentMethodRowA11y": "{name}, {amount}, {share} of paid. Show categories",
+  "@homePaymentMethodRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoPayments": "No payments received in this period",
+  "homeServers": "Servers",
+  "homeServerCredits": "Credits {amount}",
+  "@homeServerCredits": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeServerSales": "Sales {amount}",
+  "@homeServerSales": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoSalesRecorded": "No sales recorded in this period",
+  "homeMinusA11y": "minus {amount}",
+  "@homeMinusA11y": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlusA11y": "plus {amount}",
+  "@homePlusA11y": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoneA11y": "none",
+  "@homeNoneA11y": {
+    "description": "Read for an em dash amount."
+  },
+  "homeLoadingA11y": "Loading figures",
+  "homeEmptyTitleToday": "No sales yet today",
+  "homeEmptyTitlePeriod": "No sales in this period",
+  "homeEmptyBody": "Sales show up here as your servers ring them up on the POS: totals, payment methods and each server's takings.",
+  "homeAddProducts": "Add your products",
+  "homeOfflineBody": "Umo needs a connection to show your figures. Earlier numbers aren't kept on this phone, so you never act on old ones.",
+  "homeErrorTitle": "Couldn't load your figures",
+  "homeErrorBody": "The server didn't answer. Your sales are safe on the POS; nothing was lost.",
+  "homeRefreshFailedLead": "Couldn’t refresh your figures.",
+  "@homeRefreshFailedLead": {
+    "description": "Inline notice lead when a refresh fails with figures on screen (no board)."
+  },
+  "homeRefreshOfflineLead": "No internet connection.",
+  "homeRefreshStaleBody": "The figures below may be out of date.",
+  "homeCreditsServerTag": "Server",
+  "homeCreditsClientTag": "Client",
+  "homeAllClientLoans": "All client loans",
+  "homeCreditLine": "{server} · {note}",
+  "@homeCreditLine": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoCredits": "No credits in this period",
+  "homeOutOfStockTitle": "Out of stock",
+  "@homeOutOfStockTitle": {
+    "description": "Out-of-stock sheet title, row chip and the bell label when the count is unknown."
+  },
+  "homeOutOfStockCount": "{count, plural, =1{1 product has run out.} other{{count} products have run out.}}",
+  "@homeOutOfStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePurchase": "Purchase",
+  "homePurchaseA11y": "Purchase {product}",
+  "@homePurchaseA11y": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOutOfStockEmpty": "Nothing is out of stock.",
+  "homeOutOfStockLoadFailed": "Couldn’t load out-of-stock products",
+  "periodSheetTitle": "Period",
+  "periodQuickA11y": "Quick periods",
+  "periodCustomRange": "Custom range",
+  "periodPickADate": "Pick a date",
+  "periodFrom": "From",
+  "periodTo": "To",
+  "periodDate": "Date",
+  "periodYear": "Year",
+  "periodMonth": "Month",
+  "periodDay": "Day",
+  "periodAnyYear": "Any year",
+  "periodAnyDay": "Any day",
+  "periodFromDateA11y": "From date",
+  "periodToDateA11y": "To date",
+  "periodUnavailableA11y": "{value}, unavailable",
+  "@periodUnavailableA11y": {
+    "description": "A future date on a wheel.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "periodLabel": "{name} · {span}",
+  "@periodLabel": {
+    "description": "Period button and sheet header, e.g. \"Today · Sat 28/11\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "periodRange": "{from} – {to}",
+  "@periodRange": {
+    "description": "En dash with a space either side.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodButtonA11y": "Period: {name}, {span}. Change period",
+  "@periodButtonA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "periodButtonCustomA11y": "Period: {span}. Change period",
+  "@periodButtonCustomA11y": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "periodShowRange": "Show {span} · {count, plural, =1{1 day} other{{count} days}}",
+  "@periodShowRange": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodUseDate": "Use {date}",
+  "@periodUseDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "periodApplyFilters": "Apply filters",
+  "periodToday": "Today",
+  "periodYesterday": "Yesterday",
+  "periodLast7Days": "Last 7 days",
+  "periodLast30Days": "Last 30 days",
+  "periodThisWeek": "This week",
+  "periodThisMonth": "This month",
+  "periodLastMonth": "Last month",
+  "periodThisYear": "This year",
+  "periodLastYear": "Last year",
+  "periodAllTime": "All time",
+  "periodAll": "All",
+  "dateWeekdayShort": "{day, select, mon{Mon} tue{Tue} wed{Wed} thu{Thu} fri{Fri} sat{Sat} sun{Sun} other{}}",
+  "@dateWeekdayShort": {
+    "description": "day: mon, tue, wed, thu, fri, sat or sun.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dateWeekdayLong": "{day, select, mon{Monday} tue{Tuesday} wed{Wednesday} thu{Thursday} fri{Friday} sat{Saturday} sun{Sunday} other{}}",
+  "@dateWeekdayLong": {
+    "description": "day: mon, tue, wed, thu, fri, sat or sun.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dateMonthShort": "{month, select, jan{Jan} feb{Feb} mar{Mar} apr{Apr} may{May} jun{Jun} jul{Jul} aug{Aug} sep{Sep} oct{Oct} nov{Nov} dec{Dec} other{}}",
+  "@dateMonthShort": {
+    "description": "month: jan … dec. Used in date pills: \"28 Nov 2026\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateMonthLong": "{month, select, jan{January} feb{February} mar{March} apr{April} may{May} jun{June} jul{July} aug{August} sep{September} oct{October} nov{November} dec{December} other{}}",
+  "@dateMonthLong": {
+    "description": "month: jan … dec. Wheel column and month spans: \"November\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dateDayLabel": "{weekday} {date}",
+  "@dateDayLabel": {
+    "description": "e.g. \"Sat 28/11\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dateDayMonthYear": "{day} {month} {year}",
+  "@dateDayMonthYear": {
+    "description": "Date pill, e.g. \"28 Nov 2026\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackToHome": "Back to Home",
+  "settingsBusiness": "Business",
+  "settingsActiveBusinesses": "{count, plural, =1{Active · 1 business} other{Active · {count} businesses}}",
+  "@settingsActiveBusinesses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSwitch": "Switch",
+  "settingsYourBusiness": "Your business",
+  "settingsLanguage": "Language",
+  "settingsAppVersion": "App version",
+  "settingsSecurity": "Security",
+  "settingsChangePassword": "Change password",
+  "settingsChangePasscode": "Change passcode",
+  "settingsLockNow": "Lock now",
+  "settingsRoleLine": "{role} · {phone}",
+  "@settingsRoleLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutTitle": "Sign out?",
+  "signOutBody": "You'll need your phone number and password to sign in again on this phone.",
+  "roleBusinessOwner": "Business owner",
+  "roleManager": "Manager",
+  "roleCashier": "Cashier",
+  "roleSuperAdministrator": "Super administrator",
+  "roleSupportStaff": "Support staff",
+  "switchBusinessTitle": "Switch business",
+  "switchBusinessListA11y": "Businesses",
+  "switchBusinessToast": "Now showing {name}",
+  "@switchBusinessToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchBusinessFailed": "Couldn’t switch to {name}. Try again.",
+  "@switchBusinessFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchBusinessOffline": "No internet connection. Still showing {name}.",
+  "@switchBusinessOffline": {
+    "description": "name is the business still shown.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchBusinessUnavailable": "{name} isn’t available to you any more.",
+  "@switchBusinessUnavailable": {
+    "description": "Activate answered 404: the business was deleted or unassigned.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchBusinessLoadFailed": "Couldn’t load your businesses",
+  "languageToast": "Umo now shows in {language}",
+  "@languageToast": {
+    "description": "language is the language's own name; shown in the new language.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "changePasswordBackA11y": "Back to Settings",
+  "changePasswordSubtitle": "Enter your current password, then choose a new one.",
+  "changePasswordCurrentLabel": "Current password",
+  "changePasswordWrongCurrent": "That isn’t your current password. Check it and try again.",
+  "changePasswordSave": "Save new password",
+  "changePasswordSaving": "Saving",
+  "changePasswordDone": "Done",
+  "changePasswordToast": "Password changed. Use it next time you sign in.",
+  "changePasswordOffline": "Your new password isn't saved yet. Check Wi-Fi or mobile data, then try again.",
+  "changePasscodeCurrentTitle": "Enter your passcode",
+  "changePasscodeCurrentSubtitle": "The 4 digits you use now, on this app and the POS.",
+  "changePasscodeNewTitle": "Choose a new passcode",
+  "changePasscodeNewSubtitle": "It changes on the POS too, for you only.",
+  "changePasscodeToast": "Passcode changed. Use it on the POS too.",
+  "changePasscodeWrongCurrent": "That isn’t your current passcode. Enter it again.",
+  "@changePasscodeWrongCurrent": {
+    "description": "400 \"Wrong current passcode\": back to the first step. Owner to word."
+  },
+  "changePasscodeSameAsOld": "Choose a passcode different from the one you use now.",
+  "@changePasscodeSameAsOld": {
+    "description": "Portal rule: new passcode must differ from the current one. Owner to word."
+  },
+  "changePasscodeFailed": "Couldn’t change your passcode. Try again.",
+  "changePasscodeOffline": "No internet connection. Your passcode isn't saved yet.",
+  "passcodeConfirmA11y": "Confirm with your passcode",
+  "passcodeWrong": "Wrong passcode. Please try again.",
+  "homeServerSalesLine": "Sales",
+  "@homeServerSalesLine": {
+    "description": "Home, an open server row in credit-category mode: the first line, the server's sales (Canvas 2 HomeCredit). Not the sales card title."
+  },
+  "homeOutOfStockLoadingA11y": "Loading out-of-stock products",
+  "@homeOutOfStockLoadingA11y": {
+    "description": "Screen-reader label for the skeleton rows while the Out of stock sheet loads. Not on the canvas."
+  },
+  "switchBusinessNoConnectionBody": "Umo needs a connection to load your businesses. Check Wi-Fi or mobile data.",
+  "@switchBusinessNoConnectionBody": {
+    "description": "Switch business sheet, the list couldn't load because there is no connection. Not on the canvas."
+  },
+  "switchBusinessLoadingA11y": "Loading your businesses",
+  "@switchBusinessLoadingA11y": {
+    "description": "Screen-reader label for the skeleton rows while the Switch business list loads."
+  },
+  "authPasswordRuleNotMet": "{rule}, not yet",
+  "@authPasswordRuleNotMet": {
+    "description": "Screen-reader label of a password rule row that isn't met yet, e.g. 'Both passwords match, not yet'. rule is the row's visible text.",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "changePasswordFailedLead": "Couldn’t change your password.",
+  "@changePasswordFailedLead": {
+    "description": "Bold lead of the notice above Save when PATCH /auth/user/update-password fails without blaming a field (5xx, 401/403, or a 400 with no text)."
+  },
+  "changePasswordFailedBody": "Nothing was changed. Try again.",
+  "@changePasswordFailedBody": {
+    "description": "Body after changePasswordFailedLead. Doesn't say the server didn't answer, because it may have."
+  },
+  "homeOutOfStockRefreshFailedLead": "Couldn’t refresh out-of-stock products.",
+  "@homeOutOfStockRefreshFailedLead": {
+    "description": "Bold lead of the notice above the out-of-stock sheet's list when a refresh fails; what loaded earlier stays on screen. Offline uses homeRefreshOfflineLead."
+  },
+  "homeOutOfStockStaleBody": "This list may be out of date.",
+  "@homeOutOfStockStaleBody": {
+    "description": "Body after the lead of the out-of-stock sheet's failed-refresh notice."
+  }
 }

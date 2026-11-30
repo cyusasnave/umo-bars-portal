@@ -22,6 +22,15 @@ abstract final class UmoColors {
   static const placeholder = Color(0xFF5E6E84);
   static const skeleton = Color(0xFFE4E4E7);
 
+  /// Sheet grabber and greyed (future) wheel cells.
+  static const grabber = Color(0xFFD4D4D8);
+
+  /// The 1.5 pt dashed divider inside the sales card.
+  static const dashedDivider = Color(0xFFD4D8E3);
+
+  /// The 32 pt disc behind a sheet's close glyph.
+  static const closeDisc = Color(0xFFE4E4E7);
+
   // Action
   static const primary = Color(0xFF2563EB);
   static const primaryPressed = Color(0xFF1D4ED8);
@@ -29,6 +38,9 @@ abstract final class UmoColors {
   static const onPrimary = Color(0xFFFFFFFF);
   static const disabledFill = Color(0xFFE4E4E7);
   static const disabledText = Color(0xFF52525B);
+
+  /// The canvas ring spinner: this track with a [primaryPressed] quarter.
+  static const spinnerTrack = Color(0xFFDBEAFE);
 
   // Feedback (strong / subtle)
   static const danger = Color(0xFFB91C1C);
@@ -38,14 +50,32 @@ abstract final class UmoColors {
   static const warning = Color(0xFF92400E);
   static const warningSubtle = Color(0xFFFFFBEB);
 
+  /// Alert action word ("Sign out" on the Sign out? alert).
+  static const destructive = Color(0xFFDC2626);
+
+  /// Out-of-stock count badge.
+  static const badgeRed = Color(0xFFEF4444);
+
+  // Glyph tones (icons and chips; the text tones above stay darker)
+  static const glyphGreen = Color(0xFF15803D);
+  static const glyphAmber = Color(0xFFB45309);
+
+  // Avatars and tiles
+  static const profileAvatar = Color(0xFFDBEAFE);
+  static const profileInitials = Color(0xFF1D4ED8);
+  static const businessTile = Color(0xFF1E2A6E);
+  static const businessInitials = brandGold;
+
   // Brand moments only (splash, welcome, icon)
   static const brandBlue = Color(0xFF3751B2);
   static const brandGold = Color(0xFFEFBE35);
 
   // Chrome
   static const tabInactive = Color(0xFF64748B);
-  static const scrim = Color(0x66090909);
+  static const scrim = Color(0x6609090B);
   static const toast = Color(0xFF09090B);
+  static const toastSuccess = Color(0xFF4ADE80);
+  static const toastError = Color(0xFFF87171);
 }
 
 abstract final class UmoRadius {
@@ -56,6 +86,30 @@ abstract final class UmoRadius {
   static const search = 12.0;
   static const tile = 10.0;
   static const chip = 11.0;
+
+  /// Compact (48 pt) button.
+  static const compactButton = 14.0;
+
+  /// The empty-state card's compact button.
+  static const emptyButton = 12.0;
+
+  /// Tinted pill action (40 pt "Purchase").
+  static const pill = 20.0;
+  static const presetTile = 14.0;
+  static const rangeCard = 16.0;
+
+  /// Date pill and the wheel's selection band.
+  static const datePill = 8.0;
+  static const figure = 12.0;
+  static const notice = 12.0;
+  static const stockTile = 12.0;
+  static const alert = 20.0;
+  static const toast = 16.0;
+
+  /// Business tile in Settings (36 pt) and the switch sheet (40 pt).
+  static const businessTile = 10.0;
+  static const businessTileLarge = 11.0;
+  static const shareBar = 3.0;
 }
 
 abstract final class UmoSpace {
@@ -66,8 +120,23 @@ abstract final class UmoSpace {
   static const xl = 24.0;
   static const xxl = 32.0;
 
-  /// Screen side margin and the gap between a section title and its card.
+  /// Screen side margin.
   static const gutter = 16.0;
+
+  /// Home section title ("Payment methods") to its card.
+  static const titleToCard = 14.0;
+
+  /// Settings small header ("Business") to its card.
+  static const headerToCard = 8.0;
+
+  /// Between Home sections.
+  static const section = 32.0;
+
+  /// Between blocks on a pushed screen (Settings).
+  static const pushedBlock = 20.0;
+
+  /// A sheet's bottom margin over the home indicator.
+  static const sheetBottom = 34.0;
 }
 
 abstract final class UmoShadow {
@@ -92,5 +161,18 @@ abstract final class UmoShadow {
   ];
   static const sheet = [
     BoxShadow(color: Color(0x1A09090B), offset: Offset(0, -8), blurRadius: 32),
+  ];
+  static const toast = [
+    BoxShadow(color: Color(0x2909090B), offset: Offset(0, 8), blurRadius: 24),
+  ];
+  static const alert = [
+    BoxShadow(color: Color(0xFFE4E4E7), spreadRadius: 1),
+    BoxShadow(color: Color(0x3309090B), offset: Offset(0, 16), blurRadius: 40),
+  ];
+
+  /// The floating back button's hairline and soft drop.
+  static const backButton = [
+    BoxShadow(color: Color(0x2409090B), spreadRadius: 0.5),
+    BoxShadow(color: Color(0x1409090B), offset: Offset(0, 4), blurRadius: 14),
   ];
 }

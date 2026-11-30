@@ -1,0 +1,520 @@
+{
+ "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal",
+ "readFrom": "feature/home at 15a94f8 (same commit as origin/main: 'M1: splash and auth (#1)'). Paths below are relative to root. Nothing exists yet under lib/features/home or lib/features/settings.",
+ "designSources": [
+  "design/umo-live/project/home/Main.dc.html (latest Home + Settings + sheets; same as umo-canvas2/project/Main.dc.html except links). Its CSS has late overrides: the LAST .card/.wbtn/.qa-c/.h2/.fig/.btab rule wins.",
+  "design/umo-live/project/home/ChangePassword.dc.html",
+  "design/umo-canvas2/project/Specs.dc.html (field/endpoint/state rules; some lines predate direction B, see rules)",
+  "design/umo-canvas0/project/DatePicker*.dc.html, SheetPasscode.dc.html, SheetSpec.dc.html, Feedback.dc.html, app.css",
+  "design/umo-canvas9/project/Spec.dc.html (motion moments)",
+  "Rendered check (deleted after): Canvas 2 Main with openSheet=account shows Settings drawn OVER the tab bar (no tab bar, scroll bottom padding 48); Home shows the bell + gear pair spilling 4 px out of the 100 px right column."
+ ],
+ "widgets": [
+  {
+   "name": "Design tokens: UmoColors, UmoRadius, UmoSpace, UmoShadow",
+   "file": "lib/core/theme/tokens.dart",
+   "publicApi": "UmoColors.page #EEF1F9, pageShapeLight #F4F6FC, pageShapeDark #E8ECF7, surface, surfacePressed/tile #F4F4F5, tileIcon #3F3F46, text #09090B, textSecondary #52525B, textTertiary #71717A, chevron #A1A1AA, hairline #E4E4E7, fieldBorder, placeholder #5E6E84, skeleton #E4E4E7, primary #2563EB, primaryPressed #1D4ED8, primarySubtle #EFF6FF, disabledFill/Text, danger #B91C1C (+Subtle), success #166534 (+Subtle), warning #92400E (+Subtle), brandBlue, brandGold, tabInactive #64748B, scrim 40% #090909, toast #09090B. UmoRadius card 20, sheet 28, button 16, field 16, search 12, tile 10, chip 11. UmoSpace 4/8/12/16/24/32, gutter 16. UmoShadow card (ring + 2/4 + 8/24), quickAction, circleButton, field, tabBar, sheet.",
+   "implements": "Canvas 0 Colour/Shape + Canvas 2 direction B polish pass",
+   "fidelity": "High for everything M0/M1 needed: page, shapes, card ring + layered shadow, quick-action and circle-button shadows, tab bar and sheet shadows all match the Live board CSS.",
+   "gaps": [
+    "Missing colours M2 uses: dashed divider #D4D8E3; sheet grabber and greyed future wheel cells #D4D4D8; count-badge red #EF4444 (UmoCircleButton hard-codes #DC2626); alert destructive #DC2626; figure icon green #15803D and amber #B45309 (UmoColors.success/warning are the darker text tones #166534/#92400E); profile avatar #DBEAFE with #1D4ED8 initials; business tile navy #1E2A6E with gold #EFBE35 (exists only as AuthColors.welcomeTile/brandGold); toast icon greens/reds #4ADE80/#F87171 are literals in toast.dart.",
+    "Missing radii: preset tile 14, range card 16, date pill and wheel band 8, compact button 14, business tile 10 (Settings) / 11 (switch sheet), alert 20, toast 16, stock product tile 12.",
+    "Missing shadows: toast 0 8 24 rgba(9,9,11,.16); alert ring #E4E4E7 + 0 16 40 rgba(9,9,11,.20).",
+    "UmoSpace.gutter's doc says it is also the section-title-to-card gap; the board uses 14 there (sections 32 apart, Settings small header to card 8, sheet blocks 24)."
+   ],
+   "reuseAdvice": "Keep; add the colours/radii/shadows above as named tokens before building M2 widgets so no screen carries a literal."
+  },
+  {
+   "name": "Text styles: UmoType",
+   "file": "lib/core/theme/type.dart",
+   "publicApi": "display, largeTitle 34/41 700 (Settings title), sectionTitle 26/32 600 -0.02em (Home 'Payment methods'/'Servers'), greeting 28/34 400, cardTitle 20/25 600, screenTitle 19/24 600, body, bodyStrong, bodyParagraph, amount 17/22 600 tabular, meta 15/20 #52525B, metaTabular, figureLabel 15/20 #71717A, figureValue 20/26 500 tabular, heroAmount 34/41 700, quickActionTitle 16/21 500, quickActionSub 15/20 blue, sectionHeader 13/18 600 #52525B, caption, chip, button 17/22 600, period 17/22 600 blue tabular, tab.",
+   "implements": "Canvas 0 Type + Canvas 2 Equity polish weights",
+   "fidelity": "Matches every Home value it covers (greeting, figure label/value, quick-action labels, period button, section titles, amounts).",
+   "gaps": [
+    "No sheetTitle 22/28 700 -0.02em for the passcode sheet (only AuthType.sheetTitle in slate).",
+    "No breakdown total 28/34 700 -0.02em, caps section header (12 pt, +0.06em, uppercase: 'CUSTOM RANGE', 'YEAR'), preset tile label 16/21 600 and span 13/18, wheel cell sizes 21/19/17, avatar initials 13/16 700 +0.02em, alert title 17/22 600 and body 13/18, business switcher 15/20 500 blue.",
+    "The sales card title is cardTitle plus -0.02em letter spacing on the board.",
+    "UmoType.chip is 12/22; the status chips are 22 pt tall with 12-13/16 text."
+   ],
+   "reuseAdvice": "Keep and extend with the styles above."
+  },
+  {
+   "name": "Motion and haptics: UmoMotion, UmoHaptic",
+   "file": "lib/core/theme/motion.dart, lib/core/theme/haptics.dart",
+   "publicApi": "UmoMotion.press 100, select 150, fadeOut 90, expand 200, close 250, push 300, sheetOpen 350, onboardingStep 380, checkDraw 400, splash 900, skeletonPulse 1200, toastHold 2800, reducedFade 150, ease, easeIn, spring, reduced(context), of(context, d). UmoHaptic.none/selection/light/success/warning/error.play().",
+   "implements": "Canvas 9 timing tokens and haptics",
+   "fidelity": "Matches Canvas 9's table for the tokens present.",
+   "gaps": [
+    "No tokens for: tab switch (75 ms out, 150 ms in, 6 pt rise), figures change (100 out / 150 in, 4 pt, 30 ms stagger), skeleton row stagger (30 ms, max six), badge pop (250 ms spring, 1 -> 1.15 -> 1), toast in/out 200 ms with a 12 pt rise (toast.dart uses close = 250).",
+    "success/warning/error are approximated with impacts; Canvas 9 says a small plugin would give real notification haptics. Fine for M2."
+   ],
+   "reuseAdvice": "Keep; add the missing durations when the widgets that need them are built."
+  },
+  {
+   "name": "UmoTabShell + UmoTab",
+   "file": "lib/core/widgets/tab_shell.dart",
+   "publicApi": "UmoTabShell({required StatefulNavigationShell navigationShell, required List<UmoTab> tabs}); UmoTab({icon, label}). Re-tapping the current tab calls goBranch(initialLocation: true).",
+   "implements": "Canvas 0/2 '.nav' (BK-style bar, round 3 approved 29/11) and '.botfade'",
+   "fidelity": "High: 84 pt incl. home indicator (8 + 50 + 26), white 92% + blur 20, tabBar shadow, 26 pt icons filled when current, 12/14 labels (500, current 600), #64748B / #2563EB, 130 pt bottom fade with the board's stops, never hides, selection haptic.",
+   "gaps": [
+    "Business tabs are always five: Canvas 2 Specs (perms) say the Admin tab needs READ on any /administration route (menuTree.canReadUnder('/administration')), otherwise four tabs. Not wired.",
+    "No tab-switch fade (Canvas 9: 75 ms out, 150 ms in with a 6 pt rise); IndexedStack swaps instantly.",
+    "Re-tapping the current tab pops to the root but does not scroll the root list to the top first (Canvas 9 'Tap the current tab')."
+   ],
+   "reuseAdvice": "Reuse as is for Home. Admin-tab gating can land in M2 (Specs perms list it) or M7."
+  },
+  {
+   "name": "UmoTopBar, UmoMark, UmoCircleButton, UmoBackButton",
+   "file": "lib/core/widgets/top_bar.dart",
+   "publicApi": "UmoTopBar({required String title, Widget? leading /*defaults to UmoMark*/, List<Widget> trailing}); UmoMark({double height = 40}); UmoCircleButton({required IconData icon, required String label, required VoidCallback onTap, String? badge}); UmoBackButton({VoidCallback? onTap, String? label}).",
+   "implements": "Canvas 2 fixed top bar (Umo mark, centred 19/24 title, white 48 pt circle buttons with red count) and the '.navback' glass back button",
+   "fidelity": "Top bar: 56 pt tall at the safe top, 16 pt sides, 100 pt side columns, centred title: matches. UmoCircleButton: 48 pt white circle, circleButton shadow, 22 pt #09090B icon: matches. UmoBackButton: 48/44 pt, white 50% + blur, 30 pt chevron w500: shape matches.",
+   "gaps": [
+    "BUG: the trailing column is SizedBox(width: 100) > Row(spacing: 8). Home's bell + gear are 48 + 8 + 48 = 104 pt, so Flutter reports a 4 px RenderFlex overflow (the board's CSS grid lets them spill left). Widen both side columns to 104 or centre the title in a Stack.",
+    "Badge: board '.rbadge' sits at top -3 / right -3 outside the circle, #EF4444, 2 pt ring in the page colour #EEF1F9; UmoCircleButton puts it at top 4 / right 2, #DC2626, white ring. No pop animation when the count changes (Canvas 9 'Badges').",
+    "UmoBackButton lacks the board's outer shadow (0 0 0 .5 rgba(9,9,11,.14), 0 4 14 rgba(9,9,11,.08)) and the inner top highlight that AuthBackButton already draws; it also has no large-text size (AuthBackButton: 56/56/40)."
+   ],
+   "reuseAdvice": "Reuse UmoTopBar and UmoMark for Home after fixing the column width. Fix the badge position/colour in UmoCircleButton (or move the badge into a shared CountBadge). Make UmoBackButton draw exactly what AuthBackButton draws (zinc shadow), so Settings and Change password share one back button."
+  },
+  {
+   "name": "Pressable",
+   "file": "lib/core/widgets/pressable.dart",
+   "publicApi": "Pressable({required Widget child, VoidCallback? onTap, double scale = 0.97, Color? color, Color? pressedColor, BorderRadius? borderRadius, UmoHaptic haptic = none, String? semanticLabel, bool button = true}). Null onTap = disabled with no dead semantics action; Reduce Motion keeps the colour change only.",
+   "implements": "Canvas 9 'Press' (shared Pressable)",
+   "fidelity": "Matches (100 ms in, scale, pressed fill).",
+   "gaps": [
+    "Release uses UmoMotion.close (250 ms); Canvas 9 says 150 ms out."
+   ],
+   "reuseAdvice": "Base every M2 tappable on it: figure tiles (scale 1 + pressed #F4F4F5, r12), rows (scale 1 + pressed fill), preset tiles (0.97), quick actions (0.94), keys (0.92)."
+  },
+  {
+   "name": "UmoButton, UmoDestructiveLink",
+   "file": "lib/core/widgets/umo_button.dart",
+   "publicApi": "UmoButton({required String label, required VoidCallback? onPressed, UmoButtonKind kind = primary|secondary, bool loading = false, IconData? icon}); UmoDestructiveLink({required String label, required VoidCallback onPressed, IconData? icon}).",
+   "implements": "Canvas 0 '.btn pri/sec/off' (56 pt, r16) and the red text action",
+   "fidelity": "UmoButton matches the 56 pt primary/secondary/disabled looks and ignores repeat taps while loading. UmoDestructiveLink is exactly Settings' 'Sign out' (48 pt, logout 22 pt, #B91C1C 17/500, centred).",
+   "gaps": [
+    "No compact size: Home's offline/error 'Try again' is 48 pt, r14, 15/600, padding 0 20; 'Add your products' r12.",
+    "No tinted kind (#EFF6FF / #1D4ED8): 'All client loans' (48 pt r14 + chevron) and the stock row 'Purchase' (40 pt r20 pill with add_shopping_cart 18).",
+    "No text-button kind for sheet 'Cancel' (48 pt, #2563EB 17/600) and 'Forgot passcode?' (17/500).",
+    "Loading shows a bare CircularProgressIndicator with no label; Canvas 9 'Saving' wants the canvas ring spinner (AuthSpinner) swapped in with AnimatedSwitcher 150 ms, and Change password shows spinner + 'Saving'."
+   ],
+   "reuseAdvice": "Reuse UmoDestructiveLink for Sign out. Extend UmoButton with size (regular, compact, pill), kind tinted, loadingLabel and AuthSpinner rather than adding new button classes."
+  },
+  {
+   "name": "UmoCard, UmoSectionTitle, HubList/HubItem, QuickAction, QuickActionsRow",
+   "file": "lib/core/widgets/hub.dart",
+   "publicApi": "UmoCard({required Widget child, EdgeInsetsGeometry? padding}); UmoSectionTitle(String text); HubList({required List<HubItem> items}); HubItem({icon, title, onTap, String? note}); QuickAction({icon, first, second, onTap, bool adds = false, int? count}); QuickActionsRow({required List<QuickAction> actions}).",
+   "implements": "Canvas 2 '.card' (final rule), '.h2', '.qa'/'.qa-c'/'.qplus'/'.qbadge'/'.qa-t'; HubList is Canvas 4's hub row",
+   "fidelity": "UmoCard: r20, white, ring + layered shadow, clip: matches every Home/Settings card. UmoSectionTitle: 26/32 600, 4 pt inset, header semantics: matches. QuickAction: 68 pt circle, 0 6 14 .13 shadow, 28 pt blue icon, + badge 24 pt bottom-right with a 2.5 pt page ring, count badge 20 pt top-right with a 2 pt ring, 8 pt gap, 16/21 500 + 15/20 blue labels: matches. QuickActionsRow: four equal cells, 4 pt gaps, fewer centred: matches the grid.",
+   "gaps": [
+    "QuickAction has no semanticLabel override; the board reads 'Open tabs, 5' and 'Record a payment made', not '<first> <second>'.",
+    "QuickAction labels are maxLines 1 with softWrap false, so long fr/rw words are clipped (rule: names never truncated). Check rw drafts or allow a scaleDown.",
+    "Count badge does not pop on change (Canvas 9 'Badges'); pass count null at 0 / new business (board hides it).",
+    "HubList/_HubRow is the Inventory hub look (36 pt r10 tile, 56 pt min). Settings rows use a bare 22 pt #52525B icon, 52 pt min, value text and optional chevron; Home rows use a 36 pt circle, two lines and an amount. Neither fits HubList.",
+    "UmoSectionTitle leaves the 14 pt title-to-card gap to the caller."
+   ],
+   "reuseAdvice": "Reuse UmoCard, UmoSectionTitle, QuickAction and QuickActionsRow on Home as they are (add semanticLabel). Do not bend HubList; build the generic UmoListRow (see missing) and later re-base _HubRow on it."
+  },
+  {
+   "name": "TabRootScaffold, PushedScaffold, UmoPage",
+   "file": "lib/core/widgets/scaffolds.dart, lib/core/widgets/umo_page.dart",
+   "publicApi": "TabRootScaffold({required String title, required List<Widget> children, Widget? leading, List<Widget> trailing, Future<void> Function()? onRefresh}); PushedScaffold({required String title, required List<Widget> children, List<Widget> actions, String? subtitle}); UmoPage({required Widget child}).",
+   "implements": "Home layout (fixed top bar, content 132 pt from the top, 124 pt bottom room, page-colour top fade after 24 pt of scroll, pull to refresh); pushed screen with back button and 34 pt title; the #EEF1F9 page with two rotated shapes",
+   "fidelity": "TabRootScaffold: top + 56 + 22 = 132 content inset, 16 sides, 124 bottom, fade gradient stops 0/0.82/1 and trigger at 24 pt match the board; RefreshIndicator.adaptive with edgeOffset under the bar. PushedScaffold: title at top + 60 = 114 matches Settings. UmoPage: exact shape sizes, offsets, angles and radius.",
+   "gaps": [
+    "TabRootScaffold: children-only ListView with no ScrollController hook (tab re-tap scroll-to-top), no light haptic at the refresh threshold (Canvas 9), fade uses 150 ms vs the board's 200 ms.",
+    "PushedScaffold assumes a tab bar (124 pt bottom padding). Settings covers the tab bar on the board (bottom padding 48) and so does Change password: add a 'tabBar: false' option.",
+    "PushedScaffold has no '.edge' fade under the floating back button (board mask: transparent to 40 px, opaque from 112 px).",
+    "PushedScaffold sets no status-bar style (UmoPage is light: dark icons)."
+   ],
+   "reuseAdvice": "Home = TabRootScaffold(title: Home, trailing: [bell, gear], onRefresh). Settings = PushedScaffold with the two additions. UmoPage also becomes AuthScaffold's in-app background."
+  },
+  {
+   "name": "StateCard, ErrorStateView, Skeleton",
+   "file": "lib/core/widgets/state_views.dart",
+   "publicApi": "StateCard({required icon, required title, required body, Color iconColor, String? actionLabel, VoidCallback? onAction}); ErrorStateView({required Object error, required VoidCallback onRetry}); Skeleton({double? width, required double height, double radius = 6}).",
+   "implements": "Canvas 0 Feedback view states; Home offline/error/new-business cards; skeleton blocks",
+   "fidelity": "Skeleton matches (#E4E4E7, r6, 1.2 s pulse, still under Reduce Motion). StateCard is close to Home's offline/error card (40 pt icon, 20/25 600 title, 15/20 body, centred).",
+   "gaps": [
+    "StateCard spacing 10 and bottom padding 24 vs the board's 12 and 28; its action is the 56 pt UmoButton in IntrinsicWidth instead of the 48 pt r14 15/600 compact button 8 pt lower. The new-business card uses a 36 pt icon and a 17/22 title.",
+    "ErrorStateView only has the generic copy (errorTitle 'Couldn’t load this', errorBody '…Nothing was changed.'); Home needs 'Couldn't load your figures' / 'Your sales are safe on the POS; nothing was lost.' Add title/body overrides.",
+    "ErrorStateView treats every NetworkException as offline, but ApiExceptionMapper also returns NetworkException for unexpected statuses and for decoder failures (api_client.dart catch-all -> mapException). A daily-report parsing bug would read 'No internet connection'.",
+    "No composed Home skeleton and no row-by-row fade-in after loading (Canvas 9 'First load')."
+   ],
+   "reuseAdvice": "Reuse Skeleton blocks; adjust StateCard (size variants) and give ErrorStateView copy overrides plus a shared isOfflineError()."
+  },
+  {
+   "name": "showUmoToast",
+   "file": "lib/core/widgets/toast.dart",
+   "publicApi": "showUmoToast(BuildContext context, String message, {bool aboveTabBar = true, bool error = false}). Root overlay, announced to screen readers, 104 pt above the bottom over a tab bar or 34 pt without.",
+   "implements": "Canvas 0 '.toast' / Canvas 9 'Toast'",
+   "fidelity": "Look matches (#09090B, r16, filled check_circle #4ADE80 22 pt, 15/20 500 white).",
+   "gaps": [
+    "Each call inserts a new OverlayEntry; earlier toasts are not removed, so two toasts stack on the same spot. Canvas 9: 'A new toast replaces the old one.'",
+    "No shadow (board 0 8 24 rgba(9,9,11,.16)); padding 14 vertical vs min-height 52 / 12; in/out 250 ms vs 200; rise is 0.4 of its height vs 12 pt.",
+    "No custom bottom offset: Change password shows it at 114 pt above the CTA; no action button (Canvas 0 'View' / 'Undo')."
+   ],
+   "reuseAdvice": "Reuse for 'Now showing {business}', 'Umo now shows in {language}', 'Passcode changed. Use it on the POS too.', 'Password changed. Use it next time you sign in.' after fixing replace-previous and the shadow."
+  },
+  {
+   "name": "showUmoSheet, UmoSheetFrame",
+   "file": "lib/core/widgets/umo_sheet.dart",
+   "publicApi": "Future<T?> showUmoSheet<T>(BuildContext context, {required String title, required Widget child, bool grey = false}); UmoSheetFrame({required title, required child, bool grey}). showModalBottomSheet on the root navigator, isScrollControlled, 40% scrim, 350/250 ms curves; the frame hugs content and wraps child in a SingleChildScrollView.",
+   "implements": "Canvas 2 '.sheet' + '.grab' + '.shead' + '.xbtn' (period, breakdown, stock, business, language sheets)",
+   "fidelity": "Root navigator (covers the tab bar), scrim, 28 pt corners, sheet shadow, 20 pt grabber strip, 52 pt header (20 left / 8 right), 20/25 600 title, 48 pt close target, 34 pt bottom minimum, content-hugging height all match. Never used by any screen yet.",
+   "gaps": [
+    "useSafeArea: true already pads the status bar, and the frame adds its own 64 pt top padding, so a tall sheet stops about 118 pt from the top instead of 64.",
+    "Grabber colour is UmoColors.chevron #A1A1AA (board #D4D4D8); close disc is 30 pt (CircleAvatar r15) with a #52525B icon (board 32 pt #F4F4F5 disc, 20 pt #09090B icon).",
+    "Title is required: the passcode sheet has no header row (grabber, centred 22 pt title, Cancel at the bottom).",
+    "Child always goes in a SingleChildScrollView: no sticky footer slot (period 'Show 3/11 – 9/11 · 7 days', year 'Apply filters', padding 12 16 34) and no lazily paged list (out-of-stock sheet pages size=10 while scrolling).",
+    "No Reduce Motion fade (showModalBottomSheet always slides); showAuthSheet already does this.",
+    "No 'Discard changes / Keep editing' guard for typed input (Canvas 0 SheetSpec; not needed in M2)."
+   ],
+   "reuseAdvice": "Build every M2 sheet on it after extending the API: showUmoSheet({String? title, Widget? child, Widget Function(BuildContext, ScrollController)? builder, Widget? footer, bool scrollable = true}) with the top-inset, grabber and close fixes and a Reduce Motion fade."
+  },
+  {
+   "name": "SessionController (+ SessionState, CachedProfile, UserConfig/Business, JwtClaims)",
+   "file": "lib/core/session/session_controller.dart, cached_profile.dart, user_config.dart, jwt_claims.dart",
+   "publicApi": "sessionControllerProvider (keepAlive). SessionState{stage, profile: CachedProfile{phone, fullName, userId, businessName, firstName, initials}, config: UserConfig{activeBusiness: Business{id, name, logo, currency.code, cutoffTime, creditCategoryId/Name}, assignedToMultipleBusinesses, businessOwner, cashier, superAdministrator, supportStaff}, user: LoggedInUser{id, displayName, firstName, lastName, email}, error, sessionEndsAt}. Methods: lockNow(), signOut({bool expired = false}), activateBusiness(String id), recheckConfig(), ensureFreshToken(), loadConfigAndRoute(). JwtClaims.parse(token){userId, fullName, email, authorities, timezone, expiresAt}.",
+   "implements": "Settings: Lock now, Sign out, Switch business; Home greeting/first name; Settings profile header",
+   "fidelity": "lockNow() moves ready/staff to locked; the router redirect opens /unlock and, after the passcode, loadConfigAndRoute lands on /home (the Live app also ends Unlock on Home). signOut() removes both tokens with no server call (portal parity) and keeps the phone. activateBusiness() POSTs activate, invalidates menuTree/routeScopes and re-reads logged-in-user + configuration in place (no restart), updating config.activeBusiness and profile.businessName.",
+   "gaps": [
+    "Nothing invalidates feature data on a switch (BUILD_PLAN: 'activate, then invalidate the feature providers'). Home providers must watch the active business id; there is no provider for it yet.",
+    "No 'switching' state: between the tap and the new configuration Home would keep showing the old business. The board closes the sheet and Settings, shows the Home skeleton, then toasts 'Now showing {name}'.",
+    "activateBusiness() throws an AuthFailure (auth classifier) that the caller must catch and toast; it has no generation check around the POST itself (recheckConfig has one).",
+    "No list of the user's businesses is exposed; AuthRepository.businessesForUser() exists but BusinessSummary is only {id, name, logo}.",
+    "JWT claims (authorities for the Settings role line) are not exposed by any provider; they are parsed ad hoc from the token store.",
+    "signOut() leads to /sign-in (hasSeenWelcome is always true once signed in). Canvas 2 Specs and the Live app say 'then Welcome'; M1 DESIGN rule 1 says Sign in with the phone kept."
+   ],
+   "reuseAdvice": "Call lockNow()/signOut()/activateBusiness() directly from Settings. Add small providers around it (activeBusinessId, currencyCode, myBusinesses, businessSwitch) rather than growing the controller."
+  },
+  {
+   "name": "AuthRepository calls Settings needs (already written, unused)",
+   "file": "lib/features/auth/data/auth_repository.dart, auth_requests.dart, auth_models.dart, auth_failure.dart",
+   "publicApi": "updatePassword({currentPassword, newPassword, confirmationPassword}) -> PATCH /auth/user/update-password; updatePasscode({currentPasscode, newPasscode, confirmationPasscode}) -> PATCH /auth/user/update-passcode; businessesForUser() -> GET /administration/business/user -> List<BusinessSummary{id, name, logo}>; activateBusiness(id) -> POST /administration/business/activate/{id} {}; verifyPasscode({userId, passcode}) -> POST /auth/passcode/verify/{userId}; initiatePasscodeReset(userId). All throw AuthFailure (NetworkFailure, OtherFailure(serverMessage), WrongPasscodeFailure for verify).",
+   "implements": "Canvas 2 Specs rows Change password, Change passcode, Business, Switch business",
+   "fidelity": "Bodies and paths match design/m1/contract.json 'Update password / passcode'.",
+   "gaps": [
+    "updatePassword/updatePasscode use AuthErrorContext.general: a wrong current password comes back as OtherFailure with the server text; the board wants it under the Current password field ('That isn’t your current password…'). Decide whether to match on status or show the server message there.",
+    "Portal client rules not encoded anywhere: new passcode == confirm ('new passcodes do not match'), and old != new ('must be different from the old passcode', back to the new step)."
+   ],
+   "reuseAdvice": "Reuse directly; no new request classes are needed for Settings."
+  },
+  {
+   "name": "Permissions: MenuTree, Scope, menuTreeProvider, routeScopesProvider, Can",
+   "file": "lib/core/permissions/menu_resource.dart, permissions_providers.dart, permissions_requests.dart",
+   "publicApi": "menuTreeProvider -> MenuTree{canRead(alias), canReadUnder(prefix)}; routeScopesProvider(alias) -> Set<String>; Can({required String route, required String scope, required Widget child}) renders nothing until the scopes arrive and without the scope; Scope.read/create/update/delete/export/...",
+   "implements": "Canvas 2 Specs 'perms'",
+   "fidelity": "Matches the rule 'hidden, not disabled' and 'hidden while the check is pending'. Invalidated on sign-in and business switch.",
+   "gaps": [
+    "Not used by any screen yet. M2 needs Can(route: '/inventory/purchases', scope: Scope.create) around the bell, the stock sheet and its Purchase buttons; Can(route: '/reports/client-loans', scope: Scope.read) around 'All client loans'; Admin-tab gating via menuTree.canReadUnder('/administration')."
+   ],
+   "reuseAdvice": "Reuse as is."
+  },
+  {
+   "name": "formatMoney, formatCount",
+   "file": "lib/core/utils/money.dart",
+   "publicApi": "formatMoney(num amount, {String currency = 'RWF'}) -> 'RWF 1,284,500', negatives '−RWF 2,200'; formatCount(num) -> '1,240'.",
+   "implements": "Money in full (owner rule); Canvas 2 Specs 'Currency'",
+   "fidelity": "Matches the full-amount rule and tabular figures are applied by the styles.",
+   "gaps": [
+    "Currency must come from config.activeBusiness.currency.code; nothing provides it.",
+    "formatMoney(double.nan) throws (NaN.round()); Specs: 'empty or NaN shows CODE 0'. No tolerant parse for API values that arrive as strings or null.",
+    "Server breakdown lines use '− RWF 96,000' / '+ RWF 22,000' (sign and space) for subtraction/addition rows; callers must add these."
+   ],
+   "reuseAdvice": "Reuse; add a NaN/null guard and a currency provider."
+  },
+  {
+   "name": "LocaleController + LanguageOption + LanguageSheet",
+   "file": "lib/core/l10n/locale_controller.dart, lib/features/auth/presentation/welcome/language_sheet.dart",
+   "publicApi": "localeControllerProvider (Locale), .select(Locale) saves to prefs; supportedLocales; LanguageOption{locale, name (own language), flagAsset; all; of(locale)}; showLanguageSheet(context) / LanguageSheet (Canvas 1).",
+   "implements": "Settings › Language (value text and sheet)",
+   "fidelity": "Locale switching works without sign-out and Accept-Language reads the locale per request (api_providers.dart).",
+   "gaps": [
+    "LanguageSheet is Canvas 1's sheet: slate colours, selected row filled #EFF6FF, no separators, its own drag handling via showAuthSheet. Canvas 2's language sheet is zinc: 56 pt rows (0 16 0 20, gap 14), 1 pt #E4E4E7 separators, selected = name 600 + blue 24 pt check only, #D4D4D8 grabber, and a toast 'Umo now shows in {name}' after a change.",
+    "LanguageOption lives in the auth feature."
+   ],
+   "reuseAdvice": "Reuse LanguageOption (move to core/l10n) and LocaleController; build Settings' sheet on showUmoSheet + UmoChoiceRow instead of restyling the Canvas 1 sheet."
+  },
+  {
+   "name": "PasscodePad, PasscodePadController, PasscodeDots, PasscodeKeypad, PasscodeStatusLine",
+   "file": "lib/features/auth/presentation/widgets/passcode_pad.dart",
+   "publicApi": "PasscodePadController({length = 4}){value, isComplete, clear(), reject() /*clear + shake + error haptic*/}; PasscodePad({required ValueChanged<String> onCompleted /*220 ms after the 4th digit*/, controller, onChanged, Widget? status, bool enabled, bool showKeypad}); PasscodeStatusLine.error(text) / .busy(text).",
+   "implements": "Canvas 1 unlock keypad; the same geometry as Canvas 2/3/5 passcode sheets",
+   "fidelity": "Geometry matches the sheets exactly: 76 pt keys, 28 x 12 gaps, 14 pt dots 18 apart, 28/600 digits, backspace key, spring pop, 380 ms shake, error haptic, live-region dot count, 15/20 red status line.",
+   "gaps": [
+    "Colours are AuthColors (slate) for the photo backdrop: white keys with a shadow, dots #0F172A / ring #8190A5. Every in-app passcode sheet uses keys #F4F4F5 with no shadow, digits #09090B, dots #09090B / ring #A1A1AA.",
+    "Lives under features/auth although M3–M8 destructive confirms all use it."
+   ],
+   "reuseAdvice": "Reuse for Change passcode with a PasscodePadStyle (auth | sheet); move the file to core/widgets/passcode/ (keep an export from auth)."
+  },
+  {
+   "name": "BigInputField, PasswordRules/PasswordRulesList, GuidanceLine, AuthBanner",
+   "file": "lib/features/auth/presentation/widgets/big_input_field.dart, password_rules.dart, guidance_line.dart",
+   "publicApi": "BigInputField({required label, controller, focusNode, IconData? icon, placeholder, keyboardType, textInputAction, autofillHints, inputFormatters, obscurable, hasError, showValidTick, trailing, autofocus, enabled, onChanged, onSubmitted, …}); PasswordRules.match/canSave/confirmationInError; PasswordRulesList({password, confirmation, showLength = true}); GuidanceLine(text, tone hint|met|pending|error) / .rule / .error; AuthBanner (notice card).",
+   "implements": "Canvas 1 onboarding field; Canvas 2 Change password '.fld' (decisions: in-app forms that mirror an auth step reuse the onboarding components)",
+   "fidelity": "Shape and behaviour match Change password: 56 pt, r16, 30% white fill rising to 85% on focus, 1 pt border / 2 pt red on error, floating label 17 -> 12/16 600, 20 pt leading icon (key, lock, lock), 48 pt eye with Show/Hide password labels, autofill hints (current-password / new-password), 13/18 help lines 8 pt under the field. PasswordRulesList(showLength: false) gives exactly 'Both passwords match'.",
+   "gaps": [
+    "Palette is slate AuthColors: border #64748B, label/help #475569, value #0F172A, placeholder #556378. The in-app board is zinc: border #71717A, icon #71717A, label/help #52525B, value #09090B, placeholder #71717A.",
+    "The board's met rule icon is filled check_circle; GuidanceLine draws the outlined one (Canvas 1 uses outlined)."
+   ],
+   "reuseAdvice": "Reuse with an app palette (one InheritedWidget/ThemeExtension, e.g. AuthPalette.onboarding / AuthPalette.app, read by BigInputField, GuidanceLine, AuthIntro, AuthButton, PasscodePad)."
+  },
+  {
+   "name": "AuthScaffold, AuthIntro, AuthBackButton, StepEnter",
+   "file": "lib/features/auth/presentation/widgets/auth_scaffold.dart, brand_background.dart",
+   "publicApi": "AuthScaffold({title, subtitle, children, body, banner, VoidCallback? onBack, backLabel, headerTrailing, steps, cta, secondaryCta, belowCta, contentGap, stepKey}); AuthIntro({title, subtitle, centered}); AuthBackButton({onTap, label}); StepEnter.",
+   "implements": "Change password full-screen form layout",
+   "fidelity": "Matches the board: floating glass back button 6 pt in, content from safe top + 64 (118 on the board), 20 pt sides, 16 pt gaps, 28/34 700 title + 15/20 subtitle, edge fade under the header, CTA dock 12/16/34 that rides the keyboard, PopScope on Back, header/content/dock reading order.",
+   "gaps": [
+    "Background is always BrandBackground (auth photo on #F7F8FA); the in-app form must sit on UmoPage (#EEF1F9 + shapes) with dark status-bar icons (owner: no auth backdrop inside the app).",
+    "Back label must read 'Back to Settings'."
+   ],
+   "reuseAdvice": "Reuse for Change password with a background/palette option; do not fork the layout."
+  },
+  {
+   "name": "AuthButton, AuthTextButton, AuthSpinner",
+   "file": "lib/features/auth/presentation/widgets/auth_buttons.dart",
+   "publicApi": "AuthButton({label, onPressed, enabled, loading, loadingLabel, trailingIcon, kind primary|gold|tinted}); AuthTextButton({label, onPressed, color, fontSize, fontWeight, …}); AuthSpinner(size, strokeWidth, color, trackColor) / .onBlue().",
+   "implements": "Change password 'Save new password' / 'Saving' CTA; sheet text buttons",
+   "fidelity": "AuthButton primary + loadingLabel + AuthSpinner.onBlue matches the board's save button; disabled is white with grey text as on the board.",
+   "gaps": [
+    "Disabled text is #475569 (slate) vs the board's #52525B; AuthTextButton's link colour is #1D4ED8 vs the sheets' #2563EB 'Cancel'."
+   ],
+   "reuseAdvice": "Reuse via the same palette switch; AuthSpinner is also the spinner UmoButton should use."
+  },
+  {
+   "name": "showAuthSheet/AuthSheet, ResetPasscodeSheet/startPasscodeReset, OtpStep, KeyboardBarHost, Shake, FadeIn, displayPhone/maskPhone",
+   "file": "lib/features/auth/presentation/widgets/auth_sheet.dart, unlock/reset_passcode_sheet.dart, widgets/otp_step.dart, widgets/keyboard_bar.dart, widgets/shake.dart, unlock/unlock_widgets.dart, widgets/masked_phone.dart",
+   "publicApi": "showAuthSheet<T>(context, builder, dismissible, barrierLabel) with a Reduce Motion fade; startPasscodeReset(WidgetRef) -> ({sessionEnded, failure}); OtpStep(onSubmit, onResend, maskedPhone, …); KeyboardBarHost; Shake(trigger, child); FadeIn; displayPhone('0788123456') -> '0788 123 456'.",
+   "implements": "Canvas 1 pieces",
+   "fidelity": "As approved in M1.",
+   "gaps": [
+    "Not needed for Canvas 2's screens except displayPhone (Settings role line 'Business owner · 0788 123 456') and Shake (inside PasscodePad).",
+    "startPasscodeReset + OtpStep are the 'Forgot passcode?' path that later passcode sheets show (Canvas 5 has it); Canvas 2's Change passcode sheet has only Cancel."
+   ],
+   "reuseAdvice": "Use displayPhone in Settings (move to core/utils with phone_rules). Leave the rest for M3+."
+  },
+  {
+   "name": "Router: Routes, shells, placeholders, sessionRedirect",
+   "file": "lib/core/router/app_router.dart, placeholder_screens.dart",
+   "publicApi": "Routes.home '/home', inventory, orders '/inventory/orders', finance, admin, reports, staff*; appRouterProvider; sessionRedirect(session, state, seenWelcome); _branch(path, root, routes); PlaceholderTabRoot(title, extra), PlaceholderInventoryRoot, PlaceholderPushed(title).",
+   "implements": "Business and staff shells; Home branch root",
+   "fidelity": "Home branch exists with a PlaceholderTabRoot (no bell or gear). Inventory › Orders placeholder exists, so 'Open tabs' can already go('/inventory/orders').",
+   "gaps": [
+    "No Settings route. The board draws Settings over the tab bar, and the staff Home gear opens the same Settings (Live app: staff Main gear -> home/SheetAccount), so Settings belongs on the ROOT navigator outside both shells (e.g. '/settings', child 'change-password').",
+    "sessionRedirect sends every non-'/staff' location to /staff/home while the stage is staff, so a top-level '/settings' would bounce for staff users. Exempt it (or the settings prefix) in that case.",
+    "Quick-action and stock-row targets do not exist yet: New purchase (M4 PurchaseForm), Payment made (M5 NewMade), Client loans (M6 ClientLoans), Purchase with productId. Add route constants with PlaceholderPushed now so Home can link.",
+    "Unlock after Lock now returns to /home and the shells rebuild their stacks; this matches the Live app."
+   ],
+   "reuseAdvice": "Replace the Home branch root with HomeScreen; add Routes.settings and Routes.changePassword on the root navigator plus placeholder routes for the quick-action targets."
+  },
+  {
+   "name": "M1 data-layer patterns",
+   "file": "lib/core/api/* (api_run.dart, envelope.dart, paged.dart, list_params.dart, retry_policy.dart, request/api_request.dart), lib/features/auth/data/*, lib/core/permissions/permissions_providers.dart, lib/features/auth/presentation/setup/setup_controller.dart",
+   "publicApi": "class XRequest extends ApiRequest<T>{path, method, queryParameters, body, decoder: decodeObject/decodeList/decodeAck or Paged.fromJson, cancelToken}; ApiClient.run(request) throws the ApiException; Paged<T>{items, pagination{pageNumber, pageSize, totalPages, totalElements, last}, metadata, hasMore, totalElements}; ListParams{page, size, search, startDate, endDate, businessDateFrom/To, filters; countOnly(), nextPage(), toQuery()}; apiRetryPolicy retries Network/Timeout twice; repositories are plain classes behind @Riverpod(keepAlive: true) providers; Future providers cancel a CancelToken in ref.onDispose; Notifiers guard late results with generation counters and ref.mounted.",
+   "implements": "Home data: GET /core/report/daily-report (startDate/endDate), GET /core/report/out-of-stock-alerts (page, size=10), GET /core/business-day, open-tabs count via size=1",
+   "fidelity": "Ready to copy.",
+   "gaps": [
+    "No screen consumes an AsyncValue yet; BUILD_PLAN asks to keep data on screen while refreshing instead of matching AsyncLoading first. A shared async view does not exist.",
+    "Auth repositories convert errors to AuthFailure; feature repositories should keep ApiException so ErrorStateView/Retry and the retry policy see the real type.",
+    "Nothing for daily-report, out-of-stock-alerts or business-day is coded (no models, requests or repository). daily-report fields are snake_case (portal components/dashboard/dashboard.types.ts)."
+   ],
+   "reuseAdvice": "features/home/data/{home_models, home_requests, home_repository}.dart + application/{home_report_provider (autoDispose, keyed by period + active business id, CancelToken), out_of_stock_provider}.dart, following auth/data's file shapes but throwing ApiException."
+  }
+ ],
+ "missing": [
+  {
+   "name": "UmoListRow + UmoGroupedCard + RowIcon",
+   "path": "lib/core/widgets/rows.dart",
+   "api": "UmoListRow({Widget? leading, required String title, String? subtitle, String? value, Widget? trailing, bool chevron = false, VoidCallback? onTap, double minHeight = 52, EdgeInsets padding = EdgeInsets.fromLTRB(16, 0, 12, 0), FontWeight titleWeight = w400, String? semanticLabel}); UmoGroupedCard({required List<Widget> children}) = UmoCard with full-width 1 pt #E4E4E7 dividers; RowIcon.plain(icon) 22 pt #52525B, RowIcon.circle(icon) 36 pt #F4F4F5 / #3F3F46 20 pt, RowIcon.tile(icon) 36 pt r10 (hub).",
+   "implements": "Canvas 2 '.row' (17/22, gap 12, pressed #F4F4F5), Settings rows, payment-mode rows (min 64, '{share} of paid' subtitle 15/20 tabular, amount 17/600 tabular, chevron 20 #A1A1AA), stock rows; Canvas 0 '.row'",
+   "usedBy": "M2 Settings, Home payment modes, sheets; every later list (re-base HubList on it)."
+  },
+  {
+   "name": "UmoSectionHeader (small)",
+   "path": "lib/core/widgets/rows.dart (or section_header.dart)",
+   "api": "UmoSectionHeader(String text, {bool caps = false, Widget? trailing, EdgeInsets padding = EdgeInsets.symmetric(horizontal: 16)}); caps = 12 pt, +0.06em, uppercase drawn but mixed-case text for screen readers; header semantics.",
+   "implements": "Canvas 2 '.sech' (Settings 'Business', 'Settings', 'Security'; 8 pt above the card) and '.sech.caps' ('CUSTOM RANGE', 'YEAR'; padding 0 4 in sheets)",
+   "usedBy": "Settings, date picker sheet, filter sheets (M3+)."
+  },
+  {
+   "name": "InitialsAvatar + initialsOf",
+   "path": "lib/core/widgets/avatar.dart, lib/core/utils/initials.dart",
+   "api": "InitialsAvatar({required String initials, double size = 36, AvatarTone tone = neutral}); tones: neutral circle #F4F4F5 / #3F3F46 13/16 700 (server rows), profile circle #DBEAFE / #1D4ED8 (56 pt, 20/700 in Settings; 64 pt on the lock screen), businessActive rounded square #1E2A6E / #EFBE35 (36 pt r10 in Settings, 40 pt r11 in the switch sheet, 13–14 pt 800 -> Inter has no 800, falls back to 700), businessIdle #E4E4E7 / #52525B. initialsOf(String name) generalising CachedProfile.initials ('Jean Niyonzima' -> 'JN', 'Kigali Heights Lounge' -> 'KH').",
+   "implements": "Canvas 2 '.avatar', Settings profile and business tiles, switch-sheet tiles",
+   "usedBy": "Home servers, Settings, switch sheet; later employees, clients, customers."
+  },
+  {
+   "name": "BusinessSwitcherButton",
+   "path": "lib/features/home/presentation/widgets/business_switcher.dart",
+   "api": "BusinessSwitcherButton({required String name, required bool canSwitch, VoidCallback? onTap}): 40 pt tall, storefront 18 pt, 15/20 500 #2563EB name, expand_more 20 only when canSwitch; semantic label '{name}. Switch business'.",
+   "implements": "Home greeting block",
+   "usedBy": "Home (opens the switch sheet when assignedToMultipleBusinesses)."
+  },
+  {
+   "name": "PeriodButton",
+   "path": "lib/core/widgets/period_button.dart",
+   "api": "PeriodButton({required String label /*'Today · Sat 28/11'*/, required VoidCallback onTap, required String semanticLabel /*'Period: Today, Sat 28/11. Change period'*/, Alignment alignment = Alignment.centerRight}): 44 pt, 17/22 600 #2563EB tabular, expand_more 20 #71717A, no fill.",
+   "implements": "Canvas 2 period text button (latest: never a filled chip) and Canvas 0 '.periodbtn'",
+   "usedBy": "Home (right-aligned, -8/4 margins), Orders and every list with a period."
+  },
+  {
+   "name": "Business day + date formatting + period model",
+   "path": "lib/core/utils/business_day.dart, lib/core/utils/dates.dart, lib/core/utils/period.dart",
+   "api": "businessDayProvider: GET /core/business-day {cutoffTime, timezone} (JWT timezone fallback) -> BusinessDay{DateTime today}, recomputed on the phone and re-checked every 60 s so Today rolls over at the cutoff. Formatters: dayLabel 'Sat 28/11', rangeLabel '22/11 – 28/11' (year added when not the current one: '3/11/2025'), pillLabel '28 Nov 2026', monthLabel 'November', yearLabel '2026', periodLabel 'Today · Sat 28/11'. intl has no 'rw' date symbols: take weekday/month names from the ARBs or fall back to 'en' (setup_style.dart already does code == 'rw' ? 'en' : code). PeriodPreset{id, label, DateRange Function(DateTime today)}; Home presets today, yesterday, last7, last30, thisMonth, lastMonth, thisYear, lastYear; Canvas 0 default list today, yesterday, thisWeek, thisMonth, allTime; one-date presets today, yesterday, the day before. Compare presets by id, never by translated label. DateRange{from, to, days}. Query as startDate/endDate yyyy-MM-dd inclusive (ListParams already formats).",
+   "implements": "Canvas 2 Specs 'Business day', 'Query', 'Button label'; Canvas 0 DatePickerSpec",
+   "usedBy": "Home period (session-only, per business), Orders, Finance, Reports, every date field."
+  },
+  {
+   "name": "DatePickerSheet (one widget, three modes)",
+   "path": "lib/core/widgets/date_picker/date_picker_sheet.dart (+ preset_tiles.dart, range_card.dart, date_wheels.dart)",
+   "api": "Future<DatePick?> showDatePickerSheet(BuildContext context, {required DatePickerMode mode /*range | single | year*/, required String title /*'Period', 'Voucher date', 'Filter'*/, List<PeriodPreset> presets, required DatePick current, required DateTime maxDate /*business today*/, DateTime? minDate /*1 Jan 2024*/, String fromLabel = 'From', String toLabel = 'To', String Function(DatePick)? ctaLabel}). Internals: PresetTiles (2 columns, 8 gap, 60 pt, r14, #F4F4F5, 16/21 600 + 13/18 span, selected #EFF6FF + 1.5 pt blue inset + filled check_circle 20 at top-right, text #1D4ED8; one tap applies and closes; selection haptic); RangeCard (r16 white, 1 pt #E4E4E7 inset, 1.5 pt blue when the applied period is custom; 52 pt rows with the date in a 34 pt r8 #F4F4F5 pill, blue text while its wheel is open); DateWheels (180 pt, three ListWheelScrollView columns 64 right-aligned / flex / 84, 36 pt items, #F4F4F5 r8 band at 72, centre 21 #09090B, ±1 19 #71717A scaleY .9, ±2 17 #A1A1AA scaleY .78, future dates #D4D4D8 and spring back, years from 2024, From after To moves To and vice versa, selection haptic per row); YearWheel ('Any year', then the current year back); sticky CTA 56 pt (12 16 34 padding) only after a change: 'Show 3/11 – 9/11 · 7 days', 'Use Thu 19/11', 'Apply filters'.",
+   "implements": "Canvas 0 DatePicker/DatePickerOne/DatePickerYear/DatePickerSpec; Canvas 2 period sheet (SheetPeriod, SheetRange). Owner 29/11: same wheels on iOS and Android, supersedes the Specs line about CupertinoDatePicker/showDateRangePicker.",
+   "usedBy": "M2 Home period; reused by every later canvas."
+  },
+  {
+   "name": "Figures: FigureTile, FigureGrid, DashedDivider, MoneyText/AnimatedFigure",
+   "path": "lib/core/widgets/figures.dart",
+   "api": "FigureTile({required IconData icon, required Color iconColor, required String label, required String value, VoidCallback? onTap, String? semanticLabel}): 8 pt padding, r12, pressed #F4F4F5, label row 15/20 #71717A with an 18 pt coloured glyph (gap 6) and a 20 pt #71717A chevron at the end only when tappable, value 20/26 500 tabular. FigureGrid(children) 2 columns, 6 pt row / 4 pt column gaps. DashedDivider({color #D4D8E3, thickness 1.5, indent 16}). MoneyText(num? amount, {currency, style}) using formatMoney with an AnimatedSwitcher keyed by value (old fades out 4 pt up in 100 ms, new fades in from 4 pt below in 150 ms, 30 ms stagger; Reduce Motion swaps in place; never counts up).",
+   "implements": "Canvas 2 sales card '.fig' and dashed divider; Canvas 9 'Figures change'",
+   "usedBy": "Home sales card (Total sales trending_up #15803D, Paid account_balance_wallet #15803D, Credits credit_card #B45309, Credit payments handshake #2563EB, no chevron); Reports totals (M6); Staff Home counts (M8)."
+  },
+  {
+   "name": "ShareBar + BreakdownSheet",
+   "path": "lib/core/widgets/share_bar.dart; lib/features/home/presentation/sheets/breakdown_sheet.dart",
+   "api": "ShareBar(double fraction): 6 pt, r3, track #F4F4F5, fill #2563EB, min 2%. BreakdownSheet({title, periodLabel, total, lines: [(name, amount, fraction)]}) or the credits variant (holder cards: name 17/600, StatusChip Server/Client, amount, lines 'server · note' 15/20 #52525B; 'All client loans' tinted button gated by READ /reports/client-loans). Header block: period 15/20 #52525B, total 28/34 700 -0.02em.",
+   "implements": "Canvas 2 SheetSales / SheetCredits and the per-mode sheet",
+   "usedBy": "Home; ShareBar again in Reports."
+  },
+  {
+   "name": "ExpandableRow",
+   "path": "lib/core/widgets/expandable_row.dart",
+   "api": "ExpandableRow({required Widget header, required List<Widget> details, bool initiallyExpanded = false, EdgeInsets detailsPadding = EdgeInsets.fromLTRB(64, 0, 44, 12)}): chevron expand_more 20 #A1A1AA rotating 180° (AnimatedRotation 200 ms) and AnimatedSize 200 ms (Reduce Motion: no movement); aria-expanded semantics.",
+   "implements": "Canvas 2 server rows (36 pt avatar, name 500 + amount 600 on ONE line, meta 'Credits RWF …' 15/20; expanded lines 15/20 6 pt apart, credit-category totals line #09090B 600, negative Paid red); Canvas 9 'Expand and collapse'",
+   "usedBy": "Home servers; statements, client loans, permission tree later."
+  },
+  {
+   "name": "StatusChip",
+   "path": "lib/core/widgets/chips.dart",
+   "api": "StatusChip({required String label, IconData? icon, ChipTone tone = neutral}): 22 pt, r11, 12–13/16 600, optional 14 pt icon; tones danger #FEF2F2/#B91C1C ('Out of stock' with block), warning #FFFBEB/#B45309 ('Server'), neutral #F4F4F5/#52525B ('Client').",
+   "implements": "Canvas 2 stock and credits sheets",
+   "usedBy": "Home sheets; Orders status chips (M3)."
+  },
+  {
+   "name": "UmoButton size/kind additions and UmoTextButton",
+   "path": "lib/core/widgets/umo_button.dart",
+   "api": "UmoButton(..., UmoButtonSize size = regular /*56 r16*/ | compact /*48 r14 15/600 padding 0 20*/ | pill /*40 r20 15/600 + 18 pt icon*/, UmoButtonKind kind += tinted /*#EFF6FF / #1D4ED8*/, String? loadingLabel) with AuthSpinner and an AnimatedSwitcher on loading; UmoTextButton({label, onPressed, FontWeight weight = w600, Color color = primary}) 48 pt, 17 pt.",
+   "implements": "Home 'Try again' / 'Add your products', 'All client loans', stock 'Purchase', sheet 'Cancel' / 'Forgot passcode?'",
+   "usedBy": "M2 and all later canvases."
+  },
+  {
+   "name": "PasscodeSheet and ChangePasscodeSheet",
+   "path": "lib/core/widgets/passcode/passcode_sheet.dart (PasscodePad moved to lib/core/widgets/passcode/passcode_pad.dart); lib/features/settings/presentation/change_passcode_sheet.dart",
+   "api": "Future<T?> showPasscodeSheet<T>(BuildContext context, {required String title, String? subtitle, required Future<PasscodeCheck<T>> Function(String passcode) onSubmit, VoidCallback? onForgot}) — header-less sheet: grabber, 22/28 700 centred title, 15/20 #52525B centred subtitle, PasscodePad(style: sheet), error line, then 'Forgot passcode?' (17/500, optional) and 'Cancel' (17/600) text buttons; padding 0 24 30, gap 14. ChangePasscodeSheet: steps current -> new -> again ('Enter your passcode' / 'The 4 digits you use now, on this app and the POS.'; 'Choose a new passcode' / 'It changes on the POS too, for you only.'; 'Enter it again' / 'So we know it’s the one you meant.'); mismatch -> back to new with 'Those didn’t match. Choose your new passcode again.' + shake; portal rule old != new; then updatePasscode(); server message inline; success closes + toast 'Passcode changed. Use it on the POS too.'; Cancel only (no Forgot on this board).",
+   "implements": "Canvas 2 SheetPasscode; Canvas 5 'Confirm with your passcode'; Canvas 9 'Passcode confirm'",
+   "usedBy": "M2 Change passcode; M3+ every destructive action (POST /auth/passcode/verify/{userId})."
+  },
+  {
+   "name": "showUmoAlert",
+   "path": "lib/core/widgets/umo_alert.dart",
+   "api": "Future<bool?> showUmoAlert(BuildContext context, {required String title, required String body, required String cancelLabel, required String actionLabel, bool destructive = false}): centred card with 56 pt side insets, r20, ring #E4E4E7 + 0 16 40 rgba(9,9,11,.20), title 17/22 600 and body 13/18 #52525B centred (padding 18 16 14), two 48 pt buttons split by hairlines (Cancel #2563EB 500, action #DC2626 600 when destructive), 40% scrim, 200 ms fade; alertdialog semantics.",
+   "implements": "Canvas 2 'Sign out?' and Canvas 0 Feedback 'Decisions'",
+   "usedBy": "Settings Sign out ('Sign out?' / 'You'll need your phone number and password to sign in again on this phone.'); later decisions."
+  },
+  {
+   "name": "UmoChoiceRow (radio row for sheets)",
+   "path": "lib/core/widgets/rows.dart",
+   "api": "UmoChoiceRow({Widget? leading, required String title, String? subtitle, required bool selected, required VoidCallback onTap, double minHeight = 56}): radio semantics in a group, title 600 when selected, blue 24 pt check (opacity 0/1), 1 pt separators supplied by the list.",
+   "implements": "Canvas 2 Switch business sheet (68 pt rows, 40 pt business tile, name 600, subtitle) and Language sheet (56 pt rows, 28 x 20 r4 flag)",
+   "usedBy": "Settings sheets; Canvas 0 SheetPicker later."
+  },
+  {
+   "name": "CountBadge",
+   "path": "lib/core/widgets/count_badge.dart",
+   "api": "CountBadge({required int count, BadgeTone tone = red | blue, Color ringColor = UmoColors.page}): min 20 x 20, r10, 11/20 700 white, 2 pt ring; pops 1 -> 1.15 -> 1 (250 ms spring) and cross-fades the number when count changes; Reduce Motion swaps in place.",
+   "implements": "Canvas 2 '.rbadge' (#EF4444) and '.qbadge' (#2563EB); Canvas 9 'Badges'",
+   "usedBy": "UmoCircleButton (bell), QuickAction (Open tabs), filter counts later."
+  },
+  {
+   "name": "Async and error helpers: AsyncBody, InlineNotice, isOfflineError",
+   "path": "lib/core/widgets/async_body.dart, lib/core/widgets/inline_notice.dart, lib/core/exception/offline.dart",
+   "api": "AsyncBody<T>({required AsyncValue<T> value, required Widget Function(T data) data, required Widget loading, required Widget Function(Object error, VoidCallback retry) error, required VoidCallback retry}): first load -> loading skeleton; reload with data -> data dimmed to 70% until the new value arrives; error with data -> data kept + InlineNotice with Try again; error without data -> ErrorStateView. InlineNotice({icon, lead, body, actionLabel, onAction, tone}). isOfflineError(Object e): true only for timeouts and DioException connection errors without a response (not for decode failures or unexpected statuses); share it with classifyAuthError.",
+   "implements": "Canvas 2 Specs 'Refresh' and 'Error with figures on screen'; Canvas 0 Feedback inline notices and Partial state; BUILD_PLAN 'keep data on screen while refreshing'",
+   "usedBy": "Home and every data screen after it."
+  },
+  {
+   "name": "Paged list in a sheet",
+   "path": "lib/core/widgets/paged_list.dart",
+   "api": "PagedList<T>({required Future<Paged<T>> Function(int page) fetch, required Widget Function(T item, int index) itemBuilder, int pageSize, Widget? empty, ScrollController? controller}) or a PagedNotifier<T> (items, hasMore, loadingMore, loadMore()) with a 'Loading more' row; works inside showUmoSheet's builder mode.",
+   "implements": "Canvas 2 Specs: out-of-stock sheet 'pages on with size=10 as you scroll'; Canvas 3 lists (20 per page)",
+   "usedBy": "Home stock sheet; all lists from M3."
+  },
+  {
+   "name": "Active business, currency, businesses and switch plumbing",
+   "path": "lib/core/session/active_business.dart",
+   "api": "@riverpod String? activeBusinessId(Ref) => watch(sessionControllerProvider.select((s) => s.config?.activeBusiness?.id)); @riverpod String currencyCode(Ref) (activeBusiness.currency.code, 'RWF' fallback); @riverpod Future<List<BusinessSummary>> myBusinesses(Ref) (only when assignedToMultipleBusinesses; watches activeBusinessId); BusinessSwitch notifier: switchTo(BusinessSummary) -> closes sheet + Settings, sets switching (Home shows its skeleton), activateBusiness(), toast 'Now showing {name}', on AuthFailure toast the error and restore. Feature providers (home report, stock alerts, open-tabs count, home period) watch activeBusinessId so a switch refetches in place.",
+   "implements": "Canvas 2 Specs 'Business' and 'Switch business'; BUILD_PLAN 'Business switch'",
+   "usedBy": "Home, Settings, and every feature provider later."
+  },
+  {
+   "name": "App version",
+   "path": "lib/core/utils/app_version.dart",
+   "api": "@Riverpod(keepAlive: true) Future<String> appVersion(Ref) from package_info_plus (already a dependency, unused): '{version} ({buildNumber})' -> '1.0.0 (1)' with pubspec 1.0.0+1 (board sample 1.0.0 (12)).",
+   "implements": "Settings › App version (read-only row, tabular)",
+   "usedBy": "Settings."
+  },
+  {
+   "name": "Greeting by time of day",
+   "path": "lib/core/utils/greeting.dart + ARB keys",
+   "api": "String greetingFor(AppLocalizations l10n, DateTime now) -> 'Good morning' / 'Good afternoon' / 'Good evening'; Home renders '{greeting}, **{firstName}**' (name 600) from CachedProfile.firstName, falling back to the greeting alone.",
+   "implements": "Canvas 2 direction B greeting (supersedes the Specs 'Welcome to' title)",
+   "usedBy": "Home; staff Home (M8)."
+  },
+  {
+   "name": "Settings pieces",
+   "path": "lib/features/settings/presentation/{settings_screen, settings_widgets, business_sheet, language_sheet, change_password_screen}.dart",
+   "api": "SettingsScreen (PushedScaffold tabBar:false): ProfileHeader (56 pt profile avatar, 20/25 600 name, 15/20 '{role in words} · {displayPhone}'), Business card (switch row 64 pt: business tile, name 600, 'Active · {n} businesses', 'Switch' 15/500 blue + chevron; or single row 'Your business'), Settings card (Language + value + chevron; App version value, no chevron, 16 pt right padding), Security card (Change password -> push, Change passcode -> sheet, Lock now -> lockNow(), no chevron), Sign out UmoDestructiveLink -> showUmoAlert -> signOut(). ChangePasswordScreen = AuthScaffold(app palette) with three BigInputFields (key/lock/lock, eyes), PasswordRulesList(showLength: false), AuthButton 'Save new password' / 'Saving'.",
+   "implements": "Canvas 2 Settings screen and ChangePassword board",
+   "usedBy": "Both shells (business and staff gear)."
+  },
+  {
+   "name": "Home skeleton and stock row",
+   "path": "lib/features/home/presentation/widgets/{home_skeleton, stock_row}.dart",
+   "api": "HomeSkeleton: card (padding 18 20) with a 140 x 18 bar, dashed divider, 2 x 2 38 pt blocks; then a 180 x 22 title bar and a 136 pt r20 block; 32 pt between. StockRow: 72 pt, 44 pt r12 tile (productImage or inventory_2 24 #52525B), name 600, StatusChip danger 'Out of stock' + code 13 #52525B, Purchase pill button (Can CREATE /inventory/purchases).",
+   "implements": "Canvas 2 HomeLoading and SheetStock",
+   "usedBy": "Home."
+  },
+  {
+   "name": "Route constants and placeholders",
+   "path": "lib/core/router/app_router.dart",
+   "api": "Routes.settings '/settings' and Routes.changePassword '/settings/change-password' on the root navigator (parentNavigatorKey or top-level), exempted from the staff redirect; placeholder pushes for Routes.purchaseNew, Routes.paymentMadeNew, Routes.clientLoans (PlaceholderPushed) so quick actions and the stock row can link before M4–M6.",
+   "implements": "Live app links: Home gear -> Settings, Change password, quick actions -> Orders / PurchaseForm / NewMade / ClientLoans",
+   "usedBy": "M2; later milestones swap the placeholders."
+  }
+ ],
+ "rules": [
+  "Two palettes exist. AuthColors/AuthType (slate: #0F172A, #475569, #64748B, #8190A5, white keys with shadows) were built for the Canvas 1 photo backdrop. Everything inside the app is zinc (UmoColors/UmoType). The Change password board measures the onboarding field in zinc (border and icon #71717A, label/help #52525B, value #09090B) on UmoPage. Reusing the auth widgets in-app needs one palette switch, not copies.",
+  "Latest decisions override older lines still printed on Canvas 2 Specs: out-of-stock is a white 48 pt circle with a red COUNT badge (not a bare icon or dot); figure icons are plain 18 pt coloured glyphs (not 32 pt tiles); payment methods are one white card of rows (grey 36 pt icon circle, name, '{share} of paid', amount, chevron); the date picker is the shared custom wheels on both platforms; Settings has no Administration and no Umo staff rows; no comparison chip, no Needs attention, no Hide figures, no 'Updated' footer; server rows put name and amount on one line.",
+  "Settings is drawn over the tab bar on the board (its region sits above '.nav'; scroll bottom padding 48) and the staff Home gear opens the same Settings. Put it on the root navigator outside both shells, and exempt it from the staff branch of sessionRedirect, which otherwise forces /staff/home.",
+  "Bugs found while reading (fix while building M2): UmoTopBar's 100 pt trailing column overflows by 4 px with bell + gear; showUmoSheet's useSafeArea plus the 64 pt frame padding stops tall sheets ~118 pt from the top; toasts stack instead of replacing; formatMoney(NaN) throws; decoder failures and unexpected statuses become NetworkException and read as 'No internet connection'; UmoCircleButton badge is inside the circle in the wrong red.",
+  "Already coded and unused, ready for Settings: AuthRepository.updatePassword, updatePasscode, businessesForUser, activateBusiness, verifyPasscode; SessionController.lockNow, signOut, activateBusiness; Can/routeScopesProvider/menuTreeProvider; package_info_plus; LanguageOption; displayPhone.",
+  "Not coded at all: daily-report, out-of-stock-alerts and business-day requests/models/repository; any date formatting beyond ListParams' yyyy-MM-dd; greeting; the date picker; the passcode sheet; alerts; generic rows; async view; paged list.",
+  "Business switch must refetch in place: feature providers watch activeBusinessId (none exists yet). SessionController only invalidates permissions. The period is kept for the session, per business.",
+  "Permissions M2 must apply: bell, stock sheet and Purchase need CREATE on /inventory/purchases (hidden while pending); 'All client loans' needs READ on /reports/client-loans; Admin tab needs READ on any /administration route. Home itself is not gated.",
+  "Fonts: Inter 400/500/600/700 only. The board's 800-weight business initials render as 700.",
+  "intl has no Kinyarwanda date symbols; DateFormat(…, 'rw') throws. setup_style.dart already falls back to 'en' for rw; Home day/month names need the same fallback or ARB strings.",
+  "ARB keys Home/Settings need (none exist beyond tab names, settings, cancel, close, tryAgain, noConnection*, error*): greetings x3, '{day}’s sales' titles (Today’s / Yesterday’s / Sales), Total sales, Paid, Credits, Credit payments, Payment methods, Servers, '{share} of paid', 'Credits {amount}', period preset names, Custom range, From, To, 'Show {range} · {n} days', Out of stock + '{n} products have run out.', Purchase, All client loans, Server/Client tags, No sales yet today + body + Add your products, Couldn't load your figures + body, Business, Active · {n} businesses, Your business, Switch, Switch business, Language (welcomeLanguageTitle exists), App version, Security, Change password (+ subtitle, fields, rule, Save new password, Saving, wrong current), Change passcode steps, Lock now, Sign out alert, the four toasts, role words, quick-action labels/aria."
+ ],
+ "openQuestions": [
+  "Switch-business rows show 'Owner' / 'Manager' under each name, but GET /administration/business/user is decoded as {id, name, logo}; check the response before showing a role (api-only rule).",
+  "Settings role line: Specs say JWT authorities[0] 'in words'; the mapping from authority strings to words is unknown. UserConfig flags (businessOwner, cashier) are an alternative source.",
+  "Staff Settings: the SheetAccountStaff board still shows a business row, but staff configurations have no active business. Hide the Business card for staff?",
+  "Sign out destination: Specs/Live say Welcome; the router (M1 rule) goes to Sign in with the phone kept.",
+  "Change passcode does not check the current passcode until the final PATCH (portal parity). Should a wrong current passcode count toward the 5-try lock-out like Unlock? The portal does not.",
+  "The language toast appears only for non-English picks in the prototype; probably always toast on a change.",
+  "Stock rows ellipsize product names on the board, against 'names are never truncated'.",
+  "Canvas 0's year wheel lists 2022 and 2023 although the spec says years start at 2024."
+ ]
+}

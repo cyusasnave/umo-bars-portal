@@ -1,80 +1,297 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
+import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 
-enum UmoButtonKind { primary, secondary }
+enum UmoButtonKind {
+  /// #2563EB / white, pressed #1D4ED8.
+  primary,
 
-/// 56 pt button. While [loading], it keeps its size, shows a spinner and
-/// ignores repeat presses. A null [onPressed] shows the readable disabled state.
+  /// White / #1D4ED8 with a 1 pt #E4E4E7 edge.
+  secondary,
+
+  /// #EFF6FF / #1D4ED8: "Purchase", "All client loans".
+  tinted,
+}
+
+enum UmoButtonSize {
+  /// 56 pt, radius 16, 17 pt, icon 22; fills the width.
+  regular,
+
+  /// 48 pt, radius 14, 15 pt, padding 0 20, icon 20; hugs its label
+  /// (state cards' "Try again", "All client loans" with expand).
+  compact,
+
+  /// 40 pt, radius 20, 15 pt, padding 0 14, icon 18 ("Purchase").
+  pill,
+}
+
+/// The app button. While [loading] it keeps its size, swaps the label for the
+/// ring spinner (plus [loadingLabel] when given) in 150 ms and ignores repeat
+/// presses. A null [onPressed] shows the readable disabled state.
 class UmoButton extends StatelessWidget {
   const UmoButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.kind = UmoButtonKind.primary,
+    this.size = UmoButtonSize.regular,
     this.loading = false,
+    this.loadingLabel,
     this.icon,
+    this.trailingIcon,
+    this.expand,
+    this.radius,
+    this.semanticLabel,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final UmoButtonKind kind;
+  final UmoButtonSize size;
   final bool loading;
+
+  /// "Saving": shown next to the spinner while [loading].
+  final String? loadingLabel;
   final IconData? icon;
+  final IconData? trailingIcon;
+
+  /// Fill the available width. Defaults to true for [UmoButtonSize.regular].
+  final bool? expand;
+
+  /// Overrides the size's radius (the empty-state card draws 12).
+  final double? radius;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
-    final primary = kind == UmoButtonKind.primary;
-    final bg = !enabled && !loading
-        ? UmoColors.disabledFill
-        : (primary ? UmoColors.primary : UmoColors.surface);
-    final fg = !enabled && !loading
-        ? UmoColors.disabledText
-        : (primary ? UmoColors.onPrimary : UmoColors.primaryPressed);
+    final disabled = onPressed == null && !loading;
+    final (Color bg, Color pressed, Color fg) = switch (kind) {
+      _ when disabled => (
+        UmoColors.disabledFill,
+        UmoColors.disabledFill,
+        UmoColors.disabledText,
+      ),
+      UmoButtonKind.primary => (
+        UmoColors.primary,
+        UmoColors.primaryPressed,
+        UmoColors.onPrimary,
+      ),
+      UmoButtonKind.secondary => (
+        UmoColors.surface,
+        UmoColors.surfacePressed,
+        UmoColors.primaryPressed,
+      ),
+      UmoButtonKind.tinted => (
+        UmoColors.primarySubtle,
+        UmoColors.spinnerTrack,
+        UmoColors.primaryPressed,
+      ),
+    };
+    final (
+      double height,
+      double r,
+      EdgeInsets padding,
+      TextStyle style,
+      double iconSize,
+      double gap,
+    ) = switch (size) {
+      UmoButtonSize.regular => (
+        56.0,
+        UmoRadius.button,
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        UmoType.button,
+        22.0,
+        8.0,
+      ),
+      UmoButtonSize.compact => (
+        48.0,
+        UmoRadius.compactButton,
+        const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+        UmoType.compactButton,
+        20.0,
+        4.0,
+      ),
+      UmoButtonSize.pill => (
+        40.0,
+        UmoRadius.pill,
+        const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        UmoType.compactButton,
+        18.0,
+        4.0,
+      ),
+    };
+    final fills = expand ?? size == UmoButtonSize.regular;
+    final borderRadius = BorderRadius.circular(radius ?? r);
+    final textStyle = style.copyWith(color: fg);
+    final reduced = UmoMotion.reduced(context);
 
-    return Pressable(
-      onTap: enabled ? onPressed : null,
-      haptic: UmoHaptic.light,
-      semanticLabel: label,
-      child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(UmoRadius.button),
-          border: primary ? null : Border.all(color: UmoColors.hairline),
+    final idle = Row(
+      key: const ValueKey('idle'),
+      mainAxisSize: MainAxisSize.min,
+      spacing: gap,
+      children: [
+        if (icon != null) Icon(icon, size: iconSize, color: fg),
+        Flexible(
+          child: Text(label, style: textStyle, textAlign: TextAlign.center),
         ),
+        if (trailingIcon != null) Icon(trailingIcon, size: iconSize, color: fg),
+      ],
+    );
+    final busy = Row(
+      key: const ValueKey('busy'),
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        kind == UmoButtonKind.primary
+            ? const UmoSpinner.onBlue()
+            : UmoSpinner(size: size == UmoButtonSize.regular ? 20 : 16),
+        if (loadingLabel != null)
+          Flexible(
+            child: Text(
+              loadingLabel!,
+              style: textStyle,
+              textAlign: TextAlign.center,
+            ),
+          ),
+      ],
+    );
+
+    Widget content = AnimatedSwitcher(
+      duration: reduced ? Duration.zero : UmoMotion.select,
+      // Keeps the idle label's width while the spinner shows, so the
+      // button doesn't change size.
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: Alignment.center, children: [...previous, ?current]),
+      child: loading ? busy : idle,
+    );
+    if (loading && loadingLabel == null) {
+      content = Stack(
         alignment: Alignment.center,
-        child: loading
-            ? SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.4, color: fg),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  if (icon != null) Icon(icon, size: 22, color: fg),
-                  Flexible(
-                    child: ExcludeSemantics(
-                      child: Text(
-                        label,
-                        style: UmoType.button.copyWith(color: fg),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        children: [
+          Visibility.maintain(visible: false, child: idle),
+          content,
+        ],
+      );
+    }
+
+    final haptic = kind == UmoButtonKind.primary
+        ? UmoHaptic.light
+        : UmoHaptic.none;
+    // Its own node with its own tap: excludeSemantics drops the detector's,
+    // and a state card's text must not merge into the button.
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: enabled,
+      label: semanticLabel ?? (loading ? (loadingLabel ?? label) : label),
+      onTap: enabled
+          ? () {
+              haptic.play();
+              onPressed!();
+            }
+          : null,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: enabled ? onPressed : null,
+        haptic: haptic,
+        button: false,
+        color: bg,
+        pressedColor: pressed,
+        borderRadius: borderRadius,
+        child: Container(
+          constraints: BoxConstraints(
+            minHeight: height,
+            minWidth: math.max(48, height),
+          ),
+          width: fills ? double.infinity : null,
+          padding: padding,
+          decoration: kind == UmoButtonKind.secondary && !disabled
+              ? BoxDecoration(
+                  borderRadius: borderRadius,
+                  border: Border.all(color: UmoColors.hairline),
+                )
+              : null,
+          child: Row(
+            mainAxisSize: fills ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [Flexible(child: content)],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// The red text action for destructive steps, kept away from frequent ones.
+/// A 48 pt text button: sheet "Cancel" (17/600 blue), "Forgot passcode?"
+/// (17/500). [fontSize] 15 with an [icon] gives the ".tlink" look.
+class UmoTextButton extends StatelessWidget {
+  const UmoTextButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = UmoColors.primary,
+    this.fontSize = 17,
+    this.weight = FontWeight.w600,
+    this.icon,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.semanticLabel,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Color color;
+  final double fontSize;
+  final FontWeight weight;
+  final IconData? icon;
+  final EdgeInsetsGeometry padding;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = onPressed == null ? UmoColors.disabledText : color;
+    return Pressable(
+      onTap: onPressed,
+      haptic: UmoHaptic.selection,
+      semanticLabel: semanticLabel ?? label,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        child: Padding(
+          padding: padding,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              if (icon != null) Icon(icon, size: 20, color: fg),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: UmoType.body.copyWith(
+                    fontSize: fontSize,
+                    height: (fontSize + 5) / fontSize,
+                    fontWeight: weight,
+                    color: fg,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The red text action for destructive steps, kept away from frequent ones
+/// (Settings "Sign out"): 48 pt, padding 0 16, icon 22, 17/22 500 #B91C1C.
 class UmoDestructiveLink extends StatelessWidget {
   const UmoDestructiveLink({
     super.key,
@@ -93,25 +310,125 @@ class UmoDestructiveLink extends StatelessWidget {
       onTap: onPressed,
       haptic: UmoHaptic.light,
       semanticLabel: label,
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            if (icon != null) Icon(icon, size: 22, color: UmoColors.danger),
-            ExcludeSemantics(
-              child: Text(
-                label,
-                style: UmoType.body.copyWith(
-                  color: UmoColors.danger,
-                  fontWeight: FontWeight.w500,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 8,
+            children: [
+              if (icon != null) Icon(icon, size: 22, color: UmoColors.danger),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: UmoType.bodyStrong.copyWith(color: UmoColors.danger),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// The canvas ring spinner: a faint track with one bright quarter, 800 ms a
+/// turn (2 s under Reduce Motion). Default 16 / 2 pt, #DBEAFE with #1D4ED8.
+class UmoSpinner extends StatefulWidget {
+  const UmoSpinner({
+    super.key,
+    this.size = 16,
+    this.strokeWidth = 2,
+    this.color = UmoColors.primaryPressed,
+    this.trackColor = UmoColors.spinnerTrack,
+  });
+
+  /// On a blue button: 20 / 2.5, white on 35% white.
+  const UmoSpinner.onBlue({super.key})
+    : size = 20,
+      strokeWidth = 2.5,
+      color = UmoColors.onPrimary,
+      trackColor = const Color(0x59FFFFFF);
+
+  final double size;
+  final double strokeWidth;
+  final Color color;
+  final Color trackColor;
+
+  @override
+  State<UmoSpinner> createState() => _UmoSpinnerState();
+}
+
+class _UmoSpinnerState extends State<UmoSpinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _turn = AnimationController(vsync: this);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _turn
+      ..duration = UmoMotion.reduced(context)
+          ? const Duration(seconds: 2)
+          : const Duration(milliseconds: 800)
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: RotationTransition(
+        turns: _turn,
+        child: CustomPaint(
+          size: Size.square(widget.size),
+          painter: _RingPainter(
+            stroke: widget.strokeWidth,
+            color: widget.color,
+            track: widget.trackColor,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({
+    required this.stroke,
+    required this.color,
+    required this.track,
+  });
+
+  final double stroke;
+  final Color color;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    canvas.drawArc(rect, 0, math.pi * 2, false, paint..color = track);
+    canvas.drawArc(
+      rect,
+      -math.pi * 3 / 4,
+      math.pi / 2,
+      false,
+      paint..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.color != color || old.track != track || old.stroke != stroke;
 }

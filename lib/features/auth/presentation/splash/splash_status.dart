@@ -65,36 +65,34 @@ class SplashErrorCard extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: SingleChildScrollView(
-        child: Semantics(
-          liveRegion: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              StateCard(
-                icon: offline
-                    ? Symbols.wifi_off_rounded
-                    : Symbols.cloud_off_rounded,
-                iconColor: offline ? UmoColors.textSecondary : UmoColors.danger,
-                title: offline ? l10n.noConnectionTitle : l10n.splashErrorTitle,
-                body: offline
-                    ? l10n.authNoConnectionSignInBody
-                    : (message ?? l10n.errorBody),
-                actionLabel: l10n.tryAgain,
-                onAction: onRetry,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            StateCard(
+              icon: offline
+                  ? Symbols.wifi_off_rounded
+                  : Symbols.cloud_off_rounded,
+              iconColor: offline ? UmoColors.textSecondary : UmoColors.danger,
+              title: offline ? l10n.noConnectionTitle : l10n.splashErrorTitle,
+              body: offline
+                  ? l10n.authNoConnectionSignInBody
+                  : (message ?? l10n.errorBody),
+              actionLabel: l10n.tryAgain,
+              onAction: onRetry,
+              liveRegion: true,
+            ),
+            Center(
+              child: AuthTextButton(
+                label: l10n.authSignOut,
+                onPressed: onSignOut,
+                color: AuthColors.onPrimary,
+                fontWeight: FontWeight.w600,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
               ),
-              Center(
-                child: AuthTextButton(
-                  label: l10n.authSignOut,
-                  onPressed: onSignOut,
-                  color: AuthColors.onPrimary,
-                  fontWeight: FontWeight.w600,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -66,7 +66,10 @@ final class DuplicateNumberFailure extends AuthFailure {
 }
 
 final class OtherFailure extends AuthFailure {
-  const OtherFailure([super.message]);
+  const OtherFailure([super.message, this.status]);
+
+  /// The HTTP status, so a screen can tell a 400 refusal from a 5xx.
+  final int? status;
 }
 
 AuthFailure classifyAuthError(
@@ -105,7 +108,7 @@ AuthFailure classifyAuthError(
     case AuthErrorContext.general:
       break;
   }
-  return OtherFailure(message);
+  return OtherFailure(message, status);
 }
 
 extension AuthFailureX on AuthFailure {

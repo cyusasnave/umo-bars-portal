@@ -188,6 +188,14 @@ class SessionController extends _$SessionController {
   /// session are dropped.
   int _generation = 0;
 
+  /// Bumped on every configuration read and business activation, so an older
+  /// read never overwrites a newer business.
+  int _configRead = 0;
+
+  /// Bumped by Lock now, so a configuration that lands afterwards never
+  /// reopens the app without the passcode.
+  int _locks = 0;
+
   @override
   SessionState build() {
     _expiredSub = ref
@@ -343,7 +351,6 @@ class SessionController extends _$SessionController {
       businessName: previous?.phone == username ? previous?.businessName : null,
     );
     await _profiles.write(profile);
-    _invalidateUserData();
 
     state = state.copyWith(
       profile: profile,
@@ -425,6 +432,8 @@ class SessionController extends _$SessionController {
   Future<void> loadConfigAndRoute() async {
     final generation = _generation;
     state = state.copyWith(stage: SessionStage.loadingConfig, error: null);
+    // Drops any recheck still running; this read always lands.
+    _configRead++;
     try {
       final resolved = await _resolve();
       if (generation != _generation) return;
@@ -438,12 +447,21 @@ class SessionController extends _$SessionController {
     }
   }
 
-  /// "Check again": reloads without the loading stage and returns where the
-  /// user now is. Throws [AuthFailure] and leaves the stage as it was.
+  /// "Check again", a business switch, resume and pull to refresh: reloads
+  /// without the loading stage and returns where the user now is. Throws
+  /// [AuthFailure] and leaves the stage as it was. A read that finishes after
+  /// Lock now, or after a newer read or activation started, is dropped.
   Future<SessionStage> recheckConfig() async {
     final generation = _generation;
+    final locks = _locks;
+    final read = ++_configRead;
     final resolved = await _resolve();
-    if (generation == _generation) await _apply(resolved);
+    if (generation == _generation &&
+        locks == _locks &&
+        read == _configRead &&
+        state.stage != SessionStage.locked) {
+      await _apply(resolved, read: read);
+    }
     return state.stage;
   }
 
@@ -480,16 +498,19 @@ class SessionController extends _$SessionController {
     await _apply(pending);
   }
 
+  /// POST activate only; throws [AuthFailure]. Use [BusinessSwitch.switchTo],
+  /// which then re-reads the configuration ([recheckConfig]); the new
+  /// business's menu loads before it is applied, its route scopes after.
   Future<void> activateBusiness(String businessId) async {
+    _configRead++;
     await _auth.activateBusiness(businessId);
-    _invalidateUserData();
-    await recheckConfig();
   }
 
   /// Shows Unlock over the app (cold start, ≥5 min away, or "Lock now").
   void lockNow() {
     if (state.stage == SessionStage.ready ||
         state.stage == SessionStage.staff) {
+      _locks++;
       state = state.copyWith(stage: SessionStage.locked, error: null);
     }
   }
@@ -525,7 +546,6 @@ class SessionController extends _$SessionController {
     } else {
       await _profiles.write(kept);
     }
-    _invalidateUserData();
     state = SessionState(
       stage: SessionStage.signedOut,
       profile: kept,
@@ -558,11 +578,39 @@ class SessionController extends _$SessionController {
     return _Resolved(_Route.ready, user, config);
   }
 
-  Future<void> _apply(_Resolved resolved) async {
+  /// [read] is the recheck's token: a newer read or activation drops it.
+  Future<void> _apply(_Resolved resolved, {int? read}) async {
     if (resolved.route == _Route.accountLocked) {
       await _enterAccountLocked(state.profile?.phone ?? '');
       return;
     }
+
+    // The menu and route scopes are kept per user and business
+    // (PermissionsOwner): after a sign-in or a switch (here or on the portal)
+    // nothing loaded for the previous user or business shows, even while the
+    // new owner's are still loading. Only a reload for the same owner keeps
+    // its last answer on screen. Route scopes follow the owner by themselves;
+    // the menu loads below, before the stage changes.
+    final previous = permissionsOwnerOf(
+      state.user?.id,
+      state.config?.activeBusiness?.id,
+    );
+    final next = permissionsOwnerOf(
+      resolved.user.id,
+      resolved.config?.activeBusiness?.id,
+    );
+    final generation = _generation;
+    final locks = _locks;
+    // Checked after every await: a sign-out, Lock now or a newer read may
+    // have landed meanwhile.
+    bool stale() =>
+        generation != _generation ||
+        locks != _locks ||
+        (read != null && read != _configRead);
+    if (resolved.route == _Route.ready && next != null) {
+      await _preloadMenu(next, changed: next != previous);
+    }
+    if (stale()) return;
 
     var profile = state.profile;
     final businessName = resolved.config?.activeBusiness?.name;
@@ -572,6 +620,7 @@ class SessionController extends _$SessionController {
         businessName != profile.businessName) {
       profile = profile.copyWith(businessName: businessName);
       await _profiles.write(profile);
+      if (stale()) return;
     }
 
     state = state.copyWith(
@@ -595,7 +644,6 @@ class SessionController extends _$SessionController {
     await ref.read(tokenStoreProvider).clear();
     final kept = phone.isEmpty ? null : CachedProfile(phone: phone);
     if (kept != null) await _profiles.write(kept);
-    _invalidateUserData();
     state = SessionState(
       stage: SessionStage.accountLocked,
       profile: kept,
@@ -620,9 +668,24 @@ class SessionController extends _$SessionController {
     return id == null || id.isEmpty ? null : id;
   }
 
-  void _invalidateUserData() {
-    ref.invalidate(menuTreeProvider);
-    ref.invalidate(routeScopesProvider);
+  /// The tab bar shows Admin only with READ under /administration: load
+  /// [owner]'s menu before Home opens so the bar doesn't jump from four tabs
+  /// to five. When [owner] has just become current ([changed]), a menu kept
+  /// from an earlier sign-in or visit to this business may be out of date,
+  /// so it is fetched again.
+  Future<void> _preloadMenu(
+    PermissionsOwner owner, {
+    required bool changed,
+  }) async {
+    final menu = menuTreeProvider(owner);
+    if (ref.exists(menu) && (changed || ref.read(menu).hasError)) {
+      ref.invalidate(menu);
+    }
+    try {
+      await ref.read(menu.future).timeout(const Duration(seconds: 8));
+    } catch (_) {
+      // Fail closed: no Admin tab until this owner's menu loads.
+    }
   }
 
   Future<void> _scheduleTimers() async {
@@ -693,8 +756,11 @@ class SessionController extends _$SessionController {
         final since = _backgroundedAt;
         _backgroundedAt = null;
         if (since == null || !state.hasSession) return;
-        if (DateTime.now().difference(since) >= _relockAfter) lockNow();
         unawaited(_scheduleTimers());
+        // A portal switch made while away is caught by Home's resume
+        // refresh (BusinessSwitch.sync); reading BusinessSwitch from here
+        // would be a circular dependency, as it watches this controller.
+        if (DateTime.now().difference(since) >= _relockAfter) lockNow();
       case AppLifecycleState.inactive || AppLifecycleState.detached:
         break;
     }

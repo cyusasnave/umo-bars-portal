@@ -1128,4 +1128,679 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get signUpPasscodeOfflineBody =>
       'Umubare w’ibanga ntiwabitswe. Reba Wi-Fi cyangwa data za telefoni, hanyuma wongere ugerageze.';
+
+  @override
+  String labelValueA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get retry => 'Ongera ugerageze';
+
+  @override
+  String get listLoadingMore => 'Turimo kuzana ibindi';
+
+  @override
+  String get listLoadMoreFailed => 'Ntibyashobotse kuzana ibindi.';
+
+  @override
+  String get discardPrompt => 'Hari ibyo wahinduye bitabitswe.';
+
+  @override
+  String get discardChanges => 'Reka ibyo wahinduye';
+
+  @override
+  String get keepEditing => 'Komeza uhindure';
+
+  @override
+  String get tabBarA11y => 'Iyobora rikuru';
+
+  @override
+  String get titleNewPurchase => 'Irangura rishya';
+
+  @override
+  String get titlePaymentMade => 'Ubwishyu bwatanzwe';
+
+  @override
+  String get titleClientLoans => 'Amadeni y’abakiriya';
+
+  @override
+  String get homeGreetingMorning => 'Mwaramutse';
+
+  @override
+  String get homeGreetingAfternoon => 'Mwiriwe';
+
+  @override
+  String get homeGreetingEvening => 'Mwiriwe';
+
+  @override
+  String homeGreetingNamed(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String homeSwitchBusinessA11y(String business) {
+    return '$business. Hindura ubucuruzi';
+  }
+
+  @override
+  String homeOutOfStockButtonA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Byashize mu bubiko, ibicuruzwa $count',
+      one: 'Byashize mu bubiko, igicuruzwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeQuickActionsA11y => 'Ibikorwa byihuse';
+
+  @override
+  String get homeQuickOpenTabsFirst => 'Komande';
+
+  @override
+  String get homeQuickOpenTabsSecond => 'zifunguye';
+
+  @override
+  String get homeQuickNewPurchaseFirst => 'Irangura';
+
+  @override
+  String get homeQuickNewPurchaseSecond => 'rishya';
+
+  @override
+  String get homeQuickPaymentMadeFirst => 'Ubwishyu';
+
+  @override
+  String get homeQuickPaymentMadeSecond => 'bwatanzwe';
+
+  @override
+  String get homeQuickClientLoansFirst => 'Amadeni';
+
+  @override
+  String get homeQuickClientLoansSecond => 'y’abakiriya';
+
+  @override
+  String get homeQuickOpenTabsA11y => 'Komande zifunguye';
+
+  @override
+  String homeQuickOpenTabsCountA11y(int count) {
+    return 'Komande zifunguye, $count';
+  }
+
+  @override
+  String get homeQuickNewPurchaseA11y => 'Irangura rishya';
+
+  @override
+  String get homeQuickPaymentMadeA11y => 'Andika ubwishyu bwatanzwe';
+
+  @override
+  String get homeQuickClientLoansA11y => 'Amadeni y’abakiriya';
+
+  @override
+  String get homeSalesTitleToday => 'Ibyagurishijwe uyu munsi';
+
+  @override
+  String get homeSalesTitleYesterday => 'Ibyagurishijwe ejo hashize';
+
+  @override
+  String get homeSalesTitle => 'Ibyagurishijwe';
+
+  @override
+  String get homeTotalSales => 'Igiteranyo cy’ibyagurishijwe';
+
+  @override
+  String get homePaid => 'Byishyuwe';
+
+  @override
+  String get homeCredits => 'Amadeni';
+
+  @override
+  String get homeCreditPayments => 'Amadeni yishyuwe';
+
+  @override
+  String homeFigureA11y(String label, String amount) {
+    return '$label, $amount. Erekana ibisobanuro';
+  }
+
+  @override
+  String get homePaymentMethods => 'Uburyo bwo kwishyura';
+
+  @override
+  String homeShareOfPaid(String share) {
+    return '$share by’ibyishyuwe';
+  }
+
+  @override
+  String homePaymentMethodsListA11y(String items) {
+    return 'Ukurikije uburyo bwo kwishyura: $items';
+  }
+
+  @override
+  String homePaymentMethodRowA11y(String name, String amount, String share) {
+    return '$name, $amount, $share by’ibyishyuwe. Erekana ibyiciro';
+  }
+
+  @override
+  String get homeNoPayments => 'Nta bwishyu bwakiriwe muri iki gihe';
+
+  @override
+  String get homeServers => 'Abaseriveri';
+
+  @override
+  String homeServerCredits(String amount) {
+    return 'Amadeni $amount';
+  }
+
+  @override
+  String homeServerSales(String amount) {
+    return 'Ibyagurishijwe $amount';
+  }
+
+  @override
+  String get homeNoSalesRecorded =>
+      'Nta byagurishijwe byanditswe muri iki gihe';
+
+  @override
+  String homeMinusA11y(String amount) {
+    return 'ukuyemo $amount';
+  }
+
+  @override
+  String homePlusA11y(String amount) {
+    return 'wongeyeho $amount';
+  }
+
+  @override
+  String get homeNoneA11y => 'nta na kimwe';
+
+  @override
+  String get homeLoadingA11y => 'Turimo kuzana imibare';
+
+  @override
+  String get homeEmptyTitleToday => 'Nta byagurishijwe uyu munsi';
+
+  @override
+  String get homeEmptyTitlePeriod => 'Nta byagurishijwe muri iki gihe';
+
+  @override
+  String get homeEmptyBody =>
+      'Ibyagurishijwe bigaragara hano uko abaseriveri bawe babyandika kuri POS: ibiteranyo, uburyo bwo kwishyura n’ibyo buri museriveri yinjije.';
+
+  @override
+  String get homeAddProducts => 'Ongeramo ibicuruzwa byawe';
+
+  @override
+  String get homeOfflineBody =>
+      'Umo ikeneye murandasi kugira ngo yerekane imibare yawe. Imibare ya mbere ntibikwa kuri iyi telefoni, bityo ntuzigera ukoresha imibare ishaje.';
+
+  @override
+  String get homeErrorTitle => 'Ntibyashobotse kuzana imibare yawe';
+
+  @override
+  String get homeErrorBody =>
+      'Seriveri ntiyasubije. Ibyagurishijwe byawe biri amahoro kuri POS; nta na kimwe cyatakaye.';
+
+  @override
+  String get homeRefreshFailedLead => 'Ntibyashobotse kuvugurura imibare yawe.';
+
+  @override
+  String get homeRefreshOfflineLead => 'Nta murandasi.';
+
+  @override
+  String get homeRefreshStaleBody =>
+      'Imibare iri hasi aha ishobora kuba itari iy’ubu.';
+
+  @override
+  String get homeCreditsServerTag => 'Umuseriveri';
+
+  @override
+  String get homeCreditsClientTag => 'Umukiriya';
+
+  @override
+  String get homeAllClientLoans => 'Amadeni yose y’abakiriya';
+
+  @override
+  String homeCreditLine(String server, String note) {
+    return '$server · $note';
+  }
+
+  @override
+  String get homeNoCredits => 'Nta madeni muri iki gihe';
+
+  @override
+  String get homeOutOfStockTitle => 'Byashize mu bubiko';
+
+  @override
+  String homeOutOfStockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibicuruzwa $count byashize.',
+      one: 'Igicuruzwa 1 cyashize.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePurchase => 'Rangura';
+
+  @override
+  String homePurchaseA11y(String product) {
+    return 'Rangura $product';
+  }
+
+  @override
+  String get homeOutOfStockEmpty => 'Nta gicuruzwa cyashize.';
+
+  @override
+  String get homeOutOfStockLoadFailed =>
+      'Ntibyashobotse kuzana ibicuruzwa byashize';
+
+  @override
+  String get periodSheetTitle => 'Igihe';
+
+  @override
+  String get periodQuickA11y => 'Ibihe byihuse';
+
+  @override
+  String get periodCustomRange => 'Igihe wihitiyemo';
+
+  @override
+  String get periodPickADate => 'Hitamo itariki';
+
+  @override
+  String get periodFrom => 'Kuva';
+
+  @override
+  String get periodTo => 'Kugeza';
+
+  @override
+  String get periodDate => 'Itariki';
+
+  @override
+  String get periodYear => 'Umwaka';
+
+  @override
+  String get periodMonth => 'Ukwezi';
+
+  @override
+  String get periodDay => 'Umunsi';
+
+  @override
+  String get periodAnyYear => 'Umwaka uwo ari wo wose';
+
+  @override
+  String get periodAnyDay => 'Umunsi uwo ari wo wose';
+
+  @override
+  String get periodFromDateA11y => 'Itariki itangira';
+
+  @override
+  String get periodToDateA11y => 'Itariki irangira';
+
+  @override
+  String periodUnavailableA11y(String value) {
+    return '$value, ntibishoboka';
+  }
+
+  @override
+  String periodLabel(String name, String span) {
+    return '$name · $span';
+  }
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String periodButtonA11y(String name, String span) {
+    return 'Igihe: $name, $span. Hindura igihe';
+  }
+
+  @override
+  String periodButtonCustomA11y(String span) {
+    return 'Igihe: $span. Hindura igihe';
+  }
+
+  @override
+  String periodShowRange(String span, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'iminsi $count',
+      one: 'umunsi 1',
+    );
+    return 'Erekana $span · $_temp0';
+  }
+
+  @override
+  String periodUseDate(String date) {
+    return 'Koresha $date';
+  }
+
+  @override
+  String get periodApplyFilters => 'Shyiraho iyungurura';
+
+  @override
+  String get periodToday => 'Uyu munsi';
+
+  @override
+  String get periodYesterday => 'Ejo hashize';
+
+  @override
+  String get periodLast7Days => 'Iminsi 7 ishize';
+
+  @override
+  String get periodLast30Days => 'Iminsi 30 ishize';
+
+  @override
+  String get periodThisWeek => 'Iki cyumweru';
+
+  @override
+  String get periodThisMonth => 'Uku kwezi';
+
+  @override
+  String get periodLastMonth => 'Ukwezi gushize';
+
+  @override
+  String get periodThisYear => 'Uyu mwaka';
+
+  @override
+  String get periodLastYear => 'Umwaka ushize';
+
+  @override
+  String get periodAllTime => 'Igihe cyose';
+
+  @override
+  String get periodAll => 'Byose';
+
+  @override
+  String dateWeekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Mbe',
+      'tue': 'Kab',
+      'wed': 'Gtu',
+      'thu': 'Kan',
+      'fri': 'Gnu',
+      'sat': 'Gnd',
+      'sun': 'Cyu',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateWeekdayLong(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Kuwa mbere',
+      'tue': 'Kuwa kabiri',
+      'wed': 'Kuwa gatatu',
+      'thu': 'Kuwa kane',
+      'fri': 'Kuwa gatanu',
+      'sat': 'Kuwa gatandatu',
+      'sun': 'Ku cyumweru',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateMonthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'jan': 'Mut',
+      'feb': 'Gas',
+      'mar': 'Wer',
+      'apr': 'Mat',
+      'may': 'Gic',
+      'jun': 'Kam',
+      'jul': 'Nya',
+      'aug': 'Kan',
+      'sep': 'Nze',
+      'oct': 'Ukw',
+      'nov': 'Ugu',
+      'dec': 'Uku',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateMonthLong(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'jan': 'Mutarama',
+      'feb': 'Gashyantare',
+      'mar': 'Werurwe',
+      'apr': 'Mata',
+      'may': 'Gicurasi',
+      'jun': 'Kamena',
+      'jul': 'Nyakanga',
+      'aug': 'Kanama',
+      'sep': 'Nzeri',
+      'oct': 'Ukwakira',
+      'nov': 'Ugushyingo',
+      'dec': 'Ukuboza',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dateDayLabel(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String dateDayMonthYear(String day, String month, String year) {
+    return '$day $month $year';
+  }
+
+  @override
+  String get settingsBackToHome => 'Subira Ahabanza';
+
+  @override
+  String get settingsBusiness => 'Ubucuruzi';
+
+  @override
+  String settingsActiveBusinesses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Iriho · ubucuruzi $count',
+      one: 'Iriho · ubucuruzi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSwitch => 'Hindura';
+
+  @override
+  String get settingsYourBusiness => 'Ubucuruzi bwawe';
+
+  @override
+  String get settingsLanguage => 'Ururimi';
+
+  @override
+  String get settingsAppVersion => 'Verisiyo ya porogaramu';
+
+  @override
+  String get settingsSecurity => 'Umutekano';
+
+  @override
+  String get settingsChangePassword => 'Hindura ijambo ry’ibanga';
+
+  @override
+  String get settingsChangePasscode => 'Hindura umubare w’ibanga';
+
+  @override
+  String get settingsLockNow => 'Funga ubu';
+
+  @override
+  String settingsRoleLine(String role, String phone) {
+    return '$role · $phone';
+  }
+
+  @override
+  String get signOutTitle => 'Gusohoka?';
+
+  @override
+  String get signOutBody =>
+      'Uzakenera nimero ya telefoni n’ijambo ry’ibanga kugira ngo wongere winjire kuri iyi telefoni.';
+
+  @override
+  String get roleBusinessOwner => 'Nyir’ubucuruzi';
+
+  @override
+  String get roleManager => 'Umuyobozi';
+
+  @override
+  String get roleCashier => 'Kasiye';
+
+  @override
+  String get roleSuperAdministrator => 'Umuyobozi mukuru';
+
+  @override
+  String get roleSupportStaff => 'Abafasha';
+
+  @override
+  String get switchBusinessTitle => 'Hindura ubucuruzi';
+
+  @override
+  String get switchBusinessListA11y => 'Ubucuruzi';
+
+  @override
+  String switchBusinessToast(String name) {
+    return 'Ubu urareba $name';
+  }
+
+  @override
+  String switchBusinessFailed(String name) {
+    return 'Ntibyashobotse kujya kuri $name. Ongera ugerageze.';
+  }
+
+  @override
+  String switchBusinessOffline(String name) {
+    return 'Nta murandasi. Uracyareba $name.';
+  }
+
+  @override
+  String switchBusinessUnavailable(String name) {
+    return '$name ntikikubonekera.';
+  }
+
+  @override
+  String get switchBusinessLoadFailed =>
+      'Ntibyashobotse kuzana ubucuruzi bwawe';
+
+  @override
+  String languageToast(String language) {
+    return 'Umo ubu iri mu $language';
+  }
+
+  @override
+  String get changePasswordBackA11y => 'Subira ku Igenamiterere';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Andika ijambo ry’ibanga ukoresha ubu, hanyuma uhitemo irindi rishya.';
+
+  @override
+  String get changePasswordCurrentLabel => 'Ijambo ry’ibanga ukoresha ubu';
+
+  @override
+  String get changePasswordWrongCurrent =>
+      'Iryo si ijambo ry’ibanga ukoresha ubu. Rirebe wongere ugerageze.';
+
+  @override
+  String get changePasswordSave => 'Bika ijambo ry’ibanga rishya';
+
+  @override
+  String get changePasswordSaving => 'Turimo kubika';
+
+  @override
+  String get changePasswordDone => 'Byarangiye';
+
+  @override
+  String get changePasswordToast =>
+      'Ijambo ry’ibanga ryahinduwe. Rikoreshe ubutaha winjira.';
+
+  @override
+  String get changePasswordOffline =>
+      'Ijambo ry’ibanga rishya ntiriramo kubikwa. Reba Wi-Fi cyangwa data za telefoni, hanyuma wongere ugerageze.';
+
+  @override
+  String get changePasscodeCurrentTitle => 'Andika umubare w’ibanga';
+
+  @override
+  String get changePasscodeCurrentSubtitle =>
+      'Imibare 4 ukoresha ubu, kuri iyi porogaramu no kuri POS.';
+
+  @override
+  String get changePasscodeNewTitle => 'Hitamo umubare w’ibanga mushya';
+
+  @override
+  String get changePasscodeNewSubtitle =>
+      'Uhinduka no kuri POS, kuri wowe gusa.';
+
+  @override
+  String get changePasscodeToast =>
+      'Umubare w’ibanga wahinduwe. Uwukoreshe no kuri POS.';
+
+  @override
+  String get changePasscodeWrongCurrent =>
+      'Uwo si umubare w’ibanga ukoresha ubu. Ongera uwandike.';
+
+  @override
+  String get changePasscodeSameAsOld =>
+      'Hitamo umubare w’ibanga utandukanye n’uwo ukoresha ubu.';
+
+  @override
+  String get changePasscodeFailed =>
+      'Ntibyashobotse guhindura umubare w’ibanga. Ongera ugerageze.';
+
+  @override
+  String get changePasscodeOffline =>
+      'Nta murandasi. Umubare w’ibanga ntiwabitswe.';
+
+  @override
+  String get passcodeConfirmA11y => 'Emeza ukoresheje umubare w’ibanga';
+
+  @override
+  String get passcodeWrong => 'Umubare w’ibanga si wo. Ongera ugerageze.';
+
+  @override
+  String get homeServerSalesLine => 'Ibyagurishijwe';
+
+  @override
+  String get homeOutOfStockLoadingA11y => 'Turimo kuzana ibicuruzwa byashize';
+
+  @override
+  String get switchBusinessNoConnectionBody =>
+      'Umo ikeneye murandasi kugira ngo izane ubucuruzi bwawe. Reba Wi-Fi cyangwa data za telefoni.';
+
+  @override
+  String get switchBusinessLoadingA11y => 'Turimo kuzana ubucuruzi bwawe';
+
+  @override
+  String authPasswordRuleNotMet(String rule) {
+    return '$rule, ntibiraba';
+  }
+
+  @override
+  String get changePasswordFailedLead =>
+      'Ntibyashobotse guhindura ijambo ry’ibanga.';
+
+  @override
+  String get changePasswordFailedBody => 'Nta cyahindutse. Ongera ugerageze.';
+
+  @override
+  String get homeOutOfStockRefreshFailedLead =>
+      'Ntibyashobotse kuvugurura ibicuruzwa byashize.';
+
+  @override
+  String get homeOutOfStockStaleBody =>
+      'Uru rutonde rushobora kuba rutari urw’ubu.';
 }

@@ -1,0 +1,662 @@
+{
+ "meta": {
+  "milestone": "M2 Home and Settings (Canvas 2)",
+  "written": "2026-11-30",
+  "sources": [
+   "portal = umo-pos-bars-portal at main a583312 (== origin/main). Every 'portal:' file:line below is relative to its root.",
+   "core = umo-pos-service origin/main a31d158 (the local checkout is behind; read with git show). 'core:' paths are relative to src/main/java/com/umopos/.",
+   "admin = umo-pos-administration origin/main e2f724e (local HEAD a10f584 is behind). 'admin:' paths are relative to src/main/java/com/umopos/administration/.",
+   "auth = MANERA-CONNECT/authentication-service main (gh api, pushed 2026-11-28). 'auth:' paths are relative to src/main/java/com/maneraconnect/authentication/.",
+   "authz = MANERA-CONNECT/authorization-service main (gh api). 'authz:' paths are relative to src/main/java/com/maneraconnect/authorization/.",
+   "app = umo-bars-portal on feature/home (M0 + M1 merged, 15a94f8). 'app:' paths are relative to lib/."
+  ],
+  "scope": "Every call Home and Settings make, as the portal makes them, plus the two the approved canvas adds (open-tabs count, and the scope checks behind the Home buttons). Auth calls already in design/m1/contract.json are repeated here only for what M2 needs (Settings rows, Lock now)."
+ },
+ "conventions": [
+  "Gateway prefixes: /core -> umo-pos-service (context-path /core), /administration -> umo-pos-administration, /auth -> authentication-service, /access -> authorization-service. One base URL (API_BASE_URL).",
+  "Every call carries 'Authorization: Bearer <access token>' and 'Accept-Language: en|fr|rw' (portal: api/elements/axiosInstance.ts:17-27; app: core/api/interceptors/app_headers_interceptor.dart:4). umo-pos-service and umo-pos-administration ignore Accept-Language (no MessageSource or LocaleContextHolder anywhere); authentication-service does not read it on these endpoints; authorization-service uses it only for resource names. Server messages therefore come back in English.",
+  "Success envelope: {message, data, count?, pagination?, metadata?}. core and admin serialise with default-property-inclusion NON_NULL, so null fields are OMITTED, not sent as null; auth uses NON_EMPTY, so update-password/passcode return only {message}.",
+  "Error body from all three Spring services: {status, error, message} (core: common/exception/GlobalExceptionHandler.java:34-75; auth: common/exception/GlobalExceptionHandler.java). ApiException keeps its status and message. Any other exception becomes 500 with the raw Java message, so a malformed query value on core (for example startDate=28/11/2026) is a 500, not a 400. The portal shows error.message as-is (axiosInstance.ts:34-53).",
+  "Business scope: no X-Business-Id header. core resolves the business from the user's assignment marked active (core: common/service/BusinessService.java:36-45, 59-83). core still honours X-Business-Id when sent (common/utils/RequestBusiness.java:14), so the app must never send it.",
+  "Pagination object (core and admin): {pageNumber 1-based, pageSize, last, totalPages, totalElements, size, number 0-based, numberOfElements, first, empty, sort, paged, unpaged} (core: common/utils/PaginationUtils.java:29-45). Top-level 'count' is the number of items on THIS page, never the total.",
+  "Amounts are Java BigDecimal written as JSON numbers; they can carry decimals (12000, 12000.5, 3333.33). Parse as num. Dates: LocalDate 'yyyy-MM-dd'; Instant ISO-8601 UTC ('2026-11-28T22:00:00Z'); admin audit dates 'yyyy-MM-dd HH:mm:ss' in the caller's zone; business cutoffTime 'HH:mm'."
+ ],
+ "endpoints": [
+  {
+   "id": "businessDay",
+   "use": "Works out 'Today' and 'Yesterday' for the period button and its presets.",
+   "method": "GET",
+   "path": "/core/business-day",
+   "query": "none",
+   "headers": "Authorization, Accept-Language",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Business day retrieved successfully', data: {...}}",
+    "fields": {
+     "cutoffTime": "string 'HH:mm'. The active business's cutoff, stored with an offset and converted to the caller's zone at the current instant. '00:00' = plain calendar days.",
+     "timezone": "string. The JWT 'timezone' claim (IANA id, e.g. 'Africa/Kigali'). When the token has no claim the server uses ZoneOffset.UTC, whose id is the literal 'Z', so expect 'Z' and treat it as UTC.",
+     "currentBusinessDate": "string 'yyyy-MM-dd'. The business date of 'now' on the server.",
+     "windowStart": "Instant, inclusive start of currentBusinessDate (cutoff on that date, in the zone).",
+     "windowEnd": "Instant, exclusive end (cutoff on the next date)."
+    },
+    "portalReads": "cutoffTime and timezone only. It recomputes currentBusinessDate itself every 60 s and ignores currentBusinessDate/windowStart/windowEnd (portal: provider/business-day.provider.tsx:24, 80-104; lib/business-day.ts:150-161, 209-220)."
+   },
+   "errors": [
+    "401: missing or expired token (gateway/auth).",
+    "404 'No active business found': the user has no active, non-deleted business assignment (core: common/service/BusinessService.java:41-44).",
+    "403 'Business is not assigned to the current user': only if X-Business-Id is sent.",
+    "Portal: errors are ignored. Until the call succeeds (or when it fails) it uses cutoff '00:00' and the JWT timezone claim, then UTC (business-day.provider.tsx:95-99; lib/business-day.ts:31-33, 111-113)."
+   ],
+   "portalCalls": [
+    "provider/business-day.provider.tsx:80 (once per dashboard-layout mount; SWR revalidates on window focus and reconnect; no polling).",
+    "Consumed by app/(dashboard)/dashboard/page.tsx:39-51 (default period) and components/global/AdvancedDatePicker.tsx:320-322 (presets and today marker)."
+   ],
+   "server": [
+    "core: configuration/business_day/BusinessDayConfigurationController.java:21-25",
+    "core: configuration/business_day/BusinessDayConfigurationService.java (mapToResponse)",
+    "core: common/service/BusinessDayService.java:40-120 (zone(), currentBusinessDate, windowOf, cutoffOf, cutoffIn, static businessDateOf)",
+    "core: common/utils/TimezoneUtils.java:34-56 (zone = JWT timezone claim, UTC fallback)"
+   ],
+   "app": "MISSING: no request, model or business-day util yet (BUILD_PLAN lists 'utils/business day (/core/business-day + JWT timezone)').",
+   "notes": [
+    "The zone is the USER's (JWT claim), not the business's. Switching business changes cutoffTime but not timezone.",
+    "A simpler, equivalent app rule: take currentBusinessDate from the response and refetch when now >= windowEnd (the server already applied the cutoff and DST rules). Either way 'Yesterday' = currentBusinessDate - 1 day."
+   ]
+  },
+  {
+   "id": "dailyReport",
+   "use": "Every figure on Home: the sales card (Total sales, Paid, Credits, Credit payments), their sheets, payment methods and servers.",
+   "method": "GET",
+   "path": "/core/report/daily-report",
+   "query": {
+    "startDate": "optional 'yyyy-MM-dd', inclusive business date",
+    "endDate": "optional 'yyyy-MM-dd', inclusive business date",
+    "rules": [
+     "Filters vouchers by voucher_date BETWEEN startDate AND endDate. voucher_date is a LocalDate holding the business date (night), so these are business dates, not calendar days or instants.",
+     "Both omitted -> the server's current business date for the active business. Only startDate -> endDate = startDate. Only endDate -> startDate = endDate. startDate after endDate -> silently swapped (core: reporting/service/DailyReport.java:51-68).",
+     "Any range length is accepted (This year, Last year). No pagination: one response holds everything.",
+     "The portal always sends both (app/(dashboard)/dashboard/page.tsx:56-63), formatted from local-midnight Dates (components/dashboard/dashboard.types.ts:115-125)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Daily report retrieved successfully', data: {daily_report: {...}}}. Note the extra 'daily_report' key inside data. Every field is snake_case.",
+    "fields": {
+     "start_date": "string 'yyyy-MM-dd' (the range used, after defaulting and swapping). Omitted only when there is no active business and no dates were sent.",
+     "end_date": "string 'yyyy-MM-dd', same rule.",
+     "credit_category": "string, OMITTED when the business has no credit category (or it was deleted). Its presence switches the whole report into 'credit-category mode' (see below).",
+     "totals": {
+      "sales": "number: paid + credit (bill values).",
+      "total": "number: sales + other_income. The portal's Total card shows THIS (totals.total ?? totals.sales).",
+      "paid": "number: money received on the period's bills.",
+      "credit": "number: still owed on the period's credit bills.",
+      "loan_payments": "number: recouvrement, i.e. payments on credit bills from earlier nights.",
+      "other_income": "number: receipts recorded under an other-income category.",
+      "paid_with_loans": "number: paid + loan_payments + other_income. The Paid figure.",
+      "presence": "Always all seven, zeros when empty (DailyReport.java:94-102, 115-133)."
+     },
+     "categories[]": {
+      "name": "string; 'Other' (English literal) when a product has no category.",
+      "sales": "number",
+      "paid": "number; in credit-category mode it can be NEGATIVE on the credit category.",
+      "loan_payments": "number, ONLY in credit-category mode (else omitted).",
+      "paid_with_loans": "number, ONLY in credit-category mode (else omitted).",
+      "order": "By category creation order (the business's product_category.created_on), 'Other' last. Not by amount (DailyReport.java:626-640)."
+     },
+     "servers[]": {
+      "name": "string: the user's full name, else the creator_name kept on the voucher, else 'Unknown server'.",
+      "paid": "number: money received on this server's bills.",
+      "loans": "number: recouvrement this server took in.",
+      "categories": "Share[] {name, amount}. By-items mode: paid split by category. Credit-category mode: same list as to_hand_in_categories (signed).",
+      "sales": "number, ONLY in credit-category mode: value of the server's bills.",
+      "sales_categories": "Share[], ONLY in credit-category mode.",
+      "credit": "number, ONLY in credit-category mode: still owed on the server's credit bills.",
+      "to_hand_in": "number, ONLY in credit-category mode: paid + loans (what the server hands in). Can be negative.",
+      "to_hand_in_categories": "Share[] (signed), ONLY in credit-category mode.",
+      "order": "Busiest first: by (bill values + loans) descending (DailyReport.java:437)."
+     },
+     "ledgers[]": {
+      "name": "string: the payment account's ledger name, else 'Unknown account'.",
+      "amount": "number: money received into it (cash sales, same-night payments on credit bills, recouvrement, other income). Lines under 0.005 are skipped.",
+      "categories": "Share[]. By-items mode: split by category, recouvrement under the literal category 'Recouvrement', other income under its own category. Credit-category mode: always [] (which method paid which category is unknown).",
+      "order": "By amount descending."
+     },
+     "other_income[]": "Share[] {name, amount}: other income by category, category order.",
+     "credit_holders[]": {
+      "name": "string: the client's name, else the party name typed on the bill, else 'Unknown client'.",
+      "is_server": "boolean: the client's phone matches an assigned staff member's phone (suffix match on 6+ digits).",
+      "amount": "number: the holder's total still owed from this period.",
+      "credits": "[] {server: string, amount: number, note?: string}. note = the bill's description, omitted when blank or a legacy 'TAB-xxx' label. In the order the credits were given.",
+      "order": "By amount descending."
+     }
+    },
+    "creditCategoryMode": "When credit_category is present: every other category gets the full value of its items; the credit and the recouvrement sit on the credit category; categories carry loan_payments and paid_with_loans; servers carry sales/credit/to_hand_in; ledgers carry no categories (DailyReport.java:363-395, 397-467, 476-518).",
+    "portalReads": [
+     "Total card: totals.total ?? totals.sales; breakdown = categories with sales > 0 as {name, sales}, then each other_income line (components/dashboard/daily-report-summary.tsx:40, 45-48, 69-84).",
+     "Paid card: totals.paid_with_loans. Breakdown by-items mode = categories with paid > 0 as {name, paid}, then 'Credit Payments' = totals.loan_payments when > 0, then other_income lines. Credit-category mode = categories with |paid_with_loans| >= 0.005 as {name, paid_with_loans} (can be negative), then other_income lines (daily-report-summary.tsx:49-64, 111-120).",
+     "Credits card: totals.credit; sheet = credit_holders (button only when there is at least one holder); 'View all' links to /reports/client-loans (daily-report-summary.tsx:86-99). In the sheet each holder shows name + Server/Client tag (is_server), then one line per credit 'server · note' with its amount ONLY when the holder has more than one credit, then a Total line = holder.amount (components/dashboard/credits.tsx:45-88).",
+     "Credit Payments card: totals.loan_payments, no breakdown (daily-report-summary.tsx:101-109).",
+     "By Server, by-items mode: name, one column per category (servers[].categories), a 'Credit Payments' column only when some server has loans > 0, Total = paid (components/dashboard/by-server.tsx:62-127).",
+     "By Server, credit-category mode: name, Total = sales, Credits = credit, Credit Payments = loans, Paid = to_hand_in (red when < 0); zeros show as a dash; a per-category Paid split (to_hand_in_categories) only when more than one category name appears across servers (by-server.tsx:139-215, 259-276).",
+     "By Payment Method: name, one column per category (ledgers[].categories), Total = amount (components/dashboard/by-payment-method.tsx:28-89).",
+     "Not read anywhere: start_date, end_date, totals.paid, totals.other_income, totals.sales (only as the fallback for total), servers[].sales_categories, categories[].loan_payments."
+    ]
+   },
+   "errors": [
+    "401: missing or expired token.",
+    "No active business is NOT an error: 200 with the empty report (all totals 0, every list []) (DailyReport.java:52-55).",
+    "404 'No active business found': only in the odd state where the user's only active assignment points at a deleted business.",
+    "500 with Spring's conversion message (\"Method parameter 'startDate': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'...\") for a malformed or impossible date. Always send zero-padded yyyy-MM-dd.",
+    "Portal: DataChecker replaces the whole report with a red box: heading = error.error (e.g. 'Internal Server Error') or 'Error!', text = error.message (components/global/DataChecker.tsx:41-53). This happens even when figures from the previous period are on screen, because the error branch wins over keepPreviousData (page.tsx:124-130)."
+   ],
+   "portalCalls": [
+    "app/(dashboard)/dashboard/page.tsx:56-69 (useFetchData with keepPreviousData: true; the SWR key is the URL, so a new period refetches).",
+    "While refetching with figures on screen the summary dims to 70% (page.tsx:76; daily-report-summary.tsx:67). First load shows DashboardSkeleton (page.tsx:126-128).",
+    "SWR defaults (no SWRConfig in the repo): revalidate on window focus and on reconnect, 2 s dedupe, no polling."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:331-340",
+    "core: reporting/service/DailyReport.java:51-133 (getReport, build, empty), 136-257 (queries), 340-532 (categories, servers, ledgers, credit holders), 600-640 (shares and ordering)",
+    "core: reporting/dto/DailyReportResponse.java (all @JsonProperty snake_case names)"
+   ],
+   "permission": "None. The portal's middleware skips the permission check for /dashboard (lib/permissions/route-config.ts:3-7, proxy.ts:30-32) and the endpoint has no scope check.",
+   "app": "MISSING: request, models (Totals, Category, Share, Server, Ledger, CreditHolder, Credit) and provider. Parse every list as possibly empty and every credit-mode field as possibly absent.",
+   "notes": [
+    "Final vouchers only (SALES, CREDIT_SALES, RECEIPT). Open tabs, unsettled bills and loan payments awaiting confirmation are not in it.",
+    "The English literals 'Other', 'Recouvrement', 'Unknown account', 'Unknown server', 'Unknown client' come from the server untranslated; the portal shows them as-is.",
+    "Share of paid for a payment-method row (Canvas 2) = ledger.amount / totals.paid_with_loans, arithmetic on returned values. An over-paid credit bill makes Σ ledgers slightly exceed paid_with_loans, so shares can add up past 100% by a hair; guard against divide-by-zero when paid_with_loans is 0."
+   ]
+  },
+  {
+   "id": "outOfStockAlerts",
+   "use": "The out-of-stock button on Home (dot + count for screen readers) and its sheet.",
+   "method": "GET",
+   "path": "/core/report/out-of-stock-alerts",
+   "query": {
+    "page": "1-based, default 1",
+    "size": "default 10. The portal sends size=10 and grows page on scroll.",
+    "rules": [
+     "page < 1 or size < 1 -> 500 (PageRequest IllegalArgumentException, e.g. 'Page size must not be less than one'). Never send size=0.",
+     "The server loads ALL alerts, then slices the page in memory (core: reporting/service/ClientDashboard.java:549-642)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Out of stock alerts retrieved successfully', data: StockAlert[], count: <items on this page>, pagination: {...}}",
+    "fields": {
+     "product": "string: product name, or for a variant with its own stock the VARIANT's name only (product_variant.name).",
+     "productId": "uuid string",
+     "productVariantId": "uuid string, OMITTED for simple products and for parent products listed because a variant derives its stock from them.",
+     "productCode": "string (product or variant code).",
+     "productImage": "string, OMITTED when none: the variant's image, else the product's (stored URL as uploaded)."
+    },
+    "pagination": "pageNumber (1-based) AND number (0-based) are both sent; read pageNumber, last and totalElements. The badge total is pagination.totalElements, not count.",
+    "selection": "Products that are for sale, not SERVICE or COMBO, have opening stock, and stock_quantity <= 0; variants that keep their own stock are listed separately. Ordered by stock ascending (most negative first); ties have no fixed order, so de-duplicate by productId + productVariantId when appending pages. No quantity field is sent.",
+    "portalReads": "data[].product, productId, productVariantId; pagination.last and totalElements. productCode and productImage are typed but not rendered (components/partials/header/out-of-stock-alerts.tsx:31-49, 280-303)."
+   },
+   "errors": [
+    "401: missing or expired token.",
+    "No active business -> 200 with an empty page (totalElements 0, last true).",
+    "500 for page/size < 1.",
+    "Portal: first-load error shows 'Unable to load stock alerts' / 'Please try again' + Retry inside the popover; a later page error shows 'Unable to load more products' + Retry (out-of-stock-alerts.tsx:243-263, 313-325). But totalItems falls back to items.length (0) on a first-load error, and the button returns null at 0 (line 142-147), so in practice the button disappears on error."
+   ],
+   "portalCalls": [
+    "components/partials/header/out-of-stock-alerts.tsx:64-71 (`/core/report/out-of-stock-alerts?page=${page}&size=10`), scroll paging 106-122, merge by `${productId}-${productVariantId ?? 0}` 53-54 and 84-100.",
+    "Badge shows totalElements, '99+' above 99 (out-of-stock-alerts.tsx:170-174). Empty list copy: 'No out of stock products' / 'All products are currently in stock' (264-277).",
+    "Purchase button -> /inventory/purchases/new?productId=<id>[&productVariantId=<id>] (out-of-stock-alerts.tsx:124-135). In the app that is Canvas 4's PurchaseForm prefilled (M4).",
+    "Refetch (back to page 1) via refetchOutOfStockAlerts (api/elements/outOfStockAlerts.ts:26-29), called after: purchase create/complete (components/forms/voucher/AddPurchaseVoucherForm.tsx:1090), purchase drafts (components/purchases/purchase-drafts-table.tsx:96; app/(dashboard)/inventory/purchases/page.tsx:155), supplier return delete (app/(dashboard)/inventory/supplier-returns/page.tsx:137), purchase return (components/forms/shop/AddPurchaseReturnForm.tsx:170), sale return (AddSaleReturnForm.tsx:206), stock adjustments (AddStockAdjustmentBulkForm.tsx:161, AddStockCountForm.tsx:201, StockAdjustmentListPage.tsx:114), sale edit (components/forms/voucher/EditSalesForm.tsx:158)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:342-351",
+    "core: reporting/service/ClientDashboard.java:86-93, 549-642",
+    "core: reporting/dto/ClientDashboardResponse.java (StockAlert)",
+    "core: common/utils/ResponseUtils.java (paginatedResponse: count = content.size())"
+   ],
+   "permission": "Rendered only with CREATE on /inventory/purchases: <Authorizer route='/inventory/purchases' routePermission='create'> (components/partials/header/index.tsx:27-29). The Authorizer renders the children while the scope check is pending or failed (components/global/Authorizer.tsx:38-48), i.e. it fails open. The endpoint itself has no scope check.",
+   "app": "MISSING: request + StockAlert model + provider. Paged<T>/Pagination exist (core/api/paged.dart); its comment 'The out-of-stock report sends number instead' (paged.dart:12) is inaccurate: core sends both, and the existing pageNumber-first fallback is the right order.",
+   "notes": [
+    "Scope is the active business only (findByUserIdAndIsActiveTrue keeps exactly one assignment active after activate)."
+   ]
+  },
+  {
+   "id": "routeScopes",
+   "use": "Hides Home buttons the user may not use: the out-of-stock button (portal), and on the canvas the 'All client loans' link and quick actions.",
+   "method": "GET",
+   "path": "/access/resource/alias/scopes",
+   "query": {
+    "alias": "the portal route, e.g. /inventory/purchases"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Granted scopes retrieved successfully', data: string[]}",
+    "fields": {
+     "data": "scope names granted to the user on that resource, e.g. ['READ','CREATE','UPDATE','DELETE']. An unknown alias -> [] (authz: resource/ResourceService.java:178-182)."
+    }
+   },
+   "errors": [
+    "401: missing or expired token. Portal: a failed or pending check renders the gated element anyway (Authorizer.tsx:38-41)."
+   ],
+   "portalCalls": [
+    "provider/permission.provider.tsx:86-112 (useCheckRoutePermission: data.some(s => s.includes(PERMISSION))).",
+    "Home uses it once: alias /inventory/purchases, CREATE (header/index.tsx:27)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:94-99"
+   ],
+   "canvasUses": [
+    "Out-of-stock button, sheet and Purchase: CREATE on /inventory/purchases (portal parity; Canvas 2 hides it while pending instead of failing open).",
+    "Credits sheet 'All client loans' link: READ on /reports/client-loans (Canvas 2 Specs).",
+    "Quick actions, if gated (the portal has no Home quick actions; these mirror the portal's page gates): Open tabs READ /orders; New purchase CREATE /inventory/purchases (app/(dashboard)/inventory/purchases/page.tsx:446); Payment made CREATE /finance/payments-made (app/(dashboard)/finance/payments-made/new/page.tsx:15); Client loans READ /reports/client-loans."
+   ],
+   "app": "EXISTS: core/permissions/permissions_requests.dart:14 GetRouteScopesRequest, permissions_providers.dart:22 routeScopes(alias) (upper-cased Set; exact membership, the portal uses substring includes). Invalidated on business switch (core/session/session_controller.dart:623-626)."
+  },
+  {
+   "id": "userConfiguration",
+   "use": "Business name in the greeting/switcher, currency code for every amount, whether Switch business shows, role flags.",
+   "method": "GET",
+   "path": "/administration/user/configuration",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'User configuration settings retrieved successfully', data: {...}}",
+    "fieldsUsedInM2": {
+     "activeBusiness.name": "Welcome/greeting business line and the switcher label (portal: hooks/useActiveBusinessBranding.ts:10-15 falls back to 'Umo POS').",
+     "activeBusiness.currency.code": "Prefix of every amount (app/(dashboard)/dashboard/page.tsx:35-37). If absent the portal prints the number with no code.",
+     "activeBusiness.id": "Marks the current business in the switch list (components/forms/shop/ManageActiveBusiness.tsx:51-55).",
+     "activeBusiness.logo": "Branding (useActiveBusinessBranding.ts:11-13).",
+     "assignedToMultipleBusinesses": "Switch business is shown only when true (ManageActiveBusiness.tsx:27-30, 58).",
+     "hasActiveBusiness": "Welcome subtitle choice on the portal (components/dashboard/dashboard-welcome.tsx:20-22); the canvas drops the subtitle.",
+     "cashier": "Portal profile menu: cashiers get a 'change credentials' item that toggles a modal nothing renders (components/partials/header/profile-info.tsx:61-96)."
+    },
+    "serverFacts": [
+     "assignedToMultipleBusinesses = more than one assignment to a non-deleted business; assignedToBusiness = at least one (admin: common/integration/user/configuration/UserConfigurationService.java).",
+     "activeBusiness = the business of the most recently updated active assignment; any lookup failure is swallowed and gives hasActiveBusiness false with activeBusiness omitted.",
+     "canCreateConfigurations is the same role check as businessOwner.",
+     "Business shape: see businessesForUser."
+    ]
+   },
+   "errors": [
+    "401 -> session expired (M1). 500 'Failed to verify if the user is assigned to a business. ...' when the assignment query fails."
+   ],
+   "portalCalls": [
+    "app/(dashboard)/dashboard/page.tsx:30-32; components/forms/shop/ManageActiveBusiness.tsx:23-25; contexts/UserConfigProvider.tsx (SWR dedupes them into one request)."
+   ],
+   "app": "EXISTS: features/auth/data/auth_requests.dart:34 UserConfigurationRequest; core/session/user_config.dart (UserConfig, Business with currency, cutoffTime, creditCategoryName); held in SessionState.config. Nothing missing for M2."
+  },
+  {
+   "id": "businessesForUser",
+   "use": "The Switch business sheet.",
+   "method": "GET",
+   "path": "/administration/business/user",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: \"Current user's businesses retrieved successfully\", data: Business[]}",
+    "fields": {
+     "id": "uuid string",
+     "name": "string (the only field the portal shows)",
+     "logo": "string URL, omitted when none",
+     "businessType": "string, e.g. 'BAR', omitted when null",
+     "registrationNumber, address, contactEmail, contactPhone": "strings",
+     "momoCode, momoName": "strings, omitted when null",
+     "cutoffTime": "string 'HH:mm' in the caller's zone",
+     "currency": "{id, code, name, isDefault}",
+     "creditCategoryId, creditCategoryName": "omitted when not set",
+     "createdBy, createdOn ('yyyy-MM-dd HH:mm:ss', caller zone), lastUpdatedBy, lastUpdatedOn, deleted (false)": "audit fields"
+    },
+    "list": "Every assignment of the user to a non-deleted business, active one included, in repository order (not sorted). Items carry NO 'active' flag and NO per-business role: the current one is userConfig.activeBusiness.id."
+   },
+   "errors": [
+    "401. Portal: errors are stored in context and never shown; the switcher then has no items (provider/business.selection.provider.tsx:54-55)."
+   ],
+   "portalCalls": [
+    "provider/business.selection.provider.tsx:42-62 (once on dashboard-layout mount; a single business is auto-selected).",
+    "components/forms/shop/ManageActiveBusiness.tsx:71-83, 91-117: rows show business.name with a check on the current one; on screens under 604 px the button shows the name's acronym."
+   ],
+   "server": [
+    "admin: business/BusinessController.java:88-93",
+    "admin: business/BusinessService.java:166-174",
+    "admin: business/Business.java, common/entity/BaseEntity.java, business/currency/Currency.java"
+   ],
+   "app": "EXISTS: auth_requests.dart:43 BusinessesForUserRequest; auth_repository.dart:51 businessesForUser(); auth_models.dart:82 BusinessSummary {id, name, logo}. Enough for the sheet."
+  },
+  {
+   "id": "activateBusiness",
+   "use": "Switch business.",
+   "method": "POST",
+   "path": "/administration/business/activate/{businessId}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "{} (empty JSON object)",
+   "response": {
+    "envelope": "{message: 'Business activated for current user successfully', data: BusinessAssignment}",
+    "fields": {
+     "data": "{id, business: Business, userId, active: true, createdBy, createdOn, ...}. Nothing in it is needed: success is the 200."
+    },
+    "serverEffect": "Sets every other active assignment of the user to inactive, then this one active (admin: business/assignment/BusinessAssignmentService.java:95-119). Every later core/admin call is scoped to the new business."
+   },
+   "errors": [
+    "404 'Business with identifier <id> does not exist in our system' (deleted or unknown).",
+    "404 'Business is not assigned to the current user'.",
+    "401.",
+    "Portal: any error -> toast 'Error activating business' (hard-coded English, server message dropped) (ManageActiveBusiness.tsx:41-44)."
+   ],
+   "portalCalls": [
+    "components/forms/shop/ManageActiveBusiness.tsx:32-49: API.post(..., {}); success -> window.location.reload() (every query refetches, the period resets to Today). Picking the business already active does nothing (96-99). The button is disabled while the call runs or config loads (67)."
+   ],
+   "server": [
+    "admin: business/BusinessController.java:57-62"
+   ],
+   "afterSwitchRefetch": [
+    "/administration/user/configuration (name, currency, flags)",
+    "/core/business-day (the cutoff is per business; the zone stays the user's)",
+    "/core/report/daily-report for the period (the canvas keeps the period; the portal resets to Today by reloading)",
+    "/core/report/out-of-stock-alerts page 1",
+    "the open-tabs count",
+    "/access/resource/type/MENU and alias scopes (already invalidated by the app)"
+   ],
+   "app": "EXISTS: auth_requests.dart:52 ActivateBusinessRequest; session_controller.dart:483-487 activateBusiness() -> invalidates menu + scopes, then recheckConfig(). MISSING: the M2 providers (business day, daily report, stock alerts, open count) must also be invalidated, e.g. by watching config.activeBusiness.id or adding them to _invalidateUserData (session_controller.dart:623-626)."
+  },
+  {
+   "id": "openTabsCount",
+   "use": "The count on the Open tabs quick action (Canvas 2/Live app: 'Open tabs, 5'). Not on the portal's Home; the portal shows these drafts on /orders.",
+   "method": "GET",
+   "path": "/core/voucher/sales/draft",
+   "query": {
+    "status": "ORDER_PLACED (open tabs). BILLED = paid tabs.",
+    "businessDateTo": "currentBusinessDate. The portal's Orders 'Today' sends only businessDateTo, so open tabs from earlier nights are counted too (components/orders/order-period.ts:21-28).",
+    "businessDateFrom": "not sent for Today",
+    "page": "1",
+    "size": "1 (count only)"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Sale drafts retrieved successfully', data: SaleDraft[], count, pagination}",
+    "fields": {
+     "pagination.totalElements": "the open-tab count"
+    }
+   },
+   "errors": [
+    "401. No active business -> empty page (totalElements 0). size < 1 -> 500."
+   ],
+   "portalCalls": [
+    "components/orders/draft-orders-table.tsx:277-285 (DataTable adds page, size, search: components/table/data-table.tsx:183-197)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:538-549",
+    "core: voucher/sale_draft/SaleDraftService.java:99-116 (sorted businessDate desc nulls last, referenceNo desc)"
+   ],
+   "permission": "READ on /orders, if the action is gated.",
+   "app": "MISSING (M3 adds the drafts list; M2 needs only this count request).",
+   "notes": [
+    "App-only figure allowed by the api-only rule: a count from size=1 + totalElements with the list's own filters."
+   ]
+  },
+  {
+   "id": "updatePassword",
+   "use": "Settings > Change password (full screen).",
+   "method": "PATCH",
+   "path": "/auth/user/update-password",
+   "query": "none",
+   "headers": "Authorization",
+   "body": {
+    "currentPassword": "string",
+    "newPassword": "string",
+    "confirmationPassword": "string"
+   },
+   "response": {
+    "envelope": "{message: 'Password updated successfully'} (no data).",
+    "serverEffect": "Checks currentPassword against the stored hash, then saves the new one (auth: user/UserService.java:101-106, 267-271). Existing access and refresh tokens keep working; other devices are not signed out."
+   },
+   "errors": [
+    "400 'Wrong current password'.",
+    "400 validation, FIRST violation only (order not guaranteed when several fail; auth GlobalExceptionHandler takes getAllErrors().get(0)): 'Current password is required' / 'New password is required' / 'Confirmation password is required' (@NotNull only, so an empty string passes these), the env text INVALID_PASSWORD_MESSAGE when newPassword fails the env PASSWORD_REGEX (@ValidPassword), 'New password and confirmation password do not match' (@AssertTrue) (auth: user/dto/UpdatePasswordRequest.java; common/annotation/ValidPassword.java).",
+    "401/403: token missing or invalid.",
+    "Portal: FormError shows error.message under the form (components/forms/ChangePasswordForm.tsx:301)."
+   ],
+   "portalCalls": [
+    "components/forms/ChangePasswordForm.tsx:53-55 usePatchData('/auth/user/update-password'); 98-100 patch(form values as typed).",
+    "Client schema: each field min(1): 'current password is required', 'new password is required', 'confirmation password is required'. No length, regex or match check (ChangePasswordForm.tsx:17-25).",
+    "Success: toast 'password updated successfully!', reset the form, router.push('/dashboard') or close the modal (65-75).",
+    "Entry: profile menu 'change credentials' -> /auth/change-password for non-cashiers (components/partials/header/profile-info.tsx:61-79; app/(onboarding)/auth/change-password/page.tsx)."
+   ],
+   "server": [
+    "auth: user/UserController.java:68-75"
+   ],
+   "app": "EXISTS: auth_requests.dart:220 UpdatePasswordRequest; auth_repository.dart:150 updatePassword() with AuthErrorContext.general, so every refusal is OtherFailure(server message) to show under the field as Canvas 2 says."
+  },
+  {
+   "id": "updatePasscode",
+   "use": "Settings > Change passcode (keypad sheet: current -> new -> again). The passcode is the same one the POS uses.",
+   "method": "PATCH",
+   "path": "/auth/user/update-passcode",
+   "query": "none",
+   "headers": "Authorization",
+   "body": {
+    "currentPasscode": "string",
+    "newPasscode": "string",
+    "confirmationPasscode": "string"
+   },
+   "response": {
+    "envelope": "{message: 'Passcode updated successfully'} (no data).",
+    "serverEffect": "Checks currentPasscode (PBKDF2 with the stored salt), then stores the new one with a fresh salt (auth: user/UserService.java:108-122, 273-283). No server check on length, digits, or new != current."
+   },
+   "errors": [
+    "400 'Wrong current passcode' (400, not 401, so it does not trip the app's refresh interceptor).",
+    "400 'No passcode set for this user'.",
+    "400 validation (first only): 'Current passcode is required' / 'New passcode is required' / 'Confirmation passcode is required' (@NotNull) / 'New passcode and confirmation passcode do not match' (@AssertTrue) (auth: user/dto/UpdatePasscodeRequest.java).",
+    "500 'Failed to derive PBKDF2 hash' (inferred from the code): a legacy passcode stored without a salt makes PBEKeySpec throw. Verify accepts such passcodes through a fallback encoder, update does not.",
+    "Portal: inline passcodeError = error.message, else 'an error occurred. please try again.' (ChangePasswordForm.tsx:89-96, 344-346). The dots are NOT cleared on a server error; the user presses clear (restart at step 1) or backspace."
+   ],
+   "portalCalls": [
+    "components/forms/ChangePasswordForm.tsx:57-63 usePatchData('/auth/user/update-passcode').",
+    "Steps verify -> create -> confirm, 4 digits each, auto-advance 300 ms after the 4th (103-152). The current passcode is NOT checked before the new one is typed; the server checks it on submit.",
+    "Client checks before sending (154-186): new === confirm else 'new passcodes do not match. please try again.' (confirm cleared); current !== new else 'new passcode must be different from the old passcode.' (back to create, new and confirm cleared).",
+    "Step copy (224-246): 'verify your old passcode' / 'enter your current 4-digit passcode'; 'create new passcode' / 'enter a new 4-digit passcode'; 'confirm your new passcode' / 're-enter your new passcode'.",
+    "Success: toast 'passcode updated successfully!', clear, router.push('/dashboard') (77-87)."
+   ],
+   "server": [
+    "auth: user/UserController.java:87-94"
+   ],
+   "app": "EXISTS: auth_requests.dart:237 UpdatePasscodeRequest; auth_repository.dart:162 updatePasscode() (general context)."
+  },
+  {
+   "id": "verifyPasscode",
+   "use": "Lock now -> Canvas 1's Unlock screen (M1 flow, reused).",
+   "method": "POST",
+   "path": "/auth/passcode/verify/{userId}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": {
+    "passcode": "string"
+   },
+   "response": {
+    "envelope": "{message: 'Passcode verified successfully'}"
+   },
+   "errors": [
+    "401 'Invalid passcode'.",
+    "401 'Passcode login not available for this user' (no passcode set).",
+    "400 'Passcode field is required' (@NotBlank).",
+    "500 'User not found' (UsernameNotFoundException is not mapped to 404) (auth: auth/AuthenticationService.java:268-271, 459-462, 516-536)."
+   ],
+   "portalCalls": [
+    "components/authentication/check-password/index.tsx:26-67 (portal has no Lock now; this is its confirm-action dialog). See design/m1/contract.json."
+   ],
+   "server": [
+    "auth: auth/AuthenticationController.java:218-225"
+   ],
+   "app": "EXISTS: auth_requests.dart:165 VerifyPasscodeRequest; SessionController.lockNow() (session_controller.dart:490-495) and unlock() (360-399) with the 5-try lock-out."
+  },
+  {
+   "id": "loggedInUser",
+   "use": "Greeting first name and the Settings header (already loaded at session start).",
+   "method": "GET",
+   "path": "/auth/user/logged-in-user",
+   "fieldsForM2": {
+    "firstName": "Greeting 'Good evening, <firstName>' (app: auth_models.dart:48 LoggedInUser.firstName).",
+    "fullName": "Settings header name and initials (the portal uses the JWT fullName claim: lib/auth-token.ts:98-116; profile-info.tsx:31-42).",
+    "username": "The phone (the JWT 'sub' claim is the same value: auth security/JwtService.java:83). Neither LoggedInUser nor JwtClaims parses it today; CachedProfile.phone (typed at sign-in) already holds it.",
+    "role / authorities": "Settings role line. The portal shows authorities[0] with '_' replaced by spaces (profile-info.tsx:26); JwtClaims.authorities exists in the app."
+   },
+   "app": "EXISTS (M1). Optional: add username/sub if the phone should not come from CachedProfile."
+  }
+ ],
+ "clientOnly": [
+  {
+   "row": "Language",
+   "portal": "No API. components/partials/header/language.tsx:18-31 offers en, rw, fr with flags; choosing one stores it in the zustand 'language-store' in localStorage (store/index.ts:246-255, default 'en') and reloads the page after 100 ms (language.tsx:45-53). The dictionary loads client-side with an 'en' fallback (provider/language.provider.tsx:51-84). Every later request carries Accept-Language (axiosInstance.ts:24-27).",
+   "app": "EXISTS: core/l10n/locale_controller.dart (saved in prefs), AppHeadersInterceptor reads it per request, and the welcome language sheet (features/auth/presentation/welcome/language_sheet.dart). No server call; refetching on change is not needed for data (servers ignore the header)."
+  },
+  {
+   "row": "App version",
+   "portal": "Not on the portal.",
+   "app": "Build info (package_info), e.g. '1.0.0 (12)'. No API."
+  },
+  {
+   "row": "Lock now",
+   "portal": "Not on the portal.",
+   "app": "SessionController.lockNow() (session_controller.dart:490-495): tokens stay; Unlock verifies with POST /auth/passcode/verify/{userId}."
+  },
+  {
+   "row": "Sign out",
+   "portal": "No API call. 'log out' -> clearAuthToken() removes access_token, refresh_token and the cookie, then window.location.replace('/') (profile-info.tsx:97-103; hooks/useAuth.ts:92-115). Nothing revokes the refresh token on the server.",
+   "app": "EXISTS: SessionController.signOut() (session_controller.dart:514-536) clears the tokens and keeps only the phone for Sign in."
+  },
+  {
+   "row": "Greeting",
+   "portal": "'Welcome to <business name>' plus a subtitle (components/dashboard/dashboard-welcome.tsx:14-25).",
+   "app": "Canvas: time-of-day greeting from the device clock + firstName, business switcher under it. No API beyond user/configuration and logged-in-user."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Home load order",
+   "steps": [
+    "Already in the session: user/configuration (currency code, business name, flags), logged-in-user, JWT claims, menu + scopes.",
+    "1. GET /core/business-day -> Today = currentBusinessDate (or recomputed from cutoffTime + timezone).",
+    "2. In parallel: GET /core/report/daily-report?startDate=&endDate= for the period; GET /core/report/out-of-stock-alerts?page=1&size=10 (only with CREATE on /inventory/purchases); the open-tabs count; GET /access/resource/alias/scopes for the gated buttons.",
+    "The portal does not wait for business-day: it renders with cutoff 00:00 + the token zone, so with a non-midnight cutoff the first daily-report can be for the calendar date and a second request follows once business-day arrives. The app should wait for step 1 (or call daily-report with no dates and read start_date back) to avoid showing the wrong night first."
+   ]
+  },
+  {
+   "name": "Period -> startDate/endDate (presets from components/global/AdvancedDatePicker.tsx:236-298, anchored on the business date)",
+   "steps": [
+    "Today: start = end = currentBusinessDate (default; app/(dashboard)/dashboard/page.tsx:41-51; dashboard.types.ts:131-151).",
+    "Yesterday: start = end = currentBusinessDate - 1 day.",
+    "Last 7 days: start = today - 6, end = today.",
+    "Last 30 days: start = today - 29, end = today.",
+    "This month: 1st of today's month -> LAST day of the month (future days included).",
+    "Last month: 1st -> last day of the previous month.",
+    "This year: 1 Jan -> 31 Dec of today's year (future days included).",
+    "Last year: 1 Jan -> 31 Dec of the previous year.",
+    "Custom: any start/end the user picks. The portal sets no maxDate (default '9999-12-31', AdvancedDatePicker.tsx:307); Canvas 2 greys dates after the business date. Presets still send the portal's month/year ends above, which give the same figures.",
+    "Query values are 'yyyy-MM-dd' business dates, inclusive at both ends. The selected period persists only in page state; leaving the page or reloading returns to Today.",
+    "Portal labels: a preset shows its translated name only ('Last 7 days'); a custom single day 'Nov 28, 2026'; a custom range 'Nov 22 – Nov 28, 2026' (dashboard-period-filter.tsx:45-70; page.tsx:86-96). Canvas 2 adds the dates to every label ('Today · Sat 28/11')."
+   ]
+  },
+  {
+   "name": "Today / business day rules",
+   "steps": [
+    "A business day starts at the business's cutoff and lasts until the same time the next day; with a 06:00 cutoff a sale at 01:30 on 23/10 belongs to 22/10. Cutoff 00:00 = calendar days (core: common/service/BusinessDayService.java; portal: lib/business-day.ts:1-11).",
+    "Zone = the JWT 'timezone' claim (user's), else UTC. The server returns it as 'timezone'; 'Z' means UTC.",
+    "businessDateOf(now) = the local date in the zone, minus one day when the local time is before the cutoff (lib/business-day.ts:150-161).",
+    "The portal re-evaluates every 60 s (business-day.provider.tsx:24, 84-87), so Today rolls over at the cutoff and the default period's query key changes, which refetches the report. A user-picked period does not move.",
+    "Recommended app rule: keep currentBusinessDate and windowEnd from /core/business-day; when the clock passes windowEnd (check on a 60 s tick and on resume), refetch business-day and, if the period is Today/Yesterday, the report."
+   ]
+  },
+  {
+   "name": "Refresh triggers",
+   "steps": [
+    "Portal: SWR revalidates daily-report, business-day and stock alerts on window focus and reconnect; a period change refetches daily-report; Today rolls at the cutoff; stock alerts also refetch after purchases, returns, stock adjustments and sale edits; business switch and language change reload the whole page.",
+    "Canvas 2: pull to refresh, coming back to the app, a new period or business. Figures stay on screen at 70% until new ones arrive; an error keeps them with an inline notice (the portal replaces them)."
+   ]
+  },
+  {
+   "name": "Switch business",
+   "steps": [
+    "Shown only when userConfig.assignedToMultipleBusinesses (otherwise the business shows without Switch).",
+    "List = GET /administration/business/user; current = userConfig.activeBusiness.id; picking the current one does nothing.",
+    "POST /administration/business/activate/{id} with {} -> on 200 refetch everything in afterSwitchRefetch (the app does this in place with a skeleton and a toast naming the business; the portal reloads the page).",
+    "On error: the portal toasts 'Error activating business'; the server message is one of the two 404s above."
+   ]
+  },
+  {
+   "name": "Change password",
+   "steps": [
+    "PATCH /auth/user/update-password {currentPassword, newPassword, confirmationPassword}.",
+    "No client rule beyond required fields on the portal; the server's PASSWORD_REGEX (env, value unknown) is the real rule, so show the server message under the field. 'Both passwords match' live check is UI only (the server repeats it).",
+    "200 -> toast, back. Tokens stay valid."
+   ]
+  },
+  {
+   "name": "Change passcode",
+   "steps": [
+    "Collect current, new, confirm (4 digits each, keypad).",
+    "Client checks as on the portal: new === confirm; current !== new.",
+    "PATCH /auth/user/update-passcode {currentPasscode, newPasscode, confirmationPasscode}. 'Wrong current passcode' (400) means going back to the first step.",
+    "Changes the POS passcode too (same auth user)."
+   ]
+  }
+ ],
+ "formatting": [
+  "Portal money: formatCurrency(amount, code) (lib/utils.ts:205-236): null/''/NaN -> 'CODE 0'; whole numbers -> en-US grouping, no decimals ('RWF 1,284,500'); fractional -> exactly 2 decimals ('RWF 1,250.50'); negatives -> 'RWF -2,200'.",
+  "App money: formatMoney (core/utils/money.dart) rounds to whole units and writes '−RWF 2,200'. It differs from the portal for fractional amounts (rounded instead of 2 decimals) and for the sign position. The daily report can return fractional amounts (category splits use 2 decimals when amounts have cents).",
+  "Empty-state copy on the portal: 'No credits in this period' (credits.tsx:34), 'No sales recorded in this period' (by-server.tsx:76, 162), 'No payments received in this period' (by-payment-method.tsx:46)."
+ ],
+ "appStatus": {
+  "exists": [
+   "Dio client, envelope decoders, Paged<T>/Pagination, refresh-and-replay, Accept-Language interceptor (core/api).",
+   "UserConfig + Business + Currency (core/session/user_config.dart) in SessionState.config.",
+   "Requests + repository methods: logged-in-user, user/configuration, business/user, business/activate, passcode verify, update-password, update-passcode (features/auth/data).",
+   "SessionController: activateBusiness, lockNow, unlock, signOut (core/session/session_controller.dart).",
+   "Route scopes + menu (core/permissions).",
+   "Locale controller + language sheet (core/l10n, features/auth/presentation/welcome/language_sheet.dart).",
+   "formatMoney / formatCount (core/utils/money.dart)."
+  ],
+  "missing": [
+   "GET /core/business-day request, model and the business-day util (Today/Yesterday, rollover).",
+   "GET /core/report/daily-report request + snake_case models (all credit-mode fields optional) + provider keyed by (business id, startDate, endDate).",
+   "GET /core/report/out-of-stock-alerts request + StockAlert model + paged provider (size 10, de-dupe by productId+productVariantId).",
+   "Open-tabs count request (GET /core/voucher/sales/draft?status=ORDER_PLACED&businessDateTo=..&page=1&size=1).",
+   "Invalidation of the new M2 providers on business switch (session_controller.dart:623-626 covers only menu and scopes).",
+   "The phone for the Settings header if CachedProfile.phone is not used (LoggedInUser.username or JwtClaims 'sub' are not parsed).",
+   "App version (package_info) if not already a dependency."
+  ]
+ },
+ "gotchas": [
+  "TOTAL SALES: Canvas 2 Specs says 'Total sales = totals.sales', but the portal's Total card shows totals.total ?? totals.sales, i.e. sales PLUS other income, and lists other_income lines in its breakdown. The Paid breakdown also ends with other_income lines. To match the portal use totals.total and append other_income to both breakdowns.",
+  "SERVER ROWS: servers[].credit exists only in credit-category mode. In by-items mode the API has no per-server credit, so a server 'credits' meta line (Canvas 2 Specs) cannot be filled there; the portal shows only paid by category, Credit Payments (loans) and Total (paid).",
+  "credit_category, servers[].sales/credit/to_hand_in/sales_categories/to_hand_in_categories and categories[].loan_payments/paid_with_loans are OMITTED (not null) outside credit-category mode, because core serialises NON_NULL. In credit-category mode ledgers[].categories is always [].",
+  "In credit-category mode Paid lines and a server's Paid (to_hand_in) can be negative; the portal paints negatives red.",
+  "The out-of-stock 'count' is the page's item count; the total is pagination.totalElements. pageNumber is 1-based, number is 0-based; both are present.",
+  "page or size below 1 on any core list (out-of-stock, drafts) is a 500, and a malformed date on daily-report is a 500 carrying Spring's conversion message, because core's error handler maps every non-ApiException to 500. Validate on the phone.",
+  "business-day 'timezone' is 'Z' (not 'UTC' or an IANA id) when the token has no timezone claim.",
+  "The zone is the user's (JWT), the cutoff is the business's. After a business switch refetch business-day.",
+  "Portal presets This month / This year run to the end of the month/year, past today; the picker has no maxDate.",
+  "Server-side English literals in report data: 'Other', 'Recouvrement' (a ledger category in by-items mode), 'Unknown account', 'Unknown server', 'Unknown client'. The portal shows them untranslated.",
+  "Order: categories by creation order with Other last; servers by activity; ledgers and credit holders by amount. Re-sorting by amount (Canvas 2 breakdown bars) is a UI choice.",
+  "A credit holder's per-credit amounts show only when the holder has more than one credit; with one credit only the Total line carries the amount (credits.tsx:72-75).",
+  "Out-of-stock variants are named by the variant name only, and no stock quantity is sent.",
+  "Portal error handling the canvas does not copy: a daily-report error replaces figures already on screen; a stock-alert error makes the button vanish (totalItems falls back to 0); an activation error is a fixed English toast; the 'Reset' button compares translated labels, so in rw it can stay visible on Today.",
+  "Wrong passcode on verify is a 401, so in the app each wrong Unlock try triggers a token refresh and one replay before failing (RefreshTokenInterceptor). If the refresh is refused, onSessionExpired signs the user out. Wrong CURRENT passcode/password on the update endpoints is a 400 and does not do this.",
+  "update-password does not revoke tokens: the app stays signed in and other devices too.",
+  "update-passcode probably fails with 500 'Failed to derive PBKDF2 hash' for a legacy salt-less passcode that verify still accepts.",
+  "The Switch business list has no per-business role: the Live app's 'Owner' / 'Manager' subtitle under each business has no API source (roles are global JWT authorities).",
+  "Accept-Language changes nothing in core/admin/auth responses; server messages stay English in fr and rw."
+ ],
+ "openQuestions": [
+  "Total sales hero: totals.total (portal parity, includes other income) or totals.sales (Canvas 2 Specs)? Recommended: totals.total.",
+  "Server row meta line in by-items mode: drop it (no per-server credit in the API) or show Credit payments (loans) instead?",
+  "Switch business row subtitle: the API has no per-business role; show nothing, or the business address/type?",
+  "Open tabs count period: Orders' Today rule (businessDateTo = today, so earlier nights' open tabs count) or only tonight (businessDateFrom = businessDateTo = today)? Recommended: Orders' rule, so the count matches the list it opens.",
+  "Home 'new business' state: the portal has no such state. A possible trigger within the api-only rule is GET /core/product?page=1&size=1 -> totalElements == 0; otherwise show the normal zero report.",
+  "Quick actions: hide those the user lacks scopes for (READ /orders, CREATE /inventory/purchases, CREATE /finance/payments-made, READ /reports/client-loans), or show them and let the target screen refuse?",
+  "Money with decimals: keep the app's whole-unit rounding or match the portal's 2 decimals for fractional amounts?"
+ ]
+}

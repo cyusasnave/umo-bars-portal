@@ -45,6 +45,80 @@ abstract final class AuthColors {
   static const welcomeSubtitle = Color(0xFFD7DCF0);
 }
 
+/// The colours the onboarding widgets take from their surroundings: Canvas
+/// 1's slate [auth] look, or the zinc [app] look of the in-app forms built
+/// from them (Canvas 2 Change password). Widgets read it with [of]; without
+/// an [AuthPaletteScope] they keep the auth look.
+@immutable
+final class AuthPalette {
+  const AuthPalette._({
+    required this.inApp,
+    required this.text,
+    required this.textSecondary,
+    required this.fieldBorder,
+    required this.placeholder,
+    required this.backButtonShadow,
+    required this.filledRuleTick,
+  });
+
+  static const auth = AuthPalette._(
+    inApp: false,
+    text: AuthColors.text,
+    textSecondary: AuthColors.textSecondary,
+    fieldBorder: AuthColors.fieldBorder,
+    placeholder: AuthColors.placeholder,
+    backButtonShadow: [
+      BoxShadow(color: Color(0x240F172A), spreadRadius: 0.5),
+      BoxShadow(color: Color(0x140F172A), offset: Offset(0, 4), blurRadius: 14),
+    ],
+    filledRuleTick: false,
+  );
+
+  /// On the page background (UmoPage) with zinc neutrals.
+  static const app = AuthPalette._(
+    inApp: true,
+    text: UmoColors.text,
+    textSecondary: UmoColors.textSecondary,
+    fieldBorder: UmoColors.textTertiary,
+    placeholder: UmoColors.textTertiary,
+    backButtonShadow: UmoShadow.backButton,
+    filledRuleTick: true,
+  );
+
+  final bool inApp;
+  final Color text;
+
+  /// Labels, subtitles, the eye and rules not met yet.
+  final Color textSecondary;
+
+  /// Field border and leading icon.
+  final Color fieldBorder;
+  final Color placeholder;
+  final List<BoxShadow> backButtonShadow;
+
+  /// A met rule shows a filled check_circle (Canvas 2) instead of the
+  /// outlined one (Canvas 1).
+  final bool filledRuleTick;
+
+  static AuthPalette of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AuthPaletteScope>()?.palette ??
+      auth;
+}
+
+class AuthPaletteScope extends InheritedWidget {
+  const AuthPaletteScope({
+    super.key,
+    required this.palette,
+    required super.child,
+  });
+
+  final AuthPalette palette;
+
+  @override
+  bool updateShouldNotify(AuthPaletteScope oldWidget) =>
+      palette != oldWidget.palette;
+}
+
 abstract final class AuthType {
   static const _family = 'Inter';
   static const _tabular = [FontFeature.tabularFigures()];
