@@ -1,0 +1,98 @@
+[
+ {
+  "name": "core-ui-kit",
+  "owns": "lib/core/theme/{tokens,type,motion}.dart; lib/core/widgets/{top_bar,umo_sheet,toast,umo_button,state_views,pressable,scaffolds,hub}.dart; new lib/core/widgets/{rows,avatar,count_badge,chips,umo_alert,async_body,inline_notice,expandable_row,figures,share_bar,paged_list}.dart; new lib/core/exception/offline.dart; lib/core/utils/{money,initials}.dart",
+  "scope": "Fix the M0 drift:\n- top bar columns 104 pt;\n- sheet top inset 64 pt, grabber #D4D4D8, close disc 32 pt #E4E4E7;\n- toast replaces the previous one, 200 ms in/out, 12 pt rise, shadow, custom bottom offset;\n- count badge at -3/-3, #EF4444, page-colour ring;\n- Pressable release 150 ms;\n- QuickAction semantic label and wrapping labels.\n\nExtend showUmoSheet:\n- optional title;\n- header-less keypad variant;\n- sticky keyboard-aware footer;\n- builder with ScrollController for paged lists;\n- Reduce Motion fade.\n\nAdd to UmoButton: compact (48/r14), pill (40/r20) and tinted kinds, loadingLabel and AuthSpinner.\n\nAdd shared widgets:\n- UmoListRow, UmoGroupedCard, UmoChoiceRow, UmoSectionHeader (caps variant);\n- InitialsAvatar (neutral, profile, business tones);\n- CountBadge with pop;\n- StatusChip;\n- showUmoAlert;\n- AsyncBody (keeps last data dimmed to 70%, inline notice on error) and InlineNotice;\n- isOfflineError (timeouts and no-response errors only);\n- ExpandableRow;\n- FigureTile/FigureGrid/DashedDivider/MoneyText (figures-change motion);\n- ShareBar;\n- PagedList.\n\nUtils: NaN-safe formatMoney; initialsOf.\n\nStateCard compact variant; ErrorStateView copy overrides.",
+  "dependsOn": []
+ },
+ {
+  "name": "core-plumbing",
+  "owns": "lib/core/router/{app_router.dart,app_router.g.dart,placeholder_screens.dart}; lib/core/widgets/tab_shell.dart; lib/core/session/{session_controller.dart,session_controller.g.dart}; new lib/core/session/active_business.dart (+.g); new lib/core/utils/{app_version.dart (+.g),greeting.dart}; lib/core/l10n/arb/app_{en,fr,rw}.arb + lib/core/l10n/generated/*; creates stubs then hands them over: lib/features/home/presentation/home_screen.dart, lib/features/settings/presentation/{settings_screen,change_password_screen,change_passcode_sheet,business_sheet,language_sheet}.dart",
+  "scope": "Routes and shell:\n- Routes.settings '/settings' and Routes.changePassword '/settings/change-password' on the root navigator;\n- exempt '/settings' from the staff redirect;\n- placeholder routes for purchaseNew (productId/productVariantId), paymentMadeNew and clientLoans;\n- gear on the staff Home placeholder;\n- Admin tab gating: hide the item, keep 5 branches, map indexes, redirect /admin*; preload the menu tree;\n- tab re-tap scrolls to the top.\n\nSession:\n- activeBusinessId, currencyCode and myBusinesses providers;\n- BusinessSwitch notifier with a switching state, strict order (activate, recheckConfig, invalidate business-scoped providers), failure handling, and no stale name over new data;\n- re-read the configuration on resume and on pull to refresh, to catch a switch made elsewhere;\n- Sign out stays M1's signOut() (lands on Sign in with the phone filled; owner decision 4, no Welcome flag).\n\nAlso:\n- app version and greeting helpers;\n- ALL M2 ARB keys up front (en verbatim from the canvas, fr/rw drafts, weekday/month names), then run gen-l10n;\n- stub screens and sheet entry points with fixed signatures.",
+  "dependsOn": []
+ },
+ {
+  "name": "date-and-period",
+  "owns": "new lib/core/business_day/{business_day_request.dart,business_day.dart,business_day_provider.dart (+.g)}; new lib/core/utils/{dates.dart,period.dart}; new lib/core/widgets/date_picker/{date_picker_sheet,preset_tiles,range_card,date_wheels,period_button}.dart",
+  "scope": "Business day:\n- GET /core/business-day;\n- T = currentBusinessDate;\n- rollover when now >= windowEnd, checked on a 60 s tick (paused in the background), on resume, on refresh and after a switch;\n- fallback reads start_date from daily-report.\n\nFormatting:\n- date formatters from the ARB names (intl has no rw symbols);\n- d/M with no zero padding, a year suffix outside the current year, en-dash ranges, pill format 'd MMM yyyy'.\n\nPeriod value:\n- presets compared by id;\n- the portal's month/year end dates;\n- toQuery helpers for startDate/endDate and businessDateFrom/To.\n\nshowDatePickerSheet:\n- three modes: range, single, year;\n- preset tiles that apply on tap;\n- range card with pills;\n- custom ListWheelScrollView wheels (loop day/month, 2024..T, future greyed and springing back, From/To push, adjustable semantics, selection haptic);\n- sticky CTA only after a change.\n\nPeriodButton: blue text, span-only label for a custom period, 48 pt hit area.",
+  "dependsOn": [
+   "core-ui-kit",
+   "core-plumbing"
+  ]
+ },
+ {
+  "name": "passcode-kit",
+  "owns": "new lib/core/widgets/passcode/{passcode_pad.dart,passcode_sheet.dart}; lib/features/auth/presentation/widgets/passcode_pad.dart (becomes an export shim)",
+  "scope": "Move PasscodePad, Dots, Keypad, StatusLine and Controller to core with a style: auth (Canvas 1, unchanged for Unlock) or inApp (#F4F4F5 flat keys, #09090B dots, #A1A1AA ring). Keep the 220 ms settle, shake and haptics. Add the header-less PasscodeSheet (grabber, 22/28 title, subtitle, error line, optional 'Forgot passcode?', Cancel) and confirmWithPasscode(verify) for M3 onward. M1 screens must look identical after the move.",
+  "dependsOn": [
+   "core-ui-kit",
+   "core-plumbing"
+  ]
+ },
+ {
+  "name": "home-data",
+  "owns": "new lib/features/home/data/{home_models,home_requests,home_repository}.dart (+.g); new lib/features/home/application/{home_controller,home_period,out_of_stock,open_tabs}.dart (+.g); creates signature stubs then hands them to home-sheets: lib/features/home/presentation/sheets/{breakdown_sheet,credits_sheet,out_of_stock_sheet}.dart",
+  "scope": "Data:\n- snake_case daily-report models, with credit-mode fields optional and amounts parsed as num;\n- requests: daily-report, out-of-stock (page/size>=1), open-tabs count (ORDER_PLACED, businessDateTo=T, size=1).\n\nState:\n- period stored per business id, in memory only;\n- HomeController keeps the last report across period changes (70% dim), shows the skeleton only on first load and switch, uses a generation counter or cancel token, and refreshes everything together;\n- out-of-stock paged notifier (size 10, de-dupe, totalElements badge, invalidate hook for M3/M4);\n- all of it keyed by activeBusinessId.\n\nBindings for the owner's answers: total figure, server credits computed from credit_holders, empty-state trigger (product count). Other-income lines; Recouvrement mapping; figure-has-lines flags.\n\nNo retry on timeout for daily-report.",
+  "dependsOn": [
+   "core-plumbing",
+   "date-and-period",
+   "core-ui-kit"
+  ]
+ },
+ {
+  "name": "home-screen",
+  "owns": "lib/features/home/presentation/home_screen.dart (from stub); new lib/features/home/presentation/widgets/{greeting_block,business_switcher,sales_card,payment_methods_card,servers_card,home_skeleton,home_states}.dart",
+  "scope": "Home on TabRootScaffold:\n- Umo mark, 'Home', the bell (CREATE /inventory/purchases; hidden at 0; no badge on error) and the gear (push Settings);\n- greeting and business switcher (opens the switch sheet when there are several businesses);\n- quick actions gated by scope, routed to Orders and placeholders;\n- right-aligned PeriodButton;\n- sales card with 4 figures (chevron only when the sheet has lines);\n- Payment methods card of rows;\n- Servers card with one row expanded at a time and credit-mode lines;\n- partial-empty lines;\n- states: skeleton, offline/error cards (copy from the canvas), empty card;\n- inline notice when a refresh fails;\n- pull to refresh in every state;\n- top fade;\n- motion and a11y per the spec.",
+  "dependsOn": [
+   "core-ui-kit",
+   "core-plumbing",
+   "date-and-period",
+   "home-data"
+  ]
+ },
+ {
+  "name": "home-sheets",
+  "owns": "lib/features/home/presentation/sheets/{breakdown_sheet,credits_sheet,out_of_stock_sheet}.dart (from stubs) + new lib/features/home/presentation/sheets/stock_row.dart",
+  "scope": "Sheets:\n- Total sales / Paid / payment-mode breakdown sheets: period label, 28/34 total, lines with ShareBar, other-income lines, negative lines in credit mode, total-only payment-mode sheet in credit mode;\n- Credits sheet: holder cards with Server/Client chip and 'server · note' lines; 'All client loans' gated by READ /reports/client-loans;\n- Out of stock sheet: paged rows that wrap names, image tile, chip + code, Purchase pill (gated, routes with productId/productVariantId), loading/error/loading-more/empty states.",
+  "dependsOn": [
+   "core-ui-kit",
+   "date-and-period",
+   "home-data"
+  ]
+ },
+ {
+  "name": "settings",
+  "owns": "lib/features/settings/presentation/{settings_screen,business_sheet,language_sheet}.dart (from stubs) + new lib/features/settings/presentation/settings_widgets.dart",
+  "scope": "Settings screen:\n- PushedScaffold with no tab bar, edge mask, 'Back to Home';\n- profile header: initials, name, role words and display phone;\n- Business section: switch row with count skeleton/failure, a 'Your business' static row, hidden for staff with no business;\n- Settings: Language value and App version;\n- Security: Change password push, Change passcode sheet, Lock now;\n- Sign out alert, then SessionController.signOut() (lands on Sign in with the phone filled; owner decision 4).\n\nSheets:\n- Switch business: names only with check; switching goes through the BusinessSwitch notifier; list loading/error states;\n- Language: Canvas 2 style, toast for every change in the new language.\n\nWorks from both the business and the staff gear.",
+  "dependsOn": [
+   "core-ui-kit",
+   "core-plumbing"
+  ]
+ },
+ {
+  "name": "credentials",
+  "owns": "lib/features/settings/presentation/{change_password_screen,change_passcode_sheet}.dart (from stubs); lib/features/auth/presentation/widgets/{big_input_field,guidance_line,auth_scaffold,auth_buttons,auth_tokens,brand_background}.dart (palette switch only)",
+  "scope": "Palette:\n- app (zinc) palette for the onboarding widgets, with M1 defaults unchanged;\n- AuthScaffold on UmoPage with dark status bar icons.\n\nChange password:\n- 3 fields with eyes, M1 length and match rules;\n- autofocus, saving state;\n- error mapping: 400 wrong current password under Current; other 400 server text under New; offline notice;\n- toast, then Done;\n- discard prompt.\n\nChange passcode sheet:\n- steps current, new, again; keeps the current passcode;\n- mismatch and new == current checks;\n- PATCH with a busy line;\n- 400 wrong current passcode goes back to step 1 with a shake;\n- offline and legacy-500 copy;\n- success toast;\n- no lock-out counting.",
+  "dependsOn": [
+   "core-ui-kit",
+   "core-plumbing",
+   "passcode-kit"
+  ]
+ },
+ {
+  "name": "integration-review",
+  "owns": "no new files; only fixes assigned by the review, in the files of the unit that owns them",
+  "scope": "Run build_runner, gen-l10n and flutter analyze once, after all units.\n\nRender the Canvas 2 boards against app screenshots at 393x852:\n- Home states and sheets;\n- Settings, Switch, Language, Change password, Change passcode, the alert.\n\nCheck:\n- M1 screens are visually unchanged;\n- the switch flow, pull to refresh, resume and rollover;\n- staff access to Settings.\n\nWrite temporary tests only to verify, then delete them.",
+  "dependsOn": [
+   "core-ui-kit",
+   "core-plumbing",
+   "date-and-period",
+   "passcode-kit",
+   "home-data",
+   "home-screen",
+   "home-sheets",
+   "settings",
+   "credentials"
+  ]
+ }
+]

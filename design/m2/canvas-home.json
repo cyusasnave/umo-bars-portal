@@ -1,0 +1,585 @@
+{
+  "meta": {
+    "milestone": "M2 Home (Canvas 2 'Umo Bars Portal · 2 Home & account', approved 28/11, later changes 29/11)",
+    "scope": "Home tab root, its states and every sheet opened from Home. Settings, Change password, Language, Change passcode, Lock and Sign out are in canvas-settings.json.",
+    "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt.",
+    "sources": [
+      "design/umo-canvas2/project/Main.dc.html (the Home prototype; every state board dc-imports it with props)",
+      "design/umo-canvas2/project/canvas.json and Specs.dc.html",
+      "design/umo-live/project/home/Main.dc.html (Live app copy, 29/11)",
+      "design/umo-canvas0/project/DatePicker*.dc.html, app.css (shared date picker and sheet shell, 29/11)",
+      "design/umo-canvas9/project/Spec.dc.html and Main.dc.html (motion tokens and moments)",
+      "design/memory/umo-bars-portal-decisions.md and umo-bars-portal-api-only.md",
+      "umo-pos-bars-portal origin/main a583312: app/(dashboard)/dashboard/page.tsx, components/dashboard/*.tsx, components/partials/header/out-of-stock-alerts.tsx, components/global/AdvancedDatePicker.tsx",
+      "umo-pos-service origin/main a31d158: reporting/dto/DailyReportResponse.java, reporting/service/DailyReport.java"
+    ],
+    "prototypeProps": {
+      "variant": "live | loading | range | credit | caughtUp | newBusiness | offline | error | single | manyModes ('staff' is also read by SheetAccountStaff but is not in the enum)",
+      "openSheet": "none | period | range | sales | paid | credits | stock | account | business | language | passcode. The payment-method sheet has no prop: it is internal state { sheet: 'mode', modeId }.",
+      "chartOnly": "true renders only the Payment methods section (ChartThree / ChartSix boards)."
+    },
+    "render": "cd design && node scripts/render_static.js umo-canvas2/project/Main.dc.html preview/nav/<name>.html '<stateJson>' ../blobs '<propsJson>' then headless Chrome 393x852. Full length: scripts/tall.sh 2 Main.dc.html <name> 1450 '{\"variant\":\"live\"}'. Headless Chrome sometimes writes the PNG and then does not exit: poll for the file and kill it."
+  },
+
+  "obsolete": [
+    { "item": "NewLookA.dc.html, NewLookB.dc.html", "reason": "The A/B 'New look' page was removed after the owner chose direction B on 28/11; neither file is listed in canvas.json. Direction B now lives in Main.dc.html. Do not build from them." },
+    { "item": "ChartThree.dc.html, ChartSix.dc.html as charts", "reason": "The column chart and then the sideways blue cards were dropped (decision 29/11: 'Home payment methods: one calm white card of rows'). Both boards now render Main with chartOnly=true, which draws the white card of rows, so they only serve as the 3-mode and 6-mode reference for that card. Their titles ('Payment modes · three/six') are fine; the canvas.json note nCharts ('a row of cards that scrolls sideways and snaps') is obsolete." },
+    { "item": "canvas.json note nMain 'Tap the period chip'", "reason": "The period is a blue text button, not a chip (decision 28/11, later)." },
+    { "item": "Specs.dc.html row 'Welcome title' (welcome to + business name as large title)", "reason": "Direction B replaced it with the centred time-of-day greeting and the blue business switcher." },
+    { "item": "Specs.dc.html row 'Figure icons' (32 pt soft tiles)", "reason": "Main draws bare 18 pt coloured icons inside each figure's label row, no tiles." },
+    { "item": "Specs.dc.html out-of-stock 'Look' and 'Dot' rows (bare white icon on the blue header that turns into a 40 pt circle after 96 pt of scroll; red dot without a number)", "reason": "No blue header any more. The button is always a 48 pt white circle with a red count badge." },
+    { "item": "Specs.dc.html Period 'Presets' tile colour #F1F5F9", "reason": "Main uses #F4F4F5 (zinc-100, decision 28/11 'zinc-100 chips/tiles stay #F4F4F5')." },
+    { "item": "Specs.dc.html Period 'Custom range' (the phone's own picker: CupertinoDatePicker on iOS, showDateRangePicker on Android)", "reason": "Superseded on 29/11 by the reusable date picker: the same day/month/year wheels on both platforms (Main already draws them; Canvas 0 DatePicker is the shared component)." },
+    { "item": "Specs.dc.html Settings 'Opening' (bare white gear on the blue header)", "reason": "Same as the out-of-stock button: a 48 pt white circle." },
+    { "item": "Specs.dc.html 'First load' ('hero card, mode bar, rows')", "reason": "Main's skeleton is the sales card shape plus one section title bar and one 136 pt block." },
+    { "item": "Section headers 'BY PAYMENT METHOD' / 'BY SERVER' in 12 pt capitals (decision 28/11, early)", "reason": "Direction B replaced them with 26 pt sentence-case titles 'Payment methods' and 'Servers'." },
+    { "item": "Dead code in Main.dc.html", "reason": "Not drawn, do not build: Hide figures (hideFigs, toggleHide, hideText, eyeIcon), the Needs attention list (attention[]), comparison chip data (delta, cmp, catSales), paidLabel, serverTitle 'By server', breakdown footnotes (bd.hasNote, bd.note: footnotes were removed 28/11), topCls, and the unused CSS classes .bcard .bcard-ic .pmscroll .pmcard .pmchip .pmshare .pchip .pchip-ic .tbtn .dot .mtile .band .lift .sech (Home) .navback (Home root)." }
+  ],
+
+  "liveVsCanvas": {
+    "summary": "design/umo-live/project/home/Main.dc.html is a copy of the module board (generated by live_build.py on 29/11). The markup, styles and copy are identical; only navigation differs. The Live app is the later of the two, and its link targets are the navigation to build. The module canvas stays the design source.",
+    "differences": [
+      { "where": "Quick actions", "canvas": "buttons that flash a toast ('Opens Inventory › Orders › Open', 'Opens a new purchase in Inventory', 'Opens a new payment made in Finance', 'Opens Reports › Client loans')", "live": "links: Open tabs → /orders/Main.dc.html (default tab 'open'), New purchase → /inventory/PurchaseForm.dc.html, Payment made → /finance/NewMade.dc.html, Client loans → /reports/ClientLoans.dc.html" },
+      { "where": "Tab bar", "canvas": "plain buttons", "live": "links to /home, /inventory, /finance, /admin, /reports Main boards" },
+      { "where": "Credits sheet 'All client loans'", "canvas": "inert button", "live": "link to /reports/ClientLoans.dc.html" },
+      { "where": "Out-of-stock sheet 'Purchase'", "canvas": "inert button", "live": "link to /inventory/PurchaseForm.dc.html" },
+      { "where": "Settings (see canvas-settings.json)", "canvas": "Lock now and Sign out are in-board overlays", "live": "Lock now → /auth/Unlock.dc.html, Sign out (alert button) → /auth/Main.dc.html" }
+    ]
+  },
+
+  "portalVsCanvas": [
+    { "topic": "Hero figure value", "canvas": "'Total sales' bound to totals.sales (Specs).", "portal": "Card titled 'Total' shows totals.total ?? totals.sales. Since 21/11 (commit 6d86ef9) totals.total = sales + other income.", "proposal": "Bind the value to totals.total ?? totals.sales so the figure matches the portal; keep the canvas label 'Total sales' unless the owner wants 'Total'. Needs the lead's call." },
+    { "topic": "Other income", "canvas": "Not drawn anywhere (the canvas predates or missed it).", "portal": "other_income[] {name, amount} lines are appended to both the Total and the Paid breakdowns, so each breakdown adds up to its card. Ledgers also include other income (by its account).", "proposal": "Append other_income lines to the Total sales and Paid sheets, after the categories (and after Credit payments in Paid)." },
+    { "topic": "Server meta line in normal mode", "canvas": "'Credits RWF 96,000' under every server.", "portal/API": "server.credit is only set when daily_report.credit_category is set (DailyReport.serverStats). In normal mode the API sends no per-server credit, and the portal's By Server table shows categories, Credit Payments and Total only.", "proposal": "Open question: either drop the meta line in normal mode, or sum credit_holders[].credits[] where credit.server == server.name (arithmetic on returned values; same 'still owed' meaning). Ask the owner." },
+    { "topic": "Credit-category server split", "canvas": "Expanded server shows Sales, − Credits, + Credit payments, Paid.", "portal": "Also offers the Paid split by category (to_hand_in_categories) behind an info icon when more than one category is involved.", "proposal": "Not on the canvas; leave out unless the owner asks." },
+    { "topic": "Breakdown availability", "canvas": "Total sales, Paid and Credits always show a chevron and open a sheet (except the newBusiness board, where figures are plain text).", "portal": "MetricCard shows the breakdown button only when it has at least one line; Credits only when credit_holders is not empty.", "proposal": "Show the chevron and make the figure tappable only when its sheet has at least one line; otherwise draw it like Credit payments (plain, no chevron)." },
+    { "topic": "Loan-payment share name", "canvas": "Payment-method sheet line 'Credit payments'.", "API": "In normal mode a ledger's loan receipts arrive as a share named 'Recouvrement' (DailyReport.LOAN_PAYMENTS). The portal prints the raw name.", "proposal": "Map share name 'Recouvrement' to the localized 'Credit payments' string in the payment-method sheet." },
+    { "topic": "Category order", "canvas": "Specs: Total sales breakdown 'sorted by amount'; the board keeps data order.", "API/portal": "categories and shares come ranked by category rank (compareCategories); ledgers by amount desc; servers by sold + loans desc.", "proposal": "Keep API order everywhere (portal parity); flag the Specs line to the owner if needed." },
+    { "topic": "This month / This year ranges", "canvas": "This month = 1st → business today; This year = 1 Jan → business today.", "portal": "AdvancedDatePicker sends the whole month (1st → last day) and the whole year.", "proposal": "Results are the same unless future-dated vouchers exist; follow the portal's dates for parity, the tile text stays 'November' / '2026'." },
+    { "topic": "Out-of-stock badge cap", "canvas": "Plain count ('6').", "portal": "'99+' above 99.", "proposal": "Show '99+' above 99." },
+    { "topic": "Credits sheet single credit", "canvas": "Every credit line shows its amount, even when a holder has one credit.", "portal": "A holder with a single credit leaves the line's amount blank (the total carries it).", "proposal": "Follow the canvas (owner approved it)." },
+    { "topic": "Credits tag colours", "canvas": "Server tag amber #FFFBEB/#B45309, Client tag grey #F4F4F5/#52525B.", "portal": "Server = info (blue), Client = warning (amber).", "proposal": "Follow the canvas." }
+  ],
+
+  "dataContract": {
+    "dailyReport": {
+      "call": "GET /core/report/daily-report?startDate=yyyy-MM-dd&endDate=yyyy-MM-dd (inclusive business dates). Response envelope { data: { daily_report: {...} } }. One call feeds the whole sales card, both sections and the four breakdown sheets. Not permission-gated (portal /dashboard isn't).",
+      "fields": {
+        "start_date, end_date": "echo of the query",
+        "credit_category": "string | null. Non-null switches Home to the 'credit category on' rules.",
+        "totals.sales": "sales = paid + credit",
+        "totals.total": "sales + other income (portal's Total card value)",
+        "totals.paid": "paid on bills (not shown alone)",
+        "totals.credit": "Credits figure",
+        "totals.loan_payments": "Credit payments figure",
+        "totals.other_income": "not shown alone",
+        "totals.paid_with_loans": "Paid figure = paid + loan_payments + other_income; also the denominator for payment-method shares",
+        "categories[]": "{ name, paid, sales, loan_payments?, paid_with_loans? } ranked by category rank",
+        "servers[]": "{ name, paid, loans, categories[{name, amount}], sales?, sales_categories?, credit?, to_hand_in?, to_hand_in_categories? } (optional ones only with credit_category), ordered by activity",
+        "ledgers[]": "{ name, amount, categories[{name, amount}] } ordered by amount desc; categories empty with credit_category",
+        "other_income[]": "{ name, amount }",
+        "credit_holders[]": "{ name, is_server, amount, credits[{ server, amount, note? }] } largest debt first"
+      }
+    },
+    "outOfStock": {
+      "call": "GET /core/report/out-of-stock-alerts?page=1&size=10 → { data[{ product, productId, productVariantId?, productCode, productImage? }], pagination{ last, totalPages, totalElements, number, first } }. Badge = pagination.totalElements. The sheet pages on with size=10 near the bottom (32 pt from the end, as the portal).",
+      "gate": "Only users with CREATE on /inventory/purchases (portal wraps it in <Authorizer route='/inventory/purchases' routePermission='create'>). Hidden while the permission check is pending.",
+      "refresh": "Whenever Home refreshes, and after a purchase, supplier return, stock adjustment or sale edit (portal refetchOutOfStockAlerts)."
+    },
+    "businessDay": {
+      "call": "GET /core/business-day → { cutoffTime 'HH:mm', timezone, currentBusinessDate, windowStart, windowEnd }",
+      "rule": "Business today is computed on the phone from cutoffTime and timezone (before the cutoff it is still yesterday) and re-checked every 60 s, so 'Today' rolls over at the cutoff. Yesterday = business today − 1."
+    },
+    "userConfig": "GET /administration/user/configuration: activeBusiness.name (switcher), activeBusiness.currency.code (every amount), assignedToMultipleBusinesses (switcher chevron and tap). Already loaded by the session in M1.",
+    "jwt": "fullName → first word as {firstName} in the greeting (inference: the board shows only 'Aimable' from 'Aimable Nkurunziza').",
+    "openTabsCount": "Not stated on Canvas 2. Inferred from the api-only rule and Canvas 4's 'Orders (with the open count)': GET /core/voucher/sales/draft?status=ORDER_PLACED&businessDateTo={business today}&page=1&size=1 → pagination.totalElements. Confirm with the M3/M4 spec so Home and the Inventory hub use the same call.",
+    "businessesList": "GET /administration/business/user (Switch business sheet); switch = POST /administration/business/activate/{id}.",
+    "money": "'{currency.code} 1,284,500': whole numbers, en-US grouping, never abbreviated; empty or NaN → '{code} 0'. Credits line in credit mode: '− ' (U+2212 + space) prefix; Credit payments: '+ ' prefix, or '—' (U+2014) when zero. Negative Paid (credit mode) keeps its minus sign and is drawn in red.",
+    "dates": "Day: 'Sat 28/11' (weekday short + d/m, no leading zeros). Range: '22/11 – 28/11' (U+2013 with spaces); a different year adds '/yyyy' to that end ('30/12/2025 – 2/1'). Month preset span: 'November'; year: '2026'. Date pills: '28 Nov 2026'. 28/11/2026 is a Saturday."
+  },
+
+  "sharedTokens": {
+    "page": "Background #EEF1F9 from top to bottom. Two decorative rotated squares behind everything, fixed (they do not scroll): shape 1 left −120, top −60, 420 x 420, rotate 32°, #F4F6FC, radius 48; shape 2 right −170, top 220, 360 x 360, rotate 28°, #E8ECF7, radius 48. Both aria-hidden.",
+    "font": "Inter (fallback -apple-system, system-ui). Text #09090B. Tabular figures on every amount, count, date and share.",
+    "icons": "Material Symbols Rounded, opsz 24, wght 400, GRAD 0, FILL 0 (outline). FILL 1 only for the selected tab icon and confirmation checks (check_circle). The + badge glyph uses wght 600.",
+    "neutrals": { "text": "#09090B", "secondary": "#52525B", "tertiary/figure label": "#71717A", "chevron": "#A1A1AA", "icon-circle fill": "#F4F4F5", "icon on circle": "#3F3F46", "row separator": "#E4E4E7", "skeleton": "#E4E4E7", "dashed divider": "#D4D8E3", "tab inactive": "#64748B" },
+    "accent": { "blue": "#2563EB", "blue pressed / on-tint text": "#1D4ED8", "blue tint": "#EFF6FF" },
+    "status": { "green icon": "#15803D", "amber icon": "#B45309", "error text/icon": "#B91C1C", "count badge red": "#EF4444", "destructive text": "#DC2626", "toast check": "#4ADE80" },
+    "card": "White, radius 20, no border; shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07). Rows inside clip to the radius (overflow hidden).",
+    "circleButton (.wbtn)": "48 x 48, radius 24, #FFFFFF, icon #09090B 22 pt, shadow 0 3px 10px rgba(16,24,40,.12); pressed scale 0.95.",
+    "sectionTitle (.h2)": "26/32, weight 600, tracking −0.02em, #09090B, padding 0 4.",
+    "row (.row)": "Full width, min height 52 (64 on Home rows), padding 0 12 0 16, gap 12, 17/22 #09090B. Separators: 1 pt #E4E4E7 top border on every row but the first, full width (not inset).",
+    "amount (.amt)": "17/22, weight 600, tabular, no wrap.",
+    "chevron (.chev)": "chevron_right 20 pt #A1A1AA.",
+    "sheetShell": "Bottom sheet, white, top radius 28, shadow 0 −8px 32px rgba(9,9,11,.10), max height = screen − 64 (taller content scrolls inside). Hugs its content plus a 34 pt bottom margin; never fixed detents. Grabber area 20 tall with a 36 x 5 handle, radius 3, #D4D4D8. Header 52 tall, padding 0 8 0 20, gap 8: title 20/25 weight 600 (Canvas 0 adds one line with ellipsis; Home titles are short), close button 48 x 48 hit with a 32 pt circle (#F4F4F5 on Canvas 2, #E4E4E7 on Canvas 0's shared shell, the later one) holding 'close' 20 pt. Scrim rgba(9,9,11,.40) over everything, tap closes. No grey footnotes at the end of sheets.",
+    "toast": "left/right 16, bottom 104 (above the tab bar), min height 52, radius 16, #09090B, white text 15/20 weight 500, padding 0 16, gap 12, shadow 0 8px 24px rgba(9,9,11,.16); leading check_circle FILL 1, 22 pt, #4ADE80."
+  },
+
+  "screens": [
+    {
+      "name": "Home shell: background, top bar, top fade, tab bar, bottom fade",
+      "boards": "Main.dc.html (every variant); Live app home/Main.dc.html",
+      "purpose": "The fixed frame around Home's scrolling content. The tab bar and top bar are the same pieces as M0's UmoTopBar / tab shell.",
+      "layout": [
+        "Root 393 x 852, #EEF1F9, overflow hidden, the two shapes (sharedTokens.page) behind the scroll view.",
+        "Scroll view: absolute inset 0, vertical scroll, padding top 132 (54 status + 56 bar + 22), sides 16, bottom 124 (84 tab bar + 40). Content scrolls under the top bar and under the tab bar.",
+        "Top bar: absolute top 54, height 56, padding 0 16, three columns 100 | flexible | 100, above the content (z 3), no background of its own.",
+        "  Left: Umo mark image (blue UM + gold sun + horizon, blob 3bcfdecb79a52a1deb0ffe9911811064; M0 asset assets/brand/mark.png) 40 pt tall, natural width, alt 'Umo' on the board; decorative per Specs (M0's UmoMark excludes it from semantics).",
+        "  Centre: 'Home' 19/24, weight 600, tracking −0.01em, centred, one line.",
+        "  Right: row aligned to the end, gap 8: [out-of-stock button] [settings button]. Two 48 pt buttons + 8 gap = 104 pt, 4 pt wider than the 100 pt column; they overflow to the left (the board does the same).",
+        "  Out-of-stock button: circleButton, icon remove_shopping_cart 22 pt; red count badge at top −3 / right −3: min 20 x 20, radius 10, padding 0 5, #EF4444, white 11/20 weight 700 centred, tabular, 2 pt #EEF1F9 ring. Shown only when totalElements > 0 and the user has CREATE on /inventory/purchases.",
+        "  Settings button: circleButton, icon settings 22 pt.",
+        "Top fade (only after the content has scrolled more than 24 pt): absolute top 0, height 132, gradient #EEF1F9 0% → #EEF1F9 82% → rgba(238,241,249,0) 100%, under the top bar (z 2), not hit-testable, fades in over 200 ms.",
+        "Bottom fade: absolute bottom 0, height 130, gradient rgba(238,241,249,0) 0% → rgba(238,241,249,.6) 70% → rgba(238,241,249,.85) 100%, z 2, not hit-testable.",
+        "Tab bar: absolute bottom 0, full width, height 84 including the 34 pt home-indicator area, padding 8 6 26 6, five equal columns; background rgba(255,255,255,.92) with blur 20 + saturate 1.8; shadow 0 −0.5px 0 rgba(15,23,42,.10) (hairline) + 0 −6px 18px rgba(15,23,42,.05); square corners; never hides on scroll.",
+        "  Each tab: icon 26 pt over label 12/14 weight 500, gap 4, centred, no wrap, colour #64748B. Current tab: #2563EB, label weight 600, icon FILL 1. No pill, circle or underline.",
+        "  Tabs: home 'Home' (current), inventory_2 'Inventory', account_balance_wallet 'Finance', shield_person 'Admin', bar_chart 'Reports'."
+      ],
+      "copy": ["Home", "Settings (button label)", "Out of stock, {count} products (button label)", "Home", "Inventory", "Finance", "Admin", "Reports"],
+      "dataBindings": [
+        "Badge number: out-of-stock pagination.totalElements ('99+' above 99, portal rule).",
+        "Admin tab: shown only with READ on any /administration route; otherwise four tabs (Specs 'Who sees what'). Staff users get Canvas 8's tab bar instead."
+      ],
+      "interactions": [
+        "Out-of-stock button → opens the Out of stock sheet.",
+        "Settings button → pushes the Settings screen (Canvas 2: slides in from the right over the whole screen, covering the tab bar; back chevron returns). Proposed route name: Routes.settings ('/settings') on the root navigator. See canvas-settings.json.",
+        "Tabs → Routes.home, Routes.inventory, Routes.finance, Routes.admin, Routes.reports (M0 StatefulShellRoute). Tapping Home while on Home scrolls to the top; a second tap pops to the root (Canvas 9)."
+      ],
+      "motion": [
+        "Tab switch (Canvas 9): current screen fades out 75 ms, new one fades in 150 ms with a 6 pt rise; icon fills and icon + label turn blue (colour 150 ms); selection haptic. Reduce Motion: instant swap.",
+        "Tap the current tab: scroll to top 300 ms ease; selection haptic. Reduce Motion: jump.",
+        "Tab press: icon scales to 0.92 (120 ms, cubic 0.2,0.8,0.2,1).",
+        "Top fade: 200 ms fade when crossing 24 pt of scroll.",
+        "Badge pop when the count changes: scale 1 → 1.15 → 1, 250 ms spring cubic(0.2,1.35,0.4,1), number cross-fades. Reduce Motion: number changes in place.",
+        "Settings push (Canvas 9 'Push'): 300 ms ease cubic(0.2,0.8,0.2,1), back 250 ms ease-in or finger-driven edge swipe. Reduce Motion: 150 ms cross-fade."
+      ],
+      "accessibility": [
+        "'Home' title is a header.",
+        "Out-of-stock button label 'Out of stock, {n} products'; the badge itself is hidden from screen readers.",
+        "Settings button label 'Settings'.",
+        "Tab bar is a navigation region named 'Main'; the current tab is marked selected.",
+        "All three top/bottom buttons are 48 pt targets."
+      ]
+    },
+
+    {
+      "name": "Home · loaded (Today)",
+      "boards": "Main.dc.html props { variant: 'live', openSheet: 'none' } (the prototype board 'Home · prototype'); HomeCaughtUp shows the same without the out-of-stock button",
+      "purpose": "The owner's evening at a glance: who they are signed in as, four shortcuts, the period, the daily report's four figures, money by payment method and by server.",
+      "layout": [
+        "Greeting block (first in the scroll view, y 132): column, centred, gap 2.",
+        "  Greeting h1: 28/34, weight 400, tracking −0.02em: '{greeting}, ' then the first name in weight 600.",
+        "  Business switcher: button 40 tall, transparent, padding 0 8, colour #2563EB, 15 pt weight 500, row gap 2: storefront 18 pt (margin-right 4) + business name + expand_more 20 pt (only when the user has several businesses).",
+        "Quick actions (margin-top 16, y ≈ 224): four equal columns, gap 4. Each: column centred, gap 8.",
+        "  Circle: 68 x 68, radius 34, #FFFFFF, icon #2563EB 28 pt, shadow 0 6px 14px rgba(16,24,40,.13). Pressed: scale 0.94 (120 ms).",
+        "  + badge (create actions): absolute right −3, bottom −3, 24 x 24, radius 12, #2563EB, 'add' 18 pt white at wght 600, ring 0 0 0 2.5px #EEF1F9.",
+        "  Count badge (Open tabs): absolute top −3, right −3, min 20 x 20, radius 10, padding 0 5, #2563EB, white 11/20 weight 700, tabular, ring 2 pt #EEF1F9.",
+        "  Labels under the circle, two centred lines: line 1 16/21 weight 500 #09090B; line 2 15/20 weight 400 #2563EB.",
+        "Sections wrapper: margin-top 28, column.",
+        "Period row: right-aligned, margin −8 0 4 0 (sits at y ≈ 361–405). Text button 44 tall, transparent, padding 0 2 0 8, gap 4, 17/22 weight 600 #2563EB tabular: '{periodName} · {periodSpan}' + expand_more 20 pt #71717A. Never a filled chip.",
+        "Data column: gap 32 between the sales card, Payment methods and Servers.",
+        "Sales card (card, y ≈ 409, ≈ 222 tall): header padding 18 20 14 20 with the title 20/25 weight 600 tracking −0.02em; dashed divider margin 0 16, 1.5 pt dashed #D4D8E3; figures area padding 12 12 14 12 holding a 2 x 2 grid, row gap 6, column gap 4, tabular.",
+        "  Figure cell (.fig): padding 8, radius 12, column gap 4, left aligned; pressed background #F4F4F5. Label row: gap 6, 15/20 #71717A, leading icon 18 pt in its colour, and for tappable figures a chevron_right 20 pt #71717A pushed to the far right. Value: 20/26 weight 500 #09090B, no wrap.",
+        "  Order: Total sales (trending_up #15803D, chevron) | Paid (account_balance_wallet #15803D, chevron) / Credits (credit_card #B45309, chevron) | Credit payments (handshake #2563EB, no chevron, not a button).",
+        "Payment methods section: column gap 14: title 'Payment methods' (sectionTitle), then one card listing every ledger as a row (min height 64): icon circle 36 x 36 radius 18 #F4F4F5 with a 20 pt #3F3F46 icon; text column (flex, gap 2): name 17/22 weight 500 over '{share} of paid' 15/20 #52525B tabular; amount (.amt); chevron_right 20 #A1A1AA. Any number of modes fits (ChartSix: six rows).",
+        "Servers section: column gap 14: title 'Servers', then one card with a row per server (min height 64): initials avatar 36 x 36 radius 18 #F4F4F5, initials 13/16 weight 700 #3F3F46 tracking 0.02em; text column (flex, gap 2): line 1 = name (flex, weight 500, wraps, never truncated) + amount (.amt) on one line, gap 8, baseline aligned; line 2 meta 15/20 #52525B tabular; trailing expand_more / expand_less 20 pt #A1A1AA.",
+        "  Expanded lines under the row: padding 0 44 12 64 (aligned with the name), column gap 6, each line 15/20 tabular, name left and amount right.",
+        "Bottom: 124 pt of padding so the last card clears the tab bar."
+      ],
+      "colours": "See sharedTokens; figure icons #15803D (Total sales, Paid), #B45309 (Credits), #2563EB (Credit payments).",
+      "icons": {
+        "quickActions": "local_bar (Open tabs), shopping_cart (New purchase), call_made (Payment made), handshake (Client loans); 28 pt, FILL 0, #2563EB",
+        "switcher": "storefront 18, expand_more 20",
+        "period": "expand_more 20 #71717A",
+        "figures": "trending_up, account_balance_wallet, credit_card, handshake (18 pt); chevron_right 20 #71717A",
+        "paymentModes": "Canvas keys icons by mode id: cash → payments, momo / airtel → smartphone, bank / equity → account_balance, card → credit_card, anything else → account_balance_wallet. The API sends only the ledger name, so derive the icon from the name (inference: 'cash' → payments; 'momo', 'mtn', 'airtel', 'mobile' → smartphone; 'bank', 'equity', 'bk' → account_balance; 'card' → credit_card; else account_balance_wallet).",
+        "servers": "expand_more / expand_less 20 #A1A1AA"
+      },
+      "copy": [
+        "{greeting}, {firstName} (board: 'Good evening, Aimable'; only 'Good evening' is drawn, the time-of-day rule is not on the canvas: proposal 'Good morning' before 12:00, 'Good afternoon' before 18:00, 'Good evening' after; confirm)",
+        "{business name} (board: 'Kigali Heights Lounge')",
+        "Quick actions: 'Open' / 'tabs', 'New' / 'purchase', 'Payment' / 'made', 'Client' / 'loans'",
+        "Period button: '{periodName} · {periodSpan}', e.g. 'Today · Sat 28/11', 'Yesterday · Fri 27/11', 'Last 7 days · 22/11 – 28/11', 'Last 30 days · 30/10 – 28/11', 'This month · November', 'Last month · October', 'This year · 2026', 'Last year · 2025'; custom: Canvas 2 'Custom · 3/11 – 9/11', Canvas 0 date picker (later, 29/11) '3/11 – 9/11'",
+        "Sales card title: 'Today’s sales' (Today), 'Yesterday’s sales' (Yesterday), 'Sales' (every other period). Curly apostrophe U+2019.",
+        "Figure labels: 'Total sales', 'Paid', 'Credits', 'Credit payments'",
+        "'Payment methods'; row share line '{share} of paid' (e.g. '46% of paid')",
+        "'Servers'; meta line normal mode 'Credits {amount}' (see portalVsCanvas), credit mode 'Sales {amount}'",
+        "Expanded server lines, normal mode: one line per server.categories[] with amount > 0 ('Drinks', 'Kitchen', 'Shisha' on the board) then 'Credit payments' when loans > 0",
+        "Sample amounts on the board: RWF 1,284,500 / RWF 1,113,000 / RWF 213,500 / RWF 42,000; Cash RWF 512,000 46%, MoMo RWF 438,500 39%, Bank of Kigali RWF 162,500 15%; Jean Niyonzima RWF 462,000 (Credits RWF 96,000), Aline Uwase RWF 400,000 (Credits RWF 45,500), Eric Habimana RWF 251,000 (Credits RWF 72,000)"
+      ],
+      "dataBindings": [
+        "Greeting first name: JWT fullName, first word.",
+        "Business name: user/configuration activeBusiness.name; chevron + tap only when assignedToMultipleBusinesses.",
+        "Open tabs count: openTabsCount (dataContract); hidden when 0 or unknown.",
+        "Total sales: totals.sales on the canvas; portal shows totals.total ?? totals.sales (see portalVsCanvas).",
+        "Paid: totals.paid_with_loans.",
+        "Credits: totals.credit.",
+        "Credit payments: totals.loan_payments.",
+        "Payment method rows: ledgers[] in API order; name = ledger.name; amount = ledger.amount; share = round(ledger.amount × 100 / totals.paid_with_loans) + '%' ('0%' when the denominator is 0).",
+        "Server rows (normal mode): name = server.name; initials = first letters of the first two words, uppercase; amount = server.paid; expanded = server.categories[] (amount > 0) + 'Credit payments' = server.loans when > 0."
+      ],
+      "interactions": [
+        "Business switcher (several businesses only) → Switch business sheet over Home. Single business: not tappable, no chevron.",
+        "Open tabs → Inventory tab › Orders, Open segment: Routes.orders ('/inventory/orders', exists as a placeholder) with the Open tab selected; the tab bar shows Inventory selected and Orders has a back button to the Inventory hub. Built in M3.",
+        "New purchase (+) → the new-purchase full-screen form (Canvas 4 PurchaseForm). Proposed route '/inventory/purchases/new'. Built in M4.",
+        "Payment made (+) → the new payment-made full-screen form (Canvas 5 NewMade). Proposed route '/finance/payments-made/new'. Built in M5.",
+        "Client loans → Reports › Client loans (Canvas 6 ClientLoans). Proposed route '/reports/client-loans'. Built in M6.",
+        "Until a target exists, the action opens the placeholder screen for that route (no toast like the prototype).",
+        "Period button → Period sheet (the shared date picker in range mode).",
+        "Total sales / Paid / Credits → their breakdown sheet. Credit payments does nothing.",
+        "Payment method row → that mode's categories sheet.",
+        "Server row → expands or collapses in place (one or several may be open; the board keeps one open at a time: opening another closes the first).",
+        "Pull down → refresh (daily report, out-of-stock count, open tabs count)."
+      ],
+      "states": [
+        "Quick-action permissions are not on the canvas. The decisions say buttons follow portal permission scopes; proposal: hide New purchase without CREATE on /inventory/purchases, Payment made without CREATE on the payments-made route, Client loans without READ on /reports/client-loans, Open tabs without READ on orders. Needs the lead's call."
+      ],
+      "motion": [
+        "Quick action press: circle scales to 0.94, 120 ms cubic(0.2,0.8,0.2,1) (board). Canvas 9's shared Pressable is 0.97 with 100 ms in / 150 ms out and darkening; Reduce Motion: darken only.",
+        "Figure press: background #F4F4F5 while held.",
+        "Server expand (Canvas 9 'Expand and collapse'): chevron turns 180° and the lines open in place with AnimatedSize, 200 ms ease; the board fades the lines in over 200 ms. Reduce Motion: opens without moving.",
+        "No idle animation; amounts never count up."
+      ],
+      "accessibility": [
+        "Greeting is the page's h1 (header).",
+        "Business switcher label '{business}. Switch business' (several) or '{business}' (one). It is 40 pt tall on the board: give it a 48 pt hit area.",
+        "Quick actions region 'Quick actions'. Labels: 'Open tabs, {n}', 'New purchase', 'Record a payment made', 'Client loans'. Badges are hidden from screen readers.",
+        "Period button label 'Period: {name}, {span}. Change period'. It is 44 pt tall on the board: give it a 48 pt hit area.",
+        "Sales card is a section labelled with its title. Figure buttons: 'Total sales, {amount}. Show breakdown', 'Paid, {amount}. Show breakdown', 'Credits, {amount}. Show breakdown'; Credit payments reads as text.",
+        "Payment methods: section 'Payment methods'; card is a list labelled 'By payment method: Cash 46%, MoMo 39%, Bank of Kigali 15%'; each row 'Cash, RWF 512,000, 46% of paid. Show categories'.",
+        "Servers: section 'Servers'; each row is a button with expanded / collapsed state; avatar hidden.",
+        "Largest text size: names wrap, amounts never wrap or truncate; the server row's name+amount line lets the name wrap above the amount rather than shrink it."
+      ]
+    },
+
+    {
+      "name": "Home · other period (Last 7 days)",
+      "boards": "HomeRange.dc.html → Main { variant: 'range', openSheet: 'none' } ('Last 7 days')",
+      "purpose": "Same screen for any period other than Today / Yesterday.",
+      "layout": ["Identical to the loaded state."],
+      "copy": ["Period button 'Last 7 days · 22/11 – 28/11'", "Card title 'Sales'", "Board amounts: RWF 8,221,000 / RWF 7,123,500 / RWF 1,366,500 / RWF 269,000; Cash RWF 3,277,000 46% of paid"],
+      "dataBindings": ["startDate = business today − 6, endDate = business today."],
+      "interactions": ["As loaded. The chosen period is kept for the session, per business (Specs)."],
+      "motion": ["Figures change (Canvas 9): old numbers fade out moving up 4 pt (100 ms), new ones fade in from 4 pt below (150 ms), each figure 30 ms after the previous; the cards resize smoothly (AnimatedSize). Reduce Motion: numbers swap in place."],
+      "accessibility": ["Announce nothing extra; the period button label carries the new period."]
+    },
+
+    {
+      "name": "Home · credit category on",
+      "boards": "HomeCredit.dc.html → Main { variant: 'credit', openSheet: 'none' } ('Credit category on'); the board opens Jean's row by default",
+      "purpose": "Businesses whose credit sits on one category (daily_report.credit_category set): servers show what they hand in.",
+      "layout": [
+        "Same as loaded. Only the Servers rows change.",
+        "Server row amount = to_hand_in, meta 'Sales {amount}'.",
+        "Expanded lines (15/20, #52525B weight 400 except the last): 'Sales' {sales}; 'Credits' '− {credit}'; 'Credit payments' '+ {loans}' or '—' when 0; 'Paid' {to_hand_in} in #09090B weight 600. A negative Paid is drawn in red with its minus sign (Specs; no hex on the board: use the error red #B91C1C)."
+      ],
+      "copy": ["Sales", "Credits", "Credit payments", "Paid", "Board: Jean Niyonzima RWF 462,000 · Sales RWF 536,000 → Sales RWF 536,000, Credits − RWF 96,000, Credit payments + RWF 22,000, Paid RWF 462,000"],
+      "dataBindings": [
+        "server.to_hand_in (row amount and 'Paid' line; labelled 'Paid' as on the portal, user's call), server.sales, server.credit, server.loans.",
+        "Paid breakdown sheet uses categories[].paid_with_loans with |value| ≥ 0.005 (can be negative) plus other income.",
+        "Payment-method rows are unchanged, but ledgers[].categories is empty: the mode sheet shows the total only, no lines."
+      ],
+      "interactions": ["As loaded."],
+      "motion": ["As loaded."],
+      "accessibility": ["Read the signs as words: 'minus', 'plus'; the em dash reads as 'none'."]
+    },
+
+    {
+      "name": "Home · nothing out of stock",
+      "boards": "HomeCaughtUp.dc.html → Main { variant: 'caughtUp' } ('Nothing out of stock')",
+      "purpose": "When out-of-stock totalElements is 0 the button disappears, as on the portal.",
+      "layout": ["Top bar right holds only the settings button (still right-aligned). Everything else as loaded."],
+      "interactions": ["None extra."],
+      "motion": ["The button leaves with a 150 ms fade (inference from Canvas 9 colour/selection timing); Reduce Motion: disappears."],
+      "accessibility": ["Nothing to announce."]
+    },
+
+    {
+      "name": "Home · first load and business switch (skeleton)",
+      "boards": "HomeLoading.dc.html → Main { variant: 'loading' } ('First load'); the same skeleton shows while switching business (state switching)",
+      "purpose": "Placeholder in the real shapes while the daily report loads for the first time or after a business switch.",
+      "layout": [
+        "Greeting, switcher, quick actions, top bar, tab bar and the period button stay visible and usable.",
+        "Region (role status) with a column, gap 32:",
+        "  Card (card styles) padding 18 20, column gap 16: bar 140 x 18; 1.5 pt dashed #D4D8E3 divider; 2 x 2 grid (row gap 18, column gap 16) of blocks 38 tall.",
+        "  Section: column gap 14: bar 180 x 22 (margin-left 4), then a block 136 tall with radius 20.",
+        "Skeleton blocks: #E4E4E7, radius 6 unless stated."
+      ],
+      "copy": ["Screen-reader label 'Loading figures'"],
+      "dataBindings": ["Shown while the daily report has no data yet. A later refresh with figures on screen never shows the skeleton (see Refresh)."],
+      "interactions": ["Period button works; quick actions work."],
+      "motion": [
+        "Skeleton pulse 1.2 s loop (Canvas 9 'First load'); real content fades in 200 ms, each block 30 ms after the one above (six at most). Reduce Motion: still placeholders, content appears at once.",
+        "Business switch: Switch business sheet (and Settings, if open) closes, Home shows the skeleton, then the toast 'Now showing {business}' (board keeps it 3.2 s; Canvas 9 toast: 200 ms in, 2.8 s, 200 ms out)."
+      ],
+      "accessibility": ["Status region 'Loading figures'; announce the toast text when it appears."]
+    },
+
+    {
+      "name": "Home · refreshing with figures on screen",
+      "boards": "No board. Specs 'Refresh' and 'Error with figures on screen'; portal keepPreviousData + opacity-70.",
+      "purpose": "Pull to refresh, coming back to the app, a new period: keep what the owner is reading.",
+      "layout": ["Figures, payment methods and servers stay on screen at 70% opacity until the new data arrives. No 'Updated …' line. The system pull-to-refresh spinner is the only cue (RefreshIndicator.adaptive: Cupertino on iOS)."],
+      "states": [
+        "Refresh triggers: pull down, app resumed, period changed, business switched (the switch uses the skeleton instead).",
+        "Refresh failure with figures on screen: keep the figures and show an inline notice with 'Try again' (Specs; no board, so the notice look is the builder's: reuse the error card copy in a compact form or a toast; flag to the lead)."
+      ],
+      "motion": ["Pull to refresh: content follows the finger; light impact haptic at the threshold; settles 300 ms ease. Reduce Motion: spinner without the pull movement. New figures use 'Figures change'."],
+      "accessibility": ["Pull to refresh needs an alternative for screen readers: the refresh action of the scroll view (RefreshIndicator supports it)."]
+    },
+
+    {
+      "name": "Home · new business, no sales yet",
+      "boards": "HomeNew.dc.html → Main { variant: 'newBusiness' } ('New business, no sales yet')",
+      "purpose": "A business with nothing sold yet: zero figures and one card that says what will appear.",
+      "layout": [
+        "No out-of-stock button (nothing to report) and no Open tabs count.",
+        "Period button as loaded.",
+        "Column gap 32: the sales card with four RWF 0 figures, drawn as plain text (no chevrons, not buttons); then an empty-state card: card styles, padding 28 24, column centred, gap 12, centred text:",
+        "  point_of_sale 36 pt #52525B;",
+        "  title 17/22 weight 600;",
+        "  body 15/20 #52525B;",
+        "  button (margin-top 4) 48 tall, radius 12, #2563EB, white 15 pt weight 600, padding 0 20.",
+        "No Payment methods or Servers sections."
+      ],
+      "copy": [
+        "Today’s sales",
+        "Total sales / Paid / Credits / Credit payments, each 'RWF 0'",
+        "No sales yet today",
+        "Sales show up here as your servers ring them up on the POS: totals, payment methods and each server's takings. (straight apostrophe on the board)",
+        "Add your products"
+      ],
+      "dataBindings": [
+        "Trigger is not defined on the canvas. Inference: the report for the chosen period has no servers and no ledgers (all totals 0). The API can't tell 'never sold' from 'nothing this period', so for other periods the title should follow the period (proposal 'No sales in this period'); the portal shows 'No sales recorded in this period' / 'No payments received in this period'. Needs the lead's call."
+      ],
+      "interactions": ["'Add your products' → Inventory › Products › new product (Canvas 4 ProductForm; the board button has no target). Proposed route '/inventory/products/new' (M4); hide it without CREATE on products (inference)."],
+      "motion": ["Standard press."],
+      "accessibility": ["Card reads title then body; button 48 pt."]
+    },
+
+    {
+      "name": "Home · no connection",
+      "boards": "HomeOffline.dc.html → Main { variant: 'offline' } ('No connection')",
+      "purpose": "Online only: nothing kept from earlier, so explain and offer a retry.",
+      "layout": [
+        "Period button hidden (showPeriod is false offline). Greeting, switcher, quick actions, top bar (out-of-stock button stays), tab bar unchanged.",
+        "One card (card styles) right under the quick actions' 28 pt gap: padding 28 24, column centred, gap 12, centred text:",
+        "  wifi_off 40 pt #52525B;",
+        "  title 20/25 weight 600;",
+        "  body 15/20 #52525B;",
+        "  'Try again' button (margin-top 8): 48 tall, radius 14, #2563EB, white 15 pt weight 600, padding 0 20."
+      ],
+      "copy": ["No internet connection", "Umo needs a connection to show your figures. Earlier numbers aren't kept on this phone, so you never act on old ones. (straight apostrophe)", "Try again"],
+      "dataBindings": ["Shown when the daily report call fails with no connection and there are no figures on screen."],
+      "interactions": ["Try again → refetch everything; the skeleton shows while it loads."],
+      "motion": ["Try again press: Canvas 9 press + light impact (primary button). Switch to the skeleton or content with the first-load fades."],
+      "accessibility": ["Title is a header; button 48 pt."]
+    },
+
+    {
+      "name": "Home · couldn't load",
+      "boards": "HomeError.dc.html → Main { variant: 'error' } ('Couldn't load')",
+      "purpose": "The server failed and nothing is on screen yet.",
+      "layout": ["As 'no connection' but icon 'error' 40 pt #B91C1C, and its own copy. Period button hidden; out-of-stock button stays."],
+      "copy": ["Couldn't load your figures", "The server didn't answer. Your sales are safe on the POS; nothing was lost.", "Try again"],
+      "dataBindings": ["Any non-connectivity failure of the daily report on first load."],
+      "interactions": ["Try again → refetch."],
+      "motion": ["As offline."],
+      "accessibility": ["As offline."]
+    },
+
+    {
+      "name": "Payment methods card with many modes",
+      "boards": "ChartSix.dc.html → Main { variant: 'manyModes', chartOnly: true } (393 x 464); ChartThree.dc.html → Main { variant: 'live', chartOnly: true } (393 x 272)",
+      "purpose": "Reference that any number of modes is just more rows.",
+      "layout": ["Only the Payment methods section inside 16 pt padding. Six rows: Cash RWF 368,000 33%, MoMo RWF 301,500 27%, Airtel Money RWF 162,000 15%, Bank of Kigali RWF 141,500 13%, Equity Bank RWF 88,000 8%, Card RWF 52,000 5% (icons payments, smartphone, smartphone, account_balance, account_balance, credit_card)."],
+      "interactions": ["As loaded."],
+      "accessibility": ["As loaded."]
+    },
+
+    {
+      "name": "Period sheet (shared date picker, range mode)",
+      "boards": "SheetPeriod.dc.html → Main { variant: 'live', openSheet: 'period' } ('Period sheet'); shared component Canvas 0 DatePicker.dc.html { mode: 'range' } + DatePickerSpec",
+      "purpose": "Pick the report period: one tap on a preset, or a custom From/To range on wheels.",
+      "layout": [
+        "Sheet shell (sharedTokens.sheetShell) titled 'Period'.",
+        "Body: padding 4 16 34 16 (8 at the bottom once the apply bar shows), column gap 24.",
+        "Preset tiles: 2-column grid, gap 8. Tile: min height 60, radius 14, #F4F4F5, padding 10 14, column gap 2, left aligned: label 16/21 weight 600 #09090B; span 13/18 #52525B tabular. Selected: #EFF6FF with a 1.5 pt #2563EB inset edge, label and span #1D4ED8, check_circle FILL 1 20 pt #2563EB at top 10 / right 10 (opacity 0 otherwise). Pressed: scale 0.97.",
+        "Custom range section: column gap 8: header 'Custom range' 12 pt weight 600 uppercase tracking 0.06em #52525B (source text sentence case), padding 0 4; then a card radius 16, white, 1 pt #E4E4E7 inset edge (1.5 pt #2563EB when the current period is custom and nothing was changed).",
+        "  Rows (min 52, padding 0 12 0 16, gap 12, 17/22): 'From' + date pill; 1 pt #E4E4E7 separator; 'To' + date pill. Pill: 34 tall, radius 8, #F4F4F5, padding 0 11, 17 pt, tabular; #2563EB text while its wheel is open.",
+        "  Wheel (under the row being edited): 180 tall, padding 0 12, 1 pt #E4E4E7 top border. Selection band: left/right 12, top 72, 36 tall, radius 8, #F4F4F5. Columns: day (64 wide, right aligned), month (flexible, left aligned, padding-left 8, full month names), year (84 wide, left aligned). Cells 36 tall, padding 0 8, tabular; selected 21 pt #09090B; ±1 row 19 pt #71717A scaleY 0.9; ±2 rows 17 pt #A1A1AA scaleY 0.78; future dates #D4D4D8 and not pickable; years start at 2024.",
+        "Apply bar (only after a date changed): padding 12 16 34 16; full-width button 56 tall, radius 16, #2563EB, white 17 pt weight 600, tabular."
+      ],
+      "copy": [
+        "Period",
+        "Tiles (label / span): Today / Sat 28/11; Yesterday / Fri 27/11; Last 7 days / 22/11 – 28/11; Last 30 days / 30/10 – 28/11; This month / November; Last month / October; This year / 2026; Last year / 2025",
+        "Custom range",
+        "From", "To",
+        "Pills: '28 Nov 2026'",
+        "Apply: 'Show {range} · {n} days' ('1 day' when n = 1), e.g. 'Show 3/11 – 9/11 · 7 days'; one-day range shows a single date '3/11'",
+        "Close (close button and scrim labels)"
+      ],
+      "dataBindings": [
+        "Preset ranges from the business day: today; yesterday; last7 = today−6 → today; last30 = today−29 → today; month = 1st → today (portal: whole month); lastMonth = whole previous month; year = 1 Jan → today (portal: whole year); lastYear = whole previous year.",
+        "On open, From/To start on the current period's dates (custom: its own dates); no wheel open; nothing dirty.",
+        "Wheels clamp to 1 Jan 2024 … business today; a From after To moves To along and vice versa; the day clamps to the month's length.",
+        "Presets compare by id, not by translated label (Specs 'portal behaviours we don't copy')."
+      ],
+      "interactions": [
+        "Tile → applies at once, closes the sheet, refetches (no apply button).",
+        "From / To row → opens its wheel under it (tapping again closes it; only one wheel open).",
+        "Wheel row → scroll or tap to pick; marks the range dirty and shows the apply bar.",
+        "Apply → period = custom with that range; closes; refetches.",
+        "Close button, scrim tap or swipe down → closes without changes."
+      ],
+      "motion": [
+        "Open sheet: scrim fades to 40% (Canvas 9: 250 ms; board 200 ms) and the sheet rises 350 ms cubic(0.2,0.8,0.2,1). Reduce Motion: sheet and scrim fade in 150 ms.",
+        "Close: 250 ms ease-in cubic(0.4,0,1,1) or finger-driven; selection haptic if it snaps. Reduce Motion: 150 ms fade.",
+        "Tile selection: colour change 150 ms; selection haptic. Pressed scale 0.97 (120 ms).",
+        "Wheels: follow the finger, snap to the band in 200 ms; selection haptic per row (ListWheelScrollView + FixedExtentScrollPhysics). Reduce Motion: same (finger-driven).",
+        "Wheel open/close and the apply bar appearing: 200 ms expand (AnimatedSize); the sheet height follows its content."
+      ],
+      "accessibility": [
+        "Dialog labelled 'Period'.",
+        "Tiles are a radio group 'Quick periods'; each tile is a radio with checked state.",
+        "From / To rows: label 'From, 3 Nov 2026' with expanded state; the wheel is a group 'From date' / 'To date'; only the selected cell is exposed (others hidden) — in Flutter use adjustable semantics (increase / decrease) on each column.",
+        "Apply button is a 56 pt target."
+      ]
+    },
+
+    {
+      "name": "Period sheet · custom range on the wheel",
+      "boards": "SheetRange.dc.html → Main { variant: 'live', openSheet: 'range' } ('Custom range · date wheel'): internal state rFrom 3/11/2026, rTo 9/11/2026, From wheel open, dirty",
+      "purpose": "The state after changing a date: From wheel open, apply bar shown.",
+      "layout": ["As the Period sheet with the From pill in #2563EB, the 180 pt wheel open under From (rows 1–5 / September–January / 2024–2028 around 3 November 2026; December, 2027 and 2028 greyed as future), and the apply bar 'Show 3/11 – 9/11 · 7 days'. Tall enough that the sheet top sits at ≈ y 64 (screen − 64 max)."],
+      "copy": ["From 3 Nov 2026", "To 9 Nov 2026", "Show 3/11 – 9/11 · 7 days"],
+      "interactions": ["As the Period sheet."],
+      "motion": ["As the Period sheet."],
+      "accessibility": ["As the Period sheet."]
+    },
+
+    {
+      "name": "Total sales breakdown sheet",
+      "boards": "SheetSales.dc.html → Main { variant: 'live', openSheet: 'sales' } ('Total sales breakdown')",
+      "purpose": "What sold, by product category.",
+      "layout": [
+        "Sheet shell titled 'Total sales'.",
+        "Body: padding 0 16 34 16, column gap 16.",
+        "Header block (padding 0 4, gap 2): period label 15/20 #52525B tabular; total 28/34 weight 700 tracking −0.02em tabular.",
+        "Lines: column gap 14, padding 0 4. Each line: column gap 6: name 17/22 left + amount (.amt) right, gap 12; under it a bar 6 tall, radius 3, track #F4F4F5, fill #2563EB, width = max(2%, round(amount × 100 / total)%). One hue, no share text."
+      ],
+      "copy": ["Total sales", "Period label: '{name} · {span}' (e.g. 'Today · Sat 28/11'); custom: just the range '3/11 – 9/11'", "Board: RWF 1,284,500; Drinks RWF 968,500, Kitchen RWF 254,000, Shisha RWF 62,000"],
+      "dataBindings": ["Total: totals.sales (canvas) / totals.total ?? totals.sales (portal). Lines: categories[] with sales > 0 → (name, sales), then other_income[] (portal), in API order."],
+      "interactions": ["Close button, scrim, swipe down."],
+      "motion": ["Sheet open/close as the Period sheet. Bars draw at their width with the sheet (no growing animation on the board)."],
+      "accessibility": ["Dialog labelled 'Total sales'. Each line reads 'Drinks, RWF 968,500'; bars are decorative."]
+    },
+
+    {
+      "name": "Paid breakdown sheet",
+      "boards": "No state board; Main { variant: 'live', openSheet: 'paid' }",
+      "purpose": "Money received in the period, by category, including credit paid back.",
+      "layout": ["Same as the Total sales sheet, titled 'Paid'."],
+      "copy": ["Paid", "Board: RWF 1,113,000; Drinks RWF 800,000, Kitchen RWF 209,000, Shisha RWF 62,000, Credit payments RWF 42,000"],
+      "dataBindings": [
+        "Total: totals.paid_with_loans.",
+        "Normal mode lines: categories[] with paid > 0 → (name, paid); then 'Credit payments' = totals.loan_payments when > 0; then other_income[].",
+        "Credit category lines: categories[] with |paid_with_loans| ≥ 0.005 → (name, paid_with_loans), may be negative; then other_income[]. A negative line keeps its minus sign; its bar uses the minimum 2% width (inference)."
+      ],
+      "interactions": ["Close."],
+      "motion": ["As Total sales."],
+      "accessibility": ["Dialog labelled 'Paid'."]
+    },
+
+    {
+      "name": "Payment method categories sheet",
+      "boards": "No state board; Main internal state { sheet: 'mode', modeId } (e.g. Bank of Kigali)",
+      "purpose": "What one payment mode received, by category.",
+      "layout": ["Same as the Total sales sheet, titled with the mode's name."],
+      "copy": ["{ledger.name}", "Board (Bank of Kigali): RWF 162,500; Drinks RWF 109,000, Kitchen RWF 11,500, Credit payments RWF 42,000"],
+      "dataBindings": [
+        "Total: ledger.amount. Lines: ledger.categories[] (name, amount) with amount > 0, API order; the share named 'Recouvrement' shows as 'Credit payments'.",
+        "Credit category: categories is empty → header block only (period label + total), no lines."
+      ],
+      "interactions": ["Close."],
+      "motion": ["As Total sales."],
+      "accessibility": ["Dialog labelled with the mode name."]
+    },
+
+    {
+      "name": "Credits sheet",
+      "boards": "SheetCredits.dc.html → Main { variant: 'live', openSheet: 'credits' } ('Credits breakdown')",
+      "purpose": "Who still owes money from the period, and what each credit was for.",
+      "layout": [
+        "Sheet shell titled 'Credits'; body padding 0 16 34 16, gap 16; header block as Total sales.",
+        "Holder cards: column gap 12. Each card (card styles, radius 20) padding 12 16, column gap 8:",
+        "  Top row (align centre, gap 8): name 17/22 weight 600 (flex, wraps, never truncated); tag pill 22 tall, radius 11, padding 0 8, 12/16 weight 600: 'Server' #FFFBEB / #B45309 or 'Client' #F4F4F5 / #52525B; amount (.amt, 17 pt).",
+        "  One line per credit: 15/20 #52525B tabular, '{server} · {note}' left (just '{server}' without a note), amount right, gap 12.",
+        "'All client loans' button after the cards: 48 tall, radius 14, #EFF6FF, #1D4ED8 15 pt weight 600, centred, gap 4, trailing chevron_right 20."
+      ],
+      "copy": [
+        "Credits",
+        "Server", "Client",
+        "All client loans",
+        "Board: RWF 213,500; Patrick Mugisha (Client) RWF 96,000 — 'Jean · Table 4, Friday group' RWF 96,000; Claudine Mukamana (Server) RWF 45,500 — 'Aline · Staff meal' RWF 25,500, 'Aline · Drinks after shift' RWF 20,000; Olivier Nshuti (Client) RWF 72,000 — 'Eric · Pays on Monday' RWF 72,000"
+      ],
+      "dataBindings": ["Total: totals.credit. Cards: credit_holders[] in API order: name, is_server → tag, amount; credits[] → server, note, amount."],
+      "interactions": ["'All client loans' → Reports › Client loans (proposed '/reports/client-loans', M6; Live app links /reports/ClientLoans.dc.html); closes the sheet first. Shown only with READ on /reports/client-loans."],
+      "motion": ["As Total sales; button press per Canvas 9."],
+      "accessibility": ["Dialog labelled 'Credits'. Each card reads name, tag, amount, then its lines."]
+    },
+
+    {
+      "name": "Out of stock sheet",
+      "boards": "SheetStock.dc.html → Main { variant: 'live', openSheet: 'stock' } ('Out of stock')",
+      "purpose": "Products that have run out, each with a shortcut to buy more.",
+      "layout": [
+        "Sheet shell titled 'Out of stock'.",
+        "Subtitle paragraph: padding 0 20 8 20, 15/20 #52525B tabular.",
+        "Scrolling list (padding-bottom 34), rows directly on the sheet (no card), full-width 1 pt #E4E4E7 separators between rows:",
+        "  Row: min height 72, padding 10 16 10 20, gap 12: image tile 44 x 44 radius 12 #F4F4F5 (productImage when present; else inventory_2 24 pt #52525B); text column (flex, gap 4): product name 17/22 weight 600; status line (gap 8, 13/18): chip 22 tall, radius 11, padding 0 8 0 6, #FEF2F2, #B91C1C weight 600, gap 4 with 'block' 14 pt + 'Out of stock'; product code #52525B tabular.",
+        "  'Purchase' button: 40 tall, radius 20, #EFF6FF, #1D4ED8 15 pt weight 600, padding 0 14, gap 4, leading add_shopping_cart 18 pt.",
+        "The board's name style is one line with an ellipsis; that breaks the 'names are never truncated' rule: let the name wrap."
+      ],
+      "copy": ["Out of stock", "{n} products have run out. (board: '6 products have run out.'; singular not drawn, proposal '1 product has run out.')", "Out of stock", "Purchase", "Board rows: Primus 72 cl PRM-72, Mützig 33 cl MTZ-33, Skol Lager 65 cl SKL-65, Fanta Orange 30 cl FNT-30, Heineken 33 cl HNK-33, Coca-Cola 50 cl CCL-50"],
+      "dataBindings": ["Rows: data[].product, productCode, productImage; n = pagination.totalElements. No quantity (the API sends none). Pages of 10, next page when near the end while pagination.last is false; de-duplicate by productId + productVariantId."],
+      "states": [
+        "Not drawn on the canvas; portal copy for reference: loading (skeleton rows), error with no rows 'Unable to load stock alerts' / 'Please try again' / 'Retry', loading more 'Loading more', error on a later page 'Unable to load more products' + 'Retry', empty 'No out of stock products' / 'All products are currently in stock'. Specs: the button stays when the count call fails and the sheet shows the error with Try again. Use the app's own error/loading pieces with these meanings."
+      ],
+      "interactions": ["Purchase → closes the sheet and opens the new-purchase form with productId (and productVariantId) filled in: proposed '/inventory/purchases/new?productId=…&productVariantId=…' (M4; Live app links /inventory/PurchaseForm.dc.html). Close, scrim, swipe down."],
+      "motion": ["As the other sheets; rows of later pages fade in 200 ms."],
+      "accessibility": ["Dialog labelled 'Out of stock'. Purchase button label should name the product ('Purchase Primus 72 cl', inference). The chip text is read, its icon is hidden."]
+    },
+
+    {
+      "name": "Switch business sheet (opened from Home's switcher)",
+      "boards": "SheetBusiness.dc.html shows it over Settings → Main { variant: 'live', openSheet: 'business' }; Home's switcher opens the same sheet over Home (bizTap). Full spec in canvas-settings.json.",
+      "purpose": "Change the active business from Home.",
+      "layout": ["Sheet shell titled 'Switch business'; radio list, rows min 68, padding 0 16 0 20: 40 x 40 tile radius 11 with initials 14 pt weight 800 (active #1E2A6E / #EFBE35, others #E4E4E7 / #52525B), name weight 600 over role 15/20 #52525B, trailing 'check' 24 pt #2563EB on the active one; bottom padding 34."],
+      "copy": ["Switch business", "Roles: 'Owner', 'Manager'", "Toast after switching: 'Now showing {business}'"],
+      "dataBindings": ["GET /administration/business/user; POST /administration/business/activate/{id}."],
+      "interactions": ["Tap the active business → closes. Tap another → closes, Home shows the skeleton and reloads in place (no restart), then the toast."],
+      "motion": ["Sheet as above; toast per Canvas 9."],
+      "accessibility": ["Radio group 'Businesses'."]
+    }
+  ],
+
+  "motionSummary": {
+    "tokens": "Canvas 9: Ease cubic(0.2,0.8,0.2,1) for entering/moving; Ease-in cubic(0.4,0,1,1) for leaving; Spring cubic(0.2,1.35,0.4,1) for badge pops; Finger = linear then settle. Durations: press 100 ms, colour/selection 150 ms, fade-out 75–100 ms, expand/insert 200 ms, toast/sheet close/back 250 ms, push 300 ms, sheet open 350 ms, skeleton pulse 1.2 s, toast stays 2.8 s.",
+    "haptics": "Selection: tabs, period tiles, wheel rows, sheet snaps. Light impact: primary buttons (Try again, Show range), pull-to-refresh threshold. Never alone: every haptic has a visible change.",
+    "reduceMotion": "MediaQuery.disableAnimationsOf: slides and springs become 150 ms fades, the skeleton stops pulsing, numbers swap in place, finger-driven moves still follow the finger, haptics stay.",
+    "neverAnimate": "Amounts never count up or roll; no idle animation; the tab bar never hides on scroll."
+  },
+
+  "openQuestions": [
+    "Hero value: totals.sales (canvas) or totals.total ?? totals.sales (portal 'Total', includes other income)? And add other_income lines to the Total sales and Paid sheets?",
+    "Server meta 'Credits {amount}' in normal mode has no API field (server.credit is credit-category only): drop it or sum credit_holders by server?",
+    "Empty state trigger and copy for periods other than Today ('No sales yet today' is only right for Today).",
+    "Quick-action and 'Add your products' permission gating (not on the canvas).",
+    "Open tabs count call (proposed draft list size=1 with status=ORDER_PLACED); align with M3/M4.",
+    "Greeting time-of-day thresholds.",
+    "Custom-period button text: Canvas 2 'Custom · 3/11 – 9/11' vs Canvas 0 (later) '3/11 – 9/11'.",
+    "Settings push covers the tab bar on Canvas 2, but Canvas 9 (later) says the tab bar stays on drill-downs and hides only for full-screen forms (owned by canvas-settings.json).",
+    "Inline notice look for a failed refresh with figures on screen (no board)."
+  ]
+}

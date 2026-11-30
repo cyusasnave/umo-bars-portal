@@ -1,0 +1,775 @@
+{
+ "spec": "M2 Settings and account flows (Canvas 2), extracted for the Flutter build of umo-bars-portal. Same per-screen format as design/m1/canvas-*.json, plus dataBindings, states, accessibility, and top-level shared, obsoleteBoards, gaps and reuse.",
+ "renderHint": "cd design && node scripts/render_static.js umo-canvas2/project/Main.dc.html preview/nav/<name>.html '<stateJson>' ../blobs '<propsJson>' then headless Chrome 393x852. Useful: props {\"variant\":\"live\",\"openSheet\":\"account\"} (Settings), {\"variant\":\"single\",\"openSheet\":\"account\"} (one business), openSheet business | language | passcode; state {\"overlay\":\"signout\"} with openSheet account (alert); state {\"pcStep\":\"new\",\"pcErr\":\"Those didn’t match. Choose your new passcode again.\"} with openSheet passcode; ChangePassword.dc.html with state {\"curErr\":true,…}, {\"saving\":true,…}, {\"done\":true,…}, {\"focus\":\"np\"} (keyboard).",
+ "shared": {
+  "sourcesAndPrecedence": [
+   "Main.dc.html (Canvas 2) holds the Settings screen, the Switch business, Language and Change passcode sheets, the Sign out alert and the Lock / Signed-out prototype overlays. State boards dc-import it: SheetAccount.dc.html (variant live, openSheet account → screen 'settings'), SheetBusiness.dc.html (openSheet business), SheetPasscode.dc.html (openSheet passcode), SheetAccountStaff.dc.html (variant staff, openSheet account; orphan, see obsoleteBoards). The Language sheet has no state board: render Main with props {\"variant\":\"live\",\"openSheet\":\"language\"}.",
+   "ChangePassword.dc.html (Canvas 2) is the Change password screen.",
+   "The Live app copies (design/umo-live/project/home/Main.dc.html, ChangePassword.dc.html, SheetAccount.dc.html) are identical to Canvas 2 except for links: Lock now → /auth/Unlock.dc.html, the alert's Sign out → /auth/Main.dc.html (launch → splash → Welcome), quick actions and the out-of-stock Purchase become links. The staff Home gear (design/umo-live/project/staff/Main.dc.html line 120) links to /home/SheetAccount.dc.html, i.e. the same Settings screen.",
+   "Confirmed against the latest sources: Settings rows are exactly profile, Business (+ Switch when several), Language, App version, Change password, Change passcode, Lock now, Sign out. There is NO Administration row (removed 29/11 when Admin became a tab) and NO Umo staff row (removed 29/11 when staff got their own tabs, Canvas 8). Canvas 2 Specs agree: 'Admin tab … No Administration row in Settings any more' and 'Umo staff … not through Settings'.",
+   "Where Canvas 2's board values and Canvas 9 Motion disagree on timing, Canvas 9 (approved later, implemented as lib/core/theme/motion.dart UmoMotion) wins; board values are recorded for reference.",
+   "Where the decisions file evolves, its latest statement wins (Direction B look, sheets hug content, no explanatory footnotes, Settings is a pushed screen, no Administration/Umo staff rows)."
+  ],
+  "page": [
+   "Background #EEF1F9 (UmoColors.page) with two decorative rotated shapes behind the content, aria-hidden, no hit testing: shape 1 left -120, top -60, 420 x 420, rotate 32deg, #F4F6FC, radius 48; shape 2 right -170, top 220, 360 x 360, rotate 28deg, #E8ECF7, radius 48 (UmoPage). Used by Settings and Change password.",
+   "Font Inter (fallback -apple-system, system-ui). Default text #09090B. Icons Material Symbols Rounded outline, FILL 0, wght 400, GRAD 0, opsz 24 (Symbols.<name>_rounded); filled only for toast/match check_circle. Back chevron uses wght 500.",
+   "Neutrals (zinc): text #09090B, secondary #52525B, tertiary/icons #71717A, chevrons #A1A1AA, hairline/separators #E4E4E7, tile #F4F4F5. Accent #2563EB, pressed #1D4ED8, subtle #EFF6FF. Danger text #B91C1C; destructive alert button #DC2626. Success #166534; toast check #4ADE80."
+  ],
+  "card": "White #FFFFFF, radius 20, no border, shadow 0 0 0 1px rgba(16,24,40,0.04), 0 2px 4px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.07) (UmoShadow.card), overflow clipped so row separators and pressed fills stay inside the corners. (Main.dc.html declares .card three times; the last declaration at line 122 is the one that applies.)",
+  "row": "Settings list row (.row): full card width, min-height 52 (64 for the Business row), padding 0 12 0 16 (App version 0 16 0 16), horizontal, centred, gap 12, text 17/22 weight 400 #09090B, left aligned. Leading icon 22 pt #52525B. Trailing value text 15 pt #52525B (tabular for numbers). Chevron chevron_right 20 pt #A1A1AA only on rows that navigate or open a sheet. Separator: 1 pt #E4E4E7 on the top edge of every row after the first, running the FULL card width (not inset). Rows have no pressed style in the board; Canvas 9 'Press' applies: Pressable scale 0.97 in 100 ms + pressed fill #F4F4F5, back in 150 ms.",
+  "sectionHeader": "Sentence-case group label above each card (.sech): 13/18, weight 600, #52525B, padding 0 16 (so text starts 32 pt from the screen edge inside the 16 pt gutter); 8 pt gap to its card. Labels: 'Business', 'Settings', 'Security'. Not uppercase (only Home's figure sections are caps).",
+  "backButton": "Floating frosted back button (.navback, UmoBackButton): top bar strip at top 54 (below the status bar), height 56, padding 0 8; button 48 x 48 hit target with margin-left 6 (circle at x 16..60, y 60..104); inner circle 44 x 44, radius 22, rgba(255,255,255,0.5) with backdrop blur 20 + saturate 1.8, shadows inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.55), 0 0 0 0.5px rgba(9,9,11,0.14), 0 4px 14px rgba(9,9,11,0.08). Icon chevron_left 30 pt, wght 500, colour #09090B, margin-left -2. Pressed: circle scale 0.92 and fill rgba(255,255,255,0.75), 120 ms cubic(0.2,0.8,0.2,1).",
+  "sheet": [
+   "Sheet (.sheet): pinned to the bottom, full width, max height = screen height - 64 (taller content scrolls inside), background #FFFFFF, radius 28 28 0 0, shadow 0 -8px 32px rgba(9,9,11,0.10), z above the scrim. Height hugs its content plus the 34 pt home-indicator margin (decision 28/11: never fixed detents; supersedes Canvas 0 SheetSpec's 50% detent for account/business switcher).",
+   "Grabber strip 20 pt tall, centred bar 36 x 5, radius 3, #D4D4D8.",
+   "Header (.shead): height 52, padding 0 8 0 20, gap 8; title flex 1, 20/25 weight 600 #09090B; close (.xbtn) 48 x 48 target, radius 24, transparent, inner 32 x 32 circle #F4F4F5 with 'close' 20 pt #09090B. aria-label 'Close'.",
+   "Scrim: full-screen button rgba(9,9,11,0.4) (UmoColors.scrim), aria-label 'Close'; tap closes the sheet without a change.",
+   "One sheet at a time (Canvas 0): Switch business, Language and Change passcode each open over Settings, never over each other.",
+   "Swipe down on the sheet dismisses it (Canvas 0 / Canvas 9 'Drag and close a sheet'); focus moves into the sheet when it opens and returns to the row that opened it when it closes.",
+   "No explanatory grey footnote at the end of any sheet (user, 28/11): sheets end on their last row."
+  ],
+  "toast": "Dark toast (showUmoToast): absolute left 16, right 16, min-height 52, radius 16, #09090B, padding 0 16, gap 12, shadow 0 8px 24px rgba(9,9,11,0.16); leading check_circle FILLED 22 pt #4ADE80 (aria-hidden); text flex 1, 15/20 weight 500 #FFFFFF, tabular. role status (announced). Bottom 104 on Home/Settings (board value; above the tab bar on Home), bottom 114 on Change password (above its 56 pt button bar). Canvas 9: rises 12 pt + fades in 200 ms, holds 2.8 s (UmoMotion.toastHold), fades out 200 ms; a new toast replaces the old one; Reduce Motion fades without rising. (Board timers: 2.6 s for flash(), 3.2 s after a business switch, language or passcode change; use 2.8 s.)",
+  "motionTokens": {
+   "press": "100 ms (scale 0.97), release 150 ms",
+   "select": "150 ms colour/selection",
+   "expandAndInlineErrors": "200 ms",
+   "closeBackToast": "250 ms",
+   "push": "300 ms ease",
+   "sheetAndFormOpen": "350 ms ease",
+   "onboardingStep": "380 ms",
+   "toastHold": "2.8 s",
+   "reducedFade": "150 ms",
+   "curves": "ease Cubic(0.2, 0.8, 0.2, 1) for entering; easeIn Cubic(0.4, 0, 1, 1) for leaving; spring Cubic(0.2, 1.35, 0.4, 1) for passcode dot pops only",
+   "boardClasses": "Main.dc.html: .a-fade 200 ms ease (scrim, alert, toast, overlays), .a-sheet 350 ms cubic(0.2,0.8,0.2,1) translateY(100%)→0, .a-push 300 ms cubic(0.2,0.8,0.2,1) translateX(100%)→0, .a-shake 380 ms cubic(.36,.07,.19,.97); prefers-reduced-motion: .a-sheet/.a-push become a 200 ms fade, .a-shake none. ChangePassword.dc.html: .a-step 380 ms (opacity 0 + translateX 32 → none), .a-fade 250 ms, .spin 800 ms linear (2 s under Reduce Motion)."
+  },
+  "haptics": "Canvas 9: Selection for a choice in a sheet (business, language) and each passcode digit; Light impact on primary buttons (Save new password); Success for a completed passcode change (passcode moment: 'Selection · error · success'); Error for a wrong/mismatched passcode and a failed save; Warning is for unsaved-changes prompts. Every haptic comes with a visible change (UmoHaptic)."
+ },
+ "screens": [
+  {
+   "name": "Settings screen (business user with several businesses)",
+   "board": "Main.dc.html — sc-if isSettings (lines 304-357), state screen 'settings'. Canvas state board SheetAccount.dc.html, canvas title 'Settings · several businesses' (page 'States and sheets', x 2365 y 1272, 393x852): <dc-import name=\"Main\" variant=\"live\" open-sheet=\"account\">; the constructor turns openSheet 'account' into screen 'settings'. Live app: design/umo-live/project/home/SheetAccount.dc.html (same).",
+   "purpose": "Account and app settings, pushed as a full screen from the gear at the top right of Home (business shell) and of staff Home (staff shell). Specs 'Opening': 'It pushes a full Settings screen (slides in from the right, back chevron top left, large title). Switch business, Language and Change passcode open as sheets over it.'",
+   "stepsAndStates": [
+    "Opened from Home's gear: screen 'settings', no sheet, no overlay (openSettings sets {screen:'settings', sheet:null, overlay:null}).",
+    "Default content (multi-business sample): profile 'Aimable Nkurunziza' / 'Business owner · 0788 123 456'; Business card with 'Kigali Heights Lounge', 'Active · 3 businesses', 'Switch'; Settings card with Language 'English' and App version '1.0.0 (12)'; Security card with Change password, Change passcode, Lock now; 'Sign out' text button.",
+    "Business row variant: only when the user has several businesses (multiBiz) it is a button with 'Switch' + chevron that opens the Switch business sheet; otherwise it is a static row reading 'Your business' (see the single-business/staff screen entry).",
+    "Language value follows the current language: 'English' | 'Français' | 'Kinyarwanda' (langName). Changes immediately after a pick in the Language sheet.",
+    "After switching business the screen is dismissed (see Switch business sheet); after changing language or passcode the screen stays with a toast at the bottom.",
+    "Overlays over this screen: Switch business sheet, Language sheet, Change passcode sheet, Sign out alert (all with the 40% scrim). Change password is pushed on top (separate screen). Lock now leaves to the Unlock screen.",
+    "Scrolling: the content scrolls under the floating back button; it fades out at the top through a mask (transparent 0-30 pt, opaque from 96 pt). There is no small title in the bar after scrolling (the board has none). At default text size the whole screen fits without scrolling (Sign out ends at about y 773)."
+   ],
+   "copy": [
+    "Region label: Settings",
+    "Back button accessibility label: Back to Home",
+    "Large title: Settings",
+    "Profile name (sample): Aimable Nkurunziza",
+    "Profile initials (sample): AN",
+    "Role line (sample): Business owner · 0788 123 456   (separator is ' · ', U+00B7 with spaces)",
+    "Section header: Business",
+    "Business row title (sample): Kigali Heights Lounge",
+    "Business tile initials (sample): KH",
+    "Business row meta (several businesses): Active · {count} businesses   (sample 'Active · 3 businesses')",
+    "Business row action text: Switch",
+    "Section header: Settings",
+    "Row: Language — value: English | Français | Kinyarwanda",
+    "Row: App version — value: {version} ({build})   (sample '1.0.0 (12)')",
+    "Section header: Security",
+    "Row: Change password",
+    "Row: Change passcode",
+    "Row: Lock now",
+    "Sign out button: Sign out"
+   ],
+   "layout": [
+    "Full-screen pushed layer (role region, aria-label 'Settings') covering Home INCLUDING the tab bar and its bottom fade (z 4 over the tab bar's z 3): Settings has no tab bar. Background = page (#EEF1F9 + the two shapes, drawn inside the layer behind its content).",
+    "Back strip: absolute top 54, height 56, padding 0 8, z above the scroll; holds only the frosted back button (shared.backButton). No title text in the strip.",
+    "Scroll view: fills the screen; padding 114 top, 16 left/right, 48 bottom; vertical column with 20 pt gaps between blocks; top mask linear-gradient(to bottom, transparent 30px, #000 96px) so rows fade under the back button.",
+    "Large title 'Settings': 34/41, weight 700, letter-spacing -0.022em (-0.75 pt), padding 0 4 (text x 20), colour #09090B, top at y 114. Semantics header.",
+    "Profile block: padding 12 4 0 4, row, centred, gap 14. Avatar circle 56 x 56, radius 28, fill #DBEAFE, initials #1D4ED8 20 pt weight 700, centred, aria-hidden. Text column flex 1, gap 2: name 20/25 weight 600 #09090B (wraps, never truncated); role line 15/20 #52525B, tabular figures.",
+    "Business group: header 'Business' (shared.sectionHeader) + card (shared.card). Row (button) min-height 64, padding 0 12 0 16, gap 12: business tile 36 x 36, radius 10, fill #1E2A6E (navy), initials #EFBE35 (gold) 13 pt weight 800, centred, aria-hidden; text column flex 1, gap 2: business name 17/22 weight 600 #09090B (wraps), meta 15/20 #52525B tabular; then 'Switch' 15 pt weight 500 #2563EB; then chevron_right 20 pt #A1A1AA.",
+    "Settings group: header 'Settings' + card with two rows. Row 1 (button) min-height 52: icon 'language' 22 pt #52525B; label 'Language' flex 1, 17/22; value 15 pt #52525B; chevron_right 20 pt #A1A1AA. Row 2 (static, not a button) min-height 52, padding 0 16 0 16, top separator: icon 'info' 22 pt #52525B; label 'App version' flex 1; value 15 pt #52525B tabular; no chevron.",
+    "Security group: header 'Security' + card with three rows (min-height 52 each, separators between): 'Change password' — icon 'password' 22 pt #52525B, chevron (a link/push); 'Change passcode' — icon 'dialpad' 22 pt #52525B, chevron (opens sheet); 'Lock now' — icon 'lock' 22 pt #52525B, NO chevron (acts immediately).",
+    "Sign out: centred text button (align-self centre), height 48, padding 0 16, transparent, row with gap 8: icon 'logout' 22 pt + label 17/22 weight 500, both #B91C1C. Not inside a card. Last item; 48 pt scroll padding below.",
+    "Measured positions at 393 x 852, default text size: title baseline block y 114-155; avatar y 187-243; 'Business' header y ~266; Business card y 289-353; 'Settings' header y ~376; Settings card y 399-503; 'Security' header y ~526; Security card y 549-705; Sign out y 725-773."
+   ],
+   "fields": [
+    "No text fields on this screen."
+   ],
+   "dataBindings": [
+    "Avatar initials: two letters, first letters of the first and last words of fullName (M1 cached-profile rule 6; the portal's header uses one letter, the canvas shows two: 'AN').",
+    "Name: fullName from the session (JWT claim fullName / CachedProfile.fullName / GET /auth/user/logged-in-user data.fullName). Canvas 2 Specs: 'Header · JWT fullName, authorities[0] · Initials avatar, name, role in words, phone.'",
+    "Role line: '{role} · {phone}'. role = JWT authorities[0] in words; the portal shows authorities[0] with '_' replaced by spaces (components/partials/header/profile-info.tsx:23). Canvas samples: 'Business owner' and 'Manager' (sentence case). phone = CachedProfile.phone (the username as typed at sign-in) shown in local format with spaces, e.g. '0788 123 456'; a username or email (staff) is shown as stored. See gaps.",
+    "Business name and tile initials: GET /administration/user/configuration → data.activeBusiness.name; initials = first letters of the first two words ('Kigali Heights Lounge' → 'KH'). The business logo (activeBusiness.logo) is NOT shown on the canvas.",
+    "Switch visible: data.assignedToMultipleBusinesses (same rule as the portal's ManageActiveBusiness.tsx:27-29; Specs 'Business · Only when user/configuration says assignedToMultipleBusinesses').",
+    "Business count: number of items in GET /administration/business/user (AuthRepository.businessesForUser() → List<BusinessSummary>{id, name, logo}).",
+    "Language value: current locale (localeControllerProvider) shown by its own name (LanguageOption.of(locale).name): English / Français / Kinyarwanda — never translated.",
+    "App version: package_info_plus PackageInfo.version + ' (' + buildNumber + ')'. pubspec is 1.0.0+1 today, so the app shows '1.0.0 (1)'; '(12)' is the canvas sample."
+   ],
+   "interactions": [
+    "Back button or iOS edge swipe / Android back → pop to Home (closeSettings: {screen:null, sheet:null}).",
+    "Business row (several businesses) → opens the Switch business sheet over Settings (openBusiness).",
+    "Language row → opens the Language sheet over Settings (openLanguage).",
+    "App version row → nothing (read-only, 'for support calls').",
+    "Change password row → pushes the Change password screen (board: <a href=\"ChangePassword.dc.html\">).",
+    "Change passcode row → opens the Change passcode sheet at step 'current' with everything cleared (openPasscode: {sheet:'passcode', pcStep:'current', pc:'', pcNew:'', pcErr:''}).",
+    "Lock now row → locks immediately, no confirmation (lockNow: {sheet:null, overlay:'locked'}; real app: SessionController.lockNow() → Unlock screen). See 'Lock now'.",
+    "Sign out button → opens the 'Sign out?' alert (askSignOut: {sheet:null, overlay:'signout'}).",
+    "Tapping the scrim of any sheet or the alert closes it (closeSheet: {sheet:null, overlay:null}) and leaves Settings unchanged."
+   ],
+   "states": [
+    "Loading: none for the screen itself — every value comes from the session already in memory (profile, user configuration, locale, package info), so Settings renders at once. The board draws no skeleton.",
+    "Business count while GET /administration/business/user is pending or failed: not drawn on the canvas (see gaps).",
+    "Offline / error: nothing on Settings needs the network except the business list; Change password, Change passcode and Switch business handle their own failures. Language, App version, Lock now and Sign out work offline (sign-out makes no server call)."
+   ],
+   "motion": [
+    "Open: push from the right, 300 ms ease (Canvas 9 'Push to a detail': Home moves left 30% and dims slightly). Board .a-push: translateX(100%) → none, 300 ms cubic(0.2,0.8,0.2,1).",
+    "Back: reverses the push, 250 ms ease-in; edge swipe follows the finger and finishes or cancels on release; Android predictive back peek.",
+    "Reduce Motion: cross-fade 150 ms (board: 200 ms fade).",
+    "Row press: Pressable (0.97, 100 ms in / 150 ms out, pressed fill #F4F4F5). Sign out text button: pressed opacity/darken only.",
+    "Language value text changes in place (no animation) after a pick."
+   ],
+   "accessibility": [
+    "Region 'Settings'; title is a level-1 header. Back button label 'Back to Home'.",
+    "Avatar and business tile are decorative (aria-hidden); the name and business name are read as text.",
+    "Business row reads as one button: '{business name}, Active · {n} businesses, Switch' (board has no explicit label, so its visible text is read in order). App version is plain text 'App version, 1.0.0 (12)', not a button.",
+    "Language row reads 'Language, English, button'. Lock now and Sign out are buttons with their visible labels.",
+    "All targets ≥ 48 pt (rows 52/64, back 48, Sign out 48 tall).",
+    "Largest text size: rows grow vertically (min-height, no fixed height); names and business names wrap, never truncate; trailing values ('English', '1.0.0 (12)') may wrap under the label rather than clip.",
+    "Reduce Motion fallbacks as in motion."
+   ],
+   "endpoints": [
+    "None to show the screen.",
+    "GET /administration/business/user — business count and the switch list (only when assignedToMultipleBusinesses).",
+    "Row actions use: POST /administration/business/activate/{id}; PATCH /auth/user/update-password; PATCH /auth/user/update-passcode; none for Language, App version, Lock now, Sign out (Canvas 2 Specs 'Settings screen' table)."
+   ],
+   "notes": [
+    "No Administration row and no Umo staff row (both removed 29/11; Canvas 2 Specs 'Who sees what': 'No Administration row in Settings any more'; 'Umo staff … Staff open on their own tabs … not through Settings').",
+    "Not gated: every role gets every row. Canvas 2 Specs 'Portal behaviours we don't copy': 'Cashiers' \"change credentials\" does nothing → Password and passcode rows work for every role.'",
+    "Entry point (business shell): Home top bar right, the gear button: white circle 48 x 48 (.wbtn), radius 24, shadow 0 3px 10px rgba(16,24,40,0.12), icon 'settings' 22 pt #09090B, aria-label 'Settings', pressed scale 0.95; sits after the out-of-stock button with an 8 pt gap in a top bar at top 54, height 56, padding 0 16 (grid 100 / 1fr / 100). Always a white circle (the earlier 'bare white icon on the blue header, circle once scrolled' wording in Specs is superseded by the light Direction B page).",
+    "Entry point (staff shell): staff Home top bar right, the same .wbtn gear (Canvas 8 Main.dc.html line 120, staff.css .wbtn), aria-label 'Settings'. Live app links it to the business Settings board.",
+    "Reuse candidates: UmoPage (page + shapes), UmoBackButton, PushedScaffold (check: its bottom padding is 124 for the tab bar; Settings has no tab bar and uses 48), UmoCard / UmoShadow.card, Pressable.",
+    "Route: push on the ROOT navigator (above the StatefulShellRoute) so the tab bar is covered, matching the board's z-order."
+   ]
+  },
+  {
+   "name": "Settings screen · one business, and the Umo staff variant",
+   "board": "SheetAccountStaff.dc.html — <dc-import name=\"Main\" variant=\"staff\" open-sheet=\"account\">, title 'Settings for Umo staff'. NOT on the canvas (absent from canvas.json). Main.dc.html sets single = (variant === 'single' || variant === 'staff'), which hides the multiBiz Business button and shows the singleBiz static row (lines 328-333). Props variant 'single' renders the same screen.",
+   "purpose": "The same Settings screen for a user with only one business (and, per this board, for Umo staff). The Business row is information only: no Switch, no chevron, not tappable.",
+   "stepsAndStates": [
+    "Identical to the several-businesses Settings screen except the Business card.",
+    "Business card: a static row (div, not a button) with the tile, the business name and 'Your business'.",
+    "Home's greeting switcher also loses its expand_more chevron and does nothing on tap when single (bizTap only opens the sheet when !single).",
+    "Staff: the staff Home gear pushes this Settings screen; Lock now, Sign out, Language, Change password/passcode behave the same. Back returns to staff Home."
+   ],
+   "copy": [
+    "Business row title (sample): Kigali Heights Lounge",
+    "Business row meta: Your business",
+    "All other copy as on the several-businesses Settings screen (title 'Settings', back 'Back to Home', 'Business', 'Settings', 'Language', 'App version', 'Security', 'Change password', 'Change passcode', 'Lock now', 'Sign out')."
+   ],
+   "layout": [
+    "Business row (static): .row with min-height 64, padding 0 12 0 16, gap 12; tile 36 x 36 radius 10 #1E2A6E with initials #EFBE35 13 pt weight 800; text column flex 1, gap 2: name 17/22 weight 600; meta 'Your business' 15/20 #52525B (NOT tabular). No 'Switch' text, no chevron, no pressed state.",
+    "Everything else exactly as the several-businesses Settings screen."
+   ],
+   "fields": [
+    "None."
+   ],
+   "dataBindings": [
+    "Business row shows when the configuration has an activeBusiness; 'Your business' replaces the count because assignedToMultipleBusinesses is false.",
+    "Staff (superAdministrator or supportStaff): profile from the same session; role line from authorities[0] (e.g. a super-administrator or support authority in words); phone/username as stored. A staff user may have no activeBusiness (M1 routes staff to the staff shell regardless) — see gaps for the Business section in that case.",
+    "If a staff user IS assignedToMultipleBusinesses, the Switch row appears (same rule for every user); the Live app's staff gear even opens the several-businesses board."
+   ],
+   "interactions": [
+    "Business row: no action.",
+    "Every other row as on the several-businesses Settings screen."
+   ],
+   "states": [
+    "No loading, error or offline states of its own (no business list call when there is only one business)."
+   ],
+   "motion": [
+    "As the several-businesses Settings screen."
+   ],
+   "accessibility": [
+    "Business row is static text: '{business name}, Your business' (not announced as a button).",
+    "Otherwise as the several-businesses Settings screen."
+   ],
+   "endpoints": [
+    "None (GET /administration/business/user is not needed when there is a single business)."
+   ],
+   "notes": [
+    "The 'staff' variant name is not in Main.dc.html's props enum (live, loading, range, credit, caughtUp, newBusiness, offline, error, single, manyModes); it only works through the `single` check. The board is an orphan left from when Settings carried 'Umo staff' rows (removed 29/11 when staff got their own tabs on Canvas 8). Treat it as the single-business reference, not as a separate staff design.",
+    "There is no staff-only row, section or copy anywhere in the current Settings."
+   ]
+  },
+  {
+   "name": "Switch business sheet (over Settings or Home) and the switch hand-off",
+   "board": "Main.dc.html — sc-if isBusiness (lines 472-486), switchBiz() (lines 824-832). Canvas state board SheetBusiness.dc.html, title 'Switch business, over Settings' (page 'States and sheets', x 2838 y 1272): <dc-import name=\"Main\" variant=\"live\" open-sheet=\"business\"> (screen 'settings' underneath).",
+   "purpose": "Pick which of the user's businesses the app shows. Mirrors the portal header's ManageActiveBusiness (names list + check, POST activate), but reloads in place instead of a full page reload. Canvas 2 Specs: 'Closes the sheet and Settings, back on Home, reloads data in place with a skeleton (no app restart), then a toast names the business.'",
+   "stepsAndStates": [
+    "Open: scrim + sheet over Settings (from the Business row) or over Home (from the blue business switcher under the greeting, only when several businesses).",
+    "List: one radio row per business, the active one checked (navy tile, gold initials, blue check); others grey tile, check hidden (space kept).",
+    "Pick the active business → the sheet closes, nothing else happens.",
+    "Pick another business → in one step: sheet closes, Settings is dismissed (screen null), Home shows its first-load skeleton (switching true → isLoading) with the period button still visible, expanded server rows collapse (open reset); when the new figures arrive the skeleton gives way and a toast 'Now showing {business name}' appears. Board timing: 900 ms skeleton, toast 3.2 s.",
+    "The greeting switcher and the Settings Business row then show the new business."
+   ],
+   "copy": [
+    "Sheet dialog label and title: Switch business",
+    "Close button label: Close",
+    "Radiogroup label: Businesses",
+    "Row title (samples): Kigali Heights Lounge · Nyamirambo Corner Bar · Rubavu Beach Grill",
+    "Row tile initials (samples): KH · NC · RB",
+    "Row subtitle (samples, see gaps): Owner · Manager · Owner",
+    "Toast after switching: Now showing {business name}   (sample 'Now showing Nyamirambo Corner Bar')",
+    "Home switcher accessibility label: {business name}. Switch business"
+   ],
+   "layout": [
+    "Sheet frame per shared.sheet: grabber 20, header 52 ('Switch business' + close), list, then 34 pt bottom padding. Hugs content: 20 + 52 + 3 x 68 + 34 = 310 pt for three businesses; more businesses grow it up to screen height - 64, then the list scrolls.",
+    "List: role radiogroup, padding 0 0 34 0 (no top padding).",
+    "Row (button, role radio): full width, min-height 68, padding 0 16 0 20, gap 12, separator 1 pt #E4E4E7 on top of every row after the first (full width).",
+    "Tile 40 x 40, radius 11, initials 14 pt weight 800 centred, aria-hidden. Active: fill #1E2A6E, text #EFBE35. Others: fill #E4E4E7, text #52525B.",
+    "Text column flex 1, gap 2: name 17/22 weight 600 #09090B (wraps); subtitle 15/20 #52525B.",
+    "Check: 'check' 24 pt #2563EB, opacity 1 on the active row, 0 otherwise (layout space kept). No row tint for the active row.",
+    "Toast (Home): shared.toast at bottom 104, above the tab bar."
+   ],
+   "fields": [
+    "None: single-choice radio list."
+   ],
+   "dataBindings": [
+    "Rows: GET /administration/business/user → data[] {id, name, logo, …} in API order (BusinessSummary). The portal shows names only.",
+    "Active row: GET /administration/user/configuration → data.activeBusiness.id (the portal compares ids as strings).",
+    "Tile initials: from each name (first letters of the first two words).",
+    "Subtitle role ('Owner' / 'Manager'): the API has no per-business role (Business entity: name, businessType, registrationNumber, address, contactEmail, contactPhone, logo, momoCode, momoName, cutoffTime, currency, creditCategoryId/Name) — see gaps.",
+    "Switch: POST /administration/business/activate/{businessId} with body {} (SessionController.activateBusiness(id) → AuthRepository.activateBusiness → invalidate user data → recheckConfig()). Then Home refetches GET /core/report/daily-report and the out-of-stock count for the new business; every other tab's data is business-scoped and must refetch too.",
+    "Period after switching: 'The period stays for the session, per business' (Specs) — the new business shows its own last period, Today by default."
+   ],
+   "interactions": [
+    "Tap a row → selection haptic; if it is the active business: close; otherwise close the sheet, pop Settings, start the switch on Home.",
+    "Close button, scrim tap or swipe down → close without switching.",
+    "While switching, the user can still navigate; the toast appears only after the new data loads."
+   ],
+   "states": [
+    "List loading / failed (GET /administration/business/user): not drawn — see gaps.",
+    "Switching: Home first-load skeleton (hero card with title bar 140 x 18, dashed divider, 2 x 2 blocks 38 tall; a 180 x 22 title bar; a 136 pt block radius 20), period button stays visible; skeleton blocks #E4E4E7 radius 6 pulsing 1.2 s.",
+    "Activate failed: not drawn (portal: toast 'Error activating business', hard-coded English) — see gaps.",
+    "Offline when picking: not drawn — see gaps."
+   ],
+   "motion": [
+    "Open: scrim fades to 40% (Canvas 9: 250 ms; board .a-fade 200 ms) and the sheet rises from the bottom, 350 ms ease (board .a-sheet translateY(100%) → none).",
+    "Close: 250 ms ease-in; on a switch, Settings pops (back motion 250 ms) at the same time.",
+    "Check mark: moves to the picked row (150 ms selection change) just before the sheet closes.",
+    "Home: skeleton pulse 1.2 s, then real figures fade in (Canvas 9 'Figures change'); toast rises 12 pt + fades 200 ms, holds 2.8 s.",
+    "Reduce Motion: sheet and scrim fade 150 ms; skeleton stays still; toast fades without rising."
+   ],
+   "accessibility": [
+    "Sheet role dialog labelled 'Switch business'; list role radiogroup 'Businesses'; each row role radio with aria-checked true/false; name and role read as the row label; tile and check are decorative.",
+    "Rows 68 pt tall; close button 48 pt.",
+    "Toast is a status announcement ('Now showing …'); the skeleton exposes 'Loading figures' (role status, Home).",
+    "Largest text: rows grow; names wrap."
+   ],
+   "endpoints": [
+    "GET /administration/business/user",
+    "GET /administration/user/configuration (active business id; re-read after the switch)",
+    "POST /administration/business/activate/{businessId} body {}"
+   ],
+   "notes": [
+    "Also opened from Home: the greeting's business switcher (button 40 pt tall, transparent, #2563EB, 15 pt weight 500, 'storefront' 18 pt with 4 pt right margin, business name, then 'expand_more' 20 pt only when several businesses) → setState {sheet:'business'} directly over Home (no Settings underneath). After a switch from there only the sheet closes.",
+    "No X-Business-Id header exists: the active business lives on the server, which is why the switch is a POST and everything refetches (CLAUDE.md).",
+    "Specs 'Portal behaviours we don't copy': 'Business switch reloads the whole page → Refetch in place with a skeleton and a toast.'"
+   ]
+  },
+  {
+   "name": "Language sheet (over Settings)",
+   "board": "Main.dc.html — sc-if isLanguage (lines 488-502), pickLang() (lines 833-837). No state board on the canvas; render Main with props {\"variant\":\"live\",\"openSheet\":\"language\"} (screen 'settings' underneath).",
+   "purpose": "Change the app language between English, French and Kinyarwanda without signing out. Specs: 'English, Français, Kinyarwanda with flags; saved on the phone; strings switch without signing out.' The language is sent as the Accept-Language header.",
+   "stepsAndStates": [
+    "Open from Settings › Language: current language checked (weight 600 + blue check).",
+    "Pick a language → it applies at once, the sheet closes, the Settings Language value updates.",
+    "Board toast: after picking Français or Kinyarwanda, 'Umo now shows in {name}'; after picking English, no toast (toast null). See gaps.",
+    "Picking the current language just closes the sheet (M1 LanguageSheet._pick only calls select() when it differs)."
+   ],
+   "copy": [
+    "Sheet dialog label and title: Language",
+    "Close button label: Close",
+    "Radiogroup label: Language",
+    "Rows: English · Français · Kinyarwanda   (each in its own language, never translated)",
+    "Toast: Umo now shows in {language name}   (samples 'Umo now shows in Français', 'Umo now shows in Kinyarwanda')"
+   ],
+   "layout": [
+    "Sheet frame per shared.sheet; hugs content: 20 + 52 + 3 x 56 + 34 = 274 pt.",
+    "List: role radiogroup, padding 0 0 34 0.",
+    "Row (button, role radio): full width, min-height 56, padding 0 16 0 20, gap 14, separator 1 pt #E4E4E7 on top of rows 2 and 3 (full width). No background tint on the selected row.",
+    "Flag image 28 x 20, radius 4, cover fit, shadow 0 0 0 1px rgba(9,9,11,0.08) (hairline ring), alt '' (decorative). Assets already shipped by M1: assets/flags/en.png, assets/flags/fr.jpeg, assets/flags/rw.png (Canvas 2 blobs 6b768744a676e193c53eb0af97e61870 / 043f8555d09167543025a6b7b0a6039e / 6dff72d7a7dadb5247ac5357d6ece5c6).",
+    "Name flex 1, 17/22, weight 600 when selected, 400 otherwise, #09090B.",
+    "Check 'check' 24 pt #2563EB, opacity 1 selected / 0 otherwise (space kept).",
+    "No footer note (Canvas 1's 'Changes every screen straight away. Printed slips stay in English, as on the POS.' is NOT on this sheet; the user removed sheet footnotes 28/11)."
+   ],
+   "fields": [
+    "None: single-choice radio list."
+   ],
+   "dataBindings": [
+    "Selected = localeControllerProvider's current locale (en | fr | rw). Pick → localeControllerProvider.notifier.select(Locale) (persisted on the phone by M1; Accept-Language follows).",
+    "Language names come from LanguageOption.all (self-named)."
+   ],
+   "interactions": [
+    "Tap a row → selection haptic, apply language, close sheet, update the Settings value, show the toast (see gaps for English).",
+    "Close button, scrim or swipe down → close unchanged."
+   ],
+   "states": [
+    "No loading, error or offline state: purely local. Data already on screen keeps its server text until the next fetch (server messages arrive in the new language from then on)."
+   ],
+   "motion": [
+    "Sheet open 350 ms ease, scrim 250 ms (board 200 ms); close 250 ms ease-in; Reduce Motion fade 150 ms.",
+    "Strings swap in place when the locale changes (no transition); toast as shared.toast."
+   ],
+   "accessibility": [
+    "Dialog 'Language'; radiogroup 'Language'; rows role radio with aria-checked; flags decorative.",
+    "Rows 56 pt tall. Toast announced. Largest text: rows grow."
+   ],
+   "endpoints": [
+    "None (local preference; sent on every request as Accept-Language)."
+   ],
+   "notes": [
+    "Differs from Canvas 1's Welcome language sheet (M1 LanguageSheet): Canvas 1 tints the selected row #EFF6FF, has no separators, header height 48 and a footer note; Canvas 2 has no tint, full-width separators, a 52 pt header and no footnote. Reuse LanguageOption, flags and the locale controller, but render the Canvas 2 style here (a style parameter or a Settings-specific sheet).",
+    "Printed slips stay English regardless (CLAUDE.md)."
+   ]
+  },
+  {
+   "name": "Change password (full screen pushed from Settings)",
+   "board": "ChangePassword.dc.html — canvas title 'Change password' (page 'Prototype', x 473 y 0, 393x852, interactive). Canvas note nPwd: 'Opened from Settings › Change password. Same rules as the portal's change-password page: current password, new password checked by the server's PASSWORD_REGEX, confirmation must match.' Live app copy identical (design/umo-live/project/home/ChangePassword.dc.html).",
+   "purpose": "Change the account password from inside the app. Rebuilt 28/11 with Canvas 1's onboarding components on Home's background (decisions: 'in-app forms that mirror an auth step reuse the onboarding components'; 'no auth backdrop inside the app').",
+   "stepsAndStates": [
+    "Initial: three empty fields (labels resting inside), match line grey with an empty circle, 'Save new password' button in its disabled look (white fill, grey text). Board initial state has no field focused and no keyboard (see gaps for autofocus).",
+    "Typing: a field's label floats up on focus or once it has text; the field fill rises from 30% to 85% white while focused; no ring, no label/icon colour change on focus.",
+    "Match line: turns green (#166534, filled check_circle) as soon as New password is non-empty and equals Type it again; otherwise grey (#52525B, radio_button_unchecked).",
+    "Confirm mismatch: when Type it again is non-empty, differs from New password and is NOT focused, its field gets the 2 pt red border with red icon and label (no message text; the match line stays grey).",
+    "Save enabled when Current password is non-empty AND passwords match AND not saving AND not done.",
+    "Saving: keyboard closes (focus null), button stays blue with a 20 pt white spinner and the label 'Saving'; repeat taps ignored. Board: 900 ms.",
+    "Wrong current password: saving ends, the Current password field turns red (2 pt #B91C1C border, red key icon and label) and the message 'That isn’t your current password. Check it and try again.' appears under it (role alert). Typing in Current password clears the error.",
+    "Server rule rejection (PASSWORD_REGEX): Specs 'Server rule message under the field' — the server's own message is shown under the field it concerns (New password), in the same .help.err style. Not drawn in the board.",
+    "Done: toast 'Password changed. Use it next time you sign in.' rises above the bottom bar, the Save button is replaced by a blue 'Done' button that returns to Settings; fields keep their (masked) values and the match line stays green.",
+    "Keyboard up: the scroll area shrinks to end 80 pt above the keyboard; the bottom bar sits on top of the keyboard with 12 pt bottom padding (34 pt without keyboard). Board keyboard mock: 336 pt, label 'Letters · strong-password suggestion · Next' (Done on the last field)."
+   ],
+   "copy": [
+    "Back button accessibility label: Back to Settings",
+    "Title: Change password",
+    "Subtitle: Enter your current password, then choose a new one.",
+    "Field label 1: Current password",
+    "Field label 2: New password",
+    "Field label 3: Type it again",
+    "Eye button label: Show password   (Hide password while shown)",
+    "Current password error: That isn’t your current password. Check it and try again.   (U+2019 apostrophe)",
+    "Match line: Both passwords match",
+    "Primary button: Save new password",
+    "Primary button while saving: Saving",
+    "Success toast: Password changed. Use it next time you sign in.",
+    "Button after success: Done"
+   ],
+   "layout": [
+    "Full screen 393 x 852 on the page background (#EEF1F9 + two shapes); no tab bar (Settings already covers it); no auth backdrop image.",
+    "Floating header (.floathead): absolute top 54, height 56, padding 0 8, z 3, transparent to touches except the back button; holds only the frosted back button (shared.backButton).",
+    "Scroll area: absolute top 0, left/right 0, bottom 102 pt without keyboard (keyboard height + 80 with it); mask linear-gradient(to bottom, transparent 40px, #000 112px, #000 calc(100% - 20px), transparent 100%) so content fades under the back button and at the bottom edge.",
+    "Content column: padding 118 20 24 20, gap 16. Intro block gap 6: h1 28/34 weight 700 letter-spacing -0.03em #09090B; p 15/20 #52525B. Then the Current password group (field + optional error, gap 8), New password field, Type it again field, then the match line row (padding 0 4).",
+    "Onboarding field (.fld, zinc version): height 56, padding 0 16 (right padding 4 because it has the eye action), radius 16, fill rgba(255,255,255,0.3), 1 pt inside border #71717A; focused fill rgba(255,255,255,0.85) (no ring); error: 2 pt inside border #B91C1C, icon and label #B91C1C. Leading icon 20 pt, width 20, #71717A, gap 10: 'key' (Current password), 'lock' (New password), 'lock' (Type it again).",
+    "Floating label: resting top 17, 17/22 weight 400 #52525B; floated (focus or filled) top 8, 12/16 weight 600 (#52525B, red in error); 150 ms cubic(0.2,0.8,0.2,1).",
+    "Value: bottom 8, height 24, 17/24 weight 500 #09090B, obscured by default; placeholder only on focus (none set for these fields).",
+    "Eye action: 48 x 48, radius 24, transparent, icon 22 pt #52525B — 'visibility' while hidden, 'visibility_off' while shown. Each field has its own eye (decision: every confirm field has its own eye).",
+    "Helper/error line (.help): row gap 6, padding 0 4, 13/18; icon 16 pt (line 18). Error: #B91C1C weight 500 with 'error' icon. Match line: #52525B + 'radio_button_unchecked' (outline) → #166534 + FILLED 'check_circle'.",
+    "Bottom bar: absolute left/right 0, bottom = keyboard height (0 when closed), padding 12 16 34 16 (12 16 12 16 with keyboard), no divider line above it. Button full width, height 56, radius 16, 17 pt weight 600, row centred gap 10. Disabled look: fill #FFFFFF, text #52525B, aria-disabled. Enabled and saving: fill #2563EB, text #FFFFFF. Spinner 20 x 20, 2.5 pt ring rgba(255,255,255,0.35) with #FFFFFF top segment, 800 ms linear.",
+    "Done button: same 56 pt bar slot, #2563EB, white 17 pt weight 600 'Done'.",
+    "Toast: shared.toast at bottom 114 (above the bar), text 'Password changed. Use it next time you sign in.' (may wrap to two lines)."
+   ],
+   "fields": [
+    "Current password — obscured text; keyboard: default letters; return key Next; autofill current-password (AutofillHints.password); required (non-empty) for Save. Error state from the server only.",
+    "New password — obscured text; keyboard: letters with the iOS strong-password suggestion; return key Next; autofill new-password (AutofillHints.newPassword); rules are the server's PASSWORD_REGEX (unknown value; decisions file) — the server message is shown under the field on save. No visible client rule on the canvas (see gaps for M1's 8-character minimum).",
+    "Type it again — obscured; return key Done (submits when Save is enabled); autofill new-password; must equal New password ('Both passwords match' live line; red border when it differs and the field is not focused).",
+    "Body sent: {currentPassword, newPassword, confirmationPassword} (portal ChangePasswordForm.tsx; each field only min(1) on the portal)."
+   ],
+   "dataBindings": [
+    "Save → AuthRepository.updatePassword(currentPassword, newPassword, confirmationPassword) → PATCH /auth/user/update-password.",
+    "Success → toast + Done. Tokens unchanged (no sign-out)."
+   ],
+   "interactions": [
+    "Back button / edge swipe → back to Settings (no discard prompt on the board; see gaps).",
+    "Tap anywhere on a field → focus it (label element wraps the input).",
+    "Eye → toggles that field's visibility only; does not move focus.",
+    "Return key Next moves Current → New → Type it again; Done on the last field submits if Save is enabled, otherwise closes the keyboard.",
+    "Save new password (enabled) → light impact haptic, close keyboard, saving state, PATCH; on wrong current password → error state on Current password + error haptic; on success → success state (toast + Done).",
+    "Save in its disabled look → does nothing (aria-disabled, still focusable for screen readers).",
+    "Done → pop to Settings.",
+    "Typing in Current password clears its error."
+   ],
+   "states": [
+    "Saving: spinner + 'Saving'.",
+    "Wrong current password: red field + message (role alert).",
+    "Server rule message: under New password (Specs).",
+    "Offline / no response: not drawn on the board (see gaps). Online-only rule: nothing is saved locally.",
+    "Done: toast + Done button."
+   ],
+   "motion": [
+    "Screen entry: pushed from the right (300 ms ease, Canvas 9 push); the board's content additionally uses .a-step (opacity 0 + 32 pt from the right → in place, 380 ms cubic(0.2,0.8,0.2,1)) — use the standard push; Reduce Motion: 150 ms fade (board: 200 ms fade).",
+    "Label float, fill change: 150 ms cubic(0.2,0.8,0.2,1).",
+    "Inline error: border turns red and the message slides down 4 pt while fading in, 150 ms (Canvas 9 'Inline errors'); fields never shake (the board's shake keyframes are unused here).",
+    "Saving: label fades and the spinner takes its place at the same size, 150 ms (Canvas 9 'Saving').",
+    "Keyboard: bottom bar rides up with the system keyboard (~250 ms); scroll keeps the focused field clear; drag dismisses the keyboard.",
+    "Toast: 200 ms rise 12 pt + fade, holds 2.8 s, 200 ms out (board .a-fade 250 ms).",
+    "Reduce Motion: label/border changes without sliding; spinner slows to 2 s per turn (board)."
+   ],
+   "accessibility": [
+    "Back label 'Back to Settings'. Title is the screen header.",
+    "Each field: label text is its accessible name; obscured; the eye button is labelled 'Show password' / 'Hide password' and is a separate 48 pt target.",
+    "Current password error is linked to its field (aria-describedby 'curErr') and announced (role alert).",
+    "Match line is a polite live region: 'Both passwords match' is announced when it turns green.",
+    "Save uses aria-disabled (not removed from focus) so screen-reader users hear why it is unavailable.",
+    "Toast announced as status.",
+    "Largest text: the board defines an .fld.lg variant — field min-height 112, padding 12 16, gap 14, icon 32 pt, value 34/42 above-label layout (label 23/28 weight 600 stacked under the value), green tick 32; intro .lg h1 44/50, p 29/36; back button .lg 56 x 56 with a 40 pt chevron. Use these at the largest Dynamic Type sizes.",
+    "Targets: fields 56, eye 48, buttons 56, back 48."
+   ],
+   "endpoints": [
+    "PATCH /auth/user/update-password body {currentPassword, newPassword, confirmationPassword}. Portal: success toast 'password updated successfully!'; error shows error.message (FormError). Canvas copy replaces the portal's."
+   ],
+   "notes": [
+    "Prototype only: the board treats 'kigali2026' as the correct current password; anything else shows the current-password error after 900 ms.",
+    "Reuse M1 BigInputField (56 pt, radius 16, floating label, eye, error border) but with the Canvas 2 ZINC palette: border #71717A (M1 AuthColors.fieldBorder is slate #64748B), label #52525B (M1 #475569), icon #71717A, value #09090B (M1 #0F172A). Needs a palette/style parameter.",
+    "UmoButton's disabled look is #E4E4E7 fill + #52525B text (UmoColors.disabledFill); this board's disabled Save is WHITE #FFFFFF + #52525B. Match the board here (as M1's onboarding buttons do).",
+    "The bottom bar has no divider line above it (user, 28/11, both canvases)."
+   ]
+  },
+  {
+   "name": "Change passcode sheet (keypad, over Settings)",
+   "board": "Main.dc.html — sc-if isPasscode (lines 504-522), pressPc() (lines 838-855), pcText (line 733). Canvas state board SheetPasscode.dc.html, title 'Change passcode, over Settings' (page 'States and sheets', x 3784 y 1272): <dc-import name=\"Main\" variant=\"live\" open-sheet=\"passcode\"> → step 'current', empty.",
+   "purpose": "Change the 4-digit passcode used on this app and the POS. Specs: 'Keypad sheet: current → new → again. Changes the POS passcode too.'",
+   "stepsAndStates": [
+    "Step 'current': title 'Enter your passcode', subtitle 'The 4 digits you use now, on this app and the POS.', 4 empty dots.",
+    "Typing: each digit fills the next dot and clears the error line; presses beyond 4 are ignored; delete removes the last digit (does not clear the error).",
+    "220 ms after the 4th digit on 'current' → step 'new' (dots cleared). The board does NOT verify the current passcode here (the portal doesn't either: it sends it with the update).",
+    "Step 'new': title 'Choose a new passcode', subtitle 'It changes on the POS too, for you only.'; 220 ms after the 4th digit → step 'confirm' (new code kept).",
+    "Step 'confirm': title 'Enter it again', subtitle 'So we know it’s the one you meant.'.",
+    "Confirm mismatch → back to step 'new', dots and stored new code cleared, error 'Those didn’t match. Choose your new passcode again.', dots row shakes (pcShakeN increments so the shake replays).",
+    "Confirm match → sheet closes, state reset to 'current', toast on Settings 'Passcode changed. Use it on the POS too.' (board: immediately, no saving state; real app: after the PATCH succeeds — see gaps).",
+    "Cancel, scrim or swipe down at any step → close; reopening always starts at 'current' with everything cleared."
+   ],
+   "copy": [
+    "Sheet dialog label: Change passcode",
+    "Step current title: Enter your passcode",
+    "Step current subtitle: The 4 digits you use now, on this app and the POS.",
+    "Step new title: Choose a new passcode",
+    "Step new subtitle: It changes on the POS too, for you only.",
+    "Step confirm title: Enter it again",
+    "Step confirm subtitle: So we know it’s the one you meant.   (U+2019)",
+    "Dots accessibility label: {n} of 4 digits entered",
+    "Mismatch error: Those didn’t match. Choose your new passcode again.   (U+2019)",
+    "Keys: 1 2 3 4 5 6 7 8 9 (blank) 0 (delete)",
+    "Delete key label: Delete last digit",
+    "Bottom text button: Cancel",
+    "Success toast: Passcode changed. Use it on the POS too."
+   ],
+   "layout": [
+    "Sheet per shared.sheet but centred content: column, align centre, padding 0 24 30 24, gap 14; grabber strip stretched full width at the top (20 pt, 36 x 5 #D4D4D8). NO header row and NO close (X) button — Cancel at the bottom closes it (differs from Canvas 0's passcode-confirm sheet, which has an X and 'Forgot passcode?').",
+    "Title 22/28 weight 700, letter-spacing -0.02em, #09090B.",
+    "Subtitle 15/20 #52525B, centred (wraps to two lines on 'current').",
+    "Dots row: role img, gap 18, padding 6 0; each dot 14 x 14 radius 7. Filled: fill #09090B + 2 pt inner ring #09090B. Empty: transparent + 2 pt inner ring #A1A1AA.",
+    "Error line: min-height 20 (kept when empty), 15/20 #B91C1C, centred, polite live region (wraps to two lines for the mismatch message).",
+    "Keypad: grid of 3 columns x 76 pt, row gap 12, column gap 28 (284 wide). Digit key 76 x 76, radius 38, fill #F4F4F5, NO shadow, label 28 pt weight 600 tabular #09090B. Position 10 is an empty cell. Delete key 76 x 76, transparent, 'backspace' 28 pt centred.",
+    "Cancel: text button height 48, transparent, #2563EB, 17 pt weight 600, centred.",
+    "Height hugs content (about 636 pt at default text size: top at y ~216 on an 852 pt screen); Settings stays visible above under the scrim."
+   ],
+   "fields": [
+    "4-digit passcode via the in-app keypad only (no system keyboard, no autofill), three entries: current, new, confirm. Auto-advances 220 ms after each 4th digit; no submit button.",
+    "Client rule: confirm must equal new (mismatch copy above). Portal also rejects new == current with 'new passcode must be different from the old passcode.' and returns to the create step (ChangePasswordForm.tsx) — not on the canvas, see gaps."
+   ],
+   "dataBindings": [
+    "On a matching confirm → AuthRepository.updatePasscode(currentPasscode, newPasscode, confirmationPasscode) → PATCH /auth/user/update-passcode.",
+    "Success → close + toast. Error → see gaps (portal shows error.message, falling back to 'an error occurred. please try again.')."
+   ],
+   "interactions": [
+    "Digit key → selection haptic, append (max 4), clear the error line; 4th digit → 220 ms → next step or submit.",
+    "Delete key → remove the last digit.",
+    "Cancel → close the sheet, nothing saved.",
+    "Scrim tap / swipe down → close.",
+    "Mismatch → error haptic + shake + back to 'new'. Success → success haptic + close + toast."
+   ],
+   "states": [
+    "Saving after the confirm step: not drawn (board closes at once) — see gaps (M1 PasscodeStatusLine already has a busy row 'Saving your passcode').",
+    "Server error (e.g. wrong current passcode) and offline: not drawn — see gaps."
+   ],
+   "motion": [
+    "Sheet open 350 ms ease from the bottom, scrim 250 ms; close 250 ms ease-in.",
+    "Each new dot pops (scale 0.6 → 1) on the spring curve, 250 ms (Canvas 9 'Passcode').",
+    "Mismatch shake on the dots row: 380 ms cubic(.36,.07,.19,.97), translateX 0 → -10 → +9 → -6 → +4 → 0 at 0/20/40/60/80/100%; replays on every mismatch.",
+    "Step change: title/subtitle swap in place after the 220 ms pause (no slide in the board).",
+    "Reduce Motion: no shake (dots clear + red message), sheet fades 150 ms, dots appear without popping."
+   ],
+   "accessibility": [
+    "Dialog labelled 'Change passcode'. Title and subtitle read on each step (announce the new title when the step changes).",
+    "Dots: role img, label '{n} of 4 digits entered'.",
+    "Error line is a polite live region.",
+    "Keys are 76 pt buttons with their digit as label; delete 'Delete last digit'; Cancel 48 pt tall.",
+    "Largest text: title/subtitle wrap; the keypad keeps its 76 pt keys; the sheet scrolls if taller than screen - 64."
+   ],
+   "endpoints": [
+    "PATCH /auth/user/update-passcode body {currentPasscode, newPasscode, confirmationPasscode} (4 digits each)."
+   ],
+   "notes": [
+    "Reuse M1 PasscodePad / PasscodeDots / PasscodeKeypad / PasscodeStatusLine / PasscodePadController (220 ms completion, clear/reject with shake and error haptic), restyled to the Canvas 2 ZINC look: keys flat #F4F4F5 without the white fill and shadow used on Canvas 1 Unlock, dots #09090B / ring #A1A1AA (M1 uses #0F172A / #8190A5), row gap 12 and column gap 28 (same).",
+    "Canvas 0 SheetPasscode ('Passcode confirm' for deletes) is a different sheet: X close at the top, slate keys #F1F5F9, 16 pt row gap, 'Forgot passcode?' link. Do not use it for Change passcode.",
+    "A wrong current passcode here must not count toward the Unlock lock-out counter (prefs passcode_failures) — that counter belongs to Unlock (M1 rule 8)."
+   ]
+  },
+  {
+   "name": "Lock now",
+   "board": "Main.dc.html — Settings row 'Lock now' (line 350) → lockNow() sets overlay 'locked'; sc-if isLocked (lines 534-541) is a PROTOTYPE PLACEHOLDER. Live app: the row is a link to /auth/Unlock.dc.html (Canvas 1 Unlock), which ends on Home.",
+   "purpose": "Lock the app at once without signing out; the next person needs the passcode (or password). Specs: 'Lock now · none · Opens Canvas 1’s unlock screen; tokens stay.'",
+   "stepsAndStates": [
+    "Tap Lock now → no confirmation, no network call → the Unlock screen (M1 UnlockScreen, Canvas 1 flow 4) replaces the app: 'Welcome back, {first name}', '{business} · your POS passcode', 4 dots, keypad, 'Forgot passcode?', 'Use password'.",
+    "Correct passcode → back into the app. Live app: Unlock ends on Home (M1 router: after Unlock → loadConfigAndRoute → Home). The board's placeholder 'Unlock (prototype)' returns to Settings instead (see gaps).",
+    "Board placeholder (do not build): full-screen #EEF1F9 layer, avatar 64 'AN' #DBEAFE/#1D4ED8 22 pt 700, 'Welcome back, Aimable' 22/28 700, explanatory text, 'Unlock (prototype)' button."
+   ],
+   "copy": [
+    "Row: Lock now",
+    "Placeholder only (not for the app): 'Welcome back, Aimable' · 'Locked. Canvas 1's unlock screen opens here: your 4-digit passcode, or your password.' · 'Unlock (prototype)'",
+    "Unlock screen copy: as M1 canvas-unlock-recovery.json / ARB unlock* strings."
+   ],
+   "layout": [
+    "Settings row as described on the Settings screen (icon 'lock' 22 pt #52525B, no chevron).",
+    "Unlock screen: M1 implementation (Canvas 1 board Unlock.dc.html)."
+   ],
+   "fields": [
+    "None on Settings; the Unlock keypad is M1's."
+   ],
+   "dataBindings": [
+    "SessionController.lockNow(): stage ready|staff → locked; the router redirect shows only /unlock. Tokens and the cached profile stay. Verify with POST /auth/passcode/verify/{userId} (M1)."
+   ],
+   "interactions": [
+    "Tap Lock now → lock immediately.",
+    "On Unlock: passcode → app; 'Use password' → Sign in; 'Forgot passcode?' → reset flow (all M1)."
+   ],
+   "states": [
+    "Works offline for locking. Unlocking needs the network (M1 rule 7: a network failure shows the No connection card on Unlock with Try again)."
+   ],
+   "motion": [
+    "Board: the lock layer fades in, 200 ms (.a-fade). Use M1's Unlock transition (cross-fade hand-off 250 ms; Reduce Motion fade 150 ms)."
+   ],
+   "accessibility": [
+    "Row is a button 'Lock now'. After locking, focus moves to the Unlock screen's title; the screen reader announces it."
+   ],
+   "endpoints": [
+    "None to lock. Unlock: POST /auth/passcode/verify/{userId} (M1)."
+   ],
+   "notes": [
+    "The same Unlock also appears on cold start with saved tokens and after ≥ 5 minutes in the background (M1 rule 7)."
+   ]
+  },
+  {
+   "name": "Sign out alert and signed-out hand-off",
+   "board": "Main.dc.html — Settings 'Sign out' button (line 354) → askSignOut() sets overlay 'signout'; sc-if isSignOut (lines 524-532) is the alert; sc-if isSignedOut (lines 543-549) is a PROTOTYPE PLACEHOLDER for 'signed out'. Live app: the alert's Sign out is a link to /auth/Main.dc.html (launch → splash → Welcome).",
+   "purpose": "Confirm before signing out, then sign out like the portal: tokens removed from the phone, no server call. Specs: 'Sign out · none (the portal makes no server call) · Alert first. Removes both tokens from secure storage, then Welcome.'",
+   "stepsAndStates": [
+    "Tap Sign out on Settings → 40% scrim + centred alert 'Sign out?'.",
+    "Cancel or scrim tap → alert closes, still on Settings (cancelSignOut / closeSheet).",
+    "Sign out → tokens cleared → the app leaves to the signed-out flow: canvas says Welcome (Specs, Live app link); M1's router sends a returning user to Sign in with the phone prefilled (see gaps).",
+    "Board placeholder (do not build): full-screen #3751B2 layer with 'Signed out', explanatory text and a gold 'Back to Home (prototype)' button."
+   ],
+   "copy": [
+    "Alert title / label: Sign out?",
+    "Alert body: You'll need your phone number and password to sign in again on this phone.   (straight apostrophe in the board)",
+    "Alert buttons: Cancel · Sign out",
+    "Settings button: Sign out",
+    "Placeholder only (not for the app): 'Signed out' · 'The app returns to the Welcome screen from Canvas 1. Both tokens are removed from this phone.' · 'Back to Home (prototype)'"
+   ],
+   "layout": [
+    "Scrim: full screen rgba(9,9,11,0.4) button (aria-label 'Close'), below the alert.",
+    "Alert (role alertdialog): absolute, left 56, right 56 (281 pt wide on 393), top 330; radius 20; #FFFFFF; shadow 0 0 0 1px #E4E4E7, 0 16px 40px rgba(9,9,11,0.20); clipped.",
+    "Text block: padding 18 16 14 16, column gap 4, centred text: title 17/22 weight 600 #09090B; body 13/18 #52525B.",
+    "Buttons: 2 equal columns, 1 pt #E4E4E7 line above; each 48 pt tall, transparent. Cancel (left): #2563EB 17 pt weight 500 with a 1 pt #E4E4E7 line on its right. Sign out (right): #DC2626 17 pt weight 600.",
+    "Settings' Sign out button: centred text button, 'logout' 22 pt + 'Sign out' 17/22 weight 500, #B91C1C, height 48, padding 0 16, gap 8."
+   ],
+   "fields": [
+    "None."
+   ],
+   "dataBindings": [
+    "Sign out → SessionController.signOut(): clears both tokens (secure storage), keeps only CachedProfile.phone for Sign in, invalidates user data, stage signedOut. No API call (portal clearAuthToken → remove tokens → '/')."
+   ],
+   "interactions": [
+    "Cancel / scrim → close alert.",
+    "Sign out → sign out and leave to the signed-out route.",
+    "Android back while the alert is open → close it (same as Cancel)."
+   ],
+   "states": [
+    "Works offline (no server call). No loading state."
+   ],
+   "motion": [
+    "Alert and scrim fade in, 200 ms ease (.a-fade); Canvas 9 has no specific alert moment — use the 150-250 ms fade; Reduce Motion: same fade.",
+    "Leaving after sign-out: cross-fade to the Welcome/Sign in surface (Canvas 9 'Launch and splash' hand-off 250 ms)."
+   ],
+   "accessibility": [
+    "role alertdialog labelled 'Sign out?' with the body as its description; focus moves to the alert (Cancel first) and returns to the Sign out button on cancel.",
+    "Buttons 48 pt tall; the destructive one is labelled 'Sign out' (verb, never OK — Canvas 0 Feedback rule).",
+    "Largest text: the alert grows taller; text wraps; buttons may stack vertically if labels no longer fit side by side."
+   ],
+   "endpoints": [
+    "None (the portal makes no server call)."
+   ],
+   "notes": [
+    "Canvas 0 Feedback shows an older body ('You'll need your phone and password to sign back in.'); Canvas 2's copy is the latest and wins.",
+    "A platform alert (CupertinoAlertDialog / AlertDialog.adaptive) is close but not identical (iOS centres at mid-screen, Material uses a different shape and colours). To match the board exactly, draw this custom alert; if an adaptive dialog is preferred, flag it to the owner."
+   ]
+  }
+ ],
+ "obsoleteBoards": [
+  {
+   "board": "design/umo-canvas2/project/SheetAccount.dc.html",
+   "status": "CURRENT content, legacy NAME",
+   "reason": "Named after the old Account SHEET (the avatar opened a sheet before 28/11). The constructor now maps openSheet 'account' to the pushed Settings SCREEN (scripts/settings_screen.py), and its canvas title is 'Settings · several businesses'. It is the reference for the Settings screen and the Live app's Settings target (home/SheetAccount.dc.html, also linked from the staff gear). Build a screen, not a sheet."
+  },
+  {
+   "board": "design/umo-canvas2/project/SheetAccountStaff.dc.html",
+   "status": "ORPHAN (not in canvas.json)",
+   "reason": "Was the Settings board showing the Umo staff rows; those rows moved to Canvas 8's staff tabs on 29/11 and the board was taken off the canvas. Its variant 'staff' is not in Main's props enum and only triggers the single-business Business row, so it now shows nothing staff-specific. Use it only as the single-business reference."
+  },
+  {
+   "board": "design/umo-canvas2/project/NewLookA.dc.html, design/umo-canvas2/project/NewLookB.dc.html",
+   "status": "OBSOLETE (not in canvas.json)",
+   "reason": "The Direction A / Direction B Home comparison. The user chose B on 28/11 and the 'New look' page was removed; Main.dc.html carries the final Direction B. They contain no Settings design."
+  },
+  {
+   "board": "design/umo-canvas2/project/Main.dc.html sc-if isLocked / isSignedOut",
+   "status": "PROTOTYPE PLACEHOLDERS",
+   "reason": "Stand-ins that say 'Canvas 1's unlock screen opens here' and 'The app returns to the Welcome screen'. Build Canvas 1's Unlock (M1) and the signed-out route instead; never ship the 'Unlock (prototype)' / 'Back to Home (prototype)' buttons."
+  },
+  {
+   "board": "design/umo-canvas2/project/Main.dc.html unused leftovers",
+   "status": "DEAD CODE",
+   "reason": "Hide figures (hidden, toggleHide, hiddenStr, hideText, eyeIcon; user removed it), the Needs attention list (attention), serverTitle, and the superseded CSS (.tbtn bare-then-circle top buttons, .pchip, .bcard, .pmcard, the first two .card definitions). The gear is the .wbtn white circle."
+  },
+  {
+   "board": "design/umo-canvas2/project/Specs.dc.html 'Settings screen' table",
+   "status": "PARTLY STALE",
+   "reason": "Row 'Opening' still says the gear is a 'bare white icon on the blue header, white circle once scrolled' (superseded: Direction B light page, always a 48 pt white circle). Row 'Umo staff' remains only to say staff no longer go through Settings. The rest matches the board."
+  },
+  {
+   "board": "design/umo-canvas0/project/SheetSpec.dc.html detents",
+   "status": "SUPERSEDED for these sheets",
+   "reason": "Lists 'account, business switcher' as Medium 50% sheets. Decision 28/11: every sheet hugs its content plus 34 pt; Settings is no longer a sheet at all."
+  },
+  {
+   "board": "design/umo-canvas0/project/SheetPasscode.dc.html",
+   "status": "DIFFERENT SHEET",
+   "reason": "The passcode CONFIRM sheet for deletes/charges (X close, slate keys, 'Forgot passcode?'). Change passcode uses Canvas 2's keypad sheet (zinc, Cancel at the bottom, three steps)."
+  },
+  {
+   "board": "design/umo-canvas0/project/Feedback.dc.html 'Sign out?' alert",
+   "status": "OLDER COPY",
+   "reason": "Body 'You'll need your phone and password to sign back in.' — Canvas 2's 'You'll need your phone number and password to sign in again on this phone.' wins."
+  },
+  {
+   "board": "design/memory/umo-bars-portal-decisions.md (Canvas 2 paragraph)",
+   "status": "PARTLY SUPERSEDED",
+   "reason": "Its Settings list still names 'Administration' and 'Umo staff'. Later entries in the same file remove both (Canvas 8 '29/11 … Canvas 2 Settings lost its Umo staff rows'; navigation change 29/11 'Settings lost its Administration row')."
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "topic": "Business sheet role subtitle",
+   "issue": "The sheet shows 'Owner' / 'Manager' per business, but GET /administration/business/user returns Business objects with no role, and the portal's switcher shows names only. API-only rule (stricter, 29/11).",
+   "recommendation": "Drop the subtitle line (tile + name + check, row still ≥ 56 pt) unless the owner points to a source. Ask before inventing a role."
+  },
+  {
+   "id": "G2",
+   "topic": "Where Sign out lands",
+   "issue": "Canvas 2 Specs and the Live app: Welcome. M1 router: Welcome only if never seen, otherwise Sign in with the phone prefilled (M1 rule 6).",
+   "recommendation": "Match the canvas (Welcome after an explicit sign-out; Welcome's Get started opens Sign in with the kept phone), or confirm with the owner that M1's Sign in landing is acceptable."
+  },
+  {
+   "id": "G3",
+   "topic": "Where Unlock returns after Lock now",
+   "issue": "Board overlay returns to Settings; the Live app and M1's router end on Home.",
+   "recommendation": "Home (Live app + M1 behaviour); no change needed unless the owner wants to resume Settings."
+  },
+  {
+   "id": "G4",
+   "topic": "Change passcode server states",
+   "issue": "Board closes immediately on a match; no saving, server error (wrong current passcode) or offline state; no 'new must differ from current' check (portal has one).",
+   "recommendation": "After confirm: keys disabled + M1 busy line 'Saving your passcode' (existing string authSavingPasscode); success → close + success haptic + toast. Server error → back to step 'current', dots cleared, server message in the error line, shake + error haptic (portal fallback 'an error occurred. please try again.' → needs an app string). Offline → reuse M1 'No internet connection. Your passcode isn't saved yet.' in the error line and stay on 'confirm'. New == current → back to 'new' with an error (copy to agree, e.g. based on the portal's 'new passcode must be different from the old passcode.'). All flagged as not on the canvas."
+  },
+  {
+   "id": "G5",
+   "topic": "Change password rules and errors",
+   "issue": "Canvas shows only 'Both passwords match'; M1 rule 13 says 'a client minimum of 8 everywhere'. The board doesn't say how to tell 'wrong current password' from a PASSWORD_REGEX rejection, and has no offline/no-response state.",
+   "recommendation": "Keep the canvas UI; route the server message: wrong-current (message mentions current/old password or a 400 on currentPassword) → the canvas copy under Current password; any other rule message → under New password. Offline/no response → Canvas 0's inline notice style (#FEF2F2, radius 12, padding 12 16, 'error' 22 pt #B91C1C, 15/20 text) or M1's 'Your new password isn't saved yet. Check Wi-Fi or mobile data, then try again.' above the bar. Decide whether to add M1's 8-character rule line. Verify that a wrong current password is not a 401 that the refresh interceptor would treat as an expired session."
+  },
+  {
+   "id": "G6",
+   "topic": "Business list loading/error",
+   "issue": "The count 'Active · 3 businesses' and the sheet need GET /administration/business/user; no loading or error drawing.",
+   "recommendation": "Fetch when Settings opens; show a one-line Skeleton (about 120 x 14) in place of the meta line until it arrives. If the list fails, keep the row tappable without the count (needs a short meta copy, e.g. the 'Switch' action alone) and let the sheet show ErrorStateView with Try again. Flag to the owner; nothing here is on the canvas."
+  },
+  {
+   "id": "G7",
+   "topic": "Business switch failure",
+   "issue": "No failure state; the portal toasts 'Error activating business' (hard-coded English).",
+   "recommendation": "Keep the current business, stop the skeleton, show an error toast or the Home inline error notice with Try again; needs translated copy."
+  },
+  {
+   "id": "G8",
+   "topic": "Language toast for English",
+   "issue": "Board shows 'Umo now shows in {name}' only for Français/Kinyarwanda, never for English (prototype quirk: the toast is English text).",
+   "recommendation": "Show the toast for every real change, in the NEW language (ARB string with {language} placeholder), including English. Confirm with owner."
+  },
+  {
+   "id": "G9",
+   "topic": "Role words",
+   "issue": "Role line = authorities[0] 'in words'; the full set of authority codes and their wording isn't on the canvas.",
+   "recommendation": "Map known codes to sentence-case words via ARB (e.g. business owner → 'Business owner', manager → 'Manager'); fallback = code with '_' → ' ' in sentence case, as the portal does."
+  },
+  {
+   "id": "G10",
+   "topic": "Staff with no active business",
+   "issue": "Staff land on the staff shell even without a business; the Business card has nothing to show.",
+   "recommendation": "Hide the whole Business section (header + card) when configuration.activeBusiness is null."
+  },
+  {
+   "id": "G11",
+   "topic": "Timings that differ",
+   "issue": "Board toasts 2.6 s / 3.2 s and scrim 200 ms vs Canvas 9's 2.8 s and 250 ms.",
+   "recommendation": "Use Canvas 9 / UmoMotion tokens."
+  },
+  {
+   "id": "G12",
+   "topic": "App version value",
+   "issue": "Canvas sample '1.0.0 (12)'; pubspec is 1.0.0+1.",
+   "recommendation": "Show the real PackageInfo values ('1.0.0 (1)' today)."
+  },
+  {
+   "id": "G13",
+   "topic": "Change password keyboard on open",
+   "issue": "Canvas 9 'Keyboard: opens with the first field'; the board's initial state has no keyboard.",
+   "recommendation": "Autofocus Current password after the push settles (Canvas 9 rule), unless the owner prefers the board's resting state."
+  },
+  {
+   "id": "G14",
+   "topic": "Leaving Change password with typed input",
+   "issue": "No discard prompt on the board; Canvas 0/9 ask first for forms/sheets with typed input.",
+   "recommendation": "Optional 'Discard changes / Keep editing' action sheet on back when any field has text; or keep the board (no prompt). Owner's call."
+  },
+  {
+   "id": "G15",
+   "topic": "Shared widget styling drift",
+   "issue": "UmoSheetFrame grabber uses #A1A1AA (board #D4D4D8) and a #52525B close icon (board #09090B); UmoButton disabled = #E4E4E7 fill (Change password board = white).",
+   "recommendation": "Match the boards for these screens (small style params)."
+  }
+ ],
+ "reuse": [
+  "lib/core/widgets/umo_page.dart UmoPage — page colour + two shapes (Settings, Change password).",
+  "lib/core/widgets/top_bar.dart UmoBackButton (frosted 44 circle in 48 target), UmoCircleButton (the 48 pt gear on Home and staff Home).",
+  "lib/core/widgets/scaffolds.dart PushedScaffold — 34 pt title that scrolls; adjust bottom padding (no tab bar here) and add the top mask.",
+  "lib/core/widgets/umo_sheet.dart showUmoSheet / UmoSheetFrame — hug-content sheet with grabber, 52 pt header, close; Switch business and Language. The passcode sheet has no header (custom frame).",
+  "lib/core/widgets/toast.dart showUmoToast; lib/core/widgets/pressable.dart Pressable; lib/core/widgets/state_views.dart Skeleton / ErrorStateView.",
+  "lib/features/auth/presentation/welcome/language_sheet.dart LanguageOption (+ assets/flags/*) and localeControllerProvider — restyle for Canvas 2.",
+  "lib/features/auth/presentation/widgets/big_input_field.dart BigInputField — needs the zinc palette for Change password.",
+  "lib/features/auth/presentation/widgets/passcode_pad.dart PasscodePad, PasscodeDots, PasscodeKeypad, PasscodeStatusLine, PasscodePadController — restyle keys/dots to zinc for the sheet.",
+  "lib/features/auth/presentation/widgets/shake.dart — dots shake.",
+  "lib/features/auth/data/auth_repository.dart businessesForUser(), activateBusiness(id), updatePassword(...), updatePasscode(...) — all exist on origin/main.",
+  "lib/core/session/session_controller.dart lockNow(), signOut(), activateBusiness(id), recheckConfig(); lib/core/session/cached_profile.dart (fullName, phone); lib/core/session/user_config.dart (assignedToMultipleBusinesses, activeBusiness).",
+  "package_info_plus (already in pubspec) for App version.",
+  "Existing ARB keys to reuse: settings ('Settings'), authSignOut ('Sign out'), authShowPassword / authHidePassword, authPasswordRuleMatch ('Both passwords match'), authNewPasswordLabel ('New password'), authPasscodeDigitsEntered ('{count} of {total} digits entered'), authSavingPasscode, forgotPasswordSave ('Save new password')."
+ ]
+}

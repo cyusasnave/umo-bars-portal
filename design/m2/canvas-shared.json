@@ -1,0 +1,1063 @@
+{
+ "file": "design/m2/canvas-shared.json",
+ "milestone": "M2 · Home and Settings — shared components (built in M2, reused by M3–M8)",
+ "extractedOn": "2026-11-30",
+ "howToRead": [
+  "Same depth and keys as design/m1/canvas-*.json, but per shared COMPONENT instead of per screen: name, board, purpose, usedBy, stepsAndStates, copy, layout, interactions, motion, a11y, endpoints, flutter, notes.",
+  "Sizes are points (CSS px on the 393 × 852 boards). Colours are hex from the canvases; 'rgba(16,24,40,.07)' = Color(0x12101828).",
+  "Where sources disagree, the LATEST statement wins (decisions file order, then later canvases over earlier ones). Every override is listed in conflictsResolved with its reason; nothing was silently picked.",
+  "m0Drift lists where the code already on origin/main (M0/M1, 15a94f8) differs from the canvases, so M2 fixes it while building on it.",
+  "Sample dates: Canvas 2 is drawn on Saturday 28/11/2026 (business date), Canvas 0's date-picker boards and Canvases 5–8 on Sunday 29/11/2026. Only the sample differs, not the rule."
+ ],
+ "sources": {
+  "canvas0": "design/umo-canvas0/project: DatePicker.dc.html (props mode range|single|year), DatePickerOne.dc.html, DatePickerYear.dc.html (both dc-import DatePicker), DatePickerSpec.dc.html, SheetSpec.dc.html, SheetPasscode.dc.html, SheetConfirm.dc.html, SheetPicker.dc.html, Feedback.dc.html, Rows.dc.html, Navigation.dc.html, Main.dc.html, app.css (the direction-B shared stylesheet the date-picker boards link; the other Canvas 0 component boards still use the pre-direction-B slate palette #0F172A/#475569/#F7F8FA and only their rules, not their colours, still apply).",
+  "canvas2": "design/umo-canvas2/project: Main.dc.html (Home + Settings prototype; props variant, openSheet none|period|range|sales|paid|credits|stock|account|business|language|passcode), SheetPeriod.dc.html / SheetRange.dc.html / SheetPasscode.dc.html (dc-import Main with openSheet), Specs.dc.html. Its <helmet> CSS has stacked overrides; values below are the last-wins result (merged with a script, not eyeballed).",
+  "canvas9": "design/umo-canvas9/project: Main.dc.html (principles, duration table, curves, haptics), Spec.dc.html (30 motion rows), demos Push, TabSwitch, Sheet, Loading, FiguresChange, Expand, Controls, Feedback, Passcode (keyframe percentages converted to ms below).",
+  "live": "design/umo-live/project/home/Main.dc.html is Canvas 2 Main with real links (quick actions → orders/Main, inventory/PurchaseForm, finance/NewMade, reports/ClientLoans; Lock now → auth/Unlock; Sign out → auth/Main). No visual difference.",
+  "laterCanvases": "Canvas 3–8 copies of the same sheet/passcode/picker CSS were checked for the latest values (xbtn colour, wrong-passcode copy, verify delay, preset lists).",
+  "portal": "umo-pos-bars-portal origin/main a583312: app/(dashboard)/dashboard/page.tsx, components/dashboard/dashboard.types.ts, components/global/AdvancedDatePicker.tsx, lib/business-day.ts, provider/business-day.provider.tsx, api/elements/businessDay.ts, components/authentication/check-password/index.tsx, components/forms/ChangePasswordForm.tsx.",
+  "pos": "umo-pos-bars-app origin/main lib/utils/night_label.dart and lib/l10n/app_{en,fr,rw}.arb (business-day wording).",
+  "app": "umo-bars-portal origin/main 15a94f8: lib/core/widgets/*, lib/core/theme/*, lib/features/auth/presentation/widgets/passcode_pad.dart, lib/core/api/list_params.dart, lib/core/l10n/arb/app_en.arb."
+ },
+ "components": [
+  {
+   "id": "datePicker",
+   "name": "Reusable date picker sheet — range · one date · year",
+   "board": "Canvas 0 › Sheets: DatePicker.dc.html (title 'Date picker · range', x 2872, 393×852, interactive; mode prop), DatePickerOne.dc.html ('Date picker · one date', x 3345), DatePickerYear.dc.html ('Date picker · year', x 3818), DatePickerSpec.dc.html ('Date picker · reusable', 900×852). Canvas 2: SheetPeriod.dc.html (Main variant live + openSheet period) and SheetRange.dc.html (Main openSheet range: From wheel open on 3/11–9/11, apply button showing). Home's logic: Canvas 2 Main.dc.html periodDefs(), presetRange(), setDate(), pickPeriod(), openPeriod/applyRange.",
+   "purpose": "One picker for every date in the app (decisions 'REUSABLE DATE PICKER', 29/11): quick tiles first, then day/month/year wheels with a selection band; future dates greyed; years from 2024. Same widget on iOS and Android; no system calendar dialog anywhere. M2 needs the RANGE mode for Home's period; one-date and year modes are specified here so M3–M8 reuse the same widget.",
+   "usedBy": [
+    "M2 Home period (range mode, 8 presets) — the first consumer.",
+    "M3 Orders period (Home's sheet; Open/Paid send only businessDateTo for Today).",
+    "M4 purchases / supplier returns / stock movements filters (range, list presets) and purchase, adjustment, damage/loss/gift dates (one date).",
+    "M5 voucher lists (range) and voucher date (one date).",
+    "M6 report periods (range, All time default), balance sheet 'as of' (one date), year filters (year), Charge to employee dates.",
+    "M8 app version dates (one date + hour/minute row, future allowed)."
+   ],
+   "modes": {
+    "range": {
+     "sheetTitle": "Caller's word; 'Period' on Home and every list.",
+     "tiles": "The caller's presets (see presetCatalogue). Home: 8 tiles in 4 rows.",
+     "card": "Section header 'CUSTOM RANGE'; a card with a From row and a To row, each with its date in a pill; tapping a row opens its wheel directly under it.",
+     "cta": "'Show 3/11 – 9/11 · 7 days' ('· 1 day' when From = To, label then just '28/11').",
+     "trigger": "'{preset} · {span}' (e.g. 'Today · Sat 28/11', 'Last 7 days · 22/11 – 28/11'); 'All time' alone; a custom range shows only its span '3/11 – 9/11'."
+    },
+    "single": {
+     "sheetTitle": "The field's name, e.g. 'Voucher date'.",
+     "tiles": "Today · Sun 29/11, Yesterday · Sat 28/11, then the day before named by its long weekday: 'Friday' · 'Fri 27/11' (3 tiles: the third sits alone in the left column). Canvas 4/5 forms add a 4th tile 'Earlier date' · 'Pick a day'.",
+     "card": "Section header 'PICK A DATE'; one row 'Date' with its pill (no From row, no separator).",
+     "cta": "'Use Thu 19/11' (weekday + d/M). Balance sheet 'as of' callers pass the prefix 'Show as of '.",
+     "trigger": "Caller's field label + ' · ' + label, e.g. 'Voucher date · Today · Sun 29/11', 'Voucher date · Thu 19/11'."
+    },
+    "year": {
+     "sheetTitle": "Drawn inside a 'Filter' sheet with a sticky 'Apply filters' button (DatePickerYear board).",
+     "tiles": "None.",
+     "card": "Section header 'YEAR'; one row 'Year' with a pill showing the year or 'Any year'. The wheel starts OPEN (yearOpen true) and is one centred column: 'Any year', then the current year back to 2024.",
+     "cta": "'Apply filters' in the footer (sfoot) — applies year, closes.",
+     "trigger": "'Year · 2026' or 'Any year'."
+    }
+   },
+   "presetCatalogue": {
+    "rule": "Presets are a parameter, each {id, label, span(), range(today)}; the selected preset is compared by id, never by translated label (Canvas 2 Specs 'notCopied': the portal's rw 'Today' mismatch kept Reset visible). 'today' is the current BUSINESS date, 'yesterday' the business date before it (portal createDashboardPeriod / daybookRange).",
+    "homePresets_canvas2": [
+     {
+      "id": "today",
+      "label": "Today",
+      "span": "Sat 28/11",
+      "startDate": "2026-11-28",
+      "endDate": "2026-11-28",
+      "rule": "[T, T]"
+     },
+     {
+      "id": "yesterday",
+      "label": "Yesterday",
+      "span": "Fri 27/11",
+      "startDate": "2026-11-27",
+      "endDate": "2026-11-27",
+      "rule": "[T−1, T−1]"
+     },
+     {
+      "id": "last7",
+      "label": "Last 7 days",
+      "span": "22/11 – 28/11",
+      "startDate": "2026-11-22",
+      "endDate": "2026-11-28",
+      "rule": "[T−6, T] (portal startOffset −6)"
+     },
+     {
+      "id": "last30",
+      "label": "Last 30 days",
+      "span": "30/10 – 28/11",
+      "startDate": "2026-10-30",
+      "endDate": "2026-11-28",
+      "rule": "[T−29, T] (portal startOffset −29)"
+     },
+     {
+      "id": "month",
+      "label": "This month",
+      "span": "November",
+      "startDate": "2026-11-01",
+      "endDate": "2026-11-28",
+      "rule": "[first of T's month, T]. The portal sends endOfMonth (2026-11-30); see conflictsResolved — same data, since no voucher has a future business date."
+     },
+     {
+      "id": "lastMonth",
+      "label": "Last month",
+      "span": "October",
+      "startDate": "2026-10-01",
+      "endDate": "2026-10-31",
+      "rule": "[first, last day of the month before T's]"
+     },
+     {
+      "id": "year",
+      "label": "This year",
+      "span": "2026",
+      "startDate": "2026-01-01",
+      "endDate": "2026-11-28",
+      "rule": "[1 Jan of T's year, T] (portal sends 31 Dec)"
+     },
+     {
+      "id": "lastYear",
+      "label": "Last year",
+      "span": "2025",
+      "startDate": "2025-01-01",
+      "endDate": "2025-12-31",
+      "rule": "[1 Jan, 31 Dec of the year before]"
+     }
+    ],
+    "homeOrder": "Two columns, row by row: Today | Yesterday, Last 7 days | Last 30 days, This month | Last month, This year | Last year (same as the portal's AdvancedDatePicker defaults; the portal's 'Tomorrow' is single-mode only and not used).",
+    "listPresets_laterCanvases": [
+     {
+      "id": "today",
+      "label": "Today",
+      "span": "Sun 29/11"
+     },
+     {
+      "id": "yesterday",
+      "label": "Yesterday",
+      "span": "Sat 28/11"
+     },
+     {
+      "id": "week",
+      "label": "This week",
+      "span": "29/11 – 5/12",
+      "rule": "Portal daybookRange 'this week': Sunday-start week of T through its Saturday (includes days after today) — Canvases 5–8. Canvas 4 draws a Monday-start week clamped to today ('23/11 – 28/11'); flagged, not an M2 concern."
+     },
+     {
+      "id": "month",
+      "label": "This month",
+      "span": "November",
+      "rule": "portal daybookRange: first..last day of T's month"
+     },
+     {
+      "id": "all",
+      "label": "All time (Canvases 6–8) / All (Canvases 4–5)",
+      "span": "Any day",
+      "rule": "No date params at all."
+     }
+    ],
+    "custom": {
+     "id": "custom",
+     "label": "(no tile)",
+     "span": "3/11 – 9/11",
+     "rule": "[From, To] from the wheels, inclusive. Re-opening the sheet starts the wheels on these dates and draws the card with a 1.5 pt blue edge."
+    }
+   },
+   "labelRules": [
+    "Business-day wording comes from the POS (night_label.dart nightTitle): 'Today · Sat 28/11', 'Yesterday · Fri 27/11', an older single day just 'Thu 26/11' — never 'Tonight'.",
+    "Day label = weekdayShort + ' ' + d/M. The canvases print d/M WITHOUT leading zeros ('3/11'); the POS pads ('03/11'). Follow the canvas (conflictsResolved).",
+    "A date outside the current year adds '/yyyy': '30/12/2025'. Same-year dates never show the year (fmtShort in DatePicker.dc.html).",
+    "Range span: '{from} – {to}' with an EN DASH and a space either side; one-day range prints one date.",
+    "Month span: full month name ('November'); year span: '2026'; all: 'Any day'.",
+    "Pill text: 'd MMM yyyy' → '3 Nov 2026', '28 Nov 2026' (short month, always with the year).",
+    "Wheel month column: full month names ('January' … 'December').",
+    "CTA count: 'Show {span} · {n} days', n = inclusive day count; n = 1 → '1 day'.",
+    "Localise weekday/month names and preset labels: en from the canvases; fr/rw preset labels can start from the portal's AdvancedDatePicker strings (fr: Aujourd'hui, Hier, 7 derniers jours, 30 derniers jours, Ce mois-ci, Mois dernier, Cette année, L'année dernière; rw: Uyu munsi, Ejo hashize, Iminsi 7 ishize, Iminsi 30 ishize, Uku kwezi, Ukwezi gushize, Uyu mwaka, Umwaka ushize) and the POS ('Aujourd'hui · {date}', 'Hier · {date}', fr weekdays Lun…Dim). Do NOT copy the POS rw weekdays: every rw weekday there is 'kuwa' (broken). rw weekday and month names go in the ARB as drafts for the owner; check whether intl's DateFormat has rw symbols before relying on it."
+   ],
+   "businessDay": {
+    "endpoint": "GET /core/business-day → data {cutoffTime 'HH:mm', timezone (IANA), currentBusinessDate 'yyyy-MM-dd', windowStart, windowEnd (ISO-8601 UTC instants)} (portal api/elements/businessDay.ts).",
+    "today": "T = currentBusinessDate; yesterday = T − 1 day. A business day runs from the cutoff to the same time next day (06:00 cutoff: a sale at 01:30 on 23/10 belongs to 22/10). Cutoff 00:00 = calendar days.",
+    "rollover": "The portal recomputes T every 60 s from cutoff + timezone. The app has no timezone package, so the recommended equivalent is: keep the server's currentBusinessDate and windowEnd; on a 60 s tick and on app resume, when now ≥ windowEnd, refetch /core/business-day. A preset period (stored by id) then recomputes its dates and the screen refetches; a custom range stays as picked.",
+    "fallback": "Until the call answers: the portal falls back to the JWT's timezone and cutoff 00:00. The app should not show a period before T is known (the period button shows a skeleton width or waits with the figures' skeleton).",
+    "maxMin": "Wheels: max = T (later dates greyed, can't be chosen, snap back); min = 2024-01-01 (years start at 2024; earlier year cells are blank).",
+    "persistence": "'The period stays for the session, per business' (Canvas 2 Specs): keep a map businessId → selection in memory; a newly opened business starts on Today. Nothing written to disk (online only)."
+   },
+   "apiMapping": [
+    "Home: GET /core/report/daily-report?startDate=yyyy-MM-dd&endDate=yyyy-MM-dd — exactly the two params the portal builds (dashboard/page.tsx), inclusive business dates, keep previous data on screen while the new period loads.",
+    "Lists by business date (sales, drafts): businessDateFrom / businessDateTo (ListParams already formats both as yyyy-MM-dd). Orders Open/Paid 'Today' sends only businessDateTo (Canvas 3 decision, earlier nights show 'Earlier day').",
+    "Reports and other lists: startDate / endDate as the endpoint names them; 'All time' sends neither.",
+    "One date: the caller's own field (e.g. voucher date) as yyyy-MM-dd.",
+    "Year: the caller's year param; 'Any year' sends none.",
+    "A period is a value object {presetId|custom, from, to}; one toQuery helper per param style so no screen formats dates itself."
+   ],
+   "stepsAndStates": [
+    "Closed: trigger shows the applied label.",
+    "Open (fresh): tiles with the applied preset checked; Custom range card shows the applied period's dates (preset range or custom), no wheel open, not dirty, no apply button; body bottom padding 34.",
+    "Tile tap: applies that preset at once and closes the sheet (no apply button). Tapping the already-selected tile just closes.",
+    "Row tap (From/To/Date/Year): toggles its wheel open under the row; only one wheel open at a time; the open row's pill text turns blue (#2563EB) and aria-expanded=true.",
+    "Wheel change: value clamps (day ≤ days in month; > T → T; < 2024-01-01 → 2024-01-01). From after To moves To to From; To before From moves From to To. Sets dirty.",
+    "Dirty: apply button appears in a sticky footer (padding 12 16 34 16); body bottom padding drops 34 → 8. The card's blue 'applied custom' edge is removed while dirty.",
+    "Apply: period = custom {from, to, label}; sheet closes; consumer refetches.",
+    "Applied custom, re-opened: card has the 1.5 pt blue edge (rcard.on) and no tile is checked.",
+    "Close (X, scrim tap, swipe down): discards the draft; nothing changes.",
+    "Height check (range, 393×852): grabber 20 + header 52 + 4 + tiles 264 + 24 + section 130 + 34 = 528 pt closed; with a wheel open and the apply footer ≈ 784 pt, just under the 788 pt cap (852 − 64). Smaller phones scroll inside the sheet."
+   ],
+   "copy": [
+    "Sheet title (range): Period",
+    "Tiles group label (a11y): Quick periods",
+    "Home tiles: Today / Sat 28/11 · Yesterday / Fri 27/11 · Last 7 days / 22/11 – 28/11 · Last 30 days / 30/10 – 28/11 · This month / November · Last month / October · This year / 2026 · Last year / 2025",
+    "Section header: Custom range (rendered uppercase 'CUSTOM RANGE'; keep mixed case in the source string for screen readers)",
+    "Rows: From · To (one date: Date; year: Year)",
+    "Pills: 3 Nov 2026 · 9 Nov 2026 · Any year",
+    "Apply: Show 3/11 – 9/11 · 7 days · Show 28/11 · 1 day · Use Thu 19/11 · Apply filters",
+    "Trigger: Today · Sat 28/11 (Home); Period: Today, Sat 28/11. Change period (a11y); Canvas 0 board a11y: Change date",
+    "Row a11y: From, 3 Nov 2026 · To, 9 Nov 2026 · Year, any year",
+    "Wheel group a11y: From date · To date · Year",
+    "Close button a11y: Close"
+   ],
+   "layout": [
+    "Sheet: standard scaffold (component sheetScaffold): white, top corners 28, grabber, header 'Period' + close.",
+    "Body: scroll area, padding 4 16 {34 | 8 when dirty} 16, column gap 24 (tiles → custom section).",
+    "Tiles grid: 2 equal columns, gap 8. Tile (.ptile): min-height 60, radius 14, fill #F4F4F5, padding 10 14, column centred vertically, left-aligned, gap 2. Label 16/21 600 #09090B; span 13/18 400 #52525B tabular. Check: check_circle FILLED 20 pt #2563EB at top 10 / right 10, opacity 0.",
+    "Tile selected (.ptile.on): fill #EFF6FF + inset 1.5 pt #2563EB ring; label and span #1D4ED8; check opacity 1.",
+    "Custom section: column gap 8. Header (.sech.caps) 12 pt 600, letter-spacing 0.06 em, uppercase, #52525B, padding 0 4 (line 18).",
+    "Card (.rcard): radius 16, white, inset 1 pt #E4E4E7 ring, clips; applied-custom state (.rcard.on) inset 1.5 pt #2563EB.",
+    "Row (.rrow): full width, min-height 52, padding 0 12 0 16, gap 12; label 17/22 #09090B flex 1; the To row has border-top 1 pt #E4E4E7 (none in one-date mode).",
+    "Pill (.dpill): height 34, radius 8, fill #F4F4F5, padding 0 11, 17 pt #09090B tabular; open state text #2563EB.",
+    "Wheel (.wheel): height 180 (5 rows × 36), padding 0 12, border-top 1 pt #E4E4E7, clipped. Band (.wband): left/right 12, top 72, height 36, radius 8, #F4F4F5, behind the text.",
+    "Wheel columns (range/one date): day column width 64, right-aligned; month column flex 1, left-aligned, padding-left 8; year column width 84, left-aligned. Year mode: one column, full width, centred.",
+    "Wheel cells: height 36, padding 0 8, line-height 36, tabular, no wrap. By distance from the band: 0 → 21 pt #09090B; 1 → 19 pt #71717A, scaleY 0.9; 2 → 17 pt #A1A1AA, scaleY 0.78. Any non-centre future value → #D4D4D8. Day and month columns loop; the year column does not (blank cells before 2024).",
+    "Footer (dirty only): padding 12 16 34 16; primary button full width, height 56, radius 16, #2563EB, white 17/22 600 tabular.",
+    "Trigger (component periodButton) sits on the screen, not in the sheet."
+   ],
+   "interactions": [
+    "Tile → apply preset + close (selection haptic).",
+    "Row → open/close its wheel (only one open).",
+    "Wheel drag → follows the finger, snaps to the band; selection haptic per row passed. Tapping a visible non-centre cell selects it (scrolls it to the band).",
+    "Future cell → can be scrolled onto but springs back to the max (Canvas 2 Specs: 'greyed and spring back').",
+    "Apply → custom period + close.",
+    "Close / scrim / swipe down → discard draft."
+   ],
+   "motion": [
+    "Sheet open 350 ms ease Cubic(0.2,0.8,0.2,1), close 250 ms ease-in Cubic(0.4,0,1,1); scrim fade (see sheetScaffold).",
+    "Tile press: scale 0.97 (120 ms ease); fill/ring change 150 ms.",
+    "Wheel: finger-driven, snap 200 ms (Canvas 9 Controls demo: one row = 36 pt in 200 ms ease); cell size/colour change 120 ms ease while settling (wcell transition).",
+    "Wheel open/close under its row: Canvas 9 'Expand and collapse' 200 ms ease (AnimatedSize) — the board toggles instantly; derived from the motion spec, not drawn.",
+    "Apply footer appearing: no motion drawn; recommended 150 ms fade + AnimatedSize so the sheet grows smoothly (derived).",
+    "Reduce Motion: sheet fades 150 ms; wheels still follow the finger; no scale on press (darken only)."
+   ],
+   "a11y": [
+    "Tiles: radiogroup 'Quick periods', each a radio with checked state; label reads 'Today, Sat 28/11'.",
+    "Rows: buttons with expanded state and value ('From, 3 Nov 2026').",
+    "Each wheel column: one adjustable control (Semantics value + onIncrease/onDecrease) — e.g. 'Day, 3', 'Month, November', 'Year, 2026'; only the centre value is exposed. Future values announce as unavailable.",
+    "48 pt targets: tiles 60, rows 52, wheel cells 36 tall but the column is one adjustable control; close button hit area 48.",
+    "Largest text: tiles wrap to two lines (label/span never truncated); the sheet scrolls past the 64 pt cap.",
+    "Haptics never alone: every change is visible in the pill text."
+   ],
+   "endpoints": [
+    "GET /core/business-day (T, rollover).",
+    "Consumer endpoints receive the mapped params (apiMapping); the picker itself calls nothing else."
+   ],
+   "flutter": [
+    "lib/core/widgets/date_picker/: one showUmoDatePicker<T>(context, {mode: range|single|year, title, presets, initial, min = 2024-01-01, max = businessDate (nullable for M8's future dates), ctaPrefix}) returning a PeriodSelection {presetId?, from, to} or a year; plus a PeriodButton trigger and a Period value type with toQuery helpers.",
+    "Wheels: ListWheelScrollView.useDelegate + FixedExtentScrollPhysics, itemExtent 36, 5 visible rows, ListWheelChildLoopingListDelegate for day and month; style each cell from its live distance to the centre (interpolate 21/19/17 pt, colours, scaleY 1/0.9/0.78) rather than CupertinoPicker's own magnifier and band, so it matches the board on both platforms. Band = a Positioned #F4F4F5 box behind the list.",
+    "HapticFeedback.selectionClick via UmoHaptic.selection on each row change.",
+    "Business day: a keepAlive Riverpod provider over GET /core/business-day with the windowEnd rollover tick; Period presets compute from it.",
+    "Use showUmoSheet (sheetScaffold) — never showDatePicker / showDateRangePicker / CupertinoDatePicker (superseded)."
+   ],
+   "notes": [
+    "Canvas 2 Specs still says the custom dates open the phone's own picker (CupertinoDatePicker / showDateRangePicker). Superseded by the 29/11 decision; the Canvas 2 board itself already draws the shared wheels.",
+    "Canvas 2 Specs says tiles are #F1F5F9; its CSS (and every later canvas) uses #F4F4F5 from the zinc pass. Use #F4F4F5.",
+    "Odd tile counts (5 list presets, 3 one-date tiles): the last tile sits alone in the left column at half width."
+   ]
+  },
+  {
+   "id": "periodButton",
+   "name": "Period trigger — blue text button",
+   "board": "Canvas 2 Main.dc.html (above the sales card); Canvas 0 app.css .periodbtn (DatePicker boards, left-aligned under a large title).",
+   "purpose": "Shows the applied period and opens the date picker. Decisions (28/11, latest): a blue TEXT button 'Today · Sat 28/11 ⌄', right-aligned on Home above the sales card — never a filled chip, no calendar tile, no glass.",
+   "usedBy": [
+    "Home (right-aligned, above the sales card)",
+    "Orders (under the tabs, Closed filter button at the left of that row)",
+    "every later list/report with a period"
+   ],
+   "layout": [
+    "Row: flex end, margin −8 0 4 0 above the sales card (Home).",
+    "Button: height 44, no fill, padding 0 2 0 8 (Canvas 2; Canvas 0 .periodbtn left-aligned variant: padding 0 8 0 0), gap 4. Text 17/22 600 #2563EB tabular, no wrap: '{label} · {span}'. Trailing expand_more 20 pt #71717A.",
+    "Pressed: no fill drawn; use Pressable darken/0.97."
+   ],
+   "stepsAndStates": [
+    "Shown while figures load (the period stays visible), hidden in the offline and error states (Canvas 2 showPeriod = loading || (!offline && !error)).",
+    "Custom: shows only the span ('3/11 – 9/11') — see conflictsResolved."
+   ],
+   "copy": [
+    "Today · Sat 28/11",
+    "Last 7 days · 22/11 – 28/11",
+    "3/11 – 9/11",
+    "a11y: Period: Today, Sat 28/11. Change period"
+   ],
+   "a11y": [
+    "44 pt tall on the board; give it a 48 pt hit area (product rule) without changing the drawn size.",
+    "Reads as one button with the label above."
+   ],
+   "flutter": [
+    "PeriodButton(period, onTap) in core/widgets/date_picker; UmoType.period already = 17/22 600 primary tabular."
+   ]
+  },
+  {
+   "id": "passcodeSheet",
+   "name": "PasscodeSheet — confirm a destructive action / change passcode",
+   "board": "Canvas 0 SheetPasscode.dc.html ('Passcode confirm', static, pre-direction-B palette: structure only). Latest look: Canvas 2 Main.dc.html isPasscode sheet (Change passcode; SheetPasscode.dc.html = Main openSheet passcode) and Canvas 5 Vouchers.dc.html (delete voucher; same sheet with Forgot passcode? + Cancel), identical CSS in Canvases 3–8. Motion: Canvas 9 Passcode.dc.html ('Passcode: wrong, then right', 8 s loop).",
+   "purpose": "One shared keypad sheet (Canvas 9: 'One shared PasscodeSheet'). Before deletes, locks, reverts, pay-credit and policy switches it verifies the user's 4-digit POS passcode; in Settings it walks current → new → again to change it.",
+   "usedBy": [
+    "M2 Settings › Change passcode (3 steps)",
+    "M3 pay credit, client delete",
+    "M4/M5/M6/M7/M8 deletes, discards, charge/revert, locks"
+   ],
+   "stepsAndStates": [
+    "CONFIRM variant — empty: title + consequence line, 4 hollow dots, empty error line (keeps 20 pt), keypad, 'Forgot passcode?' and 'Cancel'.",
+    "Typing: each digit fills the next dot; a new digit clears the error; presses after the 4th are ignored; delete removes the last digit.",
+    "4th digit: after the settle delay the app sends POST /auth/passcode/verify/{userId} {passcode}. Keys are disabled while it runs; the error line can show the M1 busy row ('Checking your passcode').",
+    "Wrong (4xx): dots clear, row shakes, error haptic, error line = server message when it sends one, else 'Wrong passcode. Please try again.' No tries counter on in-app sheets (none drawn; the server's message carries any lockout).",
+    "No connection: dots clear WITHOUT shake; error line 'Umo needs a connection to check your passcode. Check Wi-Fi or mobile data.' (existing M1 string unlockNoConnectionBody). Not drawn on an in-app sheet — derived from M1.",
+    "Right: success haptic, the sheet closes (250 ms ease-in), then the CALLER runs its action (e.g. DELETE /core/voucher/{id}); its row leaves the list and a toast names the result ('Purchase deleted successfully.' in the Canvas 9 demo).",
+    "Forgot passcode?: closes this sheet (never a sheet on a sheet), opens Canvas 1's reset-passcode flow (Unlock › 'Reset your passcode?' → SMS code → new passcode) and returns to the same screen afterwards (portal setPasscodeResetReturnUrl).",
+    "Cancel / swipe down / scrim: closes; nothing runs. Canvas 5 returns to the actions sheet the user came from.",
+    "CHANGE variant (Settings): no Forgot link, only Cancel. Step 'current' → 'new' → 'confirm', each auto-advancing after the 4th digit (220 ms). The current passcode is NOT checked by the server first (portal parity).",
+    "Change · mismatch on 'confirm': back to 'new', entry cleared, shake, error 'Those didn’t match. Choose your new passcode again.'",
+    "Change · new = current: the portal refuses client-side ('new passcode must be different from the old passcode.') and goes back to 'new'. Not drawn on Canvas 2 — keep the portal check; its copy needs the owner (stringsNeeded).",
+    "Change · submit: PATCH /auth/user/update-passcode {currentPasscode, newPasscode, confirmationPasscode}; keys disabled, busy line 'Saving your passcode' (M1 string). Success → sheet closes, toast 'Passcode changed. Use it on the POS too.' Error → not drawn: recommended back to step 'current' with the server message and a shake (most likely a wrong current passcode) — open question."
+   ],
+   "copy": [
+    "Dialog label: Confirm with your passcode (confirm) · Change passcode (change)",
+    "Confirm title pattern: Delete {thing}? — e.g. 'Delete purchase P-0042?', 'Delete PR-0041?'",
+    "Confirm subtitle pattern: the consequence, then ' Enter your passcode.' — e.g. 'Stock for 3 products goes down by 36 units. Enter your passcode.', 'RWF 32,000 goes back into Cash. Enter your passcode.'",
+    "Change step 1: Enter your passcode / The 4 digits you use now, on this app and the POS.",
+    "Change step 2: Choose a new passcode / It changes on the POS too, for you only.",
+    "Change step 3: Enter it again / So we know it’s the one you meant. (= M1 authEnterAgainTitle / authEnterAgainSubtitle)",
+    "Mismatch: Those didn’t match. Choose your new passcode again. (= M1 unlockPasscodeMismatch)",
+    "Wrong: Wrong passcode. Please try again. (Canvases 5–8 and the Canvas 9 demo; Canvases 3–4 say 'Wrong passcode. Try again.' — use the later wording)",
+    "Dots a11y: {n} of 4 digits entered (= authPasscodeDigitsEntered)",
+    "Delete key a11y: Delete last digit (= authDeleteLastDigit)",
+    "Links: Forgot passcode? (= unlockForgotPasscode) · Cancel",
+    "Success toast (change): Passcode changed. Use it on the POS too."
+   ],
+   "layout": [
+    "Sheet: white, top corners 28, shadow 0 −8 32 rgba(9,9,11,.10); NO header and NO close X — grabber only. Column centred, padding 0 24 30 24, gap 14 (Canvas 0's older board used 20 top + an X; superseded).",
+    "Grabber strip 20 tall, stretched; pill 36 × 5, radius 3, #D4D4D8.",
+    "Title: 22/28 700, letter-spacing −0.02 em (−0.44 pt), #09090B, centred.",
+    "Subtitle: 15/20 400 #52525B, centred, tabular (amounts), wraps freely.",
+    "Dots row: gap 18, padding 6 0. Dot 14 × 14, radius 7. Filled: fill #09090B + inset 2 pt #09090B ring. Empty: transparent + inset 2 pt #A1A1AA ring.",
+    "Error line: min-height 20, 15/20 #B91C1C, centred, polite live region.",
+    "Keypad: grid 3 × 76, row gap 12, column gap 28 (284 wide). Digit key 76 × 76, radius 38, fill #F4F4F5, 28 pt 600 #09090B tabular, no shadow. Position 10 blank. Delete key 76 × 76 transparent, backspace 28 pt.",
+    "Bottom row (confirm): 'Forgot passcode?' 17 pt 500 #2563EB + 'Cancel' 17 pt 600 #2563EB, each 48 tall, gap 8, centred. Change variant: 'Cancel' alone.",
+    "Approximate height: 20 + 14 + 28 + 14 + 20–40 + 14 + 26 + 14 + 20 + 14 + 340 + 14 + 48 + 30 ≈ 616–636 pt — fits under the 64 pt cap on a 393 × 852 phone."
+   ],
+   "interactions": [
+    "Digit → fill + selection haptic; Delete → remove last; 4th digit → settle → verify (confirm) or next step (change).",
+    "Settle delay: 220 ms (Canvas 1 unlock, Canvas 2 change passcode; Canvas 9 says passcode confirm is 'as unlock'). Canvases 3–8 prototypes use 150 ms, the portal 300 ms — one constant for the whole app; see conflictsResolved.",
+    "Forgot passcode? → reset flow (above). Cancel → close."
+   ],
+   "motion": [
+    "Sheet: standard open 350 ms ease / close 250 ms ease-in; scrim 40 %.",
+    "Dot fill pops scale 0.6 → 1 in 250 ms on the spring curve Cubic(0.2,1.35,0.4,1).",
+    "Wrong: dots row shakes 380 ms Cubic(.36,.07,.19,.97), translateX 0 → −10 → 9 → −6 → 4 → 0 (20/40/60/80 %); replays on every wrong try; error text fades in ≈150 ms.",
+    "Right: sheet closes 250 ms ease-in ≈ 240 ms after the 4th digit's verify returns; caller's row then collapses 250 ms ease-in; toast rises 200 ms.",
+    "Key press: Pressable (scale 0.97, darkens while held; Canvas 9 demo flashes the key darker for ≈100 ms).",
+    "Change steps: no transition drawn; recommended title/subtitle cross-fade 150 ms (derived), dots simply clear.",
+    "Haptics: selection per digit, error on a wrong code, success on the right one.",
+    "Reduce Motion: no shake (dots clear + red message), sheet fades 150 ms, dots appear without the pop."
+   ],
+   "a11y": [
+    "Dialog labelled by its purpose; focus starts on the keypad; dots are one image 'n of 4 digits entered'.",
+    "Error line is a polite live region; keys are 76 pt; Cancel and Forgot 48 pt tall.",
+    "VoiceOver: keys read their digit; delete reads 'Delete last digit'."
+   ],
+   "endpoints": [
+    "POST /auth/passcode/verify/{userId} body {\"passcode\":\"2580\"} — userId from GET /auth/user/logged-in-user (the cached profile), NOT the JWT (M1 contract flows[14]). Error → error.message, fallback 'wrong passcode. please try again.' on the portal.",
+    "PATCH /auth/user/update-passcode {currentPasscode, newPasscode, confirmationPasscode} (change variant; portal success toast 'passcode updated successfully!', error message inline)."
+   ],
+   "flutter": [
+    "Move PasscodePad / PasscodeDots / PasscodeKeypad / PasscodeStatusLine from features/auth/presentation/widgets/passcode_pad.dart to core/widgets and give them a style: auth (white keys + hairline shadow, slate #0F172A / #8190A5 — Canvas 1) and inApp (#F4F4F5 flat keys, #09090B dots, #A1A1AA empty ring — Canvases 2–9). Keep PasscodePadController (clear/reject = shake + error haptic) and the settle timer.",
+    "API: Future<bool> confirmWithPasscode(context, {required String title, required String message}) — returns true only after a 2xx verify; the caller then runs its own request and toast. Future<void> showChangePasscodeSheet(context) for Settings.",
+    "Built on the sheet scaffold with header hidden (grabber only) and bottom padding 30."
+   ],
+   "notes": [
+    "Canvas 0's SheetPasscode board (keys #F1F5F9, 16 pt row gap, X button, slate text) is the pre-direction-B draft; Canvas 2/5 values above supersede it.",
+    "The portal shows a lock tile + 'confirm your passcode' header and a Cancel outline button; the app follows the canvas instead (consequence title, text links)."
+   ]
+  },
+  {
+   "id": "sheetScaffold",
+   "name": "Sheet scaffold — grabber, header, hugging body, sticky footer",
+   "board": "Canvas 0 SheetSpec.dc.html ('Sheet anatomy', rules) + app.css (.sheet .grab .shead .stitle .xbtn .sbody .sfoot .scrim); Canvas 2 Main helmet (same classes); Canvas 9 Sheet.dc.html ('Sheet: open, expand, close', 7 s loop).",
+   "purpose": "The app's main secondary surface. Every sheet (period, breakdowns, out of stock, switch business, language, passcode, filters, pickers, details) is this scaffold.",
+   "usedBy": [
+    "M2: period, Total sales / Paid / Credits / payment-mode breakdowns, Out of stock, Switch business, Language, Change passcode",
+    "every later canvas"
+   ],
+   "rules": [
+    "HUG CONTENT (user, 28/11, applies to every canvas): the sheet is exactly as tall as its content + the 34 pt home-indicator margin — never a fixed detent that leaves empty space.",
+    "Taller content stops 64 pt from the top of the screen (max-height = screen − 64) and scrolls inside the body.",
+    "Drag to dismiss: the sheet follows the finger down; past the threshold (or a fast fling) it closes; otherwise it springs back. Tap on the scrim closes. At the top of its inner scroll, a further drag moves the sheet itself.",
+    "One sheet at a time; never a sheet on a sheet. A picker inside a form sheet replaces it and returns.",
+    "Typed input makes dismissal ask first: 'Discard changes' / 'Keep editing' (Canvas 0 Feedback action sheet).",
+    "Sheets end on their last row: no explanatory grey footnote at the bottom (user, 28/11).",
+    "Focus moves into the sheet on open and back to the control that opened it on close.",
+    "Sticky action (if any) is pinned above the home indicator and rides up with the keyboard."
+   ],
+   "layout": [
+    "Scrim (.scrim): full screen, rgba(9,9,11,0.4), above the tab bar; tap = close.",
+    "Sheet (.sheet): anchored bottom, full width, max-height calc(100% − 64), white (grey variant .sheet.grey = #EEF1F9), top corners 28, shadow 0 −8 32 rgba(9,9,11,.10), column.",
+    "Grabber (.grab): strip 20 tall; pill 36 × 5, radius 3, #D4D4D8, centred.",
+    "Header (.shead): min-height 52, padding 0 8 0 20, gap 8, no divider. Title (.stitle) 20/25 600 #09090B, flex 1.",
+    "Close (.xbtn): 48 × 48 hit area; inner circle 32 × 32, radius 16, fill #E4E4E7 (Canvases 3–8 and Canvas 0 app.css; Canvas 2 boards #F4F4F5 — see conflictsResolved); icon close 20 pt in the text colour #09090B.",
+    "Body (.sbody): flex 0 1 auto, min-height 0, scrolls; default padding 4 16 8 16, gap 20 (period sheet gap 24, filter 22). List sheets (language, business, out of stock) are edge-to-edge rows with padding 0 0 34 0.",
+    "Footer (.sfoot): padding 12 16 34 16, never scrolls; primary button 56 tall radius 16 (#2563EB, white 17/600).",
+    "Without a footer the body carries the 34 pt bottom margin itself.",
+    "Keypad variant (passcode): no header/close; centred column padding 0 24 30 24, gap 14."
+   ],
+   "motion": [
+    "Open: scrim fades in, sheet rises from translateY(100 %) to its height — 350 ms ease Cubic(0.2,0.8,0.2,1); scrim 250 ms (Canvas 9; the boards' a-fade is 200 ms).",
+    "Close: 250 ms ease-in Cubic(0.4,0,1,1), scrim fades out with it.",
+    "Drag: 1:1 with the finger; release settles with the remaining velocity; selection haptic only if a sheet ever snaps to a detent (none under the hug rule).",
+    "Reduce Motion: sheet and scrim fade 150 ms, no slide."
+   ],
+   "a11y": [
+    "role dialog labelled by the sheet title; Close button 'Close' (48 pt).",
+    "Under the hug rule sheets don't resize, so the grabber is decorative (SheetSpec's 'Expand/Collapse' grabber button applied to detents, now gone).",
+    "Escape / Android back closes (with the discard prompt when input is typed)."
+   ],
+   "flutter": [
+    "Extend the existing showUmoSheet / UmoSheetFrame (core/widgets/umo_sheet.dart): already hugs content, stops 64 pt from the top, scrolls, 28 pt corners, 350/250 ms with the right curves. Add: footer slot (sticky, outside the scroll, keyboard-aware), header-less keypad variant, body padding/gap params, a 'dirty' guard that asks Discard/Keep before dismissal, and fix the drift in m0Drift (grabber colour, close circle size/colour, scrim).",
+    "Do NOT use DraggableScrollableSheet snapSizes (Canvas 9's 'opens to half, drags to full' predates/ignores the hug rule)."
+   ],
+   "notes": [
+    "SheetSpec.dc.html still documents Medium 50 % / Large 92 % / Fit-content detents, a 44 pt header with a divider and a #CBD5E1 grabber; all superseded by the hug rule and the app.css values above."
+   ]
+  },
+  {
+   "id": "confirmAlert",
+   "name": "Confirm alert — a decision with a consequence (Sign out?)",
+   "board": "Canvas 2 Main.dc.html isSignOut overlay (openSheet none + overlay signout); rules from Canvas 0 Feedback.dc.html 'Decisions'.",
+   "purpose": "Alerts are only for decisions with a consequence; verb buttons, never OK. Irreversible money and stock actions don't use an alert: they use the summary sheet then the passcode sheet.",
+   "usedBy": [
+    "M2 Settings › Sign out",
+    "later: any non-money decision (e.g. Discard changes uses the action-sheet form)"
+   ],
+   "layout": [
+    "Scrim rgba(9,9,11,0.4) (same as sheets).",
+    "Card: centred horizontally with 56 pt side margins (281 wide on 393), vertically centred (board top 330), radius 20, white, shadow 0 0 0 1px #E4E4E7 + 0 16 40 rgba(9,9,11,.20), clips.",
+    "Text block: padding 18 16 14 16, gap 4, centred. Title 17/22 600 #09090B; message 13/18 #52525B.",
+    "Buttons: 2 equal columns under a 1 pt #E4E4E7 top border; each 48 tall. Left 'Cancel' 17 pt 500 #2563EB with a 1 pt #E4E4E7 right border; right destructive 'Sign out' 17 pt 600 #DC2626."
+   ],
+   "copy": [
+    "Title: Sign out?",
+    "Message: You'll need your phone number and password to sign in again on this phone.",
+    "Buttons: Cancel · Sign out"
+   ],
+   "interactions": [
+    "Cancel / scrim → close.",
+    "Sign out → no server call (portal parity): both tokens removed from secure storage, app goes to Welcome (Canvas 1)."
+   ],
+   "motion": [
+    "Fades in 200 ms (a-fade); Reduce Motion same. No haptic listed for sign-out (Canvas 9 'warning' is for session expiry and unsaved-changes prompts)."
+   ],
+   "a11y": [
+    "role alertdialog labelled 'Sign out?'; focus on Cancel first; destructive colour plus the verb, never colour alone."
+   ],
+   "flutter": [
+    "A small showUmoAlert(context, {title, message, cancelLabel, actionLabel, destructive}) → Future<bool>, drawn custom (same look on iOS and Android) rather than AlertDialog/CupertinoAlertDialog defaults."
+   ]
+  },
+  {
+   "id": "radioListSheet",
+   "name": "Radio list sheet — Language and Switch business (not SheetPicker)",
+   "board": "Canvas 2 Main.dc.html isLanguage / isBusiness sheets (openSheet language / business; Settings stays behind).",
+   "purpose": "Short single-choice lists. Settings' Language and Switch business sheets are plain radio rows on the standard scaffold; they do NOT use Canvas 0's SheetPicker (search + Recent/All sections), which is for long pickers in later forms.",
+   "layout": [
+    "Scaffold header: 'Language' / 'Switch business' + close; body = radiogroup, padding 0 0 34 0, no side padding.",
+    "Language row: min-height 56, padding 0 16 0 20, gap 14; flag image 28 × 20 radius 4 with 0 0 0 1px rgba(9,9,11,.08) ring; name 17/22 (600 when selected, 400 otherwise) flex 1; check 24 pt #2563EB, opacity 1 selected / 0 otherwise. Rows separated by 1 pt #E4E4E7 (none above the first).",
+    "Business row: min-height 68, padding 0 16 0 20, gap 12; tile 40 × 40 radius 11, initials 14 pt 800 — selected #1E2A6E / #EFBE35, others #E4E4E7 / #52525B; name 17/22 600; role 15/20 #52525B ('Owner', 'Manager'); check as above."
+   ],
+   "copy": [
+    "Language: English · Français · Kinyarwanda",
+    "Business roles: Owner · Manager",
+    "Toasts: 'Umo now shows in Français' (no toast when English is picked) · 'Now showing Nyamirambo Corner Bar'"
+   ],
+   "interactions": [
+    "Tap a row → selection applied, sheet closes. Language: strings switch in place, Accept-Language follows, saved on the phone (the one allowed preference), no sign-out.",
+    "Business: tapping the current one just closes; another → closes the sheet AND Settings, back on Home with a skeleton, POST /administration/business/activate/{id}, refetch in place, then the toast."
+   ],
+   "a11y": [
+    "radiogroup with radio rows and checked state; flags decorative."
+   ],
+   "flutter": [
+    "A generic UmoRadioSheet<T>(items, selected, leading builder) on showUmoSheet. M1 already has a welcome language sheet (features/auth/presentation/welcome/language_sheet.dart) — reuse its list but in the in-app style above."
+   ],
+   "pickerSheetForLater": "SheetPicker.dc.html (Canvas 0, pre-direction-B palette): large picker with a 48 pt search field (#F1F5F9, 12 corners, focused 2 pt blue ring), 'Recent' and 'All accounts' section labels (13/18 600), options 60 tall with name 17/600 + balance 15 secondary, selected row #EFF6FF + check. Not needed in M2."
+  },
+  {
+   "id": "moneySummarySheet",
+   "name": "Money summary sheet (SheetConfirm) — for later milestones only",
+   "board": "Canvas 0 SheetConfirm.dc.html ('Money summary sheet', pre-direction-B palette).",
+   "purpose": "Irreversible money/stock actions show what will happen (amount as a 34 pt hero, From/To with before → after balances, date, narration, attachments, a lock note), then the passcode. Not used by Home or Settings.",
+   "layout": [
+    "Hero label 15/20 600 secondary + amount 34/41 700 −0.022 em; detail card radius 16 with 1 pt hairline rows; primary 52 tall radius 16 'Transfer RWF 200,000'; text button 48 'Go back and edit'; bottom padding 34."
+   ],
+   "notes": [
+    "Canvas 5 later decided 'no passcode on save' for vouchers (portal parity); re-check Canvas 5 before building this in M5."
+   ]
+  },
+  {
+   "id": "page",
+   "name": "Page background (direction B)",
+   "board": "Canvas 0 app.css .screen/.shape1/.shape2; Canvas 2 Main (Home and the Settings layer).",
+   "layout": [
+    "Page #EEF1F9 top to bottom, behind the status bar.",
+    "Shape 1: 420 × 420, radius 48, #F4F6FC, rotate 32°, left −120 / top −60.",
+    "Shape 2: 360 × 360, radius 48, #E8ECF7, rotate 28°, right −170 / top 220.",
+    "Shapes are decorative, behind content, don't scroll (absolute in the frame). Every pushed screen (Settings, Change password) uses the same page."
+   ],
+   "flutter": [
+    "UmoPage exists (core/widgets/umo_page.dart)."
+   ]
+  },
+  {
+   "id": "topBar",
+   "name": "Top bars — tab-root bar (Umo mark · title · circle buttons) and pushed bar (back button)",
+   "board": "Canvas 2 Main.dc.html (Home bar; Settings layer); Canvas 0 app.css .topbar / .pushbar / .topfade / .edge / .navback.",
+   "layout": [
+    "Tab-root bar: absolute, top 54 (below the status bar), height 56, padding 0 16, 3-column grid 100 pt | 1fr | 100 pt, above content (z 3).",
+    "Left: Umo mark (UmoMark: blue UM + gold sun + horizon) 40 pt tall, width auto, decorative (Canvas 2 img alt 'Umo'; decisions call it decorative).",
+    "Centre: screen title 19/24 600, letter-spacing −0.01 em, centred ('Home').",
+    "Right: flex end, gap 8: circle buttons (component circleButton) — Home: out-of-stock (only with CREATE on /inventory/purchases and a count > 0) then Settings gear.",
+    "Content under it: scroll padding top 132 (54 + 56 + 22), bottom 124 (tab bar 84 + 40).",
+    "Scroll-edge fade: once content scrolls > 24 pt, a 132 pt band fades in behind the bar — linear-gradient #EEF1F9 0 % → #EEF1F9 82 % → transparent 100 % (200 ms fade).",
+    "Pushed bar (.pushbar): top 54, height 56, padding 0 8, flex space-between; back button left, optional actions right.",
+    "Back button (.navback, as onboarding): 48 × 48 hit, margin-left 6; inner 44 circle rgba(255,255,255,.5) + backdrop blur 20 saturate 1.8 + inset 0 1 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 .5px rgba(9,9,11,.14), 0 4 14 rgba(9,9,11,.08); icon chevron_left 30 pt wght 500, margin-left −2; pressed scale 0.92 + fill .75 (120 ms). a11y 'Back to Home' on Settings.",
+    "Pushed screen content: scroll padding 114 16 48 16, gap 20; large title 34/41 700 −0.022 em, padding 0 4, scrolls with content; top edge mask linear-gradient(to bottom, transparent 30 px, #000 96 px) so content fades under the floating back button (Canvas 2 helmet; Canvas 0 app.css draws 40 → 112 px)."
+   ],
+   "flutter": [
+    "TabRootScaffold, PushedScaffold, UmoTopBar, UmoMark, UmoBackButton exist (core/widgets). Check the PushedScaffold top padding (top + 60) against 114 and the fade band height 132."
+   ]
+  },
+  {
+   "id": "circleButton",
+   "name": "Circle bar button with count badge",
+   "board": "Canvas 2 Main helmet .wbtn / .rbadge (direction B, polish pass); Canvas 0 app.css identical.",
+   "layout": [
+    "48 × 48 circle, white, icon 22 pt #09090B (outline, wght 400), shadow 0 3 10 rgba(16,24,40,.12), no hairline. Pressed scale 0.95.",
+    "Count badge (.rbadge): absolute top −3 / right −3 of the 48 circle; min-width 20, height 20, radius 10, padding 0 5; #EF4444, white 11/20 700 centred tabular; 2 pt ring in the PAGE colour #EEF1F9 (not white).",
+    "Home icons: remove_shopping_cart (out of stock, badge = totalElements of /core/report/out-of-stock-alerts?page=1&size=10), settings (gear, no badge)."
+   ],
+   "a11y": [
+    "Labels carry the count: 'Out of stock, 6 products'; 'Settings'. Badge itself hidden from screen readers. At zero the out-of-stock button disappears (portal parity)."
+   ],
+   "motion": [
+    "Badge pop when the count changes: scale 1 → 1.15 → 1, 250 ms spring; number cross-fades. Reduce Motion: number changes in place."
+   ],
+   "notes": [
+    "Superseded: the bare-white-icon-turning-into-a-40-pt-circle behaviour and the 8 pt red dot (.tbtn.bare/.dot, blue-header era) — direction B uses always-white 48 pt circles with a count badge."
+   ]
+  },
+  {
+   "id": "quickAction",
+   "name": "Circle quick action (+ badge, count badge)",
+   "board": "Canvas 2 Main helmet .qa/.qa-c/.qa-t/.qplus/.qbadge; Live app home/Main links.",
+   "layout": [
+    "Row: nav 'Quick actions', 4-column grid, gap 4, margin-top 16 under the greeting; fewer than four are centred at the same size and spacing (Admin hub).",
+    "Item (.qa): column, centred, gap 8, no fill.",
+    "Circle (.qa-c): 68 × 68, white, icon 28 pt #2563EB, shadow 0 6 14 rgba(16,24,40,.13); pressed scale 0.94 (120 ms ease).",
+    "Label (.qa-t): two centred lines — line 1 16/21 500 #09090B, line 2 15/20 400 #2563EB (e.g. 'New' / 'purchase').",
+    "Plus badge (.qplus) for actions that CREATE: bottom −3 / right −3, 24 × 24, radius 12, #2563EB, icon add 18 pt wght 600 white, 2.5 pt ring #EEF1F9.",
+    "Count badge (.qbadge) for list actions with a number: top −3 / right −3, min-width 20, height 20, radius 10, padding 0 5, #2563EB, white 11/20 700, 2 pt ring #EEF1F9. Hidden for a new business."
+   ],
+   "copy": [
+    "Home: Open tabs (local_bar, count) · New purchase (shopping_cart, +) · Payment made (call_made, +) · Client loans (handshake)",
+    "a11y: 'Open tabs, 5' · 'New purchase' · 'Record a payment made' · 'Client loans'"
+   ],
+   "interactions": [
+    "Open tabs → Inventory › Orders (Open); New purchase → PurchaseForm; Payment made → new payment made (Finance); Client loans → Reports › Client loans (Live app links). Until those milestones exist, route to the placeholder screens."
+   ],
+   "flutter": [
+    "QuickAction + QuickActionsRow exist in core/widgets/hub.dart (68 pt, 28 pt icon, + badge 24/2.5 ring, count badge 20/2 ring) — matches."
+   ]
+  },
+  {
+   "id": "cardAndTitles",
+   "name": "Card, section titles and section headers",
+   "board": "Canvas 2 Main helmet .card/.h2/.sech; Canvas 0 app.css.",
+   "layout": [
+    "Card (.card): white, radius 20, no border, shadow (ring + layered): 0 0 0 1px rgba(16,24,40,.04), 0 2 4 rgba(16,24,40,.04), 0 8 24 rgba(16,24,40,.07). Row cards clip their content. Never a blue-tinted shadow.",
+    "Home section title (.h2): 26/32 600, −0.02 em, #09090B, padding 0 4, 14 pt above its card ('Payment methods', 'Servers'). Card title inside a card: 20/25 600 ('Today’s sales').",
+    "Settings section header (.sech): 13/18 600 #52525B, padding 0 16 (Canvas 2 last-wins; app.css 0 4), 8 pt above its card ('Business', 'Settings', 'Security').",
+    "Caps variant (.sech.caps) in sheets: 12 pt, 0.06 em, uppercase ('CUSTOM RANGE', 'YEAR').",
+    "Dashed divider inside the sales card: 1.5 pt dashed #D4D8E3, inset 16."
+   ],
+   "flutter": [
+    "UmoCard and UmoSectionTitle exist; add a SectionHeader (13 pt) and a caps variant if not present."
+   ]
+  },
+  {
+   "id": "rows",
+   "name": "Row styles with chevrons",
+   "board": "Canvas 2 Main (.row, Settings rows, payment-method rows, server rows); Canvas 0 app.css (.row, .amt, .chev, .mtile, .avatar); rules from Canvas 0 Rows.dc.html.",
+   "layout": [
+    "Base (.row): full width, min-height 52 (one line) / 64 (two lines), padding 0 12 0 16, gap 12, 17/22 #09090B, left-aligned. Pressed fill #F4F4F5. Rows in a card are separated by a 1 pt #E4E4E7 top border (none on the first).",
+    "Leading options: Settings icon 22 pt #52525B (language, info, password, dialpad, lock); payment-mode icon circle (.pmic) 36 × 36 radius 18 #F4F4F5 icon 20 #3F3F46; server initials avatar (.avatar) 36 radius 18 #F4F4F5 #3F3F46 13/16 700 +0.02 em; business tile 36 radius 10 #1E2A6E with #EFBE35 initials 13 pt 800.",
+    "Middle: title flex 1 (500 for data rows, 600 for the business name); meta line 15/20 #52525B tabular under it, gap 2.",
+    "Server row (latest, 29/11): name and amount on ONE line, amount right-aligned (baseline row, gap 8), meta under it.",
+    "Trailing options: value text 15 #52525B (Language 'English', version '1.0.0 (12)'); action word 15 pt 500 #2563EB ('Switch'); amount (.amt) 600 tabular no-wrap; chevron_right 20 pt #A1A1AA; expand chevron (expand_more / expand_less) 20 pt #A1A1AA for rows that open in place.",
+    "Chevron only on what opens something; read-only rows (App version) have no chevron and padding-right 16.",
+    "Names are never truncated (product rule): titles wrap; amounts never wrap."
+   ],
+   "motion": [
+    "Expand in place: lines fade in 200 ms (a-fade); Canvas 9 'Expand and collapse' = chevron turns 180° and AnimatedSize 200 ms ease; nothing else jumps. Reduce Motion: opens without moving."
+   ],
+   "a11y": [
+    "Rows that open report as buttons; expandable rows expose expanded state; 48 pt minimum (52/64 drawn)."
+   ],
+   "flutter": [
+    "HubList/_HubRow exist for navigation rows; add a general UmoRow(leading, title, meta, trailing, onTap, showChevron) used by Settings, payment methods and servers."
+   ]
+  },
+  {
+   "id": "tabBar",
+   "name": "Tab bar (plain BK style)",
+   "board": "Canvas 0 Navigation.dc.html (.nav/.btab, round 3, approved 29/11); Canvas 2 Main helmet (same, last-wins); Canvas 9 TabSwitch.dc.html.",
+   "layout": [
+    "Full width at the bottom, 84 tall including the home-indicator area, padding 8 6 26 6, 5 equal columns; fill rgba(255,255,255,.92) + backdrop blur 20 saturate 1.8; shadow 0 −0.5 0 rgba(15,23,42,.10) (hairline) + 0 −6 18 rgba(15,23,42,.05).",
+    "Tab: column centred, gap 4; icon 26 pt outline; label 12/14 500, no wrap. Inactive #64748B. Active #2563EB, FILLED icon, label 600. No pill, circle or underline. Icon presses to 0.92.",
+    "Bottom fade (.botfade): 130 pt gradient rgba(238,241,249,0) 0 % → .6 at 70 % → .85 at 100 % so content fades under the bar.",
+    "Business tabs: Home (home) · Inventory (inventory_2) · Finance (account_balance_wallet) · Admin (shield_person) · Reports (bar_chart). Without any /administration READ the Admin tab is absent (four tabs)."
+   ],
+   "motion": [
+    "Switch: current screen fades out 75 ms, new fades in 150 ms with a 6 pt rise; icon fills and icon+label turn blue 150 ms; selection haptic; each tab keeps its stack and scroll. Tap the current tab: scroll to top (300 ms ease), a second tap pops to the tab's root. Never hides on scroll; only full-screen forms cover it. Reduce Motion: instant swap."
+   ],
+   "flutter": [
+    "UmoTabShell exists (92 % white + blur, 26 pt icons, 130 pt fade)."
+   ]
+  },
+  {
+   "id": "toast",
+   "name": "Toast",
+   "board": "Canvas 2 Main (hasToast); Canvas 0 app.css .toast/.toast.tab; Canvas 9 Feedback.dc.html and Spec row 'Toast'; rules from Canvas 0 Feedback.dc.html.",
+   "layout": [
+    "Left/right 16; bottom 104 above the tab bar (.toast.tab), 34 where there is none; min-height 52; radius 16; #09090B; padding 0 16 (app.css 12 16); gap 12; shadow 0 8 24 rgba(9,9,11,.16).",
+    "Icon check_circle FILLED 22 pt #4ADE80 (error variant in M0: error #F87171 — not drawn on the canvases).",
+    "Text 15/20 500 white, tabular, wraps."
+   ],
+   "copy": [
+    "Now showing Nyamirambo Corner Bar",
+    "Umo now shows in Français",
+    "Passcode changed. Use it on the POS too.",
+    "Password changed (Change password screen — see the Settings spec)"
+   ],
+   "motion": [
+    "In: rises 12 pt and fades in 200 ms ease. Stays 2.8 s. Out: fades 200 ms ease-in. A new toast replaces the current one. Reduce Motion: fades without rising."
+   ],
+   "a11y": [
+    "role status, announced (SemanticsService); never blocks input; never the only record of something saved."
+   ],
+   "notes": [
+    "Canvas 0 Feedback says 4 s and an Undo variant; Canvas 9 (29/11, latest) says 2.8 s. Saved records are never 'undone' by a toast."
+   ],
+   "flutter": [
+    "showUmoToast exists — fix timing per m0Drift."
+   ]
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton loading",
+   "board": "Canvas 2 Main isLoading (variant loading / business switch); Canvas 0 app.css .sk; Canvas 9 Loading.dc.html (7 s loop).",
+   "layout": [
+    "Blocks .sk: #E4E4E7, radius 6, in the real content's shapes. Home: a card (padding 18 20, gap 16) with a 140 × 18 title bar, the 1.5 pt dashed divider, a 2 × 2 grid of 38 pt blocks (gap 18 16); then a 180 × 22 title block (margin-left 4) over a 136 pt block radius 20. Sections 32 apart.",
+    "role status, label 'Loading figures'. No full-screen spinner. The period button stays visible above it."
+   ],
+   "motion": [
+    "Pulse: opacity 1 → 0.5 → 1, 1.2 s loop, ease-in-out. Real rows then fade in 200 ms with a 6 pt rise, each 30 ms after the one above (six at most). Reduce Motion: still placeholders, rows appear at once."
+   ],
+   "flutter": [
+    "Skeleton exists (state_views.dart, 1.2 s pulse)."
+   ]
+  },
+  {
+   "id": "stateViews",
+   "name": "Empty, error and offline views (+ refresh and partial states)",
+   "board": "Canvas 2 Main variants offline / error / newBusiness (HomeOffline, HomeError, HomeNew boards); rules from Canvas 0 Feedback.dc.html 'View states'; Canvas 2 Specs 'states'.",
+   "layout": [
+    "One white card (.card), padding 28 24, column centred, gap 12, text centred.",
+    "Icon: offline wifi_off 40 pt #52525B; error 'error' 40 pt #B91C1C; empty/new point_of_sale 36 pt #52525B.",
+    "Title: 20/25 600 (offline, error); 17/22 600 (empty).",
+    "Body: 15/20 #52525B.",
+    "Button: compact primary — height 48, radius 14 (12 on the empty card), #2563EB, white 15 pt 600, padding 0 20, margin-top 8 (4 on empty). Not the 56 pt full-width button."
+   ],
+   "copy": [
+    "Offline: No internet connection / Umo needs a connection to show your figures. Earlier numbers aren't kept on this phone, so you never act on old ones. / Try again",
+    "Error: Couldn't load your figures / The server didn't answer. Your sales are safe on the POS; nothing was lost. / Try again",
+    "New business: No sales yet today / Sales show up here as your servers ring them up on the POS: totals, payment methods and each server's takings. / Add your products"
+   ],
+   "stepsAndStates": [
+    "First load: skeleton.",
+    "Refresh (pull, app resume, new period, business switch): figures already on screen stay, dimmed to 70 %, until the new ones arrive; the system pull-to-refresh spinner is the only cue (no 'Updated …' line).",
+    "Error with figures on screen: keep them and show an inline notice with Try again; never wipe what the owner is reading.",
+    "Partial: show what loaded; retry the failed part in place ('By server couldn't load · Retry').",
+    "Offline: online only — nothing cached is shown; the card explains why.",
+    "Pull to refresh works in every state (including offline/error) to retry."
+   ],
+   "flutter": [
+    "StateCard / ErrorStateView exist — align with m0Drift (compact 48 pt button, 'error' icon, 12 pt gap, the M2 Home copy)."
+   ]
+  },
+  {
+   "id": "buttons",
+   "name": "Buttons used by Home and Settings",
+   "board": "Canvas 0 app.css .btn/.tlink/.dlink; Canvas 2 Main markup.",
+   "layout": [
+    "Primary (.btn.pri): height 56, radius 16, #2563EB, white 17 pt 600, icon 22; pressed #1D4ED8 + scale 0.97, light haptic. Disabled (.btn.off) #E4E4E7 / #52525B (readable).",
+    "Secondary (.btn.sec): white, #1D4ED8 text, inset 1 pt #E4E4E7.",
+    "Compact (state cards): 48 tall, radius 14, 15 pt 600, padding 0 20.",
+    "Text link (.tlink): 44 tall (48 hit), #2563EB 15/20 600, icon 20.",
+    "Destructive text (.dlink / Settings 'Sign out'): 48 tall, padding 0 16, gap 8, #B91C1C 17/22 500, icon logout 22, centred in the column.",
+    "Tinted pill action (out-of-stock 'Purchase', 'All client loans'): 40 tall radius 20 (48 tall radius 14 for the wide link), #EFF6FF fill, #1D4ED8 15 pt 600, icon 18."
+   ],
+   "motion": [
+    "Saving: label fades and a spinner takes its place at the same size (150 ms); can't be tapped twice. Spinner 16 pt ring 2 pt #DBEAFE with #1D4ED8 top, 800 ms linear."
+   ],
+   "flutter": [
+    "UmoButton (56, loading, disabled) and UmoDestructiveLink exist; add the compact size."
+   ]
+  }
+ ],
+ "motion": {
+  "source": "Canvas 9 Main.dc.html (tokens) + Spec.dc.html (rows) + demo keyframes; lib/core/theme/motion.dart already holds the tokens (press 100, select 150, fadeOut 90, expand 200, close 250, push 300, sheetOpen 350, checkDraw 400, skeletonPulse 1200, toastHold 2800, reducedFade 150; ease, easeIn, spring).",
+  "durations": [
+   "Press feedback (scale 0.97): 100 ms in, 150 ms out",
+   "Colour, fill and selection changes: 150 ms",
+   "Fade out before new content: 75–100 ms",
+   "Expand, collapse, inline errors, row insert, wheel snap: 200 ms",
+   "Keyboard, toast in/out (200), sheet close, back: 250 ms",
+   "Push to a detail screen: 300 ms",
+   "Sheet and full-screen form open: 350 ms",
+   "Skeleton pulse: 1.2 s loop; toast stays 2.8 s"
+  ],
+  "curves": [
+   "Ease Cubic(0.2, 0.8, 0.2, 1): things entering or moving (push, sheets, fades in).",
+   "Ease-in Cubic(0.4, 0, 1, 1): things leaving (sheet/form close, toast out).",
+   "Spring Cubic(0.2, 1.35, 0.4, 1): splash, passcode dots and badge pops only.",
+   "Finger: linear while dragging, then ease to rest with the remaining velocity.",
+   "Shake: Cubic(.36, .07, .19, .97), 380 ms."
+  ],
+  "haptics": [
+   "Selection: tabs, chips, segments, switches, date-wheel rows, passcode digits.",
+   "Light impact: primary buttons, pull-to-refresh passing its threshold.",
+   "Success: unlocked / passcode right, money saved, purchase completed.",
+   "Warning: session about to expire, unsaved-changes prompt.",
+   "Error: wrong passcode, a save that failed.",
+   "Never the only signal. Canvas 9 suggests a plugin (e.g. haptic_feedback) for true notification haptics; M0's UmoHaptic maps success/warning/error to impacts — acceptable unless the owner asks."
+  ],
+  "rows": [
+   {
+    "moment": "Push to a detail",
+    "m2Use": "Home → Settings (pushed screen, not a sheet); Settings → Change password",
+    "what": "New screen slides in from the right with a soft left shadow (−10 0 28 rgba(15,23,42,.10)); the previous one moves left 30 % and dims (rgba(15,23,42,.08) overlay). Tab bar stays.",
+    "timing": "300 ms ease",
+    "haptic": "–",
+    "reduceMotion": "Cross-fade 150 ms",
+    "flutter": "PageTransitionsTheme with CupertinoPageTransitionsBuilder on iOS and Android"
+   },
+   {
+    "moment": "Back",
+    "m2Use": "Settings and Change password back buttons; edge swipe",
+    "what": "Reverses the push; the edge swipe drags the screen with the finger and finishes or cancels on release; Android predictive-back peek.",
+    "timing": "250 ms ease-in · finger-driven",
+    "haptic": "–",
+    "reduceMotion": "Cross-fade 150 ms",
+    "flutter": "Cupertino back gesture; PredictiveBackPageTransitionsBuilder on Android 14+"
+   },
+   {
+    "moment": "Switching tabs / tap current tab",
+    "m2Use": "Home tab",
+    "what": "See tabBar.motion.",
+    "timing": "75 ms out · 150 ms in (6 pt rise); scroll-to-top 300 ms",
+    "haptic": "Selection",
+    "reduceMotion": "Instant swap",
+    "flutter": "StatefulShellRoute branches + FadeTransition; ScrollController.animateTo then popUntil(isFirst)"
+   },
+   {
+    "moment": "Large title",
+    "m2Use": "Settings 'Settings' 34 pt title",
+    "what": "The large title scrolls with the content under the floating back button; content fades under the top edge mask. (Canvas 9's small title fading into the bar applies to pushed LISTS with a bar title; Settings has no bar title drawn.)",
+    "timing": "Scroll-linked",
+    "haptic": "–",
+    "reduceMotion": "Same",
+    "flutter": "CustomScrollView + ShaderMask edge"
+   },
+   {
+    "moment": "Open a sheet",
+    "m2Use": "Period, breakdowns, out of stock, switch business, language, change passcode",
+    "what": "Scrim fades to 40 %; sheet rises to its content height (hug rule — not 'half or full').",
+    "timing": "350 ms ease · scrim 250 ms",
+    "haptic": "–",
+    "reduceMotion": "Fade 150 ms",
+    "flutter": "showUmoSheet (showModalBottomSheet, isScrollControlled, sheetAnimationStyle)"
+   },
+   {
+    "moment": "Drag and close a sheet",
+    "m2Use": "All M2 sheets",
+    "what": "Follows the finger; swipe down past the threshold or tap the scrim closes.",
+    "timing": "Finger-driven · close 250 ms ease-in",
+    "haptic": "–",
+    "reduceMotion": "Close fades 150 ms",
+    "flutter": "showModalBottomSheet drag; inner scroll hands the drag to the sheet at its top"
+   },
+   {
+    "moment": "Full-screen form + keyboard",
+    "m2Use": "Change password (drawn as a PUSHED screen with a back button and a bottom button that rises with the keyboard)",
+    "what": "Keyboard opens with the first field; focused field scrolls clear; the 56 pt button rides up with the keyboard; closes on Done, drag or tap outside.",
+    "timing": "Follows the system keyboard (≈250 ms)",
+    "haptic": "–",
+    "reduceMotion": "Same",
+    "flutter": "resizeToAvoidBottomInset; keyboardDismissBehavior.onDrag"
+   },
+   {
+    "moment": "First load",
+    "m2Use": "Home figures, out-of-stock sheet list",
+    "what": "Skeleton pulse; rows fade in 30 ms apart (≤ 6).",
+    "timing": "1.2 s pulse · rows 200 ms",
+    "haptic": "–",
+    "reduceMotion": "Still placeholders",
+    "flutter": "Shared Skeleton; FadeTransition per row"
+   },
+   {
+    "moment": "Pull to refresh",
+    "m2Use": "Home",
+    "what": "Content follows the finger (demo: 72 pt); past the threshold a 28 pt spinner (3 pt ring #CBD5E1, #2563EB arc) scales 0.6 → 1 and spins; when data arrives the content settles back.",
+    "timing": "Finger-driven · settle 300 ms ease",
+    "haptic": "Light impact at the threshold",
+    "reduceMotion": "Spinner without the pull movement",
+    "flutter": "RefreshIndicator.adaptive (Cupertino on iOS)"
+   },
+   {
+    "moment": "Figures change",
+    "m2Use": "Home after a new period / business / refresh",
+    "what": "Old numbers fade out moving up 4 pt; new fade in from 4 pt below, each figure 30 ms after the last; the card resizes smoothly. The period label and the card title ('Today’s sales' → 'Yesterday’s sales') cross-fade. While waiting, the old figures stay at 70 % opacity. Amounts never count up or roll.",
+    "timing": "100 ms out (ease-in) · 150 ms in (ease)",
+    "haptic": "–",
+    "reduceMotion": "Numbers swap in place",
+    "flutter": "AnimatedSwitcher keyed by value with Fade + Slide; AnimatedSize on the card"
+   },
+   {
+    "moment": "Expand and collapse",
+    "m2Use": "Server rows (expand to categories and credit payments)",
+    "what": "Chevron turns 180° and the lines open in place; nothing else jumps.",
+    "timing": "200 ms ease",
+    "haptic": "–",
+    "reduceMotion": "Opens without moving",
+    "flutter": "AnimatedSize + AnimatedRotation"
+   },
+   {
+    "moment": "Controls: press",
+    "m2Use": "Buttons, rows, quick actions (0.94), circle buttons (0.95), keys, tiles",
+    "what": "Scale to 0.97 (or the drawn value) and darken while held; spring back on release.",
+    "timing": "100 ms in · 150 ms out",
+    "haptic": "Light impact on primary buttons",
+    "reduceMotion": "Darkens only",
+    "flutter": "Pressable"
+   },
+   {
+    "moment": "Controls: date wheels",
+    "m2Use": "Period sheet custom range",
+    "what": "Rows scroll with the finger and snap to the band; the pill updates as it settles.",
+    "timing": "Finger-driven · snap 200 ms",
+    "haptic": "Selection per row",
+    "reduceMotion": "Same",
+    "flutter": "ListWheelScrollView + FixedExtentScrollPhysics"
+   },
+   {
+    "moment": "Inline errors / saving",
+    "m2Use": "Change password fields and button",
+    "what": "Field border turns red, message slides down 4 pt as it fades in; fields never shake. Button label fades, spinner at the same size, no double tap.",
+    "timing": "150 ms ease",
+    "haptic": "Error once per failed save",
+    "reduceMotion": "Fades only",
+    "flutter": "AnimatedSwitcher under the field; UmoButton loading"
+   },
+   {
+    "moment": "Passcode",
+    "m2Use": "Change passcode sheet (and every later confirm)",
+    "what": "Dots pop; wrong = shake + clear; right = sheet closes and the action runs.",
+    "timing": "Dot 250 ms spring · shake 380 ms · close 250 ms",
+    "haptic": "Selection · error · success",
+    "reduceMotion": "No shake: dots clear, red message",
+    "flutter": "One shared PasscodeSheet (TweenSequence shake, AnimatedScale dots)"
+   },
+   {
+    "moment": "Toast",
+    "m2Use": "Business switched, language changed, passcode/password changed",
+    "what": "Rises 12 pt and fades in above the tab bar, stays, fades; a new toast replaces the old.",
+    "timing": "200 ms in · 2.8 s · 200 ms out",
+    "haptic": "–",
+    "reduceMotion": "Fades without rising",
+    "flutter": "OverlayEntry + AnimatedSlide/AnimatedOpacity; SemanticsService announce"
+   },
+   {
+    "moment": "Badges",
+    "m2Use": "Out-of-stock count, Open tabs count",
+    "what": "Pop 1 → 1.15 → 1 and the number cross-fades when the count changes.",
+    "timing": "250 ms spring",
+    "haptic": "–",
+    "reduceMotion": "Number changes in place",
+    "flutter": "ScaleTransition with a TweenSequence"
+   }
+  ],
+  "doesNotMove": [
+   "Money while being read: amounts never count up or roll; they fade in place.",
+   "No looping or idle animation on working screens except the skeleton pulse and the refresh spinner.",
+   "The tab bar never hides or shrinks on scroll; only full-screen forms cover it."
+  ]
+ },
+ "conflictsResolved": [
+  {
+   "topic": "Sheet heights",
+   "sources": "Canvas 0 SheetSpec (Medium 50 % / Large 92 % / fit-content detents); Canvas 9 Sheet demo and 'Open a sheet' row (opens half, drags to full, DraggableScrollableSheet snapSizes) vs decisions 28/11: sheets hug content + 34 pt, stop 64 pt from the top, 'applies to every canvas'; Canvas 2 Specs states the same.",
+   "resolution": "Hug content, no detents. The explicit user rule is about this exact behaviour; Canvas 9's demo illustrates motion with a tall filter sheet. M0's showUmoSheet already hugs."
+  },
+  {
+   "topic": "Custom range picker",
+   "sources": "Canvas 2 Specs period row: device's own picker (CupertinoDatePicker / showDateRangePicker) vs decisions 29/11 REUSABLE DATE PICKER (same wheels on iOS and Android, 'supersedes the earlier Android showDateRangePicker note').",
+   "resolution": "Shared wheels everywhere."
+  },
+  {
+   "topic": "Year wheel range",
+   "sources": "DatePicker.dc.html yearVals lists Any year, 2026, 2025, 2024, 2023, 2022 vs 'years from 2024' (decisions, DatePickerSpec 'Years start at 2024', range wheels MIN 2024-01-01).",
+   "resolution": "Any year + current year back to 2024; owner to confirm if 2022/2023 were meant for old data."
+  },
+  {
+   "topic": "Custom period trigger label",
+   "sources": "Canvas 2 Main renders 'Custom · 3/11 – 9/11' vs Canvas 2 Specs 'or the custom range' and DatePickerSpec 'The trigger shows the result: “3/11 – 9/11”' (29/11).",
+   "resolution": "Span only: '3/11 – 9/11'; a11y 'Period: 3/11 – 9/11. Change period'."
+  },
+  {
+   "topic": "Date digits",
+   "sources": "Canvases print '3/11' (no zero padding) vs POS night_label dayMonthLabel '03/11'.",
+   "resolution": "Follow the canvases (the app must look identical to them); weekday wording still from the POS."
+  },
+  {
+   "topic": "This month / This year end date",
+   "sources": "Canvas 2 presetRange ends both at today (wheels max = today) vs portal AdvancedDatePicker endOfMonth / endOfYear.",
+   "resolution": "Send the clamped dates the picker shows (≤ today). Results are identical because no voucher carries a future business date; flagged in case the owner wants byte-for-byte portal params."
+  },
+  {
+   "topic": "Preset tile fill",
+   "sources": "Canvas 2 Specs text '#F1F5F9' vs CSS #F4F4F5 on Canvas 0 app.css, Canvas 2 helmet and Canvases 3–8.",
+   "resolution": "#F4F4F5."
+  },
+  {
+   "topic": "Sheet close-button circle",
+   "sources": "Canvas 2 boards #F4F4F5 vs Canvas 0 app.css and Canvases 3–8 #E4E4E7 (later).",
+   "resolution": "#E4E4E7 app-wide (latest, and visible on a white sheet); M2 boards differ only in this shade."
+  },
+  {
+   "topic": "Passcode settle delay",
+   "sources": "Canvas 1 unlock and Canvas 2 change passcode 220 ms; Canvas 9 'Passcode confirm: as unlock'; Canvases 3–8 prototypes 150 ms; portal 300 ms.",
+   "resolution": "220 ms everywhere (M1's PasscodePad constant), per Canvas 9's 'as unlock'."
+  },
+  {
+   "topic": "Wrong-passcode copy",
+   "sources": "'Wrong passcode. Please try again.' (Canvases 5–8 and the Canvas 9 demo, 12 boards) vs 'Wrong passcode. Try again.' (Canvases 3–4, 8 boards).",
+   "resolution": "'Wrong passcode. Please try again.' unless the server sends a message."
+  },
+  {
+   "topic": "Toast duration",
+   "sources": "Canvas 0 Feedback 4 s; Canvas 2 prototype 2.6–3.2 s; Canvas 9 2.8 s (29/11).",
+   "resolution": "2.8 s (Canvas 9, already UmoMotion.toastHold)."
+  },
+  {
+   "topic": "Settings section header inset",
+   "sources": "Canvas 2 helmet .sech padding 0 16 vs Canvas 0 app.css 0 4.",
+   "resolution": "Settings (Canvas 2's own screen) 16; sheet caps headers inline 0 4 as drawn."
+  },
+  {
+   "topic": "Top-bar buttons",
+   "sources": "Canvas 2 Specs 'bare white icon on the blue header, white circle once scrolled' + red dot vs direction B (decisions, latest): always-white 48 pt circles, count badge.",
+   "resolution": "Direction B (circleButton)."
+  }
+ ],
+ "m0Drift": [
+  {
+   "where": "core/widgets/umo_sheet.dart grabber",
+   "now": "UmoColors.chevron #A1A1AA",
+   "canvas": "#D4D4D8 (every canvas)"
+  },
+  {
+   "where": "core/widgets/umo_sheet.dart close button",
+   "now": "CircleAvatar radius 15 (30 pt), #F4F4F5, icon #52525B",
+   "canvas": "32 pt circle, #E4E4E7, close 20 pt in #09090B, 48 pt hit area"
+  },
+  {
+   "where": "core/widgets/umo_sheet.dart",
+   "now": "no footer slot, no header-less variant, no dirty guard",
+   "canvas": "sticky footer 12 16 34 16; keypad sheet with grabber only; Discard/Keep prompt on typed input"
+  },
+  {
+   "where": "core/theme/tokens.dart scrim",
+   "now": "0x66090909",
+   "canvas": "rgba(9,9,11,.4) = 0x6609090B (negligible)"
+  },
+  {
+   "where": "core/widgets/top_bar.dart UmoCircleButton badge",
+   "now": "#DC2626, 2 pt WHITE border, top 4 / right 2",
+   "canvas": "#EF4444, 2 pt PAGE-colour ring #EEF1F9, top −3 / right −3 of the 48 pt circle, min-width 20, padding 0 5, 11/20 700"
+  },
+  {
+   "where": "core/widgets/toast.dart",
+   "now": "in/out 250 ms (UmoMotion.close), slide 0.4 × height",
+   "canvas": "200 ms in (ease) / 200 ms out (ease-in), 12 pt rise; hold 2.8 s ✓"
+  },
+  {
+   "where": "core/widgets/state_views.dart StateCard / ErrorStateView",
+   "now": "56 pt UmoButton, gap 10, error icon cloud_off, generic copy 'Couldn’t load this' / 'The server didn’t answer. Nothing was changed.'",
+   "canvas": "compact 48 pt button radius 14 (12 empty) 15/600 padding 0 20, gap 12, error icon 'error' #B91C1C, Home copy 'Couldn't load your figures' etc. (screen-specific copy passed in)"
+  },
+  {
+   "where": "features/auth/.../passcode_pad.dart",
+   "now": "auth-only style (white keys + shadow, slate tokens), lives in features/auth",
+   "canvas": "in-app style #F4F4F5 flat keys, #09090B dots, #A1A1AA empty ring; move to core for PasscodeSheet"
+  }
+ ],
+ "stringsNeeded": {
+  "reuseExisting": [
+   "cancel",
+   "close",
+   "tryAgain",
+   "noConnectionTitle",
+   "authPasscodeDigitsEntered",
+   "authDeleteLastDigit",
+   "unlockForgotPasscode",
+   "unlockPasscodeMismatch",
+   "authEnterAgainTitle",
+   "authEnterAgainSubtitle",
+   "authSavingPasscode",
+   "unlockChecking",
+   "unlockNoConnectionBody",
+   "authSignOut"
+  ],
+  "new": [
+   "periodSheetTitle 'Period'; quickPeriodsA11y 'Quick periods'; customRange 'Custom range'; pickADate 'Pick a date'; rangeFrom 'From'; rangeTo 'To'; dateRowLabel 'Date'; yearRowLabel 'Year'; anyYear 'Any year'; anyDay 'Any day'; allTime 'All time'; applyFilters 'Apply filters'",
+   "presets: today, yesterday, last7Days, last30Days, thisMonth, lastMonth, thisYear, lastYear, thisWeek",
+   "periodLabel '{name} · {span}'; periodButtonA11y 'Period: {name}, {span}. Change period'; rangeSpan '{from} – {to}'; showRangeCta 'Show {span} · {count, plural, =1{1 day} other{{count} days}}'; useDateCta 'Use {date}'; rowValueA11y '{label}, {value}'; wheelA11y '{label} date'",
+   "weekdayShort / weekdayLong / monthLong / monthShort selects (en from the canvases; fr from the POS ARB; rw drafts — the POS rw weekdays are broken)",
+   "passcodeConfirmA11y 'Confirm with your passcode'; passcodeWrong 'Wrong passcode. Please try again.'; changePasscodeA11y 'Change passcode'; changePasscodeCurrentTitle/Subtitle; changePasscodeNewTitle/Subtitle; passcodeChangedToast 'Passcode changed. Use it on the POS too.'; passcodeSameAsOld (portal rule, copy for the owner — e.g. 'Choose a passcode different from the one you use now.')",
+   "signOutTitle 'Sign out?'; signOutBody 'You'll need your phone number and password to sign in again on this phone.'",
+   "toastBusinessSwitched 'Now showing {name}'; toastLanguage 'Umo now shows in {language}'"
+  ]
+ },
+ "openQuestions": [
+  "Change passcode: where a server error on PATCH /auth/user/update-passcode lands (not drawn). Recommended: back to step 1 with the server message + shake. Alternative: verify step 1 with POST /auth/passcode/verify/{userId} before moving on (the portal doesn't).",
+  "Years 2022–2023 on the year wheel (board) vs 'from 2024' (decision).",
+  "'This week' definition for later lists: Sunday-start through Saturday (portal, Canvases 5–8) vs Monday-start clamped to today (Canvas 4).",
+  "Copy for the portal's 'new passcode must differ from the current one' check (not on any canvas).",
+  "Whether intl ships rw date symbols; if not, month/weekday names come from the ARB."
+ ]
+}

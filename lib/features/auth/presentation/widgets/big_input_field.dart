@@ -123,15 +123,17 @@ class _BigInputFieldState extends State<BigInputField> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AuthPalette.of(context);
     final focused = _focus.hasFocus;
     final filled = _controller.text.isNotEmpty;
     final floated = focused || filled;
     final error = widget.hasError;
-    final tone = error ? AuthColors.danger : AuthColors.fieldBorder;
-    final labelColor = error ? AuthColors.danger : AuthColors.textSecondary;
+    final tone = error ? AuthColors.danger : palette.fieldBorder;
+    final labelColor = error ? AuthColors.danger : palette.textSecondary;
     final hasAction = widget.obscurable || widget.trailing != null;
     final large = AuthType.largeText(context);
     final valueStyle = AuthType.fieldValue.copyWith(
+      color: palette.text,
       fontFeatures: widget.tabularFigures
           ? const [FontFeature.tabularFigures()]
           : null,
@@ -165,7 +167,7 @@ class _BigInputFieldState extends State<BigInputField> {
         onEditingComplete: widget.onEditingComplete,
         decoration: InputDecoration.collapsed(
           hintText: focused && !filled ? widget.placeholder : null,
-          hintStyle: AuthType.placeholder,
+          hintStyle: AuthType.placeholder.copyWith(color: palette.placeholder),
         ),
       ),
     );
@@ -316,7 +318,7 @@ class _EyeButton extends StatelessWidget {
               ? Symbols.visibility_rounded
               : Symbols.visibility_off_rounded,
           size: 22,
-          color: AuthColors.textSecondary,
+          color: AuthPalette.of(context).textSecondary,
         ),
       ),
     );

@@ -28,22 +28,150 @@ abstract final class UmoType {
   static final sectionTitle = _s(26, 32, weight: FontWeight.w600, em: -0.02);
   static final greeting = _s(28, 34, em: -0.02);
   static final cardTitle = _s(20, 25, weight: FontWeight.w600);
+
+  /// "Today’s sales": the card title with the board's tighter tracking.
+  static final salesCardTitle = _s(20, 25, weight: FontWeight.w600, em: -0.02);
+  static final sheetTitle = cardTitle;
+
+  /// Header-less (passcode) sheet title.
+  static final keypadTitle = _s(22, 28, weight: FontWeight.w700, em: -0.02);
   static final screenTitle = _s(19, 24, weight: FontWeight.w600, em: -0.01);
   static final body = _s(17, 22);
   static final bodyStrong = _s(17, 22, weight: FontWeight.w500);
+  static final bodySemibold = _s(17, 22, weight: FontWeight.w600);
   static final bodyParagraph = _s(17, 24);
   static final amount = _s(17, 22, weight: FontWeight.w600, tabular: true);
   static final meta = _s(15, 20, color: UmoColors.textSecondary);
-  static final metaTabular = _s(15, 20, color: UmoColors.textSecondary, tabular: true);
+  static final metaTabular = _s(
+    15,
+    20,
+    color: UmoColors.textSecondary,
+    tabular: true,
+  );
+
+  /// Trailing row value ("English", "1.0.0 (12)").
+  static final rowValue = _s(
+    15,
+    20,
+    color: UmoColors.textSecondary,
+    tabular: true,
+  );
+
+  /// Blue trailing action word ("Switch").
+  static final rowAction = _s(
+    15,
+    20,
+    weight: FontWeight.w500,
+    color: UmoColors.primary,
+  );
   static final figureLabel = _s(15, 20, color: UmoColors.textTertiary);
   static final figureValue = _s(20, 26, weight: FontWeight.w500, tabular: true);
   static final heroAmount = _s(34, 41, weight: FontWeight.w700, tabular: true);
+
+  /// Breakdown sheet total.
+  static final breakdownTotal = _s(
+    28,
+    34,
+    weight: FontWeight.w700,
+    em: -0.02,
+    tabular: true,
+  );
   static final quickActionTitle = _s(16, 21, weight: FontWeight.w500);
   static final quickActionSub = _s(15, 20, color: UmoColors.primary);
-  static final sectionHeader = _s(13, 18, weight: FontWeight.w600, color: UmoColors.textSecondary);
+  static final sectionHeader = _s(
+    13,
+    18,
+    weight: FontWeight.w600,
+    color: UmoColors.textSecondary,
+  );
+
+  /// Sheet block header drawn in capitals ("CUSTOM RANGE").
+  static final sectionHeaderCaps = _s(
+    12,
+    18,
+    weight: FontWeight.w600,
+    em: 0.06,
+    color: UmoColors.textSecondary,
+  );
   static final caption = _s(12, 16, color: UmoColors.textTertiary);
-  static final chip = _s(12, 22, weight: FontWeight.w600);
+
+  /// "Loading more", stock codes.
+  static final footnote = _s(
+    13,
+    18,
+    color: UmoColors.textSecondary,
+    tabular: true,
+  );
+  static final chip = _s(12, 16, weight: FontWeight.w600);
   static final button = _s(17, 22, weight: FontWeight.w600);
-  static final period = _s(17, 22, weight: FontWeight.w600, color: UmoColors.primary, tabular: true);
-  static final tab = _s(12, 14, weight: FontWeight.w500, color: UmoColors.tabInactive);
+  static final compactButton = _s(15, 20, weight: FontWeight.w600);
+
+  /// Text link (".tlink"): 15/20 600 blue.
+  static final link = _s(
+    15,
+    20,
+    weight: FontWeight.w600,
+    color: UmoColors.primary,
+  );
+  static final period = _s(
+    17,
+    22,
+    weight: FontWeight.w600,
+    color: UmoColors.primary,
+    tabular: true,
+  );
+
+  /// Home's business switcher.
+  static final switcher = _s(
+    15,
+    20,
+    weight: FontWeight.w500,
+    color: UmoColors.primary,
+  );
+  static final tab = _s(
+    12,
+    14,
+    weight: FontWeight.w500,
+    color: UmoColors.tabInactive,
+  );
+
+  static final presetLabel = _s(16, 21, weight: FontWeight.w600);
+  static final presetSpan = _s(
+    13,
+    18,
+    color: UmoColors.textSecondary,
+    tabular: true,
+  );
+
+  /// Date wheel cells: the centre row, ±1 and ±2 (36 pt rows).
+  static final wheelCentre = _s(21, 36, tabular: true);
+  static final wheelNear = _s(
+    19,
+    36,
+    color: UmoColors.textTertiary,
+    tabular: true,
+  );
+  static final wheelFar = _s(17, 36, color: UmoColors.chevron, tabular: true);
+
+  /// Server initials in a 36 pt neutral circle.
+  static final avatarInitials = _s(
+    13,
+    16,
+    weight: FontWeight.w700,
+    em: 0.02,
+    color: UmoColors.tileIcon,
+  );
+
+  static final alertTitle = _s(17, 22, weight: FontWeight.w600);
+  static final alertBody = _s(13, 18, color: UmoColors.textSecondary);
+
+  static final notice = _s(15, 20);
+  static final noticeLead = _s(15, 20, weight: FontWeight.w600);
+  static final toast = _s(
+    15,
+    20,
+    weight: FontWeight.w500,
+    color: UmoColors.onPrimary,
+    tabular: true,
+  );
 }

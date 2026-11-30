@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
@@ -6,114 +8,597 @@ import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 
-/// Opens a sheet as tall as its content (stopping 64 pt from the top), with a
-/// grabber, title and close button. Swipe down or tap the scrim to dismiss.
+/// Builds a sheet body around the sheet's [controller]. Give the controller to
+/// your scrollable (and `shrinkWrap: true` to a list) so the sheet still hugs
+/// its content and a drag at the top of the list moves the sheet.
+typedef UmoSheetBuilder = Widget Function(
+  BuildContext context,
+  ScrollController controller,
+);
+
+/// Opens the app's sheet on the root navigator (over the tab bar): grabber,
+/// an optional header ([title] + Close), then the body. The sheet is as tall
+/// as its content, stops 64 pt from the top and scrolls inside; it rises above
+/// the keyboard. Drag down, tap the scrim, Close or Back dismisses it; a
+/// [PopScope] inside can refuse (e.g. to ask "Discard changes").
+///
+/// Pass either [child] (scrolls inside [UmoSheetBody] with [padding]) or
+/// [builder] (your own scrollable, e.g. a paged list). [footer] is pinned
+/// under the body (12 16 34 16) and rides up with the keyboard. For a footer
+/// that comes and goes, build [UmoSheetBody] yourself from [builder].
+///
+/// Opens in 350 ms (scrim 250 ms) and closes in 250 ms; Reduce Motion fades
+/// in 150 ms.
 Future<T?> showUmoSheet<T>(
   BuildContext context, {
-  required String title,
-  required Widget child,
+  String? title,
+  Widget? child,
+  UmoSheetBuilder? builder,
+  Widget? footer,
+  EdgeInsets padding = UmoSheetBody.defaultPadding,
   bool grey = false,
+  String? semanticLabel,
 }) {
-  return showModalBottomSheet<T>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: UmoColors.scrim,
-    elevation: 0,
-    sheetAnimationStyle: AnimationStyle(
-      duration: UmoMotion.sheetOpen,
-      reverseDuration: UmoMotion.close,
-      curve: UmoMotion.ease,
-      reverseCurve: UmoMotion.easeIn,
+  assert(
+    (child == null) != (builder == null),
+    'Pass exactly one of child or builder.',
+  );
+  return _push<T>(
+    context,
+    semanticLabel: semanticLabel ?? title,
+    build: (context, controller) => UmoSheetFrame(
+      title: title,
+      grey: grey,
+      child: child != null
+          ? UmoSheetBody(
+              controller: controller,
+              padding: padding,
+              footer: footer,
+              child: child,
+            )
+          : footer == null
+          ? builder!(context, controller)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: builder!(context, controller)),
+                UmoSheetFooter(child: footer),
+              ],
+            ),
     ),
-    builder: (context) => UmoSheetFrame(title: title, grey: grey, child: child),
   );
 }
 
+/// The header-less keypad sheet (passcode): grabber, then [builder]'s content
+/// centred in a column padded 0 24 30 24, 14 pt under the grabber. Lay your
+/// content out with 14 pt gaps (title, subtitle, dots, status, keypad,
+/// buttons).
+Future<T?> showUmoKeypadSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  required String semanticLabel,
+}) {
+  return _push<T>(
+    context,
+    semanticLabel: semanticLabel,
+    build: (context, controller) => UmoSheetFrame(
+      child: SingleChildScrollView(
+        controller: controller,
+        padding: EdgeInsets.fromLTRB(
+          24,
+          14,
+          24,
+          MediaQuery.viewInsetsOf(context).bottom > 0 ? 12 : 30,
+        ),
+        child: Center(child: Builder(builder: builder)),
+      ),
+    ),
+  );
+}
+
+Future<T?> _push<T>(
+  BuildContext context, {
+  required String? semanticLabel,
+  required UmoSheetBuilder build,
+}) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  return navigator.push(
+    _UmoSheetRoute<T>(
+      build: build,
+      semanticLabel: semanticLabel,
+      barrierLabel: context.l10n.close,
+      reduced: UmoMotion.reduced(context),
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+    ),
+  );
+}
+
+/// A sheet's bottom margin over the home indicator (34 pt), or 12 pt above
+/// the keyboard.
+double umoSheetBottomMargin(BuildContext context) {
+  if (MediaQuery.viewInsetsOf(context).bottom > 0) return 12;
+  return math.max(
+    UmoSpace.sheetBottom,
+    MediaQuery.viewPaddingOf(context).bottom,
+  );
+}
+
+/// The sheet chrome: white (or page-grey) surface with 28 pt top corners,
+/// the grabber and, with a [title], the 52 pt header with Close.
 class UmoSheetFrame extends StatelessWidget {
   const UmoSheetFrame({
     super.key,
-    required this.title,
+    this.title,
     required this.child,
     this.grey = false,
   });
 
-  final String title;
+  final String? title;
   final Widget child;
   final bool grey;
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    return Padding(
-      padding: EdgeInsets.only(top: 64, bottom: media.viewInsets.bottom),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Container(
-          decoration: BoxDecoration(
-            color: grey ? UmoColors.page : UmoColors.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(UmoRadius.sheet)),
-            boxShadow: UmoShadow.sheet,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: grey ? UmoColors.page : UmoColors.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(UmoRadius.sheet),
+        ),
+        boxShadow: UmoShadow.sheet,
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(UmoRadius.sheet),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const UmoSheetGrabber(),
+              if (title != null) _Header(title: title!),
+              Flexible(child: child),
+            ],
           ),
-          child: SafeArea(
-            top: false,
-            minimum: const EdgeInsets.only(bottom: 34),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: 20,
-                  child: Center(
-                    child: Container(
-                      width: 36,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: UmoColors.chevron,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
-                  child: SizedBox(
-                    height: 52,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(title, style: UmoType.cardTitle),
-                          ),
-                        ),
-                        Pressable(
-                          onTap: () => Navigator.of(context).maybePop(),
-                          semanticLabel: context.l10n.close,
-                          child: const SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: CircleAvatar(
-                                radius: 15,
-                                backgroundColor: UmoColors.tile,
-                                child: Icon(Symbols.close_rounded, size: 20, color: UmoColors.textSecondary),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Flexible(child: SingleChildScrollView(child: child)),
-              ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The 20 pt strip with the 36 × 5 #D4D4D8 handle. Decorative: sheets hug
+/// their content, so there is nothing to expand.
+class UmoSheetGrabber extends StatelessWidget {
+  const UmoSheetGrabber({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 20,
+        child: Center(
+          child: Container(
+            width: 36,
+            height: 5,
+            decoration: BoxDecoration(
+              color: UmoColors.grabber,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+        child: Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(title, style: UmoType.sheetTitle),
+              ),
+            ),
+            Pressable(
+              onTap: () => Navigator.of(context).maybePop(),
+              semanticLabel: context.l10n.close,
+              excludeSemantics: true,
+              child: const SizedBox.square(
+                dimension: 48,
+                child: Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: UmoColors.closeDisc,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(
+                      dimension: 32,
+                      child: Icon(
+                        Symbols.close_rounded,
+                        size: 20,
+                        color: UmoColors.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A scrolling sheet body with an optional sticky [footer]. Without a footer
+/// the body carries the 34 pt bottom margin; with one it ends 8 pt above it.
+/// [padding]'s bottom is added to that.
+class UmoSheetBody extends StatelessWidget {
+  const UmoSheetBody({
+    super.key,
+    required this.controller,
+    required this.child,
+    this.footer,
+    this.padding = defaultPadding,
+  });
+
+  /// Canvas 0 ".sbody": 4 16 (8 | 34) 16.
+  static const defaultPadding = EdgeInsets.fromLTRB(16, 4, 16, 0);
+
+  /// Edge-to-edge rows (language, businesses, out of stock).
+  static const listPadding = EdgeInsets.zero;
+
+  final ScrollController controller;
+  final Widget child;
+  final Widget? footer;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = footer != null ? 8.0 : umoSheetBottomMargin(context);
+    // Always a Column, so a footer that appears later doesn't move the body
+    // in the tree (which would rebuild it mid-gesture).
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            controller: controller,
+            padding: padding.copyWith(bottom: padding.bottom + bottom),
+            child: child,
+          ),
+        ),
+        if (footer != null) UmoSheetFooter(child: footer!),
+      ],
+    );
+  }
+}
+
+/// The pinned action under a sheet body: 12 16 34 16, never scrolls, rides up
+/// with the keyboard (12 pt above it).
+class UmoSheetFooter extends StatelessWidget {
+  const UmoSheetFooter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 12, 16, umoSheetBottomMargin(context)),
+      child: child,
+    );
+  }
+}
+
+class _UmoSheetRoute<T> extends PopupRoute<T> {
+  _UmoSheetRoute({
+    required this.build,
+    required this.semanticLabel,
+    required this.barrierLabel,
+    required this.reduced,
+    required this.themes,
+  });
+
+  final UmoSheetBuilder build;
+  final String? semanticLabel;
+  final bool reduced;
+  final CapturedThemes themes;
+
+  @override
+  final String barrierLabel;
+
+  /// Set when a drag hands over to the close, so the rest of the way out
+  /// continues linearly from where the finger left the sheet.
+  bool _linearClose = false;
+
+  @override
+  Color get barrierColor => UmoColors.scrim;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  late final Curve barrierCurve = _ScrimCurve(this);
+
+  @override
+  Duration get transitionDuration =>
+      reduced ? UmoMotion.reducedFade : UmoMotion.sheetOpen;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      reduced ? UmoMotion.reducedFade : UmoMotion.close;
+
+  bool get _reversing => animation?.status == AnimationStatus.reverse;
+
+  /// How far the sheet has risen (0 hidden, 1 open) for the slide.
+  double get progress {
+    final t = animation?.value ?? 1;
+    if (reduced || t == 0 || t == 1) return reduced ? 1 : t;
+    if (_reversing) {
+      return _linearClose ? t : UmoMotion.easeIn.flipped.transform(t);
+    }
+    return UmoMotion.ease.transform(t);
+  }
+
+  void closeFromDrag(double visibleFraction) {
+    if (!isCurrent) return;
+    if (!reduced) {
+      _linearClose = true;
+      controller!.value = visibleFraction.clamp(0.0, 1.0);
+    }
+    navigator!.pop();
+  }
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return themes.wrap(_SheetShell(route: this));
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (!reduced) return child;
+    return FadeTransition(
+      opacity: CurvedAnimation(
+        parent: animation,
+        curve: UmoMotion.ease,
+        reverseCurve: UmoMotion.easeIn.flipped,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// The scrim reaches 40% in 250 ms of the 350 ms rise, fades out with the
+/// sheet, and follows linearly after a drag.
+class _ScrimCurve extends Curve {
+  const _ScrimCurve(this.route);
+
+  final _UmoSheetRoute<dynamic> route;
+
+  static final _in = Interval(
+    0,
+    UmoMotion.scrimIn.inMilliseconds / UmoMotion.sheetOpen.inMilliseconds,
+    curve: UmoMotion.ease,
+  );
+
+  @override
+  double transformInternal(double t) {
+    if (route.reduced) return t;
+    if (route._reversing) {
+      return route._linearClose ? t : UmoMotion.easeIn.flipped.transform(t);
+    }
+    return _in.transform(t);
+  }
+}
+
+class _SheetShell extends StatefulWidget {
+  const _SheetShell({required this.route});
+
+  final _UmoSheetRoute<dynamic> route;
+
+  @override
+  State<_SheetShell> createState() => _SheetShellState();
+}
+
+class _SheetShellState extends State<_SheetShell>
+    with SingleTickerProviderStateMixin
+    implements _SheetDragTarget {
+  static const _flingVelocity = 700.0;
+
+  final _sheetKey = GlobalKey();
+  final _drag = ValueNotifier<double>(0);
+  late final _SheetScrollController _scroll = _SheetScrollController(this);
+  late final AnimationController _settle = AnimationController(
+    vsync: this,
+    duration: UmoMotion.close,
+  );
+  Animation<double>? _settleAnimation;
+
+  _UmoSheetRoute<dynamic> get route => widget.route;
+
+  double get _height => _sheetKey.currentContext?.size?.height ?? 1;
+
+  @override
+  double get offset => _drag.value;
+
+  @override
+  void initState() {
+    super.initState();
+    _settle.addListener(() {
+      final a = _settleAnimation;
+      if (a != null) _drag.value = a.value;
+    });
+  }
+
+  @override
+  void dispose() {
+    _settle.dispose();
+    _scroll.dispose();
+    _drag.dispose();
+    super.dispose();
+  }
+
+  @override
+  void dragBy(double delta) {
+    if (!route.isCurrent ||
+        route.animation?.status != AnimationStatus.completed) {
+      return;
+    }
+    _settle.stop();
+    _settleAnimation = null;
+    _drag.value = math.max(0, _drag.value + delta);
+  }
+
+  @override
+  void release(double velocity) {
+    if (_drag.value <= 0) return;
+    final height = _height;
+    final closing =
+        velocity > _flingVelocity ||
+        (velocity > -_flingVelocity &&
+            _drag.value > math.min(height * 0.5, 200));
+    if (closing && route.popDisposition != RoutePopDisposition.doNotPop) {
+      final visible = 1 - _drag.value / height;
+      if (!route.reduced) _drag.value = 0;
+      route.closeFromDrag(visible);
+      return;
+    }
+    _springBack();
+    // Lets a PopScope inside react (e.g. ask "Discard changes").
+    if (closing) Navigator.of(context).maybePop();
+  }
+
+  void _springBack() {
+    _settleAnimation = Tween(
+      begin: _drag.value,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _settle, curve: UmoMotion.ease));
+    _settle.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final sheet = Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: route.semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // Its scroll actions would merge the title, Close and loose text into
+        // one node; screen readers close with Close or the barrier.
+        excludeFromSemantics: true,
+        onVerticalDragUpdate: (d) => dragBy(d.primaryDelta ?? 0),
+        onVerticalDragEnd: (d) => release(d.primaryVelocity ?? 0),
+        onVerticalDragCancel: () => release(0),
+        child: KeyedSubtree(
+          key: _sheetKey,
+          child: route.build(context, _scroll),
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(top: 64, bottom: keyboard),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([route.animation, _drag]),
+          builder: (context, child) => Transform.translate(
+            offset: Offset(0, _drag.value),
+            child: FractionalTranslation(
+              translation: Offset(0, 1 - route.progress),
+              child: child,
+            ),
+          ),
+          child: sheet,
+        ),
+      ),
+    );
+  }
+}
+
+abstract interface class _SheetDragTarget {
+  double get offset;
+  void dragBy(double delta);
+  void release(double velocity);
+}
+
+/// Hands a downward drag at the top of the sheet's list to the sheet, like
+/// DraggableScrollableSheet does, and back again.
+class _SheetScrollController extends ScrollController {
+  _SheetScrollController(this.sheet);
+
+  final _SheetDragTarget sheet;
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) {
+    return _SheetScrollPosition(
+      physics: physics.applyTo(const AlwaysScrollableScrollPhysics()),
+      context: context,
+      oldPosition: oldPosition,
+      sheet: sheet,
+    );
+  }
+}
+
+class _SheetScrollPosition extends ScrollPositionWithSingleContext {
+  _SheetScrollPosition({
+    required super.physics,
+    required super.context,
+    super.oldPosition,
+    required this.sheet,
+  });
+
+  final _SheetDragTarget sheet;
+
+  @override
+  void applyUserOffset(double delta) {
+    if (sheet.offset > 0 || (pixels <= minScrollExtent && delta > 0)) {
+      sheet.dragBy(delta);
+      return;
+    }
+    super.applyUserOffset(delta);
+  }
+
+  @override
+  void goBallistic(double velocity) {
+    // Only the end of a finger drag hands over; relayouts also call this.
+    if (sheet.offset > 0 && activity is DragScrollActivity) {
+      // Scroll velocity is positive when the finger moves up.
+      sheet.release(-velocity);
+      super.goBallistic(0);
+      return;
+    }
+    super.goBallistic(velocity);
   }
 }

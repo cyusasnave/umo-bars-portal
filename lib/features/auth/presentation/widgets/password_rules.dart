@@ -46,8 +46,9 @@ class PasswordRulesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Each row announces its own change; no live region, so opening the
+    // form stays silent.
     return Semantics(
-      liveRegion: true,
       container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

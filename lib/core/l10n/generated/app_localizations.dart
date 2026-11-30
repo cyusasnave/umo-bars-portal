@@ -1923,6 +1923,1014 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your passcode isn’t saved yet. Check Wi-Fi or mobile data, then try again.'**
   String get signUpPasscodeOfflineBody;
+
+  /// Screen-reader label for a row or tile: its label, then its value.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String labelValueA11y(String label, String value);
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @listLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more'**
+  String get listLoadingMore;
+
+  /// No description provided for @listLoadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load more.'**
+  String get listLoadMoreFailed;
+
+  /// No description provided for @discardPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'You have changes that aren\'t saved.'**
+  String get discardPrompt;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardChanges;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// Name of the tab bar navigation region.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get tabBarA11y;
+
+  /// No description provided for @titleNewPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchase'**
+  String get titleNewPurchase;
+
+  /// No description provided for @titlePaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment made'**
+  String get titlePaymentMade;
+
+  /// No description provided for @titleClientLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Client loans'**
+  String get titleClientLoans;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// Home greeting; the first name is drawn in weight 600.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}'**
+  String homeGreetingNamed(String greeting, String name);
+
+  /// No description provided for @homeSwitchBusinessA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{business}. Switch business'**
+  String homeSwitchBusinessA11y(String business);
+
+  /// No description provided for @homeOutOfStockButtonA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of stock, 1 product} other{Out of stock, {count} products}}'**
+  String homeOutOfStockButtonA11y(int count);
+
+  /// No description provided for @homeQuickActionsA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get homeQuickActionsA11y;
+
+  /// No description provided for @homeQuickOpenTabsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get homeQuickOpenTabsFirst;
+
+  /// No description provided for @homeQuickOpenTabsSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'tabs'**
+  String get homeQuickOpenTabsSecond;
+
+  /// No description provided for @homeQuickNewPurchaseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get homeQuickNewPurchaseFirst;
+
+  /// No description provided for @homeQuickNewPurchaseSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'purchase'**
+  String get homeQuickNewPurchaseSecond;
+
+  /// No description provided for @homeQuickPaymentMadeFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get homeQuickPaymentMadeFirst;
+
+  /// No description provided for @homeQuickPaymentMadeSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'made'**
+  String get homeQuickPaymentMadeSecond;
+
+  /// No description provided for @homeQuickClientLoansFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get homeQuickClientLoansFirst;
+
+  /// No description provided for @homeQuickClientLoansSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'loans'**
+  String get homeQuickClientLoansSecond;
+
+  /// No description provided for @homeQuickOpenTabsA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tabs'**
+  String get homeQuickOpenTabsA11y;
+
+  /// No description provided for @homeQuickOpenTabsCountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tabs, {count}'**
+  String homeQuickOpenTabsCountA11y(int count);
+
+  /// No description provided for @homeQuickNewPurchaseA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchase'**
+  String get homeQuickNewPurchaseA11y;
+
+  /// No description provided for @homeQuickPaymentMadeA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a payment made'**
+  String get homeQuickPaymentMadeA11y;
+
+  /// No description provided for @homeQuickClientLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Client loans'**
+  String get homeQuickClientLoansA11y;
+
+  /// No description provided for @homeSalesTitleToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s sales'**
+  String get homeSalesTitleToday;
+
+  /// No description provided for @homeSalesTitleYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday’s sales'**
+  String get homeSalesTitleYesterday;
+
+  /// No description provided for @homeSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get homeSalesTitle;
+
+  /// No description provided for @homeTotalSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sales'**
+  String get homeTotalSales;
+
+  /// No description provided for @homePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get homePaid;
+
+  /// No description provided for @homeCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get homeCredits;
+
+  /// No description provided for @homeCreditPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit payments'**
+  String get homeCreditPayments;
+
+  /// No description provided for @homeFigureA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {amount}. Show breakdown'**
+  String homeFigureA11y(String label, String amount);
+
+  /// No description provided for @homePaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get homePaymentMethods;
+
+  /// share is a formatted percentage, e.g. 46%.
+  ///
+  /// In en, this message translates to:
+  /// **'{share} of paid'**
+  String homeShareOfPaid(String share);
+
+  /// items: each mode and its share, e.g. "Cash 46%, MoMo 39%".
+  ///
+  /// In en, this message translates to:
+  /// **'By payment method: {items}'**
+  String homePaymentMethodsListA11y(String items);
+
+  /// No description provided for @homePaymentMethodRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {amount}, {share} of paid. Show categories'**
+  String homePaymentMethodRowA11y(String name, String amount, String share);
+
+  /// No description provided for @homeNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments received in this period'**
+  String get homeNoPayments;
+
+  /// No description provided for @homeServers.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers'**
+  String get homeServers;
+
+  /// No description provided for @homeServerCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits {amount}'**
+  String homeServerCredits(String amount);
+
+  /// No description provided for @homeServerSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales {amount}'**
+  String homeServerSales(String amount);
+
+  /// No description provided for @homeNoSalesRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales recorded in this period'**
+  String get homeNoSalesRecorded;
+
+  /// No description provided for @homeMinusA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'minus {amount}'**
+  String homeMinusA11y(String amount);
+
+  /// No description provided for @homePlusA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'plus {amount}'**
+  String homePlusA11y(String amount);
+
+  /// Read for an em dash amount.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get homeNoneA11y;
+
+  /// No description provided for @homeLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading figures'**
+  String get homeLoadingA11y;
+
+  /// No description provided for @homeEmptyTitleToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet today'**
+  String get homeEmptyTitleToday;
+
+  /// No description provided for @homeEmptyTitlePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period'**
+  String get homeEmptyTitlePeriod;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales show up here as your servers ring them up on the POS: totals, payment methods and each server\'s takings.'**
+  String get homeEmptyBody;
+
+  /// No description provided for @homeAddProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your products'**
+  String get homeAddProducts;
+
+  /// No description provided for @homeOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Umo needs a connection to show your figures. Earlier numbers aren\'t kept on this phone, so you never act on old ones.'**
+  String get homeOfflineBody;
+
+  /// No description provided for @homeErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your figures'**
+  String get homeErrorTitle;
+
+  /// No description provided for @homeErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t answer. Your sales are safe on the POS; nothing was lost.'**
+  String get homeErrorBody;
+
+  /// Inline notice lead when a refresh fails with figures on screen (no board).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t refresh your figures.'**
+  String get homeRefreshFailedLead;
+
+  /// No description provided for @homeRefreshOfflineLead.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get homeRefreshOfflineLead;
+
+  /// No description provided for @homeRefreshStaleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The figures below may be out of date.'**
+  String get homeRefreshStaleBody;
+
+  /// No description provided for @homeCreditsServerTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get homeCreditsServerTag;
+
+  /// No description provided for @homeCreditsClientTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get homeCreditsClientTag;
+
+  /// No description provided for @homeAllClientLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'All client loans'**
+  String get homeAllClientLoans;
+
+  /// No description provided for @homeCreditLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} · {note}'**
+  String homeCreditLine(String server, String note);
+
+  /// No description provided for @homeNoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'No credits in this period'**
+  String get homeNoCredits;
+
+  /// Out-of-stock sheet title, row chip and the bell label when the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get homeOutOfStockTitle;
+
+  /// No description provided for @homeOutOfStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product has run out.} other{{count} products have run out.}}'**
+  String homeOutOfStockCount(int count);
+
+  /// No description provided for @homePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get homePurchase;
+
+  /// No description provided for @homePurchaseA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase {product}'**
+  String homePurchaseA11y(String product);
+
+  /// No description provided for @homeOutOfStockEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is out of stock.'**
+  String get homeOutOfStockEmpty;
+
+  /// No description provided for @homeOutOfStockLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load out-of-stock products'**
+  String get homeOutOfStockLoadFailed;
+
+  /// No description provided for @periodSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get periodSheetTitle;
+
+  /// No description provided for @periodQuickA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick periods'**
+  String get periodQuickA11y;
+
+  /// No description provided for @periodCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get periodCustomRange;
+
+  /// No description provided for @periodPickADate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get periodPickADate;
+
+  /// No description provided for @periodFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get periodFrom;
+
+  /// No description provided for @periodTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get periodTo;
+
+  /// No description provided for @periodDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get periodDate;
+
+  /// No description provided for @periodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get periodYear;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get periodMonth;
+
+  /// No description provided for @periodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get periodDay;
+
+  /// No description provided for @periodAnyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Any year'**
+  String get periodAnyYear;
+
+  /// No description provided for @periodAnyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Any day'**
+  String get periodAnyDay;
+
+  /// No description provided for @periodFromDateA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get periodFromDateA11y;
+
+  /// No description provided for @periodToDateA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get periodToDateA11y;
+
+  /// A future date on a wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}, unavailable'**
+  String periodUnavailableA11y(String value);
+
+  /// Period button and sheet header, e.g. "Today · Sat 28/11".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {span}'**
+  String periodLabel(String name, String span);
+
+  /// En dash with a space either side.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String periodRange(String from, String to);
+
+  /// No description provided for @periodButtonA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {name}, {span}. Change period'**
+  String periodButtonA11y(String name, String span);
+
+  /// No description provided for @periodButtonCustomA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {span}. Change period'**
+  String periodButtonCustomA11y(String span);
+
+  /// No description provided for @periodShowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {span} · {count, plural, =1{1 day} other{{count} days}}'**
+  String periodShowRange(String span, int count);
+
+  /// No description provided for @periodUseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {date}'**
+  String periodUseDate(String date);
+
+  /// No description provided for @periodApplyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get periodApplyFilters;
+
+  /// No description provided for @periodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get periodToday;
+
+  /// No description provided for @periodYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get periodYesterday;
+
+  /// No description provided for @periodLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get periodLast7Days;
+
+  /// No description provided for @periodLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get periodLast30Days;
+
+  /// No description provided for @periodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get periodThisWeek;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get periodLastMonth;
+
+  /// No description provided for @periodThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get periodThisYear;
+
+  /// No description provided for @periodLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get periodLastYear;
+
+  /// No description provided for @periodAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get periodAllTime;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get periodAll;
+
+  /// day: mon, tue, wed, thu, fri, sat or sun.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mon} tue{Tue} wed{Wed} thu{Thu} fri{Fri} sat{Sat} sun{Sun} other{}}'**
+  String dateWeekdayShort(String day);
+
+  /// day: mon, tue, wed, thu, fri, sat or sun.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Monday} tue{Tuesday} wed{Wednesday} thu{Thursday} fri{Friday} sat{Saturday} sun{Sunday} other{}}'**
+  String dateWeekdayLong(String day);
+
+  /// month: jan … dec. Used in date pills: "28 Nov 2026".
+  ///
+  /// In en, this message translates to:
+  /// **'{month, select, jan{Jan} feb{Feb} mar{Mar} apr{Apr} may{May} jun{Jun} jul{Jul} aug{Aug} sep{Sep} oct{Oct} nov{Nov} dec{Dec} other{}}'**
+  String dateMonthShort(String month);
+
+  /// month: jan … dec. Wheel column and month spans: "November".
+  ///
+  /// In en, this message translates to:
+  /// **'{month, select, jan{January} feb{February} mar{March} apr{April} may{May} jun{June} jul{July} aug{August} sep{September} oct{October} nov{November} dec{December} other{}}'**
+  String dateMonthLong(String month);
+
+  /// e.g. "Sat 28/11".
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday} {date}'**
+  String dateDayLabel(String weekday, String date);
+
+  /// Date pill, e.g. "28 Nov 2026".
+  ///
+  /// In en, this message translates to:
+  /// **'{day} {month} {year}'**
+  String dateDayMonthYear(String day, String month, String year);
+
+  /// No description provided for @settingsBackToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get settingsBackToHome;
+
+  /// No description provided for @settingsBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get settingsBusiness;
+
+  /// No description provided for @settingsActiveBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Active · 1 business} other{Active · {count} businesses}}'**
+  String settingsActiveBusinesses(int count);
+
+  /// No description provided for @settingsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get settingsSwitch;
+
+  /// No description provided for @settingsYourBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business'**
+  String get settingsYourBusiness;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get settingsAppVersion;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSecurity;
+
+  /// No description provided for @settingsChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get settingsChangePassword;
+
+  /// No description provided for @settingsChangePasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Change passcode'**
+  String get settingsChangePasscode;
+
+  /// No description provided for @settingsLockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock now'**
+  String get settingsLockNow;
+
+  /// No description provided for @settingsRoleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · {phone}'**
+  String settingsRoleLine(String role, String phone);
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need your phone number and password to sign in again on this phone.'**
+  String get signOutBody;
+
+  /// No description provided for @roleBusinessOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Business owner'**
+  String get roleBusinessOwner;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @roleCashier.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get roleCashier;
+
+  /// No description provided for @roleSuperAdministrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Super administrator'**
+  String get roleSuperAdministrator;
+
+  /// No description provided for @roleSupportStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Support staff'**
+  String get roleSupportStaff;
+
+  /// No description provided for @switchBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch business'**
+  String get switchBusinessTitle;
+
+  /// No description provided for @switchBusinessListA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get switchBusinessListA11y;
+
+  /// No description provided for @switchBusinessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Now showing {name}'**
+  String switchBusinessToast(String name);
+
+  /// No description provided for @switchBusinessFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t switch to {name}. Try again.'**
+  String switchBusinessFailed(String name);
+
+  /// name is the business still shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Still showing {name}.'**
+  String switchBusinessOffline(String name);
+
+  /// Activate answered 404: the business was deleted or unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} isn’t available to you any more.'**
+  String switchBusinessUnavailable(String name);
+
+  /// No description provided for @switchBusinessLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load your businesses'**
+  String get switchBusinessLoadFailed;
+
+  /// language is the language's own name; shown in the new language.
+  ///
+  /// In en, this message translates to:
+  /// **'Umo now shows in {language}'**
+  String languageToast(String language);
+
+  /// No description provided for @changePasswordBackA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Settings'**
+  String get changePasswordBackA11y;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password, then choose a new one.'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @changePasswordCurrentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get changePasswordCurrentLabel;
+
+  /// No description provided for @changePasswordWrongCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn’t your current password. Check it and try again.'**
+  String get changePasswordWrongCurrent;
+
+  /// No description provided for @changePasswordSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get changePasswordSave;
+
+  /// No description provided for @changePasswordSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get changePasswordSaving;
+
+  /// No description provided for @changePasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get changePasswordDone;
+
+  /// No description provided for @changePasswordToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Use it next time you sign in.'**
+  String get changePasswordToast;
+
+  /// No description provided for @changePasswordOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password isn\'t saved yet. Check Wi-Fi or mobile data, then try again.'**
+  String get changePasswordOffline;
+
+  /// No description provided for @changePasscodeCurrentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passcode'**
+  String get changePasscodeCurrentTitle;
+
+  /// No description provided for @changePasscodeCurrentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The 4 digits you use now, on this app and the POS.'**
+  String get changePasscodeCurrentSubtitle;
+
+  /// No description provided for @changePasscodeNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new passcode'**
+  String get changePasscodeNewTitle;
+
+  /// No description provided for @changePasscodeNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It changes on the POS too, for you only.'**
+  String get changePasscodeNewSubtitle;
+
+  /// No description provided for @changePasscodeToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Passcode changed. Use it on the POS too.'**
+  String get changePasscodeToast;
+
+  /// 400 "Wrong current passcode": back to the first step. Owner to word.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn’t your current passcode. Enter it again.'**
+  String get changePasscodeWrongCurrent;
+
+  /// Portal rule: new passcode must differ from the current one. Owner to word.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a passcode different from the one you use now.'**
+  String get changePasscodeSameAsOld;
+
+  /// No description provided for @changePasscodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t change your passcode. Try again.'**
+  String get changePasscodeFailed;
+
+  /// No description provided for @changePasscodeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Your passcode isn\'t saved yet.'**
+  String get changePasscodeOffline;
+
+  /// No description provided for @passcodeConfirmA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your passcode'**
+  String get passcodeConfirmA11y;
+
+  /// No description provided for @passcodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passcode. Please try again.'**
+  String get passcodeWrong;
+
+  /// Home, an open server row in credit-category mode: the first line, the server's sales (Canvas 2 HomeCredit). Not the sales card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get homeServerSalesLine;
+
+  /// Screen-reader label for the skeleton rows while the Out of stock sheet loads. Not on the canvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading out-of-stock products'**
+  String get homeOutOfStockLoadingA11y;
+
+  /// Switch business sheet, the list couldn't load because there is no connection. Not on the canvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Umo needs a connection to load your businesses. Check Wi-Fi or mobile data.'**
+  String get switchBusinessNoConnectionBody;
+
+  /// Screen-reader label for the skeleton rows while the Switch business list loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your businesses'**
+  String get switchBusinessLoadingA11y;
+
+  /// Screen-reader label of a password rule row that isn't met yet, e.g. 'Both passwords match, not yet'. rule is the row's visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'{rule}, not yet'**
+  String authPasswordRuleNotMet(String rule);
+
+  /// Bold lead of the notice above Save when PATCH /auth/user/update-password fails without blaming a field (5xx, 401/403, or a 400 with no text).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t change your password.'**
+  String get changePasswordFailedLead;
+
+  /// Body after changePasswordFailedLead. Doesn't say the server didn't answer, because it may have.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed. Try again.'**
+  String get changePasswordFailedBody;
+
+  /// Bold lead of the notice above the out-of-stock sheet's list when a refresh fails; what loaded earlier stays on screen. Offline uses homeRefreshOfflineLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t refresh out-of-stock products.'**
+  String get homeOutOfStockRefreshFailedLead;
+
+  /// Body after the lead of the out-of-stock sheet's failed-refresh notice.
+  ///
+  /// In en, this message translates to:
+  /// **'This list may be out of date.'**
+  String get homeOutOfStockStaleBody;
 }
 
 class _AppLocalizationsDelegate

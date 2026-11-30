@@ -8,6 +8,53 @@ part of 'app_router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The Admin tab needs READ on some /administration route. Watched only in a
+/// business session, so the menu is never fetched without a token.
+
+@ProviderFor(showAdminTab)
+final showAdminTabProvider = ShowAdminTabProvider._();
+
+/// The Admin tab needs READ on some /administration route. Watched only in a
+/// business session, so the menu is never fetched without a token.
+
+final class ShowAdminTabProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// The Admin tab needs READ on some /administration route. Watched only in a
+  /// business session, so the menu is never fetched without a token.
+  ShowAdminTabProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'showAdminTabProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$showAdminTabHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return showAdminTab(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$showAdminTabHash() => r'f0af5a948927d52edf8e0f3e0bd81be71338b4bc';
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
@@ -48,4 +95,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'417b4e361f8b12dffc86fd5c03446df1f8e220dd';
+String _$appRouterHash() => r'05527d7ac626a4ee402da93faf8f6bdc2ad7d7e0';

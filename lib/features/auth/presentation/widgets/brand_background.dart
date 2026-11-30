@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:umo_bars_portal/core/widgets/umo_page.dart';
 import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.dart';
 
 enum BrandTone {
@@ -8,6 +9,10 @@ enum BrandTone {
 
   /// Brand blue #3751B2: splash and Welcome.
   brand,
+
+  /// The app's page (#EEF1F9 and its two shapes), no photo: in-app forms
+  /// built from the onboarding widgets (Change password).
+  app,
 }
 
 /// Full-bleed page behind an auth screen. Sets the status bar to match.
@@ -25,6 +30,12 @@ class BrandBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (tone == BrandTone.app) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: UmoPage(child: child),
+      );
+    }
     final light = tone == BrandTone.light;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,

@@ -43,14 +43,15 @@ class AuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AuthPalette.of(context);
     final active = enabled && onPressed != null;
     final (Color bg, Color fg) = switch (kind) {
       _ when !active && !loading => (
         AuthColors.onPrimary,
-        AuthColors.textSecondary,
+        palette.textSecondary,
       ),
       AuthButtonKind.primary => (AuthColors.primary, AuthColors.onPrimary),
-      AuthButtonKind.gold => (AuthColors.brandGold, AuthColors.text),
+      AuthButtonKind.gold => (AuthColors.brandGold, palette.text),
       AuthButtonKind.tinted => (AuthColors.selectedRow, AuthColors.link),
     };
     final text = loading ? (loadingLabel ?? label) : label;
