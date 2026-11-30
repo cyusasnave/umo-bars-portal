@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
@@ -76,6 +77,15 @@ class AuthScaffold extends StatelessWidget {
   /// Changing it replays the step-enter slide on the column.
   final Object? stepKey;
 
+  /// Header height: 56, or 64 at the largest text sizes.
+  static double headerHeight(BuildContext context) =>
+      AuthType.largeText(context) ? 64 : 56;
+
+  /// Where content starts below the safe area: 64, or 72 at the largest
+  /// text sizes.
+  static double contentInset(BuildContext context) =>
+      AuthType.largeText(context) ? 72 : 64;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -83,141 +93,161 @@ class AuthScaffold extends StatelessWidget {
     final keyboard = media.viewInsets.bottom;
     final keyboardUp = keyboard > 0;
     final safeBottom = math.max(media.padding.bottom, 16.0);
-    final hasDock = cta != null || steps != null;
+    final contentTop = safeTop + contentInset(context);
 
-    final dockHeight = cta != null
-        ? 12 +
-              (steps != null ? 32 : 0) +
-              56 +
-              (secondaryCta != null ? 52 : 0) +
-              (belowCta != null && !keyboardUp ? 52 : 0) +
-              (keyboardUp ? 12 : safeBottom)
-        : steps != null
-        ? 18 + (keyboardUp ? 16 : safeBottom)
-        : 0.0;
-    final contentTop = safeTop + 64;
+    // The CTA dock sits below the content; only lone step bars float over it.
+    final floatingSteps = cta == null && steps != null;
+    // "N of 5" is 13/18 text, so large text makes the lone bars taller.
+    final stepsHeight = math.max(
+      18.0,
+      MediaQuery.textScalerOf(context).scale(13) * 18 / 13,
+    );
+    final contentBottom = cta != null
+        ? 0.0
+        : keyboard +
+              (floatingSteps
+                  ? stepsHeight + (keyboardUp ? 16 : safeBottom)
+                  : 0);
 
-    Widget content =
-        body ??
-        _EdgeFade(
-          top: safeTop,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-            padding: EdgeInsets.fromLTRB(
-              20,
-              contentTop,
-              20,
-              keyboard + dockHeight + 24,
-            ),
-            child: StepEnter(
-              key: ValueKey(stepKey),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: contentGap,
-                children: [
-                  ?banner,
-                  if (title != null) AuthIntro(title: title!, subtitle: subtitle),
-                  ...children,
-                ],
+    final content = body != null
+        ? Padding(
+            padding: EdgeInsets.only(top: contentTop, bottom: contentBottom),
+            child: body,
+          )
+        : _EdgeFade(
+            top: safeTop,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                contentTop,
+                20,
+                contentBottom + 24,
+              ),
+              child: StepEnter(
+                key: ValueKey(stepKey),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: contentGap,
+                  children: [
+                    ?banner,
+                    if (title != null)
+                      AuthIntro(title: title!, subtitle: subtitle),
+                    ...children,
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-    if (body != null) {
-      content = Padding(
-        padding: EdgeInsets.only(
-          top: contentTop,
-          bottom: keyboard + (hasDock ? dockHeight : 0),
-        ),
-        child: body,
-      );
-    }
+          );
 
-    Widget scaffold = Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: AuthColors.page,
       resizeToAvoidBottomInset: false,
       body: BrandBackground(
         child: Stack(
           children: [
-            Positioned.fill(child: content),
-            if (cta != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: keyboard,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    12,
-                    16,
-                    keyboardUp ? 12 : safeBottom,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (steps != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-                          child: steps,
+            // Always a Column, so adding or removing the CTA keeps the
+            // content's state.
+            Positioned.fill(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _region(1, content)),
+                  if (cta != null)
+                    _region(
+                      2,
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          12,
+                          16,
+                          keyboard + (keyboardUp ? 12 : safeBottom),
                         ),
-                      cta!,
-                      if (secondaryCta != null) ...[
-                        const SizedBox(height: 4),
-                        secondaryCta!,
-                      ],
-                      if (belowCta != null && !keyboardUp) ...[
-                        const SizedBox(height: 4),
-                        belowCta!,
-                      ],
-                    ],
-                  ),
-                ),
-              )
-            else if (steps != null)
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: keyboardUp ? keyboard + 16 : safeBottom,
-                child: steps!,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (steps != null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
+                                child: steps,
+                              ),
+                            cta!,
+                            if (secondaryCta != null) ...[
+                              const SizedBox(height: 4),
+                              secondaryCta!,
+                            ],
+                            if (belowCta != null && !keyboardUp) ...[
+                              const SizedBox(height: 4),
+                              belowCta!,
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
+            ),
             Positioned(
               left: 0,
               right: 0,
               top: safeTop,
-              height: 56,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    if (onBack != null)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: AuthBackButton(onTap: onBack!, label: backLabel),
-                      ),
-                    const Spacer(),
-                    ?headerTrailing,
-                  ],
+              height: headerHeight(context),
+              child: _region(
+                0,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      if (onBack != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: AuthBackButton(
+                            onTap: onBack!,
+                            label: backLabel,
+                          ),
+                        ),
+                      const Spacer(),
+                      ?headerTrailing,
+                    ],
+                  ),
                 ),
               ),
             ),
+            // Last, so it can come and go without moving the header.
+            if (floatingSteps)
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: keyboardUp ? keyboard + 16 : safeBottom,
+                child: _region(2, steps!),
+              ),
           ],
         ),
       ),
     );
 
-    if (onBack != null) {
-      scaffold = PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) onBack!();
-        },
-        child: scaffold,
-      );
-    }
-    return scaffold;
+    // Always there (only canPop changes), so hiding Back while busy doesn't
+    // rebuild the step: its state, focus and enter slide are kept.
+    return PopScope(
+      canPop: onBack == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack?.call();
+      },
+      child: scaffold,
+    );
   }
+
+  /// Screen readers go header (0), content (1), dock (2), as on the boards;
+  /// the scroll view starts at the top of the screen, so geometry alone would
+  /// read the form before Back.
+  static Widget _region(double order, Widget child) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    sortKey: OrdinalSortKey(order),
+    child: child,
+  );
 }
 
 /// 28 pt title and an optional 15 pt subtitle, 6 pt apart.
@@ -247,7 +277,12 @@ class AuthIntro extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(title, style: AuthType.title, textAlign: align),
+          child: Text(
+            title,
+            style: AuthType.title,
+            textAlign: align,
+            textScaler: AuthType.titleScaler(context),
+          ),
         ),
         if (subtitle != null)
           Text(
@@ -325,7 +360,8 @@ class _StepEnterState extends State<StepEnter>
   }
 }
 
-/// The glass back button: 48 pt target, 44 pt frosted circle, 30 pt chevron.
+/// The glass back button: 48 pt target, 44 pt frosted circle, 30 pt chevron;
+/// 56 / 56 / 40 at the largest text sizes.
 class AuthBackButton extends StatefulWidget {
   const AuthBackButton({super.key, required this.onTap, this.label});
 
@@ -346,6 +382,8 @@ class _AuthBackButtonState extends State<AuthBackButton> {
   @override
   Widget build(BuildContext context) {
     final reduced = UmoMotion.reduced(context);
+    final large = AuthType.largeText(context);
+    final circle = large ? 56.0 : 44.0;
     return Semantics(
       button: true,
       label: widget.label ?? context.l10n.back,
@@ -361,15 +399,15 @@ class _AuthBackButtonState extends State<AuthBackButton> {
           widget.onTap();
         },
         child: SizedBox.square(
-          dimension: 48,
+          dimension: large ? 56 : 48,
           child: Center(
             child: AnimatedScale(
               scale: _down && !reduced ? 0.92 : 1,
               duration: AuthMotion.backPress,
               curve: UmoMotion.ease,
               child: Container(
-                width: 44,
-                height: 44,
+                width: circle,
+                height: circle,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
@@ -404,11 +442,11 @@ class _AuthBackButtonState extends State<AuthBackButton> {
                           colors: [Color(0xE6FFFFFF), Color(0x00FFFFFF)],
                         ),
                       ),
-                      child: const Padding(
-                        padding: EdgeInsets.only(right: 2),
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 2),
                         child: Icon(
                           Symbols.chevron_left_rounded,
-                          size: 30,
+                          size: large ? 40 : 30,
                           weight: 500,
                           color: AuthColors.text,
                         ),
@@ -425,7 +463,8 @@ class _AuthBackButtonState extends State<AuthBackButton> {
   }
 }
 
-/// Fades content out under the floating header (and at the very bottom).
+/// Fades content out under the floating header and over its last 20 pt
+/// (the top of the CTA dock, or the bottom of the screen).
 class _EdgeFade extends StatelessWidget {
   const _EdgeFade({required this.top, required this.child});
 

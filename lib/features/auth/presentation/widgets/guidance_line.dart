@@ -74,10 +74,7 @@ class GuidanceLine extends StatelessWidget {
           spacing: 6,
           children: [
             if (glyph != null)
-              SizedBox(
-                height: 18,
-                child: Icon(glyph, size: 16, color: color),
-              ),
+              SizedBox(height: 18, child: Icon(glyph, size: 16, color: color)),
             Expanded(child: Text(text, style: style)),
           ],
         ),
@@ -92,6 +89,9 @@ enum AuthBannerTone {
 
   /// #FFFBEB with a #B45309 icon: "This code has expired."
   warning,
+
+  /// #FEF2F2 with a red icon: "Not saved yet."
+  danger,
 }
 
 /// The rounded notice card: bold lead sentence, then the rest.
@@ -111,7 +111,6 @@ class AuthBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warning = tone == AuthBannerTone.warning;
     return Semantics(
       liveRegion: true,
       container: true,
@@ -119,7 +118,11 @@ class AuthBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: warning ? AuthColors.warningFill : AuthColors.onPrimary,
+          color: switch (tone) {
+            AuthBannerTone.neutral => AuthColors.onPrimary,
+            AuthBannerTone.warning => AuthColors.warningFill,
+            AuthBannerTone.danger => AuthColors.dangerFill,
+          },
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -129,7 +132,11 @@ class AuthBanner extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: warning ? AuthColors.warningIcon : AuthColors.textSecondary,
+              color: switch (tone) {
+                AuthBannerTone.neutral => AuthColors.textSecondary,
+                AuthBannerTone.warning => AuthColors.warningIcon,
+                AuthBannerTone.danger => AuthColors.danger,
+              },
             ),
             Expanded(
               child: Text.rich(

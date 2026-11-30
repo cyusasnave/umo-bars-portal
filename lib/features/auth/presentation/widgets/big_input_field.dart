@@ -130,52 +130,63 @@ class _BigInputFieldState extends State<BigInputField> {
     final tone = error ? AuthColors.danger : AuthColors.fieldBorder;
     final labelColor = error ? AuthColors.danger : AuthColors.textSecondary;
     final hasAction = widget.obscurable || widget.trailing != null;
-    final large = MediaQuery.textScalerOf(context).scale(17) > 17 * 1.35;
+    final large = AuthType.largeText(context);
     final valueStyle = AuthType.fieldValue.copyWith(
       fontFeatures: widget.tabularFigures
           ? const [FontFeature.tabularFigures()]
           : null,
     );
 
-    final input = TextField(
-      controller: _controller,
-      focusNode: _focus,
-      enabled: widget.enabled,
-      readOnly: widget.readOnly,
-      autofocus: widget.autofocus,
-      keyboardType: widget.keyboardType,
-      textInputAction: widget.textInputAction,
-      autofillHints: widget.enabled ? widget.autofillHints : null,
-      inputFormatters: [
-        if (widget.maxLength != null)
-          LengthLimitingTextInputFormatter(widget.maxLength),
-        ...?widget.inputFormatters,
-      ],
-      textCapitalization: widget.textCapitalization,
-      obscureText: widget.obscurable && _obscured,
-      autocorrect: widget.obscurable ? false : widget.autocorrect,
-      enableSuggestions: widget.obscurable ? false : widget.enableSuggestions,
-      style: valueStyle,
-      cursorColor: AuthColors.primary,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      onEditingComplete: widget.onEditingComplete,
-      decoration: InputDecoration.collapsed(
-        hintText: focused && !filled ? widget.placeholder : null,
-        hintStyle: AuthType.placeholder,
+    // The large-text board stops the value at 34 pt and the label at 23 pt.
+    final input = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 2,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focus,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        autofillHints: widget.enabled ? widget.autofillHints : null,
+        inputFormatters: [
+          if (widget.maxLength != null)
+            LengthLimitingTextInputFormatter(widget.maxLength),
+          ...?widget.inputFormatters,
+        ],
+        textCapitalization: widget.textCapitalization,
+        obscureText: widget.obscurable && _obscured,
+        autocorrect: widget.obscurable ? false : widget.autocorrect,
+        enableSuggestions: widget.obscurable ? false : widget.enableSuggestions,
+        style: valueStyle,
+        cursorColor: AuthColors.primary,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        decoration: InputDecoration.collapsed(
+          hintText: focused && !filled ? widget.placeholder : null,
+          hintStyle: AuthType.placeholder,
+        ),
       ),
     );
 
-    final labelStyle = (floated ? AuthType.labelFloating : AuthType.labelResting)
-        .copyWith(color: labelColor);
+    final labelStyle =
+        (floated ? AuthType.labelFloating : AuthType.labelResting).copyWith(
+          color: labelColor,
+        );
     final label = ExcludeSemantics(
-      child: AnimatedDefaultTextStyle(
-        duration: AuthMotion.field,
-        curve: UmoMotion.ease,
-        style: large ? AuthType.labelFloating.copyWith(color: labelColor) : labelStyle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        child: Text(widget.label),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 23 / 12,
+        child: AnimatedDefaultTextStyle(
+          duration: AuthMotion.field,
+          curve: UmoMotion.ease,
+          style: large
+              ? AuthType.labelFloating.copyWith(color: labelColor)
+              : labelStyle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          child: Text(widget.label),
+        ),
       ),
     );
 
@@ -212,7 +223,8 @@ class _BigInputFieldState extends State<BigInputField> {
             ),
           );
 
-    final trailing = widget.trailing ??
+    final trailing =
+        widget.trailing ??
         (widget.obscurable
             ? _EyeButton(
                 obscured: _obscured,
@@ -230,44 +242,53 @@ class _BigInputFieldState extends State<BigInputField> {
               )
             : null);
 
-    return MergeSemantics(
-      child: Semantics(
-        label: widget.label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.enabled ? _focus.requestFocus : null,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: focused ? AuthColors.fieldFillFocused : AuthColors.fieldFill,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: AnimatedContainer(
-              duration: AuthMotion.field,
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: EdgeInsets.only(left: 16, right: hasAction ? 4 : 16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: tone, width: error ? 2 : 1),
-              ),
-              child: Row(
-                children: [
-                  if (widget.icon != null) ...[
-                    SizedBox(
-                      width: 20,
-                      child: TweenAnimationBuilder<Color?>(
-                        duration: AuthMotion.field,
-                        tween: ColorTween(end: tone),
-                        builder: (context, color, _) =>
-                            Icon(widget.icon, size: 20, color: color),
-                      ),
+    // Only the icon, label and text merge into the field's node; the eye
+    // stays its own button. The field handles screen-reader taps itself.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: widget.enabled ? _focus.requestFocus : null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: focused ? AuthColors.fieldFillFocused : AuthColors.fieldFill,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: AnimatedContainer(
+          duration: AuthMotion.field,
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: EdgeInsets.only(left: 16, right: hasAction ? 4 : 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: tone, width: error ? 2 : 1),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: MergeSemantics(
+                  child: Semantics(
+                    label: widget.label,
+                    child: Row(
+                      children: [
+                        if (widget.icon != null) ...[
+                          SizedBox(
+                            width: 20,
+                            child: TweenAnimationBuilder<Color?>(
+                              duration: AuthMotion.field,
+                              tween: ColorTween(end: tone),
+                              builder: (context, color, _) =>
+                                  Icon(widget.icon, size: 20, color: color),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(child: body),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(child: body),
-                  ?trailing,
-                ],
+                  ),
+                ),
               ),
-            ),
+              ?trailing,
+            ],
           ),
         ),
       ),
@@ -291,7 +312,9 @@ class _EyeButton extends StatelessWidget {
       child: SizedBox.square(
         dimension: 48,
         child: Icon(
-          obscured ? Symbols.visibility_rounded : Symbols.visibility_off_rounded,
+          obscured
+              ? Symbols.visibility_rounded
+              : Symbols.visibility_off_rounded,
           size: 22,
           color: AuthColors.textSecondary,
         ),

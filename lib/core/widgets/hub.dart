@@ -72,7 +72,8 @@ class HubList extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: UmoColors.hairline),
+            if (i > 0)
+              const Divider(height: 1, thickness: 1, color: UmoColors.hairline),
             _HubRow(item: items[i]),
           ],
         ],
@@ -93,7 +94,9 @@ class _HubRow extends StatelessWidget {
       scale: 1,
       color: UmoColors.surface,
       pressedColor: UmoColors.surfacePressed,
-      semanticLabel: item.note == null ? item.title : '${item.title}, ${item.note}',
+      semanticLabel: item.note == null
+          ? item.title
+          : '${item.title}, ${item.note}',
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
@@ -110,9 +113,21 @@ class _HubRow extends StatelessWidget {
                 ),
                 child: Icon(item.icon, size: 20, color: UmoColors.tileIcon),
               ),
-              Expanded(child: Text(item.title, style: UmoType.bodyStrong)),
-              if (item.note != null) Text(item.note!, style: UmoType.metaTabular),
-              const Icon(Symbols.chevron_right_rounded, size: 20, color: UmoColors.chevron),
+              // The row's label already reads the title and note.
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Text(item.title, style: UmoType.bodyStrong),
+                ),
+              ),
+              if (item.note != null)
+                ExcludeSemantics(
+                  child: Text(item.note!, style: UmoType.metaTabular),
+                ),
+              const Icon(
+                Symbols.chevron_right_rounded,
+                size: 20,
+                color: UmoColors.chevron,
+              ),
             ],
           ),
         ),
@@ -148,34 +163,53 @@ class QuickAction extends StatelessWidget {
       scale: 0.94,
       haptic: UmoHaptic.light,
       semanticLabel: '$first $second${count != null ? ', $count' : ''}',
-      child: Column(
-        spacing: 8,
-        children: [
-          Container(
-            width: 68,
-            height: 68,
-            decoration: const BoxDecoration(
-              color: UmoColors.surface,
-              shape: BoxShape.circle,
-              boxShadow: UmoShadow.quickAction,
+      // The label already reads both lines and the count.
+      child: ExcludeSemantics(
+        child: Column(
+          spacing: 8,
+          children: [
+            Container(
+              width: 68,
+              height: 68,
+              decoration: const BoxDecoration(
+                color: UmoColors.surface,
+                shape: BoxShape.circle,
+                boxShadow: UmoShadow.quickAction,
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Icon(icon, size: 28, color: UmoColors.primary),
+                  if (adds)
+                    const Positioned(
+                      right: -3,
+                      bottom: -3,
+                      child: _Badge.plus(),
+                    ),
+                  if (count != null)
+                    Positioned(right: -3, top: -3, child: _Badge.count(count!)),
+                ],
+              ),
             ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
+            Column(
               children: [
-                Icon(icon, size: 28, color: UmoColors.primary),
-                if (adds) const Positioned(right: -3, bottom: -3, child: _Badge.plus()),
-                if (count != null) Positioned(right: -3, top: -3, child: _Badge.count(count!)),
+                Text(
+                  first,
+                  style: UmoType.quickActionTitle,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+                Text(
+                  second,
+                  style: UmoType.quickActionSub,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
               ],
             ),
-          ),
-          Column(
-            children: [
-              Text(first, style: UmoType.quickActionTitle, maxLines: 1, softWrap: false),
-              Text(second, style: UmoType.quickActionSub, maxLines: 1, softWrap: false),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -201,7 +235,12 @@ class _Badge extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: isPlus
-          ? const Icon(Symbols.add_rounded, size: 18, weight: 600, color: UmoColors.onPrimary)
+          ? const Icon(
+              Symbols.add_rounded,
+              size: 18,
+              weight: 600,
+              color: UmoColors.onPrimary,
+            )
           : Text(
               '$count',
               style: UmoType.caption.copyWith(

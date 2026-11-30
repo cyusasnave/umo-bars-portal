@@ -50,3 +50,7 @@ app.*.map.json
 # Environment files (secrets stay local)
 .env*
 !.env.example
+
+# Board renders and the headless Chrome profile from design/scripts
+/design/preview/chrome-prof/
+/design/preview/nav/

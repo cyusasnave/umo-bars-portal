@@ -130,5 +130,584 @@
   "authNoConnectionLead": "No internet connection.",
   "authNoConnectionSignInBody": "Umo needs a connection to sign you in. Check Wi-Fi or mobile data.",
   "authSessionEnded": "Your session ended. Sign in again.",
-  "authAccountUnlocked": "Account unlocked"
+  "authAccountUnlocked": "Account unlocked",
+  "accountLockedTitle": "Your account is locked",
+  "accountLockedBody": "This happens after too many wrong tries, or when your business locks it. We can text a code to {phone} to unlock it.",
+  "@accountLockedBody": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLockedYourPhone": "your phone",
+  "accountLockedCardTitle": "Locked by your business?",
+  "accountLockedCardBody": "The code won't work then. Ask the owner or a manager to unlock you from Administration › Employees.",
+  "accountLockedSendCode": "Send unlock code",
+  "accountLockedNoConnectionBody": "Umo needs a connection to send the code. Check Wi-Fi or mobile data.",
+  "accountLockedCodeSubtitle": "Enter the 6-digit code we sent to {phone} to unlock your account.",
+  "@accountLockedCodeSubtitle": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "firstSignInCodeSubtitle": "First time on this account? We sent a 6-digit code to {phone} to confirm it's you.",
+  "@firstSignInCodeSubtitle": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "firstSignInCodeNotSent": "We couldn't send your code.",
+  "firstSignInCodeNotSentOffline": "We couldn't send your code. Check Wi-Fi or mobile data, then try again.",
+  "firstSignInPasswordTitle": "Choose your password",
+  "firstSignInPasswordSubtitle": "It replaces the temporary one your business gave you.",
+  "firstSignInSavePassword": "Save password",
+  "firstSignInSavingPassword": "Saving password",
+  "firstSignInPasswordOffline": "Your new password isn't saved yet. Check Wi-Fi or mobile data, then try again.",
+  "firstSignInPasscodeOffline": "No internet connection. Your passcode isn't saved yet.",
+  "forgotPasswordTitle": "Forgot your password?",
+  "forgotPasswordSubtitle": "We'll text a code to the phone number on your account.",
+  "forgotPasswordSendCode": "Send code",
+  "forgotPasswordNoConnectionBody": "Umo needs a connection to reset your password. Check Wi-Fi or mobile data.",
+  "forgotPasswordCodeSubtitle": "Enter the 6-digit code we sent to {phone}.",
+  "@forgotPasswordCodeSubtitle": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPasswordNewTitle": "Choose a new password",
+  "forgotPasswordNewSubtitle": "You'll sign in with it from now on. Your passcode doesn't change.",
+  "forgotPasswordSave": "Save new password",
+  "forgotPasswordDoneTitle": "Password changed",
+  "forgotPasswordDoneBody": "Sign in with your new password. Other phones signed in to this account will be asked to sign in again.",
+  "noBusinessTitle": "You're not in a business yet",
+  "noBusinessBody": "Ask your business owner or manager to add {phone} as an employee in Umo. Then check again here.",
+  "@noBusinessBody": {
+    "description": "phone is the signed-in number, e.g. 0788 123 456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "noBusinessSignedInAs": "Signed in as {name}",
+  "@noBusinessSignedInAs": {
+    "description": "name is the user's full name (or the phone when no name is known)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noBusinessCheckAgain": "Check again",
+  "noBusinessChecking": "Checking",
+  "noBusinessStillNone": "You're still not in a business. Check again once you've been added.",
+  "noBusinessOffline": "No internet connection. Check Wi-Fi or mobile data, then check again.",
+  "sessionExpirySheetLabel": "Your sign-in is ending",
+  "sessionExpiryTitle": "Still there?",
+  "sessionExpiryBody": "Your sign-in ends in {time} for security. Stay signed in to keep working; nothing you've typed is lost.",
+  "@sessionExpiryBody": {
+    "description": "time is m:ss, e.g. 0:42; shown in bold",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionExpiryProgressLabel": "Time left",
+  "sessionExpirySecondsLeft": "{count, plural, =1{1 second left} other{{count} seconds left}}",
+  "@sessionExpirySecondsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionExpiryStay": "Stay signed in",
+  "sessionExpiryNoConnectionBody": "Umo needs a connection to keep you signed in. Check Wi-Fi or mobile data.",
+  "setupBusinessTitleFirst": "About your business",
+  "setupAddAnotherBusiness": "Add another business",
+  "setupBusinessTitleEdit": "Edit business",
+  "setupLogoTitleEmpty": "Add your logo",
+  "setupLogoTitleAdded": "Logo added",
+  "setupLogoSubtitleEmpty": "Optional. Shown on receipts and the POS; until then we use your initials.",
+  "setupLogoSubtitleAdded": "Shown on receipts and the POS. Tap it to change or remove it.",
+  "setupLogoUploading": "Uploading your logo…",
+  "setupLogoFailed": "Couldn't upload the logo. Tap it to try again.",
+  "setupLogoA11yAdd": "Add logo, optional",
+  "setupLogoA11yChange": "Change logo",
+  "setupLogoSheetHeader": "Square images look best. Up to 2 MB; we shrink bigger photos for you.",
+  "setupLogoTakePhoto": "Take photo",
+  "setupLogoChoosePhoto": "Choose from Photos",
+  "setupLogoRemove": "Remove logo",
+  "setupBusinessNameLabel": "Business name",
+  "setupTinLabel": "TIN or registration number",
+  "setupTinHelp": "The 9-digit TIN from RRA, or your RDB registration number.",
+  "setupTinDuplicate": "{name} already uses this number. Each business needs its own.",
+  "@setupTinDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupRemoveBusiness": "Remove this business",
+  "setupNextContact": "Next: contact and payments",
+  "setupContactTitle": "Contact and payments",
+  "setupContactSubtitle": "Printed on receipts so clients can reach and pay you.",
+  "setupCopyFrom": "Copy from {name}",
+  "@setupCopyFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupCopiedFrom": "Copied from {name}",
+  "@setupCopiedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupCopyFromBody": "Phone, currency and MoMo. Address and email stay this business’s own.",
+  "setupCopiedBody": "Change anything that is different here.",
+  "setupAddressLabel": "Address",
+  "setupBusinessPhoneLabel": "Business phone",
+  "setupEmailLabel": "Email",
+  "setupEmailPlaceholder": "name@business.rw",
+  "setupEmailHelp": "Each business needs its own email.",
+  "setupEmailDuplicate": "{name} already uses this email. Each business needs its own.",
+  "@setupEmailDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupCurrencyLabel": "Currency",
+  "setupCurrencyMore": "More",
+  "setupCurrencySheetTitle": "Choose a currency",
+  "setupCurrencyFailed": "Currencies didn't load.",
+  "setupMomoTitle": "Mobile money (MoMo)",
+  "setupMomoCodeLabel": "MoMo pay code",
+  "setupMomoCodePlaceholder": "e.g. 182345",
+  "setupMomoNameLabel": "MoMo account name",
+  "setupMomoNamePlaceholder": "As registered with MTN or Airtel",
+  "setupMomoHelp": "Printed on receipts so clients can pay you by MoMo.",
+  "setupSaveBusiness": "Save business",
+  "setupListTitle": "Your businesses",
+  "setupListSubtitle": "Add every bar you run. Your plan is priced for all of them.",
+  "setupListMeta": "TIN {tin} · {address}",
+  "@setupListMeta": {
+    "placeholders": {
+      "tin": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "setupListEditA11y": "Edit {name}",
+  "@setupListEditA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupListFooter": "Tap a business to edit it. After setup you switch between them from your profile.",
+  "setupRemoved": "Removed {name}",
+  "@setupRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupUndo": "Undo",
+  "setupChoosePlan": "Choose a plan",
+  "setupSaveFailedLead": "Not saved yet.",
+  "setupSaveFailedBody": "Nothing you typed was lost. Check your connection and try again.",
+  "setupPlanSubtitle": "You can change plan later from Administration.",
+  "setupPricedFor": "{count, plural, =1{Priced for 1 business} other{Priced for {count} businesses}}",
+  "@setupPricedFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupEdit": "Edit",
+  "setupEditBusinessesA11y": "Edit businesses",
+  "setupPlansA11y": "Plans",
+  "setupPlanPrice": "{amount} / {cycle}",
+  "@setupPlanPrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cycle": {
+        "type": "String"
+      }
+    }
+  },
+  "setupPerBusiness": "{amount} × {count}",
+  "@setupPerBusiness": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupTrialBadge": "{days}-day free trial",
+  "@setupTrialBadge": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "setupCycleDay": "day",
+  "setupCycleWeek": "week",
+  "setupCycleMonth": "month",
+  "setupCycleQuarter": "quarter",
+  "setupCycleYear": "year",
+  "setupSelectPlan": "Select a plan",
+  "setupContinueWith": "Continue with {plan}",
+  "@setupContinueWith": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "setupNoPlans": "No plans are available right now. Try again later.",
+  "setupPriceFailed": "The price didn't load.",
+  "setupReviewTrialTitle": "Start your free trial",
+  "setupReviewPayTitle": "Review and pay",
+  "setupReviewSubtitle": "Check everything before you start.",
+  "setupReviewBusinessCount": "{count, plural, =1{Business} other{{count} businesses}}",
+  "@setupReviewBusinessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupReviewPlan": "Plan",
+  "setupDueToday": "Due today",
+  "setupTotalToday": "Total today",
+  "setupWhatNext": "What happens next",
+  "setupTimelineToday": "Today",
+  "setupTimelineTodayRest": " · full access, no payment",
+  "setupTimelineTrialEndRest": " · the trial ends",
+  "setupTimelineAfterLead": "After that, ",
+  "setupTimelineAfterPriceMany": "{price} for {count} businesses",
+  "@setupTimelineAfterPriceMany": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupTimelineAfterRest": " through IremboPay to keep going",
+  "setupStartTrial": "Start free trial",
+  "setupPay": "Pay {amount}",
+  "@setupPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "setupPayFallback": "Pay",
+  "setupPayNowInstead": "Pay {amount} now instead",
+  "@setupPayNowInstead": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "setupIremboNote": "You'll pay securely with IremboPay.",
+  "setupPaymentNotConfirmedLead": "Payment not confirmed.",
+  "setupPaymentNotConfirmedBody": "If you paid, wait a minute and tap Pay to check again.",
+  "setupStartFailedLead": "Not started yet.",
+  "setupStartFailedBody": "Nothing was charged. Check your connection and try again.",
+  "setupIremboA11y": "IremboPay checkout",
+  "setupIremboTitle": "IremboPay",
+  "setupIremboSecure": "Secure page",
+  "setupIremboLoading": "Opening IremboPay",
+  "setupIremboLoadFailedTitle": "IremboPay didn't open",
+  "setupIremboLoadFailedBody": "Check Wi-Fi or mobile data, then try again. You weren't charged.",
+  "setupConfirmingTitle": "Confirming your payment",
+  "setupConfirmingBody": "IremboPay usually answers in a few seconds. Don't pay again.",
+  "setupPayFailedTitle": "Payment didn't go through",
+  "setupPayFailedBody": "{count, plural, =1{You weren't charged. Your business details are saved, so you can try again or pick another plan.} other{You weren't charged. Your {count} businesses are saved, so you can try again or pick another plan.}}",
+  "@setupPayFailedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupTryAgainAmount": "Try again · {amount}",
+  "@setupTryAgainAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "setupChooseAnotherPlan": "Choose another plan",
+  "setupActCompleting": "Completing your onboarding",
+  "setupActCreating": "{count, plural, =1{Creating and activating your business} other{Creating and activating your {count} businesses}}",
+  "@setupActCreating": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupActSubscription": "Activating your subscription",
+  "setupActOptimizing": "Optimizing your dashboard for peak performance",
+  "setupActReady": "Getting everything ready for you",
+  "setupActFailedLead": "Setup didn't finish.",
+  "setupActFailedBody": "Nothing was lost. Check your connection and try again.",
+  "setupActPaidFailedLead": "Payment received; setup didn't finish.",
+  "setupActPaidFailedBody": "You won't be asked to pay again. Check your connection and try again.",
+  "setupToastTrialTitle": "Free trial started",
+  "setupToastTrialBody": "Full access until {date}.",
+  "@setupToastTrialBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setupToastPaidTitle": "Payment received · {amount}",
+  "@setupToastPaidTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "setupToastPaidBody": "Invoice {number} is in Administration.",
+  "@setupToastPaidBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStepA11y": "Business setup · step {step} of {total}",
+  "@setupStepA11y": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupBusinessStepA11y": "Business {number} · step {step} of {total}",
+  "@setupBusinessStepA11y": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupLoading": "Loading your setup",
+  "setupOfflineBody": "Umo needs a connection to set up your business. Check Wi-Fi or mobile data.",
+  "signInSubtitle": "Use the phone number and password your business set up for you.",
+  "signInForgotPassword": "Forgot password?",
+  "signInResetPassword": "Reset password",
+  "signInSigningIn": "Signing in",
+  "signInWrongPassword": "That password doesn't match this phone number. Try again, or reset it.",
+  "signInFailedLead": "Couldn't sign you in.",
+  "signInNewToUmo": "New to Umo?",
+  "signInCreateAccount": "Create an account",
+  "signInOpening": "Opening {business}",
+  "@signInOpening": {
+    "description": "business is the active business name, e.g. Kigali Heights Lounge",
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "signInOpeningUmo": "Opening Umo",
+  "signInOpenFailedTitle": "Couldn't open Umo",
+  "signUpNameTitle": "What's your name?",
+  "signUpFirstNameLabel": "First name",
+  "signUpLastNameLabel": "Last name",
+  "signUpNameHelp": "First and last name, as your staff know you.",
+  "signUpNamePreview": "You’ll appear as {name}.",
+  "@signUpNamePreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpNextPhone": "Next: phone number",
+  "signUpPhoneTitle": "Your phone number",
+  "signUpPhoneSubtitle": "You'll sign in with it. We'll text a code to check it's yours.",
+  "signUpPhoneHint": "A Rwandan mobile number, like 0788 123 456.",
+  "signUpNextPassword": "Next: create a password",
+  "signUpPhoneTaken": "This number already has an Umo account.",
+  "signUpSignInInstead": "Sign in instead",
+  "signUpForgotPassword": "Forgot your password?",
+  "signUpPasswordTitle": "Choose a password",
+  "signUpPasswordSubtitle": "You'll use it on this app and on the web portal.",
+  "signUpTerms": "By continuing you agree to the Terms of Service and Privacy Policy.",
+  "signUpAgree": "Agree and continue",
+  "signUpCreating": "Creating your account",
+  "signUpNoConnectionBody": "Umo needs a connection to create your account. Check Wi-Fi or mobile data.",
+  "signUpCodeSubtitle": "Enter the 6-digit code we sent to {phone} to turn on your account.",
+  "@signUpCodeSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "0788 •••456"
+      }
+    }
+  },
+  "signUpChangeNumber": "Change number",
+  "signUpNotSavedLead": "Not saved yet.",
+  "signUpNotSavedBody": "Nothing you typed was lost. Try again in a moment.",
+  "signUpOpenFailedLead": "Couldn’t open your account.",
+  "signUpOpenFailedBody": "Your passcode is saved. Try again in a moment.",
+  "signUpOpenOfflineBody": "Your passcode is saved. Check Wi-Fi or mobile data, then try again.",
+  "splashLoading": "Loading your account",
+  "splashErrorTitle": "Couldn’t open your account",
+  "unlockWelcomeBack": "Welcome back, {name}",
+  "@unlockWelcomeBack": {
+    "description": "name is the first name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockWelcomeBackNoName": "Welcome back",
+  "unlockSubtitle": "{place} · your POS passcode",
+  "@unlockSubtitle": {
+    "description": "place is the business name, or the masked phone when there is no business",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockSubtitleNoPlace": "Your POS passcode",
+  "unlockWrongPasscode": "{count, plural, =1{Wrong passcode. 1 try left.} other{Wrong passcode. {count} tries left.}}",
+  "@unlockWrongPasscode": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockTooManyTries": "Too many wrong tries.",
+  "unlockLockedOutBody": "For your security, the passcode is off until you sign in with your password.",
+  "unlockSignInWithPassword": "Sign in with password",
+  "unlockForgotPasscode": "Forgot passcode?",
+  "unlockUsePassword": "Use password",
+  "unlockChecking": "Checking your passcode",
+  "unlockNoConnectionBody": "Umo needs a connection to check your passcode. Check Wi-Fi or mobile data.",
+  "unlockResetSheetLabel": "Reset your passcode",
+  "unlockResetSheetTitle": "Reset your passcode?",
+  "unlockResetSheetBody": "We'll text a 6-digit code to {phone}. Your password doesn't change.",
+  "@unlockResetSheetBody": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockSendCode": "Send code",
+  "unlockSendNoConnectionBody": "Umo needs a connection to send the code. Check Wi-Fi or mobile data.",
+  "unlockOtpSubtitle": "Enter the 6-digit code we sent to {phone} to choose a new passcode.",
+  "@unlockOtpSubtitle": {
+    "description": "phone is masked, e.g. 0788 •••456",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockNewPasscodeTitle": "Choose a new passcode",
+  "unlockNewPasscodeSubtitle": "4 digits you haven’t used here before.",
+  "unlockPasscodeMismatch": "Those didn’t match. Choose your new passcode again.",
+  "unlockUnlockedTitle": "Unlocked",
+  "unlockPasscodeChangedTitle": "Passcode changed",
+  "unlockOpening": "Opening {place}",
+  "@unlockOpening": {
+    "description": "place is the active business name",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockOpeningNoPlace": "Opening Umo",
+  "unlockLoadFailedLead": "Couldn’t open Umo.",
+  "unlockLoadNoConnectionBody": "Umo needs a connection to finish unlocking. Check Wi-Fi or mobile data.",
+  "unlockYourPhone": "your phone",
+  "welcomeHeadline": "Your bar, in your pocket.",
+  "welcomeSubtitle": "Sales, stock, money and reports for your business, wherever you are.",
+  "welcomeGetStarted": "Get started",
+  "welcomeLanguageButtonA11y": "Language: {language}",
+  "@welcomeLanguageButtonA11y": {
+    "description": "language is the current language's own name, e.g. English, Français, Kinyarwanda",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeLanguageTitle": "Language",
+  "setupActPaidServerBody": "{message} You won't be asked to pay again.",
+  "@setupActPaidServerBody": {
+    "description": "Activation overlay, paid user: the server's own reason the complete call was refused, then the no-repay reassurance.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "authKeyboardDone": "Done",
+  "authPreviousField": "Previous field",
+  "authNextField": "Next field",
+  "signUpPasscodeOfflineBody": "Your passcode isn’t saved yet. Check Wi-Fi or mobile data, then try again."
 }

@@ -146,16 +146,19 @@ class AuthTextButton extends StatelessWidget {
           padding: padding,
           child: Align(
             widthFactor: 1,
-            child: Text(
-              label,
-              style: AuthType.link.copyWith(
-                fontSize: fontSize,
-                height: (fontSize + 5) / fontSize,
-                fontWeight: fontWeight,
-                color: enabled ? color : disabledColor,
-                fontFeatures: tabular
-                    ? const [FontFeature.tabularFigures()]
-                    : null,
+            // Pressable already carries the label.
+            child: ExcludeSemantics(
+              child: Text(
+                label,
+                style: AuthType.link.copyWith(
+                  fontSize: fontSize,
+                  height: (fontSize + 5) / fontSize,
+                  fontWeight: fontWeight,
+                  color: enabled ? color : disabledColor,
+                  fontFeatures: tabular
+                      ? const [FontFeature.tabularFigures()]
+                      : null,
+                ),
               ),
             ),
           ),

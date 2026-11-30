@@ -292,7 +292,7 @@ class _DigitKey extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       scale: 0.92,
-      haptic: UmoHaptic.light,
+      haptic: UmoHaptic.selection,
       semanticLabel: digit,
       child: Container(
         width: 76,
@@ -312,7 +312,9 @@ class _DigitKey extends StatelessWidget {
         alignment: Alignment.center,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(digit, style: AuthType.keypadDigit),
+          child: ExcludeSemantics(
+            child: Text(digit, style: AuthType.keypadDigit),
+          ),
         ),
       ),
     );

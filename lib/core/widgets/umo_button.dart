@@ -41,6 +41,7 @@ class UmoButton extends StatelessWidget {
       semanticLabel: label,
       child: Container(
         height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(UmoRadius.button),
@@ -58,10 +59,12 @@ class UmoButton extends StatelessWidget {
                 children: [
                   if (icon != null) Icon(icon, size: 22, color: fg),
                   Flexible(
-                    child: Text(
-                      label,
-                      style: UmoType.button.copyWith(color: fg),
-                      textAlign: TextAlign.center,
+                    child: ExcludeSemantics(
+                      child: Text(
+                        label,
+                        style: UmoType.button.copyWith(color: fg),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ],
@@ -97,11 +100,13 @@ class UmoDestructiveLink extends StatelessWidget {
           spacing: 8,
           children: [
             if (icon != null) Icon(icon, size: 22, color: UmoColors.danger),
-            Text(
-              label,
-              style: UmoType.body.copyWith(
-                color: UmoColors.danger,
-                fontWeight: FontWeight.w500,
+            ExcludeSemantics(
+              child: Text(
+                label,
+                style: UmoType.body.copyWith(
+                  color: UmoColors.danger,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],

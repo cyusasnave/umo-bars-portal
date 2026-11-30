@@ -31,6 +31,7 @@ abstract final class AuthColors {
   static const codeBoxExpired = Color(0xFFF1F5F9);
   static const warningFill = Color(0xFFFFFBEB);
   static const warningIcon = Color(0xFFB45309);
+  static const dangerFill = Color(0xFFFEF2F2);
   static const avatarFill = Color(0xFFDBEAFE);
   static const scrim = Color(0x660F172A);
   static const sheetGrabber = Color(0xFFCBD5E1);
@@ -91,6 +92,14 @@ abstract final class AuthType {
   static final codeDigit = _s(26, 32, weight: FontWeight.w700, tabular: true);
   static final keypadDigit = _s(28, 34, weight: FontWeight.w600, tabular: true);
   static final sheetTitle = _s(22, 28, weight: FontWeight.w700, em: -0.02);
+
+  /// The accessibility sizes, where the large-text board switches layouts.
+  static bool largeText(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(17) > 17 * 1.35;
+
+  /// For [title]: the large-text board stops it at 44 pt.
+  static TextScaler titleScaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 44 / 28);
 }
 
 abstract final class AuthMotion {

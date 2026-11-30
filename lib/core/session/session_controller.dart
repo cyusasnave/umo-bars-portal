@@ -217,6 +217,17 @@ class SessionController extends _$SessionController {
 
   Future<void> _bootstrap() async {
     final tokens = ref.read(tokenStoreProvider);
+
+    // Every signed-in user passed Welcome, so a session without seen_welcome
+    // is left over from an earlier install: the iOS Keychain survives deleting
+    // the app, prefs (and the passcode lock-out count) don't.
+    if (!hasSeenWelcome) {
+      await tokens.clear();
+      await _profiles.clear();
+      state = state.copyWith(stage: SessionStage.signedOut, profile: null);
+      return;
+    }
+
     var profile = await _profiles.read();
     final access = await tokens.readAccessToken();
     final refresh = await tokens.readRefreshToken();
@@ -379,6 +390,9 @@ class SessionController extends _$SessionController {
       return const UnlockLockedOut();
     }
 
+    if (generation != _generation || !state.hasSession) {
+      return const UnlockSessionEnded();
+    }
     await completeUnlock();
     return const UnlockSucceeded();
   }
@@ -416,7 +430,8 @@ class SessionController extends _$SessionController {
       if (generation != _generation) return;
       await _apply(resolved);
     } on AuthFailure catch (failure) {
-      if (generation != _generation || state.stage != SessionStage.loadingConfig) {
+      if (generation != _generation ||
+          state.stage != SessionStage.loadingConfig) {
         return;
       }
       state = state.copyWith(error: failure);
@@ -473,7 +488,8 @@ class SessionController extends _$SessionController {
 
   /// Shows Unlock over the app (cold start, ≥5 min away, or "Lock now").
   void lockNow() {
-    if (state.stage == SessionStage.ready || state.stage == SessionStage.staff) {
+    if (state.stage == SessionStage.ready ||
+        state.stage == SessionStage.staff) {
       state = state.copyWith(stage: SessionStage.locked, error: null);
     }
   }
@@ -529,7 +545,9 @@ class SessionController extends _$SessionController {
     final noBusinessRoute = config.canCreateConfigurations
         ? _Route.needsSetup
         : _Route.noBusiness;
-    if (!config.assignedToBusiness) return _Resolved(noBusinessRoute, user, config);
+    if (!config.assignedToBusiness) {
+      return _Resolved(noBusinessRoute, user, config);
+    }
 
     if (!config.hasActiveBusiness || config.activeBusiness == null) {
       final businesses = await _auth.businessesForUser();

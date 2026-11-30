@@ -31,6 +31,7 @@ class OtpStep extends StatefulWidget {
     required this.onResend,
     required this.maskedPhone,
     this.startExpired = false,
+    this.sentAt,
     this.codeLifetime = const Duration(minutes: 5),
     this.resendAfter = const Duration(seconds: 30),
     this.extraActions = const [],
@@ -48,6 +49,14 @@ class OtpStep extends StatefulWidget {
 
   /// Open on the expired panel (a later step's PATCH said the code expired).
   final bool startExpired;
+
+  /// When the current code was sent; now when null. A flow that leaves the
+  /// code step and comes back passes the time it kept, so the countdown and
+  /// the resend lock carry on (and a code that ran out opens expired). The
+  /// step restarts from now after its own resend, and from a newer [sentAt]
+  /// when the caller passes one; record `DateTime.now()` when [onResend]
+  /// succeeds to keep the two in step.
+  final DateTime? sentAt;
   final Duration codeLifetime;
   final Duration resendAfter;
 
@@ -79,7 +88,19 @@ class _OtpStepState extends State<OtpStep> {
     super.initState();
     _controller.addListener(_onChanged);
     _focus.addListener(() => setState(() {}));
-    _restartTimers();
+    _startTimers(widget.sentAt ?? DateTime.now());
+  }
+
+  @override
+  void didUpdateWidget(OtpStep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final sentAt = widget.sentAt;
+    if (sentAt != null &&
+        sentAt != oldWidget.sentAt &&
+        sentAt.isAfter(_sentAt)) {
+      _expired = false;
+      _startTimers(sentAt);
+    }
   }
 
   @override
@@ -90,18 +111,23 @@ class _OtpStepState extends State<OtpStep> {
     super.dispose();
   }
 
-  void _restartTimers() {
-    _sentAt = DateTime.now();
-    _left = widget.codeLifetime;
+  void _startTimers(DateTime sentAt) {
+    _sentAt = sentAt;
+    _left = _codeLeft;
     _ticker?.cancel();
+    if (_left == Duration.zero) _expired = true;
     if (_expired) return;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
-  void _tick() {
+  Duration get _codeLeft {
     final left = widget.codeLifetime - DateTime.now().difference(_sentAt);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  void _tick() {
     setState(() {
-      _left = left.isNegative ? Duration.zero : left;
+      _left = _codeLeft;
       if (_left == Duration.zero && !_checking) _expire();
     });
   }
@@ -175,7 +201,7 @@ class _OtpStepState extends State<OtpStep> {
         _expired = false;
         _wrongCode = false;
         _controller.clear();
-        _restartTimers();
+        _startTimers(DateTime.now());
       } else {
         _error = failure is NetworkFailure
             ? l10n.noConnectionTitle
@@ -206,23 +232,29 @@ class _OtpStepState extends State<OtpStep> {
             height: 60,
             child: Stack(
               children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    for (var i = 0; i < _length; i++)
-                      Expanded(
-                        child: _CodeBox(
-                          digit: i < code.length ? code[i] : null,
-                          active:
-                              i == code.length && _focus.hasFocus && !_checking,
-                          error: _wrongCode,
+                // The hidden field below carries the label and the digits.
+                ExcludeSemantics(
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      for (var i = 0; i < _length; i++)
+                        Expanded(
+                          child: _CodeBox(
+                            digit: i < code.length ? code[i] : null,
+                            active:
+                                i == code.length &&
+                                _focus.hasFocus &&
+                                !_checking,
+                            error: _wrongCode,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
                 Positioned.fill(
                   child: Opacity(
                     opacity: 0,
+                    alwaysIncludeSemantics: true,
                     child: Semantics(
                       label: l10n.authCodeFieldLabel,
                       child: TextField(

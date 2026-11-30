@@ -1,9 +1,14 @@
 flutter_native_splash:
+  # Canvas 1 native launch: brand blue and the white letters only, as 4x art.
+  # iOS: the letters in the 200 x 151 pt box the Flutter splash starts from.
+  # Android 12+ draws its icon inside a 192 dp circle, too small for those
+  # letters, so every Android image has them at 0.75 of that box, scaled about
+  # the splash's letters origin (50%, 60%); the Flutter splash starts there.
   color: "#3751B2"
-  image: assets/brand/splash_mark.png
+  image: assets/brand/native_splash/letters.png
+  image_android: assets/brand/native_splash/letters_android.png
   android_12:
     color: "#3751B2"
-    image: assets/brand/splash_android12.png
-    icon_background_color: "#3751B2"
+    image: assets/brand/native_splash/letters_android12.png
   ios_content_mode: center
   fullscreen: false

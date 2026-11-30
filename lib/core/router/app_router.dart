@@ -24,6 +24,8 @@ part 'app_router.g.dart';
 abstract final class Routes {
   static const splash = '/splash';
   static const welcome = '/welcome';
+
+  /// `extra` (optional): a phone (String) to prefill, e.g. after a reset.
   static const signIn = '/sign-in';
 
   /// `extra`: the phone (String) carried over from Sign in.
@@ -193,7 +195,10 @@ GoRouter appRouter(Ref ref) {
     routes: [
       _authRoute(Routes.splash, (_) => const SplashScreen()),
       _authRoute(Routes.welcome, (_) => const WelcomeScreen()),
-      _authRoute(Routes.signIn, (_) => const SignInScreen()),
+      _authRoute(
+        Routes.signIn,
+        (state) => SignInScreen(initialPhone: state.extra as String?),
+      ),
       _authRoute(
         Routes.firstSignIn,
         (state) => FirstSignInFlow(phone: state.extra as String? ?? ''),

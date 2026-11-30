@@ -120,6 +120,7 @@ class _TabButtonState extends State<_TabButton> {
       button: true,
       selected: widget.selected,
       label: widget.tab.label,
+      onTap: widget.onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

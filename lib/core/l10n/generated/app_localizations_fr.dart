@@ -228,4 +228,906 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authAccountUnlocked => 'Compte débloqué';
+
+  @override
+  String get accountLockedTitle => 'Votre compte est verrouillé';
+
+  @override
+  String accountLockedBody(String phone) {
+    return 'Cela arrive après trop d’essais incorrects, ou quand votre entreprise le verrouille. Nous pouvons envoyer un code par SMS au $phone pour le déverrouiller.';
+  }
+
+  @override
+  String get accountLockedYourPhone => 'numéro enregistré';
+
+  @override
+  String get accountLockedCardTitle => 'Verrouillé par votre entreprise ?';
+
+  @override
+  String get accountLockedCardBody =>
+      'Le code ne fonctionnera pas dans ce cas. Demandez au propriétaire ou à un gérant de vous déverrouiller depuis Administration › Employés.';
+
+  @override
+  String get accountLockedSendCode => 'Envoyer le code de déverrouillage';
+
+  @override
+  String get accountLockedNoConnectionBody =>
+      'Umo a besoin d’une connexion pour envoyer le code. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String accountLockedCodeSubtitle(String phone) {
+    return 'Saisissez le code à 6 chiffres envoyé au $phone pour déverrouiller votre compte.';
+  }
+
+  @override
+  String firstSignInCodeSubtitle(String phone) {
+    return 'Première connexion à ce compte ? Nous avons envoyé un code à 6 chiffres au $phone pour confirmer que c’est bien vous.';
+  }
+
+  @override
+  String get firstSignInCodeNotSent =>
+      'Nous n’avons pas pu envoyer votre code.';
+
+  @override
+  String get firstSignInCodeNotSentOffline =>
+      'Nous n’avons pas pu envoyer votre code. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
+
+  @override
+  String get firstSignInPasswordTitle => 'Choisissez votre mot de passe';
+
+  @override
+  String get firstSignInPasswordSubtitle =>
+      'Il remplace le mot de passe temporaire donné par votre établissement.';
+
+  @override
+  String get firstSignInSavePassword => 'Enregistrer le mot de passe';
+
+  @override
+  String get firstSignInSavingPassword => 'Enregistrement';
+
+  @override
+  String get firstSignInPasswordOffline =>
+      'Votre nouveau mot de passe n’est pas encore enregistré. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
+
+  @override
+  String get firstSignInPasscodeOffline =>
+      'Pas de connexion Internet. Votre code n’est pas encore enregistré.';
+
+  @override
+  String get forgotPasswordTitle => 'Mot de passe oublié ?';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Nous enverrons un code par SMS au numéro de votre compte.';
+
+  @override
+  String get forgotPasswordSendCode => 'Envoyer le code';
+
+  @override
+  String get forgotPasswordNoConnectionBody =>
+      'Umo a besoin d’une connexion pour réinitialiser votre mot de passe. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String forgotPasswordCodeSubtitle(String phone) {
+    return 'Saisissez le code à 6 chiffres envoyé au $phone.';
+  }
+
+  @override
+  String get forgotPasswordNewTitle => 'Choisissez un nouveau mot de passe';
+
+  @override
+  String get forgotPasswordNewSubtitle =>
+      'Vous l’utiliserez désormais pour vous connecter. Votre code secret ne change pas.';
+
+  @override
+  String get forgotPasswordSave => 'Enregistrer le nouveau mot de passe';
+
+  @override
+  String get forgotPasswordDoneTitle => 'Mot de passe modifié';
+
+  @override
+  String get forgotPasswordDoneBody =>
+      'Connectez-vous avec votre nouveau mot de passe. Les autres téléphones connectés à ce compte devront se reconnecter.';
+
+  @override
+  String get noBusinessTitle => 'Vous n’êtes pas encore dans un établissement';
+
+  @override
+  String noBusinessBody(String phone) {
+    return 'Demandez au propriétaire ou au gérant d’ajouter le $phone comme employé dans Umo. Revenez ensuite vérifier ici.';
+  }
+
+  @override
+  String noBusinessSignedInAs(String name) {
+    return 'Connecté en tant que $name';
+  }
+
+  @override
+  String get noBusinessCheckAgain => 'Vérifier à nouveau';
+
+  @override
+  String get noBusinessChecking => 'Vérification';
+
+  @override
+  String get noBusinessStillNone =>
+      'Vous n’êtes toujours dans aucun établissement. Vérifiez à nouveau une fois ajouté.';
+
+  @override
+  String get noBusinessOffline =>
+      'Pas de connexion Internet. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
+
+  @override
+  String get sessionExpirySheetLabel => 'Votre connexion va prendre fin';
+
+  @override
+  String get sessionExpiryTitle => 'Toujours là ?';
+
+  @override
+  String sessionExpiryBody(String time) {
+    return 'Votre connexion prend fin dans $time par sécurité. Restez connecté pour continuer ; rien de ce que vous avez saisi n’est perdu.';
+  }
+
+  @override
+  String get sessionExpiryProgressLabel => 'Temps restant';
+
+  @override
+  String sessionExpirySecondsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count secondes restantes',
+      one: '1 seconde restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sessionExpiryStay => 'Rester connecté';
+
+  @override
+  String get sessionExpiryNoConnectionBody =>
+      'Umo a besoin d’une connexion pour vous garder connecté. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String get setupBusinessTitleFirst => 'Votre établissement';
+
+  @override
+  String get setupAddAnotherBusiness => 'Ajouter un autre établissement';
+
+  @override
+  String get setupBusinessTitleEdit => 'Modifier l’établissement';
+
+  @override
+  String get setupLogoTitleEmpty => 'Ajoutez votre logo';
+
+  @override
+  String get setupLogoTitleAdded => 'Logo ajouté';
+
+  @override
+  String get setupLogoSubtitleEmpty =>
+      'Facultatif. Affiché sur les reçus et le POS ; en attendant, nous utilisons vos initiales.';
+
+  @override
+  String get setupLogoSubtitleAdded =>
+      'Affiché sur les reçus et le POS. Touchez-le pour le changer ou le supprimer.';
+
+  @override
+  String get setupLogoUploading => 'Envoi de votre logo…';
+
+  @override
+  String get setupLogoFailed =>
+      'Le logo n’a pas pu être envoyé. Touchez-le pour réessayer.';
+
+  @override
+  String get setupLogoA11yAdd => 'Ajouter un logo, facultatif';
+
+  @override
+  String get setupLogoA11yChange => 'Changer le logo';
+
+  @override
+  String get setupLogoSheetHeader =>
+      'Les images carrées rendent mieux. Jusqu’à 2 Mo ; nous réduisons les photos plus grandes pour vous.';
+
+  @override
+  String get setupLogoTakePhoto => 'Prendre une photo';
+
+  @override
+  String get setupLogoChoosePhoto => 'Choisir dans Photos';
+
+  @override
+  String get setupLogoRemove => 'Supprimer le logo';
+
+  @override
+  String get setupBusinessNameLabel => 'Nom de l’établissement';
+
+  @override
+  String get setupTinLabel => 'TIN ou numéro d’enregistrement';
+
+  @override
+  String get setupTinHelp =>
+      'Le TIN à 9 chiffres de la RRA, ou votre numéro d’enregistrement RDB.';
+
+  @override
+  String setupTinDuplicate(String name) {
+    return '$name utilise déjà ce numéro. Chaque établissement doit avoir le sien.';
+  }
+
+  @override
+  String get setupRemoveBusiness => 'Retirer cet établissement';
+
+  @override
+  String get setupNextContact => 'Suivant : contact et paiements';
+
+  @override
+  String get setupContactTitle => 'Contact et paiements';
+
+  @override
+  String get setupContactSubtitle =>
+      'Imprimé sur les reçus pour que les clients puissent vous joindre et vous payer.';
+
+  @override
+  String setupCopyFrom(String name) {
+    return 'Copier depuis $name';
+  }
+
+  @override
+  String setupCopiedFrom(String name) {
+    return 'Copié depuis $name';
+  }
+
+  @override
+  String get setupCopyFromBody =>
+      'Téléphone, devise et MoMo. L’adresse et l’e-mail restent propres à cet établissement.';
+
+  @override
+  String get setupCopiedBody => 'Modifiez ce qui est différent ici.';
+
+  @override
+  String get setupAddressLabel => 'Adresse';
+
+  @override
+  String get setupBusinessPhoneLabel => 'Téléphone de l’établissement';
+
+  @override
+  String get setupEmailLabel => 'E-mail';
+
+  @override
+  String get setupEmailPlaceholder => 'nom@etablissement.rw';
+
+  @override
+  String get setupEmailHelp =>
+      'Chaque établissement doit avoir son propre e-mail.';
+
+  @override
+  String setupEmailDuplicate(String name) {
+    return '$name utilise déjà cet e-mail. Chaque établissement doit avoir le sien.';
+  }
+
+  @override
+  String get setupCurrencyLabel => 'Devise';
+
+  @override
+  String get setupCurrencyMore => 'Plus';
+
+  @override
+  String get setupCurrencySheetTitle => 'Choisir une devise';
+
+  @override
+  String get setupCurrencyFailed => 'Les devises ne se sont pas chargées.';
+
+  @override
+  String get setupMomoTitle => 'Mobile money (MoMo)';
+
+  @override
+  String get setupMomoCodeLabel => 'Code de paiement MoMo';
+
+  @override
+  String get setupMomoCodePlaceholder => 'ex. 182345';
+
+  @override
+  String get setupMomoNameLabel => 'Nom du compte MoMo';
+
+  @override
+  String get setupMomoNamePlaceholder => 'Tel qu’enregistré chez MTN ou Airtel';
+
+  @override
+  String get setupMomoHelp =>
+      'Imprimé sur les reçus pour que les clients puissent vous payer par MoMo.';
+
+  @override
+  String get setupSaveBusiness => 'Enregistrer l’établissement';
+
+  @override
+  String get setupListTitle => 'Vos établissements';
+
+  @override
+  String get setupListSubtitle =>
+      'Ajoutez chaque bar que vous gérez. Votre formule est calculée pour tous.';
+
+  @override
+  String setupListMeta(String tin, String address) {
+    return 'TIN $tin · $address';
+  }
+
+  @override
+  String setupListEditA11y(String name) {
+    return 'Modifier $name';
+  }
+
+  @override
+  String get setupListFooter =>
+      'Touchez un établissement pour le modifier. Après la configuration, vous passez de l’un à l’autre depuis votre profil.';
+
+  @override
+  String setupRemoved(String name) {
+    return '$name retiré';
+  }
+
+  @override
+  String get setupUndo => 'Annuler';
+
+  @override
+  String get setupChoosePlan => 'Choisir une formule';
+
+  @override
+  String get setupSaveFailedLead => 'Pas encore enregistré.';
+
+  @override
+  String get setupSaveFailedBody =>
+      'Rien de ce que vous avez saisi n’est perdu. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get setupPlanSubtitle =>
+      'Vous pourrez changer de formule plus tard depuis Administration.';
+
+  @override
+  String setupPricedFor(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prix pour $count établissements',
+      one: 'Prix pour 1 établissement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupEdit => 'Modifier';
+
+  @override
+  String get setupEditBusinessesA11y => 'Modifier les établissements';
+
+  @override
+  String get setupPlansA11y => 'Formules';
+
+  @override
+  String setupPlanPrice(String amount, String cycle) {
+    return '$amount / $cycle';
+  }
+
+  @override
+  String setupPerBusiness(String amount, int count) {
+    return '$amount × $count';
+  }
+
+  @override
+  String setupTrialBadge(int days) {
+    return 'Essai gratuit de $days jours';
+  }
+
+  @override
+  String get setupCycleDay => 'jour';
+
+  @override
+  String get setupCycleWeek => 'semaine';
+
+  @override
+  String get setupCycleMonth => 'mois';
+
+  @override
+  String get setupCycleQuarter => 'trimestre';
+
+  @override
+  String get setupCycleYear => 'an';
+
+  @override
+  String get setupSelectPlan => 'Choisissez une formule';
+
+  @override
+  String setupContinueWith(String plan) {
+    return 'Continuer avec $plan';
+  }
+
+  @override
+  String get setupNoPlans =>
+      'Aucune formule n’est disponible pour le moment. Réessayez plus tard.';
+
+  @override
+  String get setupPriceFailed => 'Le prix ne s’est pas chargé.';
+
+  @override
+  String get setupReviewTrialTitle => 'Commencez votre essai gratuit';
+
+  @override
+  String get setupReviewPayTitle => 'Vérifier et payer';
+
+  @override
+  String get setupReviewSubtitle => 'Vérifiez tout avant de commencer.';
+
+  @override
+  String setupReviewBusinessCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count établissements',
+      one: 'Établissement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupReviewPlan => 'Formule';
+
+  @override
+  String get setupDueToday => 'À payer aujourd’hui';
+
+  @override
+  String get setupTotalToday => 'Total aujourd’hui';
+
+  @override
+  String get setupWhatNext => 'Et ensuite';
+
+  @override
+  String get setupTimelineToday => 'Aujourd’hui';
+
+  @override
+  String get setupTimelineTodayRest => ' · accès complet, sans paiement';
+
+  @override
+  String get setupTimelineTrialEndRest => ' · fin de l’essai';
+
+  @override
+  String get setupTimelineAfterLead => 'Ensuite, ';
+
+  @override
+  String setupTimelineAfterPriceMany(String price, int count) {
+    return '$price pour $count établissements';
+  }
+
+  @override
+  String get setupTimelineAfterRest => ' via IremboPay pour continuer';
+
+  @override
+  String get setupStartTrial => 'Commencer l’essai gratuit';
+
+  @override
+  String setupPay(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get setupPayFallback => 'Payer';
+
+  @override
+  String setupPayNowInstead(String amount) {
+    return 'Payer $amount maintenant';
+  }
+
+  @override
+  String get setupIremboNote =>
+      'Vous paierez en toute sécurité avec IremboPay.';
+
+  @override
+  String get setupPaymentNotConfirmedLead => 'Paiement non confirmé.';
+
+  @override
+  String get setupPaymentNotConfirmedBody =>
+      'Si vous avez payé, attendez une minute puis touchez Payer pour vérifier.';
+
+  @override
+  String get setupStartFailedLead => 'Pas encore commencé.';
+
+  @override
+  String get setupStartFailedBody =>
+      'Rien n’a été débité. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get setupIremboA11y => 'Paiement IremboPay';
+
+  @override
+  String get setupIremboTitle => 'IremboPay';
+
+  @override
+  String get setupIremboSecure => 'Page sécurisée';
+
+  @override
+  String get setupIremboLoading => 'Ouverture d’IremboPay';
+
+  @override
+  String get setupIremboLoadFailedTitle => 'IremboPay ne s’est pas ouvert';
+
+  @override
+  String get setupIremboLoadFailedBody =>
+      'Vérifiez le Wi-Fi ou les données mobiles, puis réessayez. Vous n’avez pas été débité.';
+
+  @override
+  String get setupConfirmingTitle => 'Confirmation de votre paiement';
+
+  @override
+  String get setupConfirmingBody =>
+      'IremboPay répond généralement en quelques secondes. Ne payez pas une deuxième fois.';
+
+  @override
+  String get setupPayFailedTitle => 'Le paiement n’a pas abouti';
+
+  @override
+  String setupPayFailedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Vous n’avez pas été débité. Vos $count établissements sont enregistrés : vous pouvez réessayer ou choisir une autre formule.',
+      one: 'Vous n’avez pas été débité. Les informations de votre établissement sont enregistrées : vous pouvez réessayer ou choisir une autre formule.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setupTryAgainAmount(String amount) {
+    return 'Réessayer · $amount';
+  }
+
+  @override
+  String get setupChooseAnotherPlan => 'Choisir une autre formule';
+
+  @override
+  String get setupActCompleting => 'Finalisation de votre inscription';
+
+  @override
+  String setupActCreating(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Création et activation de vos $count établissements',
+      one: 'Création et activation de votre établissement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupActSubscription => 'Activation de votre abonnement';
+
+  @override
+  String get setupActOptimizing => 'Optimisation de votre tableau de bord';
+
+  @override
+  String get setupActReady => 'Nous préparons tout pour vous';
+
+  @override
+  String get setupActFailedLead => 'La configuration n’est pas terminée.';
+
+  @override
+  String get setupActFailedBody =>
+      'Rien n’a été perdu. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get setupActPaidFailedLead =>
+      'Paiement reçu ; la configuration n’est pas terminée.';
+
+  @override
+  String get setupActPaidFailedBody =>
+      'Vous n’aurez pas à payer de nouveau. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get setupToastTrialTitle => 'Essai gratuit commencé';
+
+  @override
+  String setupToastTrialBody(String date) {
+    return 'Accès complet jusqu’au $date.';
+  }
+
+  @override
+  String setupToastPaidTitle(String amount) {
+    return 'Paiement reçu · $amount';
+  }
+
+  @override
+  String setupToastPaidBody(String number) {
+    return 'La facture $number est dans Administration.';
+  }
+
+  @override
+  String setupStepA11y(int step, int total) {
+    return 'Configuration de l’établissement · étape $step sur $total';
+  }
+
+  @override
+  String setupBusinessStepA11y(int number, int step, int total) {
+    return 'Établissement $number · étape $step sur $total';
+  }
+
+  @override
+  String get setupLoading => 'Chargement de votre configuration';
+
+  @override
+  String get setupOfflineBody =>
+      'Umo a besoin d’une connexion pour configurer votre établissement. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String get signInSubtitle =>
+      'Utilisez le numéro de téléphone et le mot de passe que votre établissement a créés pour vous.';
+
+  @override
+  String get signInForgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get signInResetPassword => 'Réinitialiser le mot de passe';
+
+  @override
+  String get signInSigningIn => 'Connexion en cours';
+
+  @override
+  String get signInWrongPassword =>
+      'Ce mot de passe ne correspond pas à ce numéro. Réessayez ou réinitialisez-le.';
+
+  @override
+  String get signInFailedLead => 'Connexion impossible.';
+
+  @override
+  String get signInNewToUmo => 'Nouveau sur Umo ?';
+
+  @override
+  String get signInCreateAccount => 'Créer un compte';
+
+  @override
+  String signInOpening(String business) {
+    return 'Ouverture de $business';
+  }
+
+  @override
+  String get signInOpeningUmo => 'Ouverture d’Umo';
+
+  @override
+  String get signInOpenFailedTitle => 'Impossible d’ouvrir Umo';
+
+  @override
+  String get signUpNameTitle => 'Comment vous appelez-vous ?';
+
+  @override
+  String get signUpFirstNameLabel => 'Prénom';
+
+  @override
+  String get signUpLastNameLabel => 'Nom';
+
+  @override
+  String get signUpNameHelp =>
+      'Prénom et nom, tels que votre équipe vous connaît.';
+
+  @override
+  String signUpNamePreview(String name) {
+    return 'Vous apparaîtrez sous le nom $name.';
+  }
+
+  @override
+  String get signUpNextPhone => 'Suivant : numéro de téléphone';
+
+  @override
+  String get signUpPhoneTitle => 'Votre numéro de téléphone';
+
+  @override
+  String get signUpPhoneSubtitle =>
+      'Vous l’utiliserez pour vous connecter. Nous vous enverrons un code par SMS pour vérifier qu’il est bien à vous.';
+
+  @override
+  String get signUpPhoneHint =>
+      'Un numéro mobile rwandais, par exemple 0788 123 456.';
+
+  @override
+  String get signUpNextPassword => 'Suivant : créer un mot de passe';
+
+  @override
+  String get signUpPhoneTaken => 'Ce numéro a déjà un compte Umo.';
+
+  @override
+  String get signUpSignInInstead => 'Se connecter plutôt';
+
+  @override
+  String get signUpForgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get signUpPasswordTitle => 'Choisissez un mot de passe';
+
+  @override
+  String get signUpPasswordSubtitle =>
+      'Vous l’utiliserez sur cette application et sur le portail web.';
+
+  @override
+  String get signUpTerms =>
+      'En continuant, vous acceptez les Conditions d’utilisation et la Politique de confidentialité.';
+
+  @override
+  String get signUpAgree => 'Accepter et continuer';
+
+  @override
+  String get signUpCreating => 'Création de votre compte';
+
+  @override
+  String get signUpNoConnectionBody =>
+      'Umo a besoin d’une connexion pour créer votre compte. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String signUpCodeSubtitle(String phone) {
+    return 'Saisissez le code à 6 chiffres envoyé au $phone pour activer votre compte.';
+  }
+
+  @override
+  String get signUpChangeNumber => 'Changer de numéro';
+
+  @override
+  String get signUpNotSavedLead => 'Pas encore enregistré.';
+
+  @override
+  String get signUpNotSavedBody =>
+      'Rien de ce que vous avez saisi n’a été perdu. Réessayez dans un instant.';
+
+  @override
+  String get signUpOpenFailedLead => 'Impossible d’ouvrir votre compte.';
+
+  @override
+  String get signUpOpenFailedBody =>
+      'Votre code secret est enregistré. Réessayez dans un instant.';
+
+  @override
+  String get signUpOpenOfflineBody =>
+      'Votre code secret est enregistré. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
+
+  @override
+  String get splashLoading => 'Chargement de votre compte';
+
+  @override
+  String get splashErrorTitle => 'Impossible d’ouvrir votre compte';
+
+  @override
+  String unlockWelcomeBack(String name) {
+    return 'Bon retour, $name';
+  }
+
+  @override
+  String get unlockWelcomeBackNoName => 'Bon retour';
+
+  @override
+  String unlockSubtitle(String place) {
+    return '$place · votre code secret du POS';
+  }
+
+  @override
+  String get unlockSubtitleNoPlace => 'Votre code secret du POS';
+
+  @override
+  String unlockWrongPasscode(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Code incorrect. Il reste $count essais.',
+      one: 'Code incorrect. Il reste 1 essai.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unlockTooManyTries => 'Trop d’essais incorrects.';
+
+  @override
+  String get unlockLockedOutBody =>
+      'Pour votre sécurité, le code secret est désactivé jusqu’à ce que vous vous connectiez avec votre mot de passe.';
+
+  @override
+  String get unlockSignInWithPassword => 'Se connecter avec le mot de passe';
+
+  @override
+  String get unlockForgotPasscode => 'Code oublié ?';
+
+  @override
+  String get unlockUsePassword => 'Utiliser le mot de passe';
+
+  @override
+  String get unlockChecking => 'Vérification de votre code';
+
+  @override
+  String get unlockNoConnectionBody =>
+      'Umo a besoin d’une connexion pour vérifier votre code. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String get unlockResetSheetLabel => 'Réinitialiser votre code secret';
+
+  @override
+  String get unlockResetSheetTitle => 'Réinitialiser votre code secret ?';
+
+  @override
+  String unlockResetSheetBody(String phone) {
+    return 'Nous enverrons un code à 6 chiffres par SMS au $phone. Votre mot de passe ne change pas.';
+  }
+
+  @override
+  String get unlockSendCode => 'Envoyer le code';
+
+  @override
+  String get unlockSendNoConnectionBody =>
+      'Umo a besoin d’une connexion pour envoyer le code. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String unlockOtpSubtitle(String phone) {
+    return 'Saisissez le code à 6 chiffres envoyé au $phone pour choisir un nouveau code secret.';
+  }
+
+  @override
+  String get unlockNewPasscodeTitle => 'Choisissez un nouveau code secret';
+
+  @override
+  String get unlockNewPasscodeSubtitle =>
+      '4 chiffres que vous n’avez pas encore utilisés ici.';
+
+  @override
+  String get unlockPasscodeMismatch =>
+      'Les codes ne correspondent pas. Choisissez à nouveau votre nouveau code.';
+
+  @override
+  String get unlockUnlockedTitle => 'Déverrouillé';
+
+  @override
+  String get unlockPasscodeChangedTitle => 'Code secret modifié';
+
+  @override
+  String unlockOpening(String place) {
+    return 'Ouverture de $place';
+  }
+
+  @override
+  String get unlockOpeningNoPlace => 'Ouverture d’Umo';
+
+  @override
+  String get unlockLoadFailedLead => 'Impossible d’ouvrir Umo.';
+
+  @override
+  String get unlockLoadNoConnectionBody =>
+      'Umo a besoin d’une connexion pour terminer le déverrouillage. Vérifiez le Wi-Fi ou les données mobiles.';
+
+  @override
+  String get unlockYourPhone => 'numéro enregistré';
+
+  @override
+  String get welcomeHeadline => 'Votre bar, dans votre poche.';
+
+  @override
+  String get welcomeSubtitle =>
+      'Ventes, stock, argent et rapports de votre entreprise, où que vous soyez.';
+
+  @override
+  String get welcomeGetStarted => 'Commencer';
+
+  @override
+  String welcomeLanguageButtonA11y(String language) {
+    return 'Langue : $language';
+  }
+
+  @override
+  String get welcomeLanguageTitle => 'Langue';
+
+  @override
+  String setupActPaidServerBody(String message) {
+    return '$message Vous n’aurez pas à payer de nouveau.';
+  }
+
+  @override
+  String get authKeyboardDone => 'OK';
+
+  @override
+  String get authPreviousField => 'Champ précédent';
+
+  @override
+  String get authNextField => 'Champ suivant';
+
+  @override
+  String get signUpPasscodeOfflineBody =>
+      'Votre code secret n’est pas encore enregistré. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.';
 }

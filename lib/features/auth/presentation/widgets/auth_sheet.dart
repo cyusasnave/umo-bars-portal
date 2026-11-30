@@ -6,18 +6,20 @@ import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.d
 /// Opens a Canvas 1 bottom sheet ("Reset your passcode?", "Still there?",
 /// Language): white, 28 pt top corners, over a 40% slate scrim. Slides up in
 /// 350 ms; fades under Reduce Motion. Tapping the scrim closes it unless
-/// [dismissible] is false.
+/// [dismissible] is false; screen readers call the scrim [barrierLabel]
+/// ("Close" by default).
 Future<T?> showAuthSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool dismissible = true,
+  String? barrierLabel,
 }) {
   final reduced = UmoMotion.reduced(context);
   return showGeneralDialog<T>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: dismissible,
-    barrierLabel: context.l10n.cancel,
+    barrierLabel: barrierLabel ?? context.l10n.close,
     barrierColor: AuthColors.scrim,
     transitionDuration: reduced ? UmoMotion.reducedFade : UmoMotion.sheetOpen,
     pageBuilder: (context, _, _) => Align(
@@ -51,7 +53,6 @@ class AuthSheet extends StatelessWidget {
     this.body,
     this.bodyWidget,
     this.actions = const [],
-    this.footnote,
     this.semanticLabel,
   });
 
@@ -63,13 +64,13 @@ class AuthSheet extends StatelessWidget {
 
   /// Placed under the text, [AuthButton]s first.
   final List<Widget> actions;
-  final String? footnote;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return Semantics(
+    final padding = MediaQuery.paddingOf(context);
+    final bottom = padding.bottom;
+    final sheet = Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
@@ -114,14 +115,14 @@ class AuthSheet extends StatelessWidget {
                 spacing: 8,
                 children: actions,
               ),
-            if (footnote != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(footnote!, style: AuthType.help),
-              ),
           ],
         ),
       ),
+    );
+    // The largest text sizes can make a sheet taller than the screen.
+    return Padding(
+      padding: EdgeInsets.only(top: padding.top),
+      child: SingleChildScrollView(child: sheet),
     );
   }
 }
