@@ -1792,4 +1792,703 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeOutOfStockStaleBody => 'This list may be out of date.';
+
+  @override
+  String get ordersTitle => 'Orders';
+
+  @override
+  String get ordersBackToInventory => 'Back to Inventory';
+
+  @override
+  String ordersOpenCount(int count) {
+    return '$count open';
+  }
+
+  @override
+  String get ordersTabOpen => 'Open';
+
+  @override
+  String get ordersTabPaid => 'Paid';
+
+  @override
+  String get ordersTabClosed => 'Closed';
+
+  @override
+  String textTabA11y(String label, int index, int count) {
+    return '$label, tab, $index of $count';
+  }
+
+  @override
+  String get ordersExportOpenTitle => 'Export open tabs';
+
+  @override
+  String get ordersExportPaidTitle => 'Export bills';
+
+  @override
+  String get ordersExportClosedTitle => 'Export sales';
+
+  @override
+  String get ordersSearchTabs => 'Search tab, number or server';
+
+  @override
+  String get ordersSearchSales => 'Search sale number or client';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get filterButtonA11y => 'Filter';
+
+  @override
+  String filterButtonCountA11y(int count) {
+    return 'Filter, $count applied';
+  }
+
+  @override
+  String removeFilterA11y(String filter) {
+    return 'Remove filter $filter';
+  }
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String ordersChipServer(String name) {
+    return 'Server: $name';
+  }
+
+  @override
+  String ordersChipPaymentMode(String mode) {
+    return 'Payment mode: $mode';
+  }
+
+  @override
+  String get ordersChipSoldOnCreditYes => 'Sold on credit: Yes';
+
+  @override
+  String get ordersChipSoldOnCreditNo => 'Sold on credit: No';
+
+  @override
+  String ordersChipProduct(String name) {
+    return 'Product: $name';
+  }
+
+  @override
+  String get ordersEarlierDay => 'Earlier day';
+
+  @override
+  String ordersEarlierDayOn(String date) {
+    return 'Earlier day · $date';
+  }
+
+  @override
+  String ordersEarlierDayA11y(String date) {
+    return 'earlier day $date';
+  }
+
+  @override
+  String ordersTabNo(String no) {
+    return 'No. $no';
+  }
+
+  @override
+  String ordersItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersCredit => 'Credit';
+
+  @override
+  String get ordersPlusLoanPayment => '+ Loan payment';
+
+  @override
+  String get ordersPlusLoanPaymentA11y => 'plus loan payment';
+
+  @override
+  String get ordersDeclared => 'Declared';
+
+  @override
+  String get ordersNotDeclared => 'Not declared';
+
+  @override
+  String ordersNoResults(String query) {
+    return 'No results for “$query”';
+  }
+
+  @override
+  String get ordersSearchHintTabs =>
+      'Tabs are found by name, number or server.';
+
+  @override
+  String get ordersSearchHintSales =>
+      'Closed sales are found by sale number, client or payment mode.';
+
+  @override
+  String get ordersEmptyOpenTitle => 'No open tabs';
+
+  @override
+  String get ordersEmptyOpenBody => 'Every tab is paid or closed.';
+
+  @override
+  String get ordersEmptyPaidTitle => 'No bills waiting';
+
+  @override
+  String get ordersEmptyPaidBody =>
+      'Paid bills show here until they are closed.';
+
+  @override
+  String get ordersEmptyClosedTitle => 'No sales yet';
+
+  @override
+  String get ordersTryLast7Days => 'Try last 7 days';
+
+  @override
+  String get ordersEmptyFilteredTitle => 'No sales match these filters';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get ordersLoadingA11y => 'Loading orders';
+
+  @override
+  String get ordersOfflineBody =>
+      'Orders need a connection. Nothing is kept on this phone, so you never act on old figures.';
+
+  @override
+  String get ordersErrorTitle => 'Couldn’t load orders';
+
+  @override
+  String get listRefreshOfflineLead => 'No internet connection.';
+
+  @override
+  String get listRefreshFailedLead => 'Couldn’t load this.';
+
+  @override
+  String get listRefreshStaleBody => 'This list may be out of date.';
+
+  @override
+  String get ordersFilterTitle => 'Filter sales';
+
+  @override
+  String get ordersFilterCategory => 'Category';
+
+  @override
+  String get ordersFilterServer => 'Server';
+
+  @override
+  String get ordersFilterPaymentMode => 'Payment mode';
+
+  @override
+  String get ordersFilterSoldOnCredit => 'Sold on credit';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get ordersFilterCreditStatus => 'Credit payment status';
+
+  @override
+  String get ordersFilterProduct => 'Product';
+
+  @override
+  String get ordersFilterAnyProduct => 'Any product';
+
+  @override
+  String ordersFilterShowSales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count sales',
+      one: 'Show 1 sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersFilterShowSalesNoCount => 'Show sales';
+
+  @override
+  String get ordersFilterNoMatch => 'No sales match';
+
+  @override
+  String get filterOptionsLoadFailed => 'Couldn’t load these options.';
+
+  @override
+  String get ordersProductSearch => 'Search products';
+
+  @override
+  String ordersProductNoMatch(String query) {
+    return 'No products match “$query”';
+  }
+
+  @override
+  String get ordersProductsLoadingA11y => 'Loading products';
+
+  @override
+  String ordersOpenTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open tabs',
+      one: '1 open tab',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersSaleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales',
+      one: '1 sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersExportSubtitle(String period, String count) {
+    return '$period · $count';
+  }
+
+  @override
+  String get exportFormatA11y => 'Format';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportExcel => 'Excel';
+
+  @override
+  String get exportCsv => 'CSV';
+
+  @override
+  String get exportAsPdf => 'Export as PDF';
+
+  @override
+  String get exportAsExcel => 'Export as Excel';
+
+  @override
+  String get exportAsCsv => 'Export as CSV';
+
+  @override
+  String get exportPreparing => 'Preparing';
+
+  @override
+  String get exportFailedLead => 'Couldn’t prepare the export.';
+
+  @override
+  String get exportFailedBody => 'Nothing was shared.';
+
+  @override
+  String get ordersExportFileOpen => 'Open Orders';
+
+  @override
+  String get ordersExportFilePaid => 'Paid Orders';
+
+  @override
+  String get ordersExportFileClosed => 'Closed Orders';
+
+  @override
+  String get exportColNo => 'No';
+
+  @override
+  String get exportColDate => 'Date';
+
+  @override
+  String get exportColTab => 'Tab';
+
+  @override
+  String get exportColItems => 'Items';
+
+  @override
+  String get exportColTotalAmount => 'Total Amount';
+
+  @override
+  String get exportColServer => 'Server';
+
+  @override
+  String get exportColPaymentMode => 'Payment Mode';
+
+  @override
+  String get exportColItemsSold => 'Items sold';
+
+  @override
+  String get exportColAmountHandedOver => 'Amount handed over';
+
+  @override
+  String get exportColDeclared => 'Declared';
+
+  @override
+  String get ordersPaymentMode => 'Payment mode';
+
+  @override
+  String get ordersPaidBy => 'Paid by';
+
+  @override
+  String get ordersLoanRegisteredTo => 'Loan registered to';
+
+  @override
+  String ordersItemsCount(int count) {
+    return 'Items ($count)';
+  }
+
+  @override
+  String get ordersDiscount => 'Discount';
+
+  @override
+  String get ordersBill => 'Bill';
+
+  @override
+  String get ordersPayment => 'Payment';
+
+  @override
+  String get ordersTip => 'Tip';
+
+  @override
+  String ordersLoanPaymentLine(String client) {
+    return 'Loan payment · $client';
+  }
+
+  @override
+  String ordersLoanPaymentFor(String sale) {
+    return 'for $sale';
+  }
+
+  @override
+  String get ordersOnCredit => 'On credit';
+
+  @override
+  String get ordersPaidWith => 'Paid with';
+
+  @override
+  String ordersPaidByName(String name) {
+    return 'Paid by $name';
+  }
+
+  @override
+  String ordersTipAmount(String amount) {
+    return 'Tip $amount';
+  }
+
+  @override
+  String get ordersHandedOver => 'Handed over';
+
+  @override
+  String get ordersComment => 'Comment';
+
+  @override
+  String get ordersToday => 'Today';
+
+  @override
+  String amountPlusA11y(String amount) {
+    return 'plus $amount';
+  }
+
+  @override
+  String amountMinusA11y(String amount) {
+    return 'minus $amount';
+  }
+
+  @override
+  String saleTitle(String no) {
+    return 'Sale $no';
+  }
+
+  @override
+  String get saleBackToOrders => 'Back to Orders';
+
+  @override
+  String get saleTotal => 'Total';
+
+  @override
+  String saleStillToPay(String amount) {
+    return '$amount still to pay';
+  }
+
+  @override
+  String get saleDetails => 'Details';
+
+  @override
+  String get saleTab => 'Tab';
+
+  @override
+  String get saleServer => 'Server';
+
+  @override
+  String saleReceivedBy(String name) {
+    return 'Received by $name';
+  }
+
+  @override
+  String saleItemsUnits(int lines, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units units',
+      one: '1 unit',
+    );
+    return 'Items ($lines) · $_temp0';
+  }
+
+  @override
+  String get saleReturned => 'Returned';
+
+  @override
+  String saleNReturned(String quantity) {
+    return '$quantity returned';
+  }
+
+  @override
+  String get salePartiallyReturned => 'Partially returned';
+
+  @override
+  String get salePaid => 'Paid';
+
+  @override
+  String get salePartiallyPaid => 'Partially paid';
+
+  @override
+  String get saleUnpaid => 'Unpaid';
+
+  @override
+  String get saleReceipt => 'Receipt';
+
+  @override
+  String get saleNotFound => 'This sale is no longer available';
+
+  @override
+  String get saleLoadingA11y => 'Loading sale';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptShare => 'Share';
+
+  @override
+  String get receiptPrint => 'Print';
+
+  @override
+  String get receiptNone => 'This sale has no receipt yet.';
+
+  @override
+  String receiptA11y(String no, String amount) {
+    return 'Receipt for Sale $no, $amount';
+  }
+
+  @override
+  String get receiptLoadingA11y => 'Loading the receipt';
+
+  @override
+  String get receiptLoadFailed => 'Couldn’t load the receipt.';
+
+  @override
+  String get clientsTitle => 'Clients';
+
+  @override
+  String get clientsBackToOrders => 'Back to Orders';
+
+  @override
+  String get clientsNew => 'New client';
+
+  @override
+  String get clientsSearchPlaceholder => 'Search name, phone, email or TIN';
+
+  @override
+  String clientsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clients',
+      one: '1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientsNoMatch(String query) {
+    return 'No clients match “$query”';
+  }
+
+  @override
+  String get clientsClearSearch => 'Clear search';
+
+  @override
+  String clientsRowLabel(String name, String last4) {
+    return '$name, phone ending $last4';
+  }
+
+  @override
+  String get clientsLoading => 'Loading clients';
+
+  @override
+  String get clientsOfflineBody =>
+      'Clients need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get clientsEmptyTitle => 'No clients yet';
+
+  @override
+  String get clientPhone => 'Phone';
+
+  @override
+  String get clientTin => 'TIN';
+
+  @override
+  String get clientEmail => 'Email';
+
+  @override
+  String get clientAddress => 'Address';
+
+  @override
+  String get clientNotAdded => 'Not added';
+
+  @override
+  String get clientEdit => 'Edit client';
+
+  @override
+  String get clientDelete => 'Delete client';
+
+  @override
+  String get clientFormNewTitle => 'New client';
+
+  @override
+  String get clientFormEditTitle => 'Edit client';
+
+  @override
+  String get clientFormAdd => 'Add client';
+
+  @override
+  String get clientFormSave => 'Save changes';
+
+  @override
+  String get clientFieldName => 'Name';
+
+  @override
+  String get clientFieldPhone => 'Phone number';
+
+  @override
+  String get clientFieldTin => 'TIN (optional)';
+
+  @override
+  String get clientFieldEmail => 'Email (optional)';
+
+  @override
+  String get clientFieldAddress => 'Address (optional)';
+
+  @override
+  String get clientPhNamePlaceholder => 'Aline Uwase';
+
+  @override
+  String get clientPhPhonePlaceholder => '0788 123 456';
+
+  @override
+  String get clientPhTinPlaceholder => '108 442 917';
+
+  @override
+  String get clientPhEmailPlaceholder => 'name@example.com';
+
+  @override
+  String get clientPhAddressPlaceholder => 'Kimihurura, Kigali';
+
+  @override
+  String get clientErrName => 'Enter the client’s name.';
+
+  @override
+  String get clientErrPhoneEmpty => 'Enter a phone number, like 0788 123 456.';
+
+  @override
+  String get clientErrPhoneDigits => 'Use digits only, like 0788 123 456.';
+
+  @override
+  String get clientErrPhoneShort => 'Enter all 10 digits, like 0788 123 456.';
+
+  @override
+  String clientErrPhoneTaken(String phone) {
+    return 'A client with $phone already exists.';
+  }
+
+  @override
+  String get clientErrEmail => 'Check the email, like name@example.com.';
+
+  @override
+  String clientAddedToast(String name) {
+    return 'Added $name to your clients.';
+  }
+
+  @override
+  String clientSavedToast(String name) {
+    return 'Saved changes to $name.';
+  }
+
+  @override
+  String clientDeletedToast(String name) {
+    return 'Deleted $name.';
+  }
+
+  @override
+  String clientDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get clientDeleteBody =>
+      'Their past sales keep their name. Enter your passcode to delete.';
+
+  @override
+  String get clientDeleting => 'Deleting';
+
+  @override
+  String get clientDeleteOffline =>
+      'No internet connection. The client isn’t deleted.';
+
+  @override
+  String get clientGone => 'This client was deleted on another device.';
+
+  @override
+  String listNoResults(String query) {
+    return 'No results for “$query”';
+  }
+
+  @override
+  String get listPickerEmpty => 'Nothing to choose from yet.';
+
+  @override
+  String get listLoadingA11y => 'Loading';
+
+  @override
+  String get ordersLoanPayment => 'Loan payment';
+
+  @override
+  String get receiptShareFailed => 'Couldn’t open sharing. Try again.';
+
+  @override
+  String get receiptPrintFailed => 'Couldn’t open printing. Try again.';
+
+  @override
+  String get saleRefreshStaleBody => 'This sale may be out of date.';
 }

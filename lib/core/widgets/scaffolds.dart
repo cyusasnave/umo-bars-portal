@@ -8,6 +8,7 @@ import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/top_bar.dart';
 import 'package:umo_bars_portal/core/widgets/umo_page.dart';
+import 'package:umo_bars_portal/core/widgets/whole_words_text.dart';
 
 /// Layout for a tab root: fixed top bar over scrolling content, which fades
 /// under the bar once scrolled (200 ms) and leaves room for the tab bar below.
@@ -25,7 +26,36 @@ class TabRootScaffold extends StatefulWidget {
     this.trailing = const [],
     this.onRefresh,
     this.controller,
-  });
+  }) : header = const [],
+       body = const [],
+       bodyKey = null,
+       contentTop = 56 + 22,
+       _slivers = false;
+
+  /// A lazily built list screen (Orders): the same bar, top fade and pull to
+  /// refresh over a [CustomScrollView] that starts [contentTop] under the
+  /// status bar (56: Orders' tabs sit right under the bar), 16 pt gutters and
+  /// 124 pt at the bottom for the tab bar. Dragging the list closes the
+  /// keyboard.
+  ///
+  /// [header] (tabs, period row, search, chips) and [body] (a skeleton, a
+  /// state card or [PagedCardSliver]) are slivers; wrap boxes in
+  /// [SliverToBoxAdapter]. When [bodyKey] changes (a tab switch) the old body
+  /// fades out in 75 ms and the new one in over 150 ms; Reduce Motion swaps
+  /// them. Leave [controller] null to keep the tab bar's scroll-to-top.
+  const TabRootScaffold.slivers({
+    super.key,
+    required this.title,
+    required this.body,
+    this.header = const [],
+    this.bodyKey,
+    this.leading,
+    this.trailing = const [],
+    this.onRefresh,
+    this.controller,
+    this.contentTop = 56,
+  }) : children = const [],
+       _slivers = true;
 
   final String title;
   final List<Widget> children;
@@ -33,26 +63,520 @@ class TabRootScaffold extends StatefulWidget {
   final List<Widget> trailing;
   final Future<void> Function()? onRefresh;
   final ScrollController? controller;
+  final List<Widget> header;
+  final List<Widget> body;
+  final Object? bodyKey;
+  final double contentTop;
+  final bool _slivers;
 
   @override
   State<TabRootScaffold> createState() => _TabRootScaffoldState();
 }
 
-class _TabRootScaffoldState extends State<TabRootScaffold> {
+typedef _Body = ({Object? key, List<Widget> slivers});
+
+class _TabRootScaffoldState extends State<TabRootScaffold>
+    with SingleTickerProviderStateMixin {
+  final _pull = _PullHaptic();
   bool _scrolled = false;
-  double _pull = 0;
-  bool _armed = false;
+  late final AnimationController _bodyFade = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  _Body? _outgoing;
+  int _swap = 0;
+
+  @override
+  void didUpdateWidget(TabRootScaffold old) {
+    super.didUpdateWidget(old);
+    if (widget._slivers && old.bodyKey != widget.bodyKey) {
+      _swapBody(old);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bodyFade.dispose();
+    super.dispose();
+  }
+
+  void _swapBody(TabRootScaffold old) {
+    final run = ++_swap;
+    if (UmoMotion.reduced(context)) {
+      _outgoing = null;
+      _bodyFade.value = 1;
+      return;
+    }
+    // Quick switches keep fading what is on screen, then show the latest.
+    _outgoing ??= (key: old.bodyKey, slivers: old.body);
+    _bodyFade
+        .animateTo(0, duration: UmoMotion.tabOut, curve: UmoMotion.easeIn)
+        .then((_) {
+          if (!mounted || run != _swap) return;
+          setState(() => _outgoing = null);
+          _bodyFade.animateTo(
+            1,
+            duration: UmoMotion.tabIn,
+            curve: UmoMotion.ease,
+          );
+        });
+  }
 
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     final scrolled = n.metrics.pixels > 24;
     if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
-    if (widget.onRefresh != null) _trackPull(n);
+    if (widget.onRefresh != null) _pull.track(n);
     return false;
   }
 
-  /// Mirrors RefreshIndicator's arming point (a sixth of the viewport).
-  void _trackPull(ScrollNotification n) {
+  Widget _sliverList(double top) {
+    final shown = _outgoing ?? (key: widget.bodyKey, slivers: widget.body);
+    return CustomScrollView(
+      controller: widget.controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            UmoSpace.gutter,
+            top + widget.contentTop,
+            UmoSpace.gutter,
+            124,
+          ),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              ...widget.header,
+              SliverFadeTransition(
+                opacity: _bodyFade,
+                sliver: SliverMainAxisGroup(
+                  key: ValueKey(('body', shown.key)),
+                  slivers: shown.slivers,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    Widget list = widget._slivers
+        ? _sliverList(top)
+        : ListView(
+            controller: widget.controller,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              UmoSpace.gutter,
+              top + widget.contentTop,
+              UmoSpace.gutter,
+              124,
+            ),
+            children: widget.children,
+          );
+    if (widget.onRefresh != null) {
+      list = RefreshIndicator.adaptive(
+        onRefresh: widget.onRefresh!,
+        edgeOffset: top + 56,
+        child: list,
+      );
+    }
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: UmoPage(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: list,
+              ),
+              _TopFade(top: top, shown: _scrolled),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: top,
+                child: UmoTopBar(
+                  title: widget.title,
+                  leading: widget.leading,
+                  trailing: widget.trailing,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Layout for a pushed screen: the floating back button, optional actions, a
+/// 34 pt title that scrolls with the content, blocks [spacing] apart, and a
+/// top edge mask so rows fade under the back button. Screens drawn over the
+/// tab bar (Settings, Change password) pass [tabBar] false for a 48 pt bottom.
+///
+/// [bottomBar] (the sale screen's Receipt) is pinned under the scroll with
+/// padding 12 16 12, just above the tab bar (12 16 34 over the home
+/// indicator when [tabBar] is false), and rides up with the keyboard; the
+/// scroll then ends 24 pt above it. [onRefresh] adds pull to refresh with the
+/// light haptic at the threshold.
+class PushedScaffold extends StatefulWidget {
+  const PushedScaffold({
+    super.key,
+    required this.title,
+    required this.children,
+    this.actions = const [],
+    this.subtitle,
+    this.tabBar = true,
+    this.backLabel,
+    this.onBack,
+    this.spacing = UmoSpace.pushedBlock,
+    this.controller,
+    this.bottomBar,
+    this.subtitleGap = 6,
+    this.onRefresh,
+    this.collapsingTitle = false,
+  }) : slivers = const [],
+       _slivers = false;
+
+  /// A lazily built pushed list (Clients): the title block, then [slivers]
+  /// ([spacing] apart; wrap boxes in [SliverToBoxAdapter]) in a
+  /// [CustomScrollView] that closes the keyboard on drag. With
+  /// [collapsingTitle] (Canvas 9 "Large title") the small title (17/22 600,
+  /// centred) fades into the bar, rising 4 pt in 150 ms, once the large title
+  /// has passed under it, and the page-colour top fade appears; Reduce Motion
+  /// fades without moving.
+  const PushedScaffold.slivers({
+    super.key,
+    required this.title,
+    required this.slivers,
+    this.actions = const [],
+    this.subtitle,
+    this.tabBar = true,
+    this.backLabel,
+    this.onBack,
+    this.spacing = UmoSpace.pushedBlock,
+    this.controller,
+    this.bottomBar,
+    this.subtitleGap = 6,
+    this.onRefresh,
+    this.collapsingTitle = true,
+  }) : children = const [],
+       _slivers = true;
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+  final List<Widget> slivers;
+  final List<Widget> actions;
+
+  /// Drill-downs keep the tab bar (124 pt bottom room); screens on the root
+  /// navigator cover it (48 pt).
+  final bool tabBar;
+
+  /// "Back to Home"; defaults to "Back".
+  final String? backLabel;
+  final VoidCallback? onBack;
+  final double spacing;
+  final ScrollController? controller;
+  final Widget? bottomBar;
+
+  /// Title to subtitle: 6 pt (Settings), 4 pt on the sale screen.
+  final double subtitleGap;
+  final Future<void> Function()? onRefresh;
+  final bool collapsingTitle;
+  final bool _slivers;
+
+  @override
+  State<PushedScaffold> createState() => _PushedScaffoldState();
+}
+
+class _PushedScaffoldState extends State<PushedScaffold> {
+  final _pull = _PullHaptic();
+  final _titleKey = GlobalKey();
+  bool _collapsed = false;
+
+  bool get _listens => widget.collapsingTitle || widget.onRefresh != null;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    if (widget.collapsingTitle) {
+      // Collapsed once the title's bottom (60 pt under the status bar at
+      // rest) has gone above the bar's bottom (56 pt under it).
+      final height = _titleKey.currentContext?.size?.height ?? 41;
+      final collapsed = n.metrics.pixels > height + 4;
+      if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
+    }
+    if (widget.onRefresh != null) _pull.track(n);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final bar = widget.bottomBar;
+    final scrollBottom = bar != null ? 24.0 : (widget.tabBar ? 124.0 : 48.0);
+    final padding = EdgeInsets.fromLTRB(
+      UmoSpace.gutter,
+      top + 60,
+      UmoSpace.gutter,
+      scrollBottom,
+    );
+    final hideLargeTitle = widget.collapsingTitle && _collapsed;
+    final titleBlock = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: widget.subtitleGap,
+        children: [
+          // Once collapsed, the small title in the bar is the header.
+          ExcludeSemantics(
+            excluding: hideLargeTitle,
+            child: Semantics(
+              header: true,
+              // Stops growing where iOS's Large Title does (60 pt at AX5),
+              // and only breaks between words.
+              child: WholeWordsText(
+                widget.title,
+                key: _titleKey,
+                style: UmoType.largeTitle,
+                textScaler: MediaQuery.textScalerOf(context)
+                    .clamp(maxScaleFactor: 60 / 34),
+              ),
+            ),
+          ),
+          if (widget.subtitle != null)
+            Text(widget.subtitle!, style: UmoType.meta),
+        ],
+      ),
+    );
+
+    Widget scroll;
+    if (widget._slivers) {
+      scroll = CustomScrollView(
+        controller: widget.controller,
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: padding,
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: titleBlock),
+                for (final sliver in widget.slivers) ...[
+                  SliverToBoxAdapter(child: SizedBox(height: widget.spacing)),
+                  sliver,
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    } else {
+      final blocks = [titleBlock, ...widget.children];
+      scroll = ListView(
+        controller: widget.controller,
+        physics: widget.onRefresh != null
+            ? const AlwaysScrollableScrollPhysics()
+            : null,
+        padding: padding,
+        children: [
+          for (var i = 0; i < blocks.length; i++) ...[
+            if (i > 0) SizedBox(height: widget.spacing),
+            blocks[i],
+          ],
+        ],
+      );
+    }
+    if (widget.onRefresh != null) {
+      scroll = RefreshIndicator.adaptive(
+        onRefresh: widget.onRefresh!,
+        edgeOffset: top + 56,
+        child: scroll,
+      );
+    }
+    if (_listens) {
+      scroll = NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: scroll,
+      );
+    }
+
+    Widget body = Stack(
+      children: [
+        _TopEdgeMask(top: top, child: scroll),
+        if (widget.collapsingTitle) _TopFade(top: top, shown: _collapsed),
+        Positioned(
+          left: 8,
+          right: 8,
+          top: top,
+          height: 56,
+          child: Row(
+            children: [
+              // 8 + 6 like the board and AuthScaffold: the circle lines
+              // up with the title's 20 pt inset.
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: UmoBackButton(
+                  label: widget.backLabel,
+                  onTap: widget.onBack,
+                ),
+              ),
+              const Spacer(),
+              ...widget.actions,
+            ],
+          ),
+        ),
+        if (widget.collapsingTitle)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: top,
+            height: 56,
+            child: _SmallTitle(title: widget.title, shown: _collapsed),
+          ),
+      ],
+    );
+
+    if (bar != null) {
+      final double barBottom;
+      if (widget.tabBar) {
+        barBottom = 12;
+      } else {
+        // Read above the inner Scaffold, which hides the keyboard inset.
+        final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+        barBottom = keyboard
+            ? 12
+            : math.max(
+                UmoSpace.sheetBottom,
+                MediaQuery.viewPaddingOf(context).bottom,
+              );
+      }
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: body),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, barBottom),
+            child: bar,
+          ),
+          // Inside a tab, the shell's bar height (0 while the keyboard is up).
+          if (widget.tabBar)
+            Builder(
+              builder: (context) =>
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom),
+            ),
+        ],
+      );
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: UmoColors.page,
+        body: UmoPage(child: body),
+      ),
+    );
+  }
+}
+
+/// The pushed bar's small title: 17/22 600, centred clear of the side
+/// buttons, scaled down rather than cut. Read only while shown.
+class _SmallTitle extends StatelessWidget {
+  const _SmallTitle({required this.title, required this.shown});
+
+  final String title;
+  final bool shown;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = UmoMotion.reduced(context);
+    final text = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: UmoSpace.gutter + UmoTopBar.sideColumn,
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            title,
+            maxLines: 1,
+            softWrap: false,
+            style: UmoType.bodySemibold,
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(maxScaleFactor: 1.35),
+          ),
+        ),
+      ),
+    );
+    return IgnorePointer(
+      child: Semantics(
+        header: shown,
+        excludeSemantics: !shown,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: shown ? 1 : 0),
+          duration: UmoMotion.select,
+          curve: shown ? UmoMotion.ease : UmoMotion.easeIn,
+          builder: (context, t, child) => Opacity(
+            opacity: t,
+            child: Transform.translate(
+              offset: Offset(0, reduced ? 0 : 4 * (1 - t)),
+              child: child,
+            ),
+          ),
+          child: text,
+        ),
+      ),
+    );
+  }
+}
+
+/// The 132 pt page-colour fade under the bar (stops 0 / .82 / 1), shown in
+/// 200 ms once content scrolls under it. Not hit-testable.
+class _TopFade extends StatelessWidget {
+  const _TopFade({required this.top, required this.shown});
+
+  final double top;
+  final bool shown;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: 0,
+      height: top + 56 + 22,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: shown ? 1 : 0,
+          duration: UmoMotion.expand,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.82, 1],
+                colors: [UmoColors.page, UmoColors.page, Color(0x00EEF1F9)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Plays the light haptic once a pull passes RefreshIndicator's arming point
+/// (a sixth of the viewport).
+class _PullHaptic {
+  double _pull = 0;
+  bool _armed = false;
+
+  void track(ScrollNotification n) {
     final m = n.metrics;
     switch (n) {
       case ScrollStartNotification():
@@ -78,185 +602,6 @@ class _TabRootScaffoldState extends State<TabRootScaffold> {
       _armed = true;
       UmoHaptic.light.play();
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    Widget list = ListView(
-      controller: widget.controller,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(
-        UmoSpace.gutter,
-        top + 56 + 22,
-        UmoSpace.gutter,
-        124,
-      ),
-      children: widget.children,
-    );
-    if (widget.onRefresh != null) {
-      list = RefreshIndicator.adaptive(
-        onRefresh: widget.onRefresh!,
-        edgeOffset: top + 56,
-        child: list,
-      );
-    }
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: UmoPage(
-        child: Material(
-          type: MaterialType.transparency,
-          child: Stack(
-            children: [
-              NotificationListener<ScrollNotification>(
-                onNotification: _onScroll,
-                child: list,
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: top + 56 + 22,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _scrolled ? 1 : 0,
-                    duration: UmoMotion.expand,
-                    child: const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: [0, 0.82, 1],
-                          colors: [
-                            UmoColors.page,
-                            UmoColors.page,
-                            Color(0x00EEF1F9),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: top,
-                child: UmoTopBar(
-                  title: widget.title,
-                  leading: widget.leading,
-                  trailing: widget.trailing,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Layout for a pushed screen: the floating back button, optional actions, a
-/// 34 pt title that scrolls with the content, blocks [spacing] apart, and a
-/// top edge mask so rows fade under the back button. Screens drawn over the
-/// tab bar (Settings, Change password) pass [tabBar] false for a 48 pt bottom.
-class PushedScaffold extends StatelessWidget {
-  const PushedScaffold({
-    super.key,
-    required this.title,
-    required this.children,
-    this.actions = const [],
-    this.subtitle,
-    this.tabBar = true,
-    this.backLabel,
-    this.onBack,
-    this.spacing = UmoSpace.pushedBlock,
-    this.controller,
-  });
-
-  final String title;
-  final String? subtitle;
-  final List<Widget> children;
-  final List<Widget> actions;
-
-  /// Drill-downs keep the tab bar (124 pt bottom room); screens on the root
-  /// navigator cover it (48 pt).
-  final bool tabBar;
-
-  /// "Back to Home"; defaults to "Back".
-  final String? backLabel;
-  final VoidCallback? onBack;
-  final double spacing;
-  final ScrollController? controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    final blocks = [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 6,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: UmoType.largeTitle),
-            ),
-            if (subtitle != null) Text(subtitle!, style: UmoType.meta),
-          ],
-        ),
-      ),
-      ...children,
-    ];
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: UmoColors.page,
-        body: UmoPage(
-          child: Stack(
-            children: [
-              _TopEdgeMask(
-                top: top,
-                child: ListView(
-                  controller: controller,
-                  padding: EdgeInsets.fromLTRB(
-                    UmoSpace.gutter,
-                    top + 60,
-                    UmoSpace.gutter,
-                    tabBar ? 124 : 48,
-                  ),
-                  children: [
-                    for (var i = 0; i < blocks.length; i++) ...[
-                      if (i > 0) SizedBox(height: spacing),
-                      blocks[i],
-                    ],
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 8,
-                right: 8,
-                top: top,
-                height: 56,
-                child: Row(
-                  children: [
-                    // 8 + 6 like the board and AuthScaffold: the circle lines
-                    // up with the title's 20 pt inset.
-                    Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: UmoBackButton(label: backLabel, onTap: onBack),
-                    ),
-                    const Spacer(),
-                    ...actions,
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

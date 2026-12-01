@@ -6,6 +6,8 @@ import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/utils/money.dart';
+import 'package:umo_bars_portal/core/widgets/chips.dart';
+import 'package:umo_bars_portal/core/widgets/hub.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 
 /// Text that changes the Canvas 9 "Figures change" way: the old text fades
@@ -140,6 +142,123 @@ class MoneyText extends StatelessWidget {
       style: style ?? UmoType.amount,
       index: index,
       softWrap: false,
+    );
+  }
+}
+
+/// A record's big amount (Canvas 3 sale total): the currency 17/22 600
+/// #52525B, 6 pt, then the figure 34/41 700 (−0.02 em, tabular) on the same
+/// baseline. The figure changes with the figures motion and never wraps (it
+/// shrinks to fit rather than abbreviate). Read as "RWF 9,500".
+class MoneyHero extends StatelessWidget {
+  const MoneyHero({
+    super.key,
+    required this.amount,
+    this.currency = 'RWF',
+    this.index = 0,
+  });
+
+  final num? amount;
+  final String currency;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: formatMoney(amount, currency: currency),
+      excludeSemantics: true,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          spacing: 6,
+          children: [
+            Text(
+              currency,
+              style: UmoType.bodySemibold.copyWith(
+                color: UmoColors.textSecondary,
+              ),
+            ),
+            ChangingText(
+              formatMoneyFigure(amount),
+              index: index,
+              softWrap: false,
+              style: UmoType.heroAmount.copyWith(letterSpacing: -0.02 * 34),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The record total card (Canvas 3 sale screen): a white card, padding 16,
+/// 10 pt apart: [label] 15/20 #52525B, the [MoneyHero], the [chips] wrapped
+/// 6 apart, then [alert] ("RWF 5,500 still to pay") 15/20 600 #B91C1C. It
+/// resizes smoothly when chips or the alert come and go. One node for screen
+/// readers: "Total, RWF 9,500, Credit, Partially paid, RWF 5,500 still to
+/// pay".
+class TotalCard extends StatelessWidget {
+  const TotalCard({
+    super.key,
+    required this.label,
+    required this.amount,
+    this.currency = 'RWF',
+    this.chips = const [],
+    this.alert,
+  });
+
+  final String label;
+  final num? amount;
+  final String currency;
+  final List<StatusChip> chips;
+  final String? alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final alert = this.alert;
+    return Semantics(
+      container: true,
+      label: [
+        label,
+        formatMoney(amount, currency: currency),
+        for (final chip in chips) chip.label,
+        ?alert,
+      ].join(', '),
+      excludeSemantics: true,
+      child: UmoCard(
+        padding: const EdgeInsets.all(16),
+        child: AnimatedSize(
+          duration: UmoMotion.reduced(context)
+              ? Duration.zero
+              : UmoMotion.expand,
+          curve: UmoMotion.ease,
+          alignment: AlignmentDirectional.topStart,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Text(label, style: UmoType.meta),
+              MoneyHero(amount: amount, currency: currency),
+              if (chips.isNotEmpty)
+                Wrap(spacing: 6, runSpacing: 6, children: chips),
+              if (alert != null)
+                ChangingText(
+                  alert,
+                  index: 1,
+                  style: UmoType.noticeLead.copyWith(
+                    color: UmoColors.danger,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

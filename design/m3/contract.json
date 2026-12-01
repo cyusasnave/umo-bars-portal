@@ -1,0 +1,951 @@
+{
+ "meta": {
+  "milestone": "M3 Orders (Canvas 3)",
+  "written": "2026-12-01",
+  "sources": [
+   "portal = umo-pos-bars-portal at main a583312 (== origin/main). Every 'portal:' file:line is relative to its root. 'portal@560d658^:' = the file as it was just before the 14 Nov 2026 commit 560d658 'Refined orders', which removed Receive payment, Receipt, View details, Edit and Delete from Closed (read with git show 560d658^:<path>).",
+   "core = umo-pos-service origin/main a31d158 (the local HEAD 213d463 is behind; read with git show). 'core:' paths are relative to src/main/java/com/umopos/ unless they start with src/.",
+   "admin = umo-pos-administration origin/main e2f724e. 'admin:' paths are relative to src/main/java/com/umopos/administration/.",
+   "app = umo-bars-portal on feature/orders (M0-M2 merged, 9d098d9). 'app:' paths are relative to lib/.",
+   "Canvas 3 = design/umo-canvas3/project (Main.dc.html logic, Specs.dc.html). Decisions = design/memory/umo-bars-portal-decisions.md (latest statement wins)."
+  ],
+  "scope": "Every call the Orders screens make (Open, Paid, Closed, the details sheet, the sale screen, Receipt, Export, Receive payment) and Clients make, as the portal makes them now or made them before 560d658, plus the Closed filter lookups, the open-tabs count (Home quick action and the Inventory 'Orders · N open' row) and the scope checks. Shared calls already documented in design/m2/contract.json (business-day, route scopes, passcode verify, pagination, error body) are referenced, not repeated."
+ },
+ "conventions": [
+  "Gateway, headers (Authorization, Accept-Language), success envelope {message, data, count?, pagination?, metadata?}, error body {status, error, message} and the pagination object are as in design/m2/contract.json conventions. None of the M3 lists sends metadata, so there are no list totals (api-only rule).",
+  "core serialises with default-property-inclusion NON_NULL (core: src/main/resources/application.yml:35): a null field is OMITTED, never sent as null. Lists built with List.of() (items, payments, loanClaims, attachments) are always present, possibly []. Primitive booleans (isCredit, systemGenerated) are always present.",
+  "Instants on every M3 DTO use TimezoneUtils.DateTimeSerializer: 'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim), NOT ISO-8601 (core: common/utils/TimezoneUtils.java:30, 34-56, 95-106). Applies to SaleDraftResponse.createdOn/settledOn, VoucherResponse.createdOn, LoanPaymentClaimResponse.declaredOn, ClientResponse.createdOn. Parse as a local date-time with no zone; the portal only slices characters 11-16 for the time (portal: components/orders/order-period.ts:38-40).",
+  "Business dates (LocalDate) are 'yyyy-MM-dd': SaleDraftResponse.businessDate, VoucherResponse.date, LoanPaymentClaimResponse.businessDate. Filters businessDateFrom/businessDateTo take the same format, inclusive at both ends.",
+  "Money and quantities are Java BigDecimal written as JSON numbers; they can carry decimals. Parse as num. Ids are UUID strings. Voucher and draft numbers (no, referenceNo, voucherNo) are strings.",
+  "No server-side permission checks: neither core nor admin has @PreAuthorize/hasAuthority/hasRole (git grep on both origin/main finds none). READ/CREATE/UPDATE/DELETE/EXPORT on /orders and /orders/clients are enforced only by the client (portal: proxy.ts:30-46 for READ on the page, components/ui/button.tsx:174-200 and components/global/Authorizer.tsx:63-73 for actions). The app hides what the scopes deny (core/permissions).",
+  "Every list and detail is limited to the user's active business (core: common/service/BusinessService.java:75-85 getActiveBusinessIds). No X-Business-Id header. After a business switch every M3 result changes, so every M3 provider watches activeBusinessIdProvider (app: core/session/active_business.dart:24-36).",
+  "page is 1-based; page < 1 or size < 1 on a core list is a 500 from PageRequest ('Page index must not be less than zero' / 'Page size must not be less than one'). Drafts, sales and products default to size 10. Clients and product categories return EVERY row, unpaged, when page or size is missing. A malformed date or UUID is a 500 carrying Spring's conversion message (core: common/exception/GlobalExceptionHandler.java:34-67 maps every non-ApiException to 500 except @Valid errors, which are 400 with the first field message).",
+  "Search strings: the portal puts search into the URL unencoded (portal: components/table/data-table.tsx:188-190) and refetches on every keystroke (data-table-toolbar.tsx debounce 0 ms). The app sends it through Dio queryParameters (encoded), trimmed (ListParams.toQuery trims), 300 ms after typing stops (Canvas 3 Specs)."
+ ],
+ "endpoints": [
+  {
+   "id": "saleDrafts",
+   "use": "Open tab (status=ORDER_PLACED) and Paid tab (status=BILLED): the rows, search, infinite scroll and the details sheet (each row carries everything the sheet shows). Also the open-tabs counts (see openTabsCount).",
+   "method": "GET",
+   "path": "/core/voucher/sales/draft",
+   "query": {
+    "status": "'ORDER_PLACED' (Open) or 'BILLED' (Paid). Exact, case-sensitive match on the free-text sale_draft.status column (core: voucher/sale_draft/SaleDraftRepository.java:23). The bars app only writes these two (umo-pos-bars-app lib/models/sale_draft.dart:9-12). Omitted: drafts of every status.",
+    "businessDateFrom": "optional 'yyyy-MM-dd', inclusive.",
+    "businessDateTo": "optional 'yyyy-MM-dd', inclusive.",
+    "search": "optional; trimmed server-side, blank ignored. Case-insensitive contains on referenceNo, referenceName, nickname, creatorName, payerName and the attached client's name (core: SaleDraftRepository.java:27-33). Canvas placeholder: 'Search tab, number or server'.",
+    "page": "1-based, default 1.",
+    "size": "default 10. Portal sends 10 (DataTable default, portal: components/table/data-table.tsx:152-153); Canvas 3 loads 20 per page.",
+    "rules": [
+     "Today: send ONLY businessDateTo=T (the business date), so tabs and bills still waiting from earlier nights are listed too (portal: components/orders/order-period.ts:17-28). Every other period sends both ends (order-period.ts:26-27; lib/business-day.ts:252-271). app: core/utils/period.dart businessDateQuery(onlyToForToday: true) / applyTo(businessDate: true, onlyToForToday: true) already implements this.",
+     "A draft whose businessDate is NULL (tab opened before nights were recorded) matches EVERY date filter (core: SaleDraftRepository.java:21, 24-26). It has no businessDate in the JSON and never gets the Earlier day mark.",
+     "Order: businessDate DESC NULLS LAST, then referenceNo DESC compared as TEXT (core: voucher/sale_draft/SaleDraftService.java:105-107). referenceNo is a string ('SD-<n>' when the server numbers it, SaleDraftService.java:490-501, otherwise the terminal's own), so within one night 'SD-9' comes before 'SD-10'. Keep API order (Canvas 3: one list, no day sections) and de-duplicate by id when appending pages.",
+     "No active business: an empty page (SaleDraftService.java:101-104)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored by core)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Sale drafts retrieved successfully', data: SaleDraft[], count: <rows on this page>, pagination} (core: voucher/VoucherController.java:538-549). No metadata.",
+    "fields": {
+     "id": "uuid",
+     "referenceNo": "string, always. The tab number the canvas prints as 'No. 1058'.",
+     "referenceName": "string, omitted when null. The tab's name on the terminal (table, area).",
+     "nickname": "string, omitted when null. Tab title = nickname ?? referenceName (portal: components/orders/draft-orders-table.tsx:138-145; the unmounted modal falls back to referenceNo, order-details-modal.tsx:100-111).",
+     "status": "'ORDER_PLACED' | 'BILLED'",
+     "creatorName": "string, omitted when null: the server's full name when the tab was created (SaleDraftService.java:172-192).",
+     "accountId / accountName": "uuid / ledger name, omitted unless one payment mode was set on the bill.",
+     "clientId / clientName": "omitted unless a client is attached. On a declared credit bill clientName is 'Loan registered to'.",
+     "discount": "number, omitted when never set (null). Treat missing as 0.",
+     "totalAmount": "number, always: sum of items[].totalPrice minus discount, computed by the server (core: voucher/sale_draft/dto/SaleDraftResponse.java:61-67). This is the Open row amount and the 'Bill'.",
+     "description": "string, omitted when null: the comment.",
+     "isCredit": "boolean, always.",
+     "paidAmount": "number, always (column default 0): money received on a credit bill.",
+     "tipAmount": "number, always (default 0).",
+     "payerName": "string, omitted when null: who paid (single payment mode).",
+     "settledBy": "uuid, omitted when null.",
+     "settledOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim); omitted when the bill is not declared. Present = 'Declared', absent = 'Not declared' (portal: draft-orders-table.tsx:209-222).",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim): when the tab was opened (canvas 'Today 20:40'; portal modal 'Opened').",
+     "businessDate": "'yyyy-MM-dd', omitted for legacy tabs: the night the tab belongs to, fixed at its first order.",
+     "items[]": "always, possibly []: {id, name (the VARIANT name only for a variant, else the product name; omitted if neither), productId, productVariantId (omitted for simple products), quantity (number, can be fractional), unit (product unit short name such as 'pc'; omitted when none), unitPrice, totalPrice = quantity x unitPrice (0 when either is null)} (core: voucher/sale_draft/item/dto/SaleDraftItemResponse.java:17-69).",
+     "payments[]": "always; [] unless the bill was split: {id, accountId, accountName, amount, payerName (omitted when null), tipAmount (omitted when null)} (core: voucher/sale_draft/payment/dto/SaleDraftPaymentResponse.java).",
+     "loanClaims[]": "always, [] when none: loan repayments a server took in with this bill, waiting for a manager to confirm (core: SaleDraftService.java:122-137; deleted claims excluded, voucher/loan_claim/LoanPaymentClaimRepository.java:27-28). Each {id, clientId, clientName, accountId, accountName, amount, declaredBy?, declaredOn? ('yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim)), businessDate? ('yyyy-MM-dd'), saleDraftId, payerName?, groupId?, items[] {voucherId, voucherNo, tabName?, amount}} (core: voucher/loan_claim/dto/LoanPaymentClaimResponse.java, LoanPaymentClaimItemResponse.java)."
+    },
+    "portalReads": [
+     "Open columns: No (referenceNo), Date (businessDate + 'Earlier day' badge), Tab (nickname || referenceName || '-'), Items (chips 'qty unit x name = total', first two then '+N more'), Total Amount (totalAmount, with a 'Discount: X' badge when discount > 0), Server (creatorName || '-') (portal: draft-orders-table.tsx:112-168, 201-207, 266-273; order-table-cells.tsx:91-103, 178-227).",
+     "Paid columns: No, Date, Tab, Items, Payment Mode (only when declared: method names joined ', ', 'Credit' badge when isCredit, '+ Loan payment' badge when loan > 0, 'Paid by <payers>' line), Amount (settlementOf.handedOver with an info tooltip breakdown when split, tip, loan or outstanding), Status (Declared / Not declared), Server (draft-orders-table.tsx:170-265).",
+     "The details modal (portal: components/orders/order-details-modal.tsx) is NOT mounted anywhere on a583312 (no import of OrderDetailsModal); Canvas 3's details sheet follows its content: No, Tab (nickname over referenceName), Date + Earlier day, Opened (time), Server, Status, Payment mode + Split/Credit badges, Loan registered to (clientName), Paid by (payers), Comment; items with quantity unit, unit price, total; Discount; Bill/Total amount; Payment table (Bill, Tip +, Loan payment · client + with hints account, paid by, voucherNo · tabName · amount, Paid on the bill and On credit − for credit bills, split parts) and Handed over (order-details-modal.tsx:87-310)."
+    ]
+   },
+   "errors": [
+    "401: missing or expired token.",
+    "500 for page/size < 1 and for a malformed date (Spring conversion message). An unknown status value is not an error: it matches nothing.",
+    "No active business: 200 with an empty page.",
+    "Portal: the DataTable shows DataChecker's red box with error.message in place of the table."
+   ],
+   "portalCalls": [
+    "portal: components/orders/draft-orders-table.tsx:275-299 (DataTable baseUrl '/core/voucher/sales/draft', extraQueryParams {status, ...draftPeriodParams(period, currentBusinessDate)}).",
+    "portal: components/table/data-table.tsx:179-306 builds '?page=&size=&search=<raw>&status=&businessDateFrom=&businessDateTo=' (extraQueryParams are encoded, search is not).",
+    "Period buttons: Today, Yesterday, This week, This month, All (portal: components/orders/order-period.ts:4-10; ToggleDayBook) kept in the URL as ?tab=open|paid|closed&period=... (portal: app/(dashboard)/orders/page.tsx:13-41). Canvas 3 replaces them with Home's period sheet."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:538-549",
+    "core: voucher/sale_draft/SaleDraftService.java:99-137",
+    "core: voucher/sale_draft/SaleDraftRepository.java:21-39",
+    "core: voucher/sale_draft/dto/SaleDraftResponse.java:27-97 (fields 28-54)"
+   ],
+   "permission": "READ on /orders (the portal page check). No other scope on Open or Paid.",
+   "app": "Only the count exists (app: features/home/data/home_requests.dart OpenTabsCountRequest, size 1). MISSING: list request, SaleDraft/Item/Payment/LoanClaim/LoanClaimItem models, a paged provider keyed by (businessId, status, period, search).",
+   "notes": [
+    "Earlier day: businessDate present and < T, compared as 'yyyy-MM-dd' strings (portal: order-period.ts:46-49).",
+    "The rows are the only source for the details sheet; see saleDraftDetail for refreshing one."
+   ]
+  },
+  {
+   "id": "saleDraftDetail",
+   "use": "Optional: refresh one tab or bill while its details sheet is open. Same SaleDraft shape as a list row, loanClaims included.",
+   "method": "GET",
+   "path": "/core/voucher/sales/draft/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Sale draft retrieved successfully', data: SaleDraft} (core: voucher/VoucherController.java:551-556)",
+    "fields": "as saleDrafts.response.fields"
+   },
+   "errors": [
+    "403 'You don't have access to any businesses' (core: voucher/sale_draft/SaleDraftService.java:163-166).",
+    "404 'Sale draft not found or you don't have access to it' (SaleDraftService.java:168-169): also when the tab was closed into a sale or deleted on the POS meanwhile (closing deletes the draft)."
+   ],
+   "portalCalls": [
+    "None. The portal never fetches a single draft."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:551-556",
+    "core: voucher/sale_draft/SaleDraftService.java:118-120, 162-170"
+   ],
+   "permission": "READ on /orders.",
+   "app": "MISSING; not required by Canvas 3 (the sheet can use the row)."
+  },
+  {
+   "id": "closedSales",
+   "use": "Closed tab: the sales list, its search, the filter sheet and its live 'Show N sales' count (size=1), infinite scroll, Export.",
+   "method": "GET",
+   "path": "/core/voucher/sales",
+   "query": {
+    "search": "optional, NOT trimmed server-side. Case-insensitive contains on voucherNo, description, partyName, status name, the sales ledger's name and code, and the payment account's name and code (core: voucher/VoucherRepository.java:129-137). It does NOT cover tabName, creator (server) or the client record's name. Canvas placeholder: 'Search sale number or client'.",
+    "businessDateFrom / businessDateTo": "optional 'yyyy-MM-dd', inclusive, on voucherDate = the sale's business date (VoucherRepository.java:127-128). The portal sets them from the day buttons (useBusinessDateFilter, portal: components/orders/closed-orders.tsx:251; components/table/data-table.tsx:200-216); Today sends from = to = T. A date-range filter replaces them (data-table.tsx:228-281).",
+    "startDate / endDate": "optional java.time.Instant ('2026-11-28T00:00:00Z') on createdOn. Not used by the portal or Canvas 3.",
+    "category": "optional product category NAME; exact, case-insensitive; a sale matches when one of its top-level items is in it (VoucherRepository.java:149-150). SIDE EFFECT: every row then lists only that category's items, and its amount and discount are recomputed for them (discount shared in proportion, 2 decimals) (core: voucher/VoucherService.java:871-943 convertToVoucherResponse with categoryName, 945-974 applyCategoryAmounts; the controller passes category through, VoucherController.java:172-174).",
+    "seller": "optional; case-insensitive contains on the voucher's creatorName (VoucherRepository.java:143). Portal value: the user's 'First Last' from /administration/user.",
+    "paymentMode": "optional; case-insensitive contains on the payment account's ledgerName, or on any receipt's account for split-payment sales (VoucherRepository.java:141-142). Portal value: ledgerName from /core/ledger/sales-accounts. Credit sales carry the debtor ledger as their account, so they only match when that ledger's name contains the text.",
+    "isCreditSale": "optional boolean. true = CREDIT_SALES that were not split; false = SALES or split-payment sales (VoucherRepository.java:139).",
+    "creditPaymentStatus": "optional; case-insensitive CONTAINS on the voucher status name (VoucherRepository.java:144). See gotchas: 'Paid' also matches 'Unpaid' and 'Partially Paid'; 'Pending' matches every cash sale.",
+    "product": "optional; case-insensitive contains on the variant name for products with variants, else on the product name (VoucherRepository.java:146-148). Portal value: variant name or product name.",
+    "client": "optional; contains on the client's name. Not used by the portal or Canvas 3.",
+    "hasDiscount": "optional boolean. Not used by the portal or Canvas 3.",
+    "page": "1-based, default 1.",
+    "size": "default 10 (portal 10, Canvas 3 20; the filter sheet count uses 1).",
+    "rules": [
+     "Every filter is a single value; send one value per key (Spring would join a repeated key with commas).",
+     "Order: voucherDate DESC, createdOn DESC (core: voucher/VoucherService.java:107, 468).",
+     "Both SALES and CREDIT_SALES, never deleted vouchers (VoucherRepository.java:138, 151-152).",
+     "No active business: an empty page (VoucherService.java:464-467)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Sales vouchers retrieved successfully', data: Sale[], count, pagination} (core: voucher/VoucherController.java:140-175). No metadata.",
+    "fields": {
+     "id": "uuid",
+     "no": "string: the sale number ('Sale 1047').",
+     "date": "'yyyy-MM-dd': the business date (voucherDate).",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim): the real sale time.",
+     "type": "'SALES' | 'CREDIT_SALES'. A credit sale paid in full at the till by several methods is reported as 'SALES' (core: voucher/dto/VoucherResponse.java:142).",
+     "status": "'Unpaid' | 'Partially Paid' | 'Paid' ONLY on CREDIT_SALES that were not split; omitted on every other sale (VoucherResponse.java:150-151). English, from l_voucher_status.",
+     "unpaidAmount": "number, present ONLY when > 0 (VoucherResponse.java:159-161).",
+     "amount": "number: the sale total after discount (or the category's share when category is set).",
+     "discount": "number, omitted when null.",
+     "partyName": "string, omitted when null: the party name typed on the sale; for a credit sale the person the loan is registered to.",
+     "account": "string: the payment mode's ledger name; for CREDIT_SALES the debtor ledger; for split sales the distinct receipt accounts joined ', ' (VoucherResponse.java:92-99).",
+     "ledger": "string: the sales ledger's name. Not shown.",
+     "currency": "string currency code ('RWF').",
+     "preview": "string, omitted when none: the receipt PDF's absolute URL (see receiptPdf).",
+     "business": "string: business name. Not shown.",
+     "description": "string, omitted when null: the comment.",
+     "creator": "string, omitted when null: the server's name (creatorName).",
+     "tabName": "string, omitted when null: the tab the sale closed ('TAB-G02' or the tab's name).",
+     "tipAmount / tipRecipient": "from the sale's 'Tip' particular: amount and its description (who received the tip); omitted when there is none (VoucherResponse.java:112-121).",
+     "payerName": "from the 'Paid by' particular's description; omitted when none.",
+     "items[]": "top-level items only (combo components filtered, VoucherResponse.java:101-108): {id, name, code (variant code or product code), productId, productType, productVariantId?, variantName?, quantity, returnedQuantity, unit?, unitPrice, unitCost, margin?, totalPrice, currency, description?, isCombo, parentId?, comboSequence?} (core: voucher/item/dto/VoucherItemResponse.java:23-84). returnedQuantity is set (0 when nothing came back) ONLY on type SALES; CREDIT_SALES never carry it (core: VoucherService.java:976-988). unitCost and margin are cost data the portal never shows: do not show them.",
+     "payments[]": "only on split sales: {id, accountId, account, amount} from the sale's receipts (core: voucher/dto/VoucherPaymentResponse.java). Omitted otherwise.",
+     "attachments[]": "always, normally []: {id, url}.",
+     "particulars": "never on sales (only payment vouchers)."
+    },
+    "portalReads": [
+     "No (+ 'Credit' badge when type CREDIT_SALES, + 'Returned' when every quantity came back, 'Partially Returned' when some did) (portal: components/orders/closed-orders.tsx:50-99).",
+     "Date (date), Tab (tabName || description || '-'), Payment Mode (account || '-'), Items sold (chips), Server (creator || '-') (closed-orders.tsx:100-125, 169-176).",
+     "Total Amount: amount; status chip only on credit sales (Paid green, Partially Paid amber, anything else red); 'Discount: X' badge when discount > 0; 'Unpaid amount: X' only when Partially Paid; a 'Paid with' tooltip listing payments when there are more than one (closed-orders.tsx:126-168; order-table-cells.tsx:178-227)."
+    ]
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1 and for malformed dates (Spring conversion message).",
+    "No active business: 200 with an empty page.",
+    "Portal: Authorizer permission='read' shows the Unauthorized page without READ (closed-orders.tsx:241); a load error shows DataChecker's red box."
+   ],
+   "portalCalls": [
+    "portal: components/orders/closed-orders.tsx:240-262 (DataTable baseUrl '/core/voucher/sales', filters, useBusinessDateFilter, enableExport).",
+    "Filter fields (closed-orders.tsx:179-230): category (select, value = name), seller (select, value = 'First Last'), paymentMode (select, value = ledgerName), isCreditSale (boolean), creditPaymentStatus (select, value = status name), product (select, value = variant or product name), the hidden daybook field and a dateRange.",
+    "Applied filter chips read '<Capitalized key> : <value>' (raw parameter names such as 'Is Credit Sale : true', data-table.tsx:424-433, 701-718); Canvas 3 uses the field's own label instead."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:140-175",
+    "core: voucher/VoucherService.java:448-486 (getSalesVouchers), 871-943, 945-974, 976-988",
+    "core: voucher/VoucherRepository.java:124-167 (findSalesVouchersByBusinessIds)",
+    "core: voucher/dto/VoucherResponse.java:31-163"
+   ],
+   "permission": "READ on /orders. Export needs EXPORT on /orders.",
+   "app": "MISSING: request, Sale/SaleItem/SalePayment/Attachment models, paged provider keyed by (businessId, period, search, filters), and a count provider (same params, page 1 size 1 -> totalElements) for the filter sheet's 'Show N sales'.",
+   "notes": [
+    "Canvas 3's Closed row: P1 tabName (else description) and amount; P2 'Sale <no> · <creator first name> · Credit' or the payment modes; one chip: the credit status or Returned / Partially returned."
+   ]
+  },
+  {
+   "id": "saleDetail",
+   "use": "The sale screen pushed from a Closed row (Canvas 3): totals, chips, details, items, Receipt and Receive payment; also re-read after a payment.",
+   "method": "GET",
+   "path": "/core/voucher/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Voucher retrieved successfully', data: Sale} (core: voucher/VoucherController.java:415-420).",
+    "fields": "Same as closedSales.response.fields, built by getVoucherResponse (core: voucher/VoucherService.java:715-741): items (top-level, returnedQuantity on SALES), attachments, payments on split sales. Never category-trimmed; unpaidAmount comes from the voucher.",
+    "portalReads": [
+     "portal: app/(dashboard)/orders/details/[id]/SalesDetailPage.tsx:141 fetch; 149-153 isCreditSale = type CREDIT_SALES || unpaidAmount > 0 || status present.",
+     "Rows (SalesDetailPage.tsx:241-361), each only when it has a value: Order no., Date (date), Time (createdOn 11-16), Tab (tabName), Server (creator), Loan registered to (partyName, credit only), Payment mode (account), Split payment (payments when more than one: account + amount), Paid by (payerName unless the same name as partyName), Total amount (amount), Discount (> 0), Tip (+ ' · received by <tipRecipient>' unless the same name as creator), Status (status: Paid green, Partially Paid amber, else red), Unpaid amount (CREDIT_SALES and > 0), Comment (description).",
+     "Items (SalesDetailPage.tsx:366-492): name, code, description, quantity + unit, Sold / Partially returned / Returned chip from returnedQuantity, unit price, total price; then total items, total quantity, grand total (amount). Particulars (never for sales) and attachments with view/download (495-639)."
+    ]
+   },
+   "errors": [
+    "404 'Voucher with identifier {id} does not exist in our system' (core: voucher/VoucherService.java:759-763), also for a deleted sale.",
+    "403 'You don't have access to this voucher' (VoucherService.java:765-770): the sale belongs to another business, e.g. after a switch.",
+    "500 for an id that is not a UUID (conversion message)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/orders/details/[id]/page.tsx -> SalesDetailPage.tsx:140-141. The route still exists (permission alias /orders via lib/permissions/path-translations.ts:88) but NOTHING links to it on a583312: the 'View details' menu item went with 560d658 (portal@560d658^: components/orders/closed-orders.tsx:381-392)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:415-420",
+    "core: voucher/VoucherService.java:715-741, 759-773"
+   ],
+   "permission": "READ on /orders.",
+   "app": "MISSING: request + provider keyed by (businessId, id).",
+   "notes": [
+    "Canvas 3 row 'Loan registered to' = partyName (the API sends no client record on a sale). Toast after a payment names partyName.",
+    "Canvas 3's 'Payments so far by <modes>' hint on a partly paid credit sale has NO source: a non-split credit sale's account is the debtor ledger and the API lists no receipts for it (payments[] is split-only). Leave the hint out."
+   ]
+  },
+  {
+   "id": "receiptPdf",
+   "use": "Receipt sheet on the sale screen: show the sale's receipt, Share (system share sheet) and Print (system print).",
+   "method": "GET",
+   "path": "<sale.preview> — an absolute file URL from the storage service, not a gateway path.",
+   "query": "none",
+   "headers": "None. The portal loads it with pdf.js without the Authorization header (portal: components/pos/InvoicePreviewModal.tsx:37-47, 158-166), so it is a public URL. Download it with a plain client, not the API Dio (no bearer token to a foreign host, no refresh-on-401).",
+   "body": "none",
+   "response": {
+    "content": "application/pdf, one page 90 mm wide whose height grows with the item count (core: common/utils/OpenHtmlToPdfUtils.java:36-43).",
+    "made": "Once, when the sale is created: generateSalesReceipt renders the Thymeleaf template 'sales-receipt' (src/main/resources/templates/sales-receipt.html), converts it to PDF, uploads it and stores data.fileUrl as voucher.preview (core: voucher/VoucherService.java:1640-1696; voucher/preview/sales/SalesVoucherPreviewService.java).",
+    "contents": "English labels ('Sales Receipt', 'Subtotal', 'Discount', 'Grand Total', 'Thank You For Your Business'); the invoice number with a barcode, business date and created time, business, client, top-level items, note (description), discount (VoucherService.java:1679-1696). No payment status, so it is not stale after Receive payment (it is not regenerated)."
+   },
+   "errors": [
+    "preview omitted: the portal toasted 'No invoice preview available' (portal@560d658^: components/orders/closed-orders.tsx:158-165); Canvas 3: 'This sale has no receipt yet.'",
+    "Any HTTP/network error comes from the file host, not core (no {status, error, message} body)."
+   ],
+   "portalCalls": [
+    "None on a583312: the Closed actions menu with 'Preview & print receipt' was removed in 560d658. Before: InvoicePreviewModal (react-pdf viewer; Print renders each page to a canvas at 150 DPI sized to the PDF's millimetres and calls window.print()) (portal@560d658^: components/orders/closed-orders.tsx:158-165, 526-533; portal: components/pos/InvoicePreviewModal.tsx:37-147). InvoicePreviewModal is still used for purchases."
+   ],
+   "server": [
+    "core: voucher/VoucherService.java:1640-1696",
+    "core: voucher/preview/sales/SalesVoucherPreviewService.java",
+    "core: common/utils/OpenHtmlToPdfUtils.java:36-43"
+   ],
+   "permission": "None on the server or on the old portal action (any user who can open the sale).",
+   "app": "MISSING. printing + share_plus are already dependencies (pubspec.yaml:29-31). Printed slips stay English (product rule)."
+  },
+  {
+   "id": "payCreditSale",
+   "use": "Receive payment on the sale screen: record money received on an unpaid or partly paid credit sale, after the passcode.",
+   "method": "POST",
+   "path": "/core/voucher/{id}/pay-credit-sale",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "accountId": "uuid, required in practice: the payment mode (a ledger from /core/ledger/sales-accounts).",
+    "amount": "number, required in practice: > 0 and <= what is left (unpaidAmount).",
+    "id": "optional uuid: a client-generated id for the receipt it creates. A retry with the same id returns the sale and does not pay twice (core: voucher/VoucherService.java:603-606). Recommended: a fresh UUID per attempt so a timed-out request can be retried safely.",
+    "paidOn": "optional Instant: when the money was taken offline; the receipt is then dated on that business day. Omit: dated on today's business date (VoucherService.java:608-617).",
+    "validation": "PayCreditSaleRequest carries @NotNull and @DecimalMin(0.01) (core: voucher/dto/request/PayCreditSaleRequest.java:15-27) but the controller has NO @Valid (core: voucher/VoucherController.java:246-253), so they never run; the service checks only what is listed under errors."
+   },
+   "response": {
+    "envelope": "{message: 'Credit sale paid successfully', data: Sale} where data is VoucherResponse.of(sale): base fields only (no items, attachments or payments) (VoucherController.java:251-252; VoucherResponse.java:68-70, 133-163).",
+    "fields": {
+     "status": "now 'Paid' (nothing left) or 'Partially Paid' (VoucherService.java:661-667).",
+     "unpaidAmount": "the new balance; omitted when 0."
+    },
+    "sideEffects": [
+     "Creates a RECEIPT voucher: amount, account = the chosen mode, ledger = the sale's debtor account, description 'Payment for credit sale <no>', client and referenceId = the sale, dated on the current business date (VoucherService.java:633-659).",
+     "Splits the receipt across the sale's categories (transactionCategoryService.allocate, VoucherService.java:656) and lowers sale.unpaidAmount.",
+     "Home's daily report counts it as a credit payment (recouvrement) on that night, and Client loans change."
+    ]
+   },
+   "errors": [
+    "404 'Voucher with identifier {id} does not exist in our system' (core: voucher/VoucherService.java:759-763).",
+    "403 'You don't have access to this voucher' (VoucherService.java:765-770).",
+    "400 'Voucher is not a credit sale' (VoucherService.java:634-637) for type SALES.",
+    "400 'Payment amount must be greater than zero' (VoucherService.java:748-750).",
+    "400 'Payment amount cannot exceed the remaining balance of <remaining>' (VoucherService.java:752-755); <remaining> is the raw BigDecimal ('5500' or '5500.00'). A split-paid credit sale has 0 left, so any amount fails here.",
+    "404 'Ledger with identifier <accountId> does not exist' (VoucherService.java:1386-1391).",
+    "500 when amount is missing (NullPointerException text) or accountId is missing (Spring Data 'The given id must not be null'): check both on the phone.",
+    "500 'Failed to upload the file. …' if the receipt's PDF can't be uploaded (core: common/integration/file/FileIntegrationService.java:43-47); the whole payment is rolled back (@Transactional).",
+    "Not checked by the server: a pending loan-payment claim (the bars app) naming this sale. Paying here first makes that claim's later approval fail with 'Bill <no> now owes <x>, less than the …' (core: voucher/loan_claim/LoanPaymentClaimService.java:167-170). Charged loans (Reports) do check pending claims (voucher/loan_charge/LoanChargeService.java:158-161); this endpoint does not."
+   ],
+   "portalCalls": [
+    "NONE on a583312: no file calls pay-credit-sale; components/pos/PayCreditForm.tsx exists but nothing mounts it (git grep finds only its own file).",
+    "Wired until 560d658 (14 Nov 2026): 'Receive payment' button on Closed rows when type CREDIT_SALES and status is not 'paid' (no scope check) -> PayCreditForm (payment modes from GET /core/ledger/sales-accounts as chips showing ledgerName, value id; amount prefilled from GET /core/voucher/{id}.unpaidAmount; zod: accountId required 'Payment mode is required', amount >= 0.01 'Amount must be greater than 0') -> passcode dialog (POST /auth/passcode/verify/{userId}) -> POST pay-credit-sale with {accountId, amount} -> toast 'Credit order paid successfully!' and revalidate /core/voucher/sales; on error toast error.message (portal@560d658^: components/orders/closed-orders.tsx:72-84, 107-140, 350-371, 545-555; portal: components/pos/PayCreditForm.tsx:18-62).",
+    "Also called by the retail POS (umo-pos-app lib/config/app_config.dart:72-73)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:246-253",
+    "core: voucher/VoucherService.java:599-671, 743-757",
+    "core: voucher/dto/request/PayCreditSaleRequest.java"
+   ],
+   "permission": "None on the server. The old portal button had no scope gate; Canvas 3: shown on credit sales with something left to pay, not scope-gated.",
+   "app": "MISSING. Passcode: reuse core/widgets/passcode/passcode_sheet.dart (confirmWithPasscode / showPasscodeSheet with POST /auth/passcode/verify/{userId}, app: features/auth/data/auth_requests.dart:165-173). No uuid package in pubspec: generate the v4 id another way or add one.",
+   "notes": [
+    "BUILD_PLAN open question 1 said the endpoint was unconfirmed and the action stays hidden. Findings: the endpoint is live on core origin/main, unchanged in shape, and the portal used it until 14 Nov; the portal simply has no button now. Decision needed (see openQuestions)."
+   ]
+  },
+  {
+   "id": "salesAccounts",
+   "use": "Payment mode options: the Closed filter (value = ledgerName) and Receive payment's mode chips (value = id).",
+   "method": "GET",
+   "path": "/core/ledger/sales-accounts",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Normal sales ledger accounts retrieved successfully', data: Ledger[]} (not paged) (core: ledger/LedgerController.java:114-119).",
+    "fields": "The Ledger entity: id, ledgerName, ledgerCode, balance (computed for each ledger on every call), ledgerGroup {…}, business {…}, systemGenerated, BaseEntity audit fields. Read only id and ledgerName (the portal shows no balance here).",
+    "selection": "The active business's ledgers in the Bank accounts, Cash in hand and Deposits groups; when the signed-in USER has allowed ledgers configured, only those (core: ledger/LedgerService.java:235-266)."
+   },
+   "errors": [
+    "401.",
+    "No active business: data []."
+   ],
+   "portalCalls": [
+    "portal: components/orders/closed-orders.tsx:40-42, 194-202 (mapEntityFilterOptions(data, 'ledgerName', 'ledgerName'): value and label = ledgerName, utils/listFilters.ts:14-30).",
+    "portal: components/pos/PayCreditForm.tsx:38-42, 57-62 (value id, label ledgerName)."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:114-119",
+    "core: ledger/LedgerService.java:235-266"
+   ],
+   "permission": "None.",
+   "app": "MISSING (Finance M5 will also use ledger lists). Load once per sheet open; it computes balances server-side."
+  },
+  {
+   "id": "productCategories",
+   "use": "Category options in the Closed filter sheet.",
+   "method": "GET",
+   "path": "/core/product-category",
+   "query": "none (no page/size: every category). Optional search, startDate, endDate, business, kind (PRODUCT default | OTHER_INCOME | ALL), page, size.",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product categories retrieved successfully', data: Category[], count, pagination}",
+    "fields": "id, name, business, ledger, otherIncome, productType, createdOn. Value sent as the category filter = name (portal: utils/listFilters.ts:50-62; closed-orders.tsx:181-186).",
+    "order": "createdOn ASC, then name (core: product/category/ProductCategoryRepository.java:74). Other-income categories are excluded by default (core: product/category/ProductCategoryService.java:73-84)."
+   },
+   "errors": [
+    "401.",
+    "400 'Unknown category kind …' only for a bad kind."
+   ],
+   "portalCalls": [
+    "portal: components/orders/closed-orders.tsx:48"
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:43-65",
+    "core: product/category/ProductCategoryService.java:95-114"
+   ],
+   "permission": "None.",
+   "app": "MISSING (M4 Products will need the same list)."
+  },
+  {
+   "id": "sellers",
+   "use": "Server options in the Closed filter sheet.",
+   "method": "GET",
+   "path": "/administration/user",
+   "query": {
+    "size": "10000 (portal). Optional search, startDate, endDate, business, page. page/size are normalised (no 500)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Users retrieved successfully', data: User[], count, pagination}",
+    "fields": "id, firstName, lastName, username, fullName, email, role[], … Option value = label = '<firstName> <lastName>' trimmed, else username (portal: utils/listFilters.ts:98-114). The server's seller filter is a contains match on the sale's creatorName (the auth user's fullName at sale time).",
+    "selection": "admin fetches every user from the auth service, keeps those assigned to the caller's active business(es) (super administrators get everyone), then pages in memory (admin: common/integration/user/UserIntegrationService.java:264-305; UserIntegrationController.java:55-70). Every assigned user appears, not only servers (the cashier-role helper in listFilters.ts:83-96 is unused)."
+   },
+   "errors": [
+    "401.",
+    "Failures from the auth service surface as admin errors; the portal ignores them (empty option list)."
+   ],
+   "portalCalls": [
+    "portal: components/orders/closed-orders.tsx:43, 188-192"
+   ],
+   "server": [
+    "admin: common/integration/user/UserIntegrationController.java:55-70",
+    "admin: common/integration/user/UserIntegrationService.java:264-305"
+   ],
+   "permission": "None checked; Employees (M7) uses the same list.",
+   "app": "MISSING."
+  },
+  {
+   "id": "voucherStatuses",
+   "use": "Credit payment status options in the Closed filter sheet.",
+   "method": "GET",
+   "path": "/core/lookup/voucher-status",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'VoucherStatus fetched successfully', data: [{id, name}], count} (unpaged) (core: lookup/LookupController.java:71-76).",
+    "values": "Seeded names: Pending, Approved, Rejected, Unpaid, Paid, Partially Paid (src/main/resources/db/migration/V1__initial_db_migration.sql:834-840), in database order. Every new voucher starts 'Pending' (core: voucher/VoucherService.java:147, 1024); credit sales get 'Unpaid', then 'Partially Paid' / 'Paid'."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: components/orders/closed-orders.tsx:44-46, 208-213 (all six names offered, value = label = name, utils/listFilters.ts:65-81)."
+   ],
+   "server": [
+    "core: lookup/LookupController.java:71-76"
+   ],
+   "permission": "None.",
+   "app": "Canvas 3 offers three fixed chips (Paid, Partially paid, Unpaid), so the app can skip this call and send the English names 'Paid', 'Partially Paid', 'Unpaid'. See gotchas for 'Paid'."
+  },
+  {
+   "id": "products",
+   "use": "Product options in the Closed filter (Canvas 3 Specs: picker with search and scan).",
+   "method": "GET",
+   "path": "/core/product",
+   "query": {
+    "portal": "no parameters at all, so page 1 size 10: the portal's Product filter only offers the 10 newest products (core: product/core/ProductController.java:76-106 defaults page 1, size 10; sorted createdOn DESC).",
+    "available": "search (contains on product name or product code only; not barcodes, not variant names: core: product/core/ProductRepository.java:18-23), category (name), brand, type, isAvailableForSale, stockCapacity, missingOpeningStock, startDate, endDate, page, size."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Products retrieved successfully', data: Product[], count, pagination}",
+    "fields": "For the picker: id, name, code, barcode, image, hasVariants, variants[] {id, name, code, barcode} (core: product/core/dto/ProductResponse.java:28-66; product/variant/dto/ProductVariantResponse.java). Filter value: each variant's name for a product with variants, else the product name (portal: utils/listFilters.ts:117-143)."
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1."
+   ],
+   "portalCalls": [
+    "portal: components/orders/closed-orders.tsx:47, 214-219"
+   ],
+   "server": [
+    "core: product/core/ProductController.java:76-106",
+    "core: product/core/service/ProductService.java:204-230"
+   ],
+   "permission": "None.",
+   "app": "MISSING. Scanning: there is no barcode lookup endpoint; match the scanned code on the phone against code/barcode of products and variants already loaded (GET /core/product/selection returns everything unpaged but only products with opening stock). Canvas 3's filter sheet board shows no Product group at all; only its Specs mention it."
+  },
+  {
+   "id": "clientsList",
+   "use": "Clients screen (people button on Orders): list, search, count.",
+   "method": "GET",
+   "path": "/core/client",
+   "query": {
+    "search": "optional. With paging: contains on name, phone, email, tin (core: client/ClientRepository.java:56-66). Without paging the email is NOT searched (ClientRepository.java:68-77).",
+    "startDate / endDate": "optional calendar dates on createdOn in the caller's zone; ignored unless BOTH are sent (ClientRepository.java:57; client/ClientController.java:41-60). Portal only, through its date-range filter; Canvas 3 has none.",
+    "businessName": "optional; not used.",
+    "page / size": "Integers. With BOTH: paged, sorted createdOn DESC (core: common/utils/PaginationUtils.java:13-15). With either missing: EVERY client, unpaged, in no fixed order (client/ClientService.java:63-91)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Clients retrieved successfully', data: Client[], count, pagination}",
+    "fields": {
+     "id": "uuid",
+     "name": "string, always.",
+     "phone / email / address / tin": "strings, each omitted when null. phone is stored as typed (trimmed): '0788452145' or '+250788452145'.",
+     "business": "business name.",
+     "systemGenerated": "boolean, always (Jackson name of ClientResponse.isSystemGenerated, core: client/dto/ClientResponse.java:28). true = made by the system: every business gets a 'Walk In Customer' at creation (src/main/resources/db/migration/V10__loan_charge.sql:79-81), and every sale needs a client (core: voucher/VoucherService.java:1222-1227 looks the clientId up). It is listed like any client but has no Edit and no Delete.",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim)"
+    }
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1.",
+    "No active business: empty."
+   ],
+   "portalCalls": [
+    "portal: components/clients/ClientsUserView.tsx:146-159 (DataTable baseUrl '/core/client', page/size 10, raw search, a date-range filter, per-row activity logs; no Export).",
+    "Columns name, phone, 'TIN Number' (the cell renders the EMAIL by mistake, ClientsUserView.tsx:76-79), email, address; Edit/Delete hidden for systemGenerated rows (98-99).",
+    "Staff (superAdministrator or supportStaff) get ClientsStaffView on the same route, which lists /subscription/customer instead (portal: app/(dashboard)/orders/clients/page.tsx:11-22). The app's staff shell is M8."
+   ],
+   "server": [
+    "core: client/ClientController.java:41-60",
+    "core: client/ClientService.java:63-96",
+    "core: client/ClientRepository.java:28-77"
+   ],
+   "permission": "READ on /orders/clients (portal middleware + Authorizer, clients/page.tsx:17).",
+   "app": "MISSING. Canvas 3 sorts by name: the API cannot (see openQuestions)."
+  },
+  {
+   "id": "clientDetail",
+   "use": "Optional fresh read before editing (the portal prefills its edit form this way).",
+   "method": "GET",
+   "path": "/core/client/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Client retrieved successfully', data: Client}",
+    "fields": "as clientsList"
+   },
+   "errors": [
+    "404 'Client with identifier {id} does not exist in our system' (core: client/ClientService.java:98-103), also for a deleted client.",
+    "403 'You don't have access to this client' (ClientService.java:104-108)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddClientForm.tsx:54-58, 80-88"
+   ],
+   "server": [
+    "core: client/ClientController.java:62-67"
+   ],
+   "permission": "READ on /orders/clients (UPDATE to reach the edit form).",
+   "app": "MISSING; the client sheet can use the list row."
+  },
+  {
+   "id": "clientCreate",
+   "use": "New client form.",
+   "method": "POST",
+   "path": "/core/client",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required: @NotBlank 'Name is required' (core: client/dto/ClientRequest.java:14-15).",
+    "phone": "string, optional on the server: trimmed, blank -> null (core: client/ClientService.java:170-172). The portal requires it and sends it with spaces and hyphens removed, no country code added (portal: utils/phone.ts:28-30, 43; components/forms/shop/AddClientForm.tsx:90-95).",
+    "email": "string, optional: @Email 'Email should be valid' (ClientRequest.java:19-20); an empty string passes and is stored as ''.",
+    "address": "string, optional.",
+    "tin": "string, optional.",
+    "id": "optional uuid. Already used in the same business: the existing client comes back unchanged (idempotent); in another business: 409 (ClientService.java:33-43)."
+   },
+   "response": {
+    "envelope": "{message: 'Client created successfully', data: Client} (core: client/ClientController.java:34-39)"
+   },
+   "errors": [
+    "400 'Name is required' / 'Email should be valid' (@Valid; GlobalExceptionHandler.java:41-45 returns the first message).",
+    "409 'Client with phone <phone> already exists' (ClientService.java:45-48, 174-176): the phone (as sent, trimmed) is unique per business INCLUDING deleted clients (ClientRepository.java:23-24; DB constraint uq_client_business_phone). '0788452145' and '+250788452145' count as different numbers.",
+    "409 'Client with identifier <id> already exists' (ClientService.java:37-40).",
+    "404 'No active business found' when there is none (common/service/BusinessService.java)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddClientForm.tsx:60-66, 97-121: zod name required ('Name is required'), phone required ('Phone number is required') and /^[+]?[\\d\\s-]+$/ ('Phone number can only contain digits, +, spaces, and hyphens'), email/address/tin optional free text (AddClientForm.tsx:21-27; utils/phone.ts:9-21). Success: toast 'Client created successfully!' and close; server error shown under the form (FormError, AddClientForm.tsx:208-214)."
+   ],
+   "server": [
+    "core: client/ClientController.java:34-39",
+    "core: client/ClientService.java:30-61"
+   ],
+   "permission": "CREATE on /orders/clients (portal: DataTable add button, permission 'create', components/table/data-table.tsx:653-660).",
+   "app": "MISSING. Map the 409 phone message to Canvas 3's 'A client with 0788 452 145 already exists.'"
+  },
+  {
+   "id": "clientUpdate",
+   "use": "Edit client form.",
+   "method": "PUT",
+   "path": "/core/client/{id}",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "Same fields as clientCreate. FULL REPLACEMENT: name, phone, email, address and tin are all overwritten from the body, so an omitted optional field is CLEARED (core: client/ClientService.java:121-144). Always send every field.",
+   "response": {
+    "envelope": "{message: 'Client updated successfully', data: Client} (core: client/ClientController.java:69-75)"
+   },
+   "errors": [
+    "403 'This record is system-generated and cannot be modified' (ClientService.java:124-126).",
+    "403 'You don't have access to this client' (ClientService.java:128-131): a client of another of the user's businesses.",
+    "404 / 403 from the lookup (clientDetail).",
+    "409 'Client with phone <phone> already exists' when another client (deleted ones included) has it (ClientService.java:133-136).",
+    "400 'Name is required' / 'Email should be valid'."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddClientForm.tsx:68-78, 97-121 (same schema; toast 'Client updated successfully!')."
+   ],
+   "server": [
+    "core: client/ClientController.java:69-75",
+    "core: client/ClientService.java:121-144"
+   ],
+   "permission": "UPDATE on /orders/clients (portal: ClientsUserView.tsx:102-113). Hidden for systemGenerated.",
+   "app": "MISSING."
+  },
+  {
+   "id": "clientDelete",
+   "use": "Delete client (client sheet), after the passcode.",
+   "method": "DELETE",
+   "path": "/core/client/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Client deleted successfully'} (no data) (core: client/ClientController.java:77-82).",
+    "effect": "SOFT delete: @SQLDelete sets is_deleted (core: client/Client.java:22). Sales keep pointing at the client, so their names stay (Canvas 3: 'Their past sales keep their name.'). The phone stays reserved: creating a client with it later is a 409."
+   },
+   "errors": [
+    "403 'This record is system-generated and cannot be deleted' (core: client/ClientService.java:161-167).",
+    "404 / 403 from the lookup."
+   ],
+   "portalCalls": [
+    "portal: components/clients/ClientsUserView.tsx:25-53, 114-129: trash button (permission 'delete') -> usePassword().toggleModal() opens the passcode dialog (POST /auth/passcode/verify/{userId}, portal: components/authentication/check-password/index.tsx:30-67) -> DELETE -> toast 'Client deleted successfully' or toast error.message."
+   ],
+   "server": [
+    "core: client/ClientController.java:77-82",
+    "core: client/ClientService.java:161-167"
+   ],
+   "permission": "DELETE on /orders/clients. Hidden for systemGenerated.",
+   "app": "MISSING. Passcode via core/widgets/passcode/passcode_sheet.dart."
+  },
+  {
+   "id": "routeScopes",
+   "use": "Gate the Orders row and route, Export, Clients and its actions.",
+   "method": "GET",
+   "path": "/access/resource/alias/scopes",
+   "query": {
+    "alias": "'/orders' or '/orders/clients'"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message, data: string[]} — see design/m2/contract.json routeScopes."
+   },
+   "scopesUsed": {
+    "/orders": [
+     "READ: the Orders page (portal middleware proxy.ts:30-46 on alias /orders; the sale page /orders/details/:id and edit page translate to /orders, lib/permissions/path-translations.ts:87-88). App: the Inventory 'Orders' row, the route, Home's Open tabs action and its count (app: features/home/application/home_controller.dart:36 HomeGates.orders).",
+     "EXPORT: the Export button (portal: components/global/Export.tsx:980 permission 'export' on the current page's alias; button.tsx:186-188).",
+     "UPDATE / DELETE: only the removed Edit and Delete sale actions (Canvas 3 leaves both out).",
+     "Receive payment and Receipt: no scope."
+    ],
+    "/orders/clients": [
+     "READ: the Clients page (proxy.ts + clients/page.tsx:17 Authorizer permission 'read'). '/orders/clients' is a MENU resource under 'orders' (Canvas 8 Resources board).",
+     "CREATE: New client (data-table.tsx:653-660). UPDATE: Edit (ClientsUserView.tsx:110). DELETE: Delete (ClientsUserView.tsx:122).",
+     "VIEW_ACTIVITY_LOGS: the portal's per-row activity logs (data-table.tsx:318-375, showActivityLogs, table 'client'); Canvas 3 leaves them out."
+    ]
+   },
+   "errors": [
+    "See design/m2/contract.json. The portal renders a gated element while the check is pending or failed (Authorizer.tsx:63-67); the app hides it (Can widget)."
+   ],
+   "portalCalls": [
+    "portal: provider/permission.provider.tsx:22-53 (scopes of the current pathname's alias; Button permission and legacy Authorizer use exact upper-case membership)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:94-99 (see M2)."
+   ],
+   "app": "EXISTS: core/permissions/permissions_providers.dart routeScopesProvider(alias), Can widget, Scope constants (core/permissions/menu_resource.dart:3-13)."
+  },
+  {
+   "id": "openTabsCount",
+   "use": "The count on Home's Open tabs quick action and on the Inventory hub's first row 'Orders · N open' (Live app inventory/Main.dc.html:67; decisions: Orders is the first Inventory row with an 'N open' count).",
+   "method": "GET",
+   "path": "/core/voucher/sales/draft",
+   "query": {
+    "status": "ORDER_PLACED",
+    "businessDateTo": "T (only; Orders' Today rule, so earlier nights' open tabs count)",
+    "page": "1",
+    "size": "1"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "fields": {
+     "pagination.totalElements": "the open-tab count. Includes legacy tabs with no businessDate (they match every date filter)."
+    }
+   },
+   "errors": [
+    "As saleDrafts."
+   ],
+   "portalCalls": [
+    "Not on the portal (it has no count); same query as the Open tab's first page (draft-orders-table.tsx:275-285)."
+   ],
+   "server": [
+    "As saleDrafts."
+   ],
+   "permission": "READ on /orders.",
+   "app": "EXISTS: features/home/data/home_requests.dart OpenTabsCountRequest; features/home/application/open_tabs.dart openTabsCountProvider (watches activeBusinessIdProvider, businessDateProvider and READ /orders) and openTabsBadgeProvider (null at 0). M3: the Inventory row reuses the same provider; invalidate it on Orders' pull to refresh. Under Today with no search, the Open list's own pagination.totalElements is the same number."
+  }
+ ],
+ "notUsed": [
+  {
+   "call": "PUT /core/voucher/{id}/sales",
+   "why": "Edit sale. The portal page /orders/edit/[id] (EditSalesForm, needs UPDATE) still exists but nothing links to it since 560d658, and Canvas 3 / the decisions say no Edit. BUILD_PLAN's M3 line 'edit sale (PUT …/sales)' is superseded by the later decision (core: voucher/VoucherController.java:503-510)."
+  },
+  {
+   "call": "DELETE /core/voucher/{id}",
+   "why": "Delete sale, removed in 560d658 (portal@560d658^: components/orders/closed-orders.tsx:86-100, 419-430). Canvas 3: no Delete. Server: 409 'Voucher <no> belongs to a loan charged to an employee. Revert the charge first.' (core: voucher/VoucherService.java:708-713, 832-834)."
+  },
+  {
+   "call": "POST /core/voucher/hold-sale, DELETE /core/voucher/sales/draft/{id}",
+   "why": "Tabs are opened, billed and closed on the POS (Canvas 3: no actions on Open/Paid)."
+  },
+  {
+   "call": "GET /core/voucher/credit-sales, /sales/mine, /credit-sales/mine",
+   "why": "POS lists; the portal's Closed tab uses /core/voucher/sales."
+  },
+  {
+   "call": "GET /audit/activity-log/table/client/record/{id}",
+   "why": "Portal clients activity logs (VIEW_ACTIVITY_LOGS); left out of Canvas 3. The Closed list also had table 'voucher' logs until 560d658."
+  },
+  {
+   "call": "GET /subscription/customer",
+   "why": "Staff variant of /orders/clients (ClientsStaffView); staff use their own shell (M8)."
+  }
+ ],
+ "exports": {
+  "canvas": "Share icon on the Orders header -> 'Export open tabs / bills / sales' sheet: the current tab with its period, search and filters (the sheet subtitle shows period · dates · row count), choose PDF, Excel or CSV, then the system share sheet. No column picker (Canvas 3 Main.dc.html:471-484, 990-1026).",
+  "portal": {
+   "trigger": "Export button in the table toolbar, only with EXPORT on /orders and only when the list is not empty (portal: components/table/elements/data-table-toolbar.tsx:328-337; components/global/Export.tsx:980; components/ui/button.tsx:186-188).",
+   "dialog": "Column checkboxes, default = every column that has an accessorKey (columns defined only by id are not exportable). 'Show all fields' adds the flattened scalar fields of a size=1 sample (arrays skipped; id, createdBy, lastUpdatedBy, lastUpdatedOn, lastDeletedBy, lastDeletedOn, deleted excluded) (Export.tsx:72-80, 123-217, 866-895).",
+   "data": "ONE GET of the list's own URL with size=1000000000 ('All'); search, status, dates and filters are kept, and so is the current page (Export.tsx:64-70, 716-731).",
+   "values": "transformData (Export.tsx:267-485): an array of {quantity, name, totalPrice} becomes '2 pc x Primus = 3,000' items joined ', ' (number toLocaleString); a column whose cell renders plain elements exports their text, badge text included; a cell that renders a component (OrderAmountCell) exports the raw number.",
+   "formats": {
+    "csv": "export-to-csv, one header row of column names, file '<title>.csv' (Export.tsx:487-495).",
+    "excel": "ExcelJS workbook, one sheet 'Sheet1', header row = column names, column width max(len + 2, 12), file '<title>.xlsx' (Export.tsx:497-533).",
+    "pdf": "jsPDF (A4 portrait) + autoTable grid: a leading '#' row-number column, header fill rgb(66, 66, 66), the title at (14, 15) in 15 pt, file '<title>.pdf' (Export.tsx:535-561)."
+   },
+   "fileName": "The DataTable title: 'Open Orders', 'Paid Orders', 'Closed Orders' (translated: portal app/dictionaries/en.json 'open orders' / 'paid orders' / 'closed orders').",
+   "columns": {
+    "open": [
+     "No: referenceNo",
+     "Date: businessDate, followed by ' Earlier day' when older than T",
+     "Tab: nickname || referenceName || '-'",
+     "Items: items as 'qty unit x name = total' joined ', '",
+     "Total Amount: totalAmount (raw number)",
+     "Server: creatorName || '-'"
+    ],
+    "paid": [
+     "No, Date, Tab, Items, Server only. Payment Mode, Amount and Status are id-only columns (draft-orders-table.tsx:170-253), so the portal's Paid export has NO amount, payment mode or declared status."
+    ],
+    "closed": [
+     "No: no, followed by ' Credit' and ' Returned' / ' Partially Returned' badge text when they apply",
+     "Date: date",
+     "Tab: tabName || description || '-'",
+     "Payment Mode: account || '-'",
+     "Items sold: items",
+     "Total Amount: amount (raw number)",
+     "Server: creator || '-'"
+    ]
+   }
+  },
+  "app": [
+   "Build the file on the device from the same list endpoint and params (BUILD_PLAN: pdf, csv, share_plus are already dependencies, pubspec.yaml:29-32; the excel package is not, and clashes with flutter_native_splash per CLAUDE.md, so .xlsx needs another writer or a decision).",
+   "Fetch with page=1 and size = the list's pagination.totalElements (or page through at 100-200), never keeping the current page with a huge size (the portal's bug).",
+   "Values in full ('RWF 1,284,500' rule applies to the PDF; CSV/Excel keep numbers as numbers). Column names and the file name follow the app's language; printed slips are the only English-only output."
+  ]
+ },
+ "clientRules": [
+  {
+   "rule": "settlementOf (Paid rows and the details sheet)",
+   "source": "portal: components/orders/order-period.ts:52-100",
+   "logic": "declared = settledOn present; isCredit = isCredit; rawPaid = isCredit ? paidAmount : totalAmount; received = declared ? clamp(rawPaid, 0, totalAmount) : 0; outstanding = declared && isCredit ? max(totalAmount - received, 0) : 0; tip = declared ? tipAmount : 0; loan = declared ? sum(loanClaims[].amount) : 0; isSplit = payments.length > 1; methods = isSplit ? distinct payments[].accountName in order : [accountName]; payers = distinct payerName(s) (each part's when split) that are not the same name as clientName; handedOver = declared ? received + tip + loan : totalAmount."
+  },
+  {
+   "rule": "Paid amount breakdown",
+   "source": "portal: draft-orders-table.tsx:54-110, 170-199; order-details-modal.tsx:232-310",
+   "logic": "Shown when declared and (split or tip > 0 or loan > 0 or outstanding > 0): Bill = totalAmount; Tip + tip; one 'Loan payment · <clientName>' + amount per claim (hints: accountName, 'Paid by <payerName>' unless same as clientName, '<voucherNo> · <tabName> · <amount>' per item); for credit bills 'Paid on the bill' = received and 'On credit' − outstanding; PAID WITH: each split part accountName with 'Paid by <payerName>' (unless same as clientName) and 'Tip <tipAmount>', amount; total 'Handed over' = handedOver."
+  },
+  {
+   "rule": "Earlier day",
+   "source": "portal: order-period.ts:46-49",
+   "logic": "businessDate present and businessDate < T ('yyyy-MM-dd' string compare). Never for legacy drafts without businessDate."
+  },
+  {
+   "rule": "Declared chip",
+   "source": "portal: draft-orders-table.tsx:209-222",
+   "logic": "settledOn present -> Declared (green) else Not declared (red). Before a bill is declared it has no payment mode (draft-orders-table.tsx:229)."
+  },
+  {
+   "rule": "Return state of a sale",
+   "source": "portal: closed-orders.tsx:50-64; SalesDetailPage.tsx:93-121",
+   "logic": "Over items: total = sum(quantity), returned = sum(returnedQuantity ?? 0): Returned when total > 0 and returned == total; Partially returned when 0 < returned < total. Per item on the sale screen the same with its own quantity. Credit sales never carry returnedQuantity, so they never show it."
+  },
+  {
+   "rule": "Credit status chip on Closed",
+   "source": "portal: order-table-cells.tsx:195-227; closed-orders.tsx:126-146",
+   "logic": "Only when type == 'CREDIT_SALES': status 'Paid' green, 'Partially Paid' amber, anything else (Unpaid, or missing) red. 'Unpaid amount' shows only when Partially Paid and unpaidAmount > 0. Split credit sales come back as SALES without status: no chip."
+  },
+  {
+   "rule": "Receive payment shown",
+   "source": "portal@560d658^: components/orders/closed-orders.tsx:350-357; Canvas 3 Specs",
+   "logic": "type == 'CREDIT_SALES' and status != 'Paid' (portal); Canvas: on a credit sale with something still to pay, i.e. unpaidAmount > 0 (omitted means 0)."
+  },
+  {
+   "rule": "Same person",
+   "source": "portal: order-period.ts:42-44",
+   "logic": "Names compared trimmed and case-insensitive: Paid by is hidden when it equals the client/party name; the tip's 'Received by' is hidden when it equals the server."
+  },
+  {
+   "rule": "Time of day",
+   "source": "portal: order-period.ts:38-40",
+   "logic": "characters 11-16 of a 'yyyy-MM-dd HH:mm:ss' value ('22:48')."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Open Orders",
+   "steps": [
+    "Entry: Inventory hub first row 'Orders · N open' (READ /orders) or Home's Open tabs quick action, both to Routes.orders '/inventory/orders' (app: core/router/app_router.dart:49, 352-356, currently a placeholder) with the Open tab; the tab bar stays on Inventory and the top bar has Back to Inventory and the Clients button (READ /orders/clients).",
+    "T from businessDateProvider (app: core/business_day/business_day_provider.dart); wait for it before the first list call, as Home does.",
+    "One period for the three tabs, Today by default, kept for the session (Canvas 3 Specs).",
+    "Load the current tab's page 1 (size 20). Filter lookups load when the Closed filter sheet first opens (the portal loads them all on mount)."
+   ]
+  },
+  {
+   "name": "Period -> query",
+   "steps": [
+    "Open / Paid, Today: businessDateTo=T only.",
+    "Open / Paid, any other preset or a custom range: businessDateFrom and businessDateTo (inclusive). Legacy drafts without businessDate still appear.",
+    "Closed, every period including Today: businessDateFrom and businessDateTo (Today: both = T).",
+    "Presets come from Home's sheet (app: PeriodPreset.home; This month / This year run to the end of the month / year as on Home). All 'yyyy-MM-dd'."
+   ]
+  },
+  {
+   "name": "Search",
+   "steps": [
+    "300 ms after typing stops, trimmed, encoded, page 1; empty search removes the param.",
+    "Open/Paid cover number, tab name, nickname, server, payer, client; Closed covers sale number, comment, party name, status, ledger/account names and codes (not tab or server). Empty result: keep the query, say what search covers, offer Clear search (Canvas 3)."
+   ]
+  },
+  {
+   "name": "Closed filters",
+   "steps": [
+    "Lookups: GET /core/product-category, /administration/user?size=10000, /core/ledger/sales-accounts, (optionally /core/lookup/voucher-status), products paged with search.",
+    "Chips map to: category=<name>, seller=<'First Last'>, paymentMode=<ledgerName>, isCreditSale=true|false, creditPaymentStatus=<'Paid'|'Partially Paid'|'Unpaid'>, product=<variant or product name>; dates from the period.",
+    "Live count: GET /core/voucher/sales with the draft filters + period + search, page=1&size=1 -> pagination.totalElements ('Show 6 sales'; 0 -> 'No sales match', disabled).",
+    "Apply -> list from page 1. Applied chips use the field's label ('Server: Jean'), Clear all removes every filter."
+   ]
+  },
+  {
+   "name": "Infinite scroll",
+   "steps": [
+    "Next page = pageNumber + 1 while pagination.last is false; request it when the last 5 rows show; de-duplicate by id (new tabs and sales arrive at the top between pages, which can shift rows down a page).",
+    "Pull to refresh reloads page 1 (and invalidates openTabsCountProvider)."
+   ]
+  },
+  {
+   "name": "Open / Paid row -> details sheet",
+   "steps": [
+    "No call: the row carries items, payments, loanClaims and every field the sheet shows.",
+    "Optional refresh while open: GET /core/voucher/sales/draft/{id}; a 404 means the tab was closed or deleted on the POS meanwhile."
+   ]
+  },
+  {
+   "name": "Closed row -> sale screen",
+   "steps": [
+    "GET /core/voucher/{id} (keyed by business + id).",
+    "Receipt: download preview (no auth header), show, Share / Print; no preview -> 'This sale has no receipt yet.'",
+    "Receive payment only when type == 'CREDIT_SALES' and unpaidAmount > 0 (subject to the open question)."
+   ]
+  },
+  {
+   "name": "Receive payment",
+   "steps": [
+    "GET /core/ledger/sales-accounts -> mode chips (id, ledgerName). Amount prefilled with unpaidAmount ('Full balance').",
+    "Phone checks: a mode is picked; 0 < amount <= unpaidAmount ('Enter the amount you received.' / 'That's more than the RWF 5,500 left to pay.').",
+    "Passcode sheet: POST /auth/passcode/verify/{userId} (401 'Invalid passcode' -> shake, 'Wrong passcode. Try again.'; see design/m2/contract.json verifyPasscode for the refresh-and-replay side effect).",
+    "POST /core/voucher/{id}/pay-credit-sale {accountId, amount, id: <new uuid>}.",
+    "200: toast 'Received RWF 5,500 from <partyName>.'; re-read GET /core/voucher/{id} (the response has no items); invalidate the Closed list and its counts, Home's daily report for T, and client loans (M6).",
+    "Error: keep the sheet, show the server message; nothing was recorded (the call is transactional)."
+   ]
+  },
+  {
+   "name": "Clients",
+   "steps": [
+    "List: GET /core/client?page=&size=20&search= (createdOn DESC) or the whole list without page/size to sort by name on the phone (open question).",
+    "New: POST /core/client {name, phone (spaces/hyphens stripped), email, address, tin}; Edit: PUT /core/client/{id} with every field; systemGenerated clients have no Edit/Delete.",
+    "Delete: consequence sheet -> passcode -> DELETE /core/client/{id} -> toast; refresh the list."
+   ]
+  },
+  {
+   "name": "Business switch",
+   "steps": [
+    "Every M3 provider watches activeBusinessIdProvider and businessDateProvider: lists, counts, lookups, sale detail and clients refetch for the new business; an open sale or client from the old business answers 403/404, so pop back to Orders."
+   ]
+  }
+ ],
+ "formatting": [
+  "Money in full with the business currency (activeBusiness.currency.code, app: core/session/active_business.dart currencyCode). The portal's Orders formatter is code + ' ' + amount.toLocaleString() (portal: utils/checkers.ts:44-51), so fractional amounts print with the browser's default up to 3 decimals; the app uses core/utils/money.dart.",
+  "Quantities are numbers that can be fractional: print whole values without decimals and keep the unit the API sends ('2 pc'), as the portal does ('qty unit x name').",
+  "Business date 'yyyy-MM-dd' -> the app's night labels ('Today · Sat 28/11', 'Earlier day · Fri 27/11'); time from createdOn characters 11-16.",
+  "Server literals: status 'Paid' / 'Partially Paid' / 'Unpaid' (map to translated chips: Paid, Partially paid, Unpaid), draft status 'ORDER_PLACED' / 'BILLED' (never shown), type 'SALES' / 'CREDIT_SALES'. Error messages come back in English (core ignores Accept-Language).",
+  "Phones: shown masked on the Clients list ('078•••2145', Canvas 3), as stored elsewhere."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api: ListParams (page, size, search trimmed, businessDateFrom/To, filters with repeated keys, countOnly, nextPage), Paged<T>/Pagination (pageNumber 1-based, last, totalElements), envelope decoders, ApiException family incl. ConflictException (409), ForbiddenException, NotFoundException (core/exception/api_exception.dart).",
+   "core/utils/period.dart: Period, PeriodPreset.home, businessDateQuery(onlyToForToday) and applyTo(businessDate: true, onlyToForToday: true): the Orders date rule.",
+   "core/business_day: businessDateProvider (T) with rollover.",
+   "features/home: OpenTabsCountRequest, HomeRepository.openTabsCount, openTabsCountProvider / openTabsBadgeProvider (READ /orders gate).",
+   "core/permissions: routeScopesProvider(alias), Can, Scope constants.",
+   "core/widgets: passcode sheet (confirmWithPasscode, showPasscodeSheet + PasscodeCheck), PagedList + LoadingMoreRow, AsyncBody, chips, rows, umo_sheet, toast, umo_alert, date picker + PeriodButton, state views.",
+   "features/auth/data/auth_requests.dart:165-173 VerifyPasscodeRequest.",
+   "Routes.orders '/inventory/orders' (placeholder) under the Inventory branch.",
+   "pubspec: share_plus, pdf, printing, csv, mobile_scanner."
+  ],
+  "missing": [
+   "features/orders/data: models SaleDraft (+ SaleDraftItem, SaleDraftPayment, LoanClaim, LoanClaimItem), Sale (+ SaleItem, SalePayment, Attachment), Client, PaymentMode (Ledger id + ledgerName), Category, Seller, ProductOption (+ variants); requests for every endpoint above; an OrdersRepository with the same retry rule as HomeRepository (connection errors only).",
+   "Providers: drafts paged (businessId, status, period, search), sales paged (businessId, period, search, filters), sales count (size 1) for the filter sheet, sale detail, filter lookups, payment modes, clients paged/unpaged + create/update/delete, pay credit sale.",
+   "Receipt download (plain HTTP client), viewer, share and print.",
+   "Export builder (PDF, CSV; Excel writer undecided) + share sheet.",
+   "A UUID v4 generator for pay-credit-sale idempotency (no uuid package).",
+   "Invalidations after Receive payment (sale detail, Closed list and counts, Home daily report) and on Orders pull to refresh (openTabsCountProvider)."
+  ]
+ },
+ "gotchas": [
+  "RECEIVE PAYMENT: the portal on a583312 does not wire pay-credit-sale (PayCreditForm.tsx is orphaned), but the endpoint is live on core origin/main and the portal's Closed tab used it until 560d658 (14 Nov 2026), together with View details, Edit, Delete and 'Preview & print receipt'. The same commit removed every Closed action, so the sale screen, Receipt and Receive payment in Canvas 3 all come from the pre-14-Nov portal (or from unmounted components), not from what the portal shows today.",
+  "creditPaymentStatus is a case-insensitive CONTAINS match (core: voucher/VoucherRepository.java:144): 'Paid' also returns 'Unpaid' and 'Partially Paid' sales, so the 'Paid' chip (and its Show N count) returns every credit sale. 'Partially Paid' and 'Unpaid' are exact in practice. The portal's option list also offers 'Pending', 'Approved', 'Rejected'; 'Pending' matches every ordinary sale because all vouchers start Pending (VoucherService.java:147).",
+  "The category filter does not just filter: each matching sale's items, amount and discount are cut down to that category (VoucherService.java:945-974), so a filtered row shows less than the sale's real total, while GET /core/voucher/{id} shows the full sale.",
+  "pay-credit-sale has no @Valid: a missing amount or accountId is a 500 with a Java message, not a 400. Validate on the phone. The 'more than remaining' message prints the raw BigDecimal ('5500.00').",
+  "pay-credit-sale's response is the bare voucher (no items, attachments, payments); unpaidAmount is omitted at 0. Re-read GET /core/voucher/{id} after paying.",
+  "pay-credit-sale ignores pending loan-payment claims from the bars app; paying here first makes that claim's approval fail later ('Bill X now owes Y, less than the …').",
+  "Instants come as 'yyyy-MM-dd HH:mm:ss' in the CALLER's zone (JWT timezone), not ISO-8601 with an offset.",
+  "Drafts without a businessDate match every period filter; drafts sort by referenceNo as text inside a night.",
+  "Split-paid credit sales come back as type 'SALES' without status; credit sales never report returnedQuantity (VoucherResponse.java:142, 150-151; VoucherService.java:976-980). Canvas 3 lists both as 'reported, not fixed'.",
+  "Non-split credit sales list no prior payments: 'Payments so far by …' (Canvas 3 SaleCredit) has no data source.",
+  "The portal's Product filter calls GET /core/product with no size, so it only offers the 10 newest products; product search covers name and code, not barcodes or variant names; there is no barcode lookup endpoint.",
+  "paymentMode and seller are contains matches: 'Cash' also matches 'Petty Cash', 'Jean' matches 'Jean Bosco' and 'Jeanne'.",
+  "Clients: the paged list is sorted createdOn DESC with no sort parameter; unpaged (page or size missing) returns everything in no fixed order and does not search email.",
+  "Clients: PUT replaces every field (an omitted optional field is cleared); delete is soft and the deleted client's phone stays reserved (409 on re-create); the phone is compared as typed, so '0788…' and '+250788…' are different numbers to the server.",
+  "Clients: the portal requires a phone (regex digits, +, spaces, hyphens); the server does not. Canvas 3's 'Enter all 10 digits' rule is stricter than both and would reject existing '+250…' numbers on edit.",
+  "The portal's Clients table shows the email under 'TIN Number' (ClientsUserView.tsx:76-79).",
+  "The portal's Export keeps the current page while asking for size=1000000000, so exporting from page 2 or later of a table exports nothing (Export.tsx:725-731).",
+  "The portal's Paid export has no amount, payment mode or declared status (those columns are id-only).",
+  "No server-side scope enforcement anywhere in core/admin: the app must hide Export, New/Edit/Delete client and the Orders row itself.",
+  "GET /core/ledger/sales-accounts computes a balance for every ledger on each call and is limited to the user's allowed ledgers when the business configured any for that user.",
+  "Search is not trimmed by the sales endpoint (drafts are); the app trims."
+ ],
+ "openQuestions": [
+  "Receive payment: build it in M3 (endpoint confirmed live, used by the portal until 14 Nov, approved on Canvas 3) or keep it hidden as BUILD_PLAN open question 1 says until the backend team confirms? Recommended: build it, with the passcode and a client-generated id.",
+  "Credit payment status 'Paid' over-matches (contains). Options: (a) keep the chip and accept that it returns every credit sale, (b) drop the 'Paid' chip and keep Partially paid / Unpaid, (c) report to the backend (exact match) and decide after. Recommended: (c) with (b) meanwhile.",
+  "Receipt and the sale screen: the current portal shows neither (removed 14 Nov); Canvas 3 approved both. Confirm they stay (they are read-only and use existing data).",
+  "Product filter: Canvas 3's filter sheet board has no Product group, only its Specs list it. Include it (paged search on GET /core/product, client-side barcode match) or leave it out?",
+  "Clients order: Canvas 3 sorts by name; the API sorts by newest. Fetch every client unpaged and sort on the phone (fine for a bar's client list), or show API order?",
+  "Client phone rule: the canvas's 10-digit rule vs the portal's looser rule and existing '+250…' numbers. Recommended: accept the portal's rule on edit, suggest the 10-digit format on new clients.",
+  "Paid export: copy the portal (no amount, mode or status) or export what the Paid row shows (handed over, payment modes, Declared)?",
+  "Excel export: the excel package clashes with flutter_native_splash; write .xlsx another way or offer PDF and CSV only?",
+  "Inventory 'Orders · N open' at 0 open tabs: hide the count or show '0 open'? (Home's badge hides at 0.)"
+ ]
+}

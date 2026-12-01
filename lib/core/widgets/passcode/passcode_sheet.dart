@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
@@ -36,29 +39,66 @@ Future<bool> confirmWithPasscode(
 }) async {
   final check =
       verify ??
-      _serverVerify(ProviderScope.containerOf(context, listen: false));
+      _serverVerify(ProviderScope.containerOf(context, listen: false).read);
   final confirmed = await showPasscodeSheet<bool>(
     context,
     title: title,
     subtitle: message,
     onForgot: onForgot,
-    onSubmit: (passcode) async {
-      try {
-        await check(passcode);
-        return const PasscodeCheck.accepted(true);
-      } on AuthFailure catch (failure) {
-        return switch (failure) {
-          NetworkFailure() => const PasscodeCheck.offline(),
-          WrongPasscodeFailure(:final message) => PasscodeCheck.wrong(
-            _unknownServerText(message),
-          ),
-          _ => PasscodeCheck.failed(failure.message),
-        };
-      }
-    },
+    onSubmit: (passcode) async =>
+        await _refusal<bool>(check, passcode) ??
+        const PasscodeCheck.accepted(true),
   );
   return confirmed ?? false;
 }
+
+/// Verifies [passcode] (POST /auth/passcode/verify/{userId}) and, once it is
+/// right, runs [action] in the same sheet, for a [showPasscodeSheet]
+/// `onSubmit`. A wrong passcode, no connection or a refused check come back
+/// as [PasscodeCheck.wrong] / [PasscodeCheck.offline] /
+/// [PasscodeCheck.failed] without running [action]. [action] maps its own
+/// errors ([PasscodeCheck.failed] with the message to show under the dots),
+/// so refusals stay in the sheet.
+///
+/// The busy line reads the sheet's own label ("Checking your passcode" by
+/// default) while the passcode is checked, then [busyLabel] ("Deleting")
+/// while [action] runs.
+Future<PasscodeCheck<T>> verifyPasscodeThen<T>(
+  WidgetRef ref,
+  String passcode,
+  Future<PasscodeCheck<T>> Function() action, {
+  String? busyLabel,
+}) async {
+  final refusal = await _refusal<T>(_serverVerify(ref.read), passcode);
+  if (refusal != null) return refusal;
+  if (busyLabel != null) {
+    (Zone.current[_busyLabelSetter] as ValueChanged<String>?)?.call(busyLabel);
+  }
+  return action();
+}
+
+/// Null when [check] accepts [passcode], else why not.
+Future<PasscodeCheck<T>?> _refusal<T>(
+  Future<void> Function(String passcode) check,
+  String passcode,
+) async {
+  try {
+    await check(passcode);
+    return null;
+  } on AuthFailure catch (failure) {
+    return switch (failure) {
+      NetworkFailure() => PasscodeCheck<T>.offline(),
+      WrongPasscodeFailure(:final message) => PasscodeCheck<T>.wrong(
+        _unknownServerText(message),
+      ),
+      _ => PasscodeCheck<T>.failed(failure.message),
+    };
+  }
+}
+
+/// The zone key under which a passcode sheet's submit lets
+/// [verifyPasscodeThen] switch its busy line once the passcode is accepted.
+final _busyLabelSetter = Object();
 
 /// The outcome of one passcode entry on [showPasscodeSheet].
 sealed class PasscodeCheck<T> {
@@ -329,6 +369,11 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
   final _pad = PasscodePadController();
   String? _error;
   bool _busy = false;
+  String? _actionLabel;
+
+  void _setActionLabel(String label) {
+    if (mounted && _busy) setState(() => _actionLabel = label);
+  }
 
   @override
   void dispose() {
@@ -340,11 +385,15 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
     if (_busy) return;
     setState(() {
       _busy = true;
+      _actionLabel = null;
       _error = null;
     });
     PasscodeCheck<T> check;
     try {
-      check = await widget.onSubmit(passcode);
+      check = await runZoned(
+        () => widget.onSubmit(passcode),
+        zoneValues: {_busyLabelSetter: _setActionLabel},
+      );
     } catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
@@ -361,25 +410,33 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
       case PasscodeAccepted(:final value):
         // Keys stay off while the sheet closes.
         UmoHaptic.success.play();
-        if (ModalRoute.of(context)?.isCurrent ?? false) {
+        final route = ModalRoute.of(context);
+        if (route == null) return;
+        if (route.isCurrent) {
           Navigator.of(context).pop(value);
+        } else {
+          // Covered (e.g. by "Still there?"): close it underneath.
+          route.navigator?.removeRoute(route, value);
         }
       case PasscodeWrong(:final message):
         _pad.reject();
         setState(() {
           _busy = false;
+          _actionLabel = null;
           _error = message ?? l10n.passcodeWrong;
         });
       case PasscodeOffline(:final message):
         _pad.clear();
         setState(() {
           _busy = false;
+          _actionLabel = null;
           _error = message ?? l10n.unlockNoConnectionBody;
         });
       case PasscodeFailed(:final message):
         _pad.clear();
         setState(() {
           _busy = false;
+          _actionLabel = null;
           _error = message ?? l10n.errorBody;
         });
     }
@@ -392,30 +449,37 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
 
   @override
   Widget build(BuildContext context) {
-    return PasscodeSheetContent(
-      title: widget.title,
-      subtitle: widget.subtitle,
-      controller: _pad,
-      onCompleted: _submit,
-      onDigit: () {
-        if (_error != null) setState(() => _error = null);
-      },
-      error: _error,
-      busyLabel: _busy ? widget.busyLabel ?? context.l10n.unlockChecking : null,
-      onForgot: widget.onForgot == null ? null : _forgot,
+    // The scrim, a swipe and Back can't close it mid-check or mid-action,
+    // so a delete never lands unseen.
+    return PopScope(
+      canPop: !_busy,
+      child: PasscodeSheetContent(
+        title: widget.title,
+        subtitle: widget.subtitle,
+        controller: _pad,
+        onCompleted: _submit,
+        onDigit: () {
+          if (_error != null) setState(() => _error = null);
+        },
+        error: _error,
+        busyLabel: _busy
+            ? _actionLabel ?? widget.busyLabel ?? context.l10n.unlockChecking
+            : null,
+        onForgot: widget.onForgot == null ? null : _forgot,
+      ),
     );
   }
 }
 
-Future<void> Function(String) _serverVerify(ProviderContainer container) =>
-    (passcode) async {
-      // The id from the cached profile (logged-in-user), not the JWT.
-      final userId = container.read(sessionControllerProvider).profile?.userId;
-      if (userId == null || userId.isEmpty) throw const OtherFailure();
-      await container
-          .read(authRepositoryProvider)
-          .verifyPasscode(userId: userId, passcode: passcode);
-    };
+typedef _Read = T Function<T>(ProviderListenable<T> provider);
+
+Future<void> Function(String) _serverVerify(_Read read) => (passcode) async {
+  // The id from the cached profile (logged-in-user), not the JWT.
+  final userId = read(sessionControllerProvider).profile?.userId;
+  if (userId == null || userId.isEmpty) throw const OtherFailure();
+  await read(authRepositoryProvider)
+      .verifyPasscode(userId: userId, passcode: passcode);
+};
 
 /// The server's English "Invalid passcode" becomes the app's own wording;
 /// anything else it says is shown as sent.

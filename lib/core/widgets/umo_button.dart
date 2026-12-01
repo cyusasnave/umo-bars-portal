@@ -49,6 +49,23 @@ class UmoButton extends StatelessWidget {
     this.semanticLabel,
   });
 
+  /// The action on a list's empty or no-results card ("Clear search", "Try
+  /// last 7 days"): tinted, 48 pt, radius 12, hugging its label. The boards
+  /// draw a 44 pt pill; the owner's rules want 48 pt and no full rounding.
+  const UmoButton.emptyAction({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.semanticLabel,
+  }) : kind = UmoButtonKind.tinted,
+       size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       icon = null,
+       trailingIcon = null,
+       expand = false,
+       radius = UmoRadius.emptyButton;
+
   final String label;
   final VoidCallback? onPressed;
   final UmoButtonKind kind;
@@ -330,6 +347,47 @@ class UmoDestructiveLink extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A bare icon action (Canvas 3 ".ibtn", Export): a 44 pt drawing with no
+/// fill, [icon] 24 pt blue by default, pressed 0.95, inside a 48 pt target.
+/// The glyph sits 12 pt inside the box; the board lines it up with the
+/// gutter (margin-right −10 on the 44 pt drawing), so lay the box out 12 pt
+/// past the content edge where the row allows it.
+class UmoIconButton extends StatelessWidget {
+  const UmoIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color = UmoColors.primary,
+    this.size = 24,
+  });
+
+  final IconData icon;
+
+  /// "Export sales".
+  final String label;
+  final VoidCallback onTap;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      scale: 0.95,
+      haptic: UmoHaptic.light,
+      semanticLabel: label,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: Icon(icon, size: size, color: color),
         ),
       ),
     );

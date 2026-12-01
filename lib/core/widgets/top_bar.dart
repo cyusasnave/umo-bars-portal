@@ -101,15 +101,51 @@ class UmoCircleButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.count,
-  });
+  }) : _compact = false;
+
+  /// The pushed-bar action of Canvases 4–8 (Clients' "+ New client"): a
+  /// 44 pt white circle with the same shadow and a 22 pt #09090B glyph,
+  /// pressed 0.94, inside a 48 pt target. No badge.
+  const UmoCircleButton.compact({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  }) : count = null,
+       _compact = true;
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final int? count;
+  final bool _compact;
 
   @override
   Widget build(BuildContext context) {
+    if (_compact) {
+      return Pressable(
+        onTap: onTap,
+        scale: 0.94,
+        haptic: UmoHaptic.light,
+        semanticLabel: label,
+        excludeSemantics: true,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Center(
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: UmoColors.surface,
+                shape: BoxShape.circle,
+                boxShadow: UmoShadow.circleButton,
+              ),
+              child: Icon(icon, size: 22, color: UmoColors.text),
+            ),
+          ),
+        ),
+      );
+    }
     return Pressable(
       onTap: onTap,
       scale: 0.95,

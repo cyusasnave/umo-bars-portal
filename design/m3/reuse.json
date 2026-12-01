@@ -1,0 +1,634 @@
+{
+ "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal",
+ "readFrom": "feature/orders at 9d098d9, the same commit as origin/main ('M2: Home and Settings (#2)'). Paths below are relative to root. Nothing exists yet under lib/features/orders or lib/features/clients. /inventory/orders is a PlaceholderPushed with the hard-coded English title 'Orders'. Inventory's root is PlaceholderInventoryRoot with one HubList row 'Orders' (hard-coded, no count, no gate).",
+ "designSources": [
+  "design/umo-live/project/orders/Main.dc.html: the latest Orders prototype. It matches umo-canvas3/project/Main.dc.html except that the back button and tab bar are links. Its CSS has late overrides, and the LAST rule wins: .card (r20 + ring .04 + 0 2 4 .04 + 0 8 24 .07, i.e. UmoShadow.card), .search/.sqbtn/.gbtn (ring .04 + 0 4 14 .07, i.e. UmoShadow.field; .gbtn.on has NO blue edge, only the count badge), .ot (row title 500), .wbtn (48 pt, 0 3 10 .12, i.e. UmoCircleButton), .btab (BK bar).",
+  "design/umo-canvas3/project/Specs.dc.html. Some lines predate later decisions: 'custom range on the phone's own date picker' was replaced by the shared wheels (29/11); 'Orders is selected' in the tab bar became Inventory selected (29/11).",
+  "The 24 state boards (List*, Sheet*, Sale*, Clients) dc-import Main with the props tab, variant, openSheet, screen and item.",
+  "design/umo-canvas0/project/{Selection, Rows, Fields, SheetFilter, SheetPicker, SheetSpec}.dc.html, design/umo-canvas0/project/app.css",
+  "design/umo-canvas9/project/Spec.dc.html: Segment tabs 250 ms, Chips 150 ms, Search results 300 ms debounce + 150 ms fade, Row leaves a list 250 ms, New items arrive, Large title, Money saved, Passcode confirm, Badges.",
+  "umo-pos-bars-portal origin/main a583312 (read with git show):",
+  "- components/global/Export.tsx: CSV via export-to-csv; Excel via ExcelJS, one sheet 'Sheet1' with a header row; PDF via jsPDF autotable, a grid with a '#' column and the file name as title. It fetches everything with size=1000000000, and its button needs permission='export'.",
+  "- components/orders/closed-orders.tsx: where the filter options come from (/core/ledger/sales-accounts, /administration/user?size=10000, /core/lookup/voucher-status, /core/product, /core/product-category).",
+  "- app/(dashboard)/orders/details/[id]/SalesDetailPage.tsx: `preview` is typed but never rendered.",
+  "umo-pos-service origin/main: VoucherController.java:246 has POST /core/voucher/{id}/pay-credit-sale.",
+  "Rendered and deleted afterwards: Closed with filters, the filter sheet, a credit sale, Receipt, Export, Receive payment, the client form, Clients, Paid."
+ ],
+ "widgets": [
+  {
+   "name": "Design tokens: UmoColors, UmoRadius, UmoSpace, UmoShadow",
+   "file": "lib/core/theme/tokens.dart",
+   "publicApi": "UmoColors: page #EEF1F9, surface, surfacePressed/tile #F4F4F5, text #09090B, textSecondary #52525B, textTertiary #71717A, chevron #A1A1AA, hairline #E4E4E7, grabber #D4D4D8, closeDisc, primary #2563EB, primaryPressed #1D4ED8, primarySubtle #EFF6FF, disabledFill/Text, danger #B91C1C (+Subtle #FEF2F2), success #166534 (+Subtle #ECFDF3), warning #92400E (+Subtle #FFFBEB), destructive #DC2626, badgeRed, glyphGreen #15803D, glyphAmber #B45309, profileAvatar #DBEAFE / profileInitials #1D4ED8, scrim, toast. UmoRadius: card 20, sheet 28, button 16, field 16, search 12, tile 10, chip 11, compactButton 14, pill 20, presetTile 14, rangeCard 16, datePill 8, notice 12, alert 20, toast 16. UmoSpace: 4/8/12/16/24/32, gutter 16, titleToCard 14, headerToCard 8, section 32, pushedBlock 20, sheetBottom 34. UmoShadow: card, field (the search field's and filter button's shadow), circleButton, tabBar, sheet, toast, alert, backButton.",
+   "implements": "Canvas 3 page, cards, search field, filter button, sheets, toasts",
+   "fidelity": "Page, card, search and filter-button shadows, sheet and toast match the final Canvas 3 CSS exactly. The discount amber (#B45309 = glyphAmber), the tip and loan-payment green (#166534 = success) and the on-credit red (#B91C1C = danger) all exist.",
+   "gaps": [
+    "Status tints in Canvas 3 Specs: Paid and Declared are #166534 on #F0FDF4. successSubtle is #ECFDF3 (Home's figure tile). Partially paid and Earlier day are #92400E on #FFFBEB. The token exists (UmoColors.warning), but StatusChip's warning tone draws #B45309.",
+    "Not present: the applied filter chip ring #BFDBFE; the receipt slip's radius 6 and shadow ring #E4E4E7 + 0 6 20 rgba(9,9,11,.08); the option chip radius 20 (Canvas 3 .opt is a full pill); the applied chip radius 10; the text-tab indicator (3 pt, radius 3 3 0 0, inset 20).",
+    "No token for the 10 pt gap between the two buttons of a sale's bottom bar or the receipt sheet's Share/Print pair (Canvas 3 uses 10; quick actions use 4/8)."
+   ],
+   "reuseAdvice": "Keep. Add statusGreenSubtle #F0FDF4 (or confirm ECFDF3 is close enough), filterChipRing #BFDBFE, slip radius/shadow, and optionChip 20 / appliedChip 10 radii. A screen should never carry a literal."
+  },
+  {
+   "name": "Text styles: UmoType",
+   "file": "lib/core/theme/type.dart",
+   "publicApi": "largeTitle 34/41 700 (sale 'Sale 1047', 'Clients'), screenTitle 19/24 600 (Orders bar title), cardTitle/sheetTitle 20/25 600 (sheet titles, empty and offline titles), keypadTitle 22/28 700, body 17/22, bodyStrong 17/22 500 (row titles), bodySemibold, amount 17/22 600 tabular, meta/metaTabular 15/20 #52525B, heroAmount 34/41 700 tabular, breakdownTotal 28/34, sectionHeader 13/18 600, sectionHeaderCaps 12/18 600 +0.06em, footnote 13/18 #52525B tabular (line hints 'qty × price', 'Loading more'), chip 12/16 600, button 17/22 600, compactButton 15/20 600, link 15/20 600 blue ('Clear all'), period 17/22 600 blue.",
+   "implements": "Every Canvas 3 text except the ones listed in gaps",
+   "fidelity": "Row title (500), meta, amount, kv label/value (body with textSecondary), the caps section headers, line hints, sheet titles and the period button all match the final CSS.",
+   "gaps": [
+    "No text-tab style: 16/20 500 #52525B, selected 600 #2563EB (.gseg; UmoType.tab is the 12/14 tab-bar label).",
+    "heroAmount has no -0.02em tracking (the sale total and the receive amount use it), and there is no 17/22 600 #52525B currency prefix ('RWF' before the 34 pt figure).",
+    "Missing: amount-field styles (label 13/18 600 #52525B, 'RWF' 20/25 600 #52525B, value 34/41 700 -0.02em); option chip 15/20 500 (600 when on); applied chip 15/20 600 #1D4ED8; sheet header action 17/500 ('Clear all', #A1A1AA when empty, blue otherwise); receipt slip 13/19 tabular and its 15/20 700 business name; comment 17/24 (= bodyParagraph, which exists).",
+    "The empty-card title is 20/25 600 (cardTitle). StateCardVariant.empty uses Home's 17/22."
+   ],
+   "reuseAdvice": "Keep. Add textTab, heroAmount tracking (or a moneyHero pair), the amount-field trio, optionChip, appliedChip and sheetAction. Receipt slip styles stay inside the receipt renderer, which is English-only and printed."
+  },
+  {
+   "name": "Motion and haptics: UmoMotion, UmoHaptic",
+   "file": "lib/core/theme/motion.dart, lib/core/theme/haptics.dart",
+   "publicApi": "press 100, select 150, expand 200, close 250, push 300, sheetOpen 350, checkDraw 400, skeletonPulse 1200, toastHold 2800, toastFade 200, tabOut/tabIn/tabRise, figureOut/In/Shift, stagger 30 (max 6), rowRise 6, badgePop 250, shake 380, ease/easeIn/spring, reduced(context), of(context, d). UmoHaptic.selection/light/success/warning/error.",
+   "implements": "Canvas 9 moments used by Orders",
+   "fidelity": "Chips (150 = select), Row leaves a list (250 = close), Money saved check (400 = checkDraw), Badges, Toast, First load stagger and Passcode confirm are all covered.",
+   "gaps": [
+    "No named token for the segment underline slide (250 ms ease; close has the same value but a different meaning), the search debounce (300 ms), the 'N new orders' pill (250 ms) or its row glow (fades over 1.2 s)."
+   ],
+   "reuseAdvice": "Keep. Add segmentSlide 250 and searchDebounce 300 when the widgets that use them land."
+  },
+  {
+   "name": "UmoTabShell, UmoTab, TabStackObserver",
+   "file": "lib/core/widgets/tab_shell.dart",
+   "publicApi": "UmoTabShell({navigationShell, tabs, observers}); UmoTab({icon, label, visible}); TabStackObserver tracks the top route's primary scroll controller. The first tap on the current tab scrolls to the top; the next pops to the root.",
+   "implements": "BK tab bar with Inventory selected while Orders shows (Orders is a child route of the Inventory branch)",
+   "fidelity": "Orders is pushed inside the Inventory branch, so the bar keeps Inventory selected, as the decisions require. Re-tapping Inventory scrolls Orders to the top only if its scrollable uses the route's primary controller.",
+   "gaps": [
+    "Sale and Clients are drawn OVER the tab bar on the board (z-index 4 above .nav). Specs and Canvas 9 say drill-downs keep the bar. Whichever wins decides whether they push onto the branch navigator or the root navigator."
+   ],
+   "reuseAdvice": "Reuse as is. Give Orders' CustomScrollView `primary: true` (no controller of its own) so tab re-tap works."
+  },
+  {
+   "name": "UmoTopBar, UmoBackButton, UmoCircleButton, UmoMark",
+   "file": "lib/core/widgets/top_bar.dart",
+   "publicApi": "UmoTopBar({title, leading /*UmoMark by default*/, trailing}) with 104 pt side columns and a centred 19/24 title that scales down; UmoBackButton({onTap, label /*'Back to Inventory'*/}); UmoCircleButton({icon, label, onTap, count}): a 48 pt white circle with the circleButton shadow, 22 pt icon and the red CountBadge at −3/−3.",
+   "implements": "Orders' fixed bar: back to Inventory, centred 'Orders', and the Clients button (group icon in .wbtn)",
+   "fidelity": "UmoTopBar(leading: UmoBackButton(label: 'Back to Inventory'), title: 'Orders', trailing: [UmoCircleButton(icon: group, label: 'Clients')]) reproduces the bar. The final .wbtn is 48 pt with 0 3 10 .12, the same as UmoCircleButton.",
+   "gaps": [
+    "Clients' '+ New client' is a .tbtn: a 40 pt white circle with ring rgba(9,9,11,.06) and 0 1 2 .06 inside a 48 pt target. UmoCircleButton is always 48 pt with the heavier shadow.",
+    "The board's side columns are 100 pt with the back button at margin-left −2. The widget's 104 pt column puts the circle about 2 pt further right. Negligible."
+   ],
+   "reuseAdvice": "Reuse for the Orders bar. Add UmoCircleButton.compact (40 pt, hairline ring) for Clients' + action, or reuse PushedScaffold's actions slot with that size."
+  },
+  {
+   "name": "TabRootScaffold, PushedScaffold, UmoPage",
+   "file": "lib/core/widgets/scaffolds.dart, lib/core/widgets/umo_page.dart",
+   "publicApi": "TabRootScaffold({title, children, leading, trailing, onRefresh, controller}): a fixed UmoTopBar, a ListView of children padded (16, top+78, 16, 124), a page-colour top fade after 24 pt of scroll, RefreshIndicator.adaptive with a light haptic at the threshold. PushedScaffold({title, subtitle, children, actions, tabBar = true, backLabel, onBack, spacing = 20, controller}): a floating back button, the 34 pt title at top+60 scrolling with the content, the top edge mask, bottom 124 (or 48 with tabBar false). UmoPage: #EEF1F9 with the two rotated shapes.",
+   "implements": "Orders root layout; the Sale and Clients screens",
+   "fidelity": "The top fade gradient (132 pt, stops 0/.82/1), refresh haptic, page shapes, PushedScaffold's back button, its title at 114 pt, the 20 pt block spacing (Sale), spacing 16 (Clients), tabBar false with a 48 pt bottom (Clients on the board) and the edge mask all match.",
+   "gaps": [
+    "Orders needs TabRootScaffold's chrome with a back button, but its content starts at top+56 (110 pt; the tabs sit right under the bar). TabRootScaffold hard-codes top+78.",
+    "Both scaffolds build a non-lazy ListView(children). Orders and Clients are infinite lists whose headers (tabs, period, search, filter chips; Clients' title and search) scroll with the rows, so they need a slivers mode (CustomScrollView + header slivers + a lazy sliver list + footer).",
+    "PushedScaffold has no pinned bottom bar. The sale screen ends its scroll 24 pt above a fixed bar (padding 12 16 34): Receipt (secondary) and 'Receive RWF 5,500' (primary) in columns 1fr / 1.6fr, 10 apart, or Receipt alone.",
+    "PushedScaffold's subtitle sits 6 pt under the title; the sale's 'Today · Sat 28/11 · 21:14' sits 4 pt under.",
+    "There is no Canvas 9 'Large title' behaviour: the small title does not fade into the bar once the large title scrolls under it. Settings didn't need it; Clients, Sale and later pushed lists do."
+   ],
+   "reuseAdvice": "Use UmoPage everywhere. Add `TabRootScaffold.slivers({title, leading, trailing, headerSlivers, bodySlivers, contentTop = 56, onRefresh})`, or a shared `ListScaffold` (see missing). Give PushedScaffold `slivers`, `bottomBar` and `subtitleGap`. Don't fork the fade, mask or refresh code."
+  },
+  {
+   "name": "Pressable",
+   "file": "lib/core/widgets/pressable.dart",
+   "publicApi": "Pressable({child, onTap, scale = 0.97, color, pressedColor, borderRadius, haptic, semanticLabel, button, excludeSemantics, checked, inMutuallyExclusiveGroup, expanded}). A null onTap means disabled. Reduce Motion keeps only the colour change.",
+   "implements": "Order and client rows (.orow:active #F4F4F5, scale 1), chips (scale .97), the filter square (.95), text tabs, the export icon",
+   "fidelity": "Matches Canvas 9 'Press'. checked + inMutuallyExclusiveGroup covers option chips' radio semantics.",
+   "gaps": [
+    "No `selected` semantics flag for tabs (role=tab with aria-selected). Text tabs need Semantics(selected:, inMutuallyExclusiveGroup) or a wrapper."
+   ],
+   "reuseAdvice": "Base every new M3 tappable on it."
+  },
+  {
+   "name": "UmoButton, UmoTextButton, UmoDestructiveLink, UmoSpinner",
+   "file": "lib/core/widgets/umo_button.dart",
+   "publicApi": "UmoButton({label, onPressed, kind primary|secondary|tinted, size regular|compact|pill, loading, loadingLabel, icon, trailingIcon, expand, radius, semanticLabel}); UmoTextButton({label, onPressed, color, fontSize, weight, icon, padding}); UmoDestructiveLink({label, onPressed, icon}); UmoSpinner(), UmoSpinner.onBlue().",
+   "implements": "Sheet CTAs ('Show 6 sales', 'Export as PDF', 'Receive RWF 5,500', 'Add client' / 'Save changes'), sale bar (Receipt secondary + receipt_long, Receive primary), receipt Share/Print, 'Edit client' (secondary + edit), 'Delete client' (UmoDestructiveLink + delete), offline 'Try again' (compact), passcode 'Cancel' (UmoTextButton)",
+   "fidelity": "Regular 56 pt r16 primary, secondary (white, #1D4ED8, 1 pt #E4E4E7) and off (#E4E4E7 / #52525B) match .btn pri/sec/off exactly. The loading spinner swap matches Canvas 9 'Saving'. UmoDestructiveLink is exactly 'Delete client' (48 pt, 22 pt icon, 17/500 #B91C1C).",
+   "gaps": [
+    "Empty and no-results actions ('Clear search', 'Clear filters', 'Try last 7 days') are 44 pt, r22, tinted, 15/600, padding 0 18. The pill size is 40 pt, r20, padding 0 14.",
+    "Receive payment's CTA is aria-disabled but still tappable: a tap with no amount shows 'Enter the amount you received.' UmoButton's null onPressed swallows the tap. It needs a 'looks disabled, still reports taps' option (e.g. enabled: false + onPressed).",
+    "No icon-only plain button: Export is a bare 44 pt blue ios_share 24 (.ibtn, margin-right −10)."
+   ],
+   "reuseAdvice": "Reuse. Add size.pill44 (or radius/height overrides), `softDisabled`, and a separate UmoIconButton (see missing)."
+  },
+  {
+   "name": "UmoCard, UmoSectionTitle, HubList/HubItem, QuickAction",
+   "file": "lib/core/widgets/hub.dart",
+   "publicApi": "UmoCard({child, padding}): r20, white, layered shadow, clip. HubList({items}); HubItem({icon, title, onTap, note /*'5 open'*/}). The hub row is 56 pt with a 36 pt r10 tile, bodyStrong title, metaTabular note and a chevron.",
+   "implements": "Every Canvas 3 white card (list, details, items, payment, comment, client info); Inventory's Orders row with 'N open'",
+   "fidelity": "UmoCard equals the final .card. HubItem.note is exactly the 'N open' count the decisions put on the Orders row.",
+   "gaps": [
+    "PlaceholderInventoryRoot's Orders row is hard-coded 'Orders' with receipt_long. It has no note, no gate (READ /orders per Specs) and no l10n. M4 replaces the hub, but M3 owns the count and the gate.",
+    "HubItem's semantics read 'Orders, 5 open'. Fine."
+   ],
+   "reuseAdvice": "Use UmoCard for every card. Wire the Orders HubItem in PlaceholderInventoryRoot to the shared open-tabs count and the READ /orders gate; M4 keeps that row first."
+  },
+  {
+   "name": "Rows: UmoListRow, RowIcon, UmoChevron, DividedRows, UmoGroupedCard, UmoChoiceRow, UmoSectionHeader, umoLargeText; SettingsGroup",
+   "file": "lib/core/widgets/rows.dart; lib/features/settings/presentation/settings_widgets.dart (SettingsGroup)",
+   "publicApi": "UmoListRow({title, leading, subtitle, value, actionWord, amount, trailing, chevron, onTap, minHeight, padding, titleWeight, semanticLabel}): 52/64 pt, 17/22 title, metaTabular subtitle, amount 17/600, pressed #F4F4F5, value stacks under the title at large text. DividedRows/UmoGroupedCard: full-width 1 pt #E4E4E7 dividers. UmoChoiceRow({title, selected, onTap, leading, subtitle, minHeight = 56, gap = 14, titleWeight}): a radio row with a blue 24 pt check. UmoSectionHeader(text, {caps, trailing, padding}). SettingsGroup({title, children}) = UmoSectionHeader + 8 + UmoGroupedCard.",
+   "implements": "Client rows (avatar, name 500, masked phone, chevron); export format rows; 'DETAILS' / 'ITEMS (2) · 5 UNITS' / 'PAYMENT' / 'PAYMENT MODE' / filter group caps headers (padding 0 4); Product row in the filter sheet",
+   "fidelity": "A client row = UmoListRow(leading: InitialsAvatar(40, profile), title, titleWeight 500, subtitle masked phone, chevron, padding 16 12 10 12). The board is .orow with padding 12 10 12 16 and gap 10, 68 pt tall; the widget's gap is 12. Caps headers: UmoSectionHeader(caps: true, padding: EdgeInsets.symmetric(horizontal: 4)) matches .sech.caps. UmoGroupedCard draws the separators every card needs.",
+   "gaps": [
+    "No two-line record row: title and amount on line 1, meta and chip on line 2, an optional earlier-day chip on line 3, a chevron centred (see missing RecordRow). UmoListRow puts the amount in a side column, so the chip can't share the meta line.",
+    "No key-value row (.kv: label 17 #52525B at the left, value 17 #09090B right-aligned and wrapping, optional 13/18 hint under the value, padding 13 16, gap 16, top aligned). No line-item row (.line: name 17/22 + 13/18 qty hint at the left, amount 17/600 at the right, an optional chip under the name, padding 12 16).",
+    "UmoChoiceRow is the language-sheet radio (56 pt, left padding 20, check 24, title 600 when selected). Export format rows are 52 pt, padding 0 12 0 16, 22 pt #52525B leading icon, weight unchanged, check 22 inside a RangeCard-style outlined card. titleWeight and minHeight are parameters; padding and check size are not.",
+    "UmoSectionHeader has no `count`/`tabular` option; 'ITEMS (2) · 5 UNITS' needs tabular figures (cosmetic).",
+    "SettingsGroup is generic but lives in features/settings and uses sentence-case headers. The sale screen needs the caps variant with padding 0 4."
+   ],
+   "reuseAdvice": "Reuse UmoListRow for client rows and UmoGroupedCard for every multi-row card. Move SettingsGroup to core as UmoGroup({title, caps, children}). Add KeyValueRow, LineItemRow and RecordRow (see missing) next to UmoListRow in rows.dart. Give UmoChoiceRow padding and checkSize parameters."
+  },
+  {
+   "name": "StatusChip, ChipTone",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "StatusChip({label, icon, tone neutral|danger|warning|info|success, fontSize = 12}): 22 pt min, r11, 12/16 600, padding 2 8 (6 with an icon), 14 pt icon, never wraps.",
+   "implements": "Declared / Not declared, Paid / Partially paid / Unpaid, Returned / Partially returned, '2 returned', Credit, Earlier day (history icon)",
+   "fidelity": "Shape matches .chip (22 pt, r11, 12 pt 600, padding 0 8; the earlier-day chip padding-left 6 with a 14 pt icon). The danger (Unpaid, Not declared, Returned) and info (Credit #EFF6FF / #1D4ED8) tones are exact.",
+   "gaps": [
+    "success tone: #166534 on #ECFDF3; Canvas 3 uses #F0FDF4.",
+    "warning tone: #B45309 on #FFFBEB (Canvas 2 'Server' tag); Canvas 3 needs #92400E on #FFFBEB for Partially paid, Partially returned, '2 returned' and Earlier day. Add a separate tone (e.g. ChipTone.amber) rather than changing Home's.",
+    "No selectable chips here (option and applied chips are missing; see below)."
+   ],
+   "reuseAdvice": "Reuse for every Canvas 3 status chip after adding the #92400E tone and settling the green background."
+  },
+  {
+   "name": "CountBadge",
+   "file": "lib/core/widgets/count_badge.dart",
+   "publicApi": "CountBadge({count, tone red|blue, ringColor = page}): 20 pt min, padding 0 5, 11/20 700 white, 2 pt ring, '99+', pops 1 → 1.15 → 1 on change.",
+   "implements": "The filter button's applied-filter count (.badge on .gbtn)",
+   "fidelity": "Blue tone, 2 pt page ring, the pop and Reduce Motion all match.",
+   "gaps": [
+    "The board's .badge text is 12/20 700 with padding 0 6, at top −5 / right −5 on the 44 pt square (the circle buttons use −3/−3). Small enough to take a fontSize/offset parameter."
+   ],
+   "reuseAdvice": "Reuse inside the new FilterButton."
+  },
+  {
+   "name": "InitialsAvatar, initialsOf",
+   "file": "lib/core/widgets/avatar.dart, lib/core/utils/initials.dart",
+   "publicApi": "InitialsAvatar({initials, size = 36, tone neutral|profile|business|businessIdle}); InitialsAvatar.forName(name, {size, tone}); initialsOf(name, {lastWord}).",
+   "implements": "Client rows: 40 pt #DBEAFE circle with #1D4ED8 15/700 initials",
+   "fidelity": "tone: profile at size 40 gives the colours. Its font scales 20 × 40 / 56 = 14.3 pt; the board says 15.",
+   "gaps": [
+    "The board's initials rule is the first letters of the first TWO words, splitting on spaces AND hyphens: 'Jean-Paul Habineza' → 'JP', 'Mutesi' → 'M'. initialsOf(lastWord: true) gives 'JH' and 'MU'. Decide which rule clients use (Home servers already use first + last).",
+    "No explicit fontSize override."
+   ],
+   "reuseAdvice": "Reuse with tone profile at size 40. Add a fontSize parameter if 15 pt matters, and settle the initials rule."
+  },
+  {
+   "name": "PagedItems, PagedList, LoadingMoreRow",
+   "file": "lib/core/widgets/paged_list.dart",
+   "publicApi": "PagedItems<T>{items, nextPage, hasMore, total, loadingMore, loadMoreError; append(Paged, idOf) de-duplicates, loadingNext(), failedNext()}. PagedList<T>({items, itemBuilder, hasMore, onLoadMore, loadingMore, loadMoreError, onRetry, controller, padding, shrinkWrap, separated, loadAheadRows = 5, header, physics}): a ListView.builder, top hairlines between rows, FadeInRise on the first rows, footer 'Loading more' or 'Couldn't load more · Retry'. LoadingMoreRow: 16 pt ring + 13/18 'Loading more', centred.",
+   "implements": "Specs 'Infinite scroll' (20 a page, next page when the last 5 rows show, 'Loading more', no count line) for Open, Paid, Closed and Clients",
+   "fidelity": "The paging rule (loadAheadRows 5), de-duplication across pages, the footer look ('Loading more' + spinner, 13/18 #52525B) and the first-load fade all match the board.",
+   "gaps": [
+    "Box ListView only: it can't sit in a CustomScrollView under the scrolling header, and it can't draw its rows INSIDE one white r20 card with the card shadow while 'Loading more' sits 16 pt below the card (board: card, then the gap-16 status row).",
+    "`header` is a single widget inside the same list, so the card/footer split can't be expressed.",
+    "No 'row leaves the list' animation (Canvas 9: a tab paid or a sale that changes tab fades and closes 250 ms). Optional for M3, since the lists refetch."
+   ],
+   "reuseAdvice": "Keep PagedItems as the state shape. Add a sliver form (SliverPagedList / PagedList.sliver): a DecoratedSliver card (UmoShadow.card, r20) around a SliverList with the first and last rows clipped to the corners, plus a separate footer sliver. Use it for Orders and Clients; keep the box PagedList for sheets."
+  },
+  {
+   "name": "AsyncBody, DimWhileLoading",
+   "file": "lib/core/widgets/async_body.dart",
+   "publicApi": "AsyncBody<T>({value: AsyncValue<T>, data, loading, onRetry, error, notice, gap, showLoadingOnReload}); DimWhileLoading({loading, child}) at 70% while newer data loads.",
+   "implements": "Sale detail, client sheet and other single-object loads; refreshing lists keep their rows",
+   "fidelity": "Fits GET /core/voucher/{id} (sale screen) and other one-shot loads directly.",
+   "gaps": [
+    "Paged lists keep a PagedItems state with their own loading and error fields (like OutOfStockState), not an AsyncValue, so they can't pass through AsyncBody. Use DimWhileLoading and ErrorStateView directly, as Home's stock sheet does."
+   ],
+   "reuseAdvice": "Use AsyncBody for the sale screen. Use DimWhileLoading when the period, filters or search change with rows on screen (Specs: tab, period, search and filters stay; results cross-fade)."
+  },
+  {
+   "name": "StateCard, ErrorStateView, Skeleton, FadeInRise",
+   "file": "lib/core/widgets/state_views.dart",
+   "publicApi": "StateCard({icon, title, body, iconColor, actionLabel, onAction, variant regular|compact|empty, liveRegion}); ErrorStateView({error, onRetry, offlineTitle, offlineBody, errorTitle, errorBody, variant = compact}); Skeleton({width, height, radius = 6}); FadeInRise({index, child}).",
+   "implements": "Orders offline card ('No internet connection' / 'Orders need a connection. Nothing is kept on this phone…' / Try again); the first-load skeleton rows",
+   "fidelity": "ErrorStateView(variant: compact, offlineBody: …) is exactly the board's offline card (padding 28 24, gap 12, 40 pt wifi_off #52525B, 20/25 title, 48 pt r14 'Try again' 8 pt lower). Skeleton bars build the five skeleton rows (padding 14 16; bars 14 and 12 tall at the left, 88 × 14 and a 64 × 12 r11 chip at the right).",
+   "gaps": [
+    "No list-empty variant. The board's empty card has padding 32 24, gap 10, a 44 pt #A1A1AA icon (local_bar, payments, receipt_long, search_off, filter_alt_off), a 20/25 600 title, a 15/20 tabular body, and an optional 44 pt r22 tinted button 6 pt lower. StateCardVariant.empty is Home's (36 pt icon, 17/22, 48 pt r12).",
+    "Clients' 'No clients match “…”' is drawn bare (no card, margin-top 32) with person_search 44 and 'Clear search'.",
+    "No composed list skeleton (a card of N skeleton rows)."
+   ],
+   "reuseAdvice": "Reuse ErrorStateView for offline and error. Add StateCardVariant.list (and a bare flag) and a ListSkeleton({rows: 5}) in state_views.dart, shared with M4–M8 lists."
+  },
+  {
+   "name": "InlineNotice, InlineRetry",
+   "file": "lib/core/widgets/inline_notice.dart",
+   "publicApi": "InlineNotice({lead, body, actionLabel, onAction, icon, tone danger|warning}); InlineRetry({message, retryLabel, onRetry, center}).",
+   "implements": "A refresh that fails with rows on screen; receive payment and client form server errors ('Not saved. Nothing was recorded.')",
+   "fidelity": "The danger tone matches Canvas 0's notice. Specs: 'Server errors keep the sheet and say nothing was recorded.'",
+   "gaps": [
+    "No neutral or info tone. The receive sheet's helper line (info 16 pt + 13/18 #52525B 'Still to pay: RWF 5,500 → RWF 0', or filled check_circle 'Pays the sale in full…') is a field help line, not a notice. GuidanceLine.hint has no icon, and its met tone is green."
+   ],
+   "reuseAdvice": "Use InlineNotice for save failures inside sheets. The help line under the amount needs a GuidanceLine.info variant (see the form-fields entry)."
+  },
+  {
+   "name": "showUmoSheet, UmoSheetFrame, UmoSheetBody, UmoSheetFooter, showUmoKeypadSheet",
+   "file": "lib/core/widgets/umo_sheet.dart",
+   "publicApi": "showUmoSheet<T>(context, {title, child | builder(context, controller), footer, padding, grey, semanticLabel}): on the root navigator, hugs its content, stops 64 pt from the top, rises above the keyboard; drag, scrim, Close or Back dismiss it; a PopScope inside can refuse. The footer is pinned (12 16 34 16) and rides the keyboard. UmoSheetBody.defaultPadding 4 16 0 16 / listPadding zero. showUmoKeypadSheet for the passcode.",
+   "implements": "Open/Paid details sheet (grey), Period (via the date picker), Filter sales, Export, Receive payment, Receipt (grey), Client (grey), New/Edit client, Passcode",
+   "fidelity": "Grabber, 52 pt header with a 20/25 title and a 32 pt #E4E4E7 close disc, grey #EEF1F9 surface, 28 pt corners, sheet shadow, scrim, timings and the content-hugging height all match .sheet/.grab/.shead/.xbtn. Footer padding 12 16 34 matches the filter, receive, client-form and receipt footers. The PopScope hook covers 'Discard changes' on the client form.",
+   "gaps": [
+    "No header action slot: Filter sales has 'Clear all' (17/500, #A1A1AA when nothing is picked, blue otherwise) between the title and Close.",
+    "Export's footer has 20 pt above the button (padding 20 16 34); UmoSheetFooter is fixed at 12.",
+    "The details sheet's body is 0 16 34 16 with 20 pt gaps; the default padding starts 4 pt lower. Pass padding.",
+    "No sheet-to-sheet hand-off. Canvas 0 says 'never a sheet on a sheet'. The board replaces Receive with Passcode, and Cancel returns to Receive with the amount and mode kept; Client → Edit client form / Delete passcode, Cancel back to Client; Filter → Product picker → back to Filter. Today a caller must pop, await, and reopen with its draft by hand."
+   ],
+   "reuseAdvice": "Build every M3 sheet on it. Add `headerAction: Widget?` and `footerPadding` and document a hand-off pattern: each sheet returns a result describing the next step, and the caller loop reopens with the kept draft. Optionally add a small helper, `runSheetFlow`."
+  },
+  {
+   "name": "showUmoAlert, showUmoDiscardPrompt",
+   "file": "lib/core/widgets/umo_alert.dart",
+   "publicApi": "showUmoAlert(context, {title, message, cancelLabel, actionLabel, destructive}) → bool; showUmoDiscardPrompt(context) → bool (Canvas 0 action sheet 'Discard changes' / 'Keep editing').",
+   "implements": "Leaving the client form with typed input",
+   "fidelity": "showUmoDiscardPrompt matches Canvas 0 SheetSpec ('Typed input makes dismissal ask first').",
+   "gaps": [],
+   "reuseAdvice": "Wrap the client form's body in a PopScope that calls showUmoDiscardPrompt when any field changed. M3 has no alert: deletes go through the passcode sheet."
+  },
+  {
+   "name": "showUmoToast",
+   "file": "lib/core/widgets/toast.dart",
+   "publicApi": "showUmoToast(context, message, {aboveTabBar = true, bottom, error}); dismissUmoToast(). A new toast replaces the old one; 200 ms in/out with a 12 pt rise; announced.",
+   "implements": "'Received RWF 5,500 from Aline Uwase.', 'Added {name} to your clients.', 'Saved changes to {name}.', 'Deleted {name}.', export and share confirmations",
+   "fidelity": "Matches the board toast (bottom 104, r16, #09090B, #4ADE80 check, 15/20 500, 0 8 24 .16 shadow).",
+   "gaps": [],
+   "reuseAdvice": "Reuse as is."
+  },
+  {
+   "name": "Date picker: showDatePickerSheet, PeriodButton, PresetTileGrid/PresetTile, RangeCard, DatePillRow, WheelReveal, YearPickerSection; Period, PeriodPreset, YearPick",
+   "file": "lib/core/widgets/date_picker/*.dart, lib/core/utils/period.dart",
+   "publicApi": "showDatePickerSheet(context, {current, today, mode range|single, presets, title, min, max, allowFuture, singleCta}) → Period?; PeriodButton({period, onTap, placement trailing|leading, fieldLabel}); RangeCard({children, applied}) (.rcard r16, 1 pt #E4E4E7 inset ring); Period.preset/today/custom/day, rebase(T), label/span/semanticLabel(UmoDateFormat), businessDateQuery({onlyToForToday}), applyTo(ListParams, businessDate:, onlyToForToday:); PeriodPreset.home (eight tiles).",
+   "implements": "Orders' period row (period left, Export right) and SheetPeriod (Home's eight presets + Custom range wheels + 'Show 23/11 – 27/11 · 5 days')",
+   "fidelity": "PeriodButton(placement: leading) is .periodbtn (17/22 600 blue, grey chevron, padding 0 8 0 0). showDatePickerSheet(mode: range, presets: PeriodPreset.home) reproduces Canvas 3's period sheet tile for tile. businessDateQuery(onlyToForToday: true) and applyTo(businessDate: true, onlyToForToday: true) implement 'Under Today, Open and Paid send only businessDateTo'. OpenTabsCountRequest already uses this.",
+   "gaps": [
+    "Closed sales use businessDateFrom/To with no only-to rule (the portal's closed list does too). Make sure Closed calls applyTo(businessDate: true) without onlyToForToday.",
+    "RangeCard lives under date_picker/ but is exactly the .rcard shell that Export's format list and the filter sheet's Product row need."
+   ],
+   "reuseAdvice": "Reuse unchanged for the period. Move or re-export RangeCard as a general OutlinedCard for the export formats and the product row."
+  },
+  {
+   "name": "Passcode: confirmWithPasscode, showPasscodeSheet, PasscodeCheck, PasscodeSheetContent, PasscodePad",
+   "file": "lib/core/widgets/passcode/passcode_sheet.dart, passcode_pad.dart",
+   "publicApi": "confirmWithPasscode(context, {title, message, onForgot, verify}) → bool after POST /auth/passcode/verify/{userId}; showPasscodeSheet<T>(context, {title, subtitle, onSubmit: (passcode) → Future<PasscodeCheck<T>>, onForgot, semanticLabel, busyLabel}); PasscodeCheck.accepted/wrong/offline/failed.",
+   "implements": "Receive payment confirm ('Enter your passcode' / 'To receive RWF 5,500 from Aline Uwase by MoMo.', busy 'Recording the payment') and Delete client ('Delete Aline Uwase?' / 'Their past sales keep their name. Enter your passcode to delete.', busy 'Deleting')",
+   "fidelity": "In-app look (#F4F4F5 keys, #09090B dots, #A1A1AA ring), 22/28 title, 15/20 subtitle, red error line, busy line with spinner, Cancel, shake and haptics match the board's SheetPasscode. Use showPasscodeSheet with an onSubmit that verifies, then runs pay-credit-sale or DELETE, and maps errors to PasscodeCheck. That reproduces the board's 'Recording the payment' inside the sheet.",
+   "gaps": [
+    "Copy: the default wrong message is 'Wrong passcode. Please try again.' (passcodeWrong); Canvas 3 says 'Wrong passcode. Try again.'",
+    "The server verify is private (_serverVerify). To verify and then act inside onSubmit, call AuthRepository.verifyPasscode(userId, passcode) yourself (public) and reuse the message classifier, or expose a `verifyThen(action)` helper.",
+    "Board 'Cancel' returns to the Receive sheet (or the Client sheet) with its values kept. showPasscodeSheet just resolves null, so the caller reopens the previous sheet (see the sheet hand-off gap).",
+    "Layering: core/widgets/passcode imports features/auth (AuthFailure, AuthRepository).",
+    "Carried over from M2 critic #43: a wrong passcode is a 401, so every wrong try triggers one token refresh and replay."
+   ],
+   "reuseAdvice": "Reuse showPasscodeSheet for both M3 confirms. Add a public `verifyPasscodeThen<T>(ref, passcode, action)` that returns PasscodeCheck<T>, so later milestones (charge/revert, deletes) share it."
+  },
+  {
+   "name": "Figures: ChangingText, MoneyText, FigureTile, DashedDivider; ShareBar; ExpandableRow",
+   "file": "lib/core/widgets/figures.dart, share_bar.dart, expandable_row.dart",
+   "publicApi": "ChangingText(text, {style, index}) (Canvas 9 figures change); MoneyText(amount, {currency, style, index}); FigureTile/FigureGrid; DashedDivider; ShareBar; ExpandableRow.",
+   "implements": "The sale total and 'still to pay' changing after a payment is received",
+   "fidelity": "MoneyText/ChangingText give the right 'figures change' motion when the sale refetches after Receive payment.",
+   "gaps": [
+    "No split money hero: 'RWF' 17/22 600 #52525B, 6 pt, then '9,500' 34/41 700 -0.02em, baseline aligned. MoneyText prints one string.",
+    "FigureTile, ShareBar and ExpandableRow have no Canvas 3 use (Open and Paid rows open a details sheet instead of expanding)."
+   ],
+   "reuseAdvice": "Use ChangingText for the hero number. Add MoneyHero (see missing)."
+  },
+  {
+   "name": "Money, date and phone utilities",
+   "file": "lib/core/utils/money.dart, lib/core/utils/dates.dart, lib/features/auth/presentation/widgets/phone_rules.dart, masked_phone.dart",
+   "publicApi": "parseAmount(Object?) (num, numeric string, null/NaN → 0); formatMoney(n, {currency}) 'RWF 1,284,500', '−RWF 2,200'; formatSignedMoney(n, MoneySign) '− RWF 96,000'; formatCount. dateOnly, addDays, compareDays, isoDate, parseIsoDate (date part only); UmoDateFormat{weekdayShort, monthShort, short '3/11', day 'Sat 28/11', range, pill}. normalizePhoneDigits, formatPhoneDigits 4-3-3, PhoneInputFormatter, checkPhone (07[2389] rules), maskPhone '0788 •••456', displayPhone '0788 452 145'.",
+   "implements": "Row amounts, 'Earlier day · Fri 27/11', item lines '3 × RWF 1,500', client phone display and input",
+   "fidelity": "formatMoney covers every full amount. UmoDateFormat.day gives 'Fri 27/11' for the earlier-day chip. displayPhone gives the client sheet's '0788 452 145'. PhoneInputFormatter groups 4-3-3 as the client types.",
+   "gaps": [
+    "Canvas 3 signed lines are '+RWF 1,000' and '−RWF 800' (no space after the sign). formatSignedMoney puts a space ('+ RWF 22,000', Canvas 2's server breakdown).",
+    "No time formatting: the details meta 'Today 20:40', the sale header 'Today · Sat 28/11 · 21:14', the receipt '28/11/2026 21:14' (always with the year). No parser for API timestamps (createdOn / date with time); parseIsoDate drops the time.",
+    "maskPhone gives '0788 •••456' (first 4, last 3); Clients show '078•••2145' (first 3, last 4, no space).",
+    "Client phone validation on the board is 'digits only, 10 digits' with its own copy ('Enter a phone number, like 0788 123 456.', 'Use digits only, like 0788 123 456.', 'Enter all 10 digits, like 0788 123 456.'). checkPhone adds the 07 prefix and the 072/073/078/079 operator rules with the auth copy.",
+    "phone_rules and masked_phone live in features/auth."
+   ],
+   "reuseAdvice": "Reuse formatMoney, parseAmount, UmoDateFormat and displayPhone. Add formatMoneySigned(compact: true), UmoDateFormat.time/dayTime/receiptDateTime, a timestamp parser, maskPhoneTail, and the client phone rule. Move phone_rules and masked_phone to core/utils."
+  },
+  {
+   "name": "Session: activeBusinessIdProvider, currencyCodeProvider, BusinessSwitch, businessDayProvider / businessDateProvider",
+   "file": "lib/core/session/active_business.dart, lib/core/business_day/business_day_provider.dart",
+   "publicApi": "activeBusinessIdProvider (null during a switch); currencyCodeProvider ('RWF' fallback); BusinessSwitch states (blocksData); businessDateProvider: T for the active business, rolls over at the cutoff.",
+   "implements": "Every Orders and Clients provider keyed by business; Earlier day = businessDate < T; the Today preset",
+   "fidelity": "Ready: Orders lists, counts, lookups and the clients list watch activeBusinessIdProvider and refetch in place on a switch. The Earlier-day mark compares each row's businessDate with businessDateProvider.",
+   "gaps": [
+    "The receipt header needs the business name (config.activeBusiness.name) and the board's address line ('Kimihurura, Kigali'). The Business model has no address or TIN, so that needs GET /administration/business/active or the server's preview."
+   ],
+   "reuseAdvice": "Watch activeBusinessIdProvider and businessDateProvider in every M3 provider. Use currencyCodeProvider for every amount."
+  },
+  {
+   "name": "Permissions: Can, routeScopesProvider, menuTreeProvider, Scope; HomeGates / homeAllowsProvider",
+   "file": "lib/core/permissions/permissions_providers.dart, menu_resource.dart; lib/features/home/application/home_controller.dart",
+   "publicApi": "Can({route, scope, child}): hidden while pending or failed. routeScopesProvider(alias) → RouteScopes.allows(scope, owner). Scope.read/create/update/delete/export. homeAllowsProvider(HomeGate(route, scope)) → bool?, which keeps its last answer while scopes reload after a switch. HomeGates.orders = READ /orders.",
+   "implements": "Specs 'Who sees what': Orders row needs READ /orders; Clients READ /orders/clients; New client CREATE, Edit UPDATE, Delete DELETE; Receive payment is not scope-gated; Export follows the portal (permission='export' → EXPORT)",
+   "fidelity": "Can covers each action button. HomeAllows already answers READ /orders for the Open tabs quick action and its count.",
+   "gaps": [
+    "HomeAllows/HomeGate are generic but live in features/home. Orders and Clients need the same 'keep the answer while reloading' gate for list-level decisions (show the Clients button, fetch counts).",
+    "Can is all-or-nothing per widget. The client sheet must also hide Edit/Delete for system-generated clients (a data flag, not a scope)."
+   ],
+   "reuseAdvice": "Promote HomeGate/HomeAllows to core/permissions as Gate/allowsProvider and keep HomeGates as constants on top. Add OrdersGates {orders: READ /orders, clients: READ /orders/clients, clientCreate, clientUpdate, clientDelete, export: EXPORT /orders}."
+  },
+  {
+   "name": "Router: Routes, _pushed, _fullScreenPlaceholder, sessionRedirect, placeholders",
+   "file": "lib/core/router/app_router.dart, placeholder_screens.dart",
+   "publicApi": "Routes.orders '/inventory/orders' (a child of the Inventory branch); _pushed(path, build, parentNavigatorKey, routes) with the platform slide and edge swipe; root key for routes over the tab bar; PlaceholderInventoryRoot; PlaceholderPushed.",
+   "implements": "Inventory › Orders with Inventory selected; Home's Open tabs → context.go(Routes.orders) (already wired in home_screen.dart)",
+   "fidelity": "context.go('/inventory/orders') builds [Inventory, Orders] in the branch, so Back returns to Inventory as the decisions require.",
+   "gaps": [
+    "Orders route builds PlaceholderPushed(title: 'Orders'), hard-coded English.",
+    "No routes yet for the sale screen (e.g. /inventory/orders/sales/:id) or Clients (/inventory/orders/clients). Whether they sit on the branch or on the root navigator depends on the tab-bar question.",
+    "_pushed and _fullScreenPlaceholder are file-private helpers; new routes have to be added inside app_router.dart (a hot spot)."
+   ],
+   "reuseAdvice": "Replace the Orders placeholder with OrdersScreen. Add Routes.orderSale(id) and Routes.clients as children of 'orders'. Give app_router.dart a single owner in the M3 build."
+  },
+  {
+   "name": "API core: ApiRequest, ApiRun, Paged/Pagination, ListParams, envelope decoders, ApiException family, isOfflineError",
+   "file": "lib/core/api/*.dart, lib/core/exception/*.dart",
+   "publicApi": "ApiRequest<T>({path, method, queryParameters, body, decoder, cancelToken, responseType}); ApiClient.run(request); Paged.fromJson(body, fromJson) with pagination (1-based) and metadata; ListParams({page, size = 20, search, startDate, endDate, businessDateFrom, businessDateTo, filters (repeated keys)}).countOnly()/nextPage()/toQuery(); decodeObject/decodeList/decodeAck; ApiException: BadRequest, Unauthorized, Forbidden, NotFound, Validation(errors), Server(statusCode), Conflict (409), Cancelled, Network, Timeout; isOfflineError.",
+   "implements": "GET /core/voucher/sales/draft (status, search, businessDateTo/From, page, size 20), GET /core/voucher/sales (filters), GET /core/voucher/{id}, POST …/pay-credit-sale, /core/client CRUD (409 duplicate phone → ConflictException.message), counts via size=1, receipt or preview bytes (responseType bytes)",
+   "fidelity": "Ready. ListParams already has size 20, search, both date pairs and repeated filter keys. ConflictException carries the server's 409 message for 'A client with 0788 452 145 already exists.'",
+   "gaps": [
+    "The size=1 count decoder (`_decodeTotal`) is private to features/home/data/home_requests.dart. 'Show N sales', Inventory's 'N open' and the Clients footer need it.",
+    "The retry loop (`HomeRepository._run`: connection errors retried twice, timeouts never) is private to Home."
+   ],
+   "reuseAdvice": "Move decodeTotal into core/api/paged.dart (plus a CountRequest(path, ListParams)). Move the retry runner into core/api/api_run.dart (e.g. ApiClient.runRetrying). Then Orders and Clients repositories follow HomeRepository's shape."
+  },
+  {
+   "name": "Home data-layer pattern: HomeRepository, home_requests, OutOfStockNotifier, openTabsCountProvider / openTabsBadgeProvider, homePeriodProvider, noProviderRetry",
+   "file": "lib/features/home/data/*.dart, lib/features/home/application/{out_of_stock, open_tabs, home_period, home_controller}.dart",
+   "publicApi": "Repositories are plain classes behind Provider, and requests are ApiRequest subclasses. OutOfStockNotifier: build() watches business + gate, keeps PagedItems, epoch guard, refresh() returns the page-1 future, loadMore() with failedNext, and extension invalidateOutOfStock(). openTabsCountProvider: ORDER_PLACED drafts up to T, size=1, gated by READ /orders, keyed by businessId. homePeriodProvider: a period per business per user, kept for the session, rebased on rollover. Riverpod's own retry is turned off with noProviderRetry.",
+   "implements": "The template for Orders' three paged lists, the clients list, the live filter count and the Orders period",
+   "fidelity": "The OutOfStockNotifier mechanics (business keying, epoch, page-1 future for pull to refresh, Retry for later pages) are exactly what Open, Paid, Closed and Clients need. Only the query (tab, period, search, filters) differs.",
+   "gaps": [
+    "OutOfStockNotifier is hand-written for one list. Four lists plus Clients would copy it five times; there is no generic PagedNotifier<T, Q>.",
+    "homePeriodProvider is Home-only and defaults to Today. Specs: Orders keeps ONE period for all three tabs, for the session, separate from Home's.",
+    "openTabsCountProvider lives in features/home but is Orders' data (Inventory's 'N open' and Home's badge). Orders' pull to refresh should invalidate it."
+   ],
+   "reuseAdvice": "Extract a generic PagedController (see missing) from OutOfStockNotifier and keep OutOfStock on it. Generalise homePeriodProvider into a keyed session-period notifier. Move open_tabs.dart to features/orders/application and import it from Home."
+  },
+  {
+   "name": "Onboarding form pieces: BigInputField, AuthPaletteScope(AuthPalette.app), GuidanceLine, KeyboardBar/KeyboardBarHost, AuthRepository.verifyPasscode",
+   "file": "lib/features/auth/presentation/widgets/{big_input_field, auth_tokens, guidance_line, keyboard_bar}.dart; lib/features/auth/data/auth_repository.dart",
+   "publicApi": "BigInputField({label, controller, focusNode, icon, placeholder, keyboardType, textInputAction, autofillHints, inputFormatters, textCapitalization, hasError, trailing, tabularFigures, maxLength, autofocus, onChanged, onSubmitted, …}): 56 pt, r16, floating label, 20 pt icon, 30% → 85% fill. AuthPalette.app: zinc border/icon #71717A, label #52525B. GuidanceLine.error(text): 13/18 500 red with a 16 pt error icon, announced. KeyboardBarHost({bars, child}) / KeyboardBar({onPrevious, onNext, onDone}). verifyPasscode({userId, passcode}).",
+   "implements": "New/Edit client sheet: Name (person), Phone number (smartphone, phone pad), TIN (optional; badge, number pad), Email (optional; mail, email keyboard), Address (optional; location_on), with errors under each field",
+   "fidelity": "Under AuthPaletteScope(palette: AuthPalette.app), BigInputField draws the board's .fld exactly: 56 pt, r16, 30% white, 1 pt #71717A inset, 2 pt #B91C1C on error, label 17 → 12/16 600 #52525B, value 17/24 500 #09090B, icon 20 #71717A. GuidanceLine.error matches .help.err.",
+   "gaps": [
+    "All of it lives in features/auth, and the in-app look needs the AuthPaletteScope wrapper every time.",
+    "The board puts the error 6 pt under the field (gap 6); GuidanceLine is documented as 8 pt under.",
+    "No info/neutral help line with an icon (Receive's 'Still to pay …' info 16 #52525B; met = filled check_circle in #52525B, not green).",
+    "KeyboardBar uses slate colours (#F1F5F9, #94A3B8). Canvas 0 wants the Done bar over number pads (TIN, amount) in the app's zinc look.",
+    "No money input: amount fields are a different control (see missing AmountField)."
+   ],
+   "reuseAdvice": "Move BigInputField, GuidanceLine and KeyboardBar into core/widgets/fields with the app palette as the default inside the app (auth keeps AuthPalette.auth). Add GuidanceLine.info. Build the client form from them; no new field widget."
+  },
+  {
+   "name": "Settings feature patterns",
+   "file": "lib/features/settings/presentation/{business_sheet, language_sheet, change_passcode_sheet, change_password_screen, settings_widgets}.dart",
+   "publicApi": "Sheets return a value via showUmoSheet<T> with UmoChoiceRow lists; change_passcode_sheet runs a multi-step keypad inside one sheet with PopScope; ChangePasswordScreen focuses the first field after the push animation completes; SettingsGroup.",
+   "implements": "Patterns for the export format choice, multi-step passcode flows and form focus",
+   "fidelity": "The 'focus after the push settles' code in ChangePasswordScreen is what Canvas 0 Fields asks for ('Opens on the first field').",
+   "gaps": [
+    "Nothing in settings is directly reusable as a widget except SettingsGroup (move to core)."
+   ],
+   "reuseAdvice": "Copy the focus-after-transition approach for the client form sheet (focus Name once the sheet has risen)."
+  },
+  {
+   "name": "Localisation",
+   "file": "lib/core/l10n/arb/app_{en,fr,rw}.arb",
+   "publicApi": "472 keys. Reusable: back, cancel, close, search, retry, tryAgain, listLoadingMore, listLoadMoreFailed, discardPrompt/discardChanges/keepEditing, noConnection*, error*, every period* key (periodShowRange, presets), passcodeConfirmA11y, passcodeWrong, authDeleteLastDigit, authPasscodeDigitsEntered, homeQuickOpenTabs*, dateWeekday*/dateMonth*.",
+   "implements": "Shared copy",
+   "fidelity": "The period sheet, paging footer, passcode sheet and discard prompt need no new keys.",
+   "gaps": [
+    "No Orders, Clients, export or receive keys exist. Even the Orders row and route title are hard-coded 'Orders'.",
+    "Receipts must not use these ARBs (printed slips stay English)."
+   ],
+   "reuseAdvice": "Add every M3 key up front (en verbatim from the board, fr/rw drafts), following M2's fragments rule. Receipt strings come from English only (AppLocalizationsEn() or a const ReceiptStrings)."
+  }
+ ],
+ "missing": [
+  {
+   "name": "UmoTextTabs (segmented text tabs)",
+   "path": "lib/core/widgets/text_tabs.dart",
+   "api": "UmoTextTabs<T>({required List<(T value, String label)> tabs, required T selected, required ValueChanged<T> onChanged, String? semanticLabel /*'Orders'*/}): 44 pt row, equal columns, 1 pt #E4E4E7 hairline at the bottom; labels 16/20 500 #52525B, selected 600 #2563EB; a 3 pt blue indicator (radius 3 3 0 0, inset 20 left/right) that slides 250 ms ease to the chosen tab (Reduce Motion: jumps); selection haptic; Semantics tab/selected per item in a tablist; 48 pt targets; labels wrap at large text instead of clipping.",
+   "implements": "Canvas 3 .gseg (Open · Paid · Closed); Canvas 9 'Segment tabs'; BUILD_PLAN's SegmentTabs (planned for M0, never built)",
+   "usedBy": "Orders; later Charged loans Active/Reverted (M6), versions and finance tabs."
+  },
+  {
+   "name": "UmoSearchField + Debouncer",
+   "path": "lib/core/widgets/search_field.dart, lib/core/utils/debouncer.dart",
+   "api": "UmoSearchField({required String placeholder, String initialValue, required ValueChanged<String> onQuery /*fires 300 ms after typing stops, trimmed*/, VoidCallback? onClear, FocusNode? focusNode, bool autofocus = false}): 44 pt, r12, white, UmoShadow.field, padding 0 6 0 12, gap 8; search 22 #71717A; 17 pt input #09090B, placeholder #71717A; filled `cancel` 20 #71717A in a 36 pt button while there is text ('Clear search'); keyboard action search, autocorrect off; the semantic label is the placeholder; Canvas 9: results cross-fade 150 ms. Debouncer(Duration) with run/cancel/dispose.",
+   "implements": "Canvas 3 .search (Open/Paid 'Search tab, number or server', Closed 'Search sale number or client', Clients 'Search name, phone, email or TIN'); Specs 'Typing' (300 ms, URL-encoded by Dio)",
+   "usedBy": "Orders, Clients, product picker; every later list with search."
+  },
+  {
+   "name": "FilterButton + AppliedFilterChips",
+   "path": "lib/core/widgets/filter_bar.dart",
+   "api": "FilterButton({required int count, required VoidCallback onTap}): 44 × 44, r12, white, UmoShadow.field, `tune` 22 #2563EB, scale .95; with count > 0 a blue CountBadge (12/20 700, padding 0 6) at −5/−5 with a 2 pt page ring; label 'Filter' / 'Filter, 2 applied'. AppliedFilterChips({required List<AppliedFilter> chips /*label 'Server: Jean', onRemove*/, required VoidCallback onClearAll}): Wrap 8/8; each chip 40 pt (48 pt target), r10, #EFF6FF, 1 pt #BFDBFE inset, 15/20 600 #1D4ED8, padding 0 8 0 12, close 18 after the label; the whole chip removes its filter ('Remove filter Server: Jean'); then 'Clear all' (40 pt, 15/600 blue, padding 0 8). Sits 12 pt under the search row (margin −4 0 12).",
+   "implements": "Canvas 3 Closed: .gbtn (final CSS: no blue edge when active), .badge, .gchip, 'Clear all'; Canvas 0 Selection applied filters",
+   "usedBy": "Orders Closed; Products, Purchases, vouchers, reports filters (M4–M7)."
+  },
+  {
+   "name": "OptionChip + OptionChipGroup",
+   "path": "lib/core/widgets/chips.dart",
+   "api": "OptionChip({required String label, required bool selected, required VoidCallback onTap, IconData? icon}): 40 pt (48 pt target), r20, #F4F4F5, padding 0 14, 15/20 500 #09090B, optional 18 pt icon gap 6; selected #EFF6FF + 1.5 pt #2563EB inset, #1D4ED8 600; 150 ms colour change, selection haptic, radio semantics. OptionChipGroup<T>({required String title, required List<(T, String, IconData?)> options, required T? value, required ValueChanged<T?> onChanged, bool toggleOff = true /*tap again clears*/}): caps header (padding 0 4) + Wrap 8/8, gap 10, radiogroup semantics.",
+   "implements": "Canvas 3 .opt: filter groups (Category, Server, Payment mode, Sold on credit Yes/No, Credit payment status), Receive payment 'Full balance · RWF 5,500' and Payment mode chips with icons (payments, smartphone, account_balance)",
+   "usedBy": "Filter sheets everywhere; form choice chips (M4–M8)."
+  },
+  {
+   "name": "FilterSheet with a live 'Show N' count",
+   "path": "lib/core/widgets/filter_sheet.dart (+ headerAction in umo_sheet.dart)",
+   "api": "Future<F?> showFilterSheet<F extends FilterDraft>(context, {required String title /*'Filter sales'*/, required F initial, required List<Widget> Function(F draft, ValueChanged<F> update) sections, required Future<int> Function(F draft) count, required String Function(int n) showLabel /*'Show 6 sales'*/, required String noMatchLabel /*'No sales match'*/}): header 'Clear all' (#A1A1AA when the draft is empty, blue otherwise) resets the draft; body padding 4 16 8, sections 22 apart; sticky footer button that recounts (debounced, cancels the previous size=1 request) as the draft changes, disabled at 0; resolves to the applied draft or null. Applied state and chips stay in the screen's notifier.",
+   "implements": "Canvas 3 SheetFilter; Canvas 0 SheetFilter; Specs 'Show 6 sales (a size=1 request reading totalElements)'",
+   "usedBy": "Orders Closed; every list filter after it."
+  },
+  {
+   "name": "Count requests and live counts",
+   "path": "lib/core/api/count.dart (decodeTotal moved from home_requests.dart)",
+   "api": "int decodeTotal(Object? body); class CountRequest extends ApiRequest<int> { CountRequest(String path, ListParams params, {CancelToken?}) } that sends params.countOnly(); a liveCount helper (FutureProvider.autoDispose.family keyed by (path, query) with a CancelToken) for filter drafts and hub notes.",
+   "implements": "'Show N sales', Inventory 'N open', Clients footer '6 clients', Home Open tabs (refactor)",
+   "usedBy": "M3 and every later 'Show N' / hub count."
+  },
+  {
+   "name": "Generic paged list controller",
+   "path": "lib/core/api/paged_controller.dart (or next to PagedItems in core/widgets/paged_list.dart)",
+   "api": "abstract class PagedController<T, Q> extends Notifier<PagedState<T>> { Q get query; Future<Paged<T>> fetch(Q query, int page, CancelToken cancel); Object? idOf(T item); } with build() watching activeBusinessIdProvider (and a gate), epoch guard, refresh() → Future (pull to refresh), loadMore(), retryMore(); PagedState<T>{page: PagedItems<T>?, loading, error, isReloading /*rows dimmed*/}. Query changes (tab, period, search, filters) keep rows dimmed until page 1 of the new query arrives. A family by tab, or one notifier per tab, keeps each tab's rows and scroll.",
+   "implements": "Open (ORDER_PLACED drafts), Paid (BILLED drafts), Closed (sales), Clients, all 20 per page; Specs 'Refresh' and 'tab, period, search, filters and scroll position stay'",
+   "usedBy": "M3 lists; refactor OutOfStockNotifier onto it; every M4–M8 list."
+  },
+  {
+   "name": "SliverPagedList in a card",
+   "path": "lib/core/widgets/paged_list.dart",
+   "api": "List<Widget> pagedCardSlivers<T>({required PagedItems<T> page, required Widget Function(BuildContext, T, int) itemBuilder, required VoidCallback onLoadMore, VoidCallback? onRetry, int loadAheadRows = 5}): a SliverMainAxisGroup with a DecoratedSliver (white, r20, UmoShadow.card) around a SliverList with hairlines between rows, the first and last rows clipped to the corners (pressed fills stay inside), FadeInRise on first arrival, then a 16 pt gap and the LoadingMoreRow / InlineRetry footer sliver outside the card.",
+   "implements": "Canvas 3 list card + 'Loading more' below it; Clients list card",
+   "usedBy": "Orders, Clients, every later pushed list."
+  },
+  {
+   "name": "List screen scaffold (fixed bar, scrolling header, sliver body)",
+   "path": "lib/core/widgets/scaffolds.dart",
+   "api": "TabRootScaffold.slivers({required String title, Widget? leading /*UmoBackButton*/, List<Widget> trailing, required List<Widget> header /*tabs, period row, search row, chips*/, required List<Widget> body /*state card | skeleton | pagedCardSlivers*/, double contentTop = 56, double headerGap = 14, Future<void> Function()? onRefresh}): CustomScrollView(primary: true) under the fixed UmoTopBar, the same 132 pt top fade after 24 pt, the same pull-to-refresh haptic, 16 pt sides, 124 pt bottom for the tab bar.",
+   "implements": "Canvas 3 Orders layout: band at 110 (tabs), period/export row (margin −6), search row 16 below, list; Specs 'Scrolling' scroll-edge fade",
+   "usedBy": "Orders; later tab-root lists with a back button."
+  },
+  {
+   "name": "PushedScaffold additions: slivers, bottom bar, small title",
+   "path": "lib/core/widgets/scaffolds.dart",
+   "api": "PushedScaffold.slivers({title, subtitle, actions, tabBar, backLabel, slivers}) for lazy lists (Clients); PushedScaffold(bottomBar: Widget?): pinned under the scroll, padding 12 16 34 (rides the keyboard), and the scroll ends 24 pt above it; subtitleGap (4 on the sale screen); optional Canvas 9 large-title behaviour (the small title fades into the bar after the large title passes under it, 150 ms).",
+   "implements": "Sale screen (Receipt + Receive bar), Clients (large title + search + paged list + '6 clients' footer)",
+   "usedBy": "Sale, Clients; every later detail screen and pushed list (Canvas 4–8)."
+  },
+  {
+   "name": "RecordRow (order and sale rows)",
+   "path": "lib/core/widgets/record_row.dart",
+   "api": "RecordRow({required String title, required String amount, required String meta, Widget? chip /*StatusChip*/, Widget? mark /*earlier-day StatusChip with history 14*/, required VoidCallback onTap, String? semanticLabel}): padding 12 10 12 16, gap 10; line 1: title 17/22 500 (Specs: ellipsis; owner rule: never truncate, so it wraps) + amount 17/22 600 tabular, never wraps, baseline aligned, gap 12; line 2 (3 pt below): meta 15/20 #52525B tabular, wraps whole words, + the chip centred; optional mark 3 pt below; chevron_right 20 #A1A1AA centred; pressed #F4F4F5; default label 'title, meta, amount, chip, earlier day Fri 27/11'. At large text the amount moves under the title.",
+   "implements": "Canvas 3 .orow/.ogrid/.oline; Specs 'Rows · priority map' and 'Row layout'; Canvas 0 Rows 'Record row'",
+   "usedBy": "Open/Paid/Closed rows; vouchers, purchases and returns lists later."
+  },
+  {
+   "name": "KeyValueRow, LineItemRow, SummaryLine",
+   "path": "lib/core/widgets/detail_rows.dart",
+   "api": "KeyValueRow({required String label, required String value, String? hint, Color? valueColor /*'Not added' #71717A*/, bool divider = true}): padding 13 16, 17/22, label #52525B (no shrink), value right-aligned and wrapping, hint 13/18 #52525B under the value, gap 16, top aligned; one semantics node 'label, value, hint'. LineItemRow({required String name, required String hint /*'3 × RWF 1,500'*/, required String amount, Widget? chip /*'2 returned'*/}): padding 12 16, gap 12, name 17/22, hint footnote, amount 17/600 tabular. SummaryLine({label, amount, emphasis /*Total, Bill, Handed over 600*/, Color? amountColor /*discount #B45309, tip/loan #166534, on credit #B91C1C*/, String? hint}). An in-card caps sub-header ('PAID WITH', padding 12 16 2 16, top hairline).",
+   "implements": "Sale DETAILS card, items card, Discount/Total; details sheet info card, Items, Payment breakdown (Bill, Tip +, Loan payment · client +, On credit −, PAID WITH parts, Handed over); client sheet (Phone, TIN, Email, Address)",
+   "usedBy": "Sale screen, details sheet, client sheet; voucher, purchase and statement details later."
+  },
+  {
+   "name": "MoneyHero / TotalCard",
+   "path": "lib/core/widgets/figures.dart",
+   "api": "MoneyHero({required num amount, String? currency}): 'RWF' 17/22 600 #52525B, 6 pt, then the number 34/41 700 -0.02em tabular, baseline aligned, changing with ChangingText. TotalCard({label = 'Total', amount, List<Widget> chips, String? alert /*'RWF 5,500 still to pay' 15/20 600 #B91C1C*/}): UmoCard padding 16, gap 10, chips wrapped 6/6.",
+   "implements": "Canvas 3 sale Total card",
+   "usedBy": "Sale screen; voucher detail heroes (Canvas 5) and report totals."
+  },
+  {
+   "name": "UmoIconButton and UmoCircleButton.compact",
+   "path": "lib/core/widgets/umo_button.dart, lib/core/widgets/top_bar.dart",
+   "api": "UmoIconButton({required IconData icon, required String label, required VoidCallback onTap, Color color = primary, double size = 24}): 44 pt hit box (48 with outsets), no fill, scale .95; label 'Export sales'. UmoCircleButton.compact({icon, label, onTap}): a 40 pt white circle, ring rgba(9,9,11,.06) + 0 1 2 .06, inside a 48 pt target.",
+   "implements": "Canvas 3 Export (.ibtn ios_share 24, margin-right −10); Clients '+ New client' (.tbtn)",
+   "usedBy": "Orders, Clients; Export on every later list; pushed-screen add actions."
+  },
+  {
+   "name": "List empty and no-results states",
+   "path": "lib/core/widgets/state_views.dart",
+   "api": "StateCardVariant.list: padding 32 24, gap 10, a 44 pt #A1A1AA icon, 20/25 600 title, 15/20 tabular body, and an optional 44 pt r22 tinted action 6 pt lower. StateCard(bare: true) draws the same without the card, 32 pt from the content above (Clients no-match). ListSkeleton({rows = 5}): a card of skeleton rows in the record-row shape.",
+   "implements": "'No open tabs' / 'Every tab is paid or closed.'; 'No bills waiting'; 'No sales yet' + 'Try last 7 days'; 'No results for “Kevin”' + 'Clear search'; 'No sales match these filters' + 'Clear filters'; 'No clients match “…”'; ListLoading",
+   "usedBy": "M3 lists and every later list."
+  },
+  {
+   "name": "ExportSheet and device-built exports (CSV, PDF, Excel)",
+   "path": "lib/core/export/{export_sheet, export_table, csv_writer, pdf_table_writer, xlsx_writer, share_file}.dart",
+   "api": "class ExportTable { String title /*'Closed sales · Today · Sat 28/11'*/; List<String> headers; List<List<Object?>> rows; } Future<void> showExportSheet(context, {required String title /*'Export sales'*/, required String subtitle /*'Today · Sat 28/11 · 6 sales'*/, required Future<ExportTable> Function() build}) → format rows (PDF picture_as_pdf / Excel table_view / CSV description) in an OutlinedCard, single choice, then 'Export as PDF' (ios_share), building with the spinner then sharing. Writers: csvBytes(table) using csv 8 `Csv(addBom: true).encode(rows)` (UTF-8 BOM so Excel reads RWF and accents); pdfTableBytes(table) using the pdf package: an A4 grid like the portal's autotable (a '#' column, the title, dark header row), with Inter from assets/fonts embedded (pw.Font.ttf from rootBundle, because the built-in Helvetica has no − U+2212, •, ’ or “ ”); xlsxBytes(table): a minimal hand-written OOXML workbook (one sheet 'Sheet1', header row, numbers as numbers) zipped with `archive` (already in the lock as a transitive of pdf; add it as a direct dependency at the locked version), because the excel package clashes with flutter_native_splash. shareFile(bytes, {name, mimeType}) = SharePlus.instance.share(ShareParams(files: [XFile.fromData(bytes, mimeType:)], fileNameOverrides: [name], sharePositionOrigin: rect for iPad)).",
+   "implements": "Canvas 3 SheetExport; Specs 'Export from the share button … as PDF, Excel or CSV, then the system share sheet'; portal components/global/Export.tsx",
+   "usedBy": "Orders (open tabs, bills, sales), Clients? (not on the board); M4–M7 list exports."
+  },
+  {
+   "name": "Export data fetch-all",
+   "path": "lib/core/export/export_fetch.dart",
+   "api": "Future<List<T>> fetchAllPages<T>(Future<Paged<T>> Function(int page, int size) fetch, {int size = 200, int? cap, CancelToken?}): walks every page with the list's current query (period, search, filters). The portal instead asks once with size=1000000000.",
+   "implements": "Export 'for the current period, search and filters'",
+   "usedBy": "Every export."
+  },
+  {
+   "name": "Receipt renderer (English only)",
+   "path": "lib/features/orders/presentation/receipt/{receipt_data, receipt_slip, receipt_pdf, receipt_sheet}.dart (or lib/core/receipt/ if M4–M6 slips reuse it)",
+   "api": "ReceiptData{businessName, businessAddress?, number 'Sale 1047', dateTime '28/11/2026 21:14', tab, server (first name), items[(qty, name, lineTotal)], sums[(label, value, bold)] /*Total; split parts; Paid / On credit; Tip*/, footer 'Thank you. Murakoze.'}. ReceiptSlip(data): white r6 slip, ring #E4E4E7 + 0 6 20 .08, padding 22 20, 13/19 tabular, centred 15/20 700 name, #52525B address, 1 pt dashed #A1A1AA rules, label/value rows. It is ONE semantics image ('Receipt for Sale 1047, RWF 9,500'), ignores the app locale, and its fixed English strings come from AppLocalizationsEn() or const ReceiptStrings. buildReceiptPdf(data) → Uint8List (the pdf package with Inter embedded; 80 mm roll or A6). showReceiptSheet: grey sheet, slip with 4 28 8 28 padding, footer Share (secondary, ios_share → Printing.sharePdf or shareFile) + Print (primary, print → Printing.layoutPdf). 'This sale has no receipt yet.' when there is no data. Alternative if the owner prefers the server copy: GET the voucher's `preview` URL as bytes (ApiRequest responseType bytes) and show its pages with Printing.raster.",
+   "implements": "Canvas 3 SheetReceipt; Specs 'Receipt and export'; owner rule 'printed slips stay English'",
+   "usedBy": "Sale screen; likely purchase and voucher slips later."
+  },
+  {
+   "name": "AmountField + money input formatter",
+   "path": "lib/core/widgets/fields/amount_field.dart, lib/core/utils/money_input.dart",
+   "api": "AmountField({required String label /*'Amount'*/, required String currency, required TextEditingController controller, bool hasError, FocusNode? focusNode, ValueChanged<int>? onChanged}): the .fld shell grown to fit (padding 12 16, r16, 1 pt #71717A / 2 pt red), label 13/18 600 #52525B, a row with 'RWF' 20/25 600 #52525B + 8 + the value 34/41 700 -0.02em tabular; number pad with the Done bar; GroupedDigitsFormatter (live thousands separators, digits only, max 9 digits, no decimals for RWF); exposes the int value.",
+   "implements": "Canvas 3 Receive payment amount; Canvas 0 Fields 'Amount'",
+   "usedBy": "Receive payment; vouchers, purchases, charges (M4–M6)."
+  },
+  {
+   "name": "Receive payment sheet",
+   "path": "lib/features/orders/presentation/sale/receive_payment_sheet.dart",
+   "api": "Future<void> receivePayment(context, ref, Sale sale): sheet 'Receive payment' with the subtitle 'Sale 1047 · Aline Uwase', AmountField prefilled with the unpaid amount, OptionChip 'Full balance · RWF 5,500' (wallet), help line ('Still to pay: X → Y' / 'Pays the sale in full. X → RWF 0' / errors 'That’s more than the RWF 5,500 left to pay.' / 'Enter the amount you received.'), PAYMENT MODE OptionChipGroup from /core/ledger/sales-accounts, CTA 'Receive RWF 5,500' (soft-disabled until valid) → hands off to showPasscodeSheet (busy 'Recording the payment') → POST /core/voucher/{id}/pay-credit-sale {accountId, amount} → toast, refetch sale and the Closed list; Cancel returns to the sheet with values kept.",
+   "implements": "Canvas 3 SheetReceive + SheetPasscode; Specs 'Receive payment'",
+   "usedBy": "Sale screen (only on credit sales with something still to pay). See openQuestions: BUILD_PLAN keeps it hidden until the backend confirms."
+  },
+  {
+   "name": "Sheet hand-off helper",
+   "path": "lib/core/widgets/umo_sheet.dart",
+   "api": "Future<R?> runSheetFlow<S, R>(context, {required S initial, required Future<SheetStep<S, R>> Function(S state) step}). Each sheet resolves to next(sheet, state) / done(result) / back. The helper pops the current sheet before opening the next, so there is never a sheet on a sheet, and the kept state (amount, mode, draft) returns to the previous sheet on Cancel.",
+   "implements": "Canvas 0 SheetSpec 'One sheet at a time; never a sheet on a sheet. A picker inside a form sheet replaces it and returns.'; Canvas 3 Receive → Passcode → back, Client → Edit/Delete → back, Filter → Product picker → back",
+   "usedBy": "M3 and every later sheet that opens another."
+  },
+  {
+   "name": "PickerSheet (searchable picker) for the Product filter",
+   "path": "lib/core/widgets/picker_sheet.dart",
+   "api": "Future<T?> showPickerSheet<T>(context, {required String title, required String searchPlaceholder, required Future<Paged<T>> Function(String query, int page) fetch, required Widget Function(T item, bool selected) row, T? selected, bool scan = false}): large sheet, search focused when it opens (keyboard rises with it), paged rows, tap picks and closes; optional scan button (mobile_scanner, not built yet; Canvas 4's scanner).",
+   "implements": "Canvas 3 filter 'Product · Any product' row (search and scan); Canvas 0 SheetPicker",
+   "usedBy": "Orders filter; Purchases, vouchers and adjustments pickers (M4–M5)."
+  },
+  {
+   "name": "Shared lookup providers",
+   "path": "lib/core/lookups/{lookup_requests, lookups}.dart",
+   "api": "salesAccountsProvider → List<LedgerAccount{id, ledgerName, icon hint}> (GET /core/ledger/sales-accounts; the filter's Payment mode and Receive's modes); sellersProvider (GET /administration/user?size=…; the Server filter, value = seller); voucherStatusProvider (GET /core/lookup/voucher-status; Credit payment status); productCategoriesProvider (GET /core/product-category; Category); product search for the picker (GET /core/product?search=). Each watches activeBusinessIdProvider and is autoDispose with a CancelToken.",
+   "implements": "Portal closed-orders filter sources; Receive payment modes",
+   "usedBy": "Orders filters and Receive; Inventory, Finance and Reports forms and filters."
+  },
+  {
+   "name": "Session period per screen",
+   "path": "lib/core/utils/session_period.dart (generalising features/home/application/home_period.dart)",
+   "api": "final screenPeriodProvider = NotifierProvider.family<ScreenPeriodNotifier, Period?, PeriodScope>(…) where PeriodScope{key 'orders' | 'home' | …, PeriodPreset defaultPreset}: one Period per (user, business, scope), kept in memory for the session, rebased when T rolls over; select(Period).",
+   "implements": "Specs 'One period for all three tabs, kept for the session' (separate from Home's)",
+   "usedBy": "Orders; Finance and Reports lists (default All / All time)."
+  },
+  {
+   "name": "Promoted permission gates",
+   "path": "lib/core/permissions/gates.dart",
+   "api": "typedef Gate = ({String route, String scope}); final allowsProvider = NotifierProvider.autoDispose.family<Allows, bool?, Gate>(…): moved from HomeAllows, keeping the last answer during a reload. abstract final class OrdersGates { orders READ /orders; clients READ /orders/clients; clientCreate/Update/Delete; export EXPORT /orders }. HomeGates stays as constants.",
+   "implements": "Canvas 3 Specs 'Who sees what'",
+   "usedBy": "Inventory's Orders row, the Orders Clients button, Clients actions, Export; later modules."
+  },
+  {
+   "name": "Formatting additions",
+   "path": "lib/core/utils/dates.dart, lib/core/utils/money.dart, lib/core/utils/phone.dart (moved from features/auth)",
+   "api": "UmoDateFormat.time(DateTime) 'HH:mm' (24 h); dayTime(d, today) 'Today 20:40' / 'Fri 27/11 23:52'; dayLabelWithTime 'Today · Sat 28/11 · 21:14'; receiptDateTime '28/11/2026 21:14' (English, always the year); parseApiDateTime(Object?) for createdOn / settledOn. formatMoneySigned(n, sign, {spaced = false}) → '+RWF 1,000' / '−RWF 800'. maskPhoneTail('0788452145') → '078•••2145'; clientPhoneError(l10n, raw) with the board's three messages; digits for the body = spaces and hyphens stripped.",
+   "implements": "Details meta, sale header, receipt, Payment breakdown, Clients rows, client form",
+   "usedBy": "M3; later detail screens."
+  },
+  {
+   "name": "Orders routes and Inventory entry",
+   "path": "lib/core/router/app_router.dart, lib/core/router/placeholder_screens.dart",
+   "api": "Routes.orders → OrdersScreen; Routes.orderSale(String id) '/inventory/orders/sales/:id'; Routes.clients '/inventory/orders/clients' (branch or root navigator, see openQuestions). PlaceholderInventoryRoot's Orders row: l10n title, note '{n} open' from the shared open-tabs count, hidden without READ /orders.",
+   "implements": "Decisions 29/11: Orders first row of Inventory with 'N open', back to Inventory, Inventory selected; Home's Open tabs opens it",
+   "usedBy": "M3; M4 keeps the row first in the real hub."
+  }
+ ],
+ "rules": [
+  "Layout from the final board: the top bar is fixed (back, 'Orders' 19/24, Clients 48 pt circle). Tabs, the period/Export row, search (+ filter) and applied chips scroll WITH the list in one scroll view, starting at status bar + 56 (110 pt), and the 132 pt page-colour fade appears after 24 pt of scroll. TabRootScaffold (top + 78, box ListView) doesn't fit as is.",
+  "Final CSS overrides matter: .gbtn.on has NO blue edge (only the count badge shows applied filters); .card is r20 with the layered shadow (not the 16 pt portal-edge card of the 28/11 'CURRENT LOOK' note); .ot is 500; .wbtn is 48 pt. Specs' line 'Orders is selected (app blue, filled icon)' is superseded: Inventory is selected.",
+  "Specs 'Period … custom range on the phone's own date picker' is superseded by the shared wheels (owner 29/11). showDatePickerSheet(range, PeriodPreset.home) is already the exact sheet.",
+  "Queries: Open = GET /core/voucher/sales/draft?status=ORDER_PLACED and Paid = status=BILLED, both via Period.applyTo(businessDate: true, onlyToForToday: true), so Today sends only businessDateTo and earlier nights show with the amber 'Earlier day · Fri 27/11' mark (row businessDate < businessDateProvider). Closed = GET /core/voucher/sales with businessDateFrom/To and the filters category, seller, paymentMode, isCreditSale, creditPaymentStatus, product. Size 20, the next page when the last 5 rows show, no count line under the list.",
+  "Never a sheet on a sheet (Canvas 0). Receive → Passcode (Cancel back to Receive with values kept), Client → Edit form or Delete passcode (Cancel back to Client), Filter → Product picker → back to Filter. Nothing in core does this hand-off yet.",
+  "Status chip colours from Canvas 3 Specs: Paid/Declared #166534 on #F0FDF4; Partially paid, Partially returned, '2 returned', Earlier day #92400E on #FFFBEB; Unpaid, Not declared, Returned #B91C1C on #FEF2F2; Credit #1D4ED8 on #EFF6FF. Today's StatusChip success and warning tones differ (#ECFDF3; #B45309).",
+  "Receipts and printed slips stay English whatever the app language: build their strings from English only (AppLocalizationsEn or constants), never context.l10n. The board's footer 'Thank you. Murakoze.' is the one Kinyarwanda word.",
+  "PDF output (exports and receipts) must embed Inter from assets/fonts (rootBundle). The pdf package's standard Helvetica can't draw the − (U+2212) used by formatMoney, the • of masked phones, or typographic quotes.",
+  "Excel: the excel package is unusable (it clashes with flutter_native_splash). `archive` and `xml` are already in pubspec.lock as transitive dependencies of pdf, so a minimal hand-written XLSX writer needs no new download. path_provider is also transitive; share_plus 13 shares XFile.fromData directly, but file names need fileNameOverrides and iPad needs sharePositionOrigin.",
+  "The portal's export fetches every row with size=1000000000 and its button needs permission='export' (EXPORT scope). Canvas 3 Specs don't mention the gate.",
+  "Generic pieces still live in features: HomeAllows/HomeGate, openTabsCountProvider and the size=1 decoder (home); BigInputField, GuidanceLine, KeyboardBar, phone_rules and masked_phone (auth); SettingsGroup (settings). Core's passcode sheet imports features/auth. M3 is the first module that needs them outside their feature, so move them first (single owner) before parallel units start.",
+  "Already coded and reusable without change: UmoTopBar + UmoBackButton + UmoCircleButton (Orders bar), PeriodButton(leading), showDatePickerSheet, showUmoSheet (grey, footer), showPasscodeSheet (busyLabel), showUmoToast, showUmoDiscardPrompt, UmoButton (primary/secondary/off, loading), UmoDestructiveLink ('Delete client'), UmoCard, UmoGroupedCard, UmoListRow (client rows), UmoSectionHeader(caps), StatusChip (shape), CountBadge (blue), InitialsAvatar(profile, 40), PagedItems, LoadingMoreRow, ErrorStateView(compact), Skeleton, FadeInRise, AsyncBody, ListParams, Period.applyTo, ConflictException, activeBusinessIdProvider, currencyCodeProvider, businessDateProvider, Can, AuthRepository.verifyPasscode, BigInputField under AuthPalette.app.",
+  "Not coded at all: text tabs, search field, filter button, applied chips, option chips, filter sheet with a live count, generic paged controller, sliver paged card, record row, key-value and line-item rows, money hero, icon button, list empty variant, export sheet and the three writers, receipt slip and PDF, amount field, sheet hand-off, picker sheet, lookup providers (sales accounts, sellers, voucher status, categories, products), per-screen session period, time formatting, Orders/Clients/Receive ARB keys."
+ ],
+ "openQuestions": [
+  "Receive payment. BUILD_PLAN open question 1 keeps it hidden until the backend confirms. The service has POST /core/voucher/{id}/pay-credit-sale (VoucherController.java:246) and the 28/11 decisions name it, but the portal's PayCreditForm is not mounted. Build it now, or build it behind a flag?",
+  "Receipt source. Specs say 'the sale's preview PDF shown in a sheet'; the board draws a locally laid-out slip with a business address and 'Thank you. Murakoze.'. The Business config has no address. Render the server `preview` (bytes + Printing.raster) or build the slip on the phone?",
+  "Tab bar on Sale and Clients. The board draws both over the tab bar; Canvas 3 Specs ('the tab bar stays') and Canvas 9 ('Push to a detail … The tab bar stays') keep it. This decides the branch versus root navigator for the new routes.",
+  "Row titles. Specs say 'Titles end with an ellipsis'; the owner rule says names are never truncated. Wrap tab names instead?",
+  "Export. Gate it with EXPORT on /orders like the portal? Fetch all with paging (the app) or size=1000000000 (the portal)? Which columns: the portal's table columns, or the row's visible fields? Is a hand-written XLSX acceptable for 'Excel', or should Excel be dropped?",
+  "Client phone rules: only 10 digits (board), or the auth rules (07 + operator)? Foreign numbers?",
+  "Client initials: board 'JP' for 'Jean-Paul Habineza' and 'M' for 'Mutesi' versus the app's initialsOf ('JH', 'MU'). Masked phone '078•••2145' versus maskPhone '0788 •••456'.",
+  "Copy drift: Canvas 3 'Wrong passcode. Try again.' versus the existing 'Wrong passcode. Please try again.'.",
+  "Canvas 9 lists 'New items arrive' for Orders (auto-refresh pill and row glow), but Canvas 3 Specs have no auto-refresh. Is it out of scope for M3?",
+  "Canvas 9 'Money saved' (the green check draws itself, then the sheet closes) covers payments. The board's Receive just closes with a toast. Which one?",
+  "Clients list order: Specs say 'sorted by name'. Does GET /core/client sort server-side, or does it take a sort parameter? The app shouldn't sort a paged list on the phone."
+ ]
+}

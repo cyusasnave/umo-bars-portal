@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:umo_bars_portal/core/api/api.dart';
+import 'package:umo_bars_portal/core/api/count.dart';
 import 'package:umo_bars_portal/core/api/envelope.dart';
 import 'package:umo_bars_portal/core/api/list_params.dart';
 import 'package:umo_bars_portal/core/api/paged.dart';
 import 'package:umo_bars_portal/core/utils/dates.dart';
-import 'package:umo_bars_portal/core/utils/period.dart';
 import 'package:umo_bars_portal/features/home/data/home_models.dart';
 
 /// `{data: {daily_report: {...}}}`. A body without the report is a decoding
@@ -18,19 +18,6 @@ DailyReport _decodeReport(Object? body) {
     throw const FormatException('daily-report: no data.daily_report');
   }
   return DailyReport.fromJson(asJsonMap(report));
-}
-
-/// `pagination.totalElements` of a `size=1` list. Without pagination the
-/// page's own rows tell at least whether there are any.
-int _decodeTotal(Object? body) {
-  final json = asJsonMap(body);
-  final pagination = json['pagination'];
-  if (pagination is Map && pagination['totalElements'] != null) {
-    return Pagination.fromJson(asJsonMap(pagination)).totalElements;
-  }
-  final data = envelopeData(body);
-  if (data is List) return data.length;
-  throw const FormatException('count: no pagination.totalElements');
 }
 
 /// GET /core/report/daily-report?startDate=&endDate= (inclusive business
@@ -77,26 +64,6 @@ class OutOfStockAlertsRequest extends ApiRequest<Paged<StockAlert>> {
        );
 }
 
-/// The Open tabs count: GET /core/voucher/sales/draft?status=ORDER_PLACED
-/// with Orders' Today rule (only `businessDateTo` = T, so open tabs from
-/// earlier nights count too), page 1, size 1 → totalElements.
-class OpenTabsCountRequest extends ApiRequest<int> {
-  OpenTabsCountRequest({required DateTime businessDate, super.cancelToken})
-    : super(
-        path: '/core/voucher/sales/draft',
-        method: HttpMethod.get,
-        queryParameters: Period.today(businessDate)
-            .applyTo(
-              const ListParams(filters: {'status': 'ORDER_PLACED'}),
-              businessDate: true,
-              onlyToForToday: true,
-            )
-            .countOnly()
-            .toQuery(),
-        decoder: _decodeTotal,
-      );
-}
-
 /// GET /core/product?page=1&size=1 → totalElements: 0 means the business
 /// has no products yet ("Add your products" on the empty card).
 class ProductCountRequest extends ApiRequest<int> {
@@ -105,6 +72,6 @@ class ProductCountRequest extends ApiRequest<int> {
         path: '/core/product',
         method: HttpMethod.get,
         queryParameters: const ListParams().countOnly().toQuery(),
-        decoder: _decodeTotal,
+        decoder: decodeTotal,
       );
 }

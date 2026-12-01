@@ -16,6 +16,9 @@ enum AvatarTone {
 
   /// Other businesses in the switch sheet: #E4E4E7 with #52525B.
   businessIdle,
+
+  /// Client rows: #DBEAFE circle, #1D4ED8 15 pt 700 at 40 pt.
+  client,
 }
 
 /// Initials in a circle or a business tile. Decorative: the name next to it
@@ -28,16 +31,20 @@ class InitialsAvatar extends StatelessWidget {
     this.tone = AvatarTone.neutral,
   });
 
-  /// People get first + last name initials, businesses the first two words.
+  /// People get first + last name initials, businesses the first two words,
+  /// clients [clientInitials].
   InitialsAvatar.forName(
     String? name, {
     super.key,
     this.size = 36,
     this.tone = AvatarTone.neutral,
-  }) : initials = initialsOf(
-         name,
-         lastWord: tone == AvatarTone.neutral || tone == AvatarTone.profile,
-       );
+  }) : initials = tone == AvatarTone.client
+           ? clientInitials(name)
+           : initialsOf(
+               name,
+               lastWord:
+                   tone == AvatarTone.neutral || tone == AvatarTone.profile,
+             );
 
   final String initials;
   final double size;
@@ -49,10 +56,8 @@ class InitialsAvatar extends StatelessWidget {
         tone == AvatarTone.business || tone == AvatarTone.businessIdle;
     final (Color bg, Color fg) = switch (tone) {
       AvatarTone.neutral => (UmoColors.tile, UmoColors.tileIcon),
-      AvatarTone.profile => (
-        UmoColors.profileAvatar,
-        UmoColors.profileInitials,
-      ),
+      AvatarTone.profile ||
+      AvatarTone.client => (UmoColors.profileAvatar, UmoColors.profileInitials),
       AvatarTone.business => (
         UmoColors.businessTile,
         UmoColors.businessInitials,
@@ -62,6 +67,7 @@ class InitialsAvatar extends StatelessWidget {
     final fontSize = switch (tone) {
       AvatarTone.neutral => 13 * size / 36,
       AvatarTone.profile => 20 * size / 56,
+      AvatarTone.client => 15 * size / 40,
       _ => size >= 40 ? 14.0 : 13.0,
     };
     return ExcludeSemantics(

@@ -1,0 +1,85 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
+import 'package:umo_bars_portal/core/session/active_business.dart';
+import 'package:umo_bars_portal/core/session/session_controller.dart';
+import 'package:umo_bars_portal/core/utils/period.dart';
+
+/// Which screen a period belongs to, and the preset it starts on.
+///
+/// ```dart
+/// const ordersPeriod = PeriodScope('orders');
+/// final period = ref.watch(screenPeriodProvider(ordersPeriod));
+/// ref.read(screenPeriodProvider(ordersPeriod).notifier).select(picked);
+/// ```
+@immutable
+class PeriodScope {
+  const PeriodScope(this.key, {this.defaultPreset = PeriodPreset.today});
+
+  final String key;
+
+  /// What a business opened for the first time starts on.
+  final PeriodPreset defaultPreset;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PeriodScope &&
+      other.key == key &&
+      other.defaultPreset == defaultPreset;
+
+  @override
+  int get hashCode => Object.hash(key, defaultPreset);
+
+  @override
+  String toString() => 'PeriodScope($key)';
+}
+
+/// A screen's chosen period for the active business, one per (user,
+/// business, scope). Null until the business date T is known for that
+/// business.
+///
+/// Kept in memory for the session (Lock and Unlock keep it; another user
+/// forgets it); a business opened for the first time starts on
+/// [PeriodScope.defaultPreset]. Presets follow T when it rolls over; custom
+/// ranges stay as picked. Each scope is separate from the others and from
+/// Home's period.
+final screenPeriodProvider =
+    NotifierProvider.family<ScreenPeriodNotifier, Period?, PeriodScope>(
+      ScreenPeriodNotifier.new,
+    );
+
+class ScreenPeriodNotifier extends Notifier<Period?> {
+  ScreenPeriodNotifier(this.scope);
+
+  final PeriodScope scope;
+  final _byBusiness = <String, Period>{};
+  String? _userId;
+
+  @override
+  Period? build() {
+    final userId = ref.watch(
+      sessionControllerProvider.select((s) => s.user?.id),
+    );
+    if (userId != _userId) {
+      _byBusiness.clear();
+      _userId = userId;
+    }
+    final businessId = ref.watch(activeBusinessIdProvider);
+    final today = ref.watch(businessDateProvider);
+    if (businessId == null || today == null) return null;
+    final period =
+        _byBusiness[businessId]?.rebase(today) ??
+        Period.preset(scope.defaultPreset, today);
+    _byBusiness[businessId] = period;
+    return period;
+  }
+
+  /// A tile or the wheels' range from the period sheet. Picking the period
+  /// already shown does nothing.
+  void select(Period period) {
+    final businessId = ref.read(activeBusinessIdProvider);
+    if (businessId == null) return;
+    _byBusiness[businessId] = period;
+    state = period;
+  }
+}
