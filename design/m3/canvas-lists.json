@@ -1,0 +1,1026 @@
+{
+  "meta": {
+    "milestone": "M3 Orders (Canvas 3 'Umo Bars Portal · 3 Orders', approved 28/11; navigation changed 29/11)",
+    "scope": "The Orders LISTS: the Orders screen frame, the Open / Paid / Closed text tabs, the period row, search, the Closed filter button and applied chips, the order row, infinite scroll, the empty, loading, offline and error states, and the Period, Filter and Export sheets. The details sheet (Open/Paid), the sale screen, Receive payment, the passcode, the receipt and Clients are specified elsewhere; this file only says how the lists open them.",
+    "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date: Saturday 28/11/2026.",
+    "sources": [
+      "design/umo-canvas3/project/Main.dc.html: the Orders prototype. Props tab open|paid|closed, variant live|week|filtered|search|empty|loading|offline, openSheet none|details|period|range|filter|export|receive|passcode|receipt|client|clientForm, screen none|sale|clients, item. Its <helmet> CSS stacks overrides; every value below is the LAST rule that wins.",
+      "design/umo-canvas3/project/List*.dc.html, SheetPeriod/SheetFilter/SheetExport.dc.html: one-line wrappers that dc-import Main with props (listed per screen below).",
+      "design/umo-canvas3/project/Specs.dc.html and canvas.json",
+      "design/umo-live/project/orders/Main.dc.html (Live copy, 29/11), umo-live/project/home/Main.dc.html and inventory/Main.dc.html (entry links)",
+      "design/umo-canvas4/project/Main.dc.html (Inventory hub, Orders row '5 open')",
+      "design/umo-canvas0/project/SheetFilter.dc.html, SheetPicker.dc.html, DatePicker*.dc.html",
+      "design/umo-canvas9/project/Spec.dc.html (motion rows: segment tabs, first load, pull to refresh, search results, badges, chips, sheet, push)",
+      "design/memory/umo-bars-portal-decisions.md (Canvas 3 paragraph, direction B, 29/11 navigation change), umo-bars-portal-api-only.md",
+      "design/m2/canvas-shared.json, canvas-home.json, DESIGN.md (shared pieces and settled rules)",
+      "umo-pos-bars-portal origin/main a583312: app/(dashboard)/orders/page.tsx, components/orders/{draft-orders-table,closed-orders,order-period,order-table-cells}.tsx, components/global/Export.tsx, components/table/data-table.tsx, utils/listFilters.ts, app/dictionaries/en.json",
+      "umo-pos-service origin/main a31d158: VoucherController GET /core/voucher/sales/draft and /core/voucher/sales, SaleDraftService.getAll (sort), SaleDraftRepository (search, null businessDate rule), VoucherRepository.findSalesVouchersByBusinessIds (search, filters), VoucherResponse, SaleDraftResponse, SaleDraftItemResponse, VoucherPaymentResponse, SaleDraftPaymentResponse, LoanPaymentClaimResponse, l_voucher_status seed",
+      "umo-bars-portal origin/main 9d098d9 (M2 merged): lib/core/utils/period.dart, features/home/application/{open_tabs,home_period}.dart, core/widgets/{paged_list,async_body,chips,state_views,scaffolds,top_bar,rows,umo_button}.dart, core/router/app_router.dart"
+    ],
+    "howToRead": [
+      "Same keys and depth as design/m2/canvas-home.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, dataBindings, interactions, states, motion, accessibility), motionSummary, openQuestions. Added: conflictsResolved and reuse.",
+      "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+      "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead."
+    ],
+    "render": "cd design && node scripts/render_static.js umo-canvas3/project/Main.dc.html preview/nav/<name>.html \"\" ../blobs '<propsJson>' then headless Chrome 393x852 (props as listed per screen). Full length: add a style forcing the 852 px root to 1250 px and use --window-size=393,1250 (ListWeek needs it to show 'Loading more'). Headless Chrome sometimes writes the PNG and does not exit: poll for the file."
+  },
+
+  "obsolete": [
+    {
+      "item": "Decisions 28/11, Orders header history: flat blue band with the list card lifting 40 pt into it; the textured blue image header with navy scrim; white 'Orders' title tile with the icon-park sales-report glyph; glass segmented control with a white pill; Home's glass period chip; solid blue period button with a white calendar tile; floating Search / Clients / Export bare-then-circle buttons; white text tabs with a white indicator on the image; glass filter button and glass applied chips; white 44 pt filter square 'with a blue edge + count when active'.",
+      "reason": "All superseded by direction B (light #EEF1F9 page) and the later changes. The built header is: back button · centred 'Orders' · Clients circle button; text tabs with a BLUE indicator; blue text period button; Export as a blue icon; a white search field; a white filter button with no edge (Main.dc.html final CSS)."
+    },
+    {
+      "item": "Task brief / early decision 'header with search, clients and export buttons'",
+      "reason": "Only Clients is in the header. Search is a full-width field above the list; Export is the blue ios_share icon at the right of the period row (Main markup; Specs 'Layout')."
+    },
+    {
+      "item": "Decisions 28/11 'Orders under the tabs, with the Closed filter button at the left of that row'",
+      "reason": "Main markup and Specs 'Layout' (edited 29/11, it mentions the Inventory move) put the period at the left and Export at the right of that row, and the Closed filter button at the RIGHT of the search field. M2 canvas-shared.json 'usedBy' repeats the old wording; ignore it."
+    },
+    {
+      "item": "Specs.dc.html 'Layout' tail: 'a plain white tab bar … Orders is selected (app blue, filled icon)'; Specs 'Active = app blue': 'the tab bar item (#EFF6FF fill, #1D4ED8 text)'",
+      "reason": "Orders is no longer a tab (29/11). The board's tab bar is the plain BK bar with INVENTORY selected (#2563EB filled icon + label 600, no fill)."
+    },
+    {
+      "item": "Specs.dc.html 'Neutrals': 16 pt cards with the portal edge (1 pt #E5E7EB, 0 1 3 at 10% + 0 1 2 at 6%); search with the same edge",
+      "reason": "Last CSS rules win: cards are radius 20, no border, ring + layered shadow (0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07)); search and filter button use 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07)."
+    },
+    {
+      "item": "Specs.dc.html 'Period': 'a custom range on the phone's own date picker'",
+      "reason": "Superseded 29/11 by the reusable date picker (same day/month/year wheels on iOS and Android). Main already draws the wheels; M2 built showDatePickerSheet."
+    },
+    {
+      "item": "canvas.json note nMain 'The period chip opens Home's period sheet'",
+      "reason": "It is a blue text button, not a chip."
+    },
+    {
+      "item": "Specs.dc.html 'Details sheet · Opens': 'Medium detent, grows with content'",
+      "reason": "Sheets hug their content (+34 pt) and stop 64 pt from the top; no detents (decision 28/11, applies to every canvas; M2 conflictsResolved)."
+    },
+    {
+      "item": "Decisions 28/11 'infinite scroll (20 per page, \"Loading more\" spinner, count at the end)' — the 'count at the end' part",
+      "reason": "Specs 'Infinite scroll' says 'The list simply ends after the last row: no count or total line under it (user's call)', and Main's markup draws no count (renderVals still computes footer '6 sales' and listDone, unused). See conflictsResolved and openQuestions 1."
+    },
+    {
+      "item": "Canvas 0 SheetFilter.dc.html (Orders 'Filter sales' with 'All' / 'Any' options, checkbox multi-select for Payment mode, Clear all next to the Show button, old slate palette)",
+      "reason": "Canvas 3's later filter sheet replaces it for Orders: single-choice chips that clear when tapped again, no All/Any chip, Clear all in the header, Show button alone in the footer."
+    },
+    {
+      "item": "Prototype stand-ins in Main.dc.html",
+      "reason": "Not product behaviour: the 'Back to Inventory (Canvas 4).' toast (real pop), the 'Export ready. Choose where to send it.' toast (the system share sheet opens instead), client-side search/filter/day matching on seeded data (the API does it), variant 'empty' forcing an empty list, the 'week' variant always showing 'Loading more', switching tabs resetting variant 'empty' to 'live'."
+    },
+    {
+      "item": "Dead code in Main.dc.html (lists part)",
+      "reason": "Not drawn, do not build: renderVals footer, listDone, topCls; CSS .seg (grey segmented control), .band, .glass, .tbtn.bare, .pchip/.pchip-ic (blue period chip), .ochip/.ochip-ic, .fchip, .gbtn 'margin-left:-10px' and transparent variants (overridden), the earlier .card edge, .btab 11/13 and 24 pt icon rules (overridden)."
+    },
+    {
+      "item": "Canvas 9 'New items arrive · Orders (auto-refresh)': a '2 new orders' pill with a blue glow on inserted rows",
+      "reason": "Not on any Canvas 3 board, and the portal has no auto-refresh. Left out of M3 (openQuestions 6)."
+    }
+  ],
+
+  "liveVsCanvas": {
+    "summary": "design/umo-live/project/orders/Main.dc.html is byte-for-byte the module board except for navigation. Only Main is in the Live app (none of the List*/Sheet* state boards). The Live app is later; its links are the navigation to build.",
+    "differences": [
+      {
+        "where": "Back button",
+        "canvas": "button that flashes the toast 'Back to Inventory (Canvas 4).'",
+        "live": "link to /inventory/Main.dc.html (the Inventory hub)"
+      },
+      {
+        "where": "Tab bar",
+        "canvas": "plain buttons, Inventory current",
+        "live": "links to /home, /inventory, /finance, /admin, /reports Main boards; Inventory current (aria-current=page)"
+      },
+      {
+        "where": "Entry points (other boards)",
+        "canvas": "Home's Open tabs quick action flashes 'Opens Inventory › Orders › Open'; Canvas 4 hub row 'Orders · 5 open' links to Main.dc.html",
+        "live": "Home Open tabs → /orders/Main.dc.html (lands on the Open tab, the prop default); Inventory hub row 'Orders' with note '5 open' → /orders/Main.dc.html. Both open Orders INSIDE the Inventory tab: tab bar shows Inventory selected, back returns to the Inventory hub (not to Home)."
+      }
+    ]
+  },
+
+  "portalVsCanvas": [
+    {
+      "topic": "Period choices",
+      "canvas": "Home's period sheet: 8 tiles (Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year, Last year) + custom range wheels. One period for the three tabs.",
+      "portal": "ToggleDayBook buttons Today / Yesterday / This week / This month / All in the URL (?period=); Closed also has a free 'Start and end date' filter that silently overrides the day buttons.",
+      "proposal": "Follow the canvas (owner's call 28/11). Consequence: there is no 'All' in the app, so all-time orders are not listable; Specs lists the portal's override as 'Fixed'."
+    },
+    {
+      "topic": "Paging",
+      "canvas": "Infinite scroll, 20 per page, next page when the last 5 rows come into view.",
+      "portal": "Pages of 10 with pagination controls.",
+      "proposal": "Canvas. Both endpoints take page (1-based) and size."
+    },
+    {
+      "topic": "Row content",
+      "canvas": "Two lines: tab + amount; 'No./Sale n · first name · item count or payment modes' + one status chip; amber earlier-day mark.",
+      "portal": "Table columns: No, Date (+ 'Earlier day' badge on drafts), Tab, Items (chips '2 pc × Primus 72 cl = RWF 3,000'), Total amount (+ 'Discount: …' badge, + 'Unpaid amount: …' on partially paid credit), Server; Paid adds Payment mode (+ Credit / + Loan payment badges, 'Paid by …'), Amount with a breakdown tooltip, Declared status.",
+      "proposal": "Canvas (approved). Items, discount, payers and the breakdown live in the details sheet / sale screen, which open from every row."
+    },
+    {
+      "topic": "Earlier-day mark",
+      "canvas": "Every row whose business date is before business today, on all three tabs (Specs 'Fixed: Earlier day on every older row').",
+      "portal": "Only Open and Paid draft rows (isEarlierNight: businessDate < currentBusinessDate); Closed shows a plain Date column.",
+      "proposal": "Canvas. Drafts with a null businessDate get no mark (portal rule) and come last (API sort nullsLast)."
+    },
+    {
+      "topic": "Closed chip",
+      "canvas": "One chip: the credit status (Paid / Partially paid / Unpaid), else Returned / Partially returned. 'Credit' is a word in the meta line.",
+      "portal": "Up to three badges: Credit, Returned / Partially returned (next to No), and the lower-cased status next to the amount.",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "Search",
+      "canvas": "300 ms after typing stops, query URL-encoded; empty card names what search covers.",
+      "portal": "Fetches on every keystroke with an unencoded `search=`.",
+      "proposal": "Canvas (Specs 'Portal behaviours not copied')."
+    },
+    {
+      "topic": "Applied filter labels",
+      "canvas": "'Server: Jean', 'Sold on credit: Yes', bare values for category and status.",
+      "portal": "Raw parameter names ('Is Credit Sale : true').",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "Credit payment status options",
+      "canvas": "Paid, Partially paid, Unpaid.",
+      "portal": "Every row of GET /core/lookup/voucher-status: Pending, Approved, Rejected, Unpaid, Paid, Partially Paid.",
+      "proposal": "Canvas's three. Send the API names exactly: 'Paid', 'Partially Paid', 'Unpaid' (capital P in 'Partially Paid'); show the localized labels."
+    },
+    {
+      "topic": "Export",
+      "canvas": "Sheet: subtitle '{period} · {count} {noun}', format radio PDF / Excel / CSV, one 'Export as PDF' button, then the system share sheet.",
+      "portal": "Dialog 'Export {Open Orders|Paid Orders|Closed Orders}' with a column checklist ('Show all fields', 'Select all') and three buttons Export as PDF / Excel / CSV; downloads in the browser. Re-runs the list query with size=1000000000. The Export button needs the EXPORT scope on /orders and is hidden while the list is empty.",
+      "proposal": "Canvas sheet, no column picker: export the portal's DEFAULT columns (dataContract.export). Gate it like the portal (EXPORT scope; hidden when the list has no rows), see conflictsResolved."
+    },
+    {
+      "topic": "Paid export columns",
+      "canvas": "Not stated.",
+      "portal": "Only columns with an accessorKey are exported, so Paid exports No, Date, Tab, Items, Server and NOT the amount, payment mode or Declared status (those columns use `id`).",
+      "proposal": "Parity says the same five columns. Open question 3: the owner may want Amount (handed over) and Status added."
+    },
+    {
+      "topic": "Filter option lists",
+      "canvas": "Short chip groups (2 categories, 3 servers, 3 modes).",
+      "portal": "Category: GET /core/product-category names; Server: GET /administration/user?size=10000 → 'firstName lastName' of every user (not only cashiers); Payment mode: GET /core/ledger/sales-accounts ledgerName; Product: GET /core/product names (variant names for products with variants). Category and product lists are fetched without a size, so the portal only offers the API's first page.",
+      "proposal": "Same sources and the same names as values. Inferred: ask categories with a large size (all of them) and page/search products in the picker."
+    }
+  ],
+
+  "dataContract": {
+    "openAndPaid": {
+      "call": "GET /core/voucher/sales/draft?status=ORDER_PLACED (Open) | BILLED (Paid)&page={n}&size=20[&search=][&businessDateFrom=&businessDateTo=]",
+      "dates": "Today: ONLY businessDateTo=T (earlier nights stay listed with the amber mark). Any other preset or custom range: businessDateFrom + businessDateTo. Period.businessDateQuery(onlyToForToday: true) / Period.applyTo(params, businessDate: true, onlyToForToday: true) already do this (M2 period.dart).",
+      "nullBusinessDate": "The API always lists drafts whose businessDate is null, whatever the dates ('so a date filter never hides an open tab'). They have no earlier-day mark.",
+      "sort": "Server: businessDate desc (nulls last), then referenceNo desc. Keep API order; no day sections.",
+      "search": "Server-side LIKE on referenceNo, referenceName, nickname, creatorName, payerName and the client's name.",
+      "fields": "SaleDraftResponse: id, referenceNo, referenceName, nickname, description, status, creatorName, clientId, clientName, accountId, accountName, discount, totalAmount (= items total − discount), isCredit, paidAmount, tipAmount, payerName, settledBy, settledOn (declared when not null), createdOn, businessDate, items[{id, name, productId, productVariantId, quantity, unit, unitPrice, totalPrice}], payments[{id, accountId, accountName, amount, payerName, tipAmount}], loanClaims[{id, clientId, clientName, accountId, accountName, amount, declaredOn, businessDate, saleDraftId, payerName, items[]}].",
+      "envelope": "{data[], pagination{pageNumber (1-based), pageSize, totalPages, totalElements, last}}; no metadata (no list totals). Paged<T>.fromJson."
+    },
+    "closed": {
+      "call": "GET /core/voucher/sales?page={n}&size=20[&search=][&businessDateFrom=&businessDateTo=][&category=][&seller=][&paymentMode=][&isCreditSale=true|false][&creditPaymentStatus=][&product=]",
+      "dates": "Every period sends businessDateFrom + businessDateTo (Today = T to T). Matches voucherDate (the business date).",
+      "sort": "voucherDate desc, then createdOn desc.",
+      "search": "Server-side LIKE on voucherNo, description, partyName (client), status name, ledger name/code and account name/code. NOT the tab name or the server.",
+      "filters": "category = category name; seller = server full name; paymentMode = sales account ledgerName; isCreditSale = true (CREDIT_SALES and not split) / false (SALES or split); creditPaymentStatus = status name; product = product or variant name. The endpoint also takes client and hasDiscount; the portal and the canvas don't offer them, so neither does the app.",
+      "fields": "VoucherResponse: id, no, date (business date), createdOn, partyName, account, ledger, amount, discount, currency, type (SALES | CREDIT_SALES; split sales always come back as SALES), status (name, only on non-split CREDIT_SALES), unpaidAmount (only when > 0), description, creator, tabName, tipAmount, tipRecipient, payerName, preview, items[{quantity, returnedQuantity, name, unit, unitPrice, totalPrice, …}], payments[{id, accountId, account, amount}].",
+      "gate": "Portal wraps Closed in <Authorizer permission='read'> on /orders."
+    },
+    "counts": {
+      "filterShow": "'Show N sales' = GET /core/voucher/sales with the draft filters + current period + search, page=1&size=1 → pagination.totalElements (ListParams.countOnly()).",
+      "exportSubtitle": "The current list's pagination.totalElements (already loaded; no extra call).",
+      "openTabsBadge": "Home's Open tabs badge and the Inventory hub's 'N open' note keep using M2's openTabsCountProvider (status=ORDER_PLACED, businessDateTo=T, size=1). It equals the Open tab's total under Today with no search. Invalidate it when the Open list is pulled to refresh."
+    },
+    "filterOptions": {
+      "category": "GET /core/product-category → name (value = label). Inferred: size large enough for all.",
+      "server": "GET /administration/user?size=10000 → 'firstName lastName' trimmed, else username (portal buildSellerOptions). Value = the full name.",
+      "paymentMode": "GET /core/ledger/sales-accounts → ledgerName (value = label).",
+      "soldOnCredit": "Yes → true, No → false.",
+      "creditPaymentStatus": "Fixed: Paid, Partially Paid, Unpaid (API names).",
+      "product": "GET /core/product (page + search in the picker); a product with variants contributes each variant's name, others their own name (portal buildProductFilterOptions). Value = that name."
+    },
+    "export": {
+      "rows": "The same query as the list (status, dates, search, filters) with size = the list's totalElements (the portal uses size=1000000000), one call.",
+      "fileName": "Open Orders / Paid Orders / Closed Orders (portal en.json titles; localized in the app's language).",
+      "columns": {
+        "open": "No (referenceNo) · Date (businessDate) · Tab (nickname, else referenceName) · Items · Total Amount (totalAmount) · Server (creatorName)",
+        "paid": "No · Date · Tab · Items · Server (portal parity; see openQuestions 3)",
+        "closed": "No (no) · Date (date) · Tab (tabName, else description) · Payment Mode (account) · Items sold · Total Amount (amount) · Server (creator)"
+      },
+      "itemsCell": "'{quantity}{ unit} x {name} = {totalPrice}' per item, joined with ', ' (portal Export.transformData). Inferred: format totalPrice with en-US grouping.",
+      "formats": "PDF: title = file name at the top left, then a grid table with a leading '#' column (portal jsPDF autoTable). Excel: one sheet 'Sheet1' with the headers. CSV: headers from the column names. Built on the phone (pdf, csv packages), then share_plus. Excel needs a writer: see openQuestions 4.",
+      "gate": "Hidden without EXPORT on /orders (portal Button permission='export') and while the list has no rows."
+    },
+    "businessDay": "T = businessDateProvider (M2, from GET /core/business-day cutoffTime + timezone, re-checked every 60 s). A row is 'earlier' when its business date < T.",
+    "money": "'{currency.code} 1,284,500' from activeBusiness.currency.code (M2 money util); whole numbers, never abbreviated.",
+    "permissions": "Orders row / screen: READ on /orders (HomeGates.orders). Closed: READ on /orders. Export: EXPORT on /orders. Clients button: READ on /orders/clients (Specs). Filters and search are not gated."
+  },
+
+  "periodRules": {
+    "summary": "How Orders' period differs from Home's. Both use the same PeriodButton and showDatePickerSheet (M2).",
+    "rules": [
+      "Own state: an ordersPeriodProvider separate from homePeriodProvider (M2 home_period.dart: 'Orders keeps its own period'). Changing one never changes the other.",
+      "Same lifetime rules as Home (Inferred, matches M2 critic 16–19): kept per business in memory for the session, Today for a business opened the first time, presets rebase when T rolls over at the cutoff, custom ranges stay as picked, forgotten on sign-out.",
+      "One period for all three tabs (Specs 'Period'). Switching tabs keeps it.",
+      "Query: business dates (businessDateFrom/businessDateTo), not Home's startDate/endDate. Open and Paid under Today send ONLY businessDateTo=T so earlier nights stay listed (with the amber mark); Closed under Today sends T to T. Every other period sends both ends on every tab.",
+      "Presets: Home's eight (PeriodPreset.home) + the custom range. NOT the portal's Today/Yesterday/This week/This month/All, and NOT PeriodPreset.lists (no All time).",
+      "Placement: PeriodButtonPlacement.leading, at the left of the row under the tabs, with Export at the right of the same row. Home's is trailing, right-aligned above the sales card.",
+      "Visibility: the period row stays visible in the loading, empty, offline and error states (ListLoading, ListEmpty, ListOffline). Home hides its period button when offline or on error.",
+      "Reuse of the label: the Closed empty card ('No sales yet' / 'No sales match these filters') and the Export subtitle print the period label (Period.label: 'Today · Sat 28/11', 'Last 7 days · 22/11 – 28/11', custom '23/11 – 27/11')."
+    ]
+  },
+
+  "sharedTokens": {
+    "page": "Background #EEF1F9 top to bottom, with the two fixed rotated shapes behind the scroll view (M2 UmoPage): #F4F6FC 420 pt at left −120 / top −60, 32°, radius 48; #E8ECF7 360 pt at right −170 / top 220, 28°, radius 48.",
+    "text": "Inter, #09090B; secondary #52525B; icons/placeholder #71717A; chevrons #A1A1AA; separators #E4E4E7. Tabular figures on amounts, numbers, dates and counts.",
+    "accent": "#2563EB (current tab label + indicator, period text, Export icon, filter icon + count badge, Clear all, primary buttons); #1D4ED8 on #EFF6FF tints (applied chips, selected option chips, empty-card action).",
+    "statusPairs": {
+      "green (Paid, Declared)": "#166534 on #F0FDF4",
+      "amber (Partially paid, Partially returned, Earlier day)": "#92400E on #FFFBEB",
+      "red (Unpaid, Not declared, Returned)": "#B91C1C on #FEF2F2",
+      "blue (Credit, details/sale only)": "#1D4ED8 on #EFF6FF"
+    },
+    "card": "White, radius 20, no border; shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07). Rows clip to the radius. (M2 UmoCard.)",
+    "fieldShadow": "Search field and filter button: 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07).",
+    "chip (.chip)": "22 tall, radius 11, padding 0 8, 12/22 weight 600, never wraps (M2 StatusChip).",
+    "sheetShell": "M2 sheet: white (Period, Filter, Export), top radius 28, shadow 0 −8px 32px rgba(9,9,11,.10), max height = screen − 64, hugs content + 34 pt bottom margin; grabber 20 tall with a 36 x 5 #D4D4D8 handle; header min 52, padding 0 8 0 20, gap 8, title 20/25 600 one line; close = 48 pt hit, 32 pt #E4E4E7 circle, 'close' 20 pt. Scrim rgba(9,9,11,.40), tap closes.",
+    "toast": "M2 toast (left/right 16, bottom 104, #09090B, check_circle #4ADE80). Lists themselves raise no toast (Inferred; the export toast was a stand-in)."
+  },
+
+  "screens": [
+    {
+      "name": "Orders frame: route, background, fixed top bar, top fade, tab bar, bottom fade",
+      "boards": "Main.dc.html (every list prop); Live app orders/Main.dc.html",
+      "purpose": "The fixed frame around the Orders scroll view. Orders is a drill-down INSIDE the Inventory tab (29/11): back button to Inventory, centred title, tab bar kept with Inventory selected.",
+      "layout": [
+        "Route: Routes.orders = '/inventory/orders' (already in app_router.dart as a placeholder pushed route of the Inventory branch). Proposed query param ?tab=open|paid|closed (portal uses the same names); default open.",
+        "Root 393 x 852 #EEF1F9 with the two shapes (sharedTokens.page).",
+        "Scroll view: absolute inset 0, vertical, bottom padding 124 (84 tab bar + 40). Its FIRST child is the header block (tabs, period row) starting at y 110 — directly under the top bar, NOT 132 like Home's tab roots (TabRootScaffold pads top + 56 + 22). Everything (tabs, period row, search, chips, list) scrolls together; only the top bar is fixed.",
+        "Top bar: absolute top 54, height 56, padding 0 16, grid 100 | 1fr | 100, z 3, no background.",
+        "  Left: back button (.navback, margin-left −2): 48 x 48 hit, 44 pt frosted circle (rgba(255,255,255,.5) + blur 20 saturate 1.8, inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 .5px rgba(9,9,11,.14), 0 4px 14px rgba(9,9,11,.08)); chevron_left 30 pt wght 500, margin-left −2. = M2 UmoBackButton.",
+        "  Centre: h1 'Orders' 19/24 600, tracking −0.01em, centred, one line (UmoType.screenTitle).",
+        "  Right (end-aligned): Clients button = white 48 pt circle, shadow 0 3px 10px rgba(16,24,40,.12), icon 'group' 22 pt #09090B (M2 UmoCircleButton, no badge).",
+        "Top fade: after > 24 pt of scroll, absolute top 0, height 132, gradient #EEF1F9 0% → #EEF1F9 82% → rgba(238,241,249,0) 100%, z 2, not hit-testable, fades in 200 ms (same as TabRootScaffold).",
+        "Bottom fade (.botfade): bottom 0, height 130, rgba(238,241,249,0) 0% → .6 at 70% → .85 at 100%, z 2, not hit-testable.",
+        "Tab bar: M2 TabShell bar, Inventory current (inventory_2 FILL 1, #2563EB, label 600); Home, Finance, Admin (shield_person), Reports outline #64748B. Never hides."
+      ],
+      "copy": [
+        "Orders",
+        "Back to Inventory (back button label)",
+        "Clients (button label)"
+      ],
+      "dataBindings": [
+        "Shown only with READ on /orders (HomeGates.orders); the Inventory hub leaves the row out without it and the route redirects to the Inventory hub (Inferred).",
+        "Clients button shown only with READ on /orders/clients (Specs 'Who sees what'); hidden, not dimmed, without it."
+      ],
+      "interactions": [
+        "Entry 1: Inventory hub first row 'Orders' (receipt_long tile, note '{n} open' from openTabsCountProvider; Inferred: no note at 0 or while unknown) → push Routes.orders.",
+        "Entry 2: Home quick action 'Open tabs' → context.go('/inventory/orders?tab=open'): switches to the Inventory branch with the stack [Inventory hub, Orders] and lands on Open. If Orders is already on that stack on another tab, the tab param switches it to Open (Inferred; go to the same location keeps the page).",
+        "Back button, iOS edge swipe, Android back → pop to the Inventory hub.",
+        "Clients → push the Clients screen (proposed '/inventory/orders/clients'; spec owned elsewhere).",
+        "Tap the Inventory tab while on Orders: first tap scrolls Orders to the top, a second tap pops to the Inventory hub (Canvas 9).",
+        "Kept while a sale screen or Clients is pushed and when coming back: tab, period, search text, Closed filters and scroll position (Specs 'Refresh'). Reset when Orders is popped: tab, search and filters (Inferred); the period stays (periodRules)."
+      ],
+      "motion": [
+        "Push in from the hub: 300 ms ease cubic(0.2,0.8,0.2,1), hub moves left 30% and dims; back 250 ms ease-in or finger-driven. Reduce Motion: 150 ms cross-fade.",
+        "Top fade 200 ms when crossing 24 pt."
+      ],
+      "accessibility": [
+        "'Orders' is a header.",
+        "Back button label 'Back to Inventory'; Clients button label 'Clients'.",
+        "Tab bar region 'Main', Inventory marked selected.",
+        "All three bar buttons are 48 pt targets."
+      ]
+    },
+
+    {
+      "name": "Orders header block: Open / Paid / Closed text tabs and the period row",
+      "boards": "Main.dc.html, all List* boards",
+      "purpose": "Pick the list and the period; open Export. Scrolls with the list.",
+      "layout": [
+        "Block: padding 110 16 4 16, column, gap 14.",
+        "Text tabs (.gseg, role tablist 'Orders'): y 110–154, height 44, full content width (361), 3 equal columns, hairline = inset 0 −1px 0 #E4E4E7 along the bottom.",
+        "  Label: 16/20 weight 500 #52525B, centred, colour transition 150 ms.",
+        "  Current: #2563EB weight 600, plus an indicator: 3 pt tall, radius 3 3 0 0, #2563EB, inset 20 pt from each side of its column (80 pt wide at 393), sitting on the hairline.",
+        "  Order: Open · Paid · Closed (portal tab order and names).",
+        "Period row: y 162–206 (margins −6 top and bottom absorb the 14 gaps), flex, gap 8, align centre.",
+        "  Left: PeriodButton (placement leading): no fill, height 44, padding 0 8 0 0, text 17/22 600 #2563EB tabular no wrap '{name} · {span}', gap 4, expand_more 20 pt #71717A.",
+        "  Right (margin-left auto): Export icon button (.ibtn) 44 x 44, transparent, ios_share 24 pt #2563EB, margin-right −10 so the glyph's edge lines up with the 16 pt gutter; pressed scale 0.95.",
+        "Block ends at y 204 (padding-bottom 4 after the −6 margin)."
+      ],
+      "icons": [
+        "expand_more 20 #71717A",
+        "ios_share 24 #2563EB (outline, wght 400)"
+      ],
+      "copy": [
+        "Open",
+        "Paid",
+        "Closed",
+        "Today · Sat 28/11",
+        "Last 7 days · 22/11 – 28/11",
+        "23/11 – 27/11 (custom: span only)",
+        "a11y period: Period: Today, Sat 28/11. Change period",
+        "a11y export: Export open tabs | Export bills | Export sales"
+      ],
+      "dataBindings": [
+        "Tab = the screen's tab state (initial from ?tab=, default open).",
+        "Period = ordersPeriodProvider (periodRules). Null T → PeriodButton shows its skeleton.",
+        "Export shown only with EXPORT on /orders and once the current list has at least one row (conflictsResolved 'Export visibility')."
+      ],
+      "interactions": [
+        "Tap a tab → that tab's list (keeps period and search; Closed shows its filter button and chips). Tapping the current tab does nothing (Inferred).",
+        "Each tab keeps its loaded list while Orders is open, so switching back shows it at once (Inferred); a tab opened for the first time shows the skeleton.",
+        "Period → Period sheet (screen 'Period sheet').",
+        "Export → Export sheet for the current tab."
+      ],
+      "motion": [
+        "Tab change (Canvas 9 'Segment tabs'): indicator slides to the new tab 250 ms ease; labels change colour 150 ms; list cross-fades (out 75–100 ms, in 150 ms); selection haptic. Reduce Motion: indicator jumps, list swaps.",
+        "Period label cross-fades when the period changes (PeriodButton)."
+      ],
+      "accessibility": [
+        "Tabs: a group labelled 'Orders'; each tab is a button with selected state ('Open, tab, 1 of 3, selected').",
+        "Tabs drawn 44 tall: give each a 48 pt hit area (2 pt above, 2 pt below) without moving the drawing.",
+        "Period button 48 pt hit (M2 PeriodButton already 48).",
+        "Export: 48 pt hit around the 44 drawing; label names the tab's noun.",
+        "Largest text: tab labels may wrap to two lines and the row grows (min 44); the period label wraps (PeriodButton)."
+      ]
+    },
+
+    {
+      "name": "Search field (all tabs) and the Closed filter button",
+      "boards": "Main.dc.html; ListClosed (filter button), ListFiltered (badge), ListSearch (typed text + clear)",
+      "purpose": "Server-side search on the current tab; on Closed, the filter entry.",
+      "layout": [
+        "Row: y 220 (16 below the header block), margin-bottom 12, flex, gap 8, align centre.",
+        "Search (.search): flex 1, height 44, radius 12, white, shadow sharedTokens.fieldShadow, padding 0 6 0 12, gap 8. Leading 'search' 22 pt #71717A; input 17 pt #09090B, placeholder #71717A, one line; trailing clear button only when text is not empty: 36 x 36, 'cancel' FILL 1 20 pt #71717A.",
+        "Filter button (Closed only, .gbtn last-wins): 44 x 44, radius 12, white, same shadow, 'tune' 22 pt #2563EB, no edge in any state; pressed scale 0.95.",
+        "  Count badge when filters apply: top −5 / right −5, min 20 x 20, radius 10, padding 0 6, #2563EB, white 12/20 700 tabular, 2 pt #EEF1F9 ring."
+      ],
+      "copy": [
+        "Search tab, number or server (Open, Paid placeholder and field label)",
+        "Search sale number or client (Closed placeholder and field label)",
+        "Clear search (clear button label)",
+        "Filter / Filter, {count} applied (filter button label)"
+      ],
+      "dataBindings": [
+        "One search text shared by the three tabs (prototype state q); each tab sends it as `search` (trimmed; empty → omitted).",
+        "Badge = number of applied filter fields (1–6)."
+      ],
+      "interactions": [
+        "Typing: the list asks again 300 ms after typing stops (Specs), from page 1. Keyboard: text, search return key (TextInputAction.search), autocorrect off, sentence capitalisation off (Inferred); return closes the keyboard.",
+        "Clear → empties the field and reloads; focus stays (Inferred).",
+        "Scrolling the list closes the keyboard (Inferred, keyboardDismissBehavior.onDrag).",
+        "Filter → Filter sheet with a draft copied from the applied filters."
+      ],
+      "motion": [
+        "Search results (Canvas 9): the rows on screen stay (dimmed 70%) until the new page arrives, then cross-fade 150 ms; Reduce Motion instant.",
+        "Badge pops when its count changes: scale 1 → 1.15 → 1, 250 ms spring; Reduce Motion: number changes in place."
+      ],
+      "accessibility": [
+        "Field label = the placeholder text.",
+        "Clear button 48 pt hit around its 36 pt drawing.",
+        "Filter button 48 pt hit around its 44 drawing; the badge is hidden from screen readers (the label carries the count)."
+      ]
+    },
+
+    {
+      "name": "Applied filter chips (Closed)",
+      "boards": "ListFiltered.dc.html → Main { tab: 'closed', variant: 'filtered' }",
+      "purpose": "Shows each applied filter as a removable chip, plus Clear all.",
+      "layout": [
+        "Row under the search row: margin −4 0 12 0, flex-wrap, gap 8, align centre. On the board: 'Server: Jean' and 'Sold on credit: Yes' on the first line (y 272–312), 'Clear all' wraps to the next (y 320–360); the card starts at y 372.",
+        "Chip (.gchip): height 40, radius 10, #EFF6FF, text #1D4ED8 15/20 600 no wrap, inset ring 1 pt #BFDBFE, padding 0 8 0 12, gap 4, trailing 'close' 18 pt.",
+        "Clear all: text button 40 tall, padding 0 8, #2563EB 15 pt 600."
+      ],
+      "copy": [
+        "Server: {firstName} (board 'Server: Jean')",
+        "Payment mode: {mode}",
+        "Sold on credit: Yes | Sold on credit: No",
+        "{status} alone: Paid | Partially paid | Unpaid",
+        "{category} alone: Drinks",
+        "Product: {name} (Inferred: the prototype has no product chip; Specs says chips use 'the field's own label')",
+        "Clear all",
+        "a11y chip: Remove filter {chip text}"
+      ],
+      "dataBindings": [
+        "Only on Closed, only when at least one filter applies.",
+        "Order: the sheet's field order (Category, Server, Payment mode, Sold on credit, Credit payment status, Product) (Inferred; the prototype keeps insertion order)."
+      ],
+      "interactions": [
+        "Tap a chip → removes that filter, list reloads from page 1.",
+        "Clear all → removes every filter, list reloads.",
+        "Filters stay applied to Closed when you visit Open or Paid and come back (prototype)."
+      ],
+      "motion": [
+        "Chip removal: Inferred AnimatedSize 200 ms so the list moves up smoothly; Reduce Motion instant."
+      ],
+      "accessibility": [
+        "Chips 40 tall: 48 pt hit areas (4 pt padding above/below inside the wrap gap).",
+        "Clear all 48 pt hit."
+      ]
+    },
+
+    {
+      "name": "Order row (shared by Open, Paid and Closed)",
+      "boards": "ListOpen, ListPaid, ListClosed, ListWeek",
+      "purpose": "One tab, bill or sale in two flexible lines, so details rarely wrap (decision 28/11).",
+      "layout": [
+        "List card: UmoCard (radius 20, ring + layered shadow), rows clip to it; full-width 1 pt #E4E4E7 line above every row but the first.",
+        "Row (.orow): full width, padding 12 10 12 16, flex row, align centre, gap 10; pressed fill #F4F4F5.",
+        "Text column (.ogrid): flex 1, column, gap 3.",
+        "  Line 1 (.oline, baseline aligned, gap 12): title (flex 1) 17/22 weight 500 #09090B + amount 17/22 600 tabular, never wraps (UmoType.amount).",
+        "  Line 2 (.oline): meta (flex 1) 15/20 #52525B tabular, wraps + status chip (no shrink, vertically centred on the meta block) when the row has one.",
+        "  Earlier-day mark (only when the row's business date < T): a third line, chip shape aligned left, margin-top 3, padding 0 8 0 6, gap 4, #FFFBEB / #92400E, 'history' 14 pt + 'Earlier day · Fri 27/11' 12/22 600 tabular.",
+        "Chevron: chevron_right 20 pt #A1A1AA, centred on the whole row.",
+        "Heights at default text: 69 pt (12 + 22 + 3 + 20 + 12); +20 per extra meta line ('Cash, MoMo' wraps on 1053); +25 with the earlier mark (94 pt).",
+        "Title: the board ellipsises it on one line; the owner's rule 'names are never truncated' wins: the title WRAPS and the amount stays on its first line (baseline)."
+      ],
+      "colours": [
+        "Chips: Declared / Paid #166534 on #F0FDF4; Partially paid / Partially returned #92400E on #FFFBEB; Not declared / Unpaid / Returned #B91C1C on #FEF2F2; Earlier day #92400E on #FFFBEB."
+      ],
+      "icons": [
+        "history 14 (earlier mark)",
+        "chevron_right 20 #A1A1AA"
+      ],
+      "copy": [
+        "Earlier day · {Fri 27/11}",
+        "a11y: {title}, {meta}, {amount}[, {chip}][, earlier day {Fri 27/11}]"
+      ],
+      "dataBindings": [
+        "Earlier date text = M2 UmoDateFormat.day(date) ('Fri 27/11').",
+        "Business date: drafts businessDate (null → no mark); sales `date`.",
+        "First names: the first word of the full name ('Jean' from 'Jean Niyonzima'); missing name → that part is left out (Inferred)."
+      ],
+      "interactions": [
+        "Open / Paid row → the details sheet over Orders (spec owned elsewhere).",
+        "Closed row → push the sale screen (proposed '/inventory/orders/sales/:id'; owned elsewhere). When a payment is recorded there, the row is replaced in place with the sale's new status (Specs 'the list updates'; Inferred: patch the row, keep the scroll)."
+      ],
+      "motion": [
+        "Press: fill #F4F4F5 (Pressable darkens; no scale on full-width rows, as M2 rows).",
+        "Rows arriving after a load fade in rising 6 pt, 200 ms, 30 ms stagger, six at most (M2 FadeInRise inside PagedList); Reduce Motion at once.",
+        "Push to the sale screen 300 ms (Canvas 9)."
+      ],
+      "accessibility": [
+        "Each row is one button with the merged label above; the chip and mark are not separate stops.",
+        "Largest text: title wraps; the amount drops under the title (M2 rows.dart 'stack trailing at accessibility sizes'); the chip moves under the meta; nothing truncates; amounts never wrap."
+      ]
+    },
+
+    {
+      "name": "Open · today, with an earlier night",
+      "boards": "ListOpen.dc.html → Main { tab: 'open' }",
+      "purpose": "Tabs still open on the POS (status ORDER_PLACED).",
+      "layout": [
+        "Header block, search row (no filter button), then the list card at y 276.",
+        "Board rows: Kalisa’s table RWF 14,500 'No. 1058 · Jean · 6 items'; Table 4 RWF 4,400 'No. 1057 · Claudine · 4 items'; Bar · Eric’s friends RWF 15,000 'No. 1055 · Eric · 8 items'; Terrace 2 RWF 9,500 'No. 1052 · Jean · 5 items'; Mugisha’s group RWF 26,000 'No. 1031 · Claudine · 10 items' + 'Earlier day · Fri 27/11'. No chips on Open rows."
+      ],
+      "copy": [
+        "No. {referenceNo} · {first name} · {count} items",
+        "Inferred plural: 1 item / {count} items (the board always says 'items')"
+      ],
+      "dataBindings": [
+        "Title: nickname, else referenceName (Specs), else description; if all are empty, 'No. {referenceNo}' as the title and the meta starts at the server (Inferred; the portal prints '-').",
+        "Amount: totalAmount (already items − discount) in full.",
+        "Count: the sum of items[].quantity (board: 2+1+2+1 = 6). Whole numbers print without decimals; see openQuestions 5 for portion/weight units.",
+        "Server: creatorName.",
+        "Dates: Today → businessDateTo=T only; the board's 1031 (Fri) is listed and marked."
+      ],
+      "interactions": [
+        "Row → details sheet (no actions on it; tabs are settled on the POS)."
+      ],
+      "states": [
+        "Empty: see 'Empty states'. Loading, offline, error: see their screens."
+      ],
+      "motion": [
+        "As the order row."
+      ],
+      "accessibility": [
+        "Row label e.g. 'Mugisha’s group, No. 1031 · Claudine · 10 items, RWF 26,000, earlier day Fri 27/11'."
+      ]
+    },
+
+    {
+      "name": "Paid · today",
+      "boards": "ListPaid.dc.html → Main { tab: 'paid' }",
+      "purpose": "Bills printed and waiting to be closed (status BILLED), with what the server handed over.",
+      "layout": [
+        "Same frame as Open; every row has a Declared / Not declared chip.",
+        "Board rows: Table 9 RWF 12,000 'No. 1056 · Claudine' Not declared; Table 7 RWF 13,200 'No. 1054 · Jean · Cash' Declared; Umuhoza & friends RWF 34,200 'No. 1053 · Claudine · Cash, MoMo' (meta wraps) Declared; Aline RWF 4,000 'No. 1050 · Eric · MoMo · Credit' Declared; Table 2 RWF 19,300 'No. 1049 · Jean · Cash · + Loan payment' (wraps) Declared; Terrace 1 RWF 29,000 'No. 1029 · Eric' Not declared + 'Earlier day · Fri 27/11'."
+      ],
+      "copy": [
+        "No. {referenceNo} · {first name}[ · {modes}[ · Credit][ · + Loan payment]]",
+        "Declared",
+        "Not declared"
+      ],
+      "dataBindings": [
+        "Declared = settledOn != null.",
+        "Modes (declared only): when payments has more than one entry, the distinct payments[].accountName in order; otherwise accountName; joined with ', ' (portal methodList). Not declared → no modes, no Credit, no Loan payment. Inferred: skip an empty modes segment rather than print ' · Credit' after nothing.",
+        "' · Credit' when isCredit; ' · + Loan payment' when loanClaims has any entry.",
+        "Amount = handed over (portal settlementOf): declared → received + tip + loan, where received = totalAmount, or for a credit bill paidAmount clamped to 0…totalAmount; tip = tipAmount; loan = Σ loanClaims[].amount. Not declared → totalAmount. Board: 1053 = 33,200 + 1,000 tip = 34,200; 1049 = 7,300 + 12,000 loan = 19,300; 1050 credit = 4,000 paid.",
+        "Dates: Today → businessDateTo=T only (1029 from Fri listed and marked)."
+      ],
+      "interactions": [
+        "Row → details sheet with the Bill / Tip / Loan payment / On credit / PAID WITH / Handed over breakdown (owned elsewhere)."
+      ],
+      "states": [
+        "Empty: 'No bills waiting'."
+      ],
+      "motion": [
+        "As the order row."
+      ],
+      "accessibility": [
+        "Row label e.g. 'Table 2, No. 1049 · Jean · Cash · + Loan payment, RWF 19,300, Declared'. Inferred: read '+ Loan payment' as 'plus loan payment'."
+      ]
+    },
+
+    {
+      "name": "Closed · today",
+      "boards": "ListClosed.dc.html → Main { tab: 'closed' }",
+      "purpose": "Recorded sales vouchers (GET /core/voucher/sales).",
+      "layout": [
+        "Same frame; the search row carries the filter button at its right.",
+        "Board rows: Table 5 RWF 16,000 'Sale 1048 · Jean · Cash'; Aline RWF 9,500 'Sale 1047 · Eric · Credit' Partially paid; Kalisa RWF 12,000 'Sale 1046 · Claudine · Credit' Unpaid; Table 3 RWF 23,800 'Sale 1045 · Jean · Cash, MoMo'; Bar RWF 7,800 'Sale 1044 · Eric · Cash' Partially returned; Table 4 RWF 8,000 'Sale 1043 · Jean · Credit' Paid."
+      ],
+      "copy": [
+        "Sale {no} · {first name} · Credit | {modes}",
+        "Paid",
+        "Partially paid",
+        "Unpaid",
+        "Returned",
+        "Partially returned"
+      ],
+      "dataBindings": [
+        "Title: tabName, else description (Specs), else 'Sale {no}' with the meta starting at the server (Inferred; portal '-').",
+        "Amount: amount (the sale total) in full.",
+        "Credit: type == CREDIT_SALES → the meta says 'Credit'. Otherwise modes = distinct payments[].account when there is more than one payment, else account; joined ', '.",
+        "Chip: credit sale with a status → status chip (API 'Paid' → Paid green, 'Partially Paid' → Partially paid amber, 'Unpaid' → Unpaid red); otherwise the return chip from items: Σ returnedQuantity == Σ quantity (> 0) → Returned red; 0 < Σ returned < Σ quantity → Partially returned amber (portal returnInfo); else no chip.",
+        "Server: creator.",
+        "Dates: Today → businessDateFrom = businessDateTo = T.",
+        "Known API limits (Specs, reported to backend): split credit sales come back as SALES with no status, so they show modes and no credit chip; credit sales never report returned quantities."
+      ],
+      "interactions": [
+        "Row → push the sale screen (Receive payment on unpaid credit, Receipt; no edit or delete)."
+      ],
+      "states": [
+        "Empty: 'No sales yet' with the period and 'Try last 7 days'."
+      ],
+      "motion": [
+        "As the order row; push 300 ms."
+      ],
+      "accessibility": [
+        "Row label e.g. 'Aline, Sale 1047 · Eric · Credit, RWF 9,500, Partially paid'."
+      ]
+    },
+
+    {
+      "name": "Closed · filters applied",
+      "boards": "ListFiltered.dc.html → Main { tab: 'closed', variant: 'filtered' } (filters { server: 'Jean Niyonzima', credit: 'yes' })",
+      "purpose": "The Closed list narrowed by the filter sheet.",
+      "layout": [
+        "Filter button with badge '2'; chips 'Server: Jean', 'Sold on credit: Yes', then 'Clear all'; one row: Table 4 RWF 8,000 'Sale 1043 · Jean · Credit' Paid."
+      ],
+      "copy": [
+        "Server: Jean",
+        "Sold on credit: Yes",
+        "Clear all"
+      ],
+      "dataBindings": [
+        "Query adds seller=Jean%20Niyonzima&isCreditSale=true to the Closed call (dataContract.closed.filters)."
+      ],
+      "interactions": [
+        "As 'Applied filter chips'."
+      ],
+      "states": [
+        "No match: 'No sales match these filters' card (Empty states)."
+      ],
+      "motion": [
+        "List reload after a filter change keeps the old rows dimmed until page 1 arrives (Inferred, AsyncBody), then cross-fades."
+      ],
+      "accessibility": [
+        "Filter button label 'Filter, 2 applied'."
+      ]
+    },
+
+    {
+      "name": "Closed · last 7 days, loading more (infinite scroll)",
+      "boards": "ListWeek.dc.html → Main { tab: 'closed', variant: 'week' } (needs a 1250 pt render to see the bottom)",
+      "purpose": "One list in API order across several days, paged in as you scroll.",
+      "layout": [
+        "Period 'Last 7 days · 22/11 – 28/11'. Today's six rows, then Table 1 RWF 21,500 'Sale 1039 · Claudine · Cash' + 'Earlier day · Fri 27/11'; Terrace 2 RWF 9,800 'Sale 1036 · Jean · Credit' Unpaid + 'Earlier day · Fri 27/11'; Table 6 RWF 13,000 'Sale 1027 · Eric · Bank of Kigali' + 'Earlier day · Thu 26/11'.",
+        "No day sections; one card.",
+        "'Loading more' row 16 pt under the card (column gap 16): centred, gap 8, ring spinner 16 pt (2 pt #DBEAFE track, #1D4ED8 quarter, 800 ms a turn), text 13/18 #52525B. role status.",
+        "After the last page: nothing under the card (no count, no total line) — Specs, see conflictsResolved."
+      ],
+      "copy": [
+        "Loading more",
+        "Couldn’t load more. · Retry (next page failed; M2 PagedList)"
+      ],
+      "dataBindings": [
+        "size=20; the next page is asked when the last 5 rows come into view (M2 PagedList loadAheadRows 5); stops when pagination.last is true or a page comes back empty.",
+        "Rows already shown are skipped when they reappear on a later page (PagedItems.append idOf: draft id / voucher id): new tabs at the top shift the pages.",
+        "Earlier marks follow T, not the period: under Yesterday every row is marked (canvas logic `day !== today`)."
+      ],
+      "interactions": [
+        "Next page failure: inline 'Couldn’t load more.' + tinted Retry (36 pt, radius 12) centred under the card; Retry asks the same page.",
+        "Pull to refresh: from page 1 (RefreshIndicator.adaptive, edgeOffset = status bar + 56); rows stay at 70% until it lands; light haptic at the threshold."
+      ],
+      "motion": [
+        "New page rows fade in (FadeInRise) only during the first 600 ms after the list appears (PagedList); later pages just appear (Inferred, keeps scrolling calm).",
+        "Spinner 2 s a turn under Reduce Motion (M2 UmoSpinner)."
+      ],
+      "accessibility": [
+        "'Loading more' is a live region.",
+        "Retry is a 48 pt target."
+      ]
+    },
+
+    {
+      "name": "Search · no results, and search rules",
+      "boards": "ListSearch.dc.html → Main { tab: 'open', variant: 'search' } (q 'Kevin')",
+      "purpose": "Server search per tab; when nothing matches, keep the query and say what search covers.",
+      "layout": [
+        "Search field shows 'Kevin' with the clear button.",
+        "Empty card (list empty style, see 'Empty states'): search_off 44 #A1A1AA, 'No results for “Kevin”', body, 'Clear search' action."
+      ],
+      "copy": [
+        "No results for “{query}”",
+        "Tabs are found by name, number or server. (Open, Paid)",
+        "Closed sales are found by sale number, client or payment mode. (Closed)",
+        "Clear search"
+      ],
+      "dataBindings": [
+        "Open/Paid search covers referenceNo, referenceName, nickname, creatorName, payerName, client name; Closed covers voucherNo, description, partyName, status, ledger and account (dataContract). The Closed placeholder names only sale number and client because tab name and server are NOT searched there.",
+        "The query in the title is the trimmed text as typed."
+      ],
+      "interactions": [
+        "Clear search → empties the field, reloads, keeps the keyboard state."
+      ],
+      "states": [
+        "Search with filters on Closed and no match: the search message wins (prototype order: search, then filters, then the tab's own empty)."
+      ],
+      "motion": [
+        "The card fades in 150 ms after the results (Canvas 9 'Search results'); Reduce Motion instant."
+      ],
+      "accessibility": [
+        "The empty card is a live region so the result is announced after typing stops (Inferred)."
+      ]
+    },
+
+    {
+      "name": "Empty states (all tabs, filters)",
+      "boards": "ListEmpty.dc.html → Main { tab: 'open', variant: 'empty' }; other tabs' copy from renderVals",
+      "purpose": "Say why the list is empty and offer the one useful next step.",
+      "layout": [
+        "Card (.card) in place of the list card, y 276 on the board: padding 32 24, column, centred, gap 10, text centred.",
+        "Icon 44 pt #A1A1AA; title 20/25 600 #09090B; body 15/20 #52525B tabular; optional action margin-top 6: height 44, radius 22, #EFF6FF / #1D4ED8 15 pt 600, padding 0 18 (see conflictsResolved 'Empty action shape').",
+        "Header block, search and (Closed) filter button stay above it."
+      ],
+      "icons": [
+        "local_bar (Open)",
+        "payments (Paid)",
+        "receipt_long (Closed)",
+        "search_off (search)",
+        "filter_alt_off (filters)"
+      ],
+      "copy": [
+        "Open: No open tabs / Every tab is paid or closed.",
+        "Paid: No bills waiting / Paid bills show here until they are closed.",
+        "Closed: No sales yet / {period label, e.g. Today · Sat 28/11} / action Try last 7 days",
+        "Filters (Closed): No sales match these filters / {period label} / action Clear filters",
+        "Search: No results for “{query}” / (per tab, see Search) / action Clear search"
+      ],
+      "dataBindings": [
+        "Shown when page 1 returns no rows (totalElements 0).",
+        "Precedence: search text → search card; else Closed with filters → filters card; else the tab's card.",
+        "'Try last 7 days' sets the Orders period to Last 7 days. Inferred: show it only when the current period is Today or Yesterday (useless on longer periods)."
+      ],
+      "interactions": [
+        "Actions as named; pull to refresh still works on the empty list."
+      ],
+      "motion": [
+        "Card fades in 150 ms; Reduce Motion instant."
+      ],
+      "accessibility": [
+        "Card is one container: title is a header, body its own line, action a separate button (M2 StateCard)."
+      ]
+    },
+
+    {
+      "name": "First load (skeleton)",
+      "boards": "ListLoading.dc.html → Main { tab: 'paid', variant: 'loading' }",
+      "purpose": "Placeholder rows in the list's shape while page 1 loads.",
+      "layout": [
+        "Header block, period, search all drawn and usable; Export shown (see conflictsResolved).",
+        "One card, 5 rows, separators as rows; row padding 14 16, gap 12, align centre.",
+        "Left column (flex, gap 8): bar 14 tall at widths 70/52/64/58/46% and bar 12 tall at 55/62/48/60/52% of the column, radius 6, #E4E4E7.",
+        "Right column (end-aligned, gap 8): 88 x 14 radius 6 and 64 x 12 radius 11 (the chip).",
+        "Row height 62 pt."
+      ],
+      "copy": [
+        "Loading orders (status label)"
+      ],
+      "dataBindings": [
+        "Shown on first open, on a tab's first visit, and on a business switch (AsyncBody showLoadingOnReload). Search, filter and period changes keep the old rows dimmed instead (Inferred)."
+      ],
+      "interactions": [
+        "Pull to refresh works; search typing works."
+      ],
+      "motion": [
+        "Pulse 1.2 s loop (M2 Skeleton; still under Reduce Motion as M2 does); real rows fade in after."
+      ],
+      "accessibility": [
+        "One status element 'Loading orders'; the bars are hidden from screen readers."
+      ]
+    },
+
+    {
+      "name": "No connection, couldn't load, and failed refresh",
+      "boards": "ListOffline.dc.html → Main { tab: 'open', variant: 'offline' }; error and refresh states not drawn",
+      "purpose": "Online-only rule: nothing old is shown; say why and offer Try again.",
+      "layout": [
+        "Offline card in place of the list: padding 28 24, gap 12, centred; wifi_off 40 #52525B; title 20/25 600; body 15/20 #52525B; 'Try again' 48 tall, radius 14, #2563EB, white 15/600, padding 0 20, margin-top 8. = M2 StateCardVariant.compact.",
+        "Header block, period row, search (and Closed filter button) stay drawn."
+      ],
+      "copy": [
+        "No internet connection",
+        "Orders need a connection. Nothing is kept on this phone, so you never act on old figures.",
+        "Try again",
+        "Inferred (not drawn), server error: Couldn’t load orders / The server didn’t answer. Nothing was changed. / Try again",
+        "Failed refresh with rows on screen: M2 InlineNotice above the card — 'No internet connection.' or 'Couldn’t load this.' + 'Try again'"
+      ],
+      "dataBindings": [
+        "Offline only for real connection failures (M2 isOfflineError); anything else reads as 'couldn't load'."
+      ],
+      "interactions": [
+        "Try again → reload page 1 (light haptic on the primary button).",
+        "Pull to refresh also retries."
+      ],
+      "motion": [
+        "Card fades in; Try again shows the ring spinner while loading (UmoButton loading)."
+      ],
+      "accessibility": [
+        "Card is a live region (announced when it appears)."
+      ]
+    },
+
+    {
+      "name": "Period sheet (shared date picker, range mode)",
+      "boards": "SheetPeriod.dc.html → Main { tab: 'open', openSheet: 'range' } (custom range being edited: From 23 Nov 2026, To 27 Nov 2026 with the To wheel open, button 'Show 23/11 – 27/11 · 5 days'); Main { openSheet: 'period' } shows the closed state",
+      "purpose": "Orders reuses M2's showDatePickerSheet unchanged; only the inputs differ.",
+      "layout": [
+        "White sheet 'Period': 2-column preset tiles (60 pt, radius 14, #F4F4F5; selected #EFF6FF + 1.5 pt #2563EB + check_circle), then CUSTOM RANGE card with From / To rows and date pills, one wheel open at a time, sticky 'Show … · N days' button only after a change. All as M2 canvas-shared.json 'Reusable date picker'.",
+        "Tiles on the board: Today Sat 28/11 (checked), Yesterday Fri 27/11, Last 7 days 22/11 – 28/11, Last 30 days 30/10 – 28/11, This month November, Last month October, This year 2026, Last year 2025."
+      ],
+      "copy": [
+        "Period",
+        "Custom range",
+        "From",
+        "To",
+        "Show 23/11 – 27/11 · 5 days"
+      ],
+      "dataBindings": [
+        "showDatePickerSheet(context, current: ordersPeriod, today: T, presets: PeriodPreset.home (default)).",
+        "Returned period → ordersPeriodProvider.select(period); null → nothing changes."
+      ],
+      "interactions": [
+        "A tile applies at once and closes; the wheels' button applies the custom range.",
+        "After a new period: every tab's list reloads from page 1 (old rows dimmed until it lands) and the scroll returns to the top (Inferred)."
+      ],
+      "motion": [
+        "M2 sheet: open 350 ms ease, scrim 250 ms; close 250 ms ease-in; wheel snap 200 ms with selection haptics."
+      ],
+      "accessibility": [
+        "As M2 (tiles are radios in 'Quick periods'; rows say 'From, 23 Nov 2026')."
+      ]
+    },
+
+    {
+      "name": "Filter sales sheet (Closed only)",
+      "boards": "SheetFilter.dc.html → Main { tab: 'closed', openSheet: 'filter' }",
+      "purpose": "Narrow Closed by the portal's sales filters, with a live 'Show N sales' count.",
+      "layout": [
+        "White sheet, max height screen − 64 (the board's content is taller, so the body scrolls; header and footer stay).",
+        "Header (.shead): title 'Filter sales' (flex) · 'Clear all' text button (44 tall, padding 0 8, 17 pt 500; #2563EB when the draft has any choice, #A1A1AA otherwise) · close button.",
+        "Body: padding 4 16 8 16, column, gap 22. Each group: gap 10, caps header (12/16 600, tracking 0.06 em, #52525B, padding 0 4; screen readers get mixed case) then a wrapping radio group (gap 8) of option chips.",
+        "Option chip (.opt): height 40, radius 20, #F4F4F5, padding 0 14, gap 6, 15/20 500 #09090B, no wrap. Selected: #EFF6FF, #1D4ED8, weight 600, inset 1.5 pt #2563EB. No check glyph.",
+        "Groups in order: CATEGORY (Drinks, Kitchen); SERVER (Jean Niyonzima, Claudine Mukamana, Eric Habimana — full names here); PAYMENT MODE (Cash, MoMo, Bank of Kigali); SOLD ON CREDIT (Yes, No); CREDIT PAYMENT STATUS (Paid, Partially paid, Unpaid); PRODUCT.",
+        "Product row: a card button (radius 16, white, inset 1 pt #E4E4E7), min 52, padding 0 12 0 16, gap 12: 'search' 22 #71717A, 'Any product' 17 pt #52525B (the picked name in #09090B once chosen, Inferred), chevron.",
+        "Footer: padding 12 16 34 16; full-width 56 pt button radius 16, 17 pt 600: primary 'Show 6 sales', or disabled (#E4E4E7 / #52525B) 'No sales match'."
+      ],
+      "copy": [
+        "Filter sales",
+        "Clear all",
+        "Category",
+        "Server",
+        "Payment mode",
+        "Sold on credit",
+        "Yes",
+        "No",
+        "Credit payment status",
+        "Paid",
+        "Partially paid",
+        "Unpaid",
+        "Product",
+        "Any product",
+        "Show {count, plural, =1{1 sale} other{{count} sales}}",
+        "No sales match"
+      ],
+      "dataBindings": [
+        "Draft = a copy of the applied filters when the sheet opens; nothing applies until the button.",
+        "Option lists: dataContract.filterOptions. Single choice per group; tapping the chosen chip again clears it.",
+        "Count: size=1 Closed call with the current period, search and the draft → totalElements; re-asked after each change (Inferred: 250 ms debounce, cancel the previous request). With no draft change the list's own total is used.",
+        "Values sent: category name, seller full name, paymentMode ledgerName, isCreditSale true/false, creditPaymentStatus 'Paid' | 'Partially Paid' | 'Unpaid', product name."
+      ],
+      "interactions": [
+        "Chip tap → toggles in the draft; the count updates.",
+        "Clear all (header) → empties the draft (sheet stays open).",
+        "Product row → product picker (not drawn; Specs 'picker with search and scan'). Inferred: Canvas 0 SheetPicker-style tall sheet titled 'Product', search focused on open, product/variant names paged with `search`, tapping picks and returns to the filter sheet; scan see openQuestions 7.",
+        "Show N sales → applies the draft, closes, Closed reloads from page 1; the badge and chips update. Disabled at 0.",
+        "Close / scrim / drag down → discards the draft (no confirm; nothing typed).",
+        "Inferred states: options loading → three 40 pt skeleton chips per group; options failed → M2 InlineRetry in that group; count failed → button reads 'Show sales' and still applies."
+      ],
+      "motion": [
+        "Sheet open 350 ms / close 250 ms (M2).",
+        "Chip selection 150 ms colour change + selection haptic; Reduce Motion: colour change only.",
+        "Button text cross-fades when the count changes (Inferred)."
+      ],
+      "accessibility": [
+        "Each group is a radio group named by its title; chips are radios with checked state; 48 pt hit areas around the 40 pt chips.",
+        "'Clear all' reads as a button; when the draft is empty it is disabled (announced dimmed).",
+        "The Show button announces its count on change (live region, Inferred)."
+      ]
+    },
+
+    {
+      "name": "Export sheet",
+      "boards": "SheetExport.dc.html → Main { tab: 'paid', openSheet: 'export' }",
+      "purpose": "Export the current list (tab, period, search, filters) as PDF, Excel or CSV and hand it to the system share sheet.",
+      "layout": [
+        "White sheet, hugs its content.",
+        "Header: title 'Export bills' (per tab), close.",
+        "Body: padding 0 16, column, gap 12. Subtitle 15/20 #52525B tabular, padding 0 4: 'Today · Sat 28/11 · 6 bills'.",
+        "Format card (.rcard, radio group 'Format'): radius 16, white, inset 1 pt #E4E4E7; three rows (.rrow) min 52, padding 0 12 0 16, gap 12, 17/22: leading icon 22 #52525B, label (flex), trailing 'check' 22 #2563EB visible only on the chosen row; 1 pt #E4E4E7 between rows.",
+        "Rows: picture_as_pdf PDF (default) · table_view Excel · description CSV.",
+        "Footer: padding 20 16 34 16; primary 56 pt button with ios_share 22 + 'Export as PDF' (follows the choice)."
+      ],
+      "copy": [
+        "Export open tabs | Export bills | Export sales",
+        "{period label} · {count} {noun}: 'Today · Sat 28/11 · 6 bills'; nouns 1 open tab / N open tabs, 1 bill / N bills, 1 sale / N sales",
+        "PDF",
+        "Excel",
+        "CSV",
+        "Export as PDF | Export as Excel | Export as CSV",
+        "Inferred: 'Preparing' next to the button spinner; error 'Couldn’t prepare the export. Nothing was shared.' + Try again (M2 InlineNotice in the sheet)"
+      ],
+      "dataBindings": [
+        "Count = the list's totalElements. Period label = Period.label (custom shows the span only, not the board's 'Custom · …').",
+        "Rows, columns, file name and file layout: dataContract.export.",
+        "Format choice remembered for the session (Inferred)."
+      ],
+      "interactions": [
+        "Pick a format → check moves; button text follows.",
+        "Export → button loading while all rows are fetched and the file is built; then the sheet closes and the system share sheet opens with the file (share_plus). No toast (the board's toast was a stand-in).",
+        "Failure → the sheet stays with the inline error; nothing is shared."
+      ],
+      "motion": [
+        "Check moves with a 150 ms fade; selection haptic.",
+        "Sheet as M2; button spinner swap 150 ms (UmoButton)."
+      ],
+      "accessibility": [
+        "Format rows are radios in a group 'Format'; the chosen one reads 'checked'.",
+        "Button label 'Export as PDF'."
+      ]
+    },
+
+    {
+      "name": "Specs board (Canvas 3) — rules that apply to the lists",
+      "boards": "Specs.dc.html (1400 x 3000, page 'specs')",
+      "purpose": "What each Specs line means for the build; obsolete lines are listed under 'obsolete'.",
+      "layout": [
+        "Applies: 'Earlier days', 'Infinite scroll' (20 per page, last 5 rows, Loading more, no count line), 'Refresh' (pull from page 1; tab, period, search, filters and scroll kept when coming back from a sale), 'Rows · priority map', 'Paid · amount handed over', 'Closed · filter sheet', 'Search', 'Receipt and export' (export line), 'Who sees what', 'Portal behaviours not copied'.",
+        "Superseded: 'Layout' tail about the tab bar and Orders selected, 'Neutrals' card edge and 16 pt corners, 'Period' phone picker, 'Details sheet' medium detent, 'Active = app blue' tab-bar fill, 'Row layout' title ellipsis (names are never truncated)."
+      ]
+    }
+  ],
+
+  "conflictsResolved": [
+    {
+      "topic": "Count line at the end of the list",
+      "sources": "Decisions 28/11 Canvas 3 paragraph: 'infinite scroll (20 per page, \"Loading more\" spinner, count at the end)' vs Specs 'Infinite scroll': 'The list simply ends after the last row: no count or total line under it (user's call)' and Main's markup (no footer; renderVals footer/listDone left unused).",
+      "resolution": "No count line (board + Specs, the later edit — the dead footer value shows it was removed). Lead to confirm (openQuestions 1)."
+    },
+    {
+      "topic": "Row title ellipsis",
+      "sources": "Main CSS .ot nowrap + ellipsis, Specs 'Titles end with an ellipsis' vs the owner's product rule 'Names are never truncated' (CLAUDE.md, build plan 29/11; M2 applied it to every row).",
+      "resolution": "Titles wrap; amounts never wrap."
+    },
+    {
+      "topic": "Filter button position",
+      "sources": "Decisions 28/11 'Closed filter button at the left of that [period] row' vs Main markup and Specs 'Layout' (29/11): filter at the right of the search field, Export at the right of the period row.",
+      "resolution": "Board."
+    },
+    {
+      "topic": "Filter button active look",
+      "sources": "Decisions 'blue edge + count when active'; CSS .gbtn.on inset blue edge, then overridden by the last .gbtn/.gbtn.on rules (same ring + shadow, no edge).",
+      "resolution": "No edge; the blue count badge marks the active state."
+    },
+    {
+      "topic": "Status chip colours vs M2 StatusChip",
+      "sources": "Canvas 3 Paid/Declared #166534 on #F0FDF4; Partially paid/returned and Earlier day #92400E on #FFFBEB (Specs 'Status'); M2 ChipTone.success #166534 on #ECFDF3 and ChipTone.warning #B45309 on #FFFBEB (Home's 'Server' tag).",
+      "resolution": "Use Canvas 3's exact pairs for order chips: add tones (e.g. successSoft #F0FDF4/#166534 and caution #FFFBEB/#92400E) rather than reusing success/warning. Both pass 4.5:1."
+    },
+    {
+      "topic": "Empty-state action shape",
+      "sources": "Canvas 3 empty action: 44 tall, radius 22 (fully rounded), #EFF6FF/#1D4ED8, padding 0 18 vs product rules '48 pt targets' and 'no fully rounded controls'; M2 StateCardVariant.empty uses a 48 pt radius 12 button.",
+      "resolution": "Recommend UmoButton tinted, 48 pt, radius 12 (UmoRadius.emptyButton), keeping Canvas 3's 44 pt icon, 20/25 title, gap 10 and padding 32 24 via a new StateCard variant. Lead may keep the board's pill."
+    },
+    {
+      "topic": "Export visibility",
+      "sources": "Boards draw the Export icon in every state (loading, empty, offline) vs the portal: Export needs EXPORT on /orders and is hidden while the list is empty; product rule 'actions are hidden, not disabled, without their scope'.",
+      "resolution": "Hide without EXPORT; show only when the current list has at least one row (hidden while the first page loads, when empty, offline or failed). Lead may prefer the board (always shown)."
+    },
+    {
+      "topic": "Custom period label",
+      "sources": "Canvas 3 renderVals 'Custom · 23/11 – 27/11' (button, export subtitle, empty body) vs M2 resolution (DatePickerSpec 29/11): span only '23/11 – 27/11'.",
+      "resolution": "Span only, through Period.label."
+    },
+    {
+      "topic": "Option chips radius",
+      "sources": ".opt radius 20 (fully rounded 40 pt chips) vs 'no fully rounded controls'.",
+      "resolution": "Keep the board's radius 20 for selection chips (M2 already ships 40/20 pills for 'Purchase'); the owner's rule was about the period toggle and buttons. Flag only if the owner objects."
+    },
+    {
+      "topic": "Header top offset",
+      "sources": "Main: tabs start at y 110 directly under the top bar vs M2 TabRootScaffold content top = status + 56 + 22 (132).",
+      "resolution": "Orders follows its board (110). The frame is TabRootScaffold-like (leading back button, centred title, top fade) but needs a 0 pt top gap and lazy slivers (reuse)."
+    },
+    {
+      "topic": "Filter sheet shape",
+      "sources": "Canvas 0 SheetFilter (All/Any chips, multi-select checkboxes, Clear all beside Show) vs Canvas 3 filter sheet (later, module-specific).",
+      "resolution": "Canvas 3."
+    }
+  ],
+
+  "reuse": {
+    "fromM2": [
+      "PeriodButton (placement leading) and showDatePickerSheet (range mode, PeriodPreset.home) — core/widgets/date_picker",
+      "Period / PeriodPreset with businessDateQuery(onlyToForToday) and applyTo(params, businessDate: true, onlyToForToday) — core/utils/period.dart",
+      "businessDateProvider (T), activeBusinessIdProvider (reload on switch), routeScopesProvider / Can (READ, EXPORT), HomeGates.orders",
+      "ListParams (page, size 20, search, businessDateFrom/To, filters, countOnly()), Paged<T>, PagedItems<T>.append(idOf)",
+      "PagedList (load-ahead 5, Loading more, Couldn’t load more · Retry) — needs a sliver form, see gaps",
+      "AsyncBody / DimWhileLoading (keep rows at 70% while reloading; skeleton on business switch via showLoadingOnReload)",
+      "StateCard compact (offline), ErrorStateView, InlineNotice, InlineRetry, Skeleton, FadeInRise, UmoSpinner",
+      "UmoCard, UmoCircleButton (Clients), UmoBackButton, UmoTopBar (leading/trailing), TabRootScaffold behaviour (top fade at 24 pt, pull to refresh with haptic)",
+      "StatusChip, UmoChevron, UmoSectionHeader caps (filter group titles), UmoButton (primary, tinted, disabled), sheet shell (umo_sheet.dart), toast",
+      "openTabsCountProvider (Home badge, Inventory row note) — invalidate on Open pull-to-refresh"
+    ],
+    "newShared": [
+      "UmoTextTabs: the text tabs with the sliding blue indicator (Canvas 9 also lists versions and finance tabs; Canvas 4 Purchases/Pending).",
+      "UmoSearchField: 44 pt white field with search glyph, clear button, 300 ms debounce helper (Clients and later lists use the same .search).",
+      "UmoFilterButton (44 square, tune, count badge) and AppliedFilterChips (+ Clear all).",
+      "FilterSheet scaffold (header with Clear all, caps groups of single-choice option chips, picker row, sticky 'Show N' button wired to a size=1 count) — planned in the build plan's design system, not built in M2.",
+      "ExportSheet (format radio card, period/count subtitle, Export as … button) and an export builder (PDF/CSV/Excel + share_plus) — planned, not built in M2; M4–M6 reuse it.",
+      "Order row widget (two flexible lines, chip, earlier-day mark).",
+      "StatusChip tones successSoft (#F0FDF4/#166534) and caution (#FFFBEB/#92400E); StateCard 'list empty' variant (44 icon, 20/25 title, gap 10, padding 32 24)."
+    ],
+    "gaps": [
+      "TabRootScaffold builds a plain ListView of children with a 132 pt top; Orders needs a 110 pt top and a lazy, paged list inside a rounded card that scrolls with the header block. Recommend a CustomScrollView variant (header slivers + a card-decorated SliverList via DecoratedSliver, ClipRRect per first/last row) and a SliverPagedList twin of PagedList.",
+      "PagedList's LoadingMoreRow has 14 pt vertical padding; the board puts it 16 pt under the card with no extra padding.",
+      "The Inventory hub is still a placeholder on main (M4). For M3 to be reachable from the Inventory tab, the hub needs at least the Orders row with its 'N open' note (or Home's Open tabs is the only way in until M4).",
+      "No Excel writer in pubspec (excel package conflicts with flutter_native_splash) — openQuestions 4."
+    ]
+  },
+
+  "motionSummary": {
+    "tokens": "Canvas 9 / M2 motion.dart: ease cubic(0.2,0.8,0.2,1), ease-in cubic(0.4,0,1,1), spring cubic(0.2,1.35,0.4,1). Press 100 ms; colour/selection 150; fade out 75–100; expand/insert 200; sheet close/back/tab indicator 250; push 300; sheet open 350; skeleton pulse 1.2 s; spinner 800 ms a turn.",
+    "moments": [
+      "Tab switch: indicator slides 250 ms, label colour 150 ms, list cross-fade, selection haptic.",
+      "Search / filter / period change: old rows stay dimmed to 70% until page 1 lands, then cross-fade 150 ms; empty card fades in.",
+      "First load and business switch: skeleton pulse, rows fade in with a 30 ms stagger (six at most).",
+      "Infinite scroll: 'Loading more' spinner; no animation on appended rows after the first 600 ms.",
+      "Pull to refresh: RefreshIndicator.adaptive, light haptic at the threshold.",
+      "Filter count badge: 250 ms spring pop.",
+      "Sheets: open 350 ms ease + scrim 250 ms; close 250 ms ease-in; drag to close.",
+      "Push to the sale screen / Clients: 300 ms; back 250 ms or finger-driven; tab bar stays."
+    ],
+    "haptics": "Selection: tabs, option chips, period tiles, wheel rows, format rows. Light impact: primary buttons (Show N sales, Export as …, Try again), pull-to-refresh threshold.",
+    "reduceMotion": "Indicator jumps, lists swap, sheets and pushes become 150 ms fades, badge number changes in place, the skeleton keeps pulsing (M2 choice), spinner slows to 2 s a turn, haptics stay.",
+    "neverAnimate": "Amounts never count up; no idle animation; the tab bar never hides; no auto-refresh pill (not on Canvas 3)."
+  },
+
+  "openQuestions": [
+    "1. Count at the end of the lists: decisions 28/11 say 'count at the end', Specs and the board say none (user's call). This spec follows the board; confirm.",
+    "2. Export button visibility: hide while the list is empty or failed and without EXPORT (portal), or always show it as the boards draw it?",
+    "3. Paid export: the portal exports only No, Date, Tab, Items, Server (no amount, payment mode or Declared). Keep parity or add Amount (handed over) and Status?",
+    "4. Excel export in M3: the excel package clashes with flutter_native_splash. Options: write a minimal .xlsx by hand with a compatible archive version, or hide Excel until the M6 decision.",
+    "5. Open row item count: the canvas sums item quantities ('6 items'); with portion/weight units (pc vs g) a sum mixes units. Keep the sum, count lines instead, or sum only 'pc' items?",
+    "6. Canvas 9 lists an Orders auto-refresh with a '2 new orders' pill; Canvas 3 and the portal have none. Left out of M3 unless the owner wants it.",
+    "7. Product filter picker: Specs say 'search and scan'. Scanning gives a product code while the filter takes a name; build search only in M3 and add scan (code → name lookup) with M4's scanner, or skip scan?",
+    "8. Earlier-day mark under Yesterday or older periods marks EVERY row (it compares to business today, as Specs say). Keep, or show it only when the row's date is outside the chosen period (i.e. only the Today leftovers)?",
+    "9. Status filter values: the portal offers all six voucher statuses; the canvas three. Confirm the three (Paid, Partially Paid, Unpaid).",
+    "10. Inventory hub 'N open' note at 0: hide it (like Home's badge) or show '0 open'?"
+  ]
+}

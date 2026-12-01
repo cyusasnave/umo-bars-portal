@@ -1803,4 +1803,710 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get homeOutOfStockStaleBody =>
       'Uru rutonde rushobora kuba rutari urw’ubu.';
+
+  @override
+  String get ordersTitle => 'Komande';
+
+  @override
+  String get ordersBackToInventory => 'Subira ku bubiko';
+
+  @override
+  String ordersOpenCount(int count) {
+    return '$count zifunguye';
+  }
+
+  @override
+  String get ordersTabOpen => 'Zifunguye';
+
+  @override
+  String get ordersTabPaid => 'Zishyuwe';
+
+  @override
+  String get ordersTabClosed => 'Zafunzwe';
+
+  @override
+  String textTabA11y(String label, int index, int count) {
+    return '$label, igice cya $index kuri $count';
+  }
+
+  @override
+  String get ordersExportOpenTitle => 'Sohora komande zifunguye';
+
+  @override
+  String get ordersExportPaidTitle => 'Sohora fagitire';
+
+  @override
+  String get ordersExportClosedTitle => 'Sohora ibyagurishijwe';
+
+  @override
+  String get ordersSearchTabs => 'Shakisha konti, nimero cyangwa umuseriveri';
+
+  @override
+  String get ordersSearchSales =>
+      'Shakisha nimero y’igurisha cyangwa umukiriya';
+
+  @override
+  String get clearSearch => 'Siba ibyo washakishije';
+
+  @override
+  String get filterButtonA11y => 'Yungurura';
+
+  @override
+  String filterButtonCountA11y(int count) {
+    return 'Yungurura, $count byashyizweho';
+  }
+
+  @override
+  String removeFilterA11y(String filter) {
+    return 'Kuraho iyungurura $filter';
+  }
+
+  @override
+  String get clearAll => 'Siba byose';
+
+  @override
+  String ordersChipServer(String name) {
+    return 'Umuseriveri: $name';
+  }
+
+  @override
+  String ordersChipPaymentMode(String mode) {
+    return 'Uburyo bwo kwishyura: $mode';
+  }
+
+  @override
+  String get ordersChipSoldOnCreditYes => 'Byagurishijwe ku ideni: Yego';
+
+  @override
+  String get ordersChipSoldOnCreditNo => 'Byagurishijwe ku ideni: Oya';
+
+  @override
+  String ordersChipProduct(String name) {
+    return 'Igicuruzwa: $name';
+  }
+
+  @override
+  String get ordersEarlierDay => 'Umunsi wabanje';
+
+  @override
+  String ordersEarlierDayOn(String date) {
+    return 'Umunsi wabanje · $date';
+  }
+
+  @override
+  String ordersEarlierDayA11y(String date) {
+    return 'umunsi wabanje $date';
+  }
+
+  @override
+  String ordersTabNo(String no) {
+    return 'No. $no';
+  }
+
+  @override
+  String ordersItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibintu $count',
+      one: 'Ikintu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersCredit => 'Ideni';
+
+  @override
+  String get ordersPlusLoanPayment => '+ Kwishyura ideni';
+
+  @override
+  String get ordersPlusLoanPaymentA11y => 'wongeyeho kwishyura ideni';
+
+  @override
+  String get ordersDeclared => 'Yemejwe';
+
+  @override
+  String get ordersNotDeclared => 'Ntiyemejwe';
+
+  @override
+  String ordersNoResults(String query) {
+    return 'Nta bisubizo bya “$query”';
+  }
+
+  @override
+  String get ordersSearchHintTabs =>
+      'Konti zishakishwa hakoreshejwe izina, nimero cyangwa umuseriveri.';
+
+  @override
+  String get ordersSearchHintSales =>
+      'Ibyagurishijwe byafunzwe bishakishwa hakoreshejwe nimero y’igurisha, umukiriya cyangwa uburyo bwo kwishyura.';
+
+  @override
+  String get ordersEmptyOpenTitle => 'Nta komande zifunguye';
+
+  @override
+  String get ordersEmptyOpenBody => 'Konti zose zarishyuwe cyangwa zarafunzwe.';
+
+  @override
+  String get ordersEmptyPaidTitle => 'Nta fagitire zitegereje';
+
+  @override
+  String get ordersEmptyPaidBody =>
+      'Fagitire zishyuwe zigaragara hano kugeza zifunzwe.';
+
+  @override
+  String get ordersEmptyClosedTitle => 'Nta byagurishijwe biraboneka';
+
+  @override
+  String get ordersTryLast7Days => 'Gerageza iminsi 7 ishize';
+
+  @override
+  String get ordersEmptyFilteredTitle =>
+      'Nta byagurishijwe bihuye n’iyi myungururo';
+
+  @override
+  String get clearFilters => 'Kuraho imyungururo';
+
+  @override
+  String get ordersLoadingA11y => 'Turimo kuzana komande';
+
+  @override
+  String get ordersOfflineBody =>
+      'Komande zikeneye murandasi. Nta kibikwa kuri iyi telefoni, bityo ntuzigera ukoresha imibare ishaje.';
+
+  @override
+  String get ordersErrorTitle => 'Ntibyashobotse kuzana komande';
+
+  @override
+  String get listRefreshOfflineLead => 'Nta murandasi.';
+
+  @override
+  String get listRefreshFailedLead => 'Ntibyashobotse gufungura.';
+
+  @override
+  String get listRefreshStaleBody =>
+      'Uru rutonde rushobora kuba rutari urw’ubu.';
+
+  @override
+  String get ordersFilterTitle => 'Yungurura ibyagurishijwe';
+
+  @override
+  String get ordersFilterCategory => 'Icyiciro';
+
+  @override
+  String get ordersFilterServer => 'Umuseriveri';
+
+  @override
+  String get ordersFilterPaymentMode => 'Uburyo bwo kwishyura';
+
+  @override
+  String get ordersFilterSoldOnCredit => 'Byagurishijwe ku ideni';
+
+  @override
+  String get yes => 'Yego';
+
+  @override
+  String get no => 'Oya';
+
+  @override
+  String get ordersFilterCreditStatus => 'Uko ideni ryishyuwe';
+
+  @override
+  String get ordersFilterProduct => 'Igicuruzwa';
+
+  @override
+  String get ordersFilterAnyProduct => 'Igicuruzwa icyo ari cyo cyose';
+
+  @override
+  String ordersFilterShowSales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana ibyagurishijwe $count',
+      one: 'Erekana igurisha 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersFilterShowSalesNoCount => 'Erekana ibyagurishijwe';
+
+  @override
+  String get ordersFilterNoMatch => 'Nta byagurishijwe bihuye';
+
+  @override
+  String get filterOptionsLoadFailed => 'Ntibyashobotse kuzana aya mahitamo.';
+
+  @override
+  String get ordersProductSearch => 'Shakisha ibicuruzwa';
+
+  @override
+  String ordersProductNoMatch(String query) {
+    return 'Nta gicuruzwa gihuye na “$query”';
+  }
+
+  @override
+  String get ordersProductsLoadingA11y => 'Turimo kuzana ibicuruzwa';
+
+  @override
+  String ordersOpenTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Komande $count zifunguye',
+      one: 'Komande 1 ifunguye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fagitire $count',
+      one: 'Fagitire 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersSaleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibyagurishijwe $count',
+      one: 'Igurisha 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersExportSubtitle(String period, String count) {
+    return '$period · $count';
+  }
+
+  @override
+  String get exportFormatA11y => 'Imiterere';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportExcel => 'Excel';
+
+  @override
+  String get exportCsv => 'CSV';
+
+  @override
+  String get exportAsPdf => 'Sohora nka PDF';
+
+  @override
+  String get exportAsExcel => 'Sohora nka Excel';
+
+  @override
+  String get exportAsCsv => 'Sohora nka CSV';
+
+  @override
+  String get exportPreparing => 'Turimo gutegura';
+
+  @override
+  String get exportFailedLead => 'Ntibyashobotse gutegura ibisohorwa.';
+
+  @override
+  String get exportFailedBody => 'Nta cyasangijwe.';
+
+  @override
+  String get ordersExportFileOpen => 'Komande zifunguye';
+
+  @override
+  String get ordersExportFilePaid => 'Komande zishyuwe';
+
+  @override
+  String get ordersExportFileClosed => 'Komande zafunzwe';
+
+  @override
+  String get exportColNo => 'Nimero';
+
+  @override
+  String get exportColDate => 'Itariki';
+
+  @override
+  String get exportColTab => 'Konti';
+
+  @override
+  String get exportColItems => 'Ibintu';
+
+  @override
+  String get exportColTotalAmount => 'Amafaranga yose';
+
+  @override
+  String get exportColServer => 'Umuseriveri';
+
+  @override
+  String get exportColPaymentMode => 'Uburyo bwo kwishyura';
+
+  @override
+  String get exportColItemsSold => 'Ibyagurishijwe';
+
+  @override
+  String get exportColAmountHandedOver => 'Amafaranga yatanzwe';
+
+  @override
+  String get exportColDeclared => 'Yemejwe';
+
+  @override
+  String get ordersPaymentMode => 'Uburyo bwo kwishyura';
+
+  @override
+  String get ordersPaidBy => 'Byishyuwe na';
+
+  @override
+  String get ordersLoanRegisteredTo => 'Ideni ryanditswe kuri';
+
+  @override
+  String ordersItemsCount(int count) {
+    return 'Ibintu ($count)';
+  }
+
+  @override
+  String get ordersDiscount => 'Igabanywa';
+
+  @override
+  String get ordersBill => 'Fagitire';
+
+  @override
+  String get ordersPayment => 'Ubwishyu';
+
+  @override
+  String get ordersTip => 'Agahimbazamusyi';
+
+  @override
+  String ordersLoanPaymentLine(String client) {
+    return 'Kwishyura ideni · $client';
+  }
+
+  @override
+  String ordersLoanPaymentFor(String sale) {
+    return 'bya $sale';
+  }
+
+  @override
+  String get ordersOnCredit => 'Ku ideni';
+
+  @override
+  String get ordersPaidWith => 'Byishyuwe hakoreshejwe';
+
+  @override
+  String ordersPaidByName(String name) {
+    return 'Byishyuwe na $name';
+  }
+
+  @override
+  String ordersTipAmount(String amount) {
+    return 'Agahimbazamusyi $amount';
+  }
+
+  @override
+  String get ordersHandedOver => 'Byatanzwe';
+
+  @override
+  String get ordersComment => 'Igitekerezo';
+
+  @override
+  String get ordersToday => 'Uyu munsi';
+
+  @override
+  String amountPlusA11y(String amount) {
+    return 'wongeyeho $amount';
+  }
+
+  @override
+  String amountMinusA11y(String amount) {
+    return 'ukuyemo $amount';
+  }
+
+  @override
+  String saleTitle(String no) {
+    return 'Igurisha $no';
+  }
+
+  @override
+  String get saleBackToOrders => 'Subira kuri komande';
+
+  @override
+  String get saleTotal => 'Igiteranyo';
+
+  @override
+  String saleStillToPay(String amount) {
+    return '$amount bisigaye kwishyurwa';
+  }
+
+  @override
+  String get saleDetails => 'Ibisobanuro';
+
+  @override
+  String get saleTab => 'Konti';
+
+  @override
+  String get saleServer => 'Umuseriveri';
+
+  @override
+  String saleReceivedBy(String name) {
+    return 'Byakiriwe na $name';
+  }
+
+  @override
+  String saleItemsUnits(int lines, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: 'ibice $units',
+      one: 'igice 1',
+    );
+    return 'Ibintu ($lines) · $_temp0';
+  }
+
+  @override
+  String get saleReturned => 'Byasubijwe';
+
+  @override
+  String saleNReturned(String quantity) {
+    return '$quantity byasubijwe';
+  }
+
+  @override
+  String get salePartiallyReturned => 'Byasubijwe igice';
+
+  @override
+  String get salePaid => 'Yishyuwe';
+
+  @override
+  String get salePartiallyPaid => 'Yishyuwe igice';
+
+  @override
+  String get saleUnpaid => 'Ntiyishyuwe';
+
+  @override
+  String get saleReceipt => 'Inyemezabwishyu';
+
+  @override
+  String get saleNotFound => 'Iri gurisha ntirikiboneka';
+
+  @override
+  String get saleLoadingA11y => 'Turimo kuzana igurisha';
+
+  @override
+  String get receiptTitle => 'Inyemezabwishyu';
+
+  @override
+  String get receiptShare => 'Sangiza';
+
+  @override
+  String get receiptPrint => 'Capa';
+
+  @override
+  String get receiptNone => 'Iri gurisha ntirirabona inyemezabwishyu.';
+
+  @override
+  String receiptA11y(String no, String amount) {
+    return 'Inyemezabwishyu y’igurisha $no, $amount';
+  }
+
+  @override
+  String get receiptLoadingA11y => 'Turimo kuzana inyemezabwishyu';
+
+  @override
+  String get receiptLoadFailed => 'Ntibyashobotse kuzana inyemezabwishyu.';
+
+  @override
+  String get clientsTitle => 'Abakiriya';
+
+  @override
+  String get clientsBackToOrders => 'Subira kuri komande';
+
+  @override
+  String get clientsNew => 'Umukiriya mushya';
+
+  @override
+  String get clientsSearchPlaceholder =>
+      'Shakisha izina, telefoni, imeyili cyangwa TIN';
+
+  @override
+  String clientsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abakiriya $count',
+      one: 'Umukiriya 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientsNoMatch(String query) {
+    return 'Nta mukiriya uhuye na “$query”';
+  }
+
+  @override
+  String get clientsClearSearch => 'Siba ibyo washakishije';
+
+  @override
+  String clientsRowLabel(String name, String last4) {
+    return '$name, telefoni irangirwa na $last4';
+  }
+
+  @override
+  String get clientsLoading => 'Turimo kuzana abakiriya';
+
+  @override
+  String get clientsOfflineBody =>
+      'Abakiriya bakeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get clientsEmptyTitle => 'Nta bakiriya barahari';
+
+  @override
+  String get clientPhone => 'Telefoni';
+
+  @override
+  String get clientTin => 'TIN';
+
+  @override
+  String get clientEmail => 'Imeyili';
+
+  @override
+  String get clientAddress => 'Aderesi';
+
+  @override
+  String get clientNotAdded => 'Ntibyongewemo';
+
+  @override
+  String get clientEdit => 'Hindura umukiriya';
+
+  @override
+  String get clientDelete => 'Siba umukiriya';
+
+  @override
+  String get clientFormNewTitle => 'Umukiriya mushya';
+
+  @override
+  String get clientFormEditTitle => 'Hindura umukiriya';
+
+  @override
+  String get clientFormAdd => 'Ongeraho umukiriya';
+
+  @override
+  String get clientFormSave => 'Bika impinduka';
+
+  @override
+  String get clientFieldName => 'Izina';
+
+  @override
+  String get clientFieldPhone => 'Nimero ya telefoni';
+
+  @override
+  String get clientFieldTin => 'TIN (si ngombwa)';
+
+  @override
+  String get clientFieldEmail => 'Imeyili (si ngombwa)';
+
+  @override
+  String get clientFieldAddress => 'Aderesi (si ngombwa)';
+
+  @override
+  String get clientPhNamePlaceholder => 'Aline Uwase';
+
+  @override
+  String get clientPhPhonePlaceholder => '0788 123 456';
+
+  @override
+  String get clientPhTinPlaceholder => '108 442 917';
+
+  @override
+  String get clientPhEmailPlaceholder => 'name@example.com';
+
+  @override
+  String get clientPhAddressPlaceholder => 'Kimihurura, Kigali';
+
+  @override
+  String get clientErrName => 'Andika izina ry’umukiriya.';
+
+  @override
+  String get clientErrPhoneEmpty =>
+      'Andika nimero ya telefoni, nka 0788 123 456.';
+
+  @override
+  String get clientErrPhoneDigits => 'Koresha imibare gusa, nka 0788 123 456.';
+
+  @override
+  String get clientErrPhoneShort => 'Andika imibare 10 yose, nka 0788 123 456.';
+
+  @override
+  String clientErrPhoneTaken(String phone) {
+    return 'Umukiriya ufite $phone asanzweho.';
+  }
+
+  @override
+  String get clientErrEmail => 'Reba imeyili, nka name@example.com.';
+
+  @override
+  String clientAddedToast(String name) {
+    return '$name yongewe mu bakiriya bawe.';
+  }
+
+  @override
+  String clientSavedToast(String name) {
+    return 'Impinduka kuri $name zabitswe.';
+  }
+
+  @override
+  String clientDeletedToast(String name) {
+    return '$name yasibwe.';
+  }
+
+  @override
+  String clientDeleteTitle(String name) {
+    return 'Gusiba $name?';
+  }
+
+  @override
+  String get clientDeleteBody =>
+      'Ibyo yaguze mbere bigumana izina rye. Andika umubare w’ibanga kugira ngo usibe.';
+
+  @override
+  String get clientDeleting => 'Turimo gusiba';
+
+  @override
+  String get clientDeleteOffline => 'Nta murandasi. Umukiriya ntiyasibwe.';
+
+  @override
+  String get clientGone => 'Uyu mukiriya yasibiwe ku kindi gikoresho.';
+
+  @override
+  String listNoResults(String query) {
+    return 'Nta bisubizo bya “$query”';
+  }
+
+  @override
+  String get listPickerEmpty => 'Nta cyo guhitamo kirahari.';
+
+  @override
+  String get listLoadingA11y => 'Turimo kuzana amakuru';
+
+  @override
+  String get ordersLoanPayment => 'Kwishyura ideni';
+
+  @override
+  String get receiptShareFailed =>
+      'Ntibyashobotse gufungura uburyo bwo gusangiza. Ongera ugerageze.';
+
+  @override
+  String get receiptPrintFailed =>
+      'Ntibyashobotse gufungura uburyo bwo gucapa. Ongera ugerageze.';
+
+  @override
+  String get saleRefreshStaleBody =>
+      'Iri gurisha rishobora kuba ritari iry’ubu.';
 }

@@ -2931,6 +2931,1146 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This list may be out of date.'**
   String get homeOutOfStockStaleBody;
+
+  /// Orders screen title, the Inventory row and the tab list label
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get ordersTitle;
+
+  /// Orders back button label
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Inventory'**
+  String get ordersBackToInventory;
+
+  /// Inventory hub Orders row note, e.g. 5 open; hidden at 0
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String ordersOpenCount(int count);
+
+  /// No description provided for @ordersTabOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ordersTabOpen;
+
+  /// No description provided for @ordersTabPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get ordersTabPaid;
+
+  /// No description provided for @ordersTabClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get ordersTabClosed;
+
+  /// Screen-reader label of one text tab, e.g. Open, tab, 1 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, tab, {index} of {count}'**
+  String textTabA11y(String label, int index, int count);
+
+  /// Export button label and export sheet title on Open
+  ///
+  /// In en, this message translates to:
+  /// **'Export open tabs'**
+  String get ordersExportOpenTitle;
+
+  /// Export button label and export sheet title on Paid
+  ///
+  /// In en, this message translates to:
+  /// **'Export bills'**
+  String get ordersExportPaidTitle;
+
+  /// Export button label and export sheet title on Closed
+  ///
+  /// In en, this message translates to:
+  /// **'Export sales'**
+  String get ordersExportClosedTitle;
+
+  /// Open and Paid search placeholder and label
+  ///
+  /// In en, this message translates to:
+  /// **'Search tab, number or server'**
+  String get ordersSearchTabs;
+
+  /// Closed search placeholder and label
+  ///
+  /// In en, this message translates to:
+  /// **'Search sale number or client'**
+  String get ordersSearchSales;
+
+  /// Search clear button label and the no-results action
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @filterButtonA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterButtonA11y;
+
+  /// No description provided for @filterButtonCountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter, {count} applied'**
+  String filterButtonCountA11y(int count);
+
+  /// Applied chip label, e.g. Remove filter Server: Jean
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter {filter}'**
+  String removeFilterA11y(String filter);
+
+  /// Applied chips and the filter sheet header
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// Applied filter chip; the first name
+  ///
+  /// In en, this message translates to:
+  /// **'Server: {name}'**
+  String ordersChipServer(String name);
+
+  /// No description provided for @ordersChipPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode: {mode}'**
+  String ordersChipPaymentMode(String mode);
+
+  /// No description provided for @ordersChipSoldOnCreditYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on credit: Yes'**
+  String get ordersChipSoldOnCreditYes;
+
+  /// No description provided for @ordersChipSoldOnCreditNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on credit: No'**
+  String get ordersChipSoldOnCreditNo;
+
+  /// No description provided for @ordersChipProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product: {name}'**
+  String ordersChipProduct(String name);
+
+  /// Chip in the details sheet; export date suffix
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier day'**
+  String get ordersEarlierDay;
+
+  /// Row mark; date like Fri 27/11
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier day · {date}'**
+  String ordersEarlierDayOn(String date);
+
+  /// Row label part; date like Fri 27/11
+  ///
+  /// In en, this message translates to:
+  /// **'earlier day {date}'**
+  String ordersEarlierDayA11y(String date);
+
+  /// Draft number as the API sends it, e.g. No. SD-1058
+  ///
+  /// In en, this message translates to:
+  /// **'No. {no}'**
+  String ordersTabNo(String no);
+
+  /// Open row meta
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String ordersItemCount(int count);
+
+  /// No description provided for @ordersCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get ordersCredit;
+
+  /// Paid row meta
+  ///
+  /// In en, this message translates to:
+  /// **'+ Loan payment'**
+  String get ordersPlusLoanPayment;
+
+  /// No description provided for @ordersPlusLoanPaymentA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'plus loan payment'**
+  String get ordersPlusLoanPaymentA11y;
+
+  /// No description provided for @ordersDeclared.
+  ///
+  /// In en, this message translates to:
+  /// **'Declared'**
+  String get ordersDeclared;
+
+  /// No description provided for @ordersNotDeclared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not declared'**
+  String get ordersNotDeclared;
+
+  /// No description provided for @ordersNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for “{query}”'**
+  String ordersNoResults(String query);
+
+  /// No description provided for @ordersSearchHintTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs are found by name, number or server.'**
+  String get ordersSearchHintTabs;
+
+  /// No description provided for @ordersSearchHintSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed sales are found by sale number, client or payment mode.'**
+  String get ordersSearchHintSales;
+
+  /// No description provided for @ordersEmptyOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No open tabs'**
+  String get ordersEmptyOpenTitle;
+
+  /// No description provided for @ordersEmptyOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tab is paid or closed.'**
+  String get ordersEmptyOpenBody;
+
+  /// No description provided for @ordersEmptyPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills waiting'**
+  String get ordersEmptyPaidTitle;
+
+  /// No description provided for @ordersEmptyPaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid bills show here until they are closed.'**
+  String get ordersEmptyPaidBody;
+
+  /// Body is the period label
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get ordersEmptyClosedTitle;
+
+  /// No description provided for @ordersTryLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Try last 7 days'**
+  String get ordersTryLast7Days;
+
+  /// Body is the period label
+  ///
+  /// In en, this message translates to:
+  /// **'No sales match these filters'**
+  String get ordersEmptyFilteredTitle;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @ordersLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading orders'**
+  String get ordersLoadingA11y;
+
+  /// No description provided for @ordersOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders need a connection. Nothing is kept on this phone, so you never act on old figures.'**
+  String get ordersOfflineBody;
+
+  /// Body is errorBody
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load orders'**
+  String get ordersErrorTitle;
+
+  /// Inline notice over rows after a failed refresh
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get listRefreshOfflineLead;
+
+  /// Inline notice over rows after a failed refresh
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load this.'**
+  String get listRefreshFailedLead;
+
+  /// No description provided for @listRefreshStaleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This list may be out of date.'**
+  String get listRefreshStaleBody;
+
+  /// No description provided for @ordersFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter sales'**
+  String get ordersFilterTitle;
+
+  /// No description provided for @ordersFilterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get ordersFilterCategory;
+
+  /// No description provided for @ordersFilterServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get ordersFilterServer;
+
+  /// No description provided for @ordersFilterPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode'**
+  String get ordersFilterPaymentMode;
+
+  /// No description provided for @ordersFilterSoldOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on credit'**
+  String get ordersFilterSoldOnCredit;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// Options salePaid, salePartiallyPaid, saleUnpaid
+  ///
+  /// In en, this message translates to:
+  /// **'Credit payment status'**
+  String get ordersFilterCreditStatus;
+
+  /// Filter group and the product picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get ordersFilterProduct;
+
+  /// No description provided for @ordersFilterAnyProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Any product'**
+  String get ordersFilterAnyProduct;
+
+  /// No description provided for @ordersFilterShowSales.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 sale} other{Show {count} sales}}'**
+  String ordersFilterShowSales(int count);
+
+  /// When the count failed
+  ///
+  /// In en, this message translates to:
+  /// **'Show sales'**
+  String get ordersFilterShowSalesNoCount;
+
+  /// Disabled button at 0
+  ///
+  /// In en, this message translates to:
+  /// **'No sales match'**
+  String get ordersFilterNoMatch;
+
+  /// Inferred: a filter group whose lookup failed (with Retry)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load these options.'**
+  String get filterOptionsLoadFailed;
+
+  /// Product picker search placeholder and label
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get ordersProductSearch;
+
+  /// No description provided for @ordersProductNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match “{query}”'**
+  String ordersProductNoMatch(String query);
+
+  /// No description provided for @ordersProductsLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading products'**
+  String get ordersProductsLoadingA11y;
+
+  /// No description provided for @ordersOpenTabCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open tab} other{{count} open tabs}}'**
+  String ordersOpenTabCount(int count);
+
+  /// No description provided for @ordersBillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
+  String ordersBillCount(int count);
+
+  /// No description provided for @ordersSaleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sale} other{{count} sales}}'**
+  String ordersSaleCount(int count);
+
+  /// Period label, then ordersOpenTabCount / ordersBillCount / ordersSaleCount
+  ///
+  /// In en, this message translates to:
+  /// **'{period} · {count}'**
+  String ordersExportSubtitle(String period, String count);
+
+  /// No description provided for @exportFormatA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get exportFormatA11y;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel'**
+  String get exportExcel;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportAsPdf;
+
+  /// No description provided for @exportAsExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Excel'**
+  String get exportAsExcel;
+
+  /// No description provided for @exportAsCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get exportAsCsv;
+
+  /// Next to the button spinner
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get exportPreparing;
+
+  /// No description provided for @exportFailedLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t prepare the export.'**
+  String get exportFailedLead;
+
+  /// No description provided for @exportFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was shared.'**
+  String get exportFailedBody;
+
+  /// Export file name and PDF title (the portal's)
+  ///
+  /// In en, this message translates to:
+  /// **'Open Orders'**
+  String get ordersExportFileOpen;
+
+  /// No description provided for @ordersExportFilePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid Orders'**
+  String get ordersExportFilePaid;
+
+  /// No description provided for @ordersExportFileClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed Orders'**
+  String get ordersExportFileClosed;
+
+  /// Export column header
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get exportColNo;
+
+  /// No description provided for @exportColDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get exportColDate;
+
+  /// No description provided for @exportColTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get exportColTab;
+
+  /// No description provided for @exportColItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get exportColItems;
+
+  /// No description provided for @exportColTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get exportColTotalAmount;
+
+  /// No description provided for @exportColServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get exportColServer;
+
+  /// No description provided for @exportColPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Mode'**
+  String get exportColPaymentMode;
+
+  /// No description provided for @exportColItemsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Items sold'**
+  String get exportColItemsSold;
+
+  /// No description provided for @exportColAmountHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount handed over'**
+  String get exportColAmountHandedOver;
+
+  /// Values: ordersDeclared / ordersNotDeclared
+  ///
+  /// In en, this message translates to:
+  /// **'Declared'**
+  String get exportColDeclared;
+
+  /// No description provided for @ordersPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode'**
+  String get ordersPaymentMode;
+
+  /// No description provided for @ordersPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get ordersPaidBy;
+
+  /// No description provided for @ordersLoanRegisteredTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan registered to'**
+  String get ordersLoanRegisteredTo;
+
+  /// Caps section header; count = item lines
+  ///
+  /// In en, this message translates to:
+  /// **'Items ({count})'**
+  String ordersItemsCount(int count);
+
+  /// No description provided for @ordersDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get ordersDiscount;
+
+  /// No description provided for @ordersBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get ordersBill;
+
+  /// No description provided for @ordersPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get ordersPayment;
+
+  /// No description provided for @ordersTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get ordersTip;
+
+  /// No description provided for @ordersLoanPaymentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan payment · {client}'**
+  String ordersLoanPaymentLine(String client);
+
+  /// Loan hint part; sale like Sale SV-1032 · Mugisha’s table
+  ///
+  /// In en, this message translates to:
+  /// **'for {sale}'**
+  String ordersLoanPaymentFor(String sale);
+
+  /// No description provided for @ordersOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get ordersOnCredit;
+
+  /// Drawn in caps
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get ordersPaidWith;
+
+  /// No description provided for @ordersPaidByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name}'**
+  String ordersPaidByName(String name);
+
+  /// No description provided for @ordersTipAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip {amount}'**
+  String ordersTipAmount(String amount);
+
+  /// No description provided for @ordersHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over'**
+  String get ordersHandedOver;
+
+  /// No description provided for @ordersComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get ordersComment;
+
+  /// Details meta, e.g. Today 20:31
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get ordersToday;
+
+  /// Spoken +RWF amounts
+  ///
+  /// In en, this message translates to:
+  /// **'plus {amount}'**
+  String amountPlusA11y(String amount);
+
+  /// Spoken −RWF amounts
+  ///
+  /// In en, this message translates to:
+  /// **'minus {amount}'**
+  String amountMinusA11y(String amount);
+
+  /// Voucher number as the API sends it, e.g. Sale SV-1047
+  ///
+  /// In en, this message translates to:
+  /// **'Sale {no}'**
+  String saleTitle(String no);
+
+  /// No description provided for @saleBackToOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Orders'**
+  String get saleBackToOrders;
+
+  /// No description provided for @saleTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get saleTotal;
+
+  /// No description provided for @saleStillToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still to pay'**
+  String saleStillToPay(String amount);
+
+  /// No description provided for @saleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get saleDetails;
+
+  /// No description provided for @saleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get saleTab;
+
+  /// No description provided for @saleServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get saleServer;
+
+  /// Tip hint
+  ///
+  /// In en, this message translates to:
+  /// **'Received by {name}'**
+  String saleReceivedBy(String name);
+
+  /// Only when every line is in pc; otherwise ordersItemsCount
+  ///
+  /// In en, this message translates to:
+  /// **'Items ({lines}) · {units, plural, =1{1 unit} other{{units} units}}'**
+  String saleItemsUnits(int lines, int units);
+
+  /// No description provided for @saleReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get saleReturned;
+
+  /// Item line chip
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} returned'**
+  String saleNReturned(String quantity);
+
+  /// No description provided for @salePartiallyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially returned'**
+  String get salePartiallyReturned;
+
+  /// Credit status chip and filter option
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get salePaid;
+
+  /// No description provided for @salePartiallyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially paid'**
+  String get salePartiallyPaid;
+
+  /// No description provided for @saleUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get saleUnpaid;
+
+  /// Sale screen button
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get saleReceipt;
+
+  /// 404 card, with Back
+  ///
+  /// In en, this message translates to:
+  /// **'This sale is no longer available'**
+  String get saleNotFound;
+
+  /// No description provided for @saleLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading sale'**
+  String get saleLoadingA11y;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptTitle;
+
+  /// No description provided for @receiptShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get receiptShare;
+
+  /// No description provided for @receiptPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get receiptPrint;
+
+  /// No description provided for @receiptNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale has no receipt yet.'**
+  String get receiptNone;
+
+  /// No description provided for @receiptA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt for Sale {no}, {amount}'**
+  String receiptA11y(String no, String amount);
+
+  /// No description provided for @receiptLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the receipt'**
+  String get receiptLoadingA11y;
+
+  /// Inline notice with Try again
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the receipt.'**
+  String get receiptLoadFailed;
+
+  /// Title and the Orders people-button label
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clientsTitle;
+
+  /// No description provided for @clientsBackToOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Orders'**
+  String get clientsBackToOrders;
+
+  /// + button label
+  ///
+  /// In en, this message translates to:
+  /// **'New client'**
+  String get clientsNew;
+
+  /// No description provided for @clientsSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, phone, email or TIN'**
+  String get clientsSearchPlaceholder;
+
+  /// List footer
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 client} other{{count} clients}}'**
+  String clientsCount(int count);
+
+  /// No description provided for @clientsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients match “{query}”'**
+  String clientsNoMatch(String query);
+
+  /// No description provided for @clientsClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clientsClearSearch;
+
+  /// Row label instead of reading the bullets
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, phone ending {last4}'**
+  String clientsRowLabel(String name, String last4);
+
+  /// No description provided for @clientsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading clients'**
+  String get clientsLoading;
+
+  /// New copy for the owner to word
+  ///
+  /// In en, this message translates to:
+  /// **'Clients need a connection. Nothing is kept on this phone.'**
+  String get clientsOfflineBody;
+
+  /// New copy for the owner to word
+  ///
+  /// In en, this message translates to:
+  /// **'No clients yet'**
+  String get clientsEmptyTitle;
+
+  /// No description provided for @clientPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get clientPhone;
+
+  /// No description provided for @clientTin.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN'**
+  String get clientTin;
+
+  /// No description provided for @clientEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get clientEmail;
+
+  /// No description provided for @clientAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get clientAddress;
+
+  /// No description provided for @clientNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added'**
+  String get clientNotAdded;
+
+  /// No description provided for @clientEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit client'**
+  String get clientEdit;
+
+  /// No description provided for @clientDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete client'**
+  String get clientDelete;
+
+  /// No description provided for @clientFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New client'**
+  String get clientFormNewTitle;
+
+  /// No description provided for @clientFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit client'**
+  String get clientFormEditTitle;
+
+  /// No description provided for @clientFormAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add client'**
+  String get clientFormAdd;
+
+  /// No description provided for @clientFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get clientFormSave;
+
+  /// No description provided for @clientFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get clientFieldName;
+
+  /// No description provided for @clientFieldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get clientFieldPhone;
+
+  /// No description provided for @clientFieldTin.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN (optional)'**
+  String get clientFieldTin;
+
+  /// No description provided for @clientFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get clientFieldEmail;
+
+  /// No description provided for @clientFieldAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get clientFieldAddress;
+
+  /// No description provided for @clientPhNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Aline Uwase'**
+  String get clientPhNamePlaceholder;
+
+  /// No description provided for @clientPhPhonePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'0788 123 456'**
+  String get clientPhPhonePlaceholder;
+
+  /// No description provided for @clientPhTinPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'108 442 917'**
+  String get clientPhTinPlaceholder;
+
+  /// No description provided for @clientPhEmailPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get clientPhEmailPlaceholder;
+
+  /// No description provided for @clientPhAddressPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Kimihurura, Kigali'**
+  String get clientPhAddressPlaceholder;
+
+  /// No description provided for @clientErrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the client’s name.'**
+  String get clientErrName;
+
+  /// No description provided for @clientErrPhoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number, like 0788 123 456.'**
+  String get clientErrPhoneEmpty;
+
+  /// No description provided for @clientErrPhoneDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Use digits only, like 0788 123 456.'**
+  String get clientErrPhoneDigits;
+
+  /// No description provided for @clientErrPhoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all 10 digits, like 0788 123 456.'**
+  String get clientErrPhoneShort;
+
+  /// No description provided for @clientErrPhoneTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A client with {phone} already exists.'**
+  String clientErrPhoneTaken(String phone);
+
+  /// No description provided for @clientErrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email, like name@example.com.'**
+  String get clientErrEmail;
+
+  /// No description provided for @clientAddedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name} to your clients.'**
+  String clientAddedToast(String name);
+
+  /// No description provided for @clientSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved changes to {name}.'**
+  String clientSavedToast(String name);
+
+  /// No description provided for @clientDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {name}.'**
+  String clientDeletedToast(String name);
+
+  /// No description provided for @clientDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String clientDeleteTitle(String name);
+
+  /// No description provided for @clientDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their past sales keep their name. Enter your passcode to delete.'**
+  String get clientDeleteBody;
+
+  /// Passcode sheet busy line
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting'**
+  String get clientDeleting;
+
+  /// New copy for the owner to word
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The client isn’t deleted.'**
+  String get clientDeleteOffline;
+
+  /// New copy for the owner to word (404)
+  ///
+  /// In en, this message translates to:
+  /// **'This client was deleted on another device.'**
+  String get clientGone;
+
+  /// Picker sheet with a search that matched nothing. The query as typed, trimmed.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for “{query}”'**
+  String listNoResults(String query);
+
+  /// Picker sheet with no search and no rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to choose from yet.'**
+  String get listPickerEmpty;
+
+  /// Screen-reader status while a picker sheet's first page loads, and for a filter group (Category, Server, Payment mode) whose options are still loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get listLoadingA11y;
+
+  /// Details sheet Payment card: a loan payment line whose claim names no client (otherwise ordersLoanPaymentLine, 'Loan payment · {client}').
+  ///
+  /// In en, this message translates to:
+  /// **'Loan payment'**
+  String get ordersLoanPayment;
+
+  /// Error toast on the Receipt sheet when the system share sheet fails to open with the receipt PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open sharing. Try again.'**
+  String get receiptShareFailed;
+
+  /// Error toast on the Receipt sheet when the system print dialog fails to open with the receipt PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open printing. Try again.'**
+  String get receiptPrintFailed;
+
+  /// Sale screen: inline notice body after a failed reload, after listRefreshOfflineLead or listRefreshFailedLead
+  ///
+  /// In en, this message translates to:
+  /// **'This sale may be out of date.'**
+  String get saleRefreshStaleBody;
 }
 
 class _AppLocalizationsDelegate

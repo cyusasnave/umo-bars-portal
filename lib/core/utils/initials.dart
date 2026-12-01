@@ -24,3 +24,15 @@ String initialsOf(String? name, {bool lastWord = false}) {
   final second = lastWord ? words.last : words[1];
   return '${lead(words.first)}${lead(second)}'.toUpperCase();
 }
+
+/// The client avatar rule (Canvas 3 Clients): the first letters of the first
+/// two words, splitting on spaces and hyphens ('Jean-Paul Habineza' → 'JP');
+/// one word gives one letter ('Mutesi' → 'M').
+String clientInitials(String? name) => (name ?? '')
+    .trim()
+    .split(RegExp(r'[\s-]+'))
+    .map((w) => _firstLetter.firstMatch(w)?.group(0))
+    .nonNulls
+    .take(2)
+    .join()
+    .toUpperCase();

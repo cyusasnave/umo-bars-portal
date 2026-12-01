@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
+import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/router/placeholder_screens.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
@@ -20,7 +21,11 @@ import 'package:umo_bars_portal/features/auth/presentation/sign_up/sign_up_flow.
 import 'package:umo_bars_portal/features/auth/presentation/splash/splash_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/unlock/unlock_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/welcome/welcome_screen.dart';
+import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.dart';
+import 'package:umo_bars_portal/features/clients/presentation/clients_screen.dart';
 import 'package:umo_bars_portal/features/home/presentation/home_screen.dart';
+import 'package:umo_bars_portal/features/orders/presentation/orders_screen.dart';
+import 'package:umo_bars_portal/features/orders/presentation/sale/sale_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/change_password_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/settings_screen.dart';
 
@@ -46,7 +51,29 @@ abstract final class Routes {
 
   static const home = '/home';
   static const inventory = '/inventory';
+
+  /// Orders, a drill-down that keeps the tab bar with Inventory selected:
+  /// `context.go` it (Home's Open tabs, the Inventory row). Query `tab`:
+  /// [ordersTabOpen] (the default), [ordersTabPaid] or [ordersTabClosed].
+  /// Needs READ on /orders, or the router sends it to [inventory].
   static const orders = '/inventory/orders';
+  static const ordersTabOpen = 'open';
+  static const ordersTabPaid = 'paid';
+  static const ordersTabClosed = 'closed';
+
+  /// Orders on one of its tabs.
+  static String ordersOn(String tab) =>
+      Uri(path: orders, queryParameters: {'tab': tab}).toString();
+
+  /// A Closed sale, pushed over Orders with the row as `extra` (the seed):
+  /// `context.push(Routes.orderSale(sale.id), extra: sale)`. The tab bar
+  /// stays.
+  static String orderSale(String id) =>
+      '$orders/sales/${Uri.encodeComponent(id)}';
+
+  /// Clients, pushed from the Orders top bar; the tab bar stays. Needs READ
+  /// on /orders/clients, or the router sends it to [orders].
+  static const clients = '/inventory/orders/clients';
   static const finance = '/finance';
   static const admin = '/admin';
   static const reports = '/reports';
@@ -131,6 +158,21 @@ bool showAdminTab(Ref ref) {
   return menu.value?.canReadUnder('/administration') ?? false;
 }
 
+/// What the Orders routes may open: READ on /orders and on
+/// /orders/clients. False until known (fail closed); a gate keeps its last
+/// answer while the scopes reload after a business switch. Watched only in
+/// a business session.
+final ordersAccessProvider = Provider<({bool orders, bool clients})>((ref) {
+  final ready = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.ready),
+  );
+  if (!ready) return (orders: false, clients: false);
+  return (
+    orders: ref.watch(allowsProvider(OrdersGates.orders)) == true,
+    clients: ref.watch(allowsProvider(OrdersGates.clients)) == true,
+  );
+});
+
 /// Five branches always (indexes stay stable); without Admin its bar item is
 /// hidden and /admin redirects to Home.
 List<UmoTab> _businessTabs(BuildContext context, {required bool admin}) {
@@ -207,7 +249,8 @@ GoRoute _fullScreenPlaceholder(
 );
 
 /// Auth screens replace each other with a cross-fade (the splash hand-off is
-/// a fade on the same blue).
+/// a fade on the same blue). They keep Canvas 1's slate palette: the shared
+/// field widgets default to the app's.
 GoRoute _authRoute(String path, Widget Function(GoRouterState state) build) =>
     GoRoute(
       path: path,
@@ -217,7 +260,7 @@ GoRoute _authRoute(String path, Widget Function(GoRouterState state) build) =>
         reverseTransitionDuration: UmoMotion.close,
         transitionsBuilder: (context, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
-        child: build(state),
+        child: AuthPaletteScope(palette: AuthPalette.auth, child: build(state)),
       ),
     );
 
@@ -273,6 +316,18 @@ String? sessionRedirect(
   }
 }
 
+/// Where an Orders route without its READ scope goes, or null to stay.
+/// Applied after [sessionRedirect] in a business session.
+String? ordersRedirect(
+  String location, {
+  required bool orders,
+  required bool clients,
+}) {
+  if (_isUnder(location, Routes.orders) && !orders) return Routes.inventory;
+  if (_isUnder(location, Routes.clients) && !clients) return Routes.orders;
+  return null;
+}
+
 bool _isUnder(String location, String root) =>
     location == root || location.startsWith('$root/');
 
@@ -285,6 +340,7 @@ GoRouter appRouter(Ref ref) {
     (_, _) => refresh.notify(),
   );
   ref.listen(showAdminTabProvider, (_, _) => refresh.notify());
+  ref.listen(ordersAccessProvider, (_, _) => refresh.notify());
 
   final root = GlobalKey<NavigatorState>(debugLabel: 'root');
   final business = List.generate(5, (_) => TabStackObserver());
@@ -296,13 +352,20 @@ GoRouter appRouter(Ref ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final session = ref.read(sessionControllerProvider);
-      return sessionRedirect(
+      final target = sessionRedirect(
         session,
         state,
         seenWelcome: ref
             .read(sessionControllerProvider.notifier)
             .hasSeenWelcome,
         adminAllowed: ref.read(showAdminTabProvider),
+      );
+      if (target != null || session.stage != SessionStage.ready) return target;
+      final access = ref.read(ordersAccessProvider);
+      return ordersRedirect(
+        state.matchedLocation,
+        orders: access.orders,
+        clients: access.clients,
       );
     },
     routes: [
@@ -352,7 +415,18 @@ GoRouter appRouter(Ref ref) {
             routes: [
               _pushed(
                 'orders',
-                (_, _) => const PlaceholderPushed(title: 'Orders'),
+                (_, state) =>
+                    OrdersScreen(tab: state.uri.queryParameters['tab']),
+                routes: [
+                  _pushed(
+                    'sales/:id',
+                    (_, state) => SaleScreen(
+                      id: state.pathParameters['id']!,
+                      seed: state.extra,
+                    ),
+                  ),
+                  _pushed('clients', (_, _) => const ClientsScreen()),
+                ],
               ),
               _fullScreenPlaceholder(
                 root,

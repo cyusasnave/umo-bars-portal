@@ -1237,5 +1237,648 @@
   "homeOutOfStockStaleBody": "This list may be out of date.",
   "@homeOutOfStockStaleBody": {
     "description": "Body after the lead of the out-of-stock sheet's failed-refresh notice."
+  },
+  "ordersTitle": "Orders",
+  "@ordersTitle": {
+    "description": "Orders screen title, the Inventory row and the tab list label"
+  },
+  "ordersBackToInventory": "Back to Inventory",
+  "@ordersBackToInventory": {
+    "description": "Orders back button label"
+  },
+  "ordersOpenCount": "{count} open",
+  "@ordersOpenCount": {
+    "description": "Inventory hub Orders row note, e.g. 5 open; hidden at 0",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersTabOpen": "Open",
+  "ordersTabPaid": "Paid",
+  "ordersTabClosed": "Closed",
+  "textTabA11y": "{label}, tab, {index} of {count}",
+  "@textTabA11y": {
+    "description": "Screen-reader label of one text tab, e.g. Open, tab, 1 of 3",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersExportOpenTitle": "Export open tabs",
+  "@ordersExportOpenTitle": {
+    "description": "Export button label and export sheet title on Open"
+  },
+  "ordersExportPaidTitle": "Export bills",
+  "@ordersExportPaidTitle": {
+    "description": "Export button label and export sheet title on Paid"
+  },
+  "ordersExportClosedTitle": "Export sales",
+  "@ordersExportClosedTitle": {
+    "description": "Export button label and export sheet title on Closed"
+  },
+  "ordersSearchTabs": "Search tab, number or server",
+  "@ordersSearchTabs": {
+    "description": "Open and Paid search placeholder and label"
+  },
+  "ordersSearchSales": "Search sale number or client",
+  "@ordersSearchSales": {
+    "description": "Closed search placeholder and label"
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Search clear button label and the no-results action"
+  },
+  "filterButtonA11y": "Filter",
+  "filterButtonCountA11y": "Filter, {count} applied",
+  "@filterButtonCountA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFilterA11y": "Remove filter {filter}",
+  "@removeFilterA11y": {
+    "description": "Applied chip label, e.g. Remove filter Server: Jean",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "clearAll": "Clear all",
+  "@clearAll": {
+    "description": "Applied chips and the filter sheet header"
+  },
+  "ordersChipServer": "Server: {name}",
+  "@ordersChipServer": {
+    "description": "Applied filter chip; the first name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersChipPaymentMode": "Payment mode: {mode}",
+  "@ordersChipPaymentMode": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersChipSoldOnCreditYes": "Sold on credit: Yes",
+  "ordersChipSoldOnCreditNo": "Sold on credit: No",
+  "ordersChipProduct": "Product: {name}",
+  "@ordersChipProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersEarlierDay": "Earlier day",
+  "@ordersEarlierDay": {
+    "description": "Chip in the details sheet; export date suffix"
+  },
+  "ordersEarlierDayOn": "Earlier day · {date}",
+  "@ordersEarlierDayOn": {
+    "description": "Row mark; date like Fri 27/11",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersEarlierDayA11y": "earlier day {date}",
+  "@ordersEarlierDayA11y": {
+    "description": "Row label part; date like Fri 27/11",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersTabNo": "No. {no}",
+  "@ordersTabNo": {
+    "description": "Draft number as the API sends it, e.g. No. SD-1058",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@ordersItemCount": {
+    "description": "Open row meta",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersCredit": "Credit",
+  "ordersPlusLoanPayment": "+ Loan payment",
+  "@ordersPlusLoanPayment": {
+    "description": "Paid row meta"
+  },
+  "ordersPlusLoanPaymentA11y": "plus loan payment",
+  "ordersDeclared": "Declared",
+  "ordersNotDeclared": "Not declared",
+  "ordersNoResults": "No results for “{query}”",
+  "@ordersNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersSearchHintTabs": "Tabs are found by name, number or server.",
+  "ordersSearchHintSales": "Closed sales are found by sale number, client or payment mode.",
+  "ordersEmptyOpenTitle": "No open tabs",
+  "ordersEmptyOpenBody": "Every tab is paid or closed.",
+  "ordersEmptyPaidTitle": "No bills waiting",
+  "ordersEmptyPaidBody": "Paid bills show here until they are closed.",
+  "ordersEmptyClosedTitle": "No sales yet",
+  "@ordersEmptyClosedTitle": {
+    "description": "Body is the period label"
+  },
+  "ordersTryLast7Days": "Try last 7 days",
+  "ordersEmptyFilteredTitle": "No sales match these filters",
+  "@ordersEmptyFilteredTitle": {
+    "description": "Body is the period label"
+  },
+  "clearFilters": "Clear filters",
+  "ordersLoadingA11y": "Loading orders",
+  "ordersOfflineBody": "Orders need a connection. Nothing is kept on this phone, so you never act on old figures.",
+  "ordersErrorTitle": "Couldn’t load orders",
+  "@ordersErrorTitle": {
+    "description": "Body is errorBody"
+  },
+  "listRefreshOfflineLead": "No internet connection.",
+  "@listRefreshOfflineLead": {
+    "description": "Inline notice over rows after a failed refresh"
+  },
+  "listRefreshFailedLead": "Couldn’t load this.",
+  "@listRefreshFailedLead": {
+    "description": "Inline notice over rows after a failed refresh"
+  },
+  "listRefreshStaleBody": "This list may be out of date.",
+  "ordersFilterTitle": "Filter sales",
+  "ordersFilterCategory": "Category",
+  "ordersFilterServer": "Server",
+  "ordersFilterPaymentMode": "Payment mode",
+  "ordersFilterSoldOnCredit": "Sold on credit",
+  "yes": "Yes",
+  "no": "No",
+  "ordersFilterCreditStatus": "Credit payment status",
+  "@ordersFilterCreditStatus": {
+    "description": "Options salePaid, salePartiallyPaid, saleUnpaid"
+  },
+  "ordersFilterProduct": "Product",
+  "@ordersFilterProduct": {
+    "description": "Filter group and the product picker title"
+  },
+  "ordersFilterAnyProduct": "Any product",
+  "ordersFilterShowSales": "{count, plural, =1{Show 1 sale} other{Show {count} sales}}",
+  "@ordersFilterShowSales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersFilterShowSalesNoCount": "Show sales",
+  "@ordersFilterShowSalesNoCount": {
+    "description": "When the count failed"
+  },
+  "ordersFilterNoMatch": "No sales match",
+  "@ordersFilterNoMatch": {
+    "description": "Disabled button at 0"
+  },
+  "filterOptionsLoadFailed": "Couldn’t load these options.",
+  "@filterOptionsLoadFailed": {
+    "description": "Inferred: a filter group whose lookup failed (with Retry)"
+  },
+  "ordersProductSearch": "Search products",
+  "@ordersProductSearch": {
+    "description": "Product picker search placeholder and label"
+  },
+  "ordersProductNoMatch": "No products match “{query}”",
+  "@ordersProductNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersProductsLoadingA11y": "Loading products",
+  "ordersOpenTabCount": "{count, plural, =1{1 open tab} other{{count} open tabs}}",
+  "@ordersOpenTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@ordersBillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersSaleCount": "{count, plural, =1{1 sale} other{{count} sales}}",
+  "@ordersSaleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersExportSubtitle": "{period} · {count}",
+  "@ordersExportSubtitle": {
+    "description": "Period label, then ordersOpenTabCount / ordersBillCount / ordersSaleCount",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFormatA11y": "Format",
+  "exportPdf": "PDF",
+  "exportExcel": "Excel",
+  "exportCsv": "CSV",
+  "exportAsPdf": "Export as PDF",
+  "exportAsExcel": "Export as Excel",
+  "exportAsCsv": "Export as CSV",
+  "exportPreparing": "Preparing",
+  "@exportPreparing": {
+    "description": "Next to the button spinner"
+  },
+  "exportFailedLead": "Couldn’t prepare the export.",
+  "exportFailedBody": "Nothing was shared.",
+  "ordersExportFileOpen": "Open Orders",
+  "@ordersExportFileOpen": {
+    "description": "Export file name and PDF title (the portal's)"
+  },
+  "ordersExportFilePaid": "Paid Orders",
+  "ordersExportFileClosed": "Closed Orders",
+  "exportColNo": "No",
+  "@exportColNo": {
+    "description": "Export column header"
+  },
+  "exportColDate": "Date",
+  "exportColTab": "Tab",
+  "exportColItems": "Items",
+  "exportColTotalAmount": "Total Amount",
+  "exportColServer": "Server",
+  "exportColPaymentMode": "Payment Mode",
+  "exportColItemsSold": "Items sold",
+  "exportColAmountHandedOver": "Amount handed over",
+  "exportColDeclared": "Declared",
+  "@exportColDeclared": {
+    "description": "Values: ordersDeclared / ordersNotDeclared"
+  },
+  "ordersPaymentMode": "Payment mode",
+  "ordersPaidBy": "Paid by",
+  "ordersLoanRegisteredTo": "Loan registered to",
+  "ordersItemsCount": "Items ({count})",
+  "@ordersItemsCount": {
+    "description": "Caps section header; count = item lines",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersDiscount": "Discount",
+  "ordersBill": "Bill",
+  "ordersPayment": "Payment",
+  "ordersTip": "Tip",
+  "ordersLoanPaymentLine": "Loan payment · {client}",
+  "@ordersLoanPaymentLine": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersLoanPaymentFor": "for {sale}",
+  "@ordersLoanPaymentFor": {
+    "description": "Loan hint part; sale like Sale SV-1032 · Mugisha’s table",
+    "placeholders": {
+      "sale": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersOnCredit": "On credit",
+  "ordersPaidWith": "Paid with",
+  "@ordersPaidWith": {
+    "description": "Drawn in caps"
+  },
+  "ordersPaidByName": "Paid by {name}",
+  "@ordersPaidByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersTipAmount": "Tip {amount}",
+  "@ordersTipAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersHandedOver": "Handed over",
+  "ordersComment": "Comment",
+  "ordersToday": "Today",
+  "@ordersToday": {
+    "description": "Details meta, e.g. Today 20:31"
+  },
+  "amountPlusA11y": "plus {amount}",
+  "@amountPlusA11y": {
+    "description": "Spoken +RWF amounts",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountMinusA11y": "minus {amount}",
+  "@amountMinusA11y": {
+    "description": "Spoken −RWF amounts",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleTitle": "Sale {no}",
+  "@saleTitle": {
+    "description": "Voucher number as the API sends it, e.g. Sale SV-1047",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "saleBackToOrders": "Back to Orders",
+  "saleTotal": "Total",
+  "saleStillToPay": "{amount} still to pay",
+  "@saleStillToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleDetails": "Details",
+  "saleTab": "Tab",
+  "saleServer": "Server",
+  "saleReceivedBy": "Received by {name}",
+  "@saleReceivedBy": {
+    "description": "Tip hint",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saleItemsUnits": "Items ({lines}) · {units, plural, =1{1 unit} other{{units} units}}",
+  "@saleItemsUnits": {
+    "description": "Only when every line is in pc; otherwise ordersItemsCount",
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "saleReturned": "Returned",
+  "saleNReturned": "{quantity} returned",
+  "@saleNReturned": {
+    "description": "Item line chip",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "salePartiallyReturned": "Partially returned",
+  "salePaid": "Paid",
+  "@salePaid": {
+    "description": "Credit status chip and filter option"
+  },
+  "salePartiallyPaid": "Partially paid",
+  "saleUnpaid": "Unpaid",
+  "saleReceipt": "Receipt",
+  "@saleReceipt": {
+    "description": "Sale screen button"
+  },
+  "saleNotFound": "This sale is no longer available",
+  "@saleNotFound": {
+    "description": "404 card, with Back"
+  },
+  "saleLoadingA11y": "Loading sale",
+  "receiptTitle": "Receipt",
+  "receiptShare": "Share",
+  "receiptPrint": "Print",
+  "receiptNone": "This sale has no receipt yet.",
+  "receiptA11y": "Receipt for Sale {no}, {amount}",
+  "@receiptA11y": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLoadingA11y": "Loading the receipt",
+  "receiptLoadFailed": "Couldn’t load the receipt.",
+  "@receiptLoadFailed": {
+    "description": "Inline notice with Try again"
+  },
+  "clientsTitle": "Clients",
+  "@clientsTitle": {
+    "description": "Title and the Orders people-button label"
+  },
+  "clientsBackToOrders": "Back to Orders",
+  "clientsNew": "New client",
+  "@clientsNew": {
+    "description": "+ button label"
+  },
+  "clientsSearchPlaceholder": "Search name, phone, email or TIN",
+  "clientsCount": "{count, plural, =1{1 client} other{{count} clients}}",
+  "@clientsCount": {
+    "description": "List footer",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsNoMatch": "No clients match “{query}”",
+  "@clientsNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsClearSearch": "Clear search",
+  "clientsRowLabel": "{name}, phone ending {last4}",
+  "@clientsRowLabel": {
+    "description": "Row label instead of reading the bullets",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "last4": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsLoading": "Loading clients",
+  "clientsOfflineBody": "Clients need a connection. Nothing is kept on this phone.",
+  "@clientsOfflineBody": {
+    "description": "New copy for the owner to word"
+  },
+  "clientsEmptyTitle": "No clients yet",
+  "@clientsEmptyTitle": {
+    "description": "New copy for the owner to word"
+  },
+  "clientPhone": "Phone",
+  "clientTin": "TIN",
+  "clientEmail": "Email",
+  "clientAddress": "Address",
+  "clientNotAdded": "Not added",
+  "clientEdit": "Edit client",
+  "clientDelete": "Delete client",
+  "clientFormNewTitle": "New client",
+  "clientFormEditTitle": "Edit client",
+  "clientFormAdd": "Add client",
+  "clientFormSave": "Save changes",
+  "clientFieldName": "Name",
+  "clientFieldPhone": "Phone number",
+  "clientFieldTin": "TIN (optional)",
+  "clientFieldEmail": "Email (optional)",
+  "clientFieldAddress": "Address (optional)",
+  "clientPhNamePlaceholder": "Aline Uwase",
+  "clientPhPhonePlaceholder": "0788 123 456",
+  "clientPhTinPlaceholder": "108 442 917",
+  "clientPhEmailPlaceholder": "name@example.com",
+  "clientPhAddressPlaceholder": "Kimihurura, Kigali",
+  "clientErrName": "Enter the client’s name.",
+  "clientErrPhoneEmpty": "Enter a phone number, like 0788 123 456.",
+  "clientErrPhoneDigits": "Use digits only, like 0788 123 456.",
+  "clientErrPhoneShort": "Enter all 10 digits, like 0788 123 456.",
+  "clientErrPhoneTaken": "A client with {phone} already exists.",
+  "@clientErrPhoneTaken": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "clientErrEmail": "Check the email, like name@example.com.",
+  "clientAddedToast": "Added {name} to your clients.",
+  "@clientAddedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientSavedToast": "Saved changes to {name}.",
+  "@clientSavedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientDeletedToast": "Deleted {name}.",
+  "@clientDeletedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientDeleteTitle": "Delete {name}?",
+  "@clientDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientDeleteBody": "Their past sales keep their name. Enter your passcode to delete.",
+  "clientDeleting": "Deleting",
+  "@clientDeleting": {
+    "description": "Passcode sheet busy line"
+  },
+  "clientDeleteOffline": "No internet connection. The client isn’t deleted.",
+  "@clientDeleteOffline": {
+    "description": "New copy for the owner to word"
+  },
+  "clientGone": "This client was deleted on another device.",
+  "@clientGone": {
+    "description": "New copy for the owner to word (404)"
+  },
+  "listNoResults": "No results for “{query}”",
+  "@listNoResults": {
+    "description": "Picker sheet with a search that matched nothing. The query as typed, trimmed.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "listPickerEmpty": "Nothing to choose from yet.",
+  "@listPickerEmpty": {
+    "description": "Picker sheet with no search and no rows."
+  },
+  "listLoadingA11y": "Loading",
+  "@listLoadingA11y": {
+    "description": "Screen-reader status while a picker sheet's first page loads, and for a filter group (Category, Server, Payment mode) whose options are still loading."
+  },
+  "ordersLoanPayment": "Loan payment",
+  "@ordersLoanPayment": {
+    "description": "Details sheet Payment card: a loan payment line whose claim names no client (otherwise ordersLoanPaymentLine, 'Loan payment · {client}')."
+  },
+  "receiptShareFailed": "Couldn’t open sharing. Try again.",
+  "@receiptShareFailed": {
+    "description": "Error toast on the Receipt sheet when the system share sheet fails to open with the receipt PDF."
+  },
+  "receiptPrintFailed": "Couldn’t open printing. Try again.",
+  "@receiptPrintFailed": {
+    "description": "Error toast on the Receipt sheet when the system print dialog fails to open with the receipt PDF."
+  },
+  "saleRefreshStaleBody": "This sale may be out of date.",
+  "@saleRefreshStaleBody": {
+    "description": "Sale screen: inline notice body after a failed reload, after listRefreshOfflineLead or listRefreshFailedLead"
   }
 }

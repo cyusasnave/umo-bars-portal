@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
+import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
@@ -24,8 +26,13 @@ typedef UmoSheetBuilder = Widget Function(
 ///
 /// Pass either [child] (scrolls inside [UmoSheetBody] with [padding]) or
 /// [builder] (your own scrollable, e.g. a paged list). [footer] is pinned
-/// under the body (12 16 34 16) and rides up with the keyboard. For a footer
-/// that comes and goes, build [UmoSheetBody] yourself from [builder].
+/// under the body (12 16 34 16, or [footerPadding]) and rides up with the
+/// keyboard. For a footer that comes and goes, build [UmoSheetBody] yourself
+/// from [builder]. [headerAction] sits between the title and Close ("Clear
+/// all", see [UmoSheetTextAction]).
+///
+/// One sheet at a time: to open another from this one, close it with a result
+/// and open the next from a [runSheetFlow].
 ///
 /// Opens in 350 ms (scrim 250 ms) and closes in 250 ms; Reduce Motion fades
 /// in 150 ms.
@@ -36,6 +43,8 @@ Future<T?> showUmoSheet<T>(
   UmoSheetBuilder? builder,
   Widget? footer,
   EdgeInsets padding = UmoSheetBody.defaultPadding,
+  EdgeInsets? footerPadding,
+  Widget? headerAction,
   bool grey = false,
   String? semanticLabel,
 }) {
@@ -48,12 +57,14 @@ Future<T?> showUmoSheet<T>(
     semanticLabel: semanticLabel ?? title,
     build: (context, controller) => UmoSheetFrame(
       title: title,
+      headerAction: headerAction,
       grey: grey,
       child: child != null
           ? UmoSheetBody(
               controller: controller,
               padding: padding,
               footer: footer,
+              footerPadding: footerPadding,
               child: child,
             )
           : footer == null
@@ -63,7 +74,7 @@ Future<T?> showUmoSheet<T>(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Flexible(child: builder!(context, controller)),
-                UmoSheetFooter(child: footer),
+                UmoSheetFooter(padding: footerPadding, child: footer),
               ],
             ),
     ),
@@ -125,18 +136,21 @@ double umoSheetBottomMargin(BuildContext context) {
 }
 
 /// The sheet chrome: white (or page-grey) surface with 28 pt top corners,
-/// the grabber and, with a [title], the 52 pt header with Close.
+/// the grabber and, with a [title], the 52 pt header with Close (and
+/// [headerAction] before it).
 class UmoSheetFrame extends StatelessWidget {
   const UmoSheetFrame({
     super.key,
     this.title,
     required this.child,
     this.grey = false,
+    this.headerAction,
   });
 
   final String? title;
   final Widget child;
   final bool grey;
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +173,8 @@ class UmoSheetFrame extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const UmoSheetGrabber(),
-              if (title != null) _Header(title: title!),
+              if (title != null)
+                UmoSheetHeader(title: title!, action: headerAction),
               Flexible(child: child),
             ],
           ),
@@ -194,44 +209,65 @@ class UmoSheetGrabber extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
+/// A sheet's 52 pt header: the 20/25 title, an optional [action], then
+/// Close. A long title wraps (names are never cut) and the buttons stay at
+/// the top. [UmoSheetFrame] draws it from its title; a sheet whose header
+/// action follows its own state builds it at the top of its body instead.
+class UmoSheetHeader extends StatelessWidget {
+  const UmoSheetHeader({super.key, required this.title, this.action});
 
   final String title;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
+    // One line sits centred in the 52 pt row, as before titles could wrap.
+    final scaler = MediaQuery.textScalerOf(context);
+    final line = scaler.scale(20) * 25 / 20;
+    final titleInset = math.max(0.0, (52 - line) / 2);
+    // At the largest sizes the action takes its own row, so the title keeps
+    // whole words.
+    final stackAction = action != null && scaler.scale(17) > 17 * 1.35;
+    final header = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(title, style: UmoType.sheetTitle),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: titleInset),
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: UmoType.sheetTitle),
+                ),
               ),
             ),
-            Pressable(
-              onTap: () => Navigator.of(context).maybePop(),
-              semanticLabel: context.l10n.close,
-              excludeSemantics: true,
-              child: const SizedBox.square(
-                dimension: 48,
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: UmoColors.closeDisc,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 32,
-                      child: Icon(
-                        Symbols.close_rounded,
-                        size: 20,
-                        color: UmoColors.text,
+            if (action != null && !stackAction)
+              Padding(padding: const EdgeInsets.only(top: 2), child: action),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Pressable(
+                onTap: () => Navigator.of(context).maybePop(),
+                semanticLabel: context.l10n.close,
+                excludeSemantics: true,
+                child: const SizedBox.square(
+                  dimension: 48,
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: UmoColors.closeDisc,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SizedBox.square(
+                        dimension: 32,
+                        child: Icon(
+                          Symbols.close_rounded,
+                          size: 20,
+                          color: UmoColors.text,
+                        ),
                       ),
                     ),
                   ),
@@ -241,6 +277,18 @@ class _Header extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!stackAction) return header;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Align(alignment: Alignment.centerRight, child: action),
+        ),
+      ],
     );
   }
 }
@@ -255,6 +303,7 @@ class UmoSheetBody extends StatelessWidget {
     required this.child,
     this.footer,
     this.padding = defaultPadding,
+    this.footerPadding,
   });
 
   /// Canvas 0 ".sbody": 4 16 (8 | 34) 16.
@@ -267,6 +316,9 @@ class UmoSheetBody extends StatelessWidget {
   final Widget child;
   final Widget? footer;
   final EdgeInsets padding;
+
+  /// See [UmoSheetFooter.padding].
+  final EdgeInsets? footerPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +336,8 @@ class UmoSheetBody extends StatelessWidget {
             child: child,
           ),
         ),
-        if (footer != null) UmoSheetFooter(child: footer!),
+        if (footer != null)
+          UmoSheetFooter(padding: footerPadding, child: footer!),
       ],
     );
   }
@@ -293,17 +346,142 @@ class UmoSheetBody extends StatelessWidget {
 /// The pinned action under a sheet body: 12 16 34 16, never scrolls, rides up
 /// with the keyboard (12 pt above it).
 class UmoSheetFooter extends StatelessWidget {
-  const UmoSheetFooter({super.key, required this.child});
+  const UmoSheetFooter({super.key, required this.child, this.padding});
 
   final Widget child;
 
+  /// Overrides 12 16 34 16 (Export draws 20 16 34 16). The bottom never drops
+  /// under the home indicator and becomes 12 pt over the keyboard.
+  final EdgeInsets? padding;
+
   @override
   Widget build(BuildContext context) {
+    final p = padding;
+    final margin = umoSheetBottomMargin(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, umoSheetBottomMargin(context)),
+      padding: p == null
+          ? EdgeInsets.fromLTRB(16, 12, 16, margin)
+          : EdgeInsets.fromLTRB(
+              p.left,
+              p.top,
+              p.right,
+              MediaQuery.viewInsetsOf(context).bottom > 0
+                  ? margin
+                  : math.max(p.bottom, margin),
+            ),
       child: child,
     );
   }
+}
+
+/// A text button for a sheet header ("Clear all"): 17/22 500 blue, drawn
+/// 44 pt tall with padding 0 8 inside a 48 pt target; #A1A1AA and inactive
+/// without [onPressed].
+class UmoSheetTextAction extends StatelessWidget {
+  const UmoSheetTextAction({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = UmoMotion.reduced(context)
+        ? Duration.zero
+        : UmoMotion.select;
+    return Pressable(
+      onTap: onPressed,
+      haptic: UmoHaptic.selection,
+      semanticLabel: label,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Center(
+            widthFactor: 1,
+            child: AnimatedDefaultTextStyle(
+              duration: duration,
+              style: UmoType.bodyStrong.copyWith(
+                color: onPressed == null
+                    ? UmoColors.chevron
+                    : UmoColors.primary,
+              ),
+              child: Text(label, textAlign: TextAlign.center),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What one sheet of a [runSheetFlow] leads to.
+sealed class SheetStep<S, R> {
+  const SheetStep();
+
+  /// Open the sheet for [SheetNext.state] next (the state carries what each
+  /// sheet keeps, so Cancel on the next one can bring this one back as it
+  /// was).
+  const factory SheetStep.next(S state) = SheetNext<S, R>;
+
+  /// End the flow with [SheetDone.result].
+  const factory SheetStep.done([R? result]) = SheetDone<S, R>;
+}
+
+final class SheetNext<S, R> extends SheetStep<S, R> {
+  const SheetNext(this.state);
+
+  final S state;
+}
+
+final class SheetDone<S, R> extends SheetStep<S, R> {
+  const SheetDone([this.result]);
+
+  final R? result;
+}
+
+/// Runs sheets one at a time (Canvas 0: never a sheet on a sheet). [step]
+/// opens the sheet for a state, awaits it and says what comes next; the
+/// next sheet opens only once the previous one has finished closing. Ends
+/// with the [SheetDone] result, or null once [context] is gone.
+///
+/// Filter → Product picker → Filter: the filter sheet closes with its draft,
+/// the step for the picker state opens the picker, and the next step reopens
+/// the filter with the picked product in the kept draft.
+Future<R?> runSheetFlow<S, R>(
+  BuildContext context, {
+  required S initial,
+  required Future<SheetStep<S, R>> Function(S state) step,
+}) async {
+  var state = initial;
+  while (true) {
+    await umoSheetsClosed();
+    if (!context.mounted) return null;
+    switch (await step(state)) {
+      case SheetNext<S, R>(state: final next):
+        state = next;
+      case SheetDone<S, R>(:final result):
+        return result;
+    }
+  }
+}
+
+final _closingSheets = <Future<void>>{};
+
+/// Completes once every sheet that is closing has left the screen.
+Future<void> umoSheetsClosed() => Future.wait(_closingSheets.toList());
+
+void _trackClose(Future<void> closed) {
+  // A route that is never disposed must not hold a flow forever.
+  final done = closed
+      .catchError((Object _) {})
+      .timeout(const Duration(seconds: 1), onTimeout: () {});
+  _closingSheets.add(done);
+  unawaited(done.whenComplete(() => _closingSheets.remove(done)));
 }
 
 class _UmoSheetRoute<T> extends PopupRoute<T> {
@@ -354,6 +532,13 @@ class _UmoSheetRoute<T> extends PopupRoute<T> {
       return _linearClose ? t : UmoMotion.easeIn.flipped.transform(t);
     }
     return UmoMotion.ease.transform(t);
+  }
+
+  @override
+  bool didPop(T? result) {
+    final popped = super.didPop(result);
+    _trackClose(completed.then((_) {}));
+    return popped;
   }
 
   void closeFromDrag(double visibleFraction) {

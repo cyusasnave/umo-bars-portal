@@ -41,6 +41,12 @@ Duration? _connectionRetry(int retryCount, Object error) =>
     ? null
     : apiRetryPolicy(retryCount, error);
 
+/// Why T failed once its load has settled; null while it loads (a retry or
+/// a refresh included) and once it has loaded. For screens whose period
+/// waits on T: `ref.watch(businessDayProvider.select(settledBusinessDayError))`.
+Object? settledBusinessDayError(AsyncValue<BusinessDay> day) =>
+    day.isLoading ? null : day.error;
+
 /// T for the active business, or null until it is known for that business
 /// (first load, a switch to another business, or a first load that failed).
 /// A refused switch and Unlock keep the T already shown while its window is

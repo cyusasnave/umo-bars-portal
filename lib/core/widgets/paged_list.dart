@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/api/paged.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
@@ -115,17 +116,20 @@ class PagedList<T> extends StatefulWidget {
 }
 
 class _PagedListState<T> extends State<PagedList<T>> {
-  int? _requestedAt;
+  // The rows that last asked for more. Loading and failing keep the same
+  // list while a new page or a reload builds a new one, so a page 1 with as
+  // many rows as before, or a page that added nothing, can still ask.
+  List<T>? _requestedFor;
   DateTime? _fadeUntil;
 
   bool get _canLoad =>
       widget.hasMore && !widget.loadingMore && widget.loadMoreError == null;
 
   void _maybeLoad(int index) {
-    final count = widget.items.length;
-    if (!_canLoad || index < count - widget.loadAheadRows) return;
-    if (_requestedAt == count) return;
-    _requestedAt = count;
+    final items = widget.items;
+    if (!_canLoad || index < items.length - widget.loadAheadRows) return;
+    if (identical(_requestedFor, items)) return;
+    _requestedFor = items;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _canLoad) widget.onLoadMore();
     });
@@ -134,11 +138,10 @@ class _PagedListState<T> extends State<PagedList<T>> {
   @override
   void didUpdateWidget(PagedList<T> old) {
     super.didUpdateWidget(old);
-    // A retry or a reset list may ask again for the same length.
+    // A retry may ask again for the same rows.
     if (widget.loadMoreError == null && old.loadMoreError != null) {
-      _requestedAt = null;
+      _requestedFor = null;
     }
-    if (widget.items.length < old.items.length) _requestedAt = null;
   }
 
   @override
@@ -199,15 +202,22 @@ class _PagedListState<T> extends State<PagedList<T>> {
 }
 
 /// "Loading more" with the 16 pt ring spinner, centred, 13/18 #52525B.
+/// Under a list card the board puts it 16 pt below the card with no
+/// padding of its own ([padding] zero).
 class LoadingMoreRow extends StatelessWidget {
-  const LoadingMoreRow({super.key});
+  const LoadingMoreRow({
+    super.key,
+    this.padding = const EdgeInsets.symmetric(vertical: 14),
+  });
+
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       liveRegion: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: padding,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
@@ -225,3 +235,178 @@ class LoadingMoreRow extends StatelessWidget {
     );
   }
 }
+
+/// The rows of a paged list inside one white card (radius 20, the card
+/// shadow), for a [CustomScrollView]: hairlines between rows, the first and
+/// last rows clipped to the corners so pressed fills stay inside, rows
+/// fading in (FadeInRise, 30 ms stagger) only during the first 600 ms after
+/// the list first shows, and the next page asked for when the last
+/// [loadAheadRows] rows are built. "Loading more" or "Couldn’t load more. ·
+/// Retry" sits [footerGap] under the card, outside it.
+///
+/// [dimmed] keeps the rows at 70% while a new query's page 1 loads (150 ms),
+/// and asks for no next page meanwhile.
+/// An empty [page] draws nothing: page 1's skeleton, error and empty states
+/// belong to the caller. A plain list (no paging) passes
+/// `PagedItems(items: rows, hasMore: false)`. Key it to replay the fade
+/// (e.g. by business).
+class PagedCardSliver<T> extends StatefulWidget {
+  const PagedCardSliver({
+    super.key,
+    required this.page,
+    required this.itemBuilder,
+    this.onLoadMore,
+    this.onRetry,
+    this.loadAheadRows = 5,
+    this.dimmed = false,
+    this.footerGap = 16,
+  });
+
+  final PagedItems<T> page;
+  final Widget Function(BuildContext context, T item, int index) itemBuilder;
+  final VoidCallback? onLoadMore;
+
+  /// Retries the failed page; defaults to [onLoadMore].
+  final VoidCallback? onRetry;
+  final int loadAheadRows;
+  final bool dimmed;
+  final double footerGap;
+
+  @override
+  State<PagedCardSliver<T>> createState() => _PagedCardSliverState<T>();
+}
+
+class _PagedCardSliverState<T> extends State<PagedCardSliver<T>> {
+  static const _radius = Radius.circular(UmoRadius.card);
+
+  // As in PagedList: keyed to the rows list, not its length, so a reload
+  // or a page that added nothing can ask again.
+  List<T>? _requestedFor;
+  DateTime? _fadeUntil;
+
+  PagedItems<T> get _page => widget.page;
+
+  bool get _canLoad =>
+      widget.onLoadMore != null &&
+      !widget.dimmed &&
+      _page.hasMore &&
+      !_page.loadingMore &&
+      _page.loadMoreError == null;
+
+  void _maybeLoad(int index) {
+    final items = _page.items;
+    if (!_canLoad || index < items.length - widget.loadAheadRows) return;
+    if (identical(_requestedFor, items)) return;
+    _requestedFor = items;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _canLoad) widget.onLoadMore!();
+    });
+  }
+
+  @override
+  void didUpdateWidget(PagedCardSliver<T> old) {
+    super.didUpdateWidget(old);
+    if (_page.loadMoreError == null && old.page.loadMoreError != null) {
+      _requestedFor = null;
+    }
+  }
+
+  Widget _row(BuildContext context, int index) {
+    final items = _page.items;
+    _maybeLoad(index);
+    Widget row = widget.itemBuilder(context, items[index], index);
+    if (index > 0) {
+      // The 1 pt line adds to the row, as the board's border-top does.
+      row = DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: UmoColors.hairline)),
+        ),
+        child: Padding(padding: const EdgeInsets.only(top: 1), child: row),
+      );
+    }
+    final first = index == 0;
+    final last = index == items.length - 1;
+    if (first || last) {
+      row = ClipRRect(
+        borderRadius: BorderRadius.vertical(
+          top: first ? _radius : Radius.zero,
+          bottom: last ? _radius : Radius.zero,
+        ),
+        child: row,
+      );
+    }
+    final fadeUntil = _fadeUntil;
+    if (fadeUntil != null && DateTime.now().isBefore(fadeUntil)) {
+      row = FadeInRise(index: index, child: row);
+    }
+    return row;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _page.items;
+    if (items.isEmpty) return const SliverToBoxAdapter(child: SizedBox());
+    _fadeUntil ??= DateTime.now().add(const Duration(milliseconds: 600));
+    final reduced = UmoMotion.reduced(context);
+    final l10n = context.l10n;
+
+    Widget? footer;
+    if (_page.loadMoreError != null) {
+      footer = InlineRetry(
+        message: l10n.listLoadMoreFailed,
+        retryLabel: l10n.retry,
+        onRetry: widget.onRetry ?? widget.onLoadMore ?? () {},
+        center: true,
+      );
+    } else if (_page.loadingMore) {
+      footer = const LoadingMoreRow(padding: EdgeInsets.zero);
+    }
+
+    return SliverAnimatedOpacity(
+      opacity: widget.dimmed ? 0.7 : 1,
+      duration: reduced ? Duration.zero : UmoMotion.select,
+      curve: UmoMotion.ease,
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          DecoratedSliver(
+            decoration: const BoxDecoration(
+              color: UmoColors.surface,
+              borderRadius: BorderRadius.all(_radius),
+              boxShadow: UmoShadow.card,
+            ),
+            sliver: SliverList.builder(
+              itemCount: items.length,
+              itemBuilder: _row,
+            ),
+          ),
+          if (footer != null)
+            SliverPadding(
+              padding: EdgeInsets.only(top: widget.footerGap),
+              sliver: SliverToBoxAdapter(child: footer),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [PagedCardSliver] as a list to spread into a scroll view's slivers.
+List<Widget> pagedCardSlivers<T>({
+  Key? key,
+  required PagedItems<T> page,
+  required Widget Function(BuildContext context, T item, int index) itemBuilder,
+  VoidCallback? onLoadMore,
+  VoidCallback? onRetry,
+  int loadAheadRows = 5,
+  bool dimmed = false,
+}) => [
+  PagedCardSliver<T>(
+    key: key,
+    page: page,
+    itemBuilder: itemBuilder,
+    onLoadMore: onLoadMore,
+    onRetry: onRetry,
+    loadAheadRows: loadAheadRows,
+    dimmed: dimmed,
+  ),
+];

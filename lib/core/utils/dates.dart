@@ -63,6 +63,24 @@ DateTime? parseIsoDate(Object? value) {
   return DateTime(year, month, day);
 }
 
+/// Reads an API timestamp (`createdOn`, `settledOn`: "yyyy-MM-dd HH:mm:ss",
+/// or with a `T`) as the wall-clock time it names, with no zone conversion:
+/// the server already wrote it in the user's time zone. Null when missing,
+/// malformed or without a time.
+DateTime? parseApiDateTime(Object? value) {
+  if (value is! String) return null;
+  final match = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?',
+  ).firstMatch(value.trim());
+  if (match == null) return null;
+  final date = parseIsoDate(value);
+  final hour = int.parse(match[4]!);
+  final minute = int.parse(match[5]!);
+  final second = int.parse(match[6] ?? '0');
+  if (date == null || hour > 23 || minute > 59 || second > 59) return null;
+  return DateTime(date.year, date.month, date.day, hour, minute, second);
+}
+
 const _weekdayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const _monthKeys = [
   'jan',
@@ -123,4 +141,36 @@ class UmoDateFormat {
   /// The date pill: "3 Nov 2026", always with the year.
   String pill(DateTime d) =>
       l10n.dateDayMonthYear('${d.day}', monthShort(d.month), '${d.year}');
+
+  /// "20:31", "09:05": 24-hour, zero padded.
+  String time(DateTime at) =>
+      '${at.hour.toString().padLeft(2, '0')}:'
+      '${at.minute.toString().padLeft(2, '0')}';
+
+  /// A compact meta line: "Today 20:31" when [date] is [today] (the business
+  /// date), else "Fri 27/11 23:52". The time comes from [at] (often a
+  /// timestamp on the next calendar day, after midnight) and is left out
+  /// without it.
+  String dayTime(DateTime date, {DateTime? at, required DateTime today}) {
+    final label = isSameDay(date, today) ? l10n.periodToday : day(date);
+    return at == null ? label : '$label ${time(at)}';
+  }
+
+  /// A record's header line (Canvas 0 glossary): "Today · Sat 28/11 · 21:14",
+  /// "Yesterday · Fri 27/11 · 22:41", then "Thu 26/11 · 21:14". [today] is
+  /// the business date; the time comes from [at] and is left out without it.
+  String dayLabelWithTime(
+    DateTime date, {
+    DateTime? at,
+    required DateTime today,
+  }) {
+    return [
+      if (isSameDay(date, today))
+        l10n.periodToday
+      else if (isSameDay(date, addDays(today, -1)))
+        l10n.periodYesterday,
+      day(date),
+      if (at != null) time(at),
+    ].join(' · ');
+  }
 }

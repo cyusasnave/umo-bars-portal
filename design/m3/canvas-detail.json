@@ -1,0 +1,1034 @@
+{
+ "meta": {
+  "milestone": "M3 Orders (Canvas 3 'Umo Bars Portal · 3 Orders', approved 28/11; navigation changes 29/11)",
+  "scope": "Sale details and receipts: the Open tab details sheet, the Paid bill details sheet (split, credit, loan-payment and not-declared variants), the Closed sale screen (credit and split variants, plus the other states its logic draws), the Receive payment sheet, the passcode confirm sheet used by Receive payment, and the Receipt sheet. Lists, filter, period, export and Clients are specified elsewhere in design/m3.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt.",
+  "extractedOn": "2026-12-01",
+  "sources": [
+   "design/umo-canvas3/project/Main.dc.html (the Orders prototype; every state board dc-imports it with props): markup lines 278-321 (sale screen), 353-403 (scrim + details sheet), 489-559 (receive, passcode, receipt), 598-603 (toast); logic lines 712-736 (saleState, settle, modesOf, statusChip, returnOf), 851-957 (details, sale, receive, passcode, receipt view models), 1027-1036 (handlers), 1054-1080 (pressPc)",
+   "design/umo-canvas3/project/{SheetOpen,SheetPaidSplit,SheetPaidCredit,SheetPaidLoan,SaleCredit,SaleSplit,SheetReceive,SheetPasscode,SheetReceipt}.dc.html (wrappers: one dc-import line each)",
+   "design/umo-canvas3/project/Specs.dc.html sections 'Paid · amount handed over', 'Details sheet · Open and Paid', 'Sale screen · Closed', 'Receive payment', 'Receipt and export', 'Who sees what', 'Portal behaviours not copied'",
+   "design/umo-live/project/orders/Main.dc.html (identical to the module board except links)",
+   "design/umo-canvas9/project/Spec.dc.html rows Push to a detail, Back, Open a sheet, Drag and close a sheet, Passcode confirm, Saving, Toast, Figures change, Inline errors, Chips, Press",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 3 paragraph, Navigation change 29/11) and umo-bars-portal-api-only.md",
+   "design/BUILD_PLAN.md M3 and Open question 1",
+   "design/m2/canvas-shared.json (passcodeSheet, sheetScaffold, rows, toast, buttons) and design/m2/critic.md #21",
+   "umo-pos-bars-portal origin/main a583312: components/orders/order-details-modal.tsx, components/orders/order-period.ts (settlementOf, timeOf, sameName, isEarlierNight), app/(dashboard)/orders/details/[id]/SalesDetailPage.tsx, components/orders/closed-orders.tsx, components/pos/PayCreditForm.tsx and components/pos/InvoicePreviewModal.tsx (both unmounted), types/orders.ts; commit 560d658 (14 Nov 'Refined orders')",
+   "umo-pos-service origin/main a31d158: voucher/VoucherController.java (GET /{id}, POST /{id}/pay-credit-sale), voucher/VoucherService.java (payCreditSale, recordCreditSalePayment, getAmountToPay, getVoucherResponse, applyReturnedQuantities, generateSalesReceipt), voucher/dto/{VoucherResponse,VoucherPaymentResponse}.java, voucher/dto/request/PayCreditSaleRequest.java, voucher/item/dto/VoucherItemResponse.java, voucher/sale_draft/dto/SaleDraftResponse.java (+ item, payment, loan claim DTOs), ledger/LedgerController.java (/sales-accounts), common/service/DocumentType.java, voucher/preview/sales/SalesVoucherPreviewService.java",
+   "umo-pos-bars-app origin/main f9998a5 lib/models/voucher.dart (tabLabel, comment rules); umo-pos-app origin/main c2b4cc3 lib/config/app_config.dart:73 (calls pay-credit-sale)",
+   "umo-bars-portal origin/main 9d098d9 (M2 merged): lib/core/widgets/{passcode/passcode_sheet,umo_sheet,rows,chips,umo_button,scaffolds,state_views,async_body,toast,inline_notice,top_bar,umo_page}.dart, lib/core/utils/{money,dates}.dart, lib/core/theme/{tokens,motion,haptics}.dart, lib/core/router/app_router.dart (Routes.orders = '/inventory/orders'), pubspec (share_plus, printing, pdf already in)"
+  ],
+  "boards": {
+   "SheetOpen.dc.html": {
+    "title": "Open tab details",
+    "props": {
+     "tab": "open",
+     "openSheet": "details",
+     "item": "o1055"
+    }
+   },
+   "SheetPaidSplit.dc.html": {
+    "title": "Bill · split with a tip",
+    "props": {
+     "tab": "paid",
+     "openSheet": "details",
+     "item": "p1053"
+    }
+   },
+   "SheetPaidCredit.dc.html": {
+    "title": "Bill · on credit",
+    "props": {
+     "tab": "paid",
+     "openSheet": "details",
+     "item": "p1050"
+    }
+   },
+   "SheetPaidLoan.dc.html": {
+    "title": "Bill · with a loan payment",
+    "props": {
+     "tab": "paid",
+     "openSheet": "details",
+     "item": "p1049"
+    }
+   },
+   "SaleCredit.dc.html": {
+    "title": "Sale · credit, partly paid",
+    "props": {
+     "tab": "closed",
+     "screen": "sale",
+     "item": "s1047"
+    }
+   },
+   "SaleSplit.dc.html": {
+    "title": "Sale · split with a tip",
+    "props": {
+     "tab": "closed",
+     "screen": "sale",
+     "item": "s1045"
+    }
+   },
+   "SheetReceive.dc.html": {
+    "title": "Receive payment",
+    "props": {
+     "tab": "closed",
+     "openSheet": "receive",
+     "item": "s1047"
+    },
+    "note": "Prototype preset: amount '5500' and mode 'momo' already chosen. The real sheet opens with the amount prefilled and NO mode chosen (openReceive sets rcvMode null)."
+   },
+   "SheetPasscode.dc.html": {
+    "title": "Confirm with passcode",
+    "props": {
+     "tab": "closed",
+     "openSheet": "passcode",
+     "item": "s1047"
+    },
+    "note": "Prototype preset: two digits typed ('25'), amount 5500, mode momo, pcFor 'receive'."
+   },
+   "SheetReceipt.dc.html": {
+    "title": "Receipt",
+    "props": {
+     "tab": "closed",
+     "openSheet": "receipt",
+     "item": "s1047"
+    }
+   }
+  },
+  "otherDrawnStates": "Main's seed data also draws, without a state board: Open o1031 (earlier day), Paid p1056 (not declared), p1054 (declared, one mode), p1029 (earlier day, not declared); Closed s1046 (credit, unpaid), s1043 (credit, paid in full), s1044 (partially returned), s1048/s1039/s1027 (plain sales). Open them in the prototype by tapping rows.",
+  "render": "cd design && node scripts/render_static.js umo-canvas3/project/Main.dc.html preview/nav/<name>.html \"\" ../blobs '<propsJson>' then headless Chrome 393x852. Taller sheets: copy the rendered html, replace 'width: 393px; height: 852px; position: relative' with a taller height, and screenshot at that height (the split bill sheet needs about 1150). Headless Chrome may write the PNG and not exit: poll for the file and kill it.",
+  "howToRead": [
+   "Sizes are points (CSS px on the 393 x 852 frame). Type is size/line-height weight. Colours are the board's exact hex.",
+   "Copy is verbatim from the board unless marked. Sample names and amounts are seed data; the bindings say what replaces them.",
+   "Where sources disagree the LATEST statement wins (decisions file order, then BUILD_PLAN 29/11, then later canvases over Canvas 3). Each disagreement is listed in 'gaps' with a recommendation; points marked owner need the owner.",
+   "'Not drawn' marks behaviour the build needs but no board shows."
+  ]
+ },
+ "obsolete": [
+  {
+   "item": "BUILD_PLAN M3 'Detail and edit: ... edit sale (PUT …/sales)'",
+   "reason": "Superseded by the Canvas 3 decision (28/11, decisions file): a Closed sale opens a detail screen with Receive payment and Receipt but NO edit and NO delete, because the portal removed every Closed action in 560d658 (14 Nov) and its edit page sends you to /sales, which does not exist (Specs 'Portal behaviours not copied › Left out'). Do not build edit or delete."
+  },
+  {
+   "item": "Specs 'Details sheet · Open and Paid › Opens' says 'Medium detent, grows with content'",
+   "reason": "Superseded by the sheet rule (user 28/11, every canvas): sheets hug their content, taller content stops 64 pt from the top and scrolls. The board's .sheet already does this."
+  },
+  {
+   "item": "Specs 'Details sheet › Opens' says 'the portal has no details here'",
+   "reason": "Out of date: the portal's Open and Paid tables open OrderDetailsModal (order-details-modal.tsx, since da8658d 8 Nov). The canvas sheet carries the same facts; see portalVsCanvas."
+  },
+  {
+   "item": "Prototype-only behaviour in Main.dc.html",
+   "reason": "Do not ship: the hard-coded business 'Kigali Heights Lounge' / 'Kimihurura, Kigali' and the drawn slip (the real receipt is the sale's preview PDF); the toasts 'Share sheet opens with the receipt PDF.' and 'Print dialog opens with the receipt.' (they stand in for the system share sheet and print dialog); passcode 2580 and the 150 ms + 800 ms fake check; 'received' kept in component state (the real app refetches the sale)."
+  },
+  {
+   "item": "Sale screen 'Payment mode › Credit' hint 'Payments so far by MoMo'",
+   "reason": "Not backed by the API: GET /core/voucher/{id} returns payments[] only for split sales (receipts are loaded only when isSplitPayment), and a credit sale's account is the client's sundry-debtor ledger. See gap G6."
+  },
+  {
+   "item": "Dead or unused bits in these layers",
+   "reason": "pcShake toggles the a-shake class by parity (shakeN % 2), so two consecutive wrong tries would not replay in CSS; the Flutter PasscodePad replays on every reject. 'Thank you. Murakoze.' is part of the drawn stand-in slip, not app copy."
+  }
+ ],
+ "liveVsCanvas": {
+  "summary": "design/umo-live/project/orders/Main.dc.html is identical to the module board except that the back button links to /inventory/Main.dc.html and the five tab-bar items are links. The sale screen, details sheets, Receive, passcode and Receipt layers are byte-identical. Nothing in this spec changes because of the Live app.",
+  "navigation": [
+   "Orders is pushed from the Inventory tab (first hub row, 'N open') and from Home's Open tabs quick action; Orders keeps the tab bar with Inventory selected and has a back button 'Back to Inventory' (decisions, Navigation change 29/11). The router already has Routes.orders = '/inventory/orders'.",
+   "Open and Paid rows open the details SHEET over Orders. Closed rows PUSH the sale screen. Receipt, Receive payment and the passcode sheet open over the sale screen."
+  ]
+ },
+ "portalVsCanvas": [
+  {
+   "where": "Details sheet title and header",
+   "portal": "OrderDetailsModal titled 'Order details' with rows No. (referenceNo), Tab (nickname, with referenceName under it; else referenceName || referenceNo), Date (businessDate + 'Earlier day' badge), Opened (timeOf(createdOn)), Server (creatorName), Status (Paid tab: Declared / Not declared).",
+   "canvas": "Title = tab name (nickname else referenceName). One meta line 'No. 1055 · Eric Habimana · Today 20:31'. Chips: Earlier day, Declared / Not declared, Credit. referenceName is not shown when a nickname exists; the business date shows only as 'Today' or 'Fri 27/11'.",
+   "use": "Canvas."
+  },
+  {
+   "where": "Details sheet info rows (declared bills)",
+   "portal": "Payment mode = settlement.methods joined with ' + ', with 'Split' and 'Credit' badges; Loan registered to (clientName, credit only); Paid by = settlement.payers (names equal to the client dropped); Comment (description) as a row.",
+   "canvas": "Card with Payment mode (modes joined with ', '), Paid by, Loan registered to; Credit as a header chip; no Split chip; Comment as its own card at the end.",
+   "use": "Canvas, with the portal's rules for which names count as payers (see dataBindings)."
+  },
+  {
+   "where": "Details sheet items",
+   "portal": "Columns item / quantity + unit / unit price / total; footer Discount '− RWF' (red) and 'Bill' (Paid) or 'Total amount' (Open).",
+   "canvas": "Line 'Heineken 33 cl' over '6 × RWF 1,800', line total right; Discount '−RWF 800' in amber #B45309; total line labelled 'Bill' on Open and Paid alike.",
+   "use": "Canvas (gap G11 on the unit, G12 on 'Bill' for Open)."
+  },
+  {
+   "where": "Payment breakdown (declared bills)",
+   "portal": "Bill; Tip '+ '; one 'Loan payment · {client}' per claim with hint 'accountName · paid by X · {voucherNo · tabName · amount} per item'; for credit 'Paid on the bill' (received) then 'On credit' '− '; for a split each part as a row (accountName, hint 'paid by X · tip RWF Y', amount = part.amount); footer 'Handed over'.",
+   "canvas": "Bill; Tip '+RWF'; Loan payment · client with hint 'Cash · for Sale 1032 · Mugisha’s table'; On credit '−RWF'; then a 'PAID WITH' sub-header and the split parts with amount = part.amount + part.tipAmount; 'Handed over'. No 'Paid on the bill' row.",
+   "use": "Canvas, but see gaps G8 (part amount incl. tip) and G9 (Paid on the bill)."
+  },
+  {
+   "where": "Closed sale",
+   "portal": "Full page SalesDetailPage: Order no., Date, Time, Tab, Server, Loan registered to (credit), Payment mode (account), Split payment (parts), Paid by (≠ partyName), Total amount, Discount, Tip (· received by X when ≠ creator), Status badge, Unpaid amount, Comment; items table with code, description, quantity + unit, status badge Sold / Partially returned / Returned, unit price, total; summary total items / total quantity / grand total; Attachments card (view, download). No actions since 560d658.",
+   "canvas": "Pushed screen: large title 'Sale 1047', day and time, Total card with chips and 'RWF 5,500 still to pay', Details card, Items card ('Items (2) · 5 units', returned chips, Discount, Total), bottom bar Receipt (+ Receive RWF X on unpaid credit).",
+   "use": "Canvas. Item code, item description, the 'Sold' badge and Attachments are not on the canvas (gap G18)."
+  },
+  {
+   "where": "Receive payment",
+   "portal": "Before 14 Nov: Closed row button 'receive payment' (credit and not Paid) → PayCreditForm (payment mode chips from /core/ledger/sales-accounts, amount prefilled with unpaidAmount, 'pay now') → passcode → POST /core/voucher/{id}/pay-credit-sale → toast 'credit order paid successfully!'. Removed in 560d658; PayCreditForm.tsx is still in the repo but imported nowhere.",
+   "canvas": "Sale screen button 'Receive RWF 5,500' → Receive payment sheet → passcode sheet → toast 'Received RWF 5,500 from Aline Uwase.'",
+   "use": "See receivePaymentQuestion."
+  },
+  {
+   "where": "Receipt",
+   "portal": "Before 14 Nov: 'Preview invoice' in the Closed row menu opened InvoicePreviewModal (the voucher's preview PDF via pdf.js, Close and Print; toast 'no invoice preview available' when missing). Removed in 560d658; InvoicePreviewModal.tsx is still in the repo but mounted nowhere. Today the portal shows no receipt for a sale.",
+   "canvas": "Receipt sheet with the slip, Share and Print. Owner kept it on 28/11 knowing the portal had removed Closed actions (decisions file), and BUILD_PLAN (29/11) lists 'receipt viewer with share and print' in M3.",
+   "use": "Build it (decided)."
+  }
+ ],
+ "dataContract": {
+  "draftForSheets": {
+   "source": "The row's SaleDraft from GET /core/voucher/sales/draft?status=ORDER_PLACED|BILLED (list spec). The sheet needs NO extra request: the list item already carries items, payments and loanClaims.",
+   "fields": "id, referenceNo, referenceName, nickname, status ('ORDER_PLACED' = Open, 'BILLED' = Paid), creatorName, discount, totalAmount (= items total − discount, SaleDraftResponse line 67), description, isCredit, paidAmount, tipAmount, payerName, settledOn (non-null = declared), createdOn ('yyyy-MM-dd HH:mm:ss' in the business's time zone), businessDate (yyyy-MM-dd), clientName, accountName, items[] {id, name, quantity (decimal), unit, unitPrice, totalPrice}, payments[] {id, accountId, accountName, amount, payerName, tipAmount}, loanClaims[] {id, clientName, accountName, amount, payerName, items[] {voucherId, voucherNo, tabName, amount}}",
+   "settlement": "Port the portal's settlementOf (order-period.ts) exactly: total = totalAmount; declared = settledOn != null; isCredit = !!isCredit; received = declared ? clamp(isCredit ? paidAmount ?? 0 : total, 0, total) : 0; outstanding = declared && isCredit ? max(total − received, 0) : 0; tip = declared ? tipAmount ?? 0 : 0; loan = declared ? Σ loanClaims.amount : 0; isSplit = payments.length > 1; methods = isSplit ? distinct payments[].accountName in order : [accountName]; payers = distinct (isSplit ? payments[].payerName : [payerName]) minus blanks minus names equal (trim, case-insensitive) to clientName; handedOver = declared ? received + tip + loan : total. The canvas's settle() is the same rule."
+  },
+  "saleForScreen": {
+   "source": "GET /core/voucher/{id} → VoucherResponse (VoucherService.getVoucherResponse). The Closed list row (GET /core/voucher/sales) is a VoucherResponse too, with items, payments and particulars-derived fields, so the screen can draw the row's data at once and replace it with the GET result.",
+   "fields": "id, no ('SV-1047' or 'CSV-12': DocumentType prefix + number), date (business date yyyy-MM-dd), createdOn (sale time, 'yyyy-MM-dd HH:mm:ss' business time zone), partyName (the client on a credit sale), account (payment ledger; on a credit sale the client's sundry-debtor ledger; on a split sale the parts' ledgers joined with ', '), amount (sale total), discount, type ('SALES' | 'CREDIT_SALES'; a split-paid credit sale comes back as SALES), status (only for non-split CREDIT_SALES: 'Paid' | 'Partially Paid' | 'Unpaid'), unpaidAmount (present only when > 0), preview (receipt PDF URL or null), description, creator, tabName, tipAmount, tipRecipient, payerName, payments[] {id, accountId, account, amount} (split sales only), items[] {id, name, code, quantity, returnedQuantity (SALES only; credit sales never report it), unit, unitPrice, totalPrice, description, isCombo, parentId} (top-level items only), attachments[].",
+   "derived": "isCredit = type == 'CREDIT_SALES'; unpaid = unpaidAmount ?? 0; canReceive = isCredit && unpaid > 0 (subject to receivePaymentQuestion); returnState = all items returnedQuantity ≥ quantity ? 'Returned' : any returnedQuantity > 0 ? 'Partially returned' : none (portal returnInfo sums quantities; same result)."
+  },
+  "payCreditSale": {
+   "endpoint": "POST /core/voucher/{id}/pay-credit-sale",
+   "body": "{accountId: uuid (required), amount: number (required, ≥ 0.01), id: uuid (optional: client-generated receipt id so a retried request does not pay twice), paidOn: instant (optional; omit: the receipt is dated on the current business date)}",
+   "rules": "Voucher must be CREDIT_SALES ('Voucher is not a credit sale', 400). amount ≤ 0 → 400 'Payment amount must be greater than zero'. amount > unpaidAmount ?? totalAmount → 400 'Payment amount cannot exceed the remaining balance of {remaining}'. Creates a RECEIPT voucher 'Payment for credit sale {no}' against the client, allocates it to the sale's categories, sets unpaidAmount and status 'Paid' / 'Partially Paid'.",
+   "response": "ApiResponse<VoucherResponse> built by VoucherResponse.of(voucher): base fields only (no items, no payments). unpaidAmount is omitted when it reaches 0.",
+   "security": "No method-level security on the controller; gateway auth only.",
+   "precededBy": "POST /auth/passcode/verify/{userId} {passcode} (the shared confirmWithPasscode / showPasscodeSheet path; a wrong passcode is a 401, see design/m2/contract.json)."
+  },
+  "salesAccounts": {
+   "endpoint": "GET /core/ledger/sales-accounts",
+   "shape": "ApiResponse<List<Ledger>> (not paged): id, ledgerName, ... The portal labels chips with ledgerName. No type or icon field."
+  },
+  "receiptPreview": {
+   "field": "VoucherResponse.preview",
+   "what": "Absolute URL of a PDF ('sales-receipt.pdf', 80 mm wide, rendered by the service from templates/sales-receipt.html and uploaded through the file service) made once when the sale is created (generateSalesReceipt). The portal loaded it straight from the URL (pdf.js getDocument({url}), no auth header), so it is public.",
+   "staleness": "Not regenerated by pay-credit-sale, so a credit sale's receipt always shows the sale as it was rung up (gap G16).",
+   "language": "Server-rendered in English. The app never localises the slip (owner rule: printed slips stay English)."
+  },
+  "businessDay": "Current business date from GET /core/business-day (lib/core/business_day). 'Today' and 'Earlier day' compare businessDate/date with it.",
+  "formats": {
+   "money": "Canvas money(n) = 'RWF ' + whole number with en-US grouping: 'RWF 10,800'. Use formatMoney.",
+   "signedMoney": "Canvas 3 writes signs with NO space: '−RWF 800' (U+2212) for discount and on credit, '+RWF 1,000' (ASCII plus) for tip and loan payments. formatSignedMoney (Home) writes '− RWF 96,000' with a space; the portal writes '− RWF' / '+ RWF'. See gap G13.",
+   "bareNumber": "Total card: 'RWF' label + '9,500' (num(n), en-US grouping).",
+   "dates": "Sheet meta: 'Today 20:31' when businessDate = current business date, else '{weekdayShort} {d/m}' + ' ' + HH:mm ('Fri 27/11 23:52'). Sale screen: 'Today · Sat 28/11 · 21:14', else 'Fri 27/11 · 22:41' (gap G14 on 'Yesterday ·'). Use UmoDateFormat (ARB weekday names; year added outside the current year). Time = createdOn characters 11-16 (portal timeOf); never convert time zones.",
+   "quantities": "Canvas prints integers ('6 × RWF 1,800'); API quantities are decimals (gap G11)."
+  }
+ },
+ "sharedTokens": {
+  "scrim": "Full screen rgba(9,9,11,0.4) button 'Close' above the tab bar; fades in (board a-fade 200 ms; Canvas 9 and M2: 250 ms).",
+  "sheet": ".sheet: bottom-anchored, full width, max-height = screen − 64, white, top corners 28, shadow 0 −8 32 rgba(9,9,11,.10), column, z above scrim. Grey variant (.sheet.grey) #EEF1F9 for the details and Receipt sheets. Grabber strip 20 tall, pill 36 x 5 radius 3 #D4D4D8. Header (.shead) min-height 52, padding 0 8 0 20, gap 8; title (.stitle) 20/25 600 (board ellipsis on one line: see gap G15); Close (.xbtn) 48 x 48 hit, 32 pt disc #E4E4E7, close 20 pt. = showUmoSheet / UmoSheetFrame(grey:).",
+  "card": "White, radius 20, no border, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07) (the last .card rule in the helmet wins). Rows inside are separated by a 1 pt #E4E4E7 top border, none above the first. = UmoGroupedCard / UmoCard.",
+  "sectionHeaderCaps": ".sech.caps: padding 0 4, min-height 22, 12 pt 600, letter-spacing 0.06em, uppercase by style (source text mixed case), #52525B. Gap 8 to the card below.",
+  "kvRow": ".kv: flex, top-aligned, space-between, gap 16, padding 13 16, 17/22 #09090B tabular; label #52525B never shrinks; value right-aligned, wraps; optional hint under the value 13/18 #52525B (column, end-aligned, gap 2).",
+  "lineRow": ".line: flex, top-aligned, gap 12, padding 12 16, 17/22 tabular; left column flex 1 gap 2 (title, then hint .lh 13/18 #52525B); right .amt 17/22 600 tabular, never wraps.",
+  "chip": ".chip: 22 tall, radius 11, padding 0 8, 12/22 600, never wraps. Pairs (Specs 'Status'): Paid / Declared #166534 on #F0FDF4; Partially paid / Earlier day / partly returned #92400E on #FFFBEB; Unpaid / Not declared / Returned #B91C1C on #FEF2F2; Credit #1D4ED8 on #EFF6FF. Code drift: StatusChip success is #ECFDF3 and warning text #B45309 (gap G17).",
+  "amountColours": "Discount #B45309; Tip and Loan payment #166534; On credit #B91C1C; still-to-pay text #B91C1C 15/20 600; everything else #09090B.",
+  "optChip": ".opt (choice chips in Receive): 40 tall, radius 20, #F4F4F5, padding 0 14, gap 6, 15/20 500 #09090B, icon 18. Selected (.opt.on): #EFF6FF fill, #1D4ED8 text, inset 1.5 pt #2563EB, 600. 48 pt hit area.",
+  "moneyField": ".fld (onboarding field look) stretched: radius 16, inset 1 pt #71717A, fill rgba(255,255,255,.3) (white on the white sheet; 85% on focus), padding 12 16, column gap 2. Error (.fld.err): inset 2 pt #B91C1C.",
+  "help": ".help: flex gap 6, top-aligned, padding 0 4, 13/18 #52525B, icon 16 (line-height 18). Error (.help.err): #B91C1C weight 500.",
+  "buttons": ".btn 56 tall, radius 16, 17 pt 600, gap 8, icon 22. Primary #2563EB / white. Secondary white / #1D4ED8 with inset 1 pt #E4E4E7. Off #E4E4E7 / #52525B. Sticky bars padding 12 16 34 16.",
+  "keypad": ".key 76 x 76 radius 38 #F4F4F5, 28 pt 600 tabular; grid 3 x 76 pt, row gap 12, column gap 28; delete key transparent with backspace 28 pt.",
+  "toast": "Absolute left/right 16, bottom 104, min-height 52, radius 16, #09090B, padding 12 16, gap 12, shadow 0 8 24 rgba(9,9,11,.16); check_circle FILLED 22 #4ADE80; 15/20 500 white tabular. On the sale screen (no tab bar) 104 still clears the 102 pt action bar. = showUmoToast.",
+  "page": "Pushed screens: UmoPage (#EEF1F9 + the two rotated shapes #F4F6FC at left −120 / top −60, 420 pt, 32°, and #E8ECF7 at right −170 / top 220, 360 pt, 28°, radius 48).",
+  "backButton": ".navback: 48 x 48 hit, margin-left 6, 44 pt frosted circle, chevron_left 30 pt wght 500 at −2 pt; pressed scale .92 (120 ms). = UmoBackButton.",
+  "icons": "Material Symbols Rounded outline wght 400 opsz 24; filled only for check_circle in the help line and toast."
+ },
+ "screens": [
+  {
+   "id": "detailsSheetCommon",
+   "name": "Details sheet (Open and Paid), shared structure",
+   "boards": "Main.dc.html sc-if isDetails (lines 357-403); view model dt (lines 851-887). State boards: SheetOpen, SheetPaidSplit, SheetPaidCredit, SheetPaidLoan.",
+   "purpose": "Show everything about one open tab or paid bill without leaving the list. Read-only: 'None, as on the portal: tabs and bills are settled on the POS' (Specs).",
+   "entry": "Tap an Open or Paid row (Orders list). Data comes from that row's SaleDraft; no request.",
+   "layout": [
+    "Scrim, then the GREY sheet (#EEF1F9), dialog labelled with the tab name.",
+    "Grabber; header: title = tab name (20/25 600) + Close.",
+    "Body scrolls inside the sheet: padding 0 16 34 16, column gap 20. Hugs content; past screen − 64 it scrolls (the split bill does).",
+    "1 Header block, padding 0 4, gap 6: meta line 15/20 #52525B tabular; chip row (wrap, gap 6) only when there are chips.",
+    "2 Info card (white card of kv rows) only for DECLARED Paid bills: Payment mode, Paid by (when any), Loan registered to (credit).",
+    "3 Items section: caps header 'Items (N)' (N = item lines), card of line rows: name over 'q × RWF unit', line total right. Then 'Discount' (label #52525B, amount #B45309 '−RWF 800') when discount > 0. Then 'Bill' (label 600) with the bill amount.",
+    "4 Payment section, only for DECLARED Paid bills: caps header 'Payment', card: Bill; Tip (+, green) when > 0; one 'Loan payment · {client}' line per claim with its hint (+, green); 'On credit' (−, red) when outstanding > 0; for a split, sub-header 'PAID WITH' (padding 12 16 2 16, top border, 12/16 600 0.06em #52525B) then one row per part with padding 8 top / 10 bottom and NO dividers between parts (label = mode, hint = 'Paid by X · Tip RWF Y', amount); last line 'Handed over' (label 600, top border).",
+    "5 Comment card when the tab has a comment: padding 13 16, gap 2: 'Comment' 13/18 600 #52525B over the text 17/24."
+   ],
+   "dataBindings": [
+    "title: nickname ?? referenceName ?? referenceNo (portal Tab cell; canvas Rows 'nickname, else reference name').",
+    "meta: 'No. ' + referenceNo + ' · ' + creatorName + ' · ' + dayLabel + ' ' + time. Full server name here (the list row uses the first name). dayLabel = 'Today' when businessDate == current business date, else weekdayShort + ' ' + short date ('Fri 27/11'). time = timeOf(createdOn) (tab opened, portal 'Opened'). Leave out a part that is missing.",
+    "chips, in this order: 'Earlier day' (amber) when businessDate < current business date; on Paid (status BILLED) 'Declared' (green) when settledOn != null else 'Not declared' (red); 'Credit' (blue) when isCredit.",
+    "info (BILLED and declared only): Payment mode = settlement.methods joined with ', '; Paid by = settlement.payers joined with ', ' (row only when not empty); Loan registered to = clientName (row only when isCredit).",
+    "items: name; qtyLine = quantity + ' × ' + money(unitPrice); amount = money(totalPrice).",
+    "discount line when discount > 0: '−' + money(discount). Bill line: money(totalAmount) (already net of discount).",
+    "payment (BILLED and declared only): Bill money(totalAmount); Tip '+' + money(tip) when tip > 0; per loan claim: label 'Loan payment · ' + clientName, hint = accountName + ' · for ' + claim item(s) ('Sale 1032 · Mugisha’s table' from voucherNo and tabName; see gap G10), amount '+' + money(claim.amount); On credit '−' + money(outstanding) when > 0; PAID WITH when payments.length > 1; Handed over money(handedOver).",
+    "comment: description, shown when not blank."
+   ],
+   "interactions": [
+    "Close button, scrim tap, swipe down or system Back closes it; the list keeps its scroll.",
+    "Nothing inside is tappable (no actions, no chevrons)."
+   ],
+   "statesNotDrawn": [
+    "Items empty: the portal prints a '-' row; the canvas never shows it. Suggest leaving the items card out and keeping the Bill line (gap G19).",
+    "The list refreshes while the sheet is open (the bill was declared or closed meanwhile): the sheet keeps its snapshot; it is not live."
+   ],
+   "motion": [
+    "Open: scrim fades in (250 ms), the sheet rises from the bottom 350 ms cubic(0.2,0.8,0.2,1) (UmoMotion.sheetOpen, ease).",
+    "Close: 250 ms ease-in; drag follows the finger and snaps (Canvas 9). Reduce Motion: sheet and scrim fade 150 ms."
+   ],
+   "accessibility": [
+    "Dialog labelled with the tab name; focus starts on the title, returns to the row on close.",
+    "Each line reads as one node: 'Heineken 33 cl, 6 × RWF 1,800, RWF 10,800'. Signed amounts read with words: 'plus RWF 1,000', 'minus RWF 5,500' (U+2212 is not read reliably).",
+    "Caps headers keep mixed-case source text ('Items (2)', 'Payment', 'Paid with') and are headers.",
+    "Largest text sizes: kv rows stack the value under the label; amounts never wrap; names wrap."
+   ],
+   "reuse": "showUmoSheet(title:, grey: true, child:) + UmoGroupedCard + DividedRows; new KeyValueRow and AmountLine widgets in core (Canvas 5 and 6 details use the same .kv/.line) and a CapsSectionHeader (UmoSectionHeader caps variant from M2 core-ui-kit); StatusChip with the Canvas 3 tones (gap G17)."
+  },
+  {
+   "id": "sheetOpen",
+   "name": "Open tab details sheet",
+   "board": "SheetOpen.dc.html → Main {tab: 'open', openSheet: 'details', item: 'o1055'}",
+   "drawn": {
+    "title": "Bar · Eric’s friends",
+    "meta": "No. 1055 · Eric Habimana · Today 20:31",
+    "chips": "none (today, open)",
+    "info": "none (Open tabs never show the info card)",
+    "items": [
+     "ITEMS (2)",
+     "Heineken 33 cl · 6 × RWF 1,800 · RWF 10,800",
+     "Chicken brochette · 2 × RWF 2,500 · RWF 5,000",
+     "Discount · −RWF 800 (amber)",
+     "Bill · RWF 15,000"
+    ],
+    "payment": "none (Open)",
+    "comment": "Comment / Regulars, 800 off the brochettes.",
+    "height": "Sheet top at about y 360 on the 852 frame (hugs content)."
+   },
+   "otherSeed": "o1031 'Mugisha’s group' (earlier night): chip 'Earlier day', meta 'No. 1031 · Claudine Mukamana · Fri 27/11 23:52', no comment, no discount.",
+   "rules": [
+    "Status ORDER_PLACED. Chips: only 'Earlier day' can appear (and 'Credit' if isCredit is ever set on an open tab).",
+    "No info card, no Payment section, even if payments exist."
+   ]
+  },
+  {
+   "id": "sheetPaidSplit",
+   "name": "Paid bill details · split with a tip",
+   "board": "SheetPaidSplit.dc.html → Main {tab: 'paid', openSheet: 'details', item: 'p1053'}",
+   "drawn": {
+    "title": "Umuhoza & friends",
+    "meta": "No. 1053 · Claudine Mukamana · Today 20:40",
+    "chips": "Declared",
+    "info": [
+     "Payment mode · Cash, MoMo",
+     "Paid by · Umuhoza, Keza"
+    ],
+    "items": [
+     "ITEMS (4)",
+     "Primus 72 cl · 6 × RWF 1,500 · RWF 9,000",
+     "Heineken 33 cl · 4 × RWF 1,800 · RWF 7,200",
+     "Goat brochette · 3 × RWF 3,000 · RWF 9,000",
+     "Chips · 2 × RWF 4,000 · RWF 8,000",
+     "Bill · RWF 33,200"
+    ],
+    "payment": [
+     "PAYMENT",
+     "Bill · RWF 33,200",
+     "Tip · +RWF 1,000 (green)",
+     "PAID WITH",
+     "Cash / Paid by Umuhoza · RWF 20,000",
+     "MoMo / Paid by Keza · Tip RWF 1,000 · RWF 14,200",
+     "Handed over · RWF 34,200"
+    ],
+    "height": "Taller than the screen: the sheet stops 64 pt from the top and the body scrolls (Handed over is below the fold on 852)."
+   },
+   "rules": [
+    "PAID WITH appears only when payments.length > 1.",
+    "Part row: label = accountName; hint = ['Paid by ' + payerName (when set and not the client), 'Tip ' + money(tipAmount) (when > 0)] joined ' · ', row hint only when not empty; amount = money(amount + tipAmount) on the board (portal: amount only; gap G8).",
+    "Paid by in the info card lists each distinct part payer."
+   ]
+  },
+  {
+   "id": "sheetPaidCredit",
+   "name": "Paid bill details · on credit",
+   "board": "SheetPaidCredit.dc.html → Main {tab: 'paid', openSheet: 'details', item: 'p1050'}",
+   "drawn": {
+    "title": "Aline",
+    "meta": "No. 1050 · Eric Habimana · Today 19:30",
+    "chips": "Declared, Credit",
+    "info": [
+     "Payment mode · MoMo",
+     "Loan registered to · Aline Uwase"
+    ],
+    "items": [
+     "ITEMS (2)",
+     "Mützig 33 cl · 3 × RWF 1,500 · RWF 4,500",
+     "Chicken brochette · 2 × RWF 2,500 · RWF 5,000",
+     "Bill · RWF 9,500"
+    ],
+    "payment": [
+     "PAYMENT",
+     "Bill · RWF 9,500",
+     "On credit · −RWF 5,500 (red)",
+     "Handed over · RWF 4,000"
+    ]
+   },
+   "rules": [
+    "received = clamp(paidAmount, 0, bill) = 4,000; outstanding = 5,500; handed over = received + tip + loans.",
+    "No 'Paid on the bill' row on the board (portal has one: gap G9).",
+    "Paid by is left out when the only payer is the client (portal sameName)."
+   ]
+  },
+  {
+   "id": "sheetPaidLoan",
+   "name": "Paid bill details · with a loan payment",
+   "board": "SheetPaidLoan.dc.html → Main {tab: 'paid', openSheet: 'details', item: 'p1049'}",
+   "drawn": {
+    "title": "Table 2",
+    "meta": "No. 1049 · Jean Niyonzima · Today 19:02",
+    "chips": "Declared",
+    "info": [
+     "Payment mode · Cash"
+    ],
+    "items": [
+     "ITEMS (3)",
+     "Primus 72 cl · 2 × RWF 1,500 · RWF 3,000",
+     "Isombe · 1 × RWF 3,500 · RWF 3,500",
+     "Fanta Orange 30 cl · 1 × RWF 800 · RWF 800",
+     "Bill · RWF 7,300"
+    ],
+    "payment": [
+     "PAYMENT",
+     "Bill · RWF 7,300",
+     "Loan payment · Patrick Mugisha / Cash · for Sale 1032 · Mugisha’s table · +RWF 12,000 (green; the label wraps to two lines)",
+     "Handed over · RWF 19,300"
+    ]
+   },
+   "rules": [
+    "One line per loanClaims[] entry; the label wraps (never truncated); the amount stays on the first line.",
+    "Hint pieces: claim.accountName; 'Paid by ' + claim.payerName when set and not the claim's client (portal); then the claimed sale(s). The board writes the sale as 'for Sale 1032 · Mugisha’s table'; the portal writes 'voucherNo · tabName · amount' per item (gap G10)."
+   ]
+  },
+  {
+   "id": "sheetPaidNotDeclared",
+   "name": "Paid bill details · not declared (no board; seed p1056, p1029)",
+   "board": "No state board. Main {tab: 'paid', openSheet: 'details', item: 'p1056'} draws it.",
+   "drawn": {
+    "title": "Table 9",
+    "meta": "No. 1056 · Claudine Mukamana · Today 21:22",
+    "chips": "Not declared",
+    "info": "none",
+    "payment": "none: the Payment section and Handed over are left out until the bill is declared",
+    "items": "Items (3): Primus 72 cl 2 × RWF 1,500, Beef brochette 2 × RWF 2,500, Chips 1 × RWF 4,000; Bill RWF 12,000 (the Paid row shows RWF 12,000 = the bill, since handed over = bill until declared)"
+   },
+   "rules": [
+    "p1029 adds 'Earlier day' before 'Not declared'. p1054 (declared, Cash only) shows Payment mode Cash and a Payment card of Bill + Handed over, no PAID WITH."
+   ]
+  },
+  {
+   "id": "saleScreen",
+   "name": "Closed sale screen",
+   "boards": "Main.dc.html sc-if isSale (lines 278-321); view model sale (lines 889-919). State boards SaleCredit (s1047) and SaleSplit (s1045).",
+   "purpose": "The full record of one closed sale, its receipt, and (credit sales with a balance) taking a payment. No edit, no delete.",
+   "entry": "Tap a Closed row: the screen is pushed. Back returns to Orders with tab, period, search, filters and scroll kept (Specs 'Refresh').",
+   "layout": [
+    "Full screen over Orders AND over the tab bar (board z 4 covers the nav; gap G1). Page = UmoPage (#EEF1F9 + two shapes).",
+    "Top bar: absolute top 54, height 56, padding 0 8: back button only ('Back to Orders'). No title in the bar, no actions.",
+    "Scroll area: flex 1, padding 114 16 24 16, column gap 20, top edge mask (content clear until 40 px, solid from 112 px) so it fades under the back button.",
+    "1 Title block, padding 0 4, gap 4: 'Sale 1047' 34/41 700, letter-spacing −0.022em; under it the day and time 15/20 #52525B tabular.",
+    "2 Total card: padding 16, column gap 10: 'Total' 15/20 #52525B; amount row (baseline, gap 6): 'RWF' 17/22 600 #52525B + number 34/41 700 −0.02em tabular; chip row (wrap, gap 6) when there are chips; 'RWF 5,500 still to pay' 15/20 600 #B91C1C when unpaid > 0.",
+    "3 Details: caps header 'Details' + card of kv rows: Tab, Server, Payment mode (split: one row per part, the first labelled 'Payment mode', the rest with an empty label and NO divider above them), Paid by, Tip (hint 'Received by X'), Loan registered to, Comment (Specs; not drawn).",
+    "4 Items: caps header 'Items (2) · 5 units' + card of line rows: name, '3 × RWF 1,500', returned chip under them (margin-top 2) when any was returned, line total right; then Discount (when > 0) and 'Total' (600).",
+    "5 Bottom action bar (does not scroll): padding 12 16 34 16, grid gap 10. With Receive: columns 1fr : 1.6fr = [Receipt (secondary, receipt_long)] [Receive RWF 5,500 (primary)]. Without: one full-width Receipt button."
+   ],
+   "copy": [
+    "Back to Orders (back button label)",
+    "Sale {no}",
+    "Today · Sat 28/11 · 21:14 | Fri 27/11 · 22:41",
+    "Total",
+    "RWF",
+    "{amount} still to pay",
+    "Details",
+    "Tab",
+    "Server",
+    "Payment mode",
+    "Credit",
+    "Payments so far by {modes} (board; not built, see obsolete)",
+    "Paid by",
+    "Tip",
+    "Received by {firstName}",
+    "Loan registered to",
+    "Comment (Specs)",
+    "Items ({lines}) · {units} units",
+    "Returned",
+    "{n} returned",
+    "Partially returned",
+    "Paid",
+    "Partially paid",
+    "Unpaid",
+    "Discount",
+    "Total",
+    "Receipt",
+    "Receive {amount}"
+   ],
+   "dataBindings": [
+    "title: 'Sale ' + no. The board's number is bare ('1047'); the API sends 'SV-1047' / 'CSV-12' (gap G5).",
+    "when: dayLabel + ' · ' + timeOf(createdOn), dayLabel = 'Today · ' + weekdayShort + ' ' + d/m when date == current business date, else weekdayShort + ' ' + d/m (gap G14).",
+    "Total card number: num(amount). Chips in order: 'Credit' (info) when type == CREDIT_SALES; status chip from status ('Paid' → 'Paid' green, 'Partially Paid' → 'Partially paid' amber, 'Unpaid' → 'Unpaid' red); return chip ('Returned' red / 'Partially returned' amber). The Closed ROW shows only one chip (status, else return); the screen shows all of them.",
+    "Still to pay: money(unpaidAmount) + ' still to pay' when unpaidAmount > 0.",
+    "Tab: tabName; when blank, a legacy 'TAB-…' description (bars-app Voucher.tabLabel); row left out when neither.",
+    "Server: creator.",
+    "Payment mode: payments.length > 1 → one row per part, value account + ' · ' + money(amount); else CREDIT_SALES → 'Credit'; else account.",
+    "Paid by: payerName, left out when blank or the same name as partyName (portal sameName).",
+    "Tip: money(tipAmount) when > 0; hint 'Received by ' + first name of tipRecipient when tipRecipient is set and not the same as creator (portal compares full names and prints the full name; board prints the first name 'Claudine').",
+    "Loan registered to: partyName when CREDIT_SALES.",
+    "Comment: description when not blank, not a 'TAB-…' label and not equal to tabName (bars-app Voucher.comment rule). Specs list it; no seed has one.",
+    "Items header: 'Items (' + items.length + ') · ' + Σ quantity + ' units'. Item line: name; quantity + ' × ' + money(unitPrice); money(totalPrice); returned chip when returnedQuantity > 0: ≥ quantity → 'Returned' (red), else returnedQuantity + ' returned' (amber).",
+    "Discount line when discount > 0: '−' + money(discount). Total line: money(amount).",
+    "Receive button: shown when CREDIT_SALES and unpaidAmount > 0 (and only if receivePaymentQuestion decides to build it); label 'Receive ' + money(unpaidAmount)."
+   ],
+   "variantsDrawn": {
+    "SaleCredit (s1047)": [
+     "Sale 1047",
+     "Today · Sat 28/11 · 21:14",
+     "Total RWF 9,500",
+     "chips Credit, Partially paid",
+     "RWF 5,500 still to pay",
+     "Tab Aline · Server Eric Habimana · Payment mode Credit (hint 'Payments so far by MoMo') · Loan registered to Aline Uwase",
+     "ITEMS (2) · 5 UNITS: Mützig 33 cl 3 × RWF 1,500 RWF 4,500; Chicken brochette 2 × RWF 2,500 RWF 5,000; Total RWF 9,500",
+     "bar: Receipt | Receive RWF 5,500"
+    ],
+    "SaleSplit (s1045)": [
+     "Sale 1045",
+     "Today · Sat 28/11 · 20:12",
+     "Total RWF 23,800",
+     "no chips, no still-to-pay",
+     "Tab Table 3 · Server Jean Niyonzima · Payment mode Cash · RWF 13,800 / (no label) MoMo · RWF 10,000 · Paid by Mutesi · Tip RWF 1,000 (hint 'Received by Claudine')",
+     "ITEMS (3) · 9 UNITS: Heineken 33 cl 6 × RWF 1,800 RWF 10,800; Goat brochette 2 × RWF 3,000 RWF 6,000; Grilled tilapia 1 × RWF 7,000 RWF 7,000; Total RWF 23,800",
+     "bar: Receipt (full width)"
+    ],
+    "s1046 (no board)": [
+     "chips Credit, Unpaid",
+     "RWF 12,000 still to pay",
+     "Payment mode Credit (no hint)",
+     "Loan registered to Olivier Nshuti",
+     "Receipt | Receive RWF 12,000"
+    ],
+    "s1043 (no board)": [
+     "chips Credit, Paid",
+     "no still-to-pay, Receipt only"
+    ],
+    "s1044 (no board)": [
+     "chip Partially returned",
+     "item Fanta Orange 30 cl with chip '1 returned' (amber)",
+     "Payment mode Cash"
+    ]
+   },
+   "interactions": [
+    "Back button, edge swipe or system Back → Orders (state kept).",
+    "Receipt → Receipt sheet.",
+    "Receive {amount} → Receive payment sheet (prefilled with the whole balance, no mode chosen).",
+    "Pull to refresh is not on the board; the screen refetches GET /core/voucher/{id} when it opens and after a payment."
+   ],
+   "statesNotDrawn": [
+    "First load: draw the Closed row's data at once (it is a VoucherResponse with items), then replace it with GET /core/voucher/{id}; if opened without row data (deep link), a skeleton in the screen's shape (title bar, total card, two cards).",
+    "Load failed with row data on screen: keep it and show InlineNotice above the Total card with Try again (AsyncBody). Without data: ErrorStateView (offline vs couldn't load).",
+    "Sale not found (404, deleted on the POS): an error card 'This sale is no longer available' with Back (copy for the owner).",
+    "After a payment: status chip, still-to-pay line and the action bar change in place (Receive disappears when fully paid)."
+   ],
+   "motion": [
+    "Push: slides in from the right 300 ms cubic(0.2,0.8,0.2,1) with a soft left shadow; Orders moves left 30% and dims (Canvas 9). Back 250 ms ease-in or finger-driven; Android predictive back. Reduce Motion: cross-fade 150 ms (board falls back to a 200 ms fade).",
+    "After a payment, changed figures fade out up 4 pt (100 ms) and in from 4 pt below (150 ms); the Total card resizes with AnimatedSize; amounts never count up.",
+    "Buttons: press scale 0.97, primary gives a light haptic."
+   ],
+   "accessibility": [
+    "Region/route labelled 'Sale 1047'; the large title is the header; back button 'Back to Orders'.",
+    "Total read as 'Total, RWF 9,500, Credit, Partially paid, RWF 5,500 still to pay'.",
+    "Split continuation rows read as 'Payment mode, MoMo · RWF 10,000' (give them the label for screen readers even though it is not drawn).",
+    "Largest text: the two-button bar stacks (Receive on top, Receipt below) instead of squeezing; kv rows stack.",
+    "48 pt targets; Reduce Motion as above."
+   ],
+   "reuse": "PushedScaffold(tabBar: false) is close but has no sticky bottom bar slot and draws the title in its own scroll: add a bottomBar parameter (also needed by Canvas 5/6 details), or compose UmoPage + UmoBackButton + a CustomScrollView. UmoButton (primary, secondary with icon), StatusChip, UmoGroupedCard, AsyncBody, InlineNotice."
+  },
+  {
+   "id": "receiveSheet",
+   "name": "Receive payment sheet",
+   "board": "SheetReceive.dc.html → Main {tab: 'closed', openSheet: 'receive', item: 's1047'} (lines 489-511; view model rcv lines 921-939; handlers 1027-1031)",
+   "status": "Drawn and approved on Canvas 3, but BUILD_PLAN open question 1 says it stays hidden until the backend confirms the endpoint. Everything below is what to build IF the critic or owner turns it on; see receivePaymentQuestion.",
+   "purpose": "Record money a client pays towards an unpaid credit sale.",
+   "entry": "Sale screen › 'Receive RWF X' (unpaid credit sales only). Opens over the sale screen.",
+   "layout": [
+    "Scrim; WHITE sheet (not grey), dialog 'Receive payment'. Header 'Receive payment' + Close.",
+    "Body padding 0 16 8 16, column gap 20:",
+    "1 Subtitle 'Sale 1047 · Aline Uwase' 15/20 #52525B tabular, padding 0 4.",
+    "2 Amount block, column gap 10: the money field (label 'Amount' 13/18 600 #52525B; row baseline gap 8: 'RWF' 20/25 600 #52525B + the input 34/41 700 −0.02em tabular, 44 tall, number pad); then a chip row with one .opt chip 'Full balance · RWF 5,500' (account_balance_wallet 18), selected when the amount equals the balance; then the help line (polite live region).",
+    "3 Payment mode: caps header 'Payment mode' + radiogroup of .opt chips that wrap (gap 8), each icon + ledger name.",
+    "Footer (sticky, rides up with the keyboard): padding 12 16 34 16, one 56 pt full-width button."
+   ],
+   "copy": [
+    "Receive payment (title, and the button while the amount is empty or 0)",
+    "Sale {no} · {client}",
+    "Amount",
+    "RWF",
+    "Full balance · {balance}",
+    "Still to pay: {balance} → {balance − amount}",
+    "Pays the sale in full. {balance} → RWF 0",
+    "That’s more than the {balance} left to pay.",
+    "Enter the amount you received.",
+    "Payment mode",
+    "Receive {amount}",
+    "Close"
+   ],
+   "fieldsAndRules": [
+    "Amount: digits only (others stripped), at most 9 digits, shown grouped ('5,500'); prefilled with the whole balance (unpaidAmount) when the sheet opens.",
+    "Help line states: default (info icon, grey) 'Still to pay: RWF 5,500 → RWF 2,000'; amount == balance (check_circle FILLED, grey) 'Pays the sale in full. RWF 5,500 → RWF 0'; amount > balance (error icon, red 500, field gets the 2 pt red edge) 'That’s more than the RWF 5,500 left to pay.'; amount 0/empty AFTER a tap on the disabled button (red) 'Enter the amount you received.'.",
+    "Full balance chip: sets the amount to the balance.",
+    "Payment mode: single choice, none chosen on open; chips from GET /core/ledger/sales-accounts (ledgerName). Board icons: Cash payments, MoMo smartphone, Airtel Money smartphone, Bank of Kigali account_balance (the API has no type: gap G20).",
+    "Button: enabled (primary) only when 0 < amount ≤ balance AND a mode is chosen; label 'Receive ' + money(amount), or 'Receive payment' when the amount is 0. Otherwise grey (.btn.off) with aria-disabled; a tap only reveals the zero-amount error (nothing tells the user to pick a mode: gap G21)."
+   ],
+   "dataBindings": [
+    "balance = sale.unpaidAmount (as last loaded).",
+    "subtitle: 'Sale ' + no + ' · ' + partyName.",
+    "modes: /core/ledger/sales-accounts → [{id, ledgerName}] in API order.",
+    "On a valid tap: open the passcode sheet with {amount, accountId, ledgerName}; Receive closes (one sheet at a time) and comes back with the same amount and mode if the passcode sheet is cancelled."
+   ],
+   "statesNotDrawn": [
+    "Modes loading: chip-shaped skeletons; modes failed: InlineRetry 'Payment modes couldn’t load' in place of the chips; none returned: the button stays off (copy for the owner).",
+    "Balance changed elsewhere (server 400 'cannot exceed the remaining balance'): reload the sale, keep the sheet, show the new balance and the 'more than' error.",
+    "Request failed after the passcode: see the receive flow (InlineNotice 'Not saved. Nothing was recorded.' at the top of this sheet).",
+    "Typed amount + swipe down: the shared discard prompt ('Discard changes' / 'Keep editing') only if the amount was edited away from the prefilled balance or a mode was picked (sheet rule 'typed input makes dismissal ask first')."
+   ],
+   "interactions": [
+    "Typing updates the help line and button on every key (no debounce).",
+    "Chip taps: selection haptic.",
+    "Close / scrim / swipe → close (with the discard rule above).",
+    "Number pad has no return key on iOS: a keyboard bar with Done (M1 keyboard_bar) or tap outside closes it."
+   ],
+   "motion": [
+    "Sheet open 350 ms / close 250 ms as every sheet; it sits above the keyboard and its footer rides up with it.",
+    "Help line text swaps with a 150 ms fade and 4 pt slide; the field edge animates to red over 150 ms; fields never shake (Canvas 9 'Inline errors').",
+    "Chip selection 150 ms colour change."
+   ],
+   "accessibility": [
+    "Amount field labelled 'Amount, RWF', described by the help line (aria-describedby rcvHelp), which is a polite live region.",
+    "Payment modes are a radio group labelled 'Payment mode'; Full balance is a toggle button reading 'Full balance, RWF 5,500'.",
+    "The disabled button stays focusable and says why when activated (see gap G21)."
+   ],
+   "reuse": "showUmoSheet(title:, child:, footer:) with the keyboard-aware footer; new MoneyHeroField in core (Canvas 5 vouchers use a 36 pt variant); a ChoiceChip ('.opt') widget in core (also Canvas 4/5 option rows); UmoButton; InlineNotice; showUmoDiscardPrompt."
+  },
+  {
+   "id": "passcodeSheet",
+   "name": "Confirm with your passcode (for Receive payment)",
+   "board": "SheetPasscode.dc.html → Main {tab: 'closed', openSheet: 'passcode', item: 's1047'} (lines 513-532; pcTitle/pcSub lines 941-946; pressPc lines 1054-1080).",
+   "purpose": "Check the user's 4-digit POS passcode before recording a credit payment, then record it.",
+   "entry": "Receive payment › valid 'Receive RWF X'. (The same sheet confirms 'Delete client' on Clients: specified with Clients.)",
+   "layout": [
+    "Keypad sheet: no header, no Close button. Grabber stretched full width, then a centred column, padding 0 24 30 24, gap 14.",
+    "Title 'Enter your passcode' 22/28 700 −0.02em centred.",
+    "Subtitle 15/20 #52525B centred tabular, wraps: 'To receive RWF 5,500 from Aline Uwase by MoMo.'",
+    "Dots: 4 x 14 pt circles, gap 18, padding 6 0; filled #09090B with #09090B ring, empty transparent with 2 pt #A1A1AA ring.",
+    "Error line: min-height 20 (kept when empty), 15/20 #B91C1C centred, polite live region.",
+    "Busy row (after the passcode is accepted): 16 pt ring spinner + 'Recording the payment' 15/20 #52525B, gap 8.",
+    "Keypad 3 x 4 (1-9, blank, 0, delete).",
+    "Cancel: 48 tall text button, #2563EB 17 pt 600. No 'Forgot passcode?' on this board (later canvases add it: gap G4)."
+   ],
+   "copy": [
+    "Confirm with your passcode (dialog label)",
+    "Enter your passcode",
+    "To receive {amount} from {client} by {mode}.  (' by {mode}' left out when no mode name)",
+    "{n} of 4 digits entered",
+    "Wrong passcode. Try again.  (board; later canvases and the shared sheet: 'Wrong passcode. Please try again.')",
+    "Recording the payment",
+    "Delete last digit",
+    "Cancel"
+   ],
+   "steps": [
+    "Each digit fills the next dot and clears the error; presses after the 4th are ignored; delete removes the last digit.",
+    "4th digit → (board 150 ms; shared sheet 220 ms) → verify POST /auth/passcode/verify/{userId}. Keys off meanwhile.",
+    "Wrong: dots clear, the row shakes, error haptic, the error line shows the wrong-passcode text.",
+    "Right: the busy row 'Recording the payment' shows while POST /core/voucher/{id}/pay-credit-sale {accountId, amount, id} runs (board 800 ms).",
+    "Recorded: success haptic, the sheet closes, the sale screen updates and the toast 'Received RWF 5,500 from Aline Uwase.' shows.",
+    "Cancel: back to the Receive sheet with the amount and mode kept (board cancelPasscode → sheet 'receive')."
+   ],
+   "dataBindings": [
+    "subtitle amount = the Receive amount; client = partyName; mode = the chosen ledgerName.",
+    "Recommended wiring: showPasscodeSheet<VoucherResponse>(title: 'Enter your passcode', subtitle: …, busyLabel: 'Recording the payment', onSubmit: verify then pay) so one sheet does both like the board; map AuthFailure as confirmWithPasscode does; a failed PAY closes the sheet with a value that tells the caller to reopen Receive with the error (gap G22)."
+   ],
+   "statesNotDrawn": [
+    "Offline on verify: dots clear without a shake, 'Umo needs a connection to check your passcode. Check Wi-Fi or mobile data.' (shared sheet).",
+    "Offline or 5xx on pay: nothing was recorded; back to Receive with InlineNotice (gap G22). Timeout on pay: the payment may have gone through; resend with the SAME id (the service then returns the sale unchanged) or reload the sale before offering a retry."
+   ],
+   "motion": [
+    "Sheet in 350 ms; each dot pops 0.6 → 1 on the spring curve (250 ms); wrong = 380 ms shake cubic(.36,.07,.19,.97) translateX 0 → −10 → 9 → −6 → 4 → 0; close 250 ms ease-in.",
+    "Reduce Motion: no shake (dots clear + red text), no pop, sheet fades 150 ms.",
+    "Haptics: selection per digit, error on wrong, success on recorded."
+   ],
+   "accessibility": [
+    "Dialog 'Confirm with your passcode'; title and subtitle read on open; dots are one image 'n of 4 digits entered'; error and busy lines announced politely; delete key 'Delete last digit'.",
+    "Keypad keys 76 pt; Cancel 48 pt."
+   ],
+   "reuse": "lib/core/widgets/passcode/passcode_sheet.dart: showPasscodeSheet + PasscodeCheck (accepted / wrong / offline / failed) already cover verify, shake, busy label, Cancel and an optional Forgot passcode?. Nothing new to build."
+  },
+  {
+   "id": "receiptSheet",
+   "name": "Receipt sheet",
+   "board": "SheetReceipt.dc.html → Main {tab: 'closed', openSheet: 'receipt', item: 's1047'} (lines 534-559; view model rc lines 948-957).",
+   "purpose": "See the sale's receipt and share or print it. The slip is the sale's own receipt PDF; printed slips stay in English.",
+   "entry": "Sale screen › Receipt (always shown).",
+   "layout": [
+    "Scrim; GREY sheet (#EEF1F9), dialog 'Receipt'. Header 'Receipt' + Close.",
+    "Body scrolls: padding 4 28 8 28. One slip: white, radius 6, shadow 0 0 0 1px #E4E4E7 + 0 6px 20px rgba(9,9,11,.08), padding 22 20, 13/19 tabular #09090B.",
+    "Board's stand-in slip (what the PDF shows in the real app): business name 15/20 700 centred, address #52525B centred, dashed rule (1 pt dashed #A1A1AA, margin 10 0), 'Sale 1047 … 28/11/2026 21:14', 'Tab … Aline', 'Server … Eric', rule, item lines '3 × Mützig 33 cl … 4,500', rule, 'Total … RWF 9,500' (700), 'Paid … RWF 4,000', 'On credit … RWF 5,500', rule, 'Thank you. Murakoze.' centred #52525B.",
+    "Footer: padding 12 16 34 16, two equal buttons gap 10: [Share (secondary, ios_share)] [Print (primary, print)]."
+   ],
+   "copy": [
+    "Receipt",
+    "Share",
+    "Print",
+    "Close",
+    "Receipt for Sale {no}, {amount}  (slip label)",
+    "This sale has no receipt yet.  (Specs; no board)"
+   ],
+   "dataBindings": [
+    "Download sale.preview (absolute public URL, no auth header) as bytes; rasterize the PDF (printing: Printing.raster) to an image shown inside the slip frame at the sheet's width (337 pt). Board slip content is a mock of that PDF; do not draw the slip from data.",
+    "Share: share_plus with the PDF bytes as 'Sale-{no}.pdf' (system share sheet).",
+    "Print: printing Printing.layoutPdf(onLayout: bytes) (system print dialog; the PDF is an 80 mm roll).",
+    "preview null or blank: the slip area shows 'This sale has no receipt yet.' and Share/Print are left out (Specs)."
+   ],
+   "statesNotDrawn": [
+    "Loading the PDF: a slip-shaped skeleton (about 337 x 420) pulsing, buttons disabled.",
+    "Download failed or offline: InlineNotice in the slip area with Try again; buttons disabled.",
+    "Receipt older than the payments: after a Receive payment the PDF still shows the sale as rung up (gap G16)."
+   ],
+   "interactions": [
+    "Share → system share sheet; Print → system print dialog; Close / scrim / swipe closes.",
+    "Pinch to zoom on the slip is not on the board (not needed at 80 mm)."
+   ],
+   "motion": [
+    "Standard sheet open/close; the slip fades in over 200 ms when the PDF arrives (FadeInRise without rise). Reduce Motion: appears at once."
+   ],
+   "accessibility": [
+    "Slip is one image labelled 'Receipt for Sale 1047, RWF 9,500'.",
+    "Buttons 56 pt; at the largest text sizes they stack (Print first)."
+   ],
+   "language": "The sheet chrome (Receipt, Share, Print, the empty text) is translated. The slip is the server's English PDF and is never translated or redrawn (owner rule; bars-app receipts stay English).",
+   "reuse": "showUmoSheet(title:, grey: true, child:, footer:); share_plus and printing are already in pubspec; FileDownloadRequest for the bytes (the URL is outside the API gateway: use a plain Dio without the auth interceptor)."
+  },
+  {
+   "id": "toastReceived",
+   "name": "Payment recorded toast",
+   "board": "Main.dc.html hasToast (lines 598-603); text from pressPc line 1076.",
+   "copy": [
+    "Received {amount} from {client}."
+   ],
+   "layout": "Shared toast at bottom 104 over the sale screen.",
+   "motion": "Rises 12 pt and fades in 200 ms, stays 2.8 s, fades out 200 ms; announced."
+  }
+ ],
+ "receiveFlow": [
+  "1 Sale screen (unpaid credit) › 'Receive RWF 5,500'.",
+  "2 Receive sheet opens: amount = balance, no mode. Pick a mode (and change the amount if partial).",
+  "3 'Receive RWF X' → Receive closes, passcode sheet opens (one sheet at a time). A client-generated UUID for this payment is kept with the draft.",
+  "4 Passcode right → busy 'Recording the payment' → POST /core/voucher/{id}/pay-credit-sale {accountId, amount, id}.",
+  "5a Success → passcode sheet closes; GET /core/voucher/{id} refreshes the screen; the Closed list provider is invalidated (its row chip changes); toast 'Received RWF X from {client}.'.",
+  "5b Pay failed → passcode sheet closes; Receive reopens with the same amount, mode and id and an InlineNotice (danger) 'Not saved. Nothing was recorded.' + mapped reason (balance changed → reload and show the 'more than' error; offline → 'No internet connection.').",
+  "Cancel on the passcode sheet → back to step 2 with values kept."
+ ],
+ "receivePaymentQuestion": {
+  "whatTheCanvasShows": "Canvas 3 (approved 28/11; decisions file: 'tapping a Closed sale opens a detail screen with Receive payment (unpaid credit) and Receipt (share/print) but NO edit/delete'): on an unpaid credit sale the sale screen's primary button 'Receive RWF 5,500' opens the Receive payment sheet (amount prefilled, Full balance chip, Payment mode chips, before → after help line), then the passcode sheet, then POST /core/voucher/{id}/pay-credit-sale {accountId, amount} and the toast 'Received RWF 5,500 from Aline Uwase.'. Canvas 3 Specs: 'Receive payment: shown on unpaid credit sales, as on the portal (not scope-gated there).'",
+  "buildPlanOpenQuestion": "BUILD_PLAN 'Open questions (reported, not decided here)' #1: 'Canvas 3 shows it, but the portal has no wired endpoint: components/pos/PayCreditForm.tsx isn't mounted and posts nothing. The backend needs to confirm the endpoint before that action is built. Until then the action stays hidden.'",
+  "verifiedFacts": [
+   "The endpoint exists: umo-pos-service a31d158 VoucherController @PostMapping('/{id}/pay-credit-sale') → VoucherService.payCreditSale (validation, receipt voucher, status update) with PayCreditSaleRequest {accountId, amount, id?, paidOn?}. No method-level security.",
+   "Another live client calls it: umo-pos-app c2b4cc3 lib/config/app_config.dart:73 '/core/voucher/$voucherId/pay-credit-sale'. The bars POS (umo-pos-bars-app) settles loans through loan-payment claims instead and never calls it.",
+   "The portal called it until 14 Nov: closed-orders.tsx had a 'receive payment' button (credit and not Paid) → PayCreditForm → passcode → POST …/pay-credit-sale, toast 'credit order paid successfully!'. Commit 560d658 'Refined orders' removed it together with edit, delete and the invoice preview. PayCreditForm.tsx is still in the repo, imported nowhere, so the portal today offers no way to take a credit payment from Orders.",
+   "So 'no wired endpoint' is true of the PORTAL, not of the API: what is unconfirmed is whether the owner/backend still want this action, given the portal removed it on purpose and the stricter 'show only what the portal shows' rule (29/11)."
+  ],
+  "options": [
+   "A (BUILD_PLAN default): build the sheet, flow and repository call, but keep the sale screen's Receive button hidden behind one flag (e.g. kReceiveCreditPayment = false) until the backend/owner confirms. The sale screen then shows only Receipt, full width (the board's no-balance layout), and the still-to-pay line stays as information.",
+   "B: ship it on (the canvas, approved after the portal's removal) since the endpoint is live and used by umo-pos-app; gate it as the old portal did (credit, not Paid) plus READ on /orders.",
+   "C: drop it completely (portal parity), deleting the sheet from the build."
+  ],
+  "recommendation": "A. It follows the approved BUILD_PLAN (the latest written word), costs little, and the canvas design is ready the day the owner says yes. Report to the owner: the endpoint is live (and idempotent with a client id); the portal removed the action on 14 Nov. Whatever is chosen, never show a disabled Receive button.",
+  "ifBuilt": [
+   "Send a client-generated UUID as id on every attempt of one payment (safe retries).",
+   "Leave paidOn out (the receipt is dated on the current business date).",
+   "After success refetch the sale (the response has no items) and invalidate the Closed list, Home figures and Client loans (Reports) providers.",
+   "Map the service's 400 messages to the canvas copy ('That’s more than the RWF X left to pay.' after reloading the balance; 'Enter the amount you received.')."
+  ]
+ },
+ "motionSummary": {
+  "tokens": "UmoMotion: sheetOpen 350, scrimIn 250, close 250, push 300, select 150, reducedFade 150, figureOut 100 / figureIn 150 / figureShift 4, badgePop 250, shake 380 + shakeCurve, toastFade 200 / toastHold 2800 / toastRise 12; curves ease cubic(0.2,0.8,0.2,1) and easeIn cubic(0.4,0,1,1).",
+  "haptics": "selection: keypad digits, chip picks, sheet snaps. light: primary buttons. error: wrong passcode, a tap on the disabled Receive button. success: passcode accepted and payment recorded.",
+  "reduceMotion": "Sheets and pushes cross-fade 150 ms; no shake, no dot pop; figures swap in place; toast fades without rising.",
+  "neverAnimate": "Amounts never count up or roll; no idle animation; the tab bar never animates away (it is simply covered by the sale screen)."
+ },
+ "stringsNeeded": {
+  "reuseExisting": [
+   "cancel",
+   "close",
+   "tryAgain",
+   "unlockChecking",
+   "unlockNoConnectionBody",
+   "passcodeWrong",
+   "passcodeConfirmA11y",
+   "errorTitle / errorBody",
+   "date names via UmoDateFormat"
+  ],
+  "new (en verbatim; fr/rw drafts)": [
+   "ordersEarlierDay 'Earlier day'",
+   "ordersDeclared 'Declared'",
+   "ordersNotDeclared 'Not declared'",
+   "ordersCredit 'Credit'",
+   "ordersPaymentMode 'Payment mode'",
+   "ordersPaidBy 'Paid by'",
+   "ordersLoanRegisteredTo 'Loan registered to'",
+   "ordersItemsCount 'Items ({count})'",
+   "ordersDiscount 'Discount'",
+   "ordersBill 'Bill'",
+   "ordersPayment 'Payment'",
+   "ordersTip 'Tip'",
+   "ordersLoanPaymentLine 'Loan payment · {client}'",
+   "ordersLoanPaymentFor '{account} · for {sale}'",
+   "ordersOnCredit 'On credit'",
+   "ordersPaidWith 'Paid with' (drawn in caps)",
+   "ordersPaidByName 'Paid by {name}'",
+   "ordersTipAmount 'Tip {amount}'",
+   "ordersHandedOver 'Handed over'",
+   "ordersComment 'Comment'",
+   "ordersTabNo 'No. {no}'",
+   "ordersToday 'Today'",
+   "saleTitle 'Sale {no}'",
+   "saleBackToOrders 'Back to Orders'",
+   "saleTotal 'Total'",
+   "saleStillToPay '{amount} still to pay'",
+   "saleDetails 'Details'",
+   "saleTab 'Tab'",
+   "saleServer 'Server'",
+   "saleReceivedBy 'Received by {name}'",
+   "saleItemsUnits 'Items ({lines}) · {units} units'",
+   "saleReturned 'Returned'",
+   "saleNReturned '{count} returned'",
+   "salePartiallyReturned 'Partially returned'",
+   "salePaid 'Paid'",
+   "salePartiallyPaid 'Partially paid'",
+   "saleUnpaid 'Unpaid'",
+   "saleReceipt 'Receipt'",
+   "saleReceiveAmount 'Receive {amount}'",
+   "receiveTitle 'Receive payment'",
+   "receiveSubtitle 'Sale {no} · {client}'",
+   "receiveAmount 'Amount'",
+   "receiveFullBalance 'Full balance · {amount}'",
+   "receiveStillToPay 'Still to pay: {before} → {after}'",
+   "receivePaysInFull 'Pays the sale in full. {amount} → RWF 0'",
+   "receiveTooMuch 'That’s more than the {amount} left to pay.'",
+   "receiveEnterAmount 'Enter the amount you received.'",
+   "receivePasscodeTitle 'Enter your passcode'",
+   "receivePasscodeSubtitle 'To receive {amount} from {client} by {mode}.'",
+   "receivePasscodeSubtitleNoMode 'To receive {amount} from {client}.'",
+   "receiveRecording 'Recording the payment'",
+   "receiveToast 'Received {amount} from {client}.'",
+   "receiveNotSaved 'Not saved. Nothing was recorded.'",
+   "receiptTitle 'Receipt'",
+   "receiptShare 'Share'",
+   "receiptPrint 'Print'",
+   "receiptNone 'This sale has no receipt yet.'",
+   "receiptA11y 'Receipt for Sale {no}, {amount}'"
+  ],
+  "neverTranslated": "The receipt PDF and anything printed."
+ },
+ "reuse": [
+  {
+   "what": "showUmoSheet / UmoSheetFrame(grey) / UmoSheetBody / UmoSheetFooter",
+   "file": "lib/core/widgets/umo_sheet.dart",
+   "for": "details, Receive (with keyboard-aware footer), Receipt"
+  },
+  {
+   "what": "showPasscodeSheet + PasscodeCheck (+ confirmWithPasscode for the verify call)",
+   "file": "lib/core/widgets/passcode/passcode_sheet.dart",
+   "for": "Receive confirmation with busyLabel 'Recording the payment'"
+  },
+  {
+   "what": "UmoGroupedCard, DividedRows, UmoListRow",
+   "file": "lib/core/widgets/rows.dart",
+   "for": "cards of rows; add KeyValueRow (.kv) and AmountLine (.line) here"
+  },
+  {
+   "what": "StatusChip + ChipTone",
+   "file": "lib/core/widgets/chips.dart",
+   "for": "status, declared, earlier-day, credit and return chips (tone colours: gap G17)"
+  },
+  {
+   "what": "UmoButton (primary, secondary + icon, loading), UmoTextButton, UmoSpinner",
+   "file": "lib/core/widgets/umo_button.dart",
+   "for": "action bars, Cancel"
+  },
+  {
+   "what": "PushedScaffold(tabBar: false), UmoPage, UmoBackButton",
+   "file": "lib/core/widgets/{scaffolds,umo_page,top_bar}.dart",
+   "for": "sale screen; needs a sticky bottomBar slot"
+  },
+  {
+   "what": "AsyncBody, InlineNotice, InlineRetry, ErrorStateView, Skeleton, FadeInRise",
+   "file": "lib/core/widgets/{async_body,inline_notice,state_views}.dart",
+   "for": "sale screen and Receipt load states, Receive failures"
+  },
+  {
+   "what": "showUmoToast",
+   "file": "lib/core/widgets/toast.dart",
+   "for": "'Received … from …'"
+  },
+  {
+   "what": "showUmoDiscardPrompt",
+   "file": "lib/core/widgets/umo_alert.dart",
+   "for": "leaving an edited Receive sheet"
+  },
+  {
+   "what": "formatMoney, formatCount, parseAmount",
+   "file": "lib/core/utils/money.dart",
+   "for": "amounts; a no-space signed variant for Canvas 3 (gap G13)"
+  },
+  {
+   "what": "UmoDateFormat, parseIsoDate",
+   "file": "lib/core/utils/dates.dart",
+   "for": "'Today', 'Fri 27/11'"
+  },
+  {
+   "what": "businessDayProvider",
+   "file": "lib/core/business_day/",
+   "for": "Today / Earlier day"
+  },
+  {
+   "what": "keyboard bar with Done",
+   "file": "lib/features/auth/presentation/widgets/keyboard_bar.dart",
+   "for": "number pad on the Receive amount (move to core if reused)"
+  },
+  {
+   "what": "share_plus, printing, pdf",
+   "file": "pubspec.yaml",
+   "for": "Receipt share, print and rasterize"
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "gap": "The sale screen covers the tab bar on the board (z 4 over the nav; its action bar sits at the 34 pt home-indicator margin), but Canvas 9 says drill-downs keep the tab bar.",
+   "recommendation": "Follow the board, as M2 did for Settings (critic #21: the specific board wins over the general motion rule): put the sale route on the root navigator (e.g. '/inventory/orders/sale/:id' with parentNavigatorKey root)."
+  },
+  {
+   "id": "G2",
+   "gap": "Receive payment: build or hide.",
+   "recommendation": "See receivePaymentQuestion (option A).",
+   "owner": true
+  },
+  {
+   "id": "G3",
+   "gap": "BUILD_PLAN M3 still lists 'edit sale (PUT …/sales)'.",
+   "recommendation": "Do not build edit or delete (decisions file and Specs). Correct BUILD_PLAN when M3 is merged."
+  },
+  {
+   "id": "G4",
+   "gap": "Passcode sheet wording: Canvas 3 'Wrong passcode. Try again.' and no 'Forgot passcode?'; Canvases 5-8 and the shared sheet use 'Wrong passcode. Please try again.' and add 'Forgot passcode?'.",
+   "recommendation": "Use the shared sheet's later wording and pass onForgot (opens the reset-passcode flow, then returns) as M2 settled for every confirm sheet."
+  },
+  {
+   "id": "G5",
+   "gap": "Sale and tab numbers: the board writes 'Sale 1047' and 'No. 1055'; the API's voucher no is 'SV-1047' / 'CSV-12' (DocumentType prefixes) and drafts carry a POS referenceNo.",
+   "recommendation": "Print the numbers exactly as the API sends them inside the board's words: 'Sale SV-1047', 'No. {referenceNo}'. Do not strip prefixes (CSV vs SV tells a credit sale apart, and the receipt's barcode uses the same number). Same rule for the Closed rows (list spec).",
+   "owner": true
+  },
+  {
+   "id": "G6",
+   "gap": "Credit sale 'Payment mode': the board shows 'Credit' with the hint 'Payments so far by MoMo'; the API has no list of a credit sale's payments (only split sales get payments[]), and its account is the client's debtor ledger (the portal prints that ledger name as the payment mode).",
+   "recommendation": "Show 'Credit' with no hint."
+  },
+  {
+   "id": "G7",
+   "gap": "Which time the details sheet shows for a paid bill: the board has one time per bill; the API has createdOn (opened) and settledOn (declared).",
+   "recommendation": "createdOn, as the portal's 'Opened' row."
+  },
+  {
+   "id": "G8",
+   "gap": "Split part amounts: the board prints amount + tip ('MoMo RWF 14,200' with 'Tip RWF 1,000'), so the parts add up to Handed over; the portal prints part.amount (RWF 13,200) with the same tip hint.",
+   "recommendation": "Follow the board (approved, and the PAID WITH parts then explain Handed over)."
+  },
+  {
+   "id": "G9",
+   "gap": "Credit bills: the portal shows 'Paid on the bill RWF 4,000' before 'On credit'; the board leaves it out (Handed over carries it when there is no tip or loan).",
+   "recommendation": "Follow the board."
+  },
+  {
+   "id": "G10",
+   "gap": "Loan payment hint: board 'Cash · for Sale 1032 · Mugisha’s table'; portal 'Cash · paid by X · {voucherNo} · {tabName} · {amount}' per claimed sale; a claim can cover several sales.",
+   "recommendation": "accountName, then 'Paid by X' when it isn't the claim's client, then per item 'for ' + 'Sale ' + voucherNo + (' · ' + tabName when set); several items joined with ', '. Item amounts only when a claim has more than one item."
+  },
+  {
+   "id": "G11",
+   "gap": "Quantities and units: the board prints '6 × RWF 1,800' (whole numbers, no unit); the API sends decimal quantities and a unit ('pc', or a weight unit for portion products); the portal prints '{quantity} {unit}'.",
+   "recommendation": "Whole quantities as the board; fractional quantities with up to 3 decimals, no trailing zeros; add the unit only when it is not 'pc' ('0.5 kg × RWF 6,000'). The sale screen's 'N units' sums quantities only when every unit is 'pc', else drop ' · N units'."
+  },
+  {
+   "id": "G12",
+   "gap": "Open tab total label: board 'Bill'; portal 'Total amount' on Open, 'Bill' on Paid.",
+   "recommendation": "Follow the board ('Bill' on both)."
+  },
+  {
+   "id": "G13",
+   "gap": "Signed amounts: Canvas 3 '−RWF 800' / '+RWF 1,000' (no space); Home and the portal use a space ('− RWF').",
+   "recommendation": "Board text verbatim on Canvas 3 screens; add a compact option to formatSignedMoney rather than a second formatter."
+  },
+  {
+   "id": "G14",
+   "gap": "Day wording: Canvas 0 glossary 'Today · Sat 28/11', 'Yesterday · Fri 27/11', then 'Thu 26/11'; the Canvas 3 sale screen writes 'Fri 27/11 · 22:41' for yesterday and the sheet meta writes 'Today 20:31'.",
+   "recommendation": "Sale screen: glossary ('Yesterday · Fri 27/11 · 22:41'). Sheet meta: board ('Today 20:31', 'Fri 27/11 23:52') since it is a compact meta line."
+  },
+  {
+   "id": "G15",
+   "gap": "Sheet titles are one line with an ellipsis on the board (.stitle); long tab names would be cut.",
+   "recommendation": "Product rule wins: names are never truncated; the title wraps (max 2-3 lines) with the Close button top-aligned."
+  },
+  {
+   "id": "G16",
+   "gap": "The receipt PDF is generated once when the sale is created and not regenerated by pay-credit-sale, so after a payment it still shows the old Paid / On credit figures (the board's slip shows live figures).",
+   "recommendation": "Show the PDF as is (it is the sale's receipt) and report to backend; do not draw a live slip."
+  },
+  {
+   "id": "G17",
+   "gap": "Chip colours: Canvas 3 amber chips use #92400E text and the green pair #166534 on #F0FDF4; StatusChip uses glyphAmber #B45309 and successSubtle #ECFDF3.",
+   "recommendation": "Use UmoColors.warning (#92400E) as the warning chip text (also 6.9:1 vs 4.9:1) and #F0FDF4 for success chips across Canvas 3+ (check Canvas 2 chips still match)."
+  },
+  {
+   "id": "G18",
+   "gap": "Portal shows on a sale: item code and description, a 'Sold' badge, and an Attachments card; the board shows none of them.",
+   "recommendation": "Follow the board for code, description and 'Sold'. Attachments: POS sales never carry them; leave out unless the owner wants parity."
+  },
+  {
+   "id": "G19",
+   "gap": "States not drawn: details sheet with no items, sale screen loading / error / 404, receipt loading / failed / missing, Receive modes loading / failed / empty.",
+   "recommendation": "As written per screen (AsyncBody, InlineNotice, skeletons; copy for the owner where new)."
+  },
+  {
+   "id": "G20",
+   "gap": "Payment-mode icons: the board picks icons per mode, the API (/core/ledger/sales-accounts) has only names.",
+   "recommendation": "Icon by name: contains 'cash' → payments; 'momo', 'mobile', 'airtel', 'mtn' → smartphone; 'bank', 'bk', 'card', 'pos' → account_balance; else account_balance_wallet. Keep the API order."
+  },
+  {
+   "id": "G21",
+   "gap": "Receive with no mode picked: the button is grey and a tap says nothing about the missing mode (portal: 'payment mode is required').",
+   "recommendation": "On a tap without a mode, error haptic and a red help line under the chips 'Choose how they paid.' (copy for the owner)."
+  },
+  {
+   "id": "G22",
+   "gap": "Where a failed payment shows: Specs 'Server errors keep the sheet and say nothing was recorded'; the board draws no error.",
+   "recommendation": "Close the passcode sheet, reopen Receive with the same values and id, and show InlineNotice (danger) 'Not saved. Nothing was recorded.' + the mapped reason at the top of the sheet. Never retry automatically."
+  },
+  {
+   "id": "G23",
+   "gap": "Backend items the canvas reports (Specs 'Reported, not fixed'): split credit sales come back as SALES without a status (no Credit chip, no Receive); credit sales never report returned quantities (applyReturnedQuantities skips CREDIT_SALES).",
+   "recommendation": "Build to the API as it is; list both in the M3 report to backend."
+  },
+  {
+   "id": "G24",
+   "gap": "Tip 'Received by': board prints the first name, portal the full name; portal hides it when tipRecipient equals creator.",
+   "recommendation": "Board first name; hide when the full names match (case-insensitive)."
+  }
+ ]
+}

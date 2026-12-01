@@ -9,6 +9,7 @@ import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/hub.dart';
 import 'package:umo_bars_portal/core/widgets/umo_button.dart';
+import 'package:umo_bars_portal/core/widgets/whole_words_text.dart';
 
 enum StateCardVariant {
   /// M0/M1 look: 56 pt button, 10 pt gaps (splash, placeholders).
@@ -21,28 +22,39 @@ enum StateCardVariant {
   /// Home "No sales yet": 36 pt icon, 17/22 title, 48 pt r12 button 4 pt
   /// lower.
   empty,
+
+  /// List empty and no-results cards (Canvas 3): padding 32 24, gap 10,
+  /// 44 pt #A1A1AA icon, 20/25 title, 15/20 tabular body, a 48 pt r12 tinted
+  /// action 6 pt lower.
+  list,
 }
 
 /// One centred card for empty, error and offline views. It is its own
 /// semantics node, never merged into the list around it: the title is a
 /// header, the body a line of its own, the action a separate button.
+///
+/// [bare] draws the same content without the card (Clients' "No clients
+/// match …", which also has no [body]); the caller adds the 32 pt above it.
 class StateCard extends StatelessWidget {
   const StateCard({
     super.key,
     required this.icon,
     required this.title,
-    required this.body,
-    this.iconColor = UmoColors.textSecondary,
+    this.body,
+    this.iconColor,
     this.actionLabel,
     this.onAction,
     this.variant = StateCardVariant.regular,
     this.liveRegion = false,
+    this.bare = false,
   });
 
   final IconData icon;
   final String title;
-  final String body;
-  final Color iconColor;
+  final String? body;
+
+  /// #52525B by default; #A1A1AA for [StateCardVariant.list].
+  final Color? iconColor;
   final String? actionLabel;
   final VoidCallback? onAction;
   final StateCardVariant variant;
@@ -50,6 +62,7 @@ class StateCard extends StatelessWidget {
   /// Announced when it appears (errors, offline), and again when its title
   /// changes.
   final bool liveRegion;
+  final bool bare;
 
   @override
   Widget build(BuildContext context) {
@@ -59,29 +72,37 @@ class StateCard extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: _card(regular: regular, empty: empty, hasAction: hasAction),
+      child: variant == StateCardVariant.list
+          ? _list(hasAction: hasAction)
+          : _card(regular: regular, empty: empty, hasAction: hasAction),
     );
   }
 
-  Widget _message({required double spacing, required bool empty}) {
+  Widget _message({
+    required double spacing,
+    required bool empty,
+    bool tabularBody = false,
+  }) {
     final title = Semantics(
       header: true,
-      child: Text(
+      child: WholeWordsText(
         this.title,
         style: empty ? UmoType.bodySemibold : UmoType.cardTitle,
         textAlign: TextAlign.center,
       ),
     );
-    final body = Text(
-      this.body,
-      style: UmoType.meta,
-      textAlign: TextAlign.center,
-    );
+    final body = this.body == null
+        ? null
+        : Text(
+            this.body!,
+            style: tabularBody ? UmoType.metaTabular : UmoType.meta,
+            textAlign: TextAlign.center,
+          );
     if (!liveRegion) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         spacing: spacing,
-        children: [title, body],
+        children: [title, ?body],
       );
     }
     // iOS reads only a live node's own label, so the flag sits on the merged
@@ -93,9 +114,37 @@ class StateCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: spacing,
-          children: [title, body],
+          children: [title, ?body],
         ),
       ),
+    );
+  }
+
+  Widget _list({required bool hasAction}) {
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        ExcludeSemantics(
+          child: Icon(icon, size: 44, color: iconColor ?? UmoColors.chevron),
+        ),
+        _message(spacing: 10, empty: false, tabularBody: true),
+        if (hasAction)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: UmoButton.emptyAction(
+              label: actionLabel!,
+              onPressed: onAction,
+            ),
+          ),
+      ],
+    );
+    if (bare) {
+      return SizedBox(width: double.infinity, child: content);
+    }
+    return UmoCard(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: SizedBox(width: double.infinity, child: content),
     );
   }
 
@@ -113,7 +162,11 @@ class StateCard extends StatelessWidget {
         spacing: regular ? 10 : 12,
         children: [
           ExcludeSemantics(
-            child: Icon(icon, size: empty ? 36 : 40, color: iconColor),
+            child: Icon(
+              icon,
+              size: empty ? 36 : 40,
+              color: iconColor ?? UmoColors.textSecondary,
+            ),
           ),
           _message(spacing: regular ? 10 : 12, empty: empty),
           if (hasAction && regular)
@@ -311,6 +364,98 @@ class _FadeInRiseState extends State<FadeInRise>
         ),
       ),
       child: widget.child,
+    );
+  }
+}
+
+/// A list card of skeleton rows while page 1 loads, in the record row's
+/// shape, under one status node ([label], e.g. "Loading orders"); the blocks
+/// are hidden from screen readers.
+///
+/// Orders (default): 5 rows of 62 pt, padding 14 16, gap 12; two bars at the
+/// left (14 and 12 tall, at varying widths) and, with [trailing], an
+/// 88 × 14 amount and a 64 × 12 chip at the right. Clients: [avatar] adds a
+/// 40 pt circle and the bars sit at 55% and 40% (rows 68 pt); pass
+/// `rows: 6, trailing: false`.
+class ListSkeleton extends StatelessWidget {
+  const ListSkeleton({
+    super.key,
+    required this.label,
+    this.rows = 5,
+    this.avatar = false,
+    this.trailing = true,
+  });
+
+  final String label;
+  final int rows;
+  final bool avatar;
+  final bool trailing;
+
+  static const _titleWidths = [0.70, 0.52, 0.64, 0.58, 0.46];
+  static const _metaWidths = [0.55, 0.62, 0.48, 0.60, 0.52];
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: UmoCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < rows; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: UmoColors.hairline,
+                  ),
+                _row(i),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(int i) {
+    final title = avatar ? 0.55 : _titleWidths[i % _titleWidths.length];
+    final meta = avatar ? 0.40 : _metaWidths[i % _metaWidths.length];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        spacing: 12,
+        children: [
+          if (avatar) const Skeleton(width: 40, height: 40, radius: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                FractionallySizedBox(
+                  widthFactor: title,
+                  child: const Skeleton(height: 14),
+                ),
+                FractionallySizedBox(
+                  widthFactor: meta,
+                  child: const Skeleton(height: 12),
+                ),
+              ],
+            ),
+          ),
+          if (trailing)
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 8,
+              children: [
+                Skeleton(width: 88, height: 14),
+                Skeleton(width: 64, height: 12, radius: 11),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

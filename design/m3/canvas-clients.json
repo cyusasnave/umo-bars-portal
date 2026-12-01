@@ -1,0 +1,905 @@
+{
+ "spec": "M3 Clients (Canvas 3), extracted for the Flutter build of umo-bars-portal on feature/orders. Same per-screen format as design/m2/canvas-*.json: name, board, purpose, stepsAndStates, copy, layout, fields, dataBindings, interactions, states, motion, accessibility, endpoints, notes; plus top-level shared, conflictsResolved, obsoleteBoards, gaps, stringsNeeded and reuse. Covers the Clients list (opened from the people button on Orders), search, the Client details sheet, the New / Edit client form sheet, the Delete client passcode step, and the loading / paging / empty / offline / error states the canvas does not draw.",
+ "renderHint": "cd design && node scripts/render_static.js umo-canvas3/project/Main.dc.html preview/nav/<name>.html '<stateJson>' ../blobs '<propsJson>' then headless Chrome 393x852. The state boards (Clients.dc.html, SheetClient.dc.html, SheetClientForm.dc.html) only dc-import Main, so render Main itself. Useful: props {\"tab\":\"open\",\"screen\":\"clients\"} (list); + state {\"cq\":\"Kevin\"} (no match); props {\"tab\":\"open\",\"openSheet\":\"client\"} (Aline Uwase) + state {\"clientId\":\"c3\"} (sparse: 'Not added' rows); props {\"tab\":\"open\",\"openSheet\":\"clientForm\"} (new, keyboard on Phone); state {\"cf\":{\"name\":\"\",\"phone\":\"0788 452 1\",\"tin\":\"\",\"email\":\"aline@\",\"address\":\"\"},\"cfTried\":true,\"cfFocus\":null} (errors); state {\"cf\":{\"name\":\"Eric\",\"phone\":\"0722318804\",\"tin\":\"\",\"email\":\"\",\"address\":\"\"},\"cfTried\":true,\"cfFocus\":null} (duplicate phone); state {\"cfFor\":\"c1\",\"cf\":{...c1},\"cfFocus\":null} (Edit client); with openSheet client, state {\"sheet\":\"passcode\",\"pcFor\":\"deleteClient\",\"pc\":\"\",\"clientId\":\"c1\"} (delete passcode), + {\"pc\":\"2580\",\"pcBusy\":true} (Deleting), + {\"pcErr\":\"Wrong passcode. Try again.\"} (wrong); props {\"tab\":\"open\"} shows the Orders bar with the people button.",
+ "shared": {
+  "sourcesAndPrecedence": [
+   "Main.dc.html (Canvas 3, design/umo-canvas3/project) holds everything: the Clients layer (sc-if isClients, lines 323-351), the Client sheet (sc-if isClient, lines 561-575), the client form sheet (sc-if isClientForm, lines 577-596), the shared passcode sheet with pcFor 'deleteClient' (sc-if isPasscode, lines 513-532) and the toast (lines 598-603). Logic: seedClients() lines 642-651; renderVals() '// clients' and '// client form' blocks lines 959-985; handlers lines 1037-1049; pressPc() lines 1054-1083.",
+   "State boards on page 'Lists, sheets and screens' (row y 2544, under the title 'Sale, payment, receipt and clients'): Clients.dc.html ('Clients', x 2365) = <dc-import name=\"Main\" tab=\"open\" screen=\"clients\">; SheetClient.dc.html ('Client', x 2838) = openSheet 'client' (the constructor forces screen 'clients' underneath, clientId 'c1'); SheetClientForm.dc.html ('New client', x 3311) = openSheet 'clientForm' with name 'Mutesi', phone '0788 452 1' and focus on Phone (keyboard stand-in). There is no state board for the delete passcode; SheetPasscode.dc.html is the Receive payment variant.",
+   "Canvas 3 Specs.dc.html section 'Clients' (Opens / Client sheet / Form) and 'Who sees what' row 'Clients' are the field, endpoint and gating rules. Canvas note nMain: 'The people button opens Clients.'",
+   "The Live app copy (design/umo-live/project/orders/Main.dc.html) is byte-identical to Canvas 3 Main except that Back to Inventory and the tab bar are links; the Clients layer and its sheets are unchanged.",
+   "Real API (read on origin/main, never called): umo-pos-service a31d158 src/main/java/com/umopos/client/* behind the gateway prefix /core; portal a583312 app/(dashboard)/orders/clients/page.tsx, components/clients/ClientsUserView.tsx, components/forms/shop/AddClientForm.tsx, utils/phone.ts, components/table/data-table.tsx.",
+   "Where Canvas 3 and later sources disagree, the LATEST statement wins (decisions file order, Canvas 9 Motion 29/11, the shared PasscodeSheet built in M2 from Canvas 5) unless a product rule from CLAUDE.md overrides both. Every override is listed in conflictsResolved."
+  ],
+  "page": [
+   "Clients is a pushed screen (role region, aria-label 'Clients') on Home's background: #EEF1F9 (UmoColors.page) plus the two decorative rotated shapes (420 pt #F4F6FC at left -120 / top -60, rotate 32deg; 360 pt #E8ECF7 at right -170 / top 220, rotate 28deg; radius 48; aria-hidden; no hit testing) = UmoPage.",
+   "Font Inter; text #09090B; secondary #52525B; tertiary/icons/placeholder #71717A; chevrons #A1A1AA; separators #E4E4E7; pressed fill #F4F4F5; accent #2563EB, pressed/link #1D4ED8, subtle #EFF6FF; danger text #B91C1C. Icons: Material Symbols Rounded outline, FILL 0, wght 400, opsz 24 (Symbols.<name>_rounded); the back chevron wght 500; only the toast check is filled.",
+   "Numbers (phones, counts) use tabular figures (.tnum)."
+  ],
+  "card": "White, radius 20, no border, shadow 0 0 0 1px rgba(16,24,40,0.04), 0 2px 4px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.07) (the LAST .card rule in Main's helmet, line 156 = UmoShadow.card); overflow clipped so separators and pressed fills stay inside the corners.",
+  "searchField": "(.search, last override line 160) height 44, radius 12, white, shadow 0 0 0 1px rgba(16,24,40,0.04), 0 4px 14px rgba(16,24,40,0.07); padding 0 6 0 12; gap 8; leading 'search' 22 pt #71717A; input 17 pt #09090B, placeholder #71717A; type search, enterkeyhint search. Same widget as the Orders search (Orders adds a clear button; see gaps G15).",
+  "sheet": [
+   "Shared sheet (.sheet): pinned to the bottom, full width, max height = screen - 64 (taller content scrolls inside), top corners 28, shadow 0 -8px 32px rgba(9,9,11,0.10), above a full-screen scrim rgba(9,9,11,0.4) (aria-label 'Close'; tap closes). Hugs its content plus the 34 pt home-indicator margin (decision 28/11). Grey variant .sheet.grey = #EEF1F9 (Client sheet); white for the form; the passcode sheet is the header-less keypad variant.",
+   "Grabber strip 20 tall, bar 36 x 5, radius 3, #D4D4D8. Header (.shead) min-height 52, padding 0 8 0 20, gap 8; title (.stitle) 20/25 600 #09090B, flex 1; close (.xbtn) 48 x 48 target, inner 32 x 32 circle #E4E4E7 with 'close' 20 pt #09090B, aria-label 'Close'.",
+   "One sheet at a time, never a sheet on a sheet: Client -> Edit client form and Client -> passcode REPLACE the Client sheet; passcode Cancel brings the Client sheet back (board cancelPasscode).",
+   "Drag down, scrim tap, Close or Android Back dismisses; a form with typed changes asks first with Canvas 0's action sheet ('You have changes that aren't saved.' / Discard changes / Keep editing = showUmoDiscardPrompt). No grey footnote at the end of any sheet."
+  ],
+  "toast": "Dark toast (showUmoToast): left/right 16, bottom 104 (the board's value on this layer; above the tab bar), min-height 52, radius 16, #09090B, padding 12 16, gap 12, shadow 0 8px 24px rgba(9,9,11,0.16); leading filled check_circle 22 #4ADE80 (decorative); text 15/20 500 white, tabular; role status (announced). Rises 12 pt + fades in 200 ms, holds 2.8 s (UmoMotion.toastHold; the board's showToast also uses 2800 ms), fades out 200 ms; a new toast replaces the old; Reduce Motion fades without rising. Copy: 'Added {name} to your clients.' / 'Saved changes to {name}.' / 'Deleted {name}.'",
+  "motionTokens": {
+   "push": "300 ms ease Cubic(0.2,0.8,0.2,1) from the right; back 250 ms ease-in Cubic(0.4,0,1,1); edge swipe follows the finger (board .a-push 300 ms translateX(100%) -> none)",
+   "sheetOpen": "350 ms ease, scrim 250 ms (board .a-sheet 350 ms translateY(100%) -> none, .a-fade 200 ms)",
+   "sheetClose": "250 ms ease-in",
+   "press": "Pressable scale 0.97, 100 ms in / 150 ms out, pressed fill #F4F4F5 on rows",
+   "inlineError": "150 ms: border turns red, message slides down 4 pt and fades in (Canvas 9 'Inline errors'); fields never shake",
+   "saving": "150 ms label -> spinner swap (UmoButton loading)",
+   "searchResults": "results swap 150 ms after the 300 ms debounce (Canvas 9 'Search results')",
+   "rowLeaves": "250 ms ease-in fade + height close (Canvas 9 'Row leaves a list')",
+   "firstLoad": "skeleton pulse 1.2 s; rows fade in rising 6 pt over 200 ms, 30 ms stagger, at most six (FadeInRise)",
+   "passcode": "dot pop 250 ms spring Cubic(0.2,1.35,0.4,1); wrong shake 380 ms (board .a-shake cubic(.36,.07,.19,.97)); settle delay 220 ms after the 4th digit (M2 conflict resolution; the board uses 150 ms)",
+   "toast": "200 ms in, 2.8 s hold, 200 ms out",
+   "reduceMotion": "push/sheets cross-fade 150 ms; no shake (dots clear + red message); skeleton still; rows appear at once; toast fades only"
+  },
+  "haptics": "Canvas 9: Light impact on primary buttons (Add client, Save changes); Selection on each passcode digit; Error on a wrong passcode and once per failed save (validation or server); Success when the passcode is accepted and the delete completes; Warning when the discard prompt opens; Light impact at the pull-to-refresh threshold. Every haptic comes with a visible change (UmoHaptic).",
+  "gating": [
+   "Portal: app/(dashboard)/orders/clients/page.tsx wraps the page in <Authorizer permission=\"read\">, which reads the scopes of the CURRENT path. /orders/clients has no entry in lib/permissions/path-translations.ts, so the alias is '/orders/clients' (GET /access/resource/alias/scopes?alias=%2Forders%2Fclients).",
+   "READ on /orders/clients: the people button on Orders and the Clients screen. Without it the button is left out (not dimmed) and the route is unreachable.",
+   "CREATE: the + (New client) bar button (portal DataTable addPermission defaults to 'create').",
+   "UPDATE: 'Edit client' in the Client sheet (portal edit button permission=\"update\").",
+   "DELETE: 'Delete client' in the Client sheet (portal delete button permission=\"delete\").",
+   "System-generated clients (systemGenerated true, e.g. every business's 'Walk In Customer') show neither Edit nor Delete, whatever the scopes (portal renders '-' in the actions cell; the server refuses with 403).",
+   "App: routeScopesProvider('/orders/clients') + Can(route: '/orders/clients', scope: Scope.read/create/update/delete) (lib/core/permissions/permissions_providers.dart). While scopes load for a new owner nothing is granted, so buttons appear once they arrive.",
+   "Staff (superAdministrator / supportStaff) see ClientsStaffView (subscription customers) on the portal's /orders/clients; in the app staff have their own shell with Customers (M8) and never reach this screen."
+  ]
+ },
+ "screens": [
+  {
+   "name": "Clients list (pushed from Orders)",
+   "board": "Main.dc.html - sc-if isClients (lines 323-351), state screen 'clients'. Canvas state board Clients.dc.html, canvas title 'Clients' (page 'Lists, sheets and screens', x 2365 y 2544, 393x852): <dc-import name=\"Main\" tab=\"open\" screen=\"clients\">. Live app: design/umo-live/project/orders/Main.dc.html (same layer). Entry: Orders top bar people button (line 266, openClients).",
+   "purpose": "The business's clients (the people sales are put on credit to and loans are registered to), mirroring the portal's /orders/clients table (name, phone, TIN, email, address; New client; edit/delete per row) as a phone list: initials, name, masked phone, then a details sheet per client. Canvas 3 Specs 'Clients · Opens': 'The people button on Orders (user's call). Large title, search (name, phone, email, TIN), list with initials and masked phones “078•••2145”, sorted by name. System-generated clients have no Edit or Delete.'",
+   "stepsAndStates": [
+    "Open: tap the people button on Orders (white 48 pt circle, 'group' icon, aria 'Clients') -> openClients sets {screen:'clients', cq:''}: Clients pushes over Orders; the search is always empty on open.",
+    "Default (board sample, six rows sorted A-Z): Aline Uwase 078•••2145 · Jean-Paul Habineza 078•••6120 · Keza Ishimwe 078•••3412 · Mutesi 078•••1203 · Olivier Nshuti 073•••0276 · Patrick Mugisha 072•••8804; footer '6 clients'.",
+    "Tap a row -> the Client sheet for that client (setState {sheet:'client', clientId}).",
+    "Tap + (New client, top right) -> the client form sheet in 'new' mode with the keyboard on Name (cfFocus 'name').",
+    "Type in search -> the list narrows (board: instant local filter; app: server search after 300 ms, see the Search screen entry). No match -> the no-match block replaces the card and footer.",
+    "After Add client: the form closes back to this list and the toast 'Added {name} to your clients.' shows; the new client appears in the list (app: page 1 is reloaded, and the API's newest-first order puts it at the top; see gaps G2).",
+    "After Delete: the passcode sheet closes, the row leaves the list and the toast 'Deleted {name}.' shows.",
+    "Back (top left, 'Back to Orders') -> closeScreen {screen:null, sheet:null}: Orders shows again with its tab, period, search, filters and scroll position kept (Canvas 3 Specs 'Refresh')."
+   ],
+   "copy": [
+    "Region label and large title: Clients",
+    "Back button label: Back to Orders",
+    "Add button label: New client (icon only)",
+    "Search placeholder and label: Search name, phone, email or TIN",
+    "Row title: client name (samples above); row meta: masked phone '078•••2145' (first 3 characters + '•••' + last 4)",
+    "Row accessibility label (board): '{name}, {masked phone}' e.g. 'Aline Uwase, 078•••2145' (see gaps G7)",
+    "Footer: '{n} clients' / '1 client' (board: '6 clients')",
+    "No match: 'No clients match “{query}”' + button 'Clear search' (see the Search entry)",
+    "Toasts shown on this screen: 'Added {name} to your clients.' · 'Deleted {name}.'"
+   ],
+   "layout": [
+    "Layer: absolute inset 0, z 4, background #EEF1F9, overflow hidden, column; the two page shapes are drawn inside it behind the content (z -1).",
+    "Top bar strip: absolute top 54 (below the status bar), height 56, padding 0 8, flex row, space-between, centred, z 1, above the scroll.",
+    "Back button (.navback = UmoBackButton): 48 x 48 hit target, margin-left 6 (circle at x 16..60); inner 44 circle rgba(255,255,255,0.5) + backdrop blur 20 saturate 1.8, shadows inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.55), 0 0 0 0.5px rgba(9,9,11,0.14), 0 4px 14px rgba(9,9,11,0.08); chevron_left 30 pt wght 500 #09090B, margin-left -2; pressed scale 0.92 + fill 0.75, 120 ms.",
+    "New client button (.tbtn, Canvas 3 helmet lines 27-30): 48 x 48 target, transparent; inner circle 40 x 40, radius 20, white, colour #09090B, shadow 0 0 0 1px rgba(9,9,11,0.06), 0 1px 2px rgba(9,9,11,0.06); icon 'add' 22 pt; pressed inner scale 0.94 (120 ms). Later canvases draw this pushed-bar action at 44 pt with shadow 0 3px 10px rgba(16,24,40,0.12) (see gaps G13). Plain 'add' glyph: the blue + badge rule is for circle quick actions only.",
+    "Scroll view (.scroll.edge): flex 1, overflow-y auto, padding 114 16 48 16 on the board (bottom 124 in the app because the tab bar stays, see conflictsResolved), column, gap 16. Top mask (.edge): linear-gradient(to bottom, transparent 40px, #000 112px) so content fades under the floating buttons (PushedScaffold's _TopEdgeMask draws 30 -> 96 pt; within a few points).",
+    "Large title 'Clients': 34/41, weight 700, letter-spacing -0.022em, padding 0 4 (text x 20), #09090B; semantics header; scrolls with the content (no small title in the bar on the board; see gaps G16).",
+    "Search field (shared.searchField), full width, 16 pt under the title; scrolls with the content (not sticky).",
+    "List card (shared.card, overflow hidden) 16 pt under the search: one row per client.",
+    "Row (.orow): full width button, padding 12 10 12 16, horizontal, centred, gap 10, left aligned, colour #09090B; separator 1 pt #E4E4E7 on the top edge of every row after the first, FULL card width (not inset); pressed fill #F4F4F5 (board :active; Pressable in the app). Height 68 with one-line name (12 + 22 + 2 + 20 + 12).",
+    "Row avatar: 40 x 40 circle, fill #DBEAFE, initials #1D4ED8 15 pt weight 700, centred, aria-hidden, flex-shrink 0.",
+    "Row text column (.ol): flex 1, min-width 0, column, gap 2. Name (.ot) 17/22 weight 500 (the late '.ot{font-weight:500}' override) #09090B; the board clips it to one line with an ellipsis, the app wraps it (product rule: names are never truncated). Masked phone (.om) 15/20 #52525B, tabular.",
+    "Chevron: chevron_right 20 pt #A1A1AA, flex-shrink 0, decorative.",
+    "Footer: centred text 13/18 #52525B, tabular, 16 pt under the card ('6 clients').",
+    "Screen ends 48 pt under the footer on the board (124 pt in the app, room for the tab bar)."
+   ],
+   "fields": [
+    "Search (see the Search entry). No other inputs on the screen."
+   ],
+   "dataBindings": [
+    "Rows: GET /core/client?page={n}&size=20[&search={term}] -> envelope {message, data[], count, pagination{pageNumber (1-based), pageSize, totalElements, totalPages, last, ...}}. data[] = ClientResponse {id (uuid), name, phone?, email?, address?, tin?, business (business NAME string), systemGenerated (boolean; Jackson drops the 'is' of Lombok's isSystemGenerated() - the portal reads row.original.systemGenerated; decode 'isSystemGenerated' as a fallback), createdOn}. core serialises NON_NULL, so missing phone/email/address/tin are ABSENT, not null.",
+    "Order: the API's - createdOn DESC (PaginationUtils.createPageRequest fixes Sort.by(DESC, 'createdOn'); the controller takes no sort parameter). The board sorts A-Z with localeCompare; the app cannot sort a paged list by name (see gaps G2).",
+    "Paging: 20 per page (ListParams default, same as Orders); the next page is requested when the last 5 rows come into view (PagedList loadAheadRows); the portal pages 10 at a time with page buttons. Business scope comes from the server's active business (no header).",
+    "Name: data.name as stored (wraps).",
+    "Initials: board rule ini(n) = name.split(/[\\s-]+/).slice(0,2).map(first letter).join('').toUpperCase() -> 'AU', 'JP' (Jean-Paul Habineza), 'KI', 'M' (one word gives ONE letter), 'ON', 'PM'; 'Walk In Customer' -> 'WI'. lib/core/utils/initials.dart differs (splits on whitespace only, one word -> two letters, people use first + LAST word): see gaps G14.",
+    "Masked phone: mask(p) = p.slice(0,3) + '•••' + p.slice(-4) on the stored string (stored phones are digits only when entered through this form or the portal: spaces and hyphens are stripped). A client with no phone (the system 'Walk In Customer', or one created on the POS without a phone) has no meta line (see gaps G6).",
+    "Footer count: pagination.totalElements of the last page read with the current search ('{n} clients'); shown only once the last page is loaded (pagination.last), so it never sits above a 'Loading more' row (see gaps G4).",
+    "Edit / Delete availability per client: !systemGenerated && the UPDATE / DELETE scopes (shared.gating); needed by the Client sheet, not by the row (rows look the same for every client)."
+   ],
+   "interactions": [
+    "Back button, edge swipe or Android Back -> pop to Orders (Orders state kept).",
+    "+ (only with CREATE) -> light impact, the client form sheet in 'new' mode.",
+    "Row tap -> Pressable press, then the Client sheet (dataset from the row; no extra GET).",
+    "Pull down -> refresh from page 1 with the current search (Canvas 9 'Pull to refresh', light impact at the threshold; TabRootScaffold already does this on tab roots, PushedScaffold needs it for lists).",
+    "Scroll -> keyboard closes on drag (keyboardDismissBehavior onDrag); next page loads near the end.",
+    "Tapping the Inventory tab while here: first tap scrolls the list to top, second pops to the Inventory hub (Canvas 9 'Tap the current tab')."
+   ],
+   "states": [
+    "Loaded (drawn): card of rows + footer.",
+    "First load, loading more, load-more failed, refresh failed, offline, server error and the never-any-clients empty state: NOT drawn - see the 'Clients list: loading, paging, empty, offline and error' entry.",
+    "Searching / no match: see the Search entry.",
+    "Sheet open: scrim over this screen (the tab bar stays under the scrim: sheets open on the root navigator)."
+   ],
+   "motion": [
+    "Open: push from the right 300 ms ease; Orders moves left 30% and dims slightly (Canvas 9 'Push to a detail'). Board .a-push 300 ms cubic(0.2,0.8,0.2,1).",
+    "Back: 250 ms ease-in, finger-driven edge swipe; Android predictive back.",
+    "Rows arriving (first load and each page): FadeInRise 200 ms, 30 ms stagger, max six.",
+    "Delete: the row fades and its height closes in 250 ms ease-in, rows below slide up; the footer count updates in place.",
+    "Reduce Motion: push/back cross-fade 150 ms; rows appear at once; a deleted row just disappears (toast still shows)."
+   ],
+   "accessibility": [
+    "Region 'Clients'; large title is a header. Back 'Back to Orders'; + 'New client' (48 pt targets).",
+    "Each row is one button; board label '{name}, {masked phone}'. The bullets read badly ('bullet bullet bullet'): use 'Aline Uwase, phone ending 2145' (needs a string, gaps G7); a client without a phone reads just the name. Avatar and chevron are decorative.",
+    "Footer is plain text read after the list.",
+    "Largest text size: rows grow (min-height, no fixed height); names wrap; the masked phone wraps under the name rather than clip; the avatar stays 40 pt and top-aligns when the text column is taller.",
+    "Rows 68 pt (>= 48)."
+   ],
+   "endpoints": [
+    "GET /core/client?page={1-based}&size=20[&search={term}] (also accepts startDate, endDate (createdOn, ISO date) and businessName; unused, see gaps G17)",
+    "GET /access/resource/alias/scopes?alias=/orders/clients (READ / CREATE / UPDATE / DELETE)"
+   ],
+   "notes": [
+    "Entry point (owned by the Orders spec, recorded here for the link): Orders top bar right, a .wbtn white circle 48 x 48, radius 24, shadow 0 3px 10px rgba(16,24,40,0.12), icon 'group' 22 pt #09090B, aria-label 'Clients', pressed scale 0.95 (Main line 266; UmoCircleButton). Show it only with READ on /orders/clients. Orders is reached from the Inventory hub's first row and from Home's 'Open tabs' quick action, so Clients is always inside the Inventory tab stack.",
+    "Route suggestion: /inventory/orders/clients (child of the existing Routes.orders '/inventory/orders' in lib/core/router/app_router.dart), in the Inventory StatefulShellRoute branch so the tab bar keeps Inventory selected.",
+    "No date-range filter and no per-client Activity logs on the canvas, although the portal table has both (filter by date on createdOn; 'view_activity_logs' button per row). The canvas leaves them out; do not add them (gaps G17).",
+    "The portal's TIN column shows the EMAIL (ClientsUserView.tsx: the tin cell reads row.getValue('email')); Canvas 3 Specs lists this under 'Portal behaviours not copied'. The app shows the real tin in the Client sheet.",
+    "The list never shows email, TIN or address; they live in the Client sheet (board)."
+   ]
+  },
+  {
+   "name": "Clients search and the no-match state",
+   "board": "Main.dc.html - search label line 333 (cq, onClientSearch), filter and sort line 964, no-match block lines 346-348 (sc-if noClients). No separate state board; render Main with props {\"tab\":\"open\",\"screen\":\"clients\"} and state {\"cq\":\"Kevin\"}.",
+   "purpose": "Find a client by name, phone, email or TIN, as the portal table's search box does (DataTable enableSearch -> ?search=).",
+   "stepsAndStates": [
+    "Empty query: full list.",
+    "Typing: board filters instantly on the device: a client matches when its name, phone, email or tin, lower-cased and with ALL whitespace removed, contains the query lower-cased with whitespace removed; matches are sorted A-Z; the footer counts the matches ('1 client' / '{n} clients').",
+    "App: the query is sent to the server as ?search= 300 ms after typing stops (Canvas 3 Specs 'Search · Typing' for Orders: 'Results 300 ms after typing stops (the portal fetches on every key), the query URL-encoded'), page 1, size 20. A new keystroke cancels the request in flight (CancelToken).",
+    "While the new results load the current rows stay, dimmed to 70% (AsyncBody/DimWhileLoading), then cross-fade (150 ms).",
+    "Phone-like queries (only digits, '+', spaces and hyphens): strip spaces and hyphens before sending, so '0788 452' finds the stored '0788452145' as the board's whitespace-insensitive match does (UI-only; the server's LIKE does not ignore spaces). Other queries are sent trimmed as typed (see gaps G3).",
+    "No match: the card and footer are replaced by the no-match block, the query stays in the field.",
+    "'Clear search' (or emptying the field) -> the full list again (page 1 refetched).",
+    "Keyboard Search key (enterkeyhint search) -> closes the keyboard and searches at once (skips the debounce)."
+   ],
+   "copy": [
+    "Placeholder / label: Search name, phone, email or TIN",
+    "No-match title: No clients match “{query}”   (curly quotes, the query as typed, trimmed; sample 'No clients match “Kevin”')",
+    "No-match button: Clear search",
+    "Footer while searching: '{n} clients' / '1 client' (total of the matches)"
+   ],
+   "layout": [
+    "Search field: shared.searchField (44 pt, radius 12, white, soft shadow, search 22 #71717A, 17 pt text).",
+    "No-match block (not in a card, unlike the Orders empty card): margin-top 32 (plus the column's 16 gap, so 48 pt under the search), column, centred, gap 10, text centred. Icon 'person_search' 44 pt #A1A1AA (decorative); title 20/25 weight 600 #09090B (wraps); button height 44, radius 22, fill #EFF6FF, text #1D4ED8 15 pt weight 600, padding 0 18, no icon.",
+    "No body line under the title (the Orders no-results card has one explaining what search covers; Clients does not)."
+   ],
+   "fields": [
+    "Search: single line, TextInputType.text, textInputAction search, autocorrect off, no capitalisation, no max length. Value kept while the Client sheet or form is open; reset to empty each time Clients is opened (openClients sets cq '')."
+   ],
+   "dataBindings": [
+    "search param -> ClientRepository paged query (findAllByBusinessIdInAndFilters with Pageable): LOWER(name) / LOWER(phone) / LOWER(email) / LOWER(tin) LIKE %term%, plus isDeleted = false. NOTE the UNPAGED variant (no page/size) leaves email out of the search: always send page and size.",
+    "Footer count: pagination.totalElements of the search response."
+   ],
+   "interactions": [
+    "Type -> debounce 300 ms -> fetch; Search key -> fetch now and dismiss the keyboard.",
+    "Clear search button -> empties the field, refetches page 1, keeps the keyboard closed.",
+    "Scrolling the results closes the keyboard."
+   ],
+   "states": [
+    "Results / no match as above.",
+    "Search request fails with rows on screen: the rows stay and an InlineNotice with Try again sits above the card (AsyncBody notice). Without rows: the offline / error card (see the states entry).",
+    "Search while a later page is loading: the paging request is cancelled; the list restarts at page 1."
+   ],
+   "motion": [
+    "Results cross-fade 150 ms after the debounce; the no-match block fades in (Canvas 9 'Search results'). Reduce Motion: instant."
+   ],
+   "accessibility": [
+    "The field is labelled by its placeholder text ('Search name, phone, email or TIN').",
+    "When results change, announce the count politely ('6 clients' or the no-match title) so screen-reader users know the list updated.",
+    "Clear search is a 44 pt pill; give it a 48 pt hit area.",
+    "Largest text: the no-match title wraps, the button grows in height."
+   ],
+   "endpoints": [
+    "GET /core/client?page=1&size=20&search={term} (Dio URL-encodes; the portal does not)"
+   ],
+   "notes": [
+    "The board's Clients search has NO clear (x) button inside the field, while the Orders search shows one (filled 'cancel' 20 pt #71717A in a 36 pt button, label 'Clear search') when the query is not empty (see gaps G15)."
+   ]
+  },
+  {
+   "name": "Clients list: loading, paging, empty, offline and error (not drawn on the canvas)",
+   "board": "None for Clients. Patterns from the same Main.dc.html for the Orders list: isLoading skeleton (from line 212), isOffline card (from line 225), isEmpty card (from line 234), loadingMore row (line 253); Canvas 9 'First load', 'Pull to refresh', Loading.dc.html; M2 widgets (Skeleton, AsyncBody, ErrorStateView, PagedList, InlineNotice).",
+   "purpose": "Give the Clients screen the same online-only states as Orders so a slow, failed or empty load never shows stale or invented data.",
+   "stepsAndStates": [
+    "First load (no data yet): title and search stay; in place of the card a skeleton card of 6 rows, each 68 tall: a 40 pt circle block + two bars (14 tall at 55% width, 12 tall at 40%), #E4E4E7, radius 6, full-width separators; pulse 1.2 s; role status 'Loading clients'. Search typing is allowed meanwhile.",
+    "Loading more (scrolled near the end, pagination.last false): 'Loading more' row under the card (16 pt ring spinner #DBEAFE / #1D4ED8 + 13/18 #52525B text, centred, gap 8; board line 253); the footer is hidden until the last page.",
+    "Load-more failed: PagedList's 'Couldn’t load more.' + Retry (InlineRetry) under the card; the loaded rows stay.",
+    "Refresh / search failed with rows on screen: rows stay; InlineNotice (danger, radius 12, padding 12 16) with Try again 16 pt above the card.",
+    "Offline on first load: one white card (Orders' ListOffline look: padding 28 24, centred, gap 12; 'wifi_off' 40 #52525B; title 'No internet connection' 20/25 600; body 15/20 #52525B; 'Try again' 48 pt radius 14 #2563EB white 15/600 padding 0 20, 8 pt lower). ErrorStateView(variant: home) with offline copy. Body copy for Clients is not on the canvas (stringsNeeded).",
+    "Server error on first load (not offline): same card with 'Couldn’t load this' / 'The server didn’t answer. Nothing was changed.' (existing errorTitle / errorBody) and Try again.",
+    "Empty with no search (the business has no clients at all): practically never, because every business gets a system 'Walk In Customer' at creation (db/migration V1/V10/V12 trigger). If it happens: Orders' empty card look (padding 32 24, 'group' 44 #A1A1AA, title 20/25 600, optional tinted 44 pt 'New client' button only with CREATE). Copy not on the canvas (stringsNeeded).",
+    "Business switched while Clients is open (from Home's switcher in another tab or Settings): the list is business-scoped, so it reloads page 1 with the skeleton; an open Client sheet, form or passcode sheet for the old business closes without saving (its PUT/DELETE would answer 403 'You don't have access to this client').",
+    "Without READ on /orders/clients (scopes changed or business switched): pop back to Orders and hide the people button."
+   ],
+   "copy": [
+    "Loading status (a11y only): Loading clients (new)",
+    "Loading more (existing listLoadingMore): Loading more",
+    "Load more failed (existing listLoadMoreFailed / retry): Couldn’t load more. · Retry",
+    "Offline title (existing noConnectionTitle): No internet connection",
+    "Offline body (new, modelled on Orders' 'Orders need a connection. Nothing is kept on this phone, so you never act on old figures.'): needs owner copy, e.g. 'Clients need a connection. Nothing is kept on this phone.'",
+    "Error (existing errorTitle / errorBody): Couldn’t load this · The server didn’t answer. Nothing was changed.",
+    "Button (existing tryAgain): Try again",
+    "Empty (new, needs owner copy): e.g. title 'No clients yet', button 'New client'"
+   ],
+   "layout": [
+    "All state cards sit where the list card sits (16 pt under the search), full width inside the 16 pt gutters; title and search stay visible.",
+    "Skeleton rows mirror the real row geometry so nothing jumps when rows arrive."
+   ],
+   "fields": [
+    "None."
+   ],
+   "dataBindings": [
+    "Offline vs error: isOfflineError (real connection failures) -> offline copy; anything else -> error copy (ErrorStateView rule).",
+    "Paging state: PagedItems<Client>{items, nextPage, hasMore (= !pagination.last), total (= totalElements), loadingMore, loadMoreError}; append() drops rows already shown (a row can move pages when a client is added while scrolling)."
+   ],
+   "interactions": [
+    "Try again -> refetch page 1 with the current search; pull to refresh works in every state.",
+    "Retry (load more) -> refetch the failed page only."
+   ],
+   "states": [
+    "As listed in stepsAndStates."
+   ],
+   "motion": [
+    "Skeleton pulse 1.2 s (still under Reduce Motion); real rows FadeInRise.",
+    "State cards fade in 150 ms; error cards are announced (liveRegion)."
+   ],
+   "accessibility": [
+    "Skeleton exposes one status node 'Loading clients'; the blocks are hidden.",
+    "Offline / error / empty cards: title is a header, body its own line, the action a separate 48 pt button (StateCard).",
+    "'Loading more' is a polite status."
+   ],
+   "endpoints": [
+    "GET /core/client?page={n}&size=20[&search=]"
+   ],
+   "notes": [
+    "Nothing is cached for display (online only): leaving Clients and coming back refetches page 1."
+   ]
+  },
+  {
+   "name": "Client sheet (client details)",
+   "board": "Main.dc.html - sc-if isClient (lines 561-575), values clv (line 966), editClient / askDeleteClient (lines 1041-1042). Canvas state board SheetClient.dc.html, title 'Client' (page 'Lists, sheets and screens', x 2838 y 2544): <dc-import name=\"Main\" tab=\"open\" open-sheet=\"client\"> (screen 'clients' underneath, clientId 'c1' = Aline Uwase).",
+   "purpose": "Everything the portal's table row shows for one client (phone, TIN, email, address) plus its row actions (edit, delete), as a sheet over the list. Canvas 3 Specs 'Client sheet': 'Phone, TIN, Email, Address (“Not added” when empty), Edit client, Delete client.'",
+   "stepsAndStates": [
+    "Open: row tap -> grey sheet rises over Clients with the scrim.",
+    "Default (Aline Uwase): Phone '0788 452 145' · TIN 'Not added' · Email 'aline.uwase@gmail.com' · Address 'Kimihurura, Kigali'; 'Edit client'; 'Delete client'.",
+    "Sparse client (Olivier Nshuti, clientId c3): Phone '0738 190 276', TIN / Email / Address 'Not added' in #71717A.",
+    "Edit client -> this sheet is replaced by the client form in 'edit' mode, prefilled, keyboard closed (cfFocus null). Saving there returns to THIS sheet with the new values and the toast 'Saved changes to {name}.'.",
+    "Delete client -> this sheet is replaced by the passcode sheet (see the Delete entry). Cancel there brings this sheet back.",
+    "System-generated client ('Walk In Customer'): the details card only; no Edit, no Delete; the sheet ends 34 pt under the card (not drawn; Specs: 'System-generated clients have no Edit or Delete').",
+    "Without UPDATE: no Edit button. Without DELETE: no Delete link. With neither: as for system-generated.",
+    "Close (X), scrim tap, swipe down or Back -> back to the list."
+   ],
+   "copy": [
+    "Sheet title and dialog label: {client name}   (sample 'Aline Uwase')",
+    "Row labels: Phone · TIN · Email · Address",
+    "Empty value: Not added",
+    "Button: Edit client (icon 'edit')",
+    "Destructive link: Delete client (icon 'delete')",
+    "Close button label: Close"
+   ],
+   "layout": [
+    "Grey sheet (.sheet.grey, #EEF1F9) per shared.sheet: grabber 20, header 52 (title = name, close X), body, bottom area.",
+    "Header title: 20/25 600 #09090B. The board clips it to one line with an ellipsis (.stitle nowrap); the app WRAPS it (names are never truncated) and the header grows.",
+    "Body: padding 0 16 (no top padding: the card starts right under the header), column, gap 16.",
+    "Details card (shared.card): four key-value rows (.kv): horizontal, align top, space-between, gap 16, padding 13 16, 17/22; label #52525B, flex-shrink 0; value right-aligned, min-width 0, wraps (long emails / addresses wrap onto more lines, right-aligned), colour #09090B, or #71717A for 'Not added'; tabular figures. Separator 1 pt #E4E4E7 on top of rows 2-4, full card width. Row height 48 for one line.",
+    "Edit client: secondary button (.btn.sec) full width, height 56, radius 16, white, text #1D4ED8 17/600, inset 0 0 0 1px #E4E4E7, leading 'edit' 22 pt, gap 8 (UmoButton kind secondary, size regular).",
+    "Bottom area: padding 8 16 34 16, centred: 'Delete client' text button height 48, padding 0 16, transparent, 'delete' 22 pt + label, gap 8, #B91C1C 17 pt weight 500 (UmoDestructiveLink).",
+    "Height (board, all actions): 20 + 52 + 4 x 48 + 16 + 56 + 8 + 48 + 34 = 426 pt; top of the sheet at about y 426 on the 852 board.",
+    "Without any action: 20 + 52 + card + 34."
+   ],
+   "fields": [
+    "None (read-only)."
+   ],
+   "dataBindings": [
+    "From the tapped row's ClientResponse (no GET /core/client/{id}; the list already carries every field). After an edit, the PUT response replaces it.",
+    "Title: name.",
+    "Phone: fmtPhone(phone) = 4-3-3 groups for a 10-digit stored number ('0788452145' -> '0788 452 145'); other formats (e.g. '+250788452145') shown as stored. Absent -> 'Not added'.",
+    "TIN, Email, Address: the stored strings; absent or empty -> 'Not added' (the board treats '' as empty too; the portal's form sends '' for untouched optional fields, so both occur).",
+    "Edit visible: !systemGenerated && UPDATE on /orders/clients. Delete visible: !systemGenerated && DELETE on /orders/clients."
+   ],
+   "interactions": [
+    "Edit client -> light impact; close this sheet (250 ms) then open the form sheet (350 ms) - never stacked.",
+    "Delete client -> close this sheet, open the passcode sheet.",
+    "No row is tappable (no call / mail actions on the canvas)."
+   ],
+   "states": [
+    "The sheet has no loading state (data from the row).",
+    "If the client was deleted or edited elsewhere, the next action fails (404 / 403) and that flow shows it (see the form and delete entries); the list then refreshes."
+   ],
+   "motion": [
+    "Open: scrim 250 ms, sheet rises 350 ms ease; close 250 ms ease-in; Reduce Motion fade 150 ms.",
+    "Returning from Edit with new values: values change in place (no animation); toast rises."
+   ],
+   "accessibility": [
+    "Dialog labelled with the client name; Close 48 pt.",
+    "Each detail row reads as one line: 'Phone, 0788 452 145'; 'TIN, Not added'. Read phone digits in groups (the visible spacing).",
+    "Edit client 56 pt and Delete client 48 pt are buttons with their visible labels; icons decorative.",
+    "Largest text: labels and values stack (umoLargeText: value under the label, left-aligned) instead of squeezing; the title wraps."
+   ],
+   "endpoints": [
+    "None to open. Edit: PUT /core/client/{id}. Delete: POST /auth/passcode/verify/{userId} then DELETE /core/client/{id}."
+   ],
+   "notes": [
+    "Grey surface with a white card matches the other Canvas 3 detail sheets (Open tab details, Receipt)."
+   ]
+  },
+  {
+   "name": "New client / Edit client form sheet",
+   "board": "Main.dc.html - sc-if isClientForm (lines 577-596), values cf and validation errs (lines 968-985), saveClient (lines 1044-1049), newClient / editClient (lines 1039, 1041). Canvas state board SheetClientForm.dc.html, title 'New client' (page 'Lists, sheets and screens', x 3311 y 2544): <dc-import name=\"Main\" tab=\"open\" open-sheet=\"clientForm\"> with cf {name 'Mutesi', phone '0788 452 1'} and focus on Phone (striped 291 pt 'System keyboard · Phone pad · Next' stand-in).",
+   "purpose": "Add a client or change one, with the portal's fields (AddClientForm: name, phone, TIN, email, address). Canvas 3 Specs 'Form': 'Onboarding-style fields: Name (person), Phone number (smartphone, phone pad), TIN (optional), Email (optional, email keyboard), Address (optional). Errors on save ... POST or PUT /core/client {name, phone, email, address, tin}; spaces and hyphens stripped from the phone.'",
+   "stepsAndStates": [
+    "New (from + on Clients): empty fields, title 'New client', button 'Add client', the keyboard opens on Name (cfFocus 'name').",
+    "Edit (from the Client sheet): fields prefilled from the client, title 'Edit client', button 'Save changes', keyboard closed (cfFocus null).",
+    "Focusing a field raises the sheet above the keyboard (board: sheet bottom 291) and tightens the footer's bottom padding from 34 to 12; blur (tap outside, drag, Done) lowers it again (board waits 180 ms before dropping focus so focus can move between fields).",
+    "Typing: Phone keeps only digits, '+', spaces and hyphens as typed (others are dropped); a stored digits-only phone shows grouped 4-3-3 ('0788 452 145'). No errors show before the first save attempt.",
+    "Tap the button with errors: all invalid fields turn red with their message under them (cfTried true); the keyboard closes; error haptic once. From then on errors update as the user types (board recomputes errs on every render).",
+    "Tap the button when valid: the button shows the spinner (keeps its size, ignores repeat taps; not drawn - Canvas 9 'Saving'), then POST (new) or PUT (edit).",
+    "New saved: the sheet closes back to the list (not to a Client sheet), toast 'Added {name} to your clients.', page 1 reloads so the client appears at the top (newest first).",
+    "Edit saved: the form is replaced by the Client sheet for that client showing the saved values, toast 'Saved changes to {name}.', the row updates in place.",
+    "Duplicate phone (server 409 'Client with phone {phone} already exists'): the Phone field turns red with 'A client with {phone formatted} already exists.'; nothing saved; keyboard stays closed. Board checks this on the device against its sample list; the app relies on the server (no extra lookup).",
+    "Close (X), scrim, swipe down or Back with no changes -> closes to the list (board closeSheet sets sheet null, even in edit mode). With typed changes -> the discard action sheet first (shared.sheet rule).",
+    "Network failure, 403, 404 or 500 while saving: not drawn - see states."
+   ],
+   "copy": [
+    "Titles / dialog labels: New client · Edit client",
+    "Buttons: Add client · Save changes",
+    "Field labels: Name · Phone number · TIN (optional) · Email (optional) · Address (optional)",
+    "Placeholders (shown only while focused and empty): Aline Uwase · 0788 123 456 · 108 442 917 · name@example.com · Kimihurura, Kigali",
+    "Errors: Enter the client’s name. · Enter a phone number, like 0788 123 456. · Use digits only, like 0788 123 456. · Enter all 10 digits, like 0788 123 456. · A client with {phone} already exists. (sample 'A client with 0722 318 804 already exists.') · Check the email, like name@example.com.",
+    "Toasts: Added {name} to your clients. · Saved changes to {name}.",
+    "Discard prompt (existing keys): You have changes that aren't saved. · Discard changes · Keep editing",
+    "Saving label (not drawn; existing pattern): spinner only, or 'Saving' next to it"
+   ],
+   "layout": [
+    "White sheet per shared.sheet: grabber 20, header 52 (title + close), scrolling body, pinned footer.",
+    "Body (.scroll): flex 0 1 auto, padding 4 16 8 16, column, gap 12; each field is a column (field + optional error) with gap 6.",
+    "Field (.fld, the onboarding field): height 56, radius 16, padding 0 16, gap 10, fill rgba(255,255,255,0.3) (reads white on the white sheet), border inset 0 0 0 1px #71717A; focused fill rgba(255,255,255,0.85) with no ring; error inset 2 px #B91C1C (also while focused). Leading icon 20 pt #71717A (red with an error), width 20, centred. Floating label inside: 17/22 400 #52525B at top 17 when empty; 12/16 600 at top 8 when focused or filled (150 ms ease); red with an error; one line with ellipsis. Input: 17/24 weight 500 #09090B, bottom 8. Placeholder 17/400 #71717A, visible only while focused and empty.",
+    "Field icons: Name 'person' · Phone 'smartphone' · TIN 'badge' · Email 'mail' · Address 'location_on'.",
+    "Error line (.help.err, role alert): flex row, gap 6, padding 0 4, 13/18 weight 500 #B91C1C, leading 'error' 16 pt (line-height 18); wraps.",
+    "Footer: padding 12 16 34 16 (12 16 12 16 while the keyboard is up), never scrolls; primary button full width, height 56, radius 16, #2563EB, white 17/600; pressed #1D4ED8 + scale 0.97. Always enabled (validation runs on tap).",
+    "Height (new, no errors, no keyboard): 20 + 52 + 4 + 5 x 56 + 4 x 12 + 8 + 12 + 56 + 34 = 514 pt. With errors each adds 6 + 18 pt; past screen - 64 the body scrolls and the footer stays pinned.",
+    "Keyboard: the sheet sits on top of the keyboard (rises with it); the focused field scrolls clear (Canvas 9 'Keyboard')."
+   ],
+   "fields": [
+    "Name - required. TextInputType.name, TextCapitalization.words, autofill name, action Next. Valid when trim() is not empty, else 'Enter the client’s name.' Sent trimmed.",
+    "Phone number - required (portal and canvas; the server accepts none). TextInputType.phone (phone pad), autofill telephoneNumber, action Next, tabular figures. Input filter keeps [0-9+ space -] (board onInput replace(/[^\\d+\\s-]/g,'')). digits = value with spaces and hyphens removed. Rules in order: empty -> 'Enter a phone number, like 0788 123 456.'; not /^\\+?\\d+$/ -> 'Use digits only, like 0788 123 456.'; fewer than 10 characters -> 'Enter all 10 digits, like 0788 123 456.'; server 409 -> 'A client with {fmtPhone(digits)} already exists.' Display: a digits-only value is shown grouped 4-3-3. Sent: digits (portal sanitizePhone(countryCode + phone) with defaultCountryCode '' = the same).",
+    "TIN (optional) - inputmode numeric (TextInputType.number), autocomplete off, action Next, no validation, no filter on the board (placeholder shows spaces '108 442 917'). Sent trimmed as typed.",
+    "Email (optional) - TextInputType.emailAddress, autocorrect and suggestions off, autofill email, action Next. When not empty it must match /^\\S+@\\S+\\.\\S+$/, else 'Check the email, like name@example.com.' (stricter than the server's @Email). Sent trimmed.",
+    "Address (optional) - TextInputType.streetAddress, sentences/words capitalisation, autofill fullStreetAddress, action Done (closes the keyboard; it does not save). Sent trimmed."
+   ],
+   "dataBindings": [
+    "Create: POST /core/client body {name, phone, email?, address?, tin?} -> 200 {message 'Client created successfully', data: ClientResponse}. The server takes the business from the active business.",
+    "Update: PUT /core/client/{id} (the Specs row says 'PUT /core/client'; the real path carries the id) body {name, phone, email?, address?, tin?} -> 200 {message 'Client updated successfully', data: ClientResponse}. The server overwrites ALL five fields, so an emptied optional field clears it.",
+    "Empty optional fields: send them absent/null (the portal sends ''). Both end up 'Not added' in the app; null keeps the database clean. The server turns a blank phone into null itself.",
+    "Edit prefill: the row's ClientResponse (the portal re-reads GET /core/client/{id} first; not needed here).",
+    "Server validation (400, first message only): 'Name is required' -> Name error 'Enter the client’s name.'; 'Email should be valid' -> Email error 'Check the email, like name@example.com.'.",
+    "409 'Client with phone {phone} already exists' (ConflictException) -> Phone error with the typed phone formatted. NOTE: the unique constraint uq_client_business_phone also counts DELETED clients (ClientRepository comment: 'Deleted clients count: their number stays taken'), so re-adding a deleted client's phone is refused with the same message (gaps G10).",
+    "403 'This record is system-generated and cannot be modified' / 'You don't have access to this client' and 404 'Client with identifier ... does not exist in our system': inline notice (see states); the list refreshes when the sheet closes."
+   ],
+   "interactions": [
+    "Next on the keyboard moves Name -> Phone -> TIN -> Email -> Address; Done on Address closes the keyboard.",
+    "Tap a field anywhere (icon, label) focuses it (BigInputField).",
+    "Add client / Save changes -> light impact, validate, then save.",
+    "Close / scrim / swipe / Back -> discard prompt if anything differs from the starting values, else close."
+   ],
+   "states": [
+    "Clean (drawn), focused with keyboard (drawn: Phone), errors after a save attempt (drawn by the board logic), duplicate phone (board logic), edit prefilled (board logic).",
+    "Saving (not drawn): button spinner, fields read-only, close still allowed (cancels nothing server-side; the result is ignored if the sheet is gone).",
+    "Offline while saving (not drawn): InlineNotice danger above the footer, inside the body's end: lead 'Not saved yet.' + 'Nothing you typed was lost. Check your connection and try again.' (existing setupSaveFailedLead / setupSaveFailedBody); the button is ready again; error haptic.",
+    "Other server failure (500, unknown 4xx): the same notice with the server message as body (core messages are English; map known ones, show unknown as sent - M2 critic point 23).",
+    "404 / 403 on edit (client deleted elsewhere, business switched): notice with the mapped message; Close returns to the list, which reloads."
+   ],
+   "motion": [
+    "Open 350 ms rise (scrim 250 ms); in 'new' mode the keyboard opens with the first field and the sheet rides up with it (~250 ms, system).",
+    "Inline errors: border to red and message slide down 4 pt + fade in, 150 ms; fields never shake (Canvas 9). Error haptic once per failed save.",
+    "Saving: label -> spinner 150 ms.",
+    "Close 250 ms ease-in; on edit-saved the Client sheet then rises (350 ms).",
+    "Reduce Motion: fades only."
+   ],
+   "accessibility": [
+    "Dialog labelled 'New client' / 'Edit client'.",
+    "Each field is labelled by its visible label ('TIN (optional)'); an error is announced (role alert) and also set as the field's error text.",
+    "Fields 56 pt; button 56 pt; Close 48 pt.",
+    "After a failed save, focus moves to the first invalid field's error so screen-reader users hear it.",
+    "Largest text: labels may need two lines - let the field grow (min-height 56) rather than ellipsize at large sizes; error lines wrap."
+   ],
+   "endpoints": [
+    "POST /core/client",
+    "PUT /core/client/{id}"
+   ],
+   "notes": [
+    "The phone rule (10 characters minimum, digits with an optional leading +) is the canvas's; the portal only requires something matching /^[+]?[\\d\\s-]+$/. '+250788452145' passes both; a 9-digit '788452145' fails the canvas rule (gaps G18).",
+    "The portal form also offers nothing more (its countryCode state is never shown and defaults to ''), so the app adds no country picker."
+   ]
+  },
+  {
+   "name": "Delete client: passcode confirm",
+   "board": "Main.dc.html - sc-if isPasscode (lines 513-532) with pcFor 'deleteClient': pcTitle / pcSub (lines 944-946), pcBusyText 'Deleting' (line 1033), cancelPasscode (line 1034), pressPc deleteClient branch (lines 1068-1071). No state board; render Main with props {\"tab\":\"open\",\"openSheet\":\"client\"} and state {\"sheet\":\"passcode\",\"pcFor\":\"deleteClient\",\"pc\":\"\",\"clientId\":\"c1\"}. Prototype passcode 2580.",
+   "purpose": "Confirm a client delete with the user's 4-digit POS passcode, as the portal does (ClientsUserView: toggleModal() opens the global passcode modal; once isTruePassword, DELETE /core/client/{id}; toast 'client deleted successfully').",
+   "stepsAndStates": [
+    "Open: 'Delete client' in the Client sheet -> the Client sheet is replaced by the keypad sheet (askDeleteClient: sheet 'passcode', pcFor 'deleteClient', pc '', pcErr '').",
+    "Empty: title 'Delete {name}?', subtitle 'Their past sales keep their name. Enter your passcode to delete.', 4 hollow dots, empty error line, keypad, Cancel.",
+    "Typing: each digit fills the next dot (selection haptic, dot pop); a digit clears the error; Delete removes the last digit; presses after the 4th are ignored.",
+    "4th digit: after 220 ms (board 150 ms; app constant 220) keys disable and the busy row shows (16 pt ring spinner + label, 15/20 #52525B): POST /auth/passcode/verify/{userId} {passcode}.",
+    "Wrong: dots clear, row shakes, error haptic, red line 'Wrong passcode. Please try again.' (the board says 'Wrong passcode. Try again.'; M2 settled on the later wording, passcodeWrong). No try counter.",
+    "Right: DELETE /core/client/{id} with the busy label 'Deleting'; on success the sheet closes, success haptic, the row leaves the list, toast 'Deleted {name}.'.",
+    "Offline (verify or delete): dots clear without a shake; error line 'Umo needs a connection to check your passcode. Check Wi-Fi or mobile data.' (unlockNoConnectionBody) for the verify; for the DELETE a not-saved line (stringsNeeded). Nothing deleted.",
+    "Delete refused (403 system-generated / no access, 404 already deleted): the sheet stays, the error line shows the mapped message, dots clear; 404 also removes the row when the sheet closes.",
+    "Cancel, swipe down, scrim or Back -> closes and the Client sheet comes back (board cancelPasscode -> sheet 'client'). Nothing deleted.",
+    "Forgot passcode? (NOT on Canvas 3; on the shared confirm sheet from Canvas 5 and M2's confirmWithPasscode onForgot): closes this sheet and opens Canvas 1's reset-passcode flow, then returns to Clients (see conflictsResolved)."
+   ],
+   "copy": [
+    "Dialog label: Confirm with your passcode (passcodeConfirmA11y)",
+    "Title: Delete {name}?   (sample 'Delete Aline Uwase?')",
+    "Subtitle: Their past sales keep their name. Enter your passcode to delete.",
+    "Dots a11y: {n} of 4 digits entered (authPasscodeDigitsEntered)",
+    "Delete key a11y: Delete last digit (authDeleteLastDigit)",
+    "Wrong: Wrong passcode. Please try again. (passcodeWrong)",
+    "Busy: Deleting   (board pcBusyText; while verifying the shared sheet says 'Checking your passcode', see gaps G11)",
+    "Links: Cancel (cancel) · Forgot passcode? (unlockForgotPasscode, see conflictsResolved)",
+    "Toast: Deleted {name}."
+   ],
+   "layout": [
+    "Header-less keypad sheet (showUmoKeypadSheet / PasscodeSheetContent): white, top corners 28, grabber stretched; column centred, padding 0 24 30 24, gap 14.",
+    "Title 22/28 700, letter-spacing -0.02em, centred, wraps (long names wrap, never truncated).",
+    "Subtitle 15/20 #52525B, centred, tabular, wraps.",
+    "Dots: gap 18, padding 6 0; 14 x 14, radius 7; filled #09090B with a 2 pt #09090B ring; empty transparent with a 2 pt #A1A1AA ring.",
+    "Error line: min-height 20, 15/20 #B91C1C, centred, polite live region. Busy row replaces/joins it: spinner 16 pt (2 pt ring #DBEAFE, top #1D4ED8) + label 15/20 #52525B, gap 8.",
+    "Keypad: grid 3 x 76, row gap 12, column gap 28; keys 76 x 76, radius 38, #F4F4F5, 28 pt 600 tabular; position 10 blank; delete key transparent with 'backspace' 28 pt.",
+    "Bottom: 'Cancel' 48 tall, transparent, #2563EB 17/600 (board: alone). With Forgot passcode?: 'Forgot passcode?' 17/500 + 'Cancel' 17/600, each 48 tall, gap 8 (M2 shared sheet)."
+   ],
+   "fields": [
+    "4-digit passcode on the custom keypad (no system keyboard)."
+   ],
+   "dataBindings": [
+    "userId for verify: the cached profile's userId (logged-in-user), as M2's _serverVerify does.",
+    "Name in the title and toast: the client's name.",
+    "Delete: DELETE /core/client/{id} -> 200 {message 'Client deleted successfully'}; soft delete (is_deleted true). Past sales keep the client's name because vouchers store partyName at sale time (Voucher.partyName column), so the subtitle is true for sales.",
+    "Refused deletes: 403 'This record is system-generated and cannot be deleted' (the button is hidden for these anyway), 403 'You don't have access to this client', 404 'Client with identifier ... does not exist in our system'."
+   ],
+   "interactions": [
+    "Digits / delete as above; Cancel returns to the Client sheet; Forgot passcode? hands off to the reset flow.",
+    "Build with showPasscodeSheet<bool>(title, subtitle, busyLabel: 'Deleting', onSubmit: verify then DELETE): wrong verify -> PasscodeCheck.wrong(); network -> PasscodeCheck.offline(); DELETE failure -> PasscodeCheck.failed(mapped message); success -> PasscodeCheck.accepted(true). This keeps the sheet open for delete errors like the board, which confirmWithPasscode (verify only, then the caller acts after the sheet closed) cannot."
+   ],
+   "states": [
+    "Empty, typing, wrong (drawn by logic: pcErr), busy 'Deleting' (pcBusy), success (closes), cancel (back to Client sheet). Offline and refused deletes not drawn."
+   ],
+   "motion": [
+    "Sheet replaces the Client sheet: Client sheet closes 250 ms, keypad sheet rises 350 ms.",
+    "Dot pop 250 ms spring; wrong shake 380 ms (Reduce Motion: no shake, dots clear + red message); success: sheet closes 250 ms ease-in, then the row leaves (250 ms) and the toast rises."
+   ],
+   "accessibility": [
+    "Dialog 'Confirm with your passcode'; the title is announced with the subtitle when the sheet opens.",
+    "Dots are one image node '{n} of 4 digits entered'; keys 76 pt; delete key 'Delete last digit'; Cancel 48 pt.",
+    "Error and busy lines are polite live regions; success is announced by the toast.",
+    "Largest text: title and subtitle wrap; keys keep 76 pt; the sheet scrolls if it passes screen - 64."
+   ],
+   "endpoints": [
+    "POST /auth/passcode/verify/{userId} {passcode}",
+    "DELETE /core/client/{id}"
+   ],
+   "notes": [
+    "The server does not check for unpaid credit sales or loans before deleting a client (portal parity); nothing on the canvas warns about it."
+   ]
+  }
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Tab bar on Clients",
+   "sources": "The board draws the Clients layer at z 4 over the tab bar (nav z 3), scroll bottom padding 48 - so no tab bar. Canvas 9 (29/11, later): 'Push to a detail ... The tab bar stays', 'only full-screen forms cover it'; decisions 29/11: Orders 'keeps the tab bar with Inventory selected'; M2 PushedScaffold: 'Drill-downs keep the tab bar (124 pt bottom room)'. Counter-precedent: M2 critic #21 let the board win for Settings (root navigator, no tab bar).",
+   "resolution": "Keep the tab bar with Inventory selected (Clients is a drill-down inside the Inventory stack, pushed from Orders which keeps it). PushedScaffold(tabBar: true): bottom padding 124; the toast stays at 104 as drawn. Flagged as gaps G1 so the orchestrator applies one rule to every M3 pushed screen (Sale and Clients)."
+  },
+  {
+   "topic": "Names truncated on the board",
+   "sources": "Row title .ot and sheet title .stitle use white-space nowrap + ellipsis vs CLAUDE.md product rule 'Names are never truncated'.",
+   "resolution": "Client names wrap everywhere (rows, Client sheet header, passcode title, toasts)."
+  },
+  {
+   "topic": "Wrong-passcode copy",
+   "sources": "Canvas 3 'Wrong passcode. Try again.' vs Canvases 5-8 and Canvas 9 'Wrong passcode. Please try again.' (M2 canvas-shared conflictsResolved).",
+   "resolution": "'Wrong passcode. Please try again.' (existing passcodeWrong)."
+  },
+  {
+   "topic": "Passcode settle delay",
+   "sources": "Board 150 ms vs M1/M2 220 ms ('as unlock', Canvas 9).",
+   "resolution": "220 ms (PasscodePad constant)."
+  },
+  {
+   "topic": "Forgot passcode? on the delete confirm",
+   "sources": "Canvas 3 draws Cancel only; the shared confirm sheet (Canvas 5 Vouchers delete, M2 canvas-shared passcodeSheet) has 'Forgot passcode?' + Cancel and M2 built it as an option (onForgot).",
+   "resolution": "Include 'Forgot passcode?' (later canvas, one shared sheet app-wide); flagged in gaps G11 in case the owner wants Canvas 3's Cancel-only look."
+  },
+  {
+   "topic": "Toast hold",
+   "sources": "Board showToast 2800 ms; Canvas 9 2.8 s.",
+   "resolution": "Agree: UmoMotion.toastHold 2.8 s."
+  },
+  {
+   "topic": "Sheet close circle",
+   "sources": "Canvas 3 .xbtn inner #E4E4E7; M2 settled #E4E4E7 app-wide.",
+   "resolution": "#E4E4E7 (no change)."
+  },
+  {
+   "topic": "Update endpoint path",
+   "sources": "Canvas 3 Specs: 'POST or PUT /core/client'; service: @PutMapping(\"/{id}\").",
+   "resolution": "PUT /core/client/{id}."
+  }
+ ],
+ "obsoleteBoards": [
+  {
+   "board": "design/umo-canvas3/project/SheetPasscode.dc.html",
+   "status": "DIFFERENT VARIANT",
+   "reason": "Titled 'Confirm with passcode' but renders the Receive payment confirm (pcFor 'receive', sale s1047, 'To receive RWF 5,500 from Aline Uwase by MoMo.'). The delete-client variant has no board; render Main with the state in this file's Delete entry."
+  },
+  {
+   "board": "design/umo-canvas3/project/Main.dc.html seedClients() and the device-side duplicate check",
+   "status": "PROTOTYPE DATA",
+   "reason": "Six sample clients and errs.phone's 'already exists' test against them stand in for GET /core/client and the server's 409. The app never checks duplicates itself."
+  },
+  {
+   "board": "design/umo-canvas3/project/Main.dc.html client form keyboard stand-in",
+   "status": "PROTOTYPE PLACEHOLDER",
+   "reason": "The striped 291 pt 'System keyboard · {kind} · Next' block (lines 593-595) only shows which keyboard each field asks for; the real system keyboard replaces it."
+  },
+  {
+   "board": "design/umo-canvas3/project/Main.dc.html .tbtn / .tbtn.bare classes",
+   "status": "LEGACY CSS",
+   "reason": "From the 'bare-then-circle' era (white icon on the blue header). On Clients only .tbtn (40 pt white circle) is used, for New client; the bare variant (line 42) is dead. See gaps G13 for the size."
+  },
+  {
+   "board": "design/umo-canvas3/project/Specs.dc.html 'Clients' rows",
+   "status": "PARTLY STALE",
+   "reason": "'sorted by name' cannot hold with the paged API (gaps G2); 'POST or PUT /core/client' lacks the {id} on PUT; '“A client with 0788 452 145 already exists.” (the server’s 409)' is right about the status but the board's own check is local."
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "topic": "Tab bar under Clients",
+   "issue": "Board hides it (Clients layer over the nav); Canvas 9 and the Orders decision keep it on drill-downs; M2 chose the board for Settings.",
+   "recommendation": "Keep the tab bar (Inventory selected) via PushedScaffold(tabBar: true) and use the same rule for the Sale screen. Confirm once for all M3 pushed screens."
+  },
+  {
+   "id": "G2",
+   "topic": "Sort order",
+   "issue": "Board and Specs sort A-Z. GET /core/client always returns createdOn DESC (no sort param) and pages; the portal shows that order. Sorting a paged list by name on the device would reorder rows as pages arrive. Fetching unpaged (no page/size) returns everything but its search drops email.",
+   "recommendation": "Show the API order (newest first) with infinite scroll, like the Orders lists ('one list in API order'); a new client lands at the top. Tell the owner the A-Z order needs a backend sort parameter."
+  },
+  {
+   "id": "G3",
+   "topic": "Search matching",
+   "issue": "Board ignores whitespace on both sides; the server's LIKE does not, so '0788 452' would miss '0788452145'.",
+   "recommendation": "For phone-like queries (only digits, +, spaces, hyphens) strip spaces and hyphens before sending; send everything else trimmed. Debounce 300 ms, cancel in-flight requests."
+  },
+  {
+   "id": "G4",
+   "topic": "Footer count",
+   "issue": "Board shows '{n} clients' under the card; Canvas 3 Specs for the order lists says the list 'simply ends after the last row: no count or total line under it (user's call)'.",
+   "recommendation": "Keep the Clients footer as drawn (from pagination.totalElements, a portal-backed count), shown only after the last page loads. Ask the owner whether Clients should match the order lists and drop it."
+  },
+  {
+   "id": "G5",
+   "topic": "Name truncation",
+   "issue": "Board ellipsizes the row name and the sheet title.",
+   "recommendation": "Wrap (product rule). Already in conflictsResolved."
+  },
+  {
+   "id": "G6",
+   "topic": "Clients without a phone (Walk In Customer)",
+   "issue": "Every business has a system-generated 'Walk In Customer' with no phone; POS-created clients may lack one too. The board always has a phone line and Edit/Delete.",
+   "recommendation": "Row: name only (keep the 40 pt avatar 'WI', min-height 64 so rows align). Sheet: all four rows 'Not added', no Edit/Delete for systemGenerated. Ask the owner whether the Walk In Customer should be listed at all (the portal lists it)."
+  },
+  {
+   "id": "G7",
+   "topic": "Masked phone: formats and screen readers",
+   "issue": "mask() assumes a 10-digit local number ('078•••2145'); '+250788452145' becomes '+25•••2145'. Screen readers read the bullets.",
+   "recommendation": "Mask 10-digit numbers as drawn; for '+' numbers keep the first 4 characters ('+250•••2145'); show numbers shorter than 8 as stored. Row label: '{name}, phone ending {last4}' (new string)."
+  },
+  {
+   "id": "G8",
+   "topic": "Loading, paging, offline, error, empty",
+   "issue": "None drawn for Clients.",
+   "recommendation": "Use the Orders patterns and M2 widgets as specified in the states entry; owner copy needed for the offline body and the empty state."
+  },
+  {
+   "id": "G9",
+   "topic": "Form saving and server failures",
+   "issue": "Board saves instantly; no saving, offline, 403/404/500 states.",
+   "recommendation": "UmoButton loading; InlineNotice with the existing setupSaveFailedLead/Body for offline; mapped server messages for 400/403/404/409 as in the form entry."
+  },
+  {
+   "id": "G10",
+   "topic": "Duplicate phone includes deleted clients",
+   "issue": "uq_client_business_phone (V8) and existsByPhoneAndBusinessId count soft-deleted clients, so a deleted client's phone can never be reused; the message 'A client with … already exists.' then points at a client nobody can see.",
+   "recommendation": "Keep the canvas copy; report to backend (service team) as a data issue. No app workaround."
+  },
+  {
+   "id": "G11",
+   "topic": "Delete confirm details",
+   "issue": "Canvas 3: Cancel only, busy 'Deleting' after the passcode is accepted. Shared sheet: Forgot passcode? + Cancel, one busyLabel for the whole submit ('Checking your passcode' by default).",
+   "recommendation": "Show Forgot passcode?. Run verify + DELETE in one onSubmit with busyLabel 'Deleting' (simplest), or let the sheet switch the label after verify ('Checking your passcode' -> 'Deleting') with a small extension of showPasscodeSheet. Owner to confirm the Forgot link here."
+  },
+  {
+   "id": "G12",
+   "topic": "Where Close goes from Edit client",
+   "issue": "Board: Close on the edit form returns to the list (sheet null), but Save returns to the Client sheet.",
+   "recommendation": "Follow the board. (Canvas 0's 'a picker inside a form sheet replaces it and returns' is about pickers, not this.)"
+  },
+  {
+   "id": "G13",
+   "topic": "New client button size",
+   "issue": "Canvas 3 .tbtn = 40 pt circle with a hairline ring shadow; Canvases 4-8 pushed-bar actions (.tbtn in inv/fin/adm css) = 44 pt with 0 3px 10px rgba(16,24,40,0.12); tab-root circles (UmoCircleButton) = 48 pt.",
+   "recommendation": "Use the later 44 pt pushed-bar action (one widget for every pushed screen in M3-M8) in a 48 pt target. If exact Canvas 3 fidelity is preferred, 40 pt with the ring shadow."
+  },
+  {
+   "id": "G14",
+   "topic": "Initials and avatar size",
+   "issue": "Board initials split on spaces AND hyphens, first two words, one word -> one letter ('JP', 'M'); initialsOf splits on whitespace only and gives two letters for one word ('JH'/'JH', 'MU'). InitialsAvatar(tone: profile, size: 40) sets 20*40/56 = 14.3 pt; the board uses 15 pt.",
+   "recommendation": "Match the board: a client initials helper (spaces and hyphens, first two words, one letter for one word) and a font-size override (15 pt 700) on InitialsAvatar, or a new AvatarTone.client (#DBEAFE / #1D4ED8, 40 pt, 15 pt)."
+  },
+  {
+   "id": "G15",
+   "topic": "Clear button in the search field",
+   "issue": "Orders' search shows a clear (x) button when filled; Clients' does not (only the no-match 'Clear search').",
+   "recommendation": "Use the one M3 search field with its clear button on Clients too (consistency, iOS habit); owner to confirm, as it is a small deviation."
+  },
+  {
+   "id": "G16",
+   "topic": "Large title collapse",
+   "issue": "Canvas 9 'Large title': on pushed lists the small title fades into the bar once the large title scrolls under it. The board has no small title; PushedScaffold does not do it yet.",
+   "recommendation": "If M3 adds it to PushedScaffold for Orders' pushed screens, Clients gets it for free ('Clients' 19/24 600 centred, 150 ms). Otherwise leave as drawn."
+  },
+  {
+   "id": "G17",
+   "topic": "Portal features left out",
+   "issue": "Portal /orders/clients also has a date-range filter on createdOn and a per-row Activity logs button (view_activity_logs).",
+   "recommendation": "Leave both out, as the approved canvas does (showing less than the portal is allowed). Mention to the owner in case Activity logs should come with Canvas 7's per-record logs."
+  },
+  {
+   "id": "G18",
+   "topic": "Phone rule stricter than the portal",
+   "issue": "Canvas requires at least 10 characters (digits with an optional leading +); the portal accepts any non-empty digits/+/spaces/hyphens; the server accepts none.",
+   "recommendation": "Keep the canvas rule (it is the approved copy). Existing short numbers from the portal still display; editing such a client forces a 10-digit phone."
+  },
+  {
+   "id": "G19",
+   "topic": "Business switch while Clients is open",
+   "issue": "Not covered by the canvas.",
+   "recommendation": "Key the list provider by the active business; on a switch reload page 1 with the skeleton and close any client sheet/form/passcode sheet (its record belongs to the old business)."
+  }
+ ],
+ "stringsNeeded": [
+  {
+   "key": "clientsTitle",
+   "en": "Clients",
+   "note": "title, region and the Orders people-button label"
+  },
+  {
+   "key": "clientsBackToOrders",
+   "en": "Back to Orders",
+   "note": "may already come from the Orders/Sale spec"
+  },
+  {
+   "key": "clientsNew",
+   "en": "New client",
+   "note": "+ button label; also the form title"
+  },
+  {
+   "key": "clientsSearchPlaceholder",
+   "en": "Search name, phone, email or TIN"
+  },
+  {
+   "key": "clientsCount",
+   "en": "{count, plural, =1{1 client} other{{count} clients}}",
+   "note": "footer; tabular"
+  },
+  {
+   "key": "clientsNoMatch",
+   "en": "No clients match “{query}”"
+  },
+  {
+   "key": "clientsClearSearch",
+   "en": "Clear search",
+   "note": "may already exist from the Orders search"
+  },
+  {
+   "key": "clientsRowLabel",
+   "en": "{name}, phone ending {last4}",
+   "note": "NEW (not on the canvas), replaces reading the bullets; gaps G7"
+  },
+  {
+   "key": "clientsLoading",
+   "en": "Loading clients",
+   "note": "skeleton status, NEW"
+  },
+  {
+   "key": "clientsOfflineBody",
+   "en": "Clients need a connection. Nothing is kept on this phone.",
+   "note": "NEW, owner to word; Orders' body says 'Orders need a connection. Nothing is kept on this phone, so you never act on old figures.'"
+  },
+  {
+   "key": "clientsEmptyTitle",
+   "en": "No clients yet",
+   "note": "NEW, owner to word; empty state practically unreachable (Walk In Customer)"
+  },
+  {
+   "key": "clientPhone",
+   "en": "Phone"
+  },
+  {
+   "key": "clientTin",
+   "en": "TIN"
+  },
+  {
+   "key": "clientEmail",
+   "en": "Email"
+  },
+  {
+   "key": "clientAddress",
+   "en": "Address"
+  },
+  {
+   "key": "clientNotAdded",
+   "en": "Not added"
+  },
+  {
+   "key": "clientEdit",
+   "en": "Edit client"
+  },
+  {
+   "key": "clientDelete",
+   "en": "Delete client"
+  },
+  {
+   "key": "clientFormNewTitle",
+   "en": "New client"
+  },
+  {
+   "key": "clientFormEditTitle",
+   "en": "Edit client"
+  },
+  {
+   "key": "clientFormAdd",
+   "en": "Add client"
+  },
+  {
+   "key": "clientFormSave",
+   "en": "Save changes"
+  },
+  {
+   "key": "clientFieldName",
+   "en": "Name"
+  },
+  {
+   "key": "clientFieldPhone",
+   "en": "Phone number",
+   "note": "existing authPhoneLabel has the same English"
+  },
+  {
+   "key": "clientFieldTin",
+   "en": "TIN (optional)"
+  },
+  {
+   "key": "clientFieldEmail",
+   "en": "Email (optional)"
+  },
+  {
+   "key": "clientFieldAddress",
+   "en": "Address (optional)"
+  },
+  {
+   "key": "clientPhNamePlaceholder",
+   "en": "Aline Uwase"
+  },
+  {
+   "key": "clientPhPhonePlaceholder",
+   "en": "0788 123 456"
+  },
+  {
+   "key": "clientPhTinPlaceholder",
+   "en": "108 442 917"
+  },
+  {
+   "key": "clientPhEmailPlaceholder",
+   "en": "name@example.com"
+  },
+  {
+   "key": "clientPhAddressPlaceholder",
+   "en": "Kimihurura, Kigali"
+  },
+  {
+   "key": "clientErrName",
+   "en": "Enter the client’s name."
+  },
+  {
+   "key": "clientErrPhoneEmpty",
+   "en": "Enter a phone number, like 0788 123 456."
+  },
+  {
+   "key": "clientErrPhoneDigits",
+   "en": "Use digits only, like 0788 123 456."
+  },
+  {
+   "key": "clientErrPhoneShort",
+   "en": "Enter all 10 digits, like 0788 123 456."
+  },
+  {
+   "key": "clientErrPhoneTaken",
+   "en": "A client with {phone} already exists."
+  },
+  {
+   "key": "clientErrEmail",
+   "en": "Check the email, like name@example.com."
+  },
+  {
+   "key": "clientAddedToast",
+   "en": "Added {name} to your clients."
+  },
+  {
+   "key": "clientSavedToast",
+   "en": "Saved changes to {name}."
+  },
+  {
+   "key": "clientDeletedToast",
+   "en": "Deleted {name}."
+  },
+  {
+   "key": "clientDeleteTitle",
+   "en": "Delete {name}?"
+  },
+  {
+   "key": "clientDeleteBody",
+   "en": "Their past sales keep their name. Enter your passcode to delete."
+  },
+  {
+   "key": "clientDeleting",
+   "en": "Deleting"
+  },
+  {
+   "key": "clientDeleteOffline",
+   "en": "No internet connection. The client isn't deleted.",
+   "note": "NEW, owner to word (DELETE failed offline after the passcode was accepted)"
+  },
+  {
+   "key": "clientGone",
+   "en": "This client was deleted on another device.",
+   "note": "NEW, owner to word (404 on edit/delete)"
+  },
+  {
+   "key": "existing",
+   "en": "Reuse: close, cancel, tryAgain, retry, noConnectionTitle, errorTitle, errorBody, listLoadingMore, listLoadMoreFailed, passcodeWrong, unlockNoConnectionBody, unlockForgotPasscode, authPasscodeDigitsEntered, authDeleteLastDigit, passcodeConfirmA11y, discardPrompt, discardChanges, keepEditing, setupSaveFailedLead, setupSaveFailedBody",
+   "note": "already in lib/core/l10n/arb/app_en.arb on origin/main (9d098d9)"
+  }
+ ],
+ "reuse": [
+  "lib/core/widgets/scaffolds.dart PushedScaffold - title 'Clients', backLabel 'Back to Orders', actions [the + button], spacing 16 (board gap; default pushedBlock is 20), tabBar true (G1). Needs pull to refresh and a lazily built list (PagedList) inside it, or a sliver variant, since it builds a plain ListView of blocks.",
+  "lib/core/widgets/umo_page.dart UmoPage (inside PushedScaffold) - page colour + two shapes.",
+  "lib/core/widgets/top_bar.dart UmoBackButton ('Back to Orders'); UmoCircleButton for the Orders people button (48 pt, 'group'); a 44 pt pushed-bar action for + (G13).",
+  "lib/core/widgets/paged_list.dart PagedItems / PagedList (loadAheadRows 5, separated full-width lines, LoadingMoreRow, InlineRetry 'Couldn’t load more.').",
+  "lib/core/api/list_params.dart ListParams(page, size 20, search) + Paged<T> (lib/core/api/paged.dart) for GET /core/client.",
+  "lib/core/widgets/async_body.dart AsyncBody / DimWhileLoading (keep rows while a search or refresh loads; notice on refresh failure).",
+  "lib/core/widgets/state_views.dart Skeleton, FadeInRise, StateCard, ErrorStateView (variant home) for first-load, offline, error and empty.",
+  "lib/core/widgets/inline_notice.dart InlineNotice (refresh failure above the list; save failure in the form).",
+  "lib/core/widgets/rows.dart UmoListRow (or a client row built on Pressable): leading avatar, title weight 500 (titleWeight w500), subtitle = masked phone, chevron, minHeight 68/64; DividedRows inside the card.",
+  "lib/core/widgets/avatar.dart InitialsAvatar - tone profile colours (#DBEAFE / #1D4ED8) at 40 pt, but needs 15 pt text and the board's initials rule (G14).",
+  "lib/core/widgets/umo_sheet.dart showUmoSheet (grey: true for the Client sheet; header title = name; footer slot for the form's button, rides up with the keyboard) and showUmoKeypadSheet via passcode_sheet.dart.",
+  "lib/core/widgets/passcode/passcode_sheet.dart showPasscodeSheet<bool> (+ PasscodeCheck.accepted/wrong/offline/failed) for verify + DELETE with busyLabel 'Deleting'; onForgot to the reset-passcode flow (M1 reset_passcode_sheet / Unlock).",
+  "lib/core/widgets/umo_button.dart UmoButton (primary 'Add client'/'Save changes' with loading; secondary 'Edit client' with icon edit; tinted 'Clear search' needs size 44 / radius 22 - closest UmoButtonSize.compact is 40/20), UmoDestructiveLink ('Delete client'), UmoTextButton (Cancel / Forgot passcode?).",
+  "lib/core/widgets/umo_alert.dart showUmoDiscardPrompt for dismissing a changed form.",
+  "lib/core/widgets/toast.dart showUmoToast (default bottom 104 above the tab bar).",
+  "lib/features/auth/presentation/widgets/big_input_field.dart BigInputField (label, icon, placeholder, keyboardType, textInputAction, autofillHints, inputFormatters, textCapitalization, hasError, tabularFigures) for the five fields - it draws a #64748B border vs the board's #71717A; M2's Change password reused it as is. guidance_line.dart for the red error lines if its look matches .help.err (13/18 500 #B91C1C, error 16).",
+  "lib/core/permissions/permissions_providers.dart routeScopesProvider('/orders/clients') + Can(route, scope) for READ/CREATE/UPDATE/DELETE; menu_resource.dart Scope constants.",
+  "lib/core/exception/api_exception.dart ConflictException (409 duplicate phone), ValidationException/BadRequestException (400), ForbiddenException (403), NotFoundException (404), NetworkException (offline).",
+  "lib/features/auth/data/auth_repository.dart verifyPasscode(userId, passcode) (used by passcode_sheet's _serverVerify).",
+  "lib/core/router/app_router.dart Routes.orders '/inventory/orders' -> add 'clients' child in the Inventory branch.",
+  "lib/core/theme haptics.dart (UmoHaptic light/selection/error/success/warning), motion.dart (UmoMotion tokens, reduced()).",
+  "New in M3 (not on main): a clients feature (Client model with systemGenerated fallback decode, ClientsRepository with GET/POST/PUT/DELETE requests, a business-keyed paged notifier), the shared M3 search field (from the Orders spec), phone helpers (mask, 4-3-3 format, digits) unless the Orders spec already adds them."
+ ]
+}

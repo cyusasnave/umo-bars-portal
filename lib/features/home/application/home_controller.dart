@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:umo_bars_portal/core/api/api_run.dart';
 import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
 import 'package:umo_bars_portal/core/exception/offline.dart';
+import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/permissions/menu_resource.dart';
 import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
@@ -16,13 +18,10 @@ import 'package:umo_bars_portal/features/home/application/out_of_stock.dart';
 import 'package:umo_bars_portal/features/home/data/home_models.dart';
 import 'package:umo_bars_portal/features/home/data/home_repository.dart';
 
-/// Riverpod's own retry is off for Home's providers: [HomeRepository]
-/// already retries connection errors (never timeouts), so the two never
-/// stack.
-Duration? noProviderRetry(int retryCount, Object error) => null;
+export 'package:umo_bars_portal/core/api/api_run.dart' show noProviderRetry;
+export 'package:umo_bars_portal/core/permissions/gates.dart';
 
-/// A portal route and the scope Home needs on it.
-typedef HomeGate = ({String route, String scope});
+typedef HomeGate = Gate;
 
 /// What gates Home's buttons (hidden, never dimmed).
 abstract final class HomeGates {
@@ -33,7 +32,7 @@ abstract final class HomeGates {
   );
 
   /// Open tabs (and its count).
-  static const HomeGate orders = (route: '/orders', scope: Scope.read);
+  static const HomeGate orders = OrdersGates.orders;
 
   static const HomeGate paymentMade = (
     route: '/finance/payments-made',
@@ -55,27 +54,10 @@ abstract final class HomeGates {
   static const all = [purchase, orders, paymentMade, clientLoans, newProduct];
 }
 
-/// True when [HomeGate.route] grants [HomeGate.scope]; null, which hides
-/// the button, while the scopes load or after they failed.
-final homeAllowsProvider = NotifierProvider.autoDispose
-    .family<HomeAllows, bool?, HomeGate>(HomeAllows.new);
+typedef HomeAllows = Allows;
 
-class HomeAllows extends Notifier<bool?> {
-  HomeAllows(this.gate);
-
-  final HomeGate gate;
-
-  @override
-  bool? build() {
-    final scopes = ref.watch(routeScopesProvider(gate.route));
-    if (scopes.hasError) return null;
-    // While the scopes reload after a business switch, a gate that already
-    // answered keeps its answer. A new one (Home just opened, maybe for
-    // another user) never trusts the value still being replaced.
-    if (scopes.isLoading) return stateOrNull;
-    return scopes.value?.contains(gate.scope);
-  }
-}
+/// [allowsProvider] under its M2 name.
+final homeAllowsProvider = allowsProvider;
 
 /// Whether "Add your products" shows on the empty card: the business has no
 /// products at all (`GET /core/product?size=1` → 0) and the user may create
@@ -206,7 +188,7 @@ class HomeController extends Notifier<HomeState> {
       _failure = null;
     }
     final dayError = selected == null
-        ? ref.watch(businessDayProvider.select(_settledError))
+        ? ref.watch(businessDayProvider.select(settledBusinessDayError))
         : null;
     if (selected != null) {
       final shown = _shown;
@@ -339,7 +321,7 @@ class HomeController extends Notifier<HomeState> {
     if (businessId == null) return;
     final selected = ref.read(homePeriodProvider);
     final dayError = selected == null
-        ? _settledError(ref.read(businessDayProvider))
+        ? settledBusinessDayError(ref.read(businessDayProvider))
         : null;
     state = _compose(businessId, selected, dayError);
   }
@@ -402,9 +384,6 @@ class HomeController extends Notifier<HomeState> {
     if (ref.read(activeBusinessIdProvider) == null) return;
     await Future.wait([_reload(), _refreshCounts()]);
   }
-
-  static Object? _settledError(AsyncValue<BusinessDay> day) =>
-      day.isLoading ? null : day.error;
 
   static Future<void> _settle(Future<Object?> future) =>
       future.then((_) {}, onError: (Object _) {});
