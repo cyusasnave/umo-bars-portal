@@ -1,0 +1,1128 @@
+{
+ "meta": {
+  "milestone": "M4 Inventory (Canvas 4 'Umo Bars Portal · 4 Inventory', approved 29/11; navigation changed 29/11)",
+  "scope": "PURCHASES and SUPPLIERS: the Purchases screen with its Purchases / Pending from app text tabs, the period, filter and export sheets, list rows, the pending-purchase sheet, Discard (passcode) and its refusal, the purchase details screen with its More actions sheet, Delete (passcode) and the purchase document preview; the full-screen purchase form in its three modes (new, complete a pending purchase, edit) with the voucher-date, supplier, paid-from, product and variant pickers, scan-to-add, attachments and validation; Suppliers with the details sheet, the add / update sheet and Delete (passcode). The Inventory hub, Products, Supplier returns and stock movements are specified elsewhere; this file only says how they open these screens.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date: Saturday 28/11/2026. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas4/project/Purchases.dc.html: the Purchases prototype. Props tab all|pending, variant live|filtered|emptyPending, openSheet none|draft|refused|filter|export|period|actions|preview|passcode, screen none|detail. Detail sample p43, draft sample d12.",
+   "design/umo-canvas4/project/PurchaseForm.dc.html: the form prototype. Props mode new|draft|edit, showErrors, openSheet none|supplier|account|product|variant|date. It carries its own <helmet> CSS for .pick (the picker rows).",
+   "design/umo-canvas4/project/Suppliers.dc.html: props openSheet none|view|new|edit|newErrors.",
+   "State boards (one-line dc-import wrappers): PendingList {tab:pending}, DraftSheet {tab:pending, openSheet:draft}, DraftRefused {openSheet:refused}, PurchaseDetail {screen:detail}, PurchasePreview {openSheet:preview}, PurchaseDelete {screen:detail, openSheet:passcode}, PurchaseFormDraft {mode:draft}, PurchaseFormErrors {showErrors:true}, PurchaseFormVariant {openSheet:variant}, SupplierView {openSheet:view}, SupplierErrors {openSheet:newErrors}.",
+   "design/umo-canvas4/project/inv.css (shared stylesheet; where a class is defined twice the LAST rule wins, e.g. .rmbtn), Main.dc.html (hub row and quick action), Products.dc.html (details 'New purchase'), Returns.dc.html (screen 'new' with a purchase number), Specs.dc.html (sections Purchases; New, complete and edit purchase; Suppliers and returns; Who sees what; Portal behaviours not copied).",
+   "design/umo-live/project/inventory/{Purchases,PurchaseForm,Suppliers}.dc.html: identical to Canvas 4 apart from link paths; umo-live/project/home/Main.dc.html (Home quick action 'New purchase' and the out-of-stock sheet's 'Purchase' button both open the form).",
+   "design/umo-canvas0/project/SheetPicker.dc.html, SheetSpec.dc.html, SheetPasscode.dc.html, DatePicker*.dc.html; design/umo-canvas9/project/Spec.dc.html (motion rows).",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 4 paragraph and the 29/11 navigation bullets), umo-bars-portal-api-only.md; design/BUILD_PLAN.md (M4, open questions); design/m3/DESIGN.md (owner decisions 1/12: drill-downs keep the tab bar).",
+   "umo-pos-bars-portal origin/main a583312: app/(dashboard)/inventory/purchases/{page,new/page,edit/[id]/page,details/[id]/page,suppliers/page}.tsx, components/purchases/purchase-drafts-table.tsx, components/forms/voucher/AddPurchaseVoucherForm.tsx, components/forms/shop/AddSupplierForm.tsx, api/elements/purchaseDrafts.ts, types/purchaseDraft.ts, utils/{phone,product,variant-stock}.ts, lib/business-day.ts, lib/permissions/path-translations.ts, components/table/data-table.tsx, app/dictionaries/en.json.",
+   "umo-pos-service origin/main a31d158: VoucherController (/core/voucher/purchase GET/POST, /{id} GET/DELETE, /{id}/purchase PUT), VoucherRepository.findPurchaseVouchersByBusinessIds, VoucherService (createPurchaseVoucher, delete, applyReturnedQuantities), PurchaseVoucherRequest, PurchaseVoucherItemRequest, VoucherResponse, VoucherItemResponse, DocumentType (PUV-), PurchaseDraftController/Service/Repository/Response/ItemResponse, SupplierController/Service/Repository/Request/Response, V1 migration (supplier table), ProductController /selection, ProductService.convertToProductResponseList, LedgerController /accounts, PurchaseVoucherPreviewService + templates/goods-received-note.html.",
+   "umo-bars-portal origin/main d9b57e6 (M0–M3 merged): lib/core/router/app_router.dart (Routes.purchaseNew, purchaseNewFor), core/widgets/{picker_sheet,record_row,text_tabs,filter_sheet,filter_bar,detail_rows,scaffolds,paged_list,state_views,umo_sheet,umo_alert,umo_button,hub,inline_notice}.dart, core/widgets/passcode/passcode_sheet.dart, core/widgets/date_picker/*, core/export/*, core/lookups/*, core/utils/{period,phone,dates,money,quantity}.dart, core/permissions/{gates,menu_resource}.dart, features/home/application/{home_controller,out_of_stock}.dart, features/orders/presentation/receipt/*, features/clients/*."
+  ],
+  "howToRead": [
+   "Same keys and depth as design/m3/canvas-*.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, sharedTokens, screens (id, name, boards, purpose, layout, colours, icons, copy, dataBindings, interactions, states, motion, accessibility, gates), conflictsResolved, reuse, motionSummary, openQuestions.",
+   "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+   "Where sources disagree the LATEST statement wins; every override is listed in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead.",
+   "Sample values (supplier names, P-0045, 'Kigali Heights Lounge') are board data; the app shows what the API returns."
+  ],
+  "render": "Board PNG rendering with headless Chrome is broken on this Mac (blank 2.7 KB PNG); this spec was read from the markup, inv.css and renderVals only."
+ },
+ "obsolete": [
+  {
+   "item": "Canvas 4 decision 28/11 'menu groups (Products, Purchases, Stock movements)' and Specs 'Menu … Purchases (with pending ones from the bar app)'.",
+   "reason": "29/11: the hub is one flat list, navigation only; only Orders carries a note ('N open'). Main.dc.html's Purchases row has an empty note. The pending count lives only on the Pending from app tab."
+  },
+  {
+   "item": "Canvas 4 Specs 'Layout': 'Pushed screens … cover the tab bar.' The boards draw no tab bar on Purchases, the details screen or Suppliers, and pad the details bottom bar 12 16 34 16.",
+   "reason": "Owner decision 1/12 (design/m3/DESIGN.md 4) and Canvas 9: drill-downs keep the tab bar with Inventory selected; only full-screen forms cover it. Purchases, purchase details and Suppliers keep the tab bar; the details bottom bar sits just above it (bottom padding 12, not 34). The purchase form is full-screen and covers it."
+  },
+  {
+   "item": "BUILD_PLAN M4 'drafts (/core/purchase-draft; a 409 on discard → ConflictException)'.",
+   "reason": "Server: Discard refused because part of the delivery was already sold is a 400 (PurchaseDraftService.ensureStockCovers, HttpStatus.BAD_REQUEST). 409 is only 'already completed' (ensurePending). Both are handled below (draftDiscard)."
+  },
+  {
+   "item": "BUILD_PLAN M4 'list and form, with scan-to-add and crate presets'.",
+   "reason": "Crate presets are not drawn on any board and Canvas 4 Specs says 'No paid/unpaid status, discount, tax or crate conversion, so none are shown.' Left out (see openQuestions 1). Scan-to-add is drawn (Scan link)."
+  },
+  {
+   "item": "Purchases export format 'HTML' (Purchases.dc.html formats list).",
+   "reason": "The portal's Export offers CSV, Excel and PDF only (design/m3/contract.json exports.portal.formats) and the M3 export kit has exactly those three. HTML is dropped (show only what the portal has)."
+  },
+  {
+   "item": "Purchase document drawn as a receipt slip ('Kigali Heights Lounge', 'Purchase', dashed rules).",
+   "reason": "The portal's Preview opens the voucher's `preview` file: the server's A4 'GOODS RECEIVED NOTE (GRN)' PDF (templates/goods-received-note.html). The sheet shows that PDF, untouched and in English, like M3's receipt sheet."
+  },
+  {
+   "item": "Attachment size lines on the details screen ('186 KB').",
+   "reason": "VoucherAttachmentResponse is {id, url}: no size. The details screen shows the file name only. The form shows sizes only for files picked on the phone."
+  }
+ ],
+ "liveVsCanvas": {
+  "result": "umo-live/project/inventory/Purchases.dc.html, PurchaseForm.dc.html and Suppliers.dc.html are byte-identical to Canvas 4 once link paths are normalised. The Live app adds entry links: Home quick action 'New purchase' and the Home out-of-stock sheet's 'Purchase' pill both open PurchaseForm; Inventory hub quick action 'New purchase' and row 'Purchases'; Products details 'New purchase'.",
+  "use": "Canvas 4 for every screen; the Live app only for how screens connect."
+ },
+ "portalVsCanvas": [
+  {
+   "portal": "Purchases list row menu: Preview, View details, Edit, Delete (Edit and Delete without a permission check).",
+   "canvas": "Row opens the details screen; Preview and Edit in its bottom bar; Delete under ⋯.",
+   "build": "Canvas. Edit needs UPDATE, Delete DELETE (the app checks what the portal forgets, Specs 'Who sees what')."
+  },
+  {
+   "portal": "Table-level Activity logs (table 'voucher') on Purchases; table 'supplier' on Suppliers.",
+   "canvas": "Per-purchase Activity row under ⋯; nothing on Suppliers.",
+   "build": "Canvas: GET /audit/activity-log/table/voucher/record/{id} with VIEW_ACTIVITY_LOGS. No supplier activity."
+  },
+  {
+   "portal": "Suppliers page has a 'filter by date' (created between) filter.",
+   "canvas": "Search only.",
+   "build": "Canvas (search only)."
+  },
+  {
+   "portal": "Purchase details page rows: Purchase no., Date, Party name, Ledger, Account, Amount, Discount (> 0), Description; item table with code, returned quantity, status badge (Purchased / Partially returned / Returned), unit price, total; totals: Total items, Total quantity, Grand total.",
+   "canvas": "Title no., sub 'date · supplier', Total card with a return chip, DETAILS (Date, Supplier, Paid from, Amount, Description), ITEMS (n) · k returned with per-line returned chip, line Total, ATTACHMENTS.",
+   "build": "Canvas. No Ledger row, no Discount (purchases never carry one), no item code, no 'Purchased' badge, no total quantity."
+  },
+  {
+   "portal": "Fully returned badge red (destructive), partially returned amber.",
+   "canvas": "Both amber (#FFFBEB / #92400E).",
+   "build": "Canvas."
+  },
+  {
+   "portal": "Form: variant products open VariableProductModal where several variants get quantities at once.",
+   "canvas": "Variant picker sheet: one variant per tap, added as one line at quantity 1.",
+   "build": "Canvas."
+  },
+  {
+   "portal": "Form: Save disabled while the overall total is 0 (silently).",
+   "canvas": "Specs 'Portal behaviours not copied': 'a zero-total purchase isn't silently blocked'; save() checks only supplier, account and lines.",
+   "build": "Canvas: no client block on a zero total; the server decides and its message shows. See openQuestions 8."
+  },
+  {
+   "portal": "Form: account balance green when > 0, red otherwise.",
+   "canvas": "'Current balance RWF 420,000' in #52525B.",
+   "build": "Canvas."
+  },
+  {
+   "portal": "Form: Cancel button beside Save; after saving go to /inventory/purchases (or the pending tab when completing).",
+   "canvas": "Back chevron in the bar; one sticky primary button with the total.",
+   "build": "Canvas; where it lands after saving is in screen purchaseForm."
+  },
+  {
+   "portal": "Completing a draft that is already COMPLETED shows 'This purchase was already completed as PUV-46' with a link and 'Back to Pending Purchases'; a missing draft shows 'Purchase not found'.",
+   "canvas": "Not drawn.",
+   "build": "Inferred states in purchaseForm (draft mode), copy from the portal."
+  },
+  {
+   "portal": "Pending list: columns Reference, Date received, Recorded by, Items (with = amount per item), Total; actions Complete (CREATE) and a trash Discard (DELETE + passcode); one filter: Received between.",
+   "canvas": "Row: reference + total; 'Today 17:40 · recorded by Jean Niyonzima'; items line; tap → sheet with Complete purchase / Discard.",
+   "build": "Canvas."
+  },
+  {
+   "portal": "Purchases list period: Today, Yesterday, This week, This month, All buttons (default All) plus a start/end date filter.",
+   "canvas": "Period button (default This week) → Period sheet with the same five tiles and the custom range card.",
+   "build": "Canvas (default This week)."
+  },
+  {
+   "portal": "Supplier form: phone validated /^[+]?[\\d\\s-]+$/, saved without spaces and hyphens; Name/Phone required; TIN, email, address optional.",
+   "canvas": "Same fields; phone must also have at least 9 characters (/^[+0-9][0-9 \\-]{8,}$/) with 'Enter a phone number with digits only, like 0788 123 456.'",
+   "build": "Canvas rule (stricter, UI-only)."
+  }
+ ],
+ "dataContract": {
+  "purchasesList": {
+   "call": "GET /core/voucher/purchase?page&size&search&startDate&endDate&supplier&paymentMode&product (page 1-based; 20 a page like M3; server default 10). Newest first (PaginationUtils: createdOn DESC).",
+   "params": {
+    "search": "Trimmed text, omitted when empty. Server matches voucherNo, description, partyName (supplier), status name, ledger name/code and account name/code (VoucherRepository.findPurchaseVouchersByBusinessIds).",
+    "startDate/endDate": "yyyy-MM-dd on voucherDate, inclusive, from the period (none for All).",
+    "supplier": "The supplier's NAME (LIKE match on supplier.name).",
+    "paymentMode": "The account's ledgerName (LIKE match on account.ledgerName); options from GET /core/ledger/sales-accounts (LookupRepository.paymentModes), as the portal.",
+    "product": "A product or variant NAME (ProductPick.name). Server: for products with variants it matches the variant's name on lines that have a variant; otherwise the product name. Purchases of portion products are stored without a variant, so they can't be found by this filter (portal parity; gap)."
+   },
+   "row": "VoucherResponse: id, no ('PUV-45': DocumentType PURCHASE prefix + number, unpadded), date (yyyy-MM-dd voucher date), partyName (supplier name), account (paid-from ledger name), ledger, amount (total), description, creator, createdOn, preview (GRN PDF URL or null), type 'PURCHASE', status/unpaidAmount (payable balance when paid on a sundry-creditor account; never shown), items[] (VoucherItemResponse: id, name, code, productId, productVariantId, variantName, quantity, returnedQuantity (list and detail both fill it), unit ('pc'), unitPrice (cost per unit paid), unitCost, totalPrice), attachments[] {id, url}.",
+   "derived": {
+    "itemsText": "items as '{quantity} {unit} × {name}' joined ', '; more than two → the first two + ' +{n} more' (canvas itemsText). Quantities formatted with formatQuantity (no trailing zeros).",
+    "returnChip": "Sum quantity Q and returnedQuantity R over items: R > 0 and R >= Q → 'Returned'; R > 0 → 'Partially returned'; else none (portal returnInfo; same as the canvas's per-line rule for whole numbers).",
+    "lineReturn": "Per line: returnedQuantity >= quantity → 'Returned'; > 0 → 'Partially returned'."
+   }
+  },
+  "pendingList": {
+   "call": "GET /core/purchase-draft?status=PENDING&page&size&search&startDate&endDate (1-based; newest first).",
+   "params": {
+    "search": "Server matches referenceNo, voucherNo, creatorName, description.",
+    "startDate/endDate": "On receivedDate, inclusive (the 'Received between' period)."
+   },
+   "row": "PurchaseDraftResponse: id, referenceNo ('PD-12'), receivedDate (yyyy-MM-dd business date), status 'PENDING'|'COMPLETED', totalAmount, description, creatorName, voucherId, voucherNo, createdBy, createdOn ('yyyy-MM-dd HH:mm:ss', business time zone), items[] (id, productId, productVariantId, productName, variantName, productCode, unit, quantity, totalAmount, unitCost (= total ÷ quantity, 2 dp), currentUnitCost (the product's or variant's cost now), updateProductUnitCost).",
+   "itemName": "variantName || productName (portal toOrderItems)."
+  },
+  "pendingCount": {
+   "call": "CountRequest('/core/purchase-draft', {status: 'PENDING'}) → pagination.totalElements (portal PENDING_PURCHASE_DRAFTS_COUNT_PATH: ?status=PENDING&size=1). No dates, no search.",
+   "refresh": "With the Purchases screen, on pull to refresh, after a discard, after a completion, and after a business switch (BusinessCount: compare businessId before showing)."
+  },
+  "purchaseDetail": {
+   "call": "GET /core/voucher/{id} → VoucherResponse (same fields as the row; returnedQuantity per item).",
+   "seed": "The list row is a full VoucherResponse (items, attachments, preview), so the details screen draws it at once and replaces it with the GET result (M3 sale screen pattern)."
+  },
+  "draftDetail": {
+   "call": "GET /core/purchase-draft/{id} (purchase form in draft mode). The Pending row is complete, so the pending sheet needs no request.",
+   "errors": "404 'Purchase draft with identifier … not found or you don't have access to it' (discarded meanwhile)."
+  },
+  "purchaseCreate": {
+   "call": "POST /core/voucher/purchase",
+   "body": {
+    "voucherDate": "yyyy-MM-dd (required)",
+    "supplierId": "uuid (required)",
+    "accountId": "uuid (required): the Paid from ledger",
+    "description": "the narration, omitted when blank",
+    "voucherProductItems": "[{productId, productVariantId (omitted when none, incl. portion products bought at product level), totalQuantityPurchased (whole number ≥ 1), totalAmountPaid (≥ 0), updateProductUnitCost (true only when the line's new unit cost differs from the current one by more than 0.001, the new one is > 0 and Yes was chosen)}]",
+    "attachments": "[{attachmentUrl}] = kept existing ones + the new uploads",
+    "purchaseDraftId": "uuid, only when completing a pending purchase"
+   },
+   "success": "200 {data: VoucherResponse} 'Purchase voucher created successfully'.",
+   "draftCompletion": "With purchaseDraftId the server locks the draft, syncs its lines with these (only differences move stock), creates the voucher and marks the draft COMPLETED. Re-sending for a draft already COMPLETED returns that voucher (idempotent). Lowering a line below what was already sold → 400 '{sold} of {item} from this delivery were already sold. Lower the quantity to at least {min}.'; a draft of another business → 400 '… belongs to another business. Switch to that business to complete it.'",
+   "retry": "A new purchase has no client id: never retry the POST automatically (a lost answer + retry would make two purchases). Draft completion is safe to resend."
+  },
+  "purchaseUpdate": {
+   "call": "PUT /core/voucher/{id}/purchase with the same body (no purchaseDraftId).",
+   "prefill": "VoucherResponse has no supplierId or accountId: match the supplier by name (partyName) in GET /core/supplier and the account by ledgerName (account) in GET /core/ledger/accounts, as the portal does; no match → the field starts empty (Inferred). Lines: productId, productVariantId, name = variantName || name, quantity, amount = totalPrice, updateProductUnitCost false. Attachments: existing {id, url} kept as {attachmentUrl: url} unless removed."
+  },
+  "purchaseDelete": {
+   "call": "DELETE /core/voucher/{id} after the passcode.",
+   "server": "Reverses each item's stock (VoucherItemService.reverseStockChanges with the item's full quantity), deletes its inventory records, soft-deletes any draft completed into it, deletes its transactions. No refusal specific to purchases; any error shows its message."
+  },
+  "draftDiscard": {
+   "call": "DELETE /core/purchase-draft/{id} after the passcode.",
+   "success": "200 'Purchase draft deleted successfully'; the draft's stock is taken back out.",
+   "refusals": [
+    "400 BadRequestException '{sold} of {item} from this delivery were already sold. Lower the quantity to at least {min}.' → the DraftRefused sheet (screen draftRefused).",
+    "409 ConflictException 'Purchase draft PD-12 has already been completed as PUV-46 and can no longer be changed' → error toast with that message, then reload the pending list and count (portal: refetchPurchaseDrafts on 409).",
+    "404 NotFoundException (discarded elsewhere) → error toast with the message, reload the list (Inferred)."
+   ]
+  },
+  "suppliers": {
+   "list": "GET /core/supplier?page&size&search (paged: the server's paged search covers name, phone, email and TIN; the unpaged form omits email). Newest first. Response SupplierResponse: id, name, phone, email, address, tin, business, createdOn.",
+   "picker": "Same paged call from the form's Supplier picker (page 1 again 300 ms after typing).",
+   "create": "POST /core/supplier {name, phone, tin?, email?, address?} → 200 {data: SupplierResponse} 'Supplier created successfully'.",
+   "update": "PUT /core/supplier/{id} with the same body.",
+   "delete": "DELETE /core/supplier/{id} (soft delete) after the passcode.",
+   "rules": "Server: name and phone @NotBlank, email @Email (blank passes). DB: phone VARCHAR(20) → limit the sanitised phone to 20 characters (Inferred; a longer one would fail on the server). Send blank optional fields as null (Inferred; the portal sends empty strings)."
+  },
+  "lookups": {
+   "accounts": "GET /core/ledger/accounts (unpaged): Ledger {id, ledgerName, ledgerCode, ledgerGroup {name}, balance}. Picker row 'ledgerCode - ledgerName', sub '{ledgerGroup.name} · balance {money}'. Search on the phone over code and name (Inferred; the endpoint has no search).",
+   "products": "GET /core/product/selection?search= (unpaged, STANDARD products that have opening stock; services and combos excluded). ProductResponse with variants filtered to those with opening stock: id, name, code, category, unitCost, productUnit, hasVariants, variants[] {id, name, code, unitCost, stockControlType, conversionQuantity}. The portal re-reads a variant product with GET /core/product/{id}?onlyVariantsWithOpeningStock=true before its variant modal; the selection already carries the same variants, so one call is enough (Inferred).",
+   "variantRules": "Portion product = any variant with stockControlType DERIVED_FROM_PARENT (isPortionPricedProduct): bought as one product-level line, no variant pick. Otherwise the variant picker lists filterVariantsForStockMovement(variants) (drop DERIVED_FROM_PARENT unless conversionQuantity == 1) minus variants already on other lines.",
+   "currentUnitCost": "Draft lines: the draft item's currentUnitCost wins. Otherwise variant.unitCost for a variant line, product.unitCost for a product line, from the selection.",
+   "suppliersFilter": "Filter sheet supplier chips: names from GET /core/supplier (unpaged), de-duplicated.",
+   "paymentModes": "LookupRepository.paymentModes() (GET /core/ledger/sales-accounts, names de-duplicated).",
+   "productFilter": "LookupRepository.productPicks (GET /core/product, one row per variant), as M3's search-only product picker."
+  },
+  "uploads": {
+   "call": "POST /storage/upload, multipart field 'file' → data.fileUrl (MultipartRequest).",
+   "rules": "Each file at most 2 MB (portal maxSize 2,000,000 bytes); larger → refused at pick time with 'File size must be less than 2 MB.' Uploaded on Save, before the purchase request, one by one with progress in the Save button (Inferred). An upload failure stops the save; nothing is posted (Inferred; the portal posts without the failed file)."
+  },
+  "preview": {
+   "source": "VoucherResponse.preview: URL of the server's A4 'GOODS RECEIVED NOTE (GRN)' PDF (PurchaseVoucherPreviewService.generateGrn, Thymeleaf goods-received-note). It lives on the file service's host: download it with M3's receipt client (no bearer token), as receipt_download.dart does.",
+   "missing": "preview null → 'This purchase has no document yet.' and no Share/Print (Inferred, M3 receipt pattern)."
+  },
+  "activity": {
+   "call": "GET /audit/activity-log/table/voucher/record/{id} (VIEW_ACTIVITY_LOGS). Not drawn: the board only toasts 'Opens who changed P-0043 and when.' See openQuestions 4."
+  },
+  "stockSideEffects": "After a purchase is created, completed, updated or deleted and after a draft is discarded: ref.invalidateOutOfStock() (Home's out-of-stock bell), as the portal's refetchOutOfStockAlerts; reload the Purchases list and the pending count where they are alive.",
+  "permissions": {
+   "route": "/inventory/purchases covers purchases, the form, pending drafts and suppliers (portal path-translations map /inventory/purchases/{new,edit/:id,details/:id,suppliers} to it).",
+   "gates": {
+    "READ /inventory/purchases": "Hub row Purchases, the Purchases screen, details, the Suppliers button and screen. Without it the router sends the route to Inventory.",
+    "CREATE /inventory/purchases": "+ in the Purchases bar, hub and Home 'New purchase' (HomeGates.purchase already), Products' 'New purchase', Complete purchase (pending sheet and DraftRefused), Add supplier (+ on Suppliers and 'New supplier' in the picker).",
+    "UPDATE /inventory/purchases": "Edit on the details screen, Edit supplier.",
+    "DELETE /inventory/purchases": "Delete purchase, Discard (pending), Delete supplier; each also asks the passcode.",
+    "EXPORT /inventory/purchases": "Export button; also hidden while the list is empty or failed (M3 rule).",
+    "VIEW_ACTIVITY_LOGS /inventory/purchases": "Activity row under ⋯.",
+    "CREATE /inventory/supplier-returns": "Return to supplier row under ⋯.",
+    "New account (Paid from picker)": "Finance's create-account gate; see openQuestions 3."
+   },
+   "rule": "Actions without their scope are hidden, never disabled; while scopes load they stay hidden (allowsProvider returns null). A sheet or bar whose actions are all hidden loses its trigger (⋯ hidden when Return, Activity and Delete are all hidden)."
+  },
+  "money": "formatMoney: 'RWF 79,200', always in full, tabular figures. Amount inputs take digits only and show grouped digits ('50,400'); an empty amount counts as 0.",
+  "dates": {
+   "rowDate": "Purchase rows and details: short business date 'Sat 28/11' (UmoDateFormat.day; year added when not the current one).",
+   "pendingWhen": "Pending rows and sheet: business-day word of receivedDate + time of createdOn: 'Today 17:40', 'Yesterday 21:10', else 'Wed 26/11 18:02' (UmoDateFormat.dayTime with T = businessDateProvider).",
+   "voucherDate": "Form value 'Today · Sat 28/11', 'Yesterday · Fri 27/11', else 'Thu 26/11' (POS wording); a draft received today adds ' · received 17:40' (createdOn time).",
+   "rule": "Every 'today' is the business date T, never the phone's date."
+  }
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 with .shape1 (left −120, top −60, 420², rotate 32°, #F4F6FC, r48) and .shape2 (right −170, top 220, 360², rotate 28°, #E8ECF7, r48) behind content.",
+  "pushbar": "absolute top 54, height 56, padding 0 8, space-between. Back (.navback = UmoBackButton): 48 target, margin-left 6, 44 glass circle rgba(255,255,255,0.5) + blur 20, chevron_left 30 wght 500. Right actions (.tbtn = UmoCircleButton): 48 target, 44 white circle, shadow 0 3 10 rgba(16,24,40,0.12), icon 22 #09090B, pressed 0.94; 4 pt apart.",
+  "scrollBody": "padding 114 16 (tab bar clearance) 16; blocks 14 apart on lists, 20 on details and the form; .edge mask (transparent 40 → opaque 112) so content fades under the bar (PushedScaffold).",
+  "bigTitle": "34/41 700, −0.022 em, padding 0 4.",
+  "card": "white, r20, shadow 0 0 0 1 rgba(16,24,40,0.04), 0 2 4 rgba(16,24,40,0.04), 0 8 24 rgba(16,24,40,0.07) (UmoCard / DetailCard).",
+  "hairline": "1 pt #E4E4E7 between rows (full width inside cards).",
+  "textTabs": ".gseg: 44 drawn (48 target), equal columns, 1 pt #E4E4E7 bottom hairline, label 16/20 500 #52525B, current 600 #2563EB with a 3 pt blue indicator inset 20 (UmoTextTabs). Pending badge .cbadge: min 20 × 20, r10, padding 0 6, #FEF3C7 fill, #92400E 12/20 700 tabular, 6 pt after the label.",
+  "periodButton": ".periodbtn: 44 tall, no fill, #2563EB 17/22 600, expand_more 20 #71717A (PeriodButton). Row margin −6 0 (so it sits 8 pt under the tabs).",
+  "exportIcon": ".ibtn: 44, ios_share 24 #2563EB, margin-right −10, at the right of the period row.",
+  "search": ".search: 44, r12, white, shadow 0 0 0 1 rgba(16,24,40,0.04), 0 4 14 rgba(16,24,40,0.07), padding 0 6 0 12, search 22 #71717A, input 17 #09090B, placeholder #71717A (UmoSearchField).",
+  "filterButton": ".gbtn 44 r12 white, tune 22 #2563EB; count badge #2563EB 12/20 700 at −5/−5 with a 2 pt #EEF1F9 ring (FilterButton).",
+  "appliedChip": ".gchip 40 tall, r10, #EFF6FF, #1D4ED8 15/20 600, inset ring 1 #BFDBFE, close 18; 'Clear all' .tlink #2563EB 15/20 600 (AppliedFilterChips).",
+  "row": ".orow: padding 12 10 12 16, gap 10; title 17/22 500, amount 17/22 600 tabular; meta 15/20 #52525B; items line 14/19 #71717A; chevron 20 #A1A1AA; pressed #F4F4F5 (RecordRow + a third line).",
+  "chipAmber": ".chip 22 tall, r11, padding 0 8, 12/22 600, #FFFBEB fill, #92400E text.",
+  "sheet": "white (or .grey #EEF1F9), top corners 28, shadow 0 −8 32 rgba(9,9,11,0.10), max height = screen − 64; grabber 36 × 5 #D4D4D8 in a 20 pt strip; header min 52, padding 0 8 0 20, title 20/25 600, Close 48 target with a 32 #E4E4E7 circle and close 20; scrim rgba(9,9,11,0.4) (showUmoSheet).",
+  "kv": ".kv: padding 13 16, 17/22, label #52525B left, value right-aligned and wrapping (DetailCardRow).",
+  "sectionHeader": ".sech.caps: 12/18 600 #52525B, 0.06 em, uppercase, padding 0 4 (DetailSection).",
+  "buttons": ".btn 56 tall, r16, 17 600, icon 22: pri #2563EB/white; sec white, #1D4ED8, inset ring 1 #E4E4E7; off #E4E4E7/#52525B. .dlink 48 tall #B91C1C 17 500 with delete 22. .tlink 44 tall #2563EB 15/20 600 icon 20.",
+  "pick": "Form picker row (PurchaseForm helmet .pick): min 60, r16, white, inset ring 1 #A1A1AA (error: 2 #B91C1C), padding 8 12 8 16, gap 12; leading icon 22 #71717A; label 12/16 600 #52525B; value 17/22 500 #09090B or placeholder 17/22 400 #71717A; optional third line 13/18 #52525B; chevron.",
+  "fields": ".pfield (money in a line): 44, r12, #F4F4F5, padding 0 12, 'RWF' 13/18 600 #71717A, input 17 600 right-aligned tabular; focus white + 2 #2563EB ring. .area (narration): min 88, r16, white, inset 1 #A1A1AA, padding 12 16, label 13/18 600 #52525B, textarea 17/24; focus 2 #2563EB. .fld (supplier sheet): min 56, r16, white, inset 1 #A1A1AA, icon 20 #71717A, floating label 17 → 12/16 600, value 17/24 500; focus 2 #2563EB; error 2 #B91C1C with red label.",
+  "stepper": ".step: 40 tall, r12, #F4F4F5; − and + 40 × 40, #1D4ED8 icons 20 (− #A1A1AA at 1); value min 40 wide 17/22 600 tabular.",
+  "seg": ".seg: 40 tall, r12, #E4E4E7, padding 3, gap 2; options 15/20 500 #52525B; selected white, #09090B 600, shadow 0 1 3 rgba(9,9,11,0.10), 0 0 0 0.5 rgba(9,9,11,0.06).",
+  "removeButton": ".rmbtn (last rule wins): 40 × 40, r12, #FEF2F2, #B91C1C icon 20, shadow 0 1 2 rgba(16,24,40,0.06), 0 4 12 rgba(16,24,40,0.10), pressed 0.95.",
+  "help": ".help: 13/18, icon 16; .err #B91C1C 500 with 'error'.",
+  "toast": "#09090B, r16, min 52, padding 12 16, white 15/20 500, check_circle FILL #4ADE80 (error: 'error' #F87171); bottom 34 over full-screen forms, 104 above the tab bar elsewhere.",
+  "stickyBar": ".stickybar: padding 12 16 34 16, gradient rgba(238,241,249,0) → #EEF1F9 at 22%; rides up with the keyboard.",
+  "passcode": "Canvas 0/4 passcode sheet (confirmWithPasscode): title 22/28 700 centred, sub 15/20 #52525B, 4 dots 14 (filled #09090B, empty ring #A1A1AA), error line #B91C1C, keys 76 r38 #F4F4F5 28 600, 3 columns 76 with 12/28 gaps, Cancel 48 #2563EB 17 600."
+ },
+ "screens": [
+  {
+   "id": "purchasesScreen",
+   "name": "Purchases (Purchases tab)",
+   "boards": "Purchases.dc.html (tab all, variant live); variant filtered shows the badge and chips.",
+   "purpose": "Every purchase voucher in a period, searchable and filterable; opens a purchase, the pending tab, Suppliers and a new purchase.",
+   "entry": [
+    "Inventory hub row 'Purchases' (shopping_cart tile, no note): context.go to the Purchases route; tab bar stays with Inventory selected.",
+    "Deep link with tab=pending opens the Pending from app tab (portal ?tab=pending); after completing a pending purchase the app returns here on that tab."
+   ],
+   "layout": [
+    "Pushed screen over the Inventory tab (PushedScaffold.slivers), the tab bar stays. Pushbar: Back ('Back to Inventory') left; right Suppliers (local_shipping) then New purchase (add), 4 pt apart.",
+    "Scroll body padding 114 16 + tab-bar clearance; blocks 14 apart:",
+    "1. Large title 'Purchases'.",
+    "2. Text tabs (role tablist 'Purchases'): 'Purchases' · 'Pending from app' + amber count badge when the count > 0.",
+    "3. Period row (margin −6 0): period button left ('This week · 22/11 – 28/11' etc.), Export icon at the far right (Purchases tab only).",
+    "4. Search row: search field (flex 1) + filter button (Purchases tab only), gap 8.",
+    "5. Applied chips row (only with filters): wrapping chips, gap 8, then 'Clear all'.",
+    "6. The list card (overflow hidden) with rows separated by hairlines, infinite scroll (PagedCardSliver, 20 a page, 'Loading more' footer). No count footer (M3 rule).",
+    "Row: line 1 supplier name (wraps, never truncated) + total; line 2 meta '{no} · {date} · {account}' + return chip; line 3 items text; chevron."
+   ],
+   "colours": [
+    "Page #EEF1F9; card white; text #09090B; meta #52525B; items #71717A; chip #FFFBEB/#92400E; links and icons #2563EB; chevron #A1A1AA."
+   ],
+   "icons": [
+    "chevron_left (back), local_shipping (Suppliers), add (New purchase), expand_more (period), ios_share (Export), search, tune (filter), close (chip), chevron_right (row), shopping_cart (empty)."
+   ],
+   "copy": [
+    "Title and tab-list label: Purchases",
+    "Tabs: Purchases · Pending from app (badge read as '{n} pending')",
+    "Back button label: Back to Inventory; Suppliers button label: Suppliers; + label: New purchase",
+    "Period button: '{preset}' + ' · {span}' (Today · Sat 28/11, Yesterday · Fri 27/11, This week · 22/11 – 28/11, This month · November, All, or a custom '3/11 – 9/11'); label 'Period, {preset}. Change'",
+    "Export button label: Export purchases",
+    "Search placeholder and label: Search purchases",
+    "Filter button label: Filter / Filter, {n} applied",
+    "Chip label = the applied value ('Bralirwa Ltd'); chip button label 'Remove filter {value}'; then 'Clear all'",
+    "Row label: '{supplier}, {no}, {date}, {total}' + ', {chip}' when returned",
+    "Empty (no rows, no search): 'No purchases here' / 'Nothing was bought in this period with these filters.' (shopping_cart 44 #A1A1AA, card padding 32 24, gap 10, title 20/25 600, body 15/20 #52525B)",
+    "No search results (Inferred, Products pattern): 'No purchases match “{q}”' + 'Clear search'"
+   ],
+   "dataBindings": [
+    "dataContract.purchasesList with the screen's query {period, search, supplier, paymentMode, product}. Default period This week (board).",
+    "Period, search and filters are kept while the user visits a purchase and comes back (M3 'Refresh' rule); the tab's own query is separate from Pending's.",
+    "Pending badge: dataContract.pendingCount; hidden at 0 and while unknown."
+   ],
+   "interactions": [
+    "Row → details screen (push, the row as the seed).",
+    "Tab switch: the other tab's list (with its own period and search); search text is NOT carried across (board clears q on tab change).",
+    "Period button → period sheet; a tile applies and closes; the range card applies with its button.",
+    "Search: page 1 again 300 ms after typing stops; clear button empties; scroll closes the keyboard.",
+    "Filter → filter sheet with a draft copied from the applied filters. Chip ✕ removes that filter; Clear all removes all; both reload page 1.",
+    "Export → export sheet (hidden without EXPORT, and while the list is empty or failed).",
+    "Suppliers → Suppliers screen (push). + → purchase form, new mode (full screen, covers the tab bar).",
+    "Pull to refresh reloads page 1 and the pending count."
+   ],
+   "states": [
+    "First load: ListSkeleton in the card (rows shaped like line 1–3).",
+    "Refreshing or a new query: rows stay at 70% until page 1 lands (PagedController dimmed).",
+    "Failure with nothing on screen: StateCard offline / error with 'Try again'. Failure on refresh: InlineNotice above the rows, rows stay.",
+    "Load more failure: 'Couldn’t load more. · Retry' footer.",
+    "Business switch: everything reloads; badge hidden until the new count arrives."
+   ],
+   "motion": [
+    "Push in 300 ms; tabs indicator slides 250 ms and the list cross-fades; large title scroll-linked; first load skeleton then rows fade in 30 ms apart (≤ 6); search results cross-fade 150 ms; filter and pending badges pop 1 → 1.15 → 1 in 250 ms; a deleted purchase's row fades and closes 250 ms. Reduce Motion: fades only, badges change in place."
+   ],
+   "accessibility": [
+    "Tabs announce selected state; the pending badge is merged into the tab label ('Pending from app, 2 pending'). Every control 48 pt. Rows are one button with the row label. Large text: amount drops under the supplier (RecordRow), the items line wraps."
+   ],
+   "gates": [
+    "Screen: READ /inventory/purchases. +: CREATE. Export: EXPORT. Suppliers: READ (same route)."
+   ]
+  },
+  {
+   "id": "pendingTab",
+   "name": "Pending from app tab",
+   "boards": "PendingList.dc.html (Purchases tab=pending); emptyPending variant.",
+   "purpose": "Purchases recorded in the bar app (stock already added) waiting for a supplier and payment account.",
+   "layout": [
+    "Same frame as purchasesScreen with the second tab selected. Period row: the period button only (no Export). Search row: the search field only (no filter button, no chips).",
+    "Row: line 1 reference ('PD-12') + total; line 2 '{when} · recorded by {creatorName}'; line 3 items text; chevron. No chip."
+   ],
+   "copy": [
+    "Period button: 'Received ' + the period label ('Received This week · 22/11 – 28/11'); label 'Received between, {preset}. Change'. For All: 'Received · Any day' (Inferred; the board's rule would print 'Received All').",
+    "Search placeholder and label: Search pending",
+    "Row: 'PD-12' · 'RWF 31,200' / 'Today 17:40 · recorded by Jean Niyonzima' / '24 pc × Primus 72 cl, 12 pc × Fanta Orange 30 cl'",
+    "Row label: '{reference}, {when}, {total}'",
+    "Empty: phone_iphone 44 #A1A1AA, 'No pending purchases' / 'Purchases recorded in the bar app appear here.'",
+    "No search results (Inferred): 'No pending purchases match “{q}”' + 'Clear search'"
+   ],
+   "dataBindings": [
+    "dataContract.pendingList with {period, search}. Own period, default All (Inferred: the board shares one period with the Purchases tab and never filters drafts by it; a default of This week would hide older pending drafts while the badge counts them).",
+    "When a row has no creatorName the meta is just '{when}' (Inferred)."
+   ],
+   "interactions": [
+    "Row → pending purchase sheet (draftSheet).",
+    "After a discard or a completion: the row leaves the list (250 ms) and the badge count drops; the list and count reload."
+   ],
+   "states": [
+    "As purchasesScreen. The empty card shows when the count is 0 or the filtered page is empty without search."
+   ],
+   "gates": [
+    "Same READ as the screen. The sheet's actions carry their own gates."
+   ]
+  },
+  {
+   "id": "periodSheet",
+   "name": "Period / Received between sheet",
+   "boards": "Purchases {openSheet: period} (not a separate board); Canvas 0 DatePicker.",
+   "purpose": "Pick the list's dates.",
+   "layout": [
+    "The shared date picker, range mode (showDatePickerSheet / UmoDatePickerMode.range): white sheet, header 'Period' (Purchases tab) or 'Received between' (Pending tab) + Close; tiles in a 2-column grid (gap 8): Today · Sat 28/11, Yesterday · Fri 27/11, This week · 22/11 – 28/11, This month · November, All · Any day; then 'CUSTOM RANGE' card with From and To rows (date pills '1 Nov 2026'), a wheel opens under the tapped row (day / month / year, band #F4F4F5, future greyed, years from 2024); the sticky 'Show 3/11 – 9/11 · 7 days' button appears after the first wheel change."
+   ],
+   "dataBindings": [
+    "Presets [today, yesterday, thisWeek, thisMonth, all] (new constant: PeriodPreset.lists uses allTime 'All time'; Canvas 4 names it 'All'). thisWeek = the portal's Sunday–Saturday week (PeriodPreset.thisWeek), thisMonth = whole month, both anchored on T. Max date T."
+   ],
+   "interactions": [
+    "Tile → applies and closes. Applied tile again → closes with no change. Custom → 'Show …' applies. Close/drag/scrim → no change."
+   ],
+   "motion": [
+    "Sheet 350 ms up / 250 ms down; wheels snap 200 ms with a selection haptic per row; Reduce Motion: fade."
+   ],
+   "accessibility": [
+    "Tiles are radios ('Quick periods'); rows announce 'From, 1 Nov 2026'."
+   ]
+  },
+  {
+   "id": "filterSheet",
+   "name": "Filter purchases sheet",
+   "boards": "Purchases {openSheet: filter}; variant filtered (applied supplier 'Bralirwa Ltd').",
+   "purpose": "Filter the Purchases tab by supplier, payment mode and product.",
+   "layout": [
+    "showFilterSheet: white sheet; header 'Filter purchases', 'Clear all' text button (17 500; #2563EB when the draft has a value, #A1A1AA when empty), Close.",
+    "Body gap 22: section SUPPLIER: radiogroup of wrapping option chips (gap 8) 'Any' + one per supplier; section PAYMENT MODE: 'Any' + payment modes; section PRODUCT: a row card (.rcard, min 52, padding 0 12 0 16, gap 12) search 22 #71717A + 'Any product' (#52525B) or the chosen product name (#09090B, Inferred) + chevron.",
+    "Option chips in sheets: 40 tall, r20, #F4F4F5, 15/20 500; selected #EFF6FF, #1D4ED8 600, inset 1.5 #2563EB.",
+    "Footer (12 16 34 16): full-width 'Show {n} purchases' (btn pri, tabular) or 'No purchases match' (btn off, not tappable)."
+   ],
+   "copy": [
+    "Filter purchases",
+    "Clear all",
+    "SUPPLIER / PAYMENT MODE / PRODUCT (section titles, read in sentence case)",
+    "Any",
+    "Any product",
+    "Show 1 purchase / Show {n} purchases",
+    "No purchases match"
+   ],
+   "dataBindings": [
+    "Supplier options: dataContract.lookups.suppliersFilter; payment modes: lookups.paymentModes; product: the M3 search-only product picker (FilterHandOff with the draft kept, reopened after the pick).",
+    "Count: CountRequest('/core/voucher/purchase', current period + search + draft filters) on every draft change (cancel the previous) (Inferred: the board counts period + filters and ignores the search); while counting the button keeps its last label (Inferred)."
+   ],
+   "interactions": [
+    "A chip selects that value (Any clears the field). Clear all empties the draft. Show applies the draft, closes and reloads page 1. Close/scrim drops the draft without asking."
+   ],
+   "states": [
+    "Options loading: OptionChipPlaceholders; options failed: inline retry in that section (M3 filter sheet)."
+   ],
+   "motion": [
+    "Chips fill 150 ms; Show label cross-fades when the count changes."
+   ],
+   "accessibility": [
+    "Each section is a radiogroup named by its title; the Product row reads 'Product, Any product. Change'."
+   ],
+   "gates": [
+    "None beyond the screen."
+   ]
+  },
+  {
+   "id": "exportSheet",
+   "name": "Export purchases sheet",
+   "boards": "Purchases {openSheet: export}.",
+   "purpose": "Share the current Purchases list as a file.",
+   "layout": [
+    "The M3 export sheet (showExportSheet): title 'Export purchases', subtitle 15/20 #52525B '{n} purchases · {period name}' + ' · filtered' when filters apply; format rows PDF (picture_as_pdf), Excel (table_view), CSV (description) with a blue check on the chosen one; full-width primary button with ios_share."
+   ],
+   "copy": [
+    "Export purchases",
+    "'5 purchases · This week' / '1 purchase · Today · filtered' (n = totalElements)",
+    "Button: the kit's 'Export as PDF/Excel/CSV' (board: 'Export PDF')"
+   ],
+   "dataBindings": [
+    "Rows: fetchAllPages over dataContract.purchasesList with the list's current query.",
+    "Columns (portal accessor columns, in order): No, Date, Payment mode, Supplier, Items purchased, Total amount. Items cell: exportItemsCell of '{quantity} {unit} x {name} = {totalPrice}' lines (portal transformData). File name 'Purchases.{ext}'."
+   ],
+   "interactions": [
+    "Export writes the file, closes the sheet and opens the share sheet; failure keeps the sheet with an inline notice."
+   ],
+   "gates": [
+    "EXPORT /inventory/purchases; hidden while the list is empty or failed."
+   ]
+  },
+  {
+   "id": "draftSheet",
+   "name": "Pending purchase sheet",
+   "boards": "DraftSheet.dc.html (Purchases {tab: pending, openSheet: draft}, sample PD-12).",
+   "purpose": "Show what the bar app recorded and offer Complete purchase or Discard.",
+   "layout": [
+    "Grey sheet (#EEF1F9), hugs content. Header: title = reference ('PD-12') + Close.",
+    "Body (padding 4 16 8, gap 16): sub line 15/20 #52525B '{when} · recorded by {creatorName}' (padding 0 4); info card (padding 12 14, gap 10): info 20 #B45309 + 15/21 #3F3F46 text; items card: one .line per item (padding 12 16, 17/22): name over '{q} {unit} × {unitCost}' 13/18 #52525B, line total right (amt); last row 'Total' 600 + total, hairline above.",
+    "Footer (12 16 34 16, column gap 4): 'Complete purchase' btn pri full width; 'Discard' .dlink with delete icon."
+   ],
+   "copy": [
+    "Stock was added when it was recorded in the bar app. Complete it to add the supplier and how it was paid.",
+    "Complete purchase",
+    "Discard",
+    "Total",
+    "Line: 'Primus 72 cl' / '24 pc × RWF 1,050' / 'RWF 25,200'"
+   ],
+   "dataBindings": [
+    "The row's PurchaseDraftResponse; item name variantName || productName; unit cost = item.unitCost; line total = item.totalAmount; Total = totalAmount."
+   ],
+   "interactions": [
+    "Complete purchase → closes the sheet and opens the purchase form in draft mode (full screen) with the draft id.",
+    "Discard → the passcode sheet replaces this one (discardPasscode).",
+    "Close/drag/scrim closes."
+   ],
+   "states": [
+    "Without CREATE the Complete button is hidden; without DELETE Discard is hidden; with neither the footer is gone (Inferred spacing: body bottom 34)."
+   ],
+   "accessibility": [
+    "Dialog named by the reference; the info card is read before the items."
+   ],
+   "gates": [
+    "Complete: CREATE; Discard: DELETE."
+   ]
+  },
+  {
+   "id": "discardPasscode",
+   "name": "Discard pending purchase · passcode",
+   "boards": "Purchases {openSheet: passcode, tab: pending} (pcFor discard).",
+   "purpose": "Confirm a discard, which takes the delivery's stock back out.",
+   "layout": [
+    "confirmWithPasscode sheet (fit content): title 'Discard PD-12?', message, dots, error line, keypad, Cancel."
+   ],
+   "copy": [
+    "Title: Discard {reference}?",
+    "Message: 'Its stock comes back out: 24 pc Primus 72 cl, 12 pc Fanta Orange 30 cl. Enter your passcode.' (each item '{q} {unit} {name}', joined ', ')",
+    "Wrong: 'Wrong passcode. Try again.'",
+    "Success toast: 'Purchase discarded and stock reversed.'"
+   ],
+   "interactions": [
+    "Right passcode → DELETE /core/purchase-draft/{id} (dataContract.draftDiscard). Success: sheet closes, row leaves the Pending list, badge drops, toast, ref.invalidateOutOfStock().",
+    "400 already sold → the DraftRefused sheet opens in its place.",
+    "409 already completed / 404 → error toast with the server's message; list and count reload.",
+    "Cancel → back to the pending purchase sheet (board cancelPasscode → 'draft')."
+   ],
+   "motion": [
+    "Dots pop 250 ms; wrong code shakes 380 ms and clears (Reduce Motion: clears with the red line)."
+   ],
+   "gates": [
+    "DELETE /inventory/purchases."
+   ]
+  },
+  {
+   "id": "draftRefused",
+   "name": "Discard refused · already sold",
+   "boards": "DraftRefused.dc.html (Purchases {openSheet: refused}).",
+   "purpose": "Explain why the discard didn't happen and offer completing it instead.",
+   "layout": [
+    "White sheet, role alertdialog, padding 0 16 34 16, gap 10: grabber; 36 tile (r10) #FEF2F2 with 'block' 20 #B91C1C (margin 4 4 0 4); title 22/28 700 −0.02 em (padding 0 4); body 17/24 #52525B (padding 0 4 8 4); 'Complete purchase' btn pri; 'Close' btn sec."
+   ],
+   "copy": [
+    "Title: Can’t discard {reference}",
+    "Body: the server's message, then ' Complete it instead. Nothing was changed.' (board sample: '6 of 24 Primus 72 cl from this delivery were already sold, so its stock can’t be taken back out. Complete it instead. Nothing was changed.'; server text: '6 of Primus 72 cl from this delivery were already sold. Lower the quantity to at least 6.') — see openQuestions 7.",
+    "Complete purchase",
+    "Close"
+   ],
+   "interactions": [
+    "Complete purchase → purchase form in draft mode. Close → closes (no list change)."
+   ],
+   "gates": [
+    "Complete: CREATE (hidden without it; Close then stands alone)."
+   ],
+   "accessibility": [
+    "Announced as an alert; focus on the title."
+   ]
+  },
+  {
+   "id": "purchaseDetail",
+   "name": "Purchase details",
+   "boards": "PurchaseDetail.dc.html (Purchases {screen: detail}, sample p43).",
+   "purpose": "Everything about one purchase, with Preview, Edit and the More actions.",
+   "layout": [
+    "Pushed over Purchases (300 ms), tab bar stays (Inventory selected). Pushbar: Back ('Back to Purchases') left; More actions (more_horiz) right.",
+    "Scroll body padding 114 16 24 16, blocks 20 apart:",
+    "1. Header (padding 0 4, gap 4): no 34/41 700 −0.022 em ('PUV-43'); sub 15/20 #52525B '{date} · {supplier}'.",
+    "2. Total card (padding 16, gap 10): 'Total' 15/20 #52525B; 'RWF' 17/22 600 #52525B + amount 34/41 700 −0.02 em tabular on one baseline (gap 6); return chip under it when returned (align start).",
+    "3. DETAILS: card of kv rows: Date, Supplier, Paid from, Amount, Description ('None' when empty).",
+    "4. ITEMS ({n}) [· {k} RETURNED]: card of .line rows: name 17/22 over qty line 13/18 #52525B '{q} {unit} × {unitPrice}' + ' · {r} returned', and the line's return chip (margin-top 2) when r > 0; line total right; last row 'Total' 600 + total.",
+    "5. ATTACHMENTS: card of .trow rows (min 60, padding 8 12 8 16, gap 12): 36 tile #F4F4F5/#3F3F46 with 'image' or 'picture_as_pdf' (by extension), file name (one line, ellipsis), 'View' link; or one row 'No attachments.' 15 #52525B.",
+    "Bottom bar (not scrolling): padding 12 16 12 16 above the tab bar; two equal columns gap 10: Preview (btn sec, description icon) and Edit (btn pri, edit icon). Edit hidden → Preview spans the width (Inferred)."
+   ],
+   "colours": [
+    "Total chip and item chips #FFFBEB/#92400E; 'None' values in #71717A (Inferred, as Suppliers)."
+   ],
+   "copy": [
+    "Back to Purchases; More actions",
+    "Total",
+    "DETAILS: Date · Supplier · Paid from · Amount · Description / None",
+    "ITEMS (2) · 1 RETURNED (source 'Items (2) · 1 returned')",
+    "Total",
+    "ATTACHMENTS; View; No attachments.",
+    "Preview; Edit",
+    "Region label = the purchase number"
+   ],
+   "dataBindings": [
+    "dataContract.purchaseDetail (seeded by the row). Date = UmoDateFormat.day(date). Paid from = account. Amount = amount. Items in API order; k = Σ returnedQuantity.",
+    "File name = last path segment of the attachment URL (portal getFileNameFromUrl), decoded."
+   ],
+   "interactions": [
+    "View → opens the attachment: images in an in-app viewer, PDFs in the PDF viewer, others with the system (url_launcher) (Inferred; board toasts 'Opens {file}.').",
+    "Preview → purchase document sheet. Edit → purchase form in edit mode (full screen). ⋯ → More actions sheet.",
+    "Pull to refresh re-reads GET /core/voucher/{id}."
+   ],
+   "states": [
+    "Seeded: draws at once; refresh failure → InlineNotice at the top, content stays.",
+    "Opened without a seed (deep link): skeleton of the header, total card and two cards; failure → ErrorStateView with Try again.",
+    "404 (deleted elsewhere): 'This purchase no longer exists.' state with Back (Inferred)."
+   ],
+   "motion": [
+    "Push 300 ms / back 250 ms with edge swipe."
+   ],
+   "accessibility": [
+    "Header read as 'PUV-43, Fri 27/11, Kigali Spirits Ltd'. Total card read as 'Total, RWF 100,000, Partially returned'. Each item row is one node. Large text: kv values wrap under labels."
+   ],
+   "gates": [
+    "Edit: UPDATE. ⋯ hidden when none of its rows are allowed."
+   ]
+  },
+  {
+   "id": "actionsSheet",
+   "name": "Purchase · More actions",
+   "boards": "Purchases {openSheet: actions}.",
+   "layout": [
+    "Grey sheet; header = purchase number + Close; padding 0 16: one card with rows (min 60, padding 10 10 10 16, gap 12, 17/22): 'Return to supplier' (assignment_return 22 #52525B, chevron) and, under a hairline, 'Activity' (history, chevron).",
+    "Then padding 8 16 34 16: full-width 'Delete purchase' .dlink with delete icon."
+   ],
+   "copy": [
+    "Return to supplier",
+    "Activity",
+    "Delete purchase"
+   ],
+   "interactions": [
+    "Return to supplier → closes the sheet and opens New supplier return with this purchase's number prefilled and looked up (Returns screen 'new', GET /core/stock-return/voucher-no/{no}); specified with Supplier returns.",
+    "Activity → this purchase's activity (dataContract.activity; openQuestions 4).",
+    "Delete purchase → the passcode sheet replaces this one."
+   ],
+   "gates": [
+    "Return: CREATE /inventory/supplier-returns. Activity: VIEW_ACTIVITY_LOGS. Delete: DELETE. The card drops hidden rows; with no rows and no Delete the ⋯ button is hidden."
+   ]
+  },
+  {
+   "id": "deletePasscode",
+   "name": "Delete purchase · passcode",
+   "boards": "PurchaseDelete.dc.html (detail + passcode with two digits typed).",
+   "copy": [
+    "Title: Delete {no}?",
+    "Message: 'Its stock comes back out: 2 pc Red Label 75 cl, 1 pc Absolut Vodka 1 L. Enter your passcode.' (each item '{q − returned} {unit} {name}' on the board; see openQuestions 6)",
+    "Success toast: 'Purchase deleted. Its stock came back out.'"
+   ],
+   "interactions": [
+    "Right passcode → DELETE /core/voucher/{id}. Success: the details screen pops to Purchases, the row leaves the list, toast above the tab bar, ref.invalidateOutOfStock(); a draft completed into it disappears server-side.",
+    "Failure → error toast with the server's message; nothing changes.",
+    "Cancel → back to the More actions sheet."
+   ],
+   "gates": [
+    "DELETE /inventory/purchases."
+   ]
+  },
+  {
+   "id": "previewSheet",
+   "name": "Purchase document (Preview)",
+   "boards": "PurchasePreview.dc.html (Purchases {openSheet: preview}).",
+   "purpose": "See, share and print the purchase's goods received note.",
+   "layout": [
+    "Grey sheet, header = purchase number + Close; scrolling body padding 4 28 8 28 holding the document (white, r6, ring 1 #E4E4E7, shadow 0 6 20 rgba(9,9,11,0.08)); bottom bar padding 12 16 34 16, two columns gap 10: Share (btn sec, ios_share) and Print (btn pri, print).",
+    "The document is the server's PDF (dataContract.preview), drawn page by page at the body's width, not the board's slip (conflictsResolved)."
+   ],
+   "copy": [
+    "Share",
+    "Print",
+    "Document label: 'Purchase {no} from {supplier}, {total}'",
+    "No preview (Inferred): 'This purchase has no document yet.'"
+   ],
+   "interactions": [
+    "Share → system share sheet with 'Purchase-{no}.pdf' (Inferred, M3 'Sale-SV-1047.pdf'). Print → system print dialog at the PDF's page size. Buttons are off until the PDF is in."
+   ],
+   "states": [
+    "Loading: a placeholder page with the spinner; failure: inline error with Try again (M3 receipt sheet)."
+   ],
+   "gates": [
+    "None beyond READ."
+   ]
+  },
+  {
+   "id": "purchaseForm",
+   "name": "New / Complete / Edit purchase (full-screen form)",
+   "boards": "PurchaseForm.dc.html (mode new, the default sample), PurchaseFormDraft.dc.html (mode draft), mode edit (no state board; prop only).",
+   "purpose": "Record a purchase, complete one recorded in the bar app, or change one.",
+   "entry": [
+    "New: Purchases bar +, Inventory hub quick action 'New purchase', Home quick action 'New purchase' (Routes.purchaseNew).",
+    "New with one product: Home out-of-stock sheet 'Purchase' pill and Products details 'New purchase' (Routes.purchaseNewFor(productId, productVariantId)): one line at quantity 1 and amount = its current unit cost; a portion product gets a product-level line; a product missing from /core/product/selection adds nothing (portal).",
+    "Complete: pending sheet / DraftRefused 'Complete purchase' (route query draftId, as the portal's ?draftId=).",
+    "Edit: details 'Edit' (route /inventory/purchases/{id}/edit, Inferred)."
+   ],
+   "layout": [
+    "Full-screen route on the root navigator: rises 350 ms over the tab bar. Pushbar: back chevron only ('Back to Purchases'; Inferred: label 'Close' when not opened from Purchases).",
+    "Scroll body padding 114 16 24 16, blocks 20 apart, under the sticky bar:",
+    "1. Large title: 'New purchase' / 'Complete purchase' / 'Edit purchase'.",
+    "2. Draft mode only: notice card (padding 12 14, gap 10): phone_iphone 20 #B45309 + 15/21 #3F3F46 text.",
+    "3. Picker rows, 8 apart (sharedTokens.pick): Voucher date (calendar_today); Supplier (local_shipping) + its error line; Paid from (account_balance_wallet) with a third line 'Current balance {money}' once chosen + its error line.",
+    "4. Items section (gap 10): header row: 'Items' (17/22 600, padding 0 4) left, 'Scan' link (barcode_scanner) right (padding-right 0); one line card per item; 'At least one item is required.' error; 'Add product' link (add icon, padding-left 4, start aligned); 'Overall amount paid' card (padding 14 16): label 17/22 600 left, total 20/25 600 right.",
+    "5. Narration area: 'Narration · optional' over the textarea (placeholder 'Enter narration').",
+    "6. Attachments (gap 10): heading 'Attachments · optional' (17/22 600, '· optional' 400 #52525B) and 'Invoices or delivery notes. Up to 2 MB each.' 14/19 #52525B; a card of picked files when any (trow: tile with image / picture_as_pdf / description icon, name one line ellipsis, size 13/18 #52525B, remove button ('close' icon, red square)); then wrapping option chips Camera (photo_camera), Photos (photo_library), Files (folder).",
+    "Sticky bar (sharedTokens.stickyBar): full-width primary '{verb}' + ' · {total}' when the total > 0."
+   ],
+   "lineCard": [
+    "Card padding 12 12 14 16, gap 12.",
+    "Top row (gap 8, top aligned): name 17/22 600 (wraps) over sub 13/18 #52525B: 'Current unit cost {money}' (portion product: 'Counted in full bottles'); remove button (rmbtn, delete icon, margin-top −2).",
+    "Middle row (gap 10, bottom aligned): 'Quantity ({unit})' 12/16 600 #52525B over the stepper; 'Total amount paid' 12/16 600 over the money field (flex 1, full width).",
+    "Bottom (hairline above, padding-top 10, gap 8): cost line 15/20 #3F3F46; when the costs differ: row 'Update unit cost' 15/20 + No/Yes segmented control 132 wide (No by default)."
+   ],
+   "copy": [
+    "Titles: New purchase · Complete purchase · Edit purchase",
+    "Draft notice: 'Completing purchase {reference}, recorded in the bar app by {creatorName}. Stock was already added; only changes you make here will adjust stock.' (portal: 'Completing purchase {reference}, recorded in the bar app.' + 'Stock was already added; only changes you make here will adjust stock.')",
+    "Voucher date; Supplier / Select supplier; Paid from / Select account; Current balance {money}",
+    "Items; Scan; Add product; Overall amount paid",
+    "Quantity (pc); Total amount paid; 'Current unit cost RWF 1,050'; 'Counted in full bottles'",
+    "Cost line: 'Unit cost RWF 1,050, same as now' / 'New unit cost RWF 1,200 · was RWF 1,100'",
+    "Update unit cost; No; Yes",
+    "Narration · optional; Enter narration",
+    "Attachments · optional; Invoices or delivery notes. Up to 2 MB each.; Camera; Photos; Files",
+    "CTA: Add purchase · RWF 79,200 / Complete purchase · RWF 31,200 / Update purchase · RWF 79,200 (no total part at RWF 0)",
+    "Toasts: 'Purchase created successfully.' / 'Purchase completed successfully.' / 'Purchase updated successfully.'; 'File size must be less than 2 MB.' (error)",
+    "Labels: 'Voucher date, Today. Change'; 'Supplier, {name|none selected}'; 'Paid from, {account|none selected}'; 'One fewer {name}' / 'One more {name}'; 'Total amount paid for {name}'; 'Update unit cost of {name}'; 'Remove {name}'; 'Remove {file}'"
+   ],
+   "dataBindings": [
+    "Line: {productId, productVariantId?, name, unit, quantity (int ≥ 1, starts 1), amount (int RWF, starts = current unit cost × 1), updateUnitCost (false)}.",
+    "newUnitCost = amount ÷ quantity; differs = |current − new| > 0.001 and new > 0 (portal canPromptUnitCostUpdate). Cost line shows new rounded to whole RWF. When it stops differing, Update resets to No and is sent false.",
+    "Overall amount paid = Σ amounts (portal calculateTotalAmount).",
+    "Default date: T for new (useBusinessDateDefault); draft: receivedDate; edit: voucher date.",
+    "Draft mode prefill (GET /core/purchase-draft/{id}, PENDING): date, narration = description, lines from items (name variantName || productName, quantity, amount totalAmount, updateUnitCost from the item), current unit cost = item.currentUnitCost. Supplier and account start empty.",
+    "Edit prefill: dataContract.purchaseUpdate.prefill.",
+    "Save body: dataContract.purchaseCreate / purchaseUpdate."
+   ],
+   "interactions": [
+    "Voucher date → voucherDateSheet. Supplier → supplier picker. Paid from → account picker. Add product → product picker. Scan → scanner (scanToAdd).",
+    "Stepper −/+ by 1 (− off at 1). Tapping the number lets the user type it (Inferred; openQuestions 9). The amount keeps what was typed when the quantity changes (board), so the unit cost follows.",
+    "Remove → the line leaves (250 ms). Removing the last line leaves the items list empty (board), not an empty row (portal).",
+    "Camera / Photos → image_picker; Files → a document picker (openQuestions 5). A file over 2 MB is refused with the error toast; accepted files list with their size.",
+    "Save: validates (validation screen). Valid → button spinner (inputs locked) → uploads → POST/PUT. Success → closes (250 ms down) with its toast; reloads the lists behind and ref.invalidateOutOfStock(). New: returns where it was opened; when that is Purchases the new row is at the top (newest first) with the Canvas 9 glow. Complete: returns to Purchases on the Pending tab, the draft's row leaves. Edit: returns to the details screen, reloaded.",
+    "Server refusal → error toast with the server's message (board toast style, icon 'error' #F87171); the form stays filled and editable. No connection → the shared offline toast; nothing saved.",
+    "Back with typed changes → showUmoDiscardPrompt (Discard changes / Keep editing); without changes it closes at once. Android back the same."
+   ],
+   "states": [
+    "Lookups (selection, suppliers, accounts) load when their picker opens; prefill of draft/edit/productId shows the form only after its data arrives (skeleton of the picker rows and one line card, Inferred).",
+    "Draft mode, draft not found → 'Purchase not found' state with 'Back to pending purchases' (portal).",
+    "Draft mode, draft COMPLETED → notice 'This purchase was already completed as {voucherNo}' with a 'View purchase' link to its details and 'Back to pending purchases' (portal; Inferred layout: info card + secondary button).",
+    "Edit mode, voucher failed to load → ErrorStateView with Try again."
+   ],
+   "motion": [
+    "Full-screen form 350 ms in / 250 ms out (Reduce Motion: fade 150 ms); keyboard: the focused field scrolls clear, the sticky bar rides up; lines added fade/grow 200 ms, removed close 250 ms; total changes in place (amounts never count up); Saving spinner 150 ms; inline errors fade and slide 4 pt in 150 ms, one error haptic per failed save."
+   ],
+   "accessibility": [
+    "Picker rows are buttons with the labels above; errors are live regions; the stepper value is announced; the money field has the line's label; 48 pt targets (stepper buttons 40 drawn inside 48 hit areas, Inferred); largest text: line rows stack (quantity above amount)."
+   ],
+   "gates": [
+    "New and Complete: CREATE; Edit: UPDATE. 'New supplier' in the picker: CREATE. 'New account': openQuestions 3."
+   ]
+  },
+  {
+   "id": "formValidation",
+   "name": "New purchase · missing fields",
+   "boards": "PurchaseFormErrors.dc.html (mode new, showErrors: no supplier, no account, no lines, CTA 'Add purchase', total RWF 0).",
+   "rules": [
+    "Checked on Save only (board 'tried'); after the first failed Save each error clears as soon as its field is fixed.",
+    "Supplier missing → red 2 pt ring on the row + 'Supplier is required.'",
+    "Paid from missing → red ring + 'Account is required.'",
+    "No lines → 'At least one item is required.' under the (empty) items list.",
+    "Voucher date always set (default T), never in the future (picker max T).",
+    "Quantities are whole numbers ≥ 1 (stepper/typing can't go lower). Amounts ≥ 0, digits only.",
+    "Zero overall total: not blocked by the app (Specs); the server's answer decides (openQuestions 8).",
+    "First error gets focus and is scrolled into view (Inferred)."
+   ],
+   "copy": [
+    "Supplier is required.",
+    "Account is required.",
+    "At least one item is required."
+   ]
+  },
+  {
+   "id": "formPickers",
+   "name": "Supplier, Paid from and Add product pickers",
+   "boards": "PurchaseForm {openSheet: supplier | account | product}.",
+   "layout": [
+    "The tall searchable picker (showPickerSheet): white sheet, title + Close; search field on #F4F4F5 with no shadow (padding 0 16 8 16), focused on open; rows (min 60, padding-left 4 inside 16, hairlines): title 17/22 500 (wraps) over sub 15/20 #52525B; blue check (22 #2563EB) on the selected row; chevron on rows that open more.",
+    "Footer when drawn (padding 4 16 34 16): full-width secondary button with add icon. Without a footer: 26 pt spacer."
+   ],
+   "pickers": [
+    {
+     "title": "Supplier",
+     "search": "Search suppliers",
+     "rows": "name / phone formatted '0788 300 100'",
+     "footer": "New supplier (CREATE)",
+     "data": "dataContract.suppliers.picker"
+    },
+    {
+     "title": "Paid from",
+     "search": "Search accounts",
+     "rows": "'1001 - Cash' / 'Cash and bank · balance RWF 420,000'",
+     "footer": "New account (openQuestions 3)",
+     "data": "dataContract.lookups.accounts"
+    },
+    {
+     "title": "Add product",
+     "search": "Search name or code",
+     "rows": "name / '{category} · unit cost {money}' or '{category} · {n} variants' + chevron",
+     "footer": "none",
+     "data": "dataContract.lookups.products; hides products already on a line, except variant products that still have an unused variant (portal getAvailableProductOptions)"
+    }
+   ],
+   "interactions": [
+    "Pick → closes and fills the field (supplier, account) or adds a line (product: quantity 1, amount = unit cost).",
+    "Variant product → the variant picker replaces this sheet (never a sheet on a sheet).",
+    "New supplier → this sheet closes, the supplier form sheet opens (supplierForm, new); on success the new supplier is selected in the purchase form (portal onSuccess).",
+    "New account → this sheet closes, the account form opens; on success the new account is selected (portal AddLedgerForm onSuccess)."
+   ],
+   "states": [
+    "Skeleton rows, offline/error card, 'No results for “…”', 'Loading more' (shared picker)."
+   ],
+   "accessibility": [
+    "Rows read 'title, sub'; the selected row adds 'selected'."
+   ]
+  },
+  {
+   "id": "variantPicker",
+   "name": "Add product · pick a variant",
+   "boards": "PurchaseFormVariant.dc.html (Heineken 33 cl: Bottle, Six-pack).",
+   "layout": [
+    "Same picker: title = the product's name, search 'Search variants', rows: variant name ('Bottle') / 'Unit cost RWF 1,400 · has opening stock'; no footer."
+   ],
+   "dataBindings": [
+    "dataContract.lookups.variantRules. Line name '{product} · {variant}' (board 'Heineken 33 cl · Bottle'; Inferred: use the variant's own name when it already contains the product's)."
+   ],
+   "interactions": [
+    "Pick → closes and adds one line (quantity 1, amount = variant unit cost). Close → nothing added."
+   ],
+   "states": [
+    "No variant left (all on lines or none with opening stock): the product isn't offered in the product picker (Inferred)."
+   ]
+  },
+  {
+   "id": "voucherDateSheet",
+   "name": "Voucher date sheet",
+   "boards": "PurchaseForm {openSheet: date}; Canvas 0 DatePickerOne.",
+   "layout": [
+    "Shared date picker, single mode: title 'Voucher date'; tiles Today · Sat 28/11, Yesterday · Fri 27/11, Thursday · Thu 26/11 (PeriodPreset.oneDate); 'PICK A DATE' card with one Date row and its wheel; sticky 'Use Thu 19/11' after a wheel change."
+   ],
+   "interactions": [
+    "Tile applies and closes; 'Use …' applies the wheel day. Range 1 Jan 2024 – T; future greyed."
+   ],
+   "dataBindings": [
+    "Draft mode: the received date is preselected; changing it is allowed (server redates the stock, Specs 'received date for a draft')."
+   ]
+  },
+  {
+   "id": "scanToAdd",
+   "name": "Scan to add (not drawn beyond the link)",
+   "boards": "PurchaseForm 'Scan' link (board toast 'Opens the camera to scan a barcode.').",
+   "design": [
+    "Inferred: a full-screen scanner (mobile_scanner, already a dependency) over the form: camera preview, a framing guide, Close, torch toggle; one successful read closes it with a selection haptic.",
+    "Lookup: exact (case-insensitive) match of the code against the selection's product code/barcode, then variant code/barcode (portal matches product code via GET /core/product?search={code}&size=1, then the selection).",
+    "Found plain or portion product → adds its line (as the product picker). Found variant code → adds that variant's line. Found variant product by its own code → opens the variant picker.",
+    "Already on a line → no new line; toast '{name} is already on this purchase.' and scroll to it (Inferred; the portal would add a duplicate line).",
+    "Not found → toast 'No product with code “{code}”.' (portal: 'Product with code \"{code}\" not found'). Found but without opening stock → same toast (Inferred).",
+    "Camera denied → the system prompt; afterwards an explanation with 'Open Settings' (Inferred). iOS NSCameraUsageDescription must also mention scanning barcodes (today it says business logo)."
+   ],
+   "gates": [
+    "Shown with the form (CREATE/UPDATE)."
+   ]
+  },
+  {
+   "id": "suppliersScreen",
+   "name": "Suppliers",
+   "boards": "Suppliers.dc.html (openSheet none).",
+   "purpose": "Find, add, change and delete suppliers.",
+   "layout": [
+    "Pushed from Purchases (Suppliers button), tab bar stays. Pushbar: Back ('Back to Purchases'), Add supplier (+).",
+    "Scroll body padding 114 16 + tab bar, gap 14: large title 'Suppliers'; full-width search; list card of rows: 40 circle #F4F4F5 with local_shipping 20 #3F3F46, name 17/22 500 (wraps) over '0788 300 100 · TIN 100 004 211' 15/20 #52525B, chevron. Infinite scroll (20 a page)."
+   ],
+   "copy": [
+    "Suppliers; Back to Purchases; Add supplier",
+    "Search placeholder and label: Search name, phone, TIN or email",
+    "Row sub: formatted phone + ' · TIN {tin}' when a TIN exists; row label '{name}, {phone}'",
+    "No match: search_off 44 #A1A1AA, 'No suppliers match “{q}”' 20/25 600, 'Clear search' button (44 tall, #EFF6FF, #1D4ED8 15 600, padding 0 18; board radius 22 — use the app's Clear search button as M3 Clients)",
+    "Empty list (no search, Inferred): 'No suppliers yet' / 'Add the suppliers you buy from.' + 'Add supplier' when CREATE"
+   ],
+   "dataBindings": [
+    "dataContract.suppliers.list with search. Phone shown with formatPhoneDigits when it is 10 digits, else as stored."
+   ],
+   "interactions": [
+    "Row → supplier sheet (supplierView). + → supplier form (new). Search: page 1 after 300 ms."
+   ],
+   "states": [
+    "Skeleton, offline/error card, inline refresh notice, loading more (as other lists)."
+   ],
+   "gates": [
+    "READ /inventory/purchases (screen); +: CREATE."
+   ]
+  },
+  {
+   "id": "supplierView",
+   "name": "Supplier sheet",
+   "boards": "SupplierView.dc.html (Bralirwa Ltd).",
+   "layout": [
+    "Grey sheet; header = supplier name (wraps, Inferred: names never truncated) + Close.",
+    "Padding 0 16, gap 16: card of kv rows Phone, TIN number, Email, Address (value #09090B; 'None' in #71717A); 'Edit supplier' btn sec with edit icon.",
+    "Padding 8 16 34 16: 'Delete supplier' .dlink with delete icon."
+   ],
+   "copy": [
+    "Phone · TIN number · Email · Address · None",
+    "Edit supplier",
+    "Delete supplier"
+   ],
+   "interactions": [
+    "Edit supplier → this sheet is replaced by the form (update mode, prefilled; phone formatted). Delete supplier → passcode sheet in its place."
+   ],
+   "gates": [
+    "Edit: UPDATE; Delete: DELETE (each hidden without its scope)."
+   ]
+  },
+  {
+   "id": "supplierForm",
+   "name": "Add / Update supplier sheet",
+   "boards": "Suppliers {openSheet: new | edit}; SupplierErrors.dc.html (name empty, phone '07883', tried).",
+   "layout": [
+    "White sheet, header 'Add supplier' / 'Update supplier' + Close; body gap 12: five .fld fields, each followed by its error line when any; footer full-width primary 'Add supplier' / 'Update supplier'.",
+    "Fields: Name (local_shipping, 'Enter supplier name', text, autofill organization); Phone (call, 'e.g. 0788 123 456', phone keyboard, autofill tel); TIN number · optional (badge, 'Enter TIN number', number keyboard, no autofill); Email · optional (mail, 'Enter email address', email keyboard); Address · optional (location_on, 'Enter address', street address)."
+   ],
+   "rules": [
+    "Name: trimmed, required → 'Name is required.'",
+    "Phone: required → 'Phone is required.'; must match /^[+0-9][0-9 \\-]{8,}$/ → 'Enter a phone number with digits only, like 0788 123 456.' Saved with spaces and hyphens removed; at most 20 characters after that (Inferred, DB limit).",
+    "Email: the server's 'Email should be valid' shows under Email when it refuses (Inferred).",
+    "Errors show after the first Save (board 'tried') and clear as fields are fixed."
+   ],
+   "copy": [
+    "Add supplier / Update supplier",
+    "Name · Phone · TIN number · optional · Email · optional · Address · optional",
+    "Toasts: 'Supplier created successfully.' / 'Supplier updated successfully.'"
+   ],
+   "interactions": [
+    "Save → POST or PUT (dataContract.suppliers); spinner in the button; success closes, toast, list reloads (new one at the top). Opened from the purchase form's picker: the new supplier becomes the form's Supplier.",
+    "Typed input + dismiss → 'Discard changes / Keep editing' (Canvas 0 sheet rule)."
+   ],
+   "gates": [
+    "Add: CREATE; Update: UPDATE."
+   ]
+  },
+  {
+   "id": "supplierDelete",
+   "name": "Delete supplier · passcode",
+   "boards": "Suppliers {openSheet: passcode} (via Delete supplier).",
+   "copy": [
+    "Title: Delete {name}?",
+    "Message: It can’t be picked on new purchases any more. Enter your passcode to delete.",
+    "Toast: Deleted {name}."
+   ],
+   "interactions": [
+    "Right passcode → DELETE /core/supplier/{id}; the row leaves the list, toast. Failure → error toast with the server's message. Cancel → back to the supplier sheet."
+   ],
+   "gates": [
+    "DELETE /inventory/purchases."
+   ]
+  },
+  {
+   "id": "purchaseActivity",
+   "name": "Purchase activity (not drawn)",
+   "boards": "None; Purchases ⋯ 'Activity' toasts 'Opens who changed {no} and when.'",
+   "design": [
+    "Inferred: a pushed list (tab bar stays) titled 'Activity' with sub = purchase number, rows from GET /audit/activity-log/table/voucher/record/{id} in the Canvas 7 Activity logs row style (who, what, when). Shared with Products' Activity. See openQuestions 4."
+   ]
+  }
+ ],
+ "routes": {
+  "purchases": "/inventory/purchases (query tab=pending) — pushed in the Inventory branch, tab bar stays.",
+  "detail": "/inventory/purchases/{id} with extra = the row (seed). Declare the static children (new, suppliers) before :id so they win.",
+  "suppliers": "/inventory/purchases/suppliers — pushed, tab bar stays.",
+  "new": "/inventory/purchases/new (exists as a placeholder: Routes.purchaseNew / purchaseNewFor) — full screen on the root navigator; query productId, productVariantId, draftId (Inferred: draftId added like the portal).",
+  "edit": "/inventory/purchases/{id}/edit — full screen (Inferred).",
+  "guard": "Without READ on /inventory/purchases the router sends these routes to /inventory (like ordersRedirect); without CREATE the new route, without UPDATE the edit route, go back to Purchases (Inferred)."
+ },
+ "conflictsResolved": [
+  {
+   "topic": "Voucher numbers",
+   "sources": "Boards 'P-0045'; server DocumentType PURCHASE 'PUV-' + number (no padding).",
+   "decision": "Show `no` exactly as returned ('PUV-45'), like M3's SV-/CSV-."
+  },
+  {
+   "topic": "Discard refusal status",
+   "sources": "BUILD_PLAN '409 on discard'; server 400 for 'already sold', 409 for 'already completed'.",
+   "decision": "400 → DraftRefused sheet with the server's message; 409/404 → error toast + reload (dataContract.draftDiscard)."
+  },
+  {
+   "topic": "Crate presets",
+   "sources": "BUILD_PLAN 'scan-to-add and crate presets'; Canvas 4 Specs 'no … crate conversion, so none are shown'; nothing drawn; API has no crate unit.",
+   "decision": "Left out (API-only rule); openQuestions 1."
+  },
+  {
+   "topic": "HTML export",
+   "sources": "Purchases board formats PDF/Excel/CSV/HTML; portal and M3 kit PDF/Excel/CSV.",
+   "decision": "PDF, Excel, CSV only."
+  },
+  {
+   "topic": "Hub Purchases note",
+   "sources": "Specs 'Purchases (with pending ones from the bar app)'; 29/11 hub = navigation only except Orders; Main.dc.html note ''.",
+   "decision": "No note on the hub row; the count is the tab badge."
+  },
+  {
+   "topic": "Tab bar on drill-downs",
+   "sources": "Canvas 4 boards/Specs cover it; owner 1/12 and Canvas 9 keep it.",
+   "decision": "Purchases, details and Suppliers keep the tab bar (Inventory selected); the details bottom bar sits above it; only the purchase form covers it."
+  },
+  {
+   "topic": "This week span",
+   "sources": "Board tile '23/11 – 28/11' (Mon–Sat); portal daybookRange and PeriodPreset.thisWeek Sunday–Saturday (22/11 – 28/11).",
+   "decision": "PeriodPreset.thisWeek (portal week)."
+  },
+  {
+   "topic": "Pending tab period",
+   "sources": "Board shares one period across tabs and ignores it for drafts; API filters drafts by receivedDate.",
+   "decision": "Own period per tab; Pending defaults to All (openQuestions 10)."
+  },
+  {
+   "topic": "Purchase document",
+   "sources": "Board slip; portal FileViewer of `preview` (A4 GRN PDF).",
+   "decision": "Server PDF, English, untouched (M3 receipt decision)."
+  },
+  {
+   "topic": "Attachment sizes on details",
+   "sources": "Board '186 KB'; API {id, url}.",
+   "decision": "Name only."
+  },
+  {
+   "topic": "After-save feedback",
+   "sources": "Canvas 4: toast after Save; Canvas 9 'Money saved' lists purchases (green drawn check, amount and reference, then close; new row glows) but its demo uses Finance's confirmation sheet, which purchases don't have.",
+   "decision": "Recommended: no confirmation step (Canvas 4, portal); the form closes with Canvas 4's toast and the new row glows on Purchases (Canvas 9 row part). openQuestions 2 asks whether to add the drawn check."
+  },
+  {
+   "topic": "Picker 'New …' action",
+   "sources": "Canvas 0 SheetPicker: blue 'add_circle New account' row after the list; Canvas 4 (later): secondary button with add icon pinned at the bottom.",
+   "decision": "Canvas 4 footer button."
+  },
+  {
+   "topic": "Account balance colour",
+   "sources": "Portal green/red; board #52525B.",
+   "decision": "Board (#52525B; negative as '−RWF 4,000', Inferred)."
+  },
+  {
+   "topic": "Supplier list order and search",
+   "sources": "Board filters a fixed list on the phone; server paged search covers name, phone, email, TIN (unpaged omits email).",
+   "decision": "Paged server list (newest first) and search; placeholder stays 'Search name, phone, TIN or email'."
+  },
+  {
+   "topic": "Supplier phone rule",
+   "sources": "Portal regex /^[+]?[\\d\\s-]+$/; board /^[+0-9][0-9 \\-]{8,}$/ and its error copy.",
+   "decision": "Board rule and copy; strip spaces and hyphens on save."
+  },
+  {
+   "topic": "Removing the last line",
+   "sources": "Portal resets row 0 to an empty row; board removes it (empty list + error on Save).",
+   "decision": "Board."
+  },
+  {
+   "topic": "Clear search button shape",
+   "sources": "Suppliers board pill (r22) vs the owner's 'no fully rounded controls'.",
+   "decision": "Use the app's existing Clear search button (M3 Clients) for consistency."
+  },
+  {
+   "topic": "Amount kept on quantity change",
+   "sources": "Board: amount stays, unit cost follows; portal the same (totalAmountPaid is the field).",
+   "decision": "Keep the typed total; only the cost line changes."
+  }
+ ],
+ "reuse": {
+  "asIs": [
+   "PagedController + PagedCardSliver + ListSkeleton + LoadingMoreRow + StateCard/ErrorStateView + InlineNotice (both tabs, Suppliers).",
+   "CountRequest (pending badge, filter 'Show N').",
+   "allowsProvider / Gate + Scope constants (new PurchasesGates: read, create, update, delete, export, activity; SupplierReturnsGates.create).",
+   "PushedScaffold.slivers, UmoBackButton, UmoCircleButton (pushbar).",
+   "UmoSearchField, FilterButton, AppliedFilterChips, showFilterSheet with FilterHandOff + M3 product picker (product filter).",
+   "PeriodButton + showDatePickerSheet (range and single modes), PeriodPreset (thisWeek = portal week), Period.",
+   "showUmoSheet, showPickerSheet, confirmWithPasscode, showUmoDiscardPrompt, toast, UmoButton (with its saving spinner), UmoDestructiveLink, UmoTextButton.",
+   "DetailCard / DetailCardRow / DetailSection (details screen, supplier sheet), StatusChip (amber return chips), MoneyText/MoneyHero (34 pt total).",
+   "Export kit: showExportSheet, fetchAllPages, ExportTable, exportItemLine/exportItemsCell, shareFile.",
+   "Receipt pieces from M3 (receiptHttpProvider client without bearer, downloadReceipt, the PDF-drawing sheet body, share/print actions) for the GRN preview.",
+   "LookupRepository.paymentModes / productPicks; businessDateProvider; UmoDateFormat; formatMoney, formatQuantity; formatPhoneDigits; ref.invalidateOutOfStock().",
+   "BigInputField with the app palette (supplier fields, as the client form sheet); M3 Clients' list/sheet/form/delete structure as the template for Suppliers."
+  ],
+  "extend": [
+   "UmoTextTabs: an optional per-tab count badge (amber .cbadge) merged into the tab's label.",
+   "RecordRow: an optional third line (items text, 14/19 #71717A, wraps).",
+   "showPickerSheet: an optional pinned footer action ('New supplier', 'New account') and a per-row trailing chevron (variant products).",
+   "PeriodPreset: a Canvas 4/5 list set [today, yesterday, thisWeek, thisMonth, all].",
+   "Router: replace the purchases/new placeholder; add purchases, :id, :id/edit, suppliers; a purchases redirect like ordersRedirect.",
+   "Receipt sheet body: accept an A4 document and a file-name prefix ('Purchase-PUV-43.pdf'), title = purchase number."
+  ],
+  "new": [
+   "features/purchases: data (VoucherResponse purchase model, PurchaseDraft, Supplier, Ledger account, selection product with variants; requests for every call in dataContract), application (purchases list/pending list/count controllers, detail, form controller with lines and validation, suppliers list), presentation (Purchases screen, pending sheet, refused sheet, details, actions, preview, form, line card, pickers, scanner, Suppliers screen, supplier sheet and form).",
+   "A money input for lines (.pfield) and a stepper with typed entry if approved (openQuestions 9).",
+   "Attachment picker row (Camera/Photos/Files) + upload service (POST /storage/upload) — reusable by M5 vouchers.",
+   "A per-record Activity screen if built in M4 (openQuestions 4).",
+   "Barcode scanner screen (mobile_scanner) — reusable by stock counts if ever needed (Canvas 4: no Scan on stock count)."
+  ],
+  "dependencies": [
+   "mobile_scanner (present), image_picker (present), share_plus/printing/pdf (present), url_launcher (present).",
+   "Files source needs a document picker (file_picker or similar) — not in pubspec (openQuestions 5).",
+   "Info.plist NSCameraUsageDescription / NSPhotoLibraryUsageDescription mention only the business logo; extend for barcodes and purchase documents. Android camera permission for the scanner."
+  ]
+ },
+ "motionSummary": {
+  "push": "Purchases, details, Suppliers: slide from the right 300 ms, back 250 ms with edge swipe; Reduce Motion cross-fade 150 ms.",
+  "fullScreenForm": "Purchase form rises 350 ms over the tab bar, leaves 250 ms ease-in; Reduce Motion fade 150 ms.",
+  "sheets": "Up 350 ms ease, scrim to 40% in 250 ms, down 250 ms ease-in; one sheet at a time (pickers and passcode replace the sheet that opened them); Reduce Motion fade.",
+  "lists": "Skeleton pulse then rows fade in 30 ms apart (max 6); search/filter/period keep rows dimmed then cross-fade; deleted or completed rows fade and close 250 ms; the new purchase's row glows (light blue fading over 1.2 s).",
+  "tabs": "Indicator slides 250 ms, selection haptic; list cross-fades.",
+  "badges": "Pending and filter badges pop 1 → 1.15 → 1 (250 ms spring).",
+  "form": "Lines add/remove with size + fade; inline errors 150 ms with one error haptic per failed save; Save label → spinner 150 ms; segmented No/Yes and chips 150 ms.",
+  "passcode": "Dot pop 250 ms; wrong code shake 380 ms (Reduce Motion: no shake).",
+  "toast": "Rises 12 pt + fades in 200 ms, stays 2.8 s, fades 200 ms; above the tab bar on pushed screens, above the home indicator over the full-screen form.",
+  "haptics": "Selection on tabs, chips, wheel rows, stepper; light impact on primary buttons; success when a save/delete/discard completes; error once on a failed save or wrong passcode."
+ },
+ "gaps": [
+  "Purchases of portion products can't be found with the Product filter (server query needs a variant on the line for hasVariants products). Portal parity; report to backend.",
+  "Deleting a purchase reverses each line's full quantity even after supplier returns (VoucherService.delete → reverseStockChanges(quantity)); the board's message subtracts returned quantities (openQuestions 6).",
+  "New purchases have no client id: a retried POST after a lost answer would duplicate it. Don't auto-retry the POST.",
+  "Edit prefill finds the supplier and account by name (VoucherResponse has no ids); duplicate names pick the first match.",
+  "Attachments have no size or type in the API; the icon follows the URL's extension.",
+  "Supplier email isn't unique in the DB (entity says unique, V1 migration doesn't); no client rule needed."
+ ],
+ "openQuestions": [
+  "1. Crate presets (BUILD_PLAN) aren't drawn and the API has no crate unit or conversion (Canvas 4 Specs). Leave them out, as this spec does?",
+  "2. After saving a purchase: Canvas 4 shows a toast; Canvas 9 lists purchases under 'Money saved' (drawn check, amount and reference). Keep the toast + row glow only (recommended), or add the drawn-check moment inside the form before it closes?",
+  "3. 'New account' in the Paid from picker opens Finance's account form, which is built in M5. Build that sheet in M4 (shared), or hide 'New account' until M5?",
+  "4. Activity (⋯) needs a per-record activity screen (GET /audit/activity-log/table/voucher/record/{id}) that no canvas draws; Products needs the same. Build a shared one in M4 from Canvas 7's activity rows, or hide Activity until M7?",
+  "5. Attachments 'Files' needs a document picker dependency (file_picker); only Camera and Photos are possible with what's in pubspec. Add the dependency or drop 'Files'?",
+  "6. Delete purchase says 'Its stock comes back out: {quantity − returned}…' but the server reverses the full purchased quantity. Show the full quantity, keep the board's wording, or report to backend?",
+  "7. DraftRefused body: the server's text ('6 of Primus 72 cl from this delivery were already sold. Lower the quantity to at least 6.') differs from the board's paraphrase. Show the server text + 'Complete it instead. Nothing was changed.' (recommended), or build the board's sentence on the phone from the draft's quantities?",
+  "8. Zero-total purchase: the portal silently disables Save at RWF 0; Canvas 4 Specs says not to block silently. Let the server decide (this spec), or block with a visible message such as 'Enter the amount paid.'?",
+  "9. Quantity is a stepper only on the board; deliveries of 48 or 72 bottles need many taps. Let the number be typed (recommended) or keep the stepper only?",
+  "10. Pending tab period: default All with the label 'Received · Any day' (recommended), or share the Purchases period (This week) as the board does?",
+  "11. Scanning a product already on the purchase: refuse with a toast (recommended) or add 1 to its quantity?"
+ ]
+}

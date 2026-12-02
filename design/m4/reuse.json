@@ -1,0 +1,808 @@
+{
+ "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal",
+ "readFrom": "feature/inventory at d9b57e6, the same commit as origin/main ('M3: Orders and Clients (#3)'). Paths below are relative to root. Nothing exists yet under lib/features/inventory. The Inventory branch root is PlaceholderInventoryRoot (lib/core/router/placeholder_screens.dart): a PlaceholderTabRoot with one HubList row 'Orders' (READ /orders gate, 'N open' note from openTabsBadgeProvider) above a 'coming soon' StateCard. The only other Inventory child routes are orders (+ sales/:id, clients) and a root-navigator placeholder 'purchases/new' (Routes.purchaseNew / purchaseNewFor, used by Home's New purchase action and the out-of-stock sheet's Purchase). mobile_scanner (7.5.0 locked), image_picker, printing, pdf, share_plus are in pubspec; none of mobile_scanner is used in lib/ yet. There is no switch, stepper, segmented control, checkbox, selection card, money/number input formatter or solid in-app text field anywhere in lib/.",
+ "designSources": [
+  "design/umo-canvas4/project/*.dc.html (13 interactive prototypes: Main, Products, ProductForm, OpeningStock, Categories, PortionSizes, Purchases, PurchaseForm, Suppliers, Returns, Movements, StockCount, Removal; PrintLabels is gone) + inv.css. dc-import wrappers (MovDamages/MovLosses/MovGifts, RemovalLoss/RemovalSample, Form*, Product*, Purchase*, Count*, Removal*, Return*, Supplier*, Category*, Portion*, Opening*) only set props.",
+  "design/umo-live/project/inventory/*: identical to umo-canvas4 except Main.dc.html (links; Orders row href /orders/Main.dc.html). inv.css identical.",
+  "Per-board <helmet> styles: .pick (picker field) in PurchaseForm/StockCount/Removal, .ckb (checkbox) in Returns, .lbl in StockCount. Everything else is inv.css.",
+  "design/umo-canvas4/project/Specs.dc.html. Superseded lines: 'Pushed screens ... cover the tab bar' (owner 1/12: drill-downs keep the tab bar; only full-screen forms cover it), product ⋯ 'Print labels' (removed 29/11), Products 'Menu' groups (flat list 29/11).",
+  "design/umo-canvas0/project/app.css + Fields, Selection, Buttons, Rows, SheetPicker, SheetConfirm boards: Canvas 0 already defines .fld (solid in-app field), .step, .tgl, .seg, selection cards, picker field, quantity stepper and 'sticky action bar' that were never built in Flutter.",
+  "design/umo-canvas9/project/Spec.dc.html: Full-screen form (rises 350 ms over the tab bar, slides down 250 ms, Cancel asks first with unsaved input), Keyboard, Row leaves a list (250 ms), Chips/toggles/switches (150 ms, switch 200 ms), Inline errors (150 ms, slide 4 pt), Saving, Money saved, Passcode confirm, Large title (pushed lists), Badges.",
+  "design/memory/umo-bars-portal-decisions.md (Canvas 4 paragraph + 29/11 navigation bullets), design/memory/umo-bars-portal-api-only.md, design/m3/DESIGN.md owner decisions 1/12 (drill-downs keep the tab bar, every detail screen M3–M8).",
+  "umo-pos-bars-portal origin/main a583312 (git show): lib/permissions/path-translations.ts (gate routes), app/(dashboard)/inventory/** Authorizer permissions, components/forms/voucher/AddPurchaseVoucherForm.tsx (/core/product/selection, scanner input), components/forms/shop/AddPurchaseReturnForm.tsx (/core/ledger/accounts for the refund), purchases/page.tsx (/core/ledger/sales-accounts for the Payment mode filter, details `preview`).",
+  "umo-pos-service origin/main a31d158: Voucher.preview, voucher/preview/purchase/PurchaseVoucherPreviewService + GoodsReceivedNoteRequest (the purchase 'Preview' is a server PDF, a goods received note, not a phone-drawn slip).",
+  "Board PNG rendering is broken on this Mac; everything here comes from markup, inv.css and renderVals."
+ ],
+ "widgets": [
+  {
+   "name": "Design tokens: UmoColors, UmoRadius, UmoSpace, UmoShadow",
+   "file": "lib/core/theme/tokens.dart",
+   "publicApi": "UmoColors page #EEF1F9, surface, tile #F4F4F5, tileIcon #3F3F46, text #09090B, textSecondary #52525B, textTertiary #71717A, chevron #A1A1AA, hairline #E4E4E7, fieldBorder #A1A1AA, primary #2563EB, primaryPressed #1D4ED8, primarySubtle #EFF6FF, profileAvatar #DBEAFE, danger #B91C1C / dangerSubtle #FEF2F2, success #166534, warning #92400E / warningSubtle #FFFBEB, glyphGreen #15803D, glyphAmber #B45309, disabledFill #E4E4E7. UmoShadow.card / field / circleButton / quickAction. UmoRadius card 20, field 16, search 12, tile 10, pill 20, presetTile 14.",
+   "implements": "Every Canvas 4 surface: page + shapes, cards, search, filter button, tiles, chips, buttons, sheets.",
+   "fidelity": ".card = UmoShadow.card; .htile and .search/.gbtn = UmoShadow.field; .tbtn/.wbtn = circleButton; .qa-c = quickAction; .mtile = tile/tileIcon; .fld ring #A1A1AA = fieldBorder; .selcard.on icon bg #DBEAFE = profileAvatar (same hex).",
+   "gaps": [
+    "No token for the raised remove button shadow (.rmbtn: 0 1 2 rgba(16,24,40,.06) + 0 4 12 rgba(16,24,40,.10)).",
+    "Missing colours: amber count badge #FEF3C7 (.cbadge), error-card ring #FCA5A5 and its text #7F1D1D (Removal 'Insufficient stock' card), warning body text #78350F (StockCount open-bottle notice), selected-tile tint #DBEAFE under a semantic name (selcard/htile .on icon tile; today only 'profileAvatar').",
+    "Missing radii: option card 18 (.htile), stepper/segment/inline field 12 (=search, but name them), segment thumb 9, remove button 12 (compact 10), nested panel 14 (StockCount open-bottle panel, .cbadge-free), count pill 16, checkbox 7."
+   ],
+   "reuseAdvice": "Keep. Add UmoShadow.raisedSmall, UmoColors.badgeAmberFill/badgeAmberText, errorRing/errorText, warningText, primaryTint (#DBEAFE), and UmoRadius.optionCard 18, control 12, segmentThumb 9, panel 14, checkbox 7 in the core-plumbing unit before feature units start."
+  },
+  {
+   "name": "Text styles: UmoType",
+   "file": "lib/core/theme/type.dart",
+   "publicApi": "largeTitle 34/41 700, screenTitle 19/24 600, cardTitle/sheetTitle 20/25 600, keypadTitle 22/28 700 −0.02, body/bodyStrong/bodySemibold 17/22, bodyParagraph 17/24, amount 17/22 600 tabular, meta/metaTabular 15/20 #52525B, figureLabel 15/20 #71717A, heroAmount 34/41 700, breakdownTotal 28/34 700 −0.02 tabular, presetLabel 16/21 600, sectionHeader 13/18 600 #52525B, sectionHeaderCaps 12/18, footnote 13/18 #52525B tabular, chip 12/16 600, link 15/20 600 blue, period 17/22 600 blue.",
+   "implements": "Most Canvas 4 text: .bigtitle (largeTitle), .ot (bodyStrong), .amt (amount), .om (meta), .kv (body + textSecondary), .sech caps, .stitle, the message-sheet title 22/28 700 (keypadTitle), message body 17/24 (bodyParagraph + textSecondary), .ht-t 16/21 600 (presetLabel), product-detail stock figure 28/34 700 (breakdownTotal), .mfld label 13/18 600 (sectionHeader).",
+   "fidelity": "Exact for the styles listed; tabular figures where the boards use .tnum.",
+   "gaps": [
+    "Product detail title is 30/36 700 −0.022 em (Products.dc.html detail h1), not largeTitle.",
+    "No 14/19 style: .fhd .s, .selcard .sc-s, trow sub-lines ('Bottles nobody has opened.'), Purchases/Returns item line (14/19 #71717A), StockCount 'System quantity', help-panel text.",
+    "No field-label caps style 12/16 600 #52525B (.pick .pl, StockCount .lbl, PurchaseForm 'Quantity (pc)' / 'Total amount paid' labels).",
+    "No money-field trio: currency 17/24 600 #52525B, input 20/28 600 tabular, placeholder #A1A1AA (.mfld); no inline-price trio: prefix 13/18 600 #71717A, value 17/22 600 tabular right-aligned (.pfield).",
+    "No segment label 15/20 500 #52525B → 600 #09090B (.seg), no checkbox-card title 17/22 600 (= bodySemibold, fine)."
+   ],
+   "reuseAdvice": "Keep. Add detailTitle (30/36), sub (14/19 #52525B) + subMuted (14/19 #71717A), fieldCaps (12/16 600), moneyCurrency/moneyInput, priceAffix/priceValue, segment/segmentOn."
+  },
+  {
+   "name": "Motion and haptics: UmoMotion, UmoHaptic",
+   "file": "lib/core/theme/motion.dart, lib/core/theme/haptics.dart",
+   "publicApi": "press 100, select 150, expand 200, close 250, push 300, sheetOpen 350, checkDraw 400, shake 380, badgePop 250, stagger 30, rowRise 6, ease/easeIn/spring, reduced(context). UmoHaptic.selection/light/success/warning/error.",
+   "implements": "Canvas 9 moments M4 uses: Full-screen form (350 in = sheetOpen, 250 out = close), Row leaves a list (close), Chips/toggles (select), switch knob (expand 200), Inline errors (select + 4 pt), Saving, Passcode confirm.",
+   "fidelity": "All durations needed by M4 already exist as tokens.",
+   "gaps": [
+    "No named route transition for full-screen forms (slide up 350 ease / down 250 easeIn; Reduce Motion 150 fade). _pushed uses MaterialPage (side slide)."
+   ],
+   "reuseAdvice": "Keep. Use sheetOpen/close for the form route; add nothing else."
+  },
+  {
+   "name": "TabRootScaffold (+ .slivers)",
+   "file": "lib/core/widgets/scaffolds.dart",
+   "publicApi": "TabRootScaffold({title, children, leading, trailing, onRefresh, controller}): fixed UmoTopBar (Umo mark, centred title), ListView from top + 78 with 16 pt gutters and 124 pt bottom, 132 pt top fade after 24 pt, pull to refresh with the threshold haptic, primary controller for tab re-tap. .slivers variant (Orders).",
+   "implements": "Inventory hub (Main.dc.html): .scroll padding 132 16 124 16 = top 54 + contentTop 78; Umo mark left, centred 'Inventory', nothing on the right.",
+   "fidelity": "Exact for the hub. The hub fetches nothing, so no onRefresh (pull to refresh on a menu would refresh only the Orders note; leave it off or refresh openTabsCountProvider).",
+   "gaps": [],
+   "reuseAdvice": "Reuse as is for InventoryHubScreen: TabRootScaffold(title: l10n.tabInventory, children: [QuickActionsRow(...), SizedBox(32), HubList(...)])."
+  },
+  {
+   "name": "UmoCard, HubList/HubItem, QuickAction, QuickActionsRow",
+   "file": "lib/core/widgets/hub.dart",
+   "publicApi": "HubList({items}) in a UmoCard: rows min 56, padding 16 10 10 10, 36 pt #F4F4F5 r10 tile with 20 pt #3F3F46 glyph, 17/22 500 title, optional note (metaTabular), chevron 20 #A1A1AA, hairlines; one semantics label 'title, note'. QuickAction({icon, first, second, onTap, adds, count, semanticLabel}) 68 pt white circle, 28 pt blue glyph, + badge (24 pt) bottom-right; QuickActionsRow 4/2/1 columns, gap 4.",
+   "implements": "Main.dc.html: quick actions New product (inventory_2), New purchase (shopping_cart), New adjustment (fact_check), Record damage (heart_broken), all with the + badge; flat menu card 32 pt below: Orders (receipt_long, '5 open'), Products (inventory_2), Purchases (shopping_cart), Supplier returns (assignment_return), Stock adjustments (fact_check), Damages (heart_broken), Thefts and losses (report), Samples and gifts (redeem).",
+   "fidelity": "Pixel-exact to the board (.row 10 10 10 16 gap 12 min 56; .mtile; .ot; note 15/20 #52525B tnum; .qa/.qa-c/.qplus).",
+   "gaps": [
+    "HubList has no gating of its own: build the item list from allowsProvider answers (hide rows without READ, actions without CREATE).",
+    "The board's aria-labels differ from the visible two words: 'New stock adjustment', 'Record a damage' → pass QuickAction.semanticLabel.",
+    "No empty state if every row and action is hidden (a user with no inventory scopes); the tab itself is still shown."
+   ],
+   "reuseAdvice": "Reuse unchanged. Hub = navigation only; the only data is Orders' openTabsBadgeProvider note (already wired in PlaceholderInventoryRoot)."
+  },
+  {
+   "name": "PushedScaffold (+ .slivers)",
+   "file": "lib/core/widgets/scaffolds.dart",
+   "publicApi": "PushedScaffold({title, children, actions, subtitle, subtitleGap, tabBar = true, backLabel, onBack, spacing = 20, controller, bottomBar, onRefresh, collapsingTitle}); .slivers({title, slivers, ..., collapsingTitle = true}). Floating UmoBackButton (left 14), actions at the right, 34/41 WholeWordsText title in the scroll, small title fading into the bar once scrolled, top edge mask, bottom 124 (tab bar) / 48 (root), bottomBar pinned with 12 16 12 (tab bar) or 12 16 max(34, safe) (root, 12 over the keyboard).",
+   "implements": "Every Canvas 4 pushed screen: Products, Purchases, Suppliers, Categories, Portion sizes, Supplier returns, the four movement lists (.pushbar navback + .tbtn actions + .bigtitle in .scroll, gap 14), Product and Purchase details (bottom bar with two buttons), and every full-screen form (tabBar: false + bottomBar = the sticky primary button).",
+   "fidelity": "Bar geometry (.pushbar padding 0 8, .navback margin-left 6, 44 pt frosted circle in 48), title block (padding 0 4, subtitle 15/20 gap 4 via subtitleGap), collapsing small title (Canvas 9 'Large title' names Purchases and Suppliers) and the 124 pt bottom over the tab bar all match.",
+   "gaps": [
+    "Title style is fixed to largeTitle; the product detail draws 30/36 700.",
+    "subtitle is a String only; the product detail puts a chip row (For sale / Not for sale, Out of stock…) under the meta line, 2 pt lower.",
+    "bottomBar has no backing: inv.css .stickybar paints a gradient rgba(238,241,249,0) → #EEF1F9 at 22% so the shapes don't show under the button; PortionSizes' bar also carries a warning help line above the button and only appears once something changed (needs an animated show/hide).",
+    "Two-button bars (Product detail: Edit secondary + New purchase / Set opening stock primary; Purchase detail: Preview + Edit; purchase preview: Share + Print) are a 2-column grid gap 10; no helper, and nothing stacks them at the accessibility sizes.",
+    "Top edge mask runs 30 → 96 pt (top − 24 → top + 42); inv.css/Canvas 0 .edge is 40 → 112 pt. Canvas 2 boards used 30 → 96, so pick one value for M4 and say so.",
+    "Boards draw lists without the tab bar (.scroll padding-bottom 48) — superseded by the owner's 1/12 decision; keep tabBar: true on drill-downs."
+   ],
+   "reuseAdvice": "Reuse for every M4 screen. Add titleStyle, titleFooter (widget under the subtitle), bottomBarBacking (stickybar gradient) and an animated bottomBar presence; add a ButtonPair helper (two Expanded UmoButtons, gap 10, stacked when umoLargeText). Lists pass spacing: 14 to match the board's gap."
+  },
+  {
+   "name": "UmoTopBar, UmoBackButton, UmoCircleButton(.compact), UmoMark",
+   "file": "lib/core/widgets/top_bar.dart",
+   "publicApi": "UmoBackButton({onTap, label}); UmoCircleButton.compact({icon, label, onTap}): 44 pt white circle, circleButton shadow, 22 pt #09090B glyph, pressed 0.94, 48 pt target.",
+   "implements": ".navback on every pushed screen; .tbtn actions: Products (more_horiz 'Product setup', add 'New product'), Purchases (local_shipping 'Suppliers', add), Suppliers/Categories (add), Returns (event_repeat 'Return window', add), movement lists (add), details (more_horiz 'More actions').",
+   "fidelity": ".tbtn = UmoCircleButton.compact exactly (Canvas 4–8 pushed-bar action). Back labels 'Back to Inventory', 'Back to Products', 'Back to Purchases', 'Back to Stock adjustments'.",
+   "gaps": [],
+   "reuseAdvice": "Reuse as is through PushedScaffold.actions (gap 4 between two circles: wrap them in a Row with spacing 4)."
+  },
+  {
+   "name": "UmoButton, UmoTextButton, UmoDestructiveLink, UmoIconButton, UmoSpinner",
+   "file": "lib/core/widgets/umo_button.dart",
+   "publicApi": "UmoButton({label, onPressed, kind primary|secondary|tinted, size regular 56|compact 48|pill 40, loading, loadingLabel, icon, trailingIcon, expand, radius}); UmoButton.emptyAction; UmoTextButton({label, onPressed, fontSize, weight, icon, padding}); UmoDestructiveLink({label, onPressed, icon}); UmoIconButton({icon, label, onTap}).",
+   "implements": ".btn.pri / .btn.sec / .btn.off (null onPressed), sticky 'Save product', 'Add purchase · RWF 79,200', 'Save changes', 'Set opening stock' (off until valid), 'Search' beside the purchase-number field (secondary, 56, hugging), empty-state 'Add a product' (compact primary + add icon), .tlink 'Manage', 'Portion sizes', 'Scan', '+ Add variant/portion/product/entry/open pc', 'Not sure?', .dlink 'Delete product/purchase/supplier/category/return', 'Discard', 'Remove portion', .ibtn ios_share 'Export purchases'.",
+   "fidelity": "All present; loading keeps the size and swaps in the spinner ('Saving…' on Opening stock).",
+   "gaps": [
+    ".tlink is drawn 44 tall with padding 0 8 (and padding-left 4 or 0 where it lines up with the gutter); UmoTextButton defaults to padding 0 12 — pass padding per use.",
+    "No 'off but explains' state: Canvas 0 Buttons says a disabled sticky bar should scroll to the first missing field when tapped; Canvas 4 instead shows errors on Save (all forms except Opening stock). Nothing to build unless the owner wants Canvas 0's rule."
+   ],
+   "reuseAdvice": "Reuse unchanged."
+  },
+  {
+   "name": "OptionChip, OptionChipGroup, OptionChipSection, OptionChipWrap, OptionChipPlaceholders",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "OptionChip({label, selected, onTap, icon, semanticLabel}): 40 pt in a 48 target, r20, #F4F4F5, padding 0 14, 15/20 500; selected #EFF6FF + 1.5 pt #2563EB inner edge, #1D4ED8 600; radio semantics. OptionChipGroup<T>({title, options, value, onChanged, toggleOff}) wraps 8/8 under a caps header.",
+   "implements": "Filter sheets (Products: Category, Available for sale; Purchases: Supplier, Payment mode) — '.sheet .opt' is exactly this grey chip.",
+   "fidelity": "Exact inside sheets.",
+   "gaps": [
+    "No on-page tone: every .opt outside a sheet is WHITE with a 1 pt #E4E4E7 ring (Products quick chips, ProductForm category / 'Shows on POS under' / bottle size rows, Returns payment modes, OpeningStock portion choice, 'Add from your portion sizes' chips, PurchaseForm Camera/Photos/Files).",
+    "No count suffix: quick chips read 'Low stock 12' with .n 15/20 500 #71717A (#1D4ED8 when selected), tabular.",
+    "Always a radio: 'Add from your portion sizes: + Shot' and Camera/Photos/Files are action buttons drawn as chips (button semantics, no selected state).",
+    "Only wraps: Canvas 4 choice rows are ONE sideways-scrolling row (.qchips: horizontal scroll, bleeds −16 to the screen edges, padding 2 16, gap 8, no scrollbar) that stays put after a pick."
+   ],
+   "reuseAdvice": "Keep and extend: OptionChip.tone (sheet | page), count (int?), action constructor (button semantics). Add ChipScroller (see missing)."
+  },
+  {
+   "name": "StatusChip, ChipTone",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "StatusChip({label, icon, tone neutral|danger|warning|info|success|caution|successSoft, fontSize}). 22 pt, r11, 12/16 600.",
+   "implements": "Product rows/detail: Low stock & No opening stock (caution #FFFBEB/#92400E), Out of stock (danger), For sale (successSoft #F0FDF4/#166534); purchase rows/items: Returned / Partially returned (caution) and red ones; PortionSizes 'Not saved' (info); Categories type chips (Standard info, Service successSoft, Other income grey).",
+   "fidelity": "Shape and every tone but one match.",
+   "gaps": [
+    "'Not for sale' and Categories 'Other income' are #F4F4F5 / #3F3F46; ChipTone.neutral draws #52525B text."
+   ],
+   "reuseAdvice": "Add ChipTone.muted (#F4F4F5 / #3F3F46) rather than changing neutral (Canvas 3 'Client' uses #52525B)."
+  },
+  {
+   "name": "CountBadge",
+   "file": "lib/core/widgets/count_badge.dart",
+   "publicApi": "CountBadge({count, tone red|blue, ringColor}): 20 pt pill with a 2 pt page ring, pops on change.",
+   "implements": "Nothing on the Inventory hub (only the Orders note text).",
+   "fidelity": "n/a",
+   "gaps": [
+    "Purchases' 'Pending from app' tab carries an amber .cbadge (min 20 × 20, r10, padding 0 6, #FEF3C7 / #92400E, 12/20 700 tabular, NO ring) inside the tab label, read as 'N pending'."
+   ],
+   "reuseAdvice": "Add CountBadgeTone.amber with ringColor transparent, or a small TabBadge inside UmoTextTabs."
+  },
+  {
+   "name": "UmoTextTabs",
+   "file": "lib/core/widgets/text_tabs.dart",
+   "publicApi": "UmoTextTabs<T>({tabs: List<(T, String)>, selected, onChanged, semanticLabel}): .gseg equal columns, 3 pt indicator inset 20, 250 ms slide, 48 pt targets.",
+   "implements": "Purchases tabs 'Purchases' · 'Pending from app' (.gseg).",
+   "fidelity": "Exact geometry and motion.",
+   "gaps": [
+    "Tabs are (value, label) only: the Pending tab shows a trailing count badge 6 pt after its label (aria 'N pending from the app') — no slot for it."
+   ],
+   "reuseAdvice": "Extend the tab record with an optional badge count (or trailing widget) and include it in the tab's semantics."
+  },
+  {
+   "name": "UmoSearchField + Debouncer",
+   "file": "lib/core/widgets/search_field.dart, lib/core/utils/debouncer.dart",
+   "publicApi": "UmoSearchField({placeholder, onQuery (300 ms, trimmed), onChanged, onClear, controller, initialValue, focusNode, autofocus, debounce, tone page|sheet, clearLabel, keyboardType}); 44 drawn / 48 box.",
+   "implements": "Products 'Search name or code' (+ clear button drawn), Purchases ('Search no., narration, supplier, account' / pending variant), Supplier returns 'Search notes', movement lists 'Search product or reason', Suppliers 'Search name, phone, TIN or email', Categories 'Search categories', in-sheet pickers ('Search suppliers', 'Search accounts', 'Search name or code', 'Search variants', 'Search products').",
+   "fidelity": "Exact (page and sheet tones).",
+   "gaps": [],
+   "reuseAdvice": "Reuse unchanged; Products puts it in a Row with FilterButton (gap 8)."
+  },
+  {
+   "name": "FilterButton + AppliedFilterChips, showFilterSheet + FilterSheetScope + FilterPickerRow",
+   "file": "lib/core/widgets/filter_bar.dart, lib/core/widgets/filter_sheet.dart",
+   "publicApi": "FilterButton({count, onTap}); AppliedFilterChips({filters: [AppliedFilter(label, onRemove)], onClearAll}); showFilterSheet<F>({title, initial, cleared, isCleared, sections(ctx, scope), count(draft, cancel), showLabel, noMatchLabel, fallbackLabel, initialCount}) → FilterApplied | FilterHandOff | null; FilterPickerRow({placeholder, value, onTap, icon}).",
+   "implements": "Products 'Filter products' (Category, Available for sale; 'Show N products' / 'No products match'), Purchases 'Filter purchases' (Supplier, Payment mode chips + Product picker row 'Any product' via FilterHandOff → product picker → back).",
+   "fidelity": "Exact, including the live 'Show N' recount (250 ms debounce, size=1) and Clear all.",
+   "gaps": [
+    "The Products sheet's Category options are product categories by NAME only (productCategoriesProvider) — fine for the filter, but the Supplier filter needs a suppliers lookup that doesn't exist yet."
+   ],
+   "reuseAdvice": "Reuse unchanged; the Purchases flow is the Closed-sales flow (sales_filter_sheet.dart) with Supplier instead of Server."
+  },
+  {
+   "name": "PagedController / PagedState, PagedItems, PagedCardSliver / pagedCardSlivers, PagedList, LoadingMoreRow",
+   "file": "lib/core/api/paged_controller.dart, lib/core/widgets/paged_list.dart",
+   "publicApi": "abstract PagedController<T, Q> (initialQuery, fetch(q, page, cancel), idOf, gate, watchQuery, isReady, blockedBy, prepare, setQuery/updateQuery, refresh, loadMore, retryMore) keyed by activeBusinessId; PagedState (page, dimmed, loading, error, allowed, showSkeleton/showError/isEmpty/refreshError). pagedCardSlivers({page, itemBuilder, onLoadMore, onRetry, dimmed}) = rows in one white card with 'Loading more' / 'Couldn't load more · Retry' under it.",
+   "implements": "Products (GET /core/product), Purchases (/core/voucher/purchase), Pending from app (/core/purchase-draft?status=PENDING), Supplier returns, the four movement lists, Categories if paged; Suppliers/Categories if the API is paged.",
+   "fidelity": "Exact pattern from Orders (orders_lists.dart): a value-equality Query, search provider, period scope, gate, dimmed rows on query change.",
+   "gaps": [
+    "No sort parameter in ListParams (fine: the server orders newest first; the Specs say so).",
+    "Quick chips with live counts need N size=1 counts for the same query (see missing 'Live counts')."
+   ],
+   "reuseAdvice": "Reuse; copy DraftsController/ClosedSalesController as templates. Each list keeps its own Query class."
+  },
+  {
+   "name": "ListSkeleton, StateCard (variants), ErrorStateView, Skeleton, FadeInRise",
+   "file": "lib/core/widgets/state_views.dart",
+   "publicApi": "ListSkeleton({label, rows = 5, avatar, trailing}); StateCard({icon, title, body, iconColor, actionLabel, onAction, variant regular|compact|empty|list, liveRegion, bare}); ErrorStateView({error, onRetry, offline/error copy, variant}).",
+   "implements": "Products loading (6 rows: two left bars + 80×14 and 64×12 r11 right), offline card ('No internet connection' / 'Products need a connection, so stock is never shown from an old copy.' / Try again 48 r14), list empty / no results cards (44 pt #A1A1AA icon, 20/25 title, 15/20 body), Suppliers 'No suppliers match' (bare), Returns 'No returns in this period', movements 'Try another period, or record one with +.', OpeningStock done card (filled green check_circle 40), Returns lookup hint card (receipt_long 40, body only).",
+   "fidelity": "Close: list variant and compact offline card match.",
+   "gaps": [
+    "StateCard.list only offers the tinted action; Products' 'No products yet' has a PRIMARY 48 pt 'Add a product' with an add icon (margin-top 8).",
+    "StateCard icons are outline; OpeningStock's done card draws a FILLED #15803D check_circle.",
+    "ListSkeleton's trailing amount bar is 88 wide; the Products board draws 80 (negligible)."
+   ],
+   "reuseAdvice": "Reuse. Add StateCard.actionKind (tinted | primary) + actionIcon and iconFill."
+  },
+  {
+   "name": "CountRequest, decodeTotal, BusinessCount",
+   "file": "lib/core/api/count.dart",
+   "publicApi": "CountRequest(path, ListParams) → int from pagination.totalElements (size=1); BusinessCount = (businessId, count).",
+   "implements": "Products quick-chip counts, Purchases 'Pending from app' count, filter 'Show N', the hub's Orders note (already through openTabsBadgeProvider).",
+   "fidelity": "The request is generic and right.",
+   "gaps": [
+    "No provider pattern for several live counts that follow a screen's search and filters (Products: All, Low stock, Out of stock, Not for sale, No opening stock)."
+   ],
+   "reuseAdvice": "Reuse the request; add a counts provider family (see missing)."
+  },
+  {
+   "name": "RecordRow + EarlierDayMark",
+   "file": "lib/core/widgets/record_row.dart",
+   "publicApi": "RecordRow({title, amount, meta, chip, chipLabel, earlier, leading, onTap, semanticLabel, lineGap = 3, minHeight}): .orow 12 10 12 16, title 17/22 500 wraps, amount 17/22 600, meta 15/20 #52525B, chip beside the meta, chevron when tappable; stacks at the accessibility sizes.",
+   "implements": "Product rows (name + price 'RWF 1,500' / 'From RWF 1,500'; 'Bar · 86 pc' + chip), purchase rows (supplier + total; 'P-0043 · Sat 28/11 · Cash' + Returned chip; items line), pending rows, return rows (purchase no. + total; date · who; items), movement rows (product + signed change; date · reason + value), supplier rows (40 pt circle + name + phone).",
+   "fidelity": "Products and the first two lines of purchases/returns map 1:1.",
+   "gaps": [
+    "No third line: Purchases, Pending and Returns rows add the items line ('48 pc × Primus 72 cl, 24 pc × Mützig 33 cl +1 more') at 14/19 #71717A.",
+    "No amount colour: stock-adjustment rows colour the change (#B91C1C negative, #166534 positive; others #09090B).",
+    "No trailing text on line 2: movement rows put the value ('RWF 4,500', 15/20 #52525B tabular) at the right of the meta line, not a chip.",
+    "Leading for suppliers is a 40 pt #F4F4F5 circle with a 20 pt local_shipping glyph; RowIcon.circle is 36 pt."
+   ],
+   "reuseAdvice": "Extend RecordRow with detail (third line), amountColor and metaTrailing (String); keep chip for the status pill."
+  },
+  {
+   "name": "UmoListRow, RowIcon, UmoChevron, DividedRows, UmoGroupedCard, UmoChoiceRow, UmoSectionHeader",
+   "file": "lib/core/widgets/rows.dart",
+   "publicApi": "UmoListRow({title, leading, subtitle, value, actionWord, amount, trailing, chevron, onTap, minHeight, padding, titleWeight, semanticLabel}); RowIcon.plain/.circle/.tile; UmoGroupedCard({children}); UmoSectionHeader(text, caps, trailing, padding).",
+   "implements": "Products 'Product setup' sheet rows (tile + 'Categories' / 'Where products show on the POS' + chevron), detail ⋯ action rows (plain 22 #52525B glyph: visibility_off / Activity history + chevron), Purchase ⋯ rows (Return to supplier, Activity), Categories rows (tile + name + 'N products' + type chip + chevron), .sech caps headers ('PRICES', 'BOTTLE', 'DETAILS', 'IN THIS PROMOTION', 'ITEMS (2)').",
+   "fidelity": "Fits these rows with trailing: StatusChip + chevron.",
+   "gaps": [
+    "RowIcon.circle is 36 pt; Suppliers draw 40 pt."
+   ],
+   "reuseAdvice": "Reuse; add a size parameter to RowIcon."
+  },
+  {
+   "name": "DetailCard, DetailSection, KeyValueRow, LineItemRow, SummaryLine, DetailSubheader",
+   "file": "lib/core/widgets/detail_rows.dart",
+   "publicApi": "DetailCard({children}) with hairlines; DetailSection({title, child}) caps header; KeyValueRow({label, value, hint, valueColor, dividerAbove}) padding 13 16; LineItemRow({name, hint, amount, chip}); SummaryLine({label, amount, emphasis, muted, amountColor}).",
+   "implements": "Product detail PRICES / BOTTLE / DETAILS / IN THIS PROMOTION, Purchase detail DETAILS + ITEMS (+ Total line) + ATTACHMENTS, pending draft sheet items, Supplier/Return/Movement view sheets (kv cards; movement change coloured), OpeningStock product card rows, Returns purchase lookup card.",
+   "fidelity": "Purchase items (.line: name, 'qty × RWF', Returned chip, amount) = LineItemRow; Total line = SummaryLine(emphasis). View-sheet kv cards = KeyValueRow.",
+   "gaps": [
+    "Product PRICES rows put the hint under the LABEL ('Shot' over '30 per bottle · 25 ml') and draw the value 600 #09090B; KeyValueRow puts its hint under the value at 400.",
+    "No dense variant: OpeningStock's product card uses 15/20 kv rows with 11 pt vertical padding under a 20/25 name + 15/20 meta header; Returns' lookup card uses 11 pt padding at 17/22.",
+    "Promotion items draw '× 3' as the amount — fine with LineItemRow.amount."
+   ],
+   "reuseAdvice": "Extend KeyValueRow with labelHint, strongValue and dense. Reuse the rest."
+  },
+  {
+   "name": "TotalCard, MoneyHero, MoneyText, ChangingText",
+   "file": "lib/core/widgets/figures.dart",
+   "publicApi": "TotalCard({label, amount, currency, chips, alert}); MoneyHero({amount, currency}) RWF 17/22 600 #52525B + 34/41 700 figure.",
+   "implements": "Purchase detail 'Total' card (label 15/20 #52525B, RWF + 34/41 figure, Partially returned chip).",
+   "fidelity": "Exact.",
+   "gaps": [
+    "Product detail's stock card is the same frame but the figure is stock text ('1 pc + 1,100 g', 28/34 700), followed by a scale help line, 'Can still be sold as' pills and per-variant stock lines — not money."
+   ],
+   "reuseAdvice": "Reuse TotalCard for purchases; build ProductStockCard in the feature from UmoCard + UmoType.breakdownTotal."
+  },
+  {
+   "name": "Sheets: showUmoSheet, UmoSheetFrame/Header/Body/Footer, UmoSheetTextAction, runSheetFlow/SheetStep, umoSheetsClosed, showUmoKeypadSheet",
+   "file": "lib/core/widgets/umo_sheet.dart",
+   "publicApi": "showUmoSheet<T>({title, child | builder, footer, padding, footerPadding, headerAction, grey, semanticLabel}); runSheetFlow<S, R>({initial, step}) for one-sheet-at-a-time chains (SheetNext / SheetDone).",
+   "implements": "Filter, period, export, pickers (supplier, account, product, variant, promo product), product setup / ⋯ action sheets (grey), supplier/return/movement view sheets (grey), category / supplier / portion-size form sheets (white, footer primary + destructive link), return window sheet (stepper + 'Update return window'), portion-size helper sheet, draft sheet (grey; 'Complete purchase' + 'Discard'), purchase preview (grey; Share + Print).",
+   "fidelity": "Chrome, hugging, keyboard ride and the one-sheet rule all match; footers with two stacked actions (pri + .dlink, gap 4) are a Column in footer.",
+   "gaps": [
+    "No header-less message sheet (see missing showUmoMessageSheet): grabber, optional 36 pt tone tile, 22/28 700 title, 17/24 #52525B body, primary then secondary 56 pt buttons, padding 0 16 34, gap 10.",
+    "Closing a sheet when the business switches is re-implemented privately three times (clients _whileSameBusiness, receipt _CloseOnBusinessSwitch, product picker listener)."
+   ],
+   "reuseAdvice": "Reuse. Promote the switch-close helper; add showUmoMessageSheet. Portion size edit → helper → back to edit is a runSheetFlow chain."
+  },
+  {
+   "name": "showUmoAlert, showUmoDiscardPrompt",
+   "file": "lib/core/widgets/umo_alert.dart",
+   "publicApi": "showUmoAlert(context, title, message, cancelLabel, actionLabel, destructive) → bool; showUmoDiscardPrompt(context) → bool (Discard changes / Keep editing action sheet with the warning haptic).",
+   "implements": "Leaving any full-screen form or form sheet with typed changes (Canvas 9 'Full-screen form': with unsaved input, Cancel asks first).",
+   "fidelity": "Exact (the Clients form already pairs it with PopScope).",
+   "gaps": [],
+   "reuseAdvice": "Reuse inside FullScreenFormScaffold."
+  },
+  {
+   "name": "showUmoToast / dismissUmoToast",
+   "file": "lib/core/widgets/toast.dart",
+   "publicApi": "showUmoToast(context, message, {aboveTabBar = true, bottom, error}).",
+   "implements": "'Saved Jameson 75 cl.', 'Purchase created successfully.', 'Purchase updated successfully.', 'Purchase completed successfully.', 'File size must be less than 2 MB.' (error), delete toasts.",
+   "fidelity": "Exact (boards put form toasts at bottom 104, the default).",
+   "gaps": [],
+   "reuseAdvice": "Reuse unchanged."
+  },
+  {
+   "name": "Passcode: showPasscodeSheet, verifyPasscodeThen, PasscodeCheck, confirmWithPasscode",
+   "file": "lib/core/widgets/passcode/passcode_sheet.dart",
+   "publicApi": "showPasscodeSheet<T>({title, subtitle, onSubmit: (passcode) → Future<PasscodeCheck<T>>, busyLabel, onForgot}); verifyPasscodeThen(ref, passcode, action, {busyLabel}); PasscodeCheck.accepted/wrong/offline/failed(message).",
+   "implements": "Delete product / purchase ('its stock comes back out') / supplier / category ('Products can't be added to it any more.') / return ('items go back into stock') / adjustment (refused 'Insufficient stock: … can't be undone.'), Discard pending purchase.",
+   "fidelity": "Exact; refusals ('Insufficient stock…', 'This category still holds…') belong on the sheet's error line via PasscodeCheck.failed, as on the boards.",
+   "gaps": [
+    "Board copy 'Wrong passcode. Try again.' vs the app's 'Wrong passcode. Please try again.' (same drift as M3).",
+    "Two Canvas 4 refusals leave the passcode sheet for a message sheet instead of the error line: Discard refused (409, 'Can't discard PD-12' with Complete purchase / Close) and category delete blocked ('Can't delete Bar' with See products / Close). Return a typed accepted value (e.g. DeleteOutcome.blocked(message)) and open the message sheet next in a runSheetFlow."
+   ],
+   "reuseAdvice": "Reuse; copy confirmDeleteClient (features/clients/presentation/delete_client.dart) per record type."
+  },
+  {
+   "name": "Date picker: showDatePickerSheet, PeriodButton, Period/PeriodPreset, screenPeriodProvider/PeriodScope",
+   "file": "lib/core/widgets/date_picker/*, lib/core/utils/period.dart, lib/core/utils/session_period.dart",
+   "publicApi": "showDatePickerSheet({current, today, mode range|single, presets, title, min, max, allowFuture, singleCta}); PeriodButton({period, onTap, placement leading|trailing, fieldLabel}); PeriodPreset.home/lists/oneDate incl. `all` (named 'All', Canvases 4–5); screenPeriodProvider(PeriodScope(key, defaultPreset)).",
+   "implements": "Purchases / Supplier returns / movement lists period ('Filter by date' sheet with tiles + custom range), Voucher date (single, title 'Voucher date', no future, earlier days on the wheels), adjustment/removal 'Date' (single).",
+   "fidelity": "Wheels, tiles and the 'Use Thu 19/11' / 'Show … · N days' buttons match the Canvas 4 sheets (copied from wheelkit).",
+   "gaps": [
+    "No preset list for Canvas 4 and the boards disagree: Purchases [today, yesterday, thisWeek, thisMonth, all], Returns [all, today, yesterday, thisWeek, thisMonth], movements [today, yesterday, thisWeek, thisMonth] (no All); every list defaults to This week, not Today.",
+    "The single-mode sheet title defaults to 'Period'; pass 'Voucher date' / 'Date'.",
+    "Forms show the date as a .pick picker field ('Voucher date' / 'Today · Sat 28/11', calendar_today glyph), not as PeriodButton(fieldLabel)."
+   ],
+   "reuseAdvice": "Reuse. Add PeriodPreset.inventoryLists (+ movementLists if the owner keeps the difference) and one PeriodScope per list with defaultPreset: thisWeek."
+  },
+  {
+   "name": "Export kit: showExportSheet, ExportTable, ExportFormat, fetchAllPages, buildExportFile, shareFile, shareOriginOf",
+   "file": "lib/core/export/*",
+   "publicApi": "showExportSheet(context, {title, subtitle, build: (cancel) → ExportTable}); ExportFormat pdf|excel|csv; fetchAllPages(fetch, {cancelToken, idOf}); shareFile(file, origin).",
+   "implements": "Purchases 'Export purchases' (ios_share .ibtn next to the period button, only on the Purchases tab).",
+   "fidelity": "Sheet layout (.rcard format rows with check, subtitle, 'Export as PDF' button at 20 16 34) matches.",
+   "gaps": [
+    "Specs and the board list FOUR formats: PDF, Excel, CSV and HTML. ExportFormat has no HTML."
+   ],
+   "reuseAdvice": "Reuse; add ExportFormat.html + an HTML table writer (same isolate path) or get the owner to drop HTML."
+  },
+  {
+   "name": "Lookups: LookupRepository, paymentModesProvider, productCategoriesProvider, sellersProvider, ProductOption/ProductPick",
+   "file": "lib/core/lookups/lookups.dart, lib/core/lookups/lookup_requests.dart",
+   "publicApi": "paymentModesProvider (/core/ledger/sales-accounts), productCategoriesProvider (/core/product-category, names only, other-income excluded), LookupRepository.products / productPicks (/core/product?search, one row per variant).",
+   "implements": "Purchases filter 'Payment mode' (the portal uses /core/ledger/sales-accounts there too) and 'Product'; Products filter 'Category'.",
+   "fidelity": "Right for those filters.",
+   "gaps": [
+    "Nothing for: suppliers (/core/supplier), the purchasable selection (/core/product/selection: only products with opening stock, with stock, unit cost and variants), money accounts with balances (/core/ledger/accounts: 'Paid from' + 'Current balance', the return refund's payment mode, and M5's pickers), portion sizes (/core/configuration/portion-sizes), categories with their type (/core/product-category?kind=ALL), the return window (/core/configuration/return-window).",
+    "ProductCategory carries no type/kind, so the product form can't map category → type (Standard → stock item, Service → made to order) from it."
+   ],
+   "reuseAdvice": "Reuse the two providers; add the missing lookups in core/lookups (M5 needs ledger accounts too)."
+  },
+  {
+   "name": "Fields: BigInputField, fieldPaletteOf, GuidanceLine, KeyboardBar, KeyboardBarHost",
+   "file": "lib/core/widgets/fields/*",
+   "publicApi": "BigInputField({label, controller, focusNode, icon, placeholder, keyboardType, textInputAction, inputFormatters, hasError, trailing, tabularFigures, ...}): 56 pt, r16, floating label; app palette = 30% white fill → 85% on focus, 1 pt #71717A border, NO focus ring. GuidanceLine(text, tone hint|met|pending|error, icon). KeyboardBarHost({bars: {focusNode: KeyboardBar(onPrevious, onNext)}, child}).",
+   "implements": "Canvas 4 .fld everywhere (Name, 'Size printed on the bottle (ml)', bottle weights, Opening quantity, Purchase quantity, Reason, Purchase number, Portion name, Size (ml), supplier/category form fields), .help lines, Done bar over number pads.",
+   "fidelity": "Floating-label geometry (56, label 17/22 → 12/16 600 at top 8, value 17/24 500 at bottom 8, 20 pt leading icon gap 10) is identical; GuidanceLine = .help (13/18, 16 pt glyph, gap 6, padding 0 4) and .help.err; KeyboardBarHost is ready for the numeric fields.",
+   "gaps": [
+    "WRONG LOOK for Canvas 4: .fld is Canvas 0's in-app field — WHITE fill, 1 pt #A1A1AA inner ring, 2 pt #2563EB ring on focus, 2 pt #B91C1C on error. BigInputField draws the onboarding glass field (Canvas 3's client form). Copying the Clients form gives the suppliers/categories sheets the wrong fields.",
+    "No suffix text (.fld .suf 15 #52525B).",
+    "GuidanceLine has no warning tone (#92400E 500 + warning glyph: PortionSizes 'Most portions are between 15 and 100 ml', 'press Save again' line) and its met tone is 400 where .help.ok is 500 #166534 with check_circle (OpeningStock/ProductForm weight help).",
+    "GuidanceLine and BigInputField still import features/auth (AuthType, AuthColors, AuthPalette)."
+   ],
+   "reuseAdvice": "Add a FieldStyle (glass | solid) to BigInputField (or a thin UmoTextField wrapper) instead of a second field implementation; add suffix; add GuidanceTone.warning and a filled-ok style."
+  },
+  {
+   "name": "InlineNotice, InlineRetry",
+   "file": "lib/core/widgets/inline_notice.dart",
+   "publicApi": "InlineNotice({lead, body, actionLabel, onAction, icon, tone danger|warning}): r12, padding 12 16, 22 pt glyph, 15/20 text.",
+   "implements": "Save failures ('Not saved. …'), refresh failures over lists.",
+   "fidelity": "Fine for those.",
+   "gaps": [
+    "StockCount's open-bottle warning is smaller: #FFFBEB r14, padding 10 12, 18 pt #B45309 warning glyph, 14/19 #78350F, gap 8.",
+    "PurchaseForm's draft banner and the pending sheet's note are WHITE cards (.card, padding 12 14) with a 20 pt #B45309 glyph (phone_iphone / info) and 15/21 #3F3F46 text — not a tinted notice.",
+    "Removal's server refusal is a white card with a 1.5 pt #FCA5A5 ring, 20 pt #B91C1C error glyph and 15/21 #7F1D1D text, above the entries."
+   ],
+   "reuseAdvice": "Add InlineNotice.compact for the warning panel; build InfoCard for the white-card notes (see missing)."
+  },
+  {
+   "name": "AsyncBody, DimWhileLoading",
+   "file": "lib/core/widgets/async_body.dart",
+   "publicApi": "AsyncBody<T>({value, data, loading, onRetry, error, notice, gap, showLoadingOnReload}).",
+   "implements": "Product detail (GET /core/product/{id}), Purchase detail (GET /core/voucher/{id}), Opening stock product card, Portion sizes list, return window value.",
+   "fidelity": "Exact pattern (data stays dimmed while reloading).",
+   "gaps": [],
+   "reuseAdvice": "Reuse."
+  },
+  {
+   "name": "Session and business day: activeBusinessIdProvider, currencyCodeProvider, businessDateProvider, BusinessSwitch",
+   "file": "lib/core/session/active_business.dart, lib/core/business_day/*",
+   "publicApi": "activeBusinessIdProvider, currencyCodeProvider, businessDateProvider (T), businessDayProvider + settledBusinessDayError.",
+   "implements": "Voucher/adjustment dates default to T and can't be later; period presets anchor on T; every list reloads on a business switch.",
+   "fidelity": "Exact.",
+   "gaps": [],
+   "reuseAdvice": "Reuse. Forms must drop/close on a business switch (a save would hit the new business): use the promoted switch guard."
+  },
+  {
+   "name": "Permissions: allowsProvider, Gate, Scope, OrdersGates, routeScopesProvider",
+   "file": "lib/core/permissions/gates.dart, lib/core/permissions/menu_resource.dart, lib/core/permissions/permissions_providers.dart",
+   "publicApi": "allowsProvider(Gate) → bool? (null = unknown, hidden); Scope.read/create/update/delete/export/viewActivityLogs; OrdersGates.",
+   "implements": "Hub rows (READ), quick actions (CREATE), list + buttons, route guards.",
+   "fidelity": "Pattern is right (hidden, never disabled; fail closed).",
+   "gaps": [
+    "No InventoryGates. HomeGates.purchase / newProduct (features/home/application/home_controller.dart) hard-code '/inventory/purchases' CREATE and '/inventory/products' CREATE — point them at InventoryGates."
+   ],
+   "reuseAdvice": "Add InventoryGates (see gates) in core and an inventoryAccessProvider + inventoryRedirect like ordersAccessProvider / ordersRedirect."
+  },
+  {
+   "name": "Router: Routes, _branch, _pushed, _fullScreenPlaceholder, ordersRedirect, PlaceholderInventoryRoot",
+   "file": "lib/core/router/app_router.dart, lib/core/router/placeholder_screens.dart",
+   "publicApi": "Routes.inventory, orders, orderSale, clients, purchaseNew, purchaseNewFor({productId, productVariantId}); _pushed(path, build, {parentNavigatorKey, routes}) = MaterialPage (platform slide + iOS edge swipe); _fullScreenPlaceholder(root, path, title).",
+   "implements": "Every M4 route hangs under the Inventory branch; drill-downs with _pushed (tab bar stays, Inventory selected), full-screen forms with parentNavigatorKey: root.",
+   "fidelity": "Inventory selection while drilled in works (Orders proves it).",
+   "gaps": [
+    "Full-screen forms reuse _pushed, so they slide in sideways; Canvas 9 says they rise from the bottom (350 ms) and slide down (250 ms).",
+    "Home pushes Routes.purchaseNew from the Home tab; the route belongs to the Inventory branch. Check with a temporary run that the shell under the form stays on Home and that popping returns to Home (go_router may rebuild the shell on the Inventory branch for a pushed sub-route of another branch).",
+    "Home's empty card 'Add your products' goes to Routes.inventory as a stand-in (home_states.dart:61) — point it at the product form in M4."
+   ],
+   "reuseAdvice": "Replace PlaceholderInventoryRoot and the purchases/new placeholder; add a _fullScreen(path, build) builder (CustomTransitionPage slide-up, fullscreenDialog semantics, Reduce Motion fade) next to _pushed."
+  },
+  {
+   "name": "API core: ApiRequest, MultipartRequest, ApiRun.run/runRetrying, envelope decoders, Paged, ListParams, ApiException family incl. ConflictException",
+   "file": "lib/core/api/*, lib/core/exception/*",
+   "publicApi": "ListParams({page, size, search, startDate, endDate, businessDate*, filters map (repeated keys for lists)}); decodeAck/decodeObject/decodeList/envelopeData; ConflictException (409).",
+   "implements": "Every M4 request: query-string lists (stockCapacity, isAvailableForSale, missingOpeningStock, category, status=PENDING, kind=ALL), JSON bodies, PATCH availability-for-sale, bulk adjustments (?autoApprove=true), attachments (multipart POST /storage/upload), 409 on draft discard.",
+   "fidelity": "Complete for M4.",
+   "gaps": [
+    "The only upload request (UploadFileRequest, POST /storage/upload → data.fileUrl) lives in features/auth/data/onboarding_requests.dart."
+   ],
+   "reuseAdvice": "Reuse; promote UploadFileRequest to core."
+  },
+  {
+   "name": "Clients feature patterns (form sheet, details sheet flow, delete with passcode, list notifier)",
+   "file": "lib/features/clients/**",
+   "publicApi": "showClientFormSheet (PopScope + showUmoDiscardPrompt, tried/errors map, _pointToErrors screen-reader focus, _ComeIn error reveal, InlineNotice on failure, idempotent create id newClientId(), refetchQuietly on lost answers, KeyboardBar for pads); runClientFlow (runSheetFlow: Details → Edit → back to Details, Delete → passcode, _whileSameBusiness); confirmDeleteClient (verifyPasscodeThen + typed result deleted/gone); ClientsNotifier (unpaged list, upsert/remove/refetchQuietly, epoch + CancelToken).",
+   "implements": "Suppliers is a near-clone (list + grey view sheet with Edit supplier / Delete supplier + white form sheet with Name, Phone, TIN, Email, Address + passcode delete); Categories (form sheet + delete + blocked sheet); Portion sizes (edit sheet + helper chain).",
+   "fidelity": "Flow, states and error handling transfer directly.",
+   "gaps": [
+    "Fields must switch to the solid .fld style (see Fields).",
+    "Supplier phone rule ('digits, +, spaces, hyphens; spaces and hyphens removed on save') matches ClientPhoneInputFormatter/clientPhoneDigits but those live in features/clients/domain.",
+    "The generic parts (_whileSameBusiness, _ComeIn, _pointToErrors, newClientId, optionalText) are private or feature-owned."
+   ],
+   "reuseAdvice": "Promote the generic parts to core first (see promote), then copy the flow shape for Suppliers and Categories."
+  },
+  {
+   "name": "Orders feature patterns (lists, period, search, export, product picker, receipt PDF sheet)",
+   "file": "lib/features/orders/**",
+   "publicApi": "OrdersQuery/DraftsController/ClosedSalesController (PagedController), ordersSearchProvider, ordersPeriodProvider = screenPeriodProvider(PeriodScope('orders')), orders_export.dart (fetchAllPages → ExportTable), sales_filter_sheet.dart (FilterHandOff → product picker → back), showProductPicker (business-switch close), showReceiptSheet + receipt_download.dart (server `preview` PDF downloaded without auth, rasterised, Share + Printing.layoutPdf).",
+   "implements": "Purchases/Returns/movement lists, Purchases export and filter, purchase Preview (Voucher.preview = server goods received note).",
+   "fidelity": "Direct templates.",
+   "gaps": [
+    "receipt_download.dart assumes a 90 mm roll (_receiptWidthMm = 90); the purchase GRN is a page document — draw at the PDF's own page size.",
+    "showReceiptSheet is Sale-typed and Orders-owned."
+   ],
+   "reuseAdvice": "Generalise the receipt sheet into a core PdfPreviewSheet (see missing) and reuse it for purchases."
+  }
+ ],
+ "missing": [
+  {
+   "name": "InventoryHubScreen",
+   "path": "lib/features/inventory/presentation/inventory_hub_screen.dart (replaces PlaceholderInventoryRoot; delete it from placeholder_screens.dart)",
+   "api": "InventoryHubScreen() : ConsumerWidget → TabRootScaffold(title: l10n.tabInventory, children: [QuickActionsRow(actions: [New product → Routes.productNew, New purchase → Routes.purchaseNew, New adjustment → Routes.stockAdjustmentNew, Record damage → Routes.damageNew], each adds: true, shown only with CREATE on its gate), SizedBox(32), HubList(items: Orders (note openTabsBadgeProvider, OrdersGates.orders), Products, Purchases, Supplier returns, Stock adjustments, Damages, Thefts and losses, Samples and gifts — each only with READ)]). Rows use context.go(...) so the hub stays the branch root. No fetch, no loading/offline state.",
+   "implements": "Main.dc.html (live copy) + Specs 'The Inventory tab'; decisions 29/11 (flat list, + badges, navigation only).",
+   "usedBy": "Inventory tab root."
+  },
+  {
+   "name": "Inventory routes",
+   "path": "lib/core/router/app_router.dart (Routes + branch routes), app_router.g.dart regenerated only if a provider is added",
+   "api": "Drill-downs (_pushed, tab bar stays): products '/inventory/products' (?filter=low|out|notForSale|noOpening), 'products/categories', 'products/portion-sizes', 'products/:id' (extra: seed row) — literal segments BEFORE ':id'; purchases '/inventory/purchases' (?tab=all|pending), 'purchases/suppliers', 'purchases/:id'; '/inventory/supplier-returns'; '/inventory/stock-adjustments', '/inventory/damages', '/inventory/thefts-or-losses', '/inventory/sample-or-gift' (one MovementsScreen(kind)). Full-screen forms (root navigator, new _fullScreen slide-up builder): 'products/new', 'products/:id/edit', 'products/:id/opening-stock', 'purchases/new' (?productId&productVariantId from Home, ?draftId to complete a pending one), 'purchases/:id/edit', 'supplier-returns/new' (?voucherNo from a purchase's 'Return to supplier'), 'stock-adjustments/new', 'damages/new', 'thefts-or-losses/new', 'sample-or-gift/new'. Helpers: Routes.product(id), productEdit(id), openingStock(id), purchase(id), purchaseEdit(id), purchaseComplete(draftId), supplierReturnNew({voucherNo}), movements(kind), movementNew(kind).",
+   "implements": "Portal paths (path-translations.ts) so gates and links read the same; Live app links; owner 1/12 tab-bar rule.",
+   "usedBy": "Hub, quick actions, Home (New purchase, out-of-stock Purchase, Add your products), every M4 screen."
+  },
+  {
+   "name": "inventoryAccessProvider + inventoryRedirect",
+   "path": "lib/core/router/app_router.dart",
+   "api": "final inventoryAccessProvider = Provider<InventoryAccess>(...) (READ/CREATE answers for the seven inventory routes, false until known) listened by appRouter like ordersAccessProvider; String? inventoryRedirect(location, access): a list/detail without READ → Routes.inventory; a create form without CREATE → its list (or Inventory); an edit form without UPDATE → its detail.",
+   "implements": "Specs 'Who sees what' (READ per page, CREATE/UPDATE/DELETE per action, 'The app checks scopes the portal forgets').",
+   "usedBy": "Router redirect."
+  },
+  {
+   "name": "InventoryGates",
+   "path": "lib/core/permissions/gates.dart",
+   "api": "abstract final class InventoryGates { products (/inventory/products READ), productCreate, productUpdate, productDelete, productActivity (VIEW_ACTIVITY_LOGS); purchases (/inventory/purchases READ), purchaseCreate, purchaseUpdate, purchaseDelete (also Discard), purchaseExport (EXPORT), purchaseActivity; suppliers = the purchases route (portal path-translation) with READ/CREATE/UPDATE/DELETE; supplierReturns (/inventory/supplier-returns READ/CREATE/DELETE, returnWindow UPDATE); stockAdjustments (/inventory/stock-adjustments READ/CREATE/DELETE); damages (/inventory/damages …); losses (/inventory/thefts-or-losses …); samples (/inventory/sample-or-gift …); categories/portion sizes use /inventory/products (READ to open, CREATE/UPDATE/DELETE per action) }. HomeGates.purchase/newProduct become aliases.",
+   "implements": "Portal Authorizer checks (products, categories, portion sizes: read/create/update/delete; purchases read/create, edit update; suppliers read/update/delete; supplier-returns read/create/delete; adjustments/damages create).",
+   "usedBy": "Hub, routes, every list action, Home."
+  },
+  {
+   "name": "Full-screen form route builder (_fullScreen)",
+   "path": "lib/core/router/app_router.dart",
+   "api": "GoRoute _fullScreen(String path, Widget Function(BuildContext, GoRouterState) build) => GoRoute(parentNavigatorKey: root, pageBuilder: CustomTransitionPage(fullscreenDialog: true, transitionDuration: UmoMotion.sheetOpen, reverseTransitionDuration: UmoMotion.close, transitionsBuilder: SlideTransition(Offset(0,1) → 0, ease / easeIn) — FadeTransition 150 ms under Reduce Motion)). No iOS edge-swipe (the form's PopScope asks first).",
+   "implements": "Canvas 9 'Full-screen form' (rises over the tab bar 350 ms, slides back down 250 ms).",
+   "usedBy": "Product form, opening stock, purchase form (new/complete/edit), new return, new adjustment, damage/loss/sample forms; later M5 voucher forms and M7 forms."
+  },
+  {
+   "name": "FullScreenFormScaffold + FormReveal",
+   "path": "lib/core/widgets/form/form_scaffold.dart",
+   "api": "FullScreenFormScaffold({required String title, String? subtitle, required List<Widget> children, required Widget? bottomBar /* the sticky primary UmoButton: 'Save product', 'Add purchase · RWF 79,200' */, required bool dirty, bool saving, Map<FocusNode, KeyboardBar> keyboardBars, String? backLabel, double spacing = 20}) = PushedScaffold(tabBar: false, bottomBarBacking: true) + PopScope(canPop: saving || !dirty → showUmoDiscardPrompt) + KeyboardBarHost + closes itself on a business switch. FormReveal({required bool visible, required Widget child}): AnimatedSize + 150 ms fade (Reduce Motion: fade only) for progressive sections (product form: everything after the category row; new return: everything after the lookup). FormErrors helper (promoted from the client form): tried flag, `pointTo(firstErrorKey)` screen-reader focus, UmoHaptic.error once per failed save, InlineErrorReveal for each message.",
+   "implements": "ProductForm/PurchaseForm/OpeningStock/StockCount/Removal/Returns-new boards: .pushbar navback, .bigtitle or 34/41 title + 15/20 subtitle in .scroll (padding 114 16 24 16, gap 18–24), .stickybar; Canvas 9 Keyboard + Inline errors + Saving; Canvas 0 'Sticky action bar'.",
+   "usedBy": "Every M4 full-screen form; M5–M8 forms."
+  },
+  {
+   "name": "PushedScaffold additions + ButtonPair",
+   "path": "lib/core/widgets/scaffolds.dart, lib/core/widgets/umo_button.dart",
+   "api": "PushedScaffold(..., TextStyle? titleStyle /* UmoType.detailTitle 30/36 */, Widget? titleFooter /* chip Wrap 6/6, 2 pt under the subtitle */, bool bottomBarBacking /* .stickybar gradient #EEF1F900 → #EEF1F9 at 22% */, bottomBar changes animate in/out 200 ms). ButtonPair({required Widget leading, required Widget trailing}) = Row of two Expanded, gap 10; a Column (gap 10, primary on top) when umoLargeText.",
+   "implements": "Products detail header + bottom bar (Edit + New purchase / Set opening stock), Purchase detail (Preview + Edit), purchase preview sheet footer (Share + Print), PortionSizes' dirty-only sticky bar.",
+   "usedBy": "Product detail, Purchase detail, Portion sizes, preview sheet."
+  },
+  {
+   "name": "FormSectionHeader (.fhd)",
+   "path": "lib/core/widgets/form/form_section_header.dart",
+   "api": "FormSectionHeader({required String title, String? subtitle, bool optional = false /* ' · optional' in 400 #52525B */, Widget? action /* UmoTextButton .tlink: 'Manage', 'Portion sizes', 'Scan' */}): padding 0 4, title 17/22 600, subtitle 14/19 #52525B gap 2; header semantics; action right-aligned with padding-right 0.",
+   "implements": "inv.css .fhd and its uses: Category (+ Manage), Pricing structure, Variants, Bottle size, Portions (+ Portion sizes), Bottle weight · optional, Promotion items, Items (+ Scan), Attachments · optional, Open pc, Products purchased, Payment mode, Your portions, What this gives you, How it is measured, Type.",
+   "usedBy": "Product form, purchase form, opening stock, new return, portion sizes, category sheet."
+  },
+  {
+   "name": "Solid in-app text field (FieldStyle.solid)",
+   "path": "lib/core/widgets/fields/big_input_field.dart (add `style`) or lib/core/widgets/fields/umo_text_field.dart (thin wrapper)",
+   "api": "BigInputField(..., FieldStyle style = FieldStyle.glass, String? suffix). solid: white fill, 1 pt #A1A1AA inner ring, focus 2 pt #2563EB (150 ms), error 2 pt #B91C1C with red label; label 17/22 #52525B resting → 12/16 600 at top 8; value 17/24 500 at bottom 8; placeholder #71717A only while focused and empty; optional 20 pt #71717A leading icon (scale, person…); suffix 15 #52525B. Same large-text stacking as today.",
+   "implements": "Canvas 0 app.css .fld (+ .fld:focus-within, .fld.err, .fld-ic, .suf) as used on Canvas 4; Canvas 0 Fields 'Focused · 2 pt accent border, white fill'.",
+   "usedBy": "Every Canvas 4 text field (product name, ml, weights, quantities, reason, purchase number, portion name/size, supplier and category forms); later canvases that link app.css."
+  },
+  {
+   "name": "MoneyField (.mfld) + grouped-digits input",
+   "path": "lib/core/widgets/fields/money_field.dart, lib/core/utils/number_input.dart",
+   "api": "MoneyField({required String label /* 'Unit price', 'Price', 'Promotion price', 'Cost for purchase quantity' */, required TextEditingController controller, FocusNode? focusNode, String currency = 'RWF', bool hasError, ValueChanged<int?>? onChanged}): min 64, padding 8 16, r16, white, 1 pt #A1A1AA ring (2 pt blue focus, 2 pt red error); label 13/18 600 #52525B (red on error) FIRST, then a baseline row: 'RWF' 17/24 600 #52525B, gap 6, input 20/28 600 tabular, placeholder '0' #A1A1AA; number pad + KeyboardBar Done; semantics '{label} in RWF'. GroupedDigitsFormatter (digits only, live 1,500 grouping, caret kept) and parseDigits(String) → int?.",
+   "implements": "inv.css .mfld (decision: 'money fields put the label first and RWF amount below'); Canvas 0 Fields 'Amount · Number pad, no decimals for RWF · separators appear as you type'.",
+   "usedBy": "Product form prices, opening stock cost, M5 vouchers (amount hero differs)."
+  },
+  {
+   "name": "InlinePriceField (.pfield) + InlineTextField (.tfield)",
+   "path": "lib/core/widgets/fields/inline_fields.dart",
+   "api": "InlinePriceField({controller, focusNode, String prefix = 'RWF', double? width = 128 /* null = flex */, bool hasError, String semanticLabel /* 'Price of Shot', 'Total amount paid for Primus 72 cl' */}): 44 pt, r12, #F4F4F5, padding 0 12, prefix 13/18 600 #71717A, value 17/22 600 tabular right-aligned, grouped digits; focus → white + 2 pt blue ring; error 2 pt red. InlineTextField({controller, placeholder, hasError, semanticLabel}): same box, flex, 17 pt text, placeholder #71717A. Both 48 pt targets (2 pt slop).",
+   "implements": "inv.css .pfield / .tfield in variant rows, portion rows and purchase lines ('Total amount paid' at full width).",
+   "usedBy": "Product form variants and portions, purchase lines."
+  },
+  {
+   "name": "PickerField (.pick)",
+   "path": "lib/core/widgets/fields/picker_field.dart",
+   "api": "PickerField({required IconData icon /* calendar_today, local_shipping, account_balance_wallet */, required String label /* 'Voucher date', 'Supplier', 'Paid from', 'Date' */, String? value, String? placeholder /* 'Select supplier' */, String? detail /* 'Current balance RWF 420,000' 13/18 #52525B tabular */, bool hasError, required VoidCallback onTap}): full width, min 60, r16, white, 1 pt #A1A1AA ring (2 pt red on error), padding 8 12 8 16, gap 12; 22 pt #71717A glyph; label 12/16 600 #52525B over value 17/22 500 (placeholder 400 #71717A), detail under; chevron. One button: '{label}, {value or none selected}'.",
+   "implements": "PurchaseForm/StockCount/Removal <helmet> .pick; Canvas 0 Fields 'Picker field · opens the large picker sheet' (with the balance line).",
+   "usedBy": "Purchase form (date, supplier, paid from), adjustment and removal dates; M5 account pickers."
+  },
+  {
+   "name": "UmoTextArea (.area)",
+   "path": "lib/core/widgets/fields/text_area.dart",
+   "api": "UmoTextArea({required String label /* 'Description · optional', 'Narration · optional', 'Notes · optional' */, controller, placeholder, int? maxLength /* counter only when limited */, hasError}): min 88, r16, white, 1 pt #A1A1AA ring (2 pt blue focus), padding 12 16, label 13/18 600 #52525B, gap 2, textarea 17/24, min 52, grows; sentence caps, newline return.",
+   "implements": "inv.css .area; Canvas 0 Fields 'Reason · Optional · counter'.",
+   "usedBy": "Product description, purchase narration, return notes; M5 particular descriptions."
+  },
+  {
+   "name": "UmoStepper (.step)",
+   "path": "lib/core/widgets/controls/stepper.dart",
+   "api": "UmoStepper({required int value, required ValueChanged<int> onChanged, int min = 0, int? max, required String decreaseLabel /* 'One fewer Primus 72 cl' */, required String increaseLabel, IconData? decreaseIconAtMin /* Symbols.delete for promotion items at 1 */, bool onGrey = false /* white fill inside grey panels */}): 40 pt, r12, #F4F4F5, two 40 × 40 buttons (20 pt #1D4ED8 glyph; #A1A1AA when at a bound), value 17/22 600 tabular, min 40 wide; selection haptic; adjustable semantics (increase/decrease actions, value read); keeps 48 pt targets with a 4 pt vertical slop; optional hold-to-repeat.",
+   "implements": "inv.css/app.css .step: quantities (pc), promotion items, return quantity, return window days, opening sealed / portions left, portion count per bottle.",
+   "usedBy": "Product form, purchase lines, opening stock, adjustment/removal entries, new return, return window sheet."
+  },
+  {
+   "name": "UmoSwitch + SwitchRow (.tgl)",
+   "path": "lib/core/widgets/controls/switch_row.dart",
+   "api": "UmoSwitch({required bool value, required ValueChanged<bool> onChanged, String? semanticLabel}): 51 × 31 track #E4E4E7 → #2563EB, 27 pt white knob with 0 3 8 .15 + 0 1 1 .16, 200 ms slide (colour only under Reduce Motion) — CupertinoSwitch-styled the same on both platforms. SwitchRow({required String title, String? subtitle, required bool value, required ValueChanged<bool> onChanged}) = .trow (min 60, padding 8 12 8 16, gap 12) in a card; the whole row toggles; switch semantics.",
+   "implements": "inv.css .tgl; Canvas 0 Selection 'Switch and checkbox rows · switches live only in rows and take effect at once'; Canvas 9 'Chips, toggles and switches'.",
+   "usedBy": "Product form 'Available for sale', portion size 'Add to every new bottle'; M7/M8 policy switches."
+  },
+  {
+   "name": "UmoSegmentedControl (.seg)",
+   "path": "lib/core/widgets/controls/segmented_control.dart",
+   "api": "UmoSegmentedControl<T>({required List<(T, String)> segments, required T value, required ValueChanged<T> onChanged, Color? trackColor /* #E4E4E7 default */, double? width /* 132 for No/Yes */, String? semanticLabel}): 40 pt, r12, padding 3, gap 2; thumb r9 white with 0 1 3 .10 + 0 0 0 .5 .06; labels 15/20 500 #52525B → 600 #09090B; 150 ms thumb slide; radio-group semantics; labels wrap at large sizes (row grows).",
+   "implements": "app.css/inv.css .seg; Canvas 0 Selection 'Segmented control'.",
+   "usedBy": "Purchase line 'Update unit cost No/Yes', opening/count 'Weigh it / Count portions left', Portion sizes 'What this gives you' bottle switch and helper 'Weigh it with water / Count from one bottle'."
+  },
+  {
+   "name": "UmoCheckbox + CheckCard (.ckb)",
+   "path": "lib/core/widgets/controls/checkbox.dart",
+   "api": "UmoCheckbox({required bool value, ...}): 24 pt, r7, 2 pt #A1A1AA inner ring; checked #2563EB fill + white 18 pt check; 150 ms. CheckCard({required bool checked, bool enabled, required Widget title, required List<String> lines, Widget? expanded /* the return-quantity stepper row under a hairline */, required ValueChanged<bool> onChanged}): white card padding 12 12 12 14, checkbox + texts gap 12, 0.5 opacity when disabled; checkbox semantics.",
+   "implements": "Returns <helmet> .ckb and the 'Products purchased' item cards ('Purchased 48 · Returned 0 · Available 48', 'Unit price RWF 1,050').",
+   "usedBy": "New supplier return."
+  },
+  {
+   "name": "SelectionCard (.selcard)",
+   "path": "lib/core/widgets/controls/selection_card.dart",
+   "api": "SelectionCard({required String title, String? subtitle, IconData? icon, required bool selected, bool enabled = true, required VoidCallback? onTap}) + SelectionCardGroup (column gap 8, radio-group semantics): r16, white with 1 pt #E4E4E7 ring, padding 14 44 14 14; 36 pt #F4F4F5 r10 icon tile (#52525B glyph); title 17/22 600, subtitle 14/19 #52525B; selected #EFF6FF + 1.5 pt #2563EB, tile #DBEAFE/#1D4ED8, filled check_circle 22 at top-right; disabled 0.5; press 0.98.",
+   "implements": "inv.css .selcard; Canvas 0 Selection 'Selection cards'.",
+   "usedBy": "Category sheet Type (Standard · Stock item, Service · Made to order, Other income · Not a sale), portion size 'How it is measured' (title-only, padding 12)."
+  },
+  {
+   "name": "OptionCard + OptionCardScroller (.htile / .hscroll)",
+   "path": "lib/core/widgets/controls/option_cards.dart",
+   "api": "OptionCardScroller<T>({required List<OptionCardItem<T>> items /* (value, icon, title, semanticHint) */, required T? value, required ValueChanged<T> onChanged, String? semanticLabel}): horizontal ListView bleeding −16 to the screen edges, padding 4 16 10 16, gap 10, snap to card starts (scroll-padding 16). Each card 136 wide, min 112, r18, white, UmoShadow.field, padding 14, 40 pt #F4F4F5 r12 tile with 24 pt #3F3F46 glyph, title 16/21 600 at the bottom; selected #EFF6FF + 1.5 pt #2563EB, tile #DBEAFE/#1D4ED8, title #1D4ED8, filled check_circle 22 at 12/12; press 0.97; radio semantics with the portal's help text as the hint (no visible description). Large text: cards grow taller, titles wrap by words.",
+   "implements": "inv.css .hscroll/.htile; decision 'option pickers use horizontally scrolling icon + title cards, no descriptions'.",
+   "usedBy": "Product form Pricing structure (Fixed price sell, Variable pricing stacks, Portion pricing local_bar)."
+  },
+  {
+   "name": "ChipScroller + OptionChip page tone, count and action chip",
+   "path": "lib/core/widgets/chips.dart",
+   "api": "OptionChip(..., OptionChipTone tone = OptionChipTone.sheet, int? count, bool action = false). page tone: white + 1 pt #E4E4E7 ring, selected as today. count: tabular 15/20 500 #71717A (#1D4ED8 selected) after the label, read as 'Low stock, 12'. action: button semantics, no selected state (icon add / photo_camera / photo_library / folder). ChipScroller<T>({required List<ChipOption<T>> options, required T? value, required ValueChanged<T> onChanged, Map<T,int>? counts, String? semanticLabel}): one horizontal row, bleeds −16, padding 2 16, gap 8, keeps the chosen chip in view after a pick; radio-group semantics.",
+   "implements": "inv.css .qchips + .opt + .opt .n; decision 'choice rows … are single sideways-scrolling toggle rows, not wrapping chips'; Canvas 0 Selection 'Quick filters … scrolls sideways if it doesn't fit'.",
+   "usedBy": "Products quick chips (with counts), product form Category row (incl. Promotions), 'Shows on POS under', Bottle size (350–1,000 ml, Other)."
+  },
+  {
+   "name": "RemoveButton (.rmbtn)",
+   "path": "lib/core/widgets/controls/remove_button.dart",
+   "api": "RemoveButton({required String semanticLabel /* 'Remove Shot', 'Remove Primus 72 cl', 'Remove open 1', 'Remove invoice-….jpg' */, required VoidCallback onTap, IconData icon = Symbols.delete_rounded, bool compact = false}): 40 × 40 (compact 36 × 36), r12 (compact r10), #FEF2F2 fill, #B91C1C 20 pt glyph, raised shadow 0 1 2 .06 + 0 4 12 .10, press 0.95, 48 pt target; light haptic.",
+   "implements": "inv.css second .rmbtn rule (the LAST rule wins over the plain 40 pt round grey one); decision 'remove buttons are raised light-red squares'.",
+   "usedBy": "Variant and portion rows (Full bottle has a 40 pt spacer instead), purchase lines, opening open-pc cards, count/removal entries, open-bottle panel (compact, close glyph), attachments (close glyph)."
+  },
+  {
+   "name": "Repeatable line editors (LineList + FormRow)",
+   "path": "lib/core/widgets/form/line_list.dart (generic), lib/features/inventory/presentation/form_parts/*.dart (specific cards)",
+   "api": "LineList<T>({required List<T> items, required Object Function(T) keyOf, required Widget Function(BuildContext, T, int) itemBuilder, bool inCard = false /* rows share one card with hairlines (variants, portions, promo items) vs one card per line (purchase lines, count/removal entries, open pc) */, double gap = 10}) animating inserts (FadeInRise) and removals (Canvas 9 'Row leaves a list': 250 ms fade + size close; Reduce Motion: drop), and focusing the first field of a newly added line. FormRow (.trow: min 60, padding 8 12 8 16, gap 12, 17/22). Feature cards: VariantRow (InlineTextField + InlinePriceField + RemoveButton), PortionRow (name + price + remove/spacer, then count stepper 'in one Jameson 75 cl' or a hint line link/liquor/warning), PromoItemRow (name + stock line + UmoStepper with delete at 1), PurchaseLineCard (name 17/22 600 + 'Current unit cost RWF 1,050' + RemoveButton; 'Quantity (pc)' stepper + 'Total amount paid' price field; hairline; cost line; Update unit cost seg when changed), CountEntryCard (system qty, physical stepper or sealed + open-bottle panel, 'Counted … Change +2' line coloured, Reason field required), RemovalEntryCard (stock line red when short, Quantity stepper, Reason · optional, red ring on refusal), OpenBottleCard (seg + grams field or portions-left stepper + help line), ReturnItemCard (CheckCard + stepper).",
+   "implements": "ProductForm variants/portions/promo items, PurchaseForm lines, OpeningStock open pc, StockCount entries, Removal entries, Returns items; Canvas 9 'Row leaves a list'.",
+   "usedBy": "Product form, purchase form, opening stock, new adjustment, damage/loss/sample forms, new return."
+  },
+  {
+   "name": "showUmoMessageSheet",
+   "path": "lib/core/widgets/message_sheet.dart",
+   "api": "Future<T?> showUmoMessageSheet<T>(BuildContext context, {MessageTone? tone /* success: #F0FDF4/#15803D filled check_circle; blocked: #FEF2F2/#B91C1C block; null: no tile */, required String title, required String body, required ({String label, T value}) primary, ({String label, T value})? secondary}): header-less white sheet (grabber), padding 0 16 34 16, gap 10; 36 pt r10 tone tile (margin 4 4 0 4); title 22/28 700 −0.02 (UmoType.keypadTitle, padding 0 4); body 17/24 #52525B (padding 0 4 8 4); primary then secondary 56 pt UmoButtons. alertdialog semantics for blocked; announces title + body.",
+   "implements": "ProductForm 'Set opening stock for this product?' (Set opening stock / Do it later), Purchases 'Can't discard PD-12' (Complete purchase / Close), Categories 'Can't delete Bar' (See products / Close), Products 'Mark as not for sale?' confirm (no tile; primary + Cancel).",
+   "usedBy": "Product form save, pending purchase discard, category delete, for-sale switch; later canvases' consequence sheets."
+  },
+  {
+   "name": "InfoCard",
+   "path": "lib/core/widgets/info_card.dart",
+   "api": "InfoCard({required IconData icon, required String text, InfoCardTone tone = InfoCardTone.note /* note: 20 pt #B45309 glyph, 15/21 #3F3F46; error: 1.5 pt #FCA5A5 ring, #B91C1C glyph, #7F1D1D text, role alert */, Widget? leadingTile /* 36 pt tone tile + title/body variant: 'Ineligible for return' event_busy red, type card 'Stock item · Portion pricing' */}): white UmoCard, padding 12 14 (14 16 with a tile), gap 10–12, top-aligned.",
+   "implements": "PurchaseForm draft banner (phone_iphone), pending sheet note (info), Removal 'Insufficient stock for Mützig 33 cl. Available: 7, Requested: 9. Nothing was saved.', Returns 'Ineligible for return', ProductForm edit 'The type can't change once a product is saved.', Products made-to-order note, OpeningStock 'Counted' summary (blue tile).",
+   "usedBy": "Purchase form, pending sheet, removal forms, new return, product form/detail, opening stock."
+  },
+  {
+   "name": "Business-switch guard for sheets and forms (promoted)",
+   "path": "lib/core/widgets/umo_sheet.dart (showWhileSameBusiness) + lib/core/widgets/close_on_business_switch.dart",
+   "api": "Future<T?> showWhileSameBusiness<T>(BuildContext context, Future<T?> Function() open) — moved from clients' _whileSameBusiness; CloseOnBusinessSwitch({required Widget child}) — moved from the receipt sheet; a full-screen form variant that pops the form route (no discard prompt) when activeBusinessIdProvider changes.",
+   "implements": "Same behaviour as M3 (a record of the old business must not be saved or deleted under the new one).",
+   "usedBy": "Every M4 sheet and form; refactor clients, receipt and product picker onto it."
+  },
+  {
+   "name": "Picker sheet extensions",
+   "path": "lib/core/widgets/picker_sheet.dart",
+   "api": "showPickerSheet<T>(..., Future<List<T>> Function()? loadAll /* unpaged sources filtered on the phone (suppliers, accounts, variants) */, ({String label, IconData icon, VoidCallback onTap})? footerAction /* secondary 56 'New supplier' / 'New account' at 4 16 34 */, bool Function(T)? isDisabled + String? Function(T)? disabledChip /* 0.5 opacity + red 'Out of stock' chip, not tappable, still read */, bool Function(T)? opensMore /* trailing chevron: a product with variants → variant picker next in the same runSheetFlow */, Object? Function(T)? excludeId /* items already in the form */).",
+   "implements": "PurchaseForm list sheets (Supplier, Paid from with 'Cash and bank · balance RWF 420,000', Add product with '· 2 variants' + chevron, variant sheet 'Unit cost RWF 1,400 · has opening stock'), ProductForm 'Add a product' (stock subtitle, out-of-stock disabled with chip), adjustment/removal 'Add entry'.",
+   "usedBy": "Purchase form, product form (promotion items), adjustment and removal forms; M5 account pickers."
+  },
+  {
+   "name": "ProductSelectionPicker",
+   "path": "lib/features/inventory/presentation/sheets/product_selection_picker.dart (+ core lookup)",
+   "api": "Future<SelectedProduct?> showProductSelectionPicker(BuildContext context, {required String title /* 'Add product', 'Add a product' */, Set<String> exclude = const {}, bool disableOutOfStock = false, bool includeServices = false, bool allowScan = false}) over GET /core/product/selection?search= (only products with opening stock): rows 'Primus 72 cl' / 'Bar · stock: 86 pc' or 'Bar · unit cost RWF 1,050'; variant products drill into a variant step (only variants with opening stock); portion products are one row counted in full bottles; returns product id + variant id + name + unit cost + stock. A scan entry runs the barcode scanner and resolves the code against the same endpoint.",
+   "implements": "Specs 'Items: Product from /core/product/selection or the barcode scanner; variant products open a variant picker', 'adding a product the picker already holds is refused for counts, scanned or not', 'The picker shows stock and disables out-of-stock products'.",
+   "usedBy": "Purchase form, promotion items, new adjustment, damage/loss/sample forms."
+  },
+  {
+   "name": "BarcodeScanner",
+   "path": "lib/core/widgets/barcode_scanner.dart (adapted from umo-pos-app/lib/widgets/barcode_scanner.dart)",
+   "api": "Future<String?> showBarcodeScanner(BuildContext context, {required String title}) → a full-screen root route with MobileScanner(controller: MobileScannerController(detectionSpeed: DetectionSpeed.noDuplicates, facing: back)), a 44 pt close button, torch toggle, a framed cut-out, the success haptic on a read; returns the first non-empty rawValue and closes. Handles MobileScannerException (permission denied → message + 'Open Settings' via url_launcher/app settings; unsupported → toast) and pauses on app lifecycle changes. Reduce Motion: no scan-line animation.",
+   "implements": "PurchaseForm 'Scan' (.tlink barcode_scanner; the board only toasts 'Opens the camera to scan a barcode.'); BUILD_PLAN 'scan-to-add'. No board draws the scanner screen.",
+   "usedBy": "Purchase form items; optionally the Orders/Purchases product filter picker (M3 left 'scanning waits for M4's scanner')."
+  },
+  {
+   "name": "Attachments: pickAttachments, AttachmentList, upload",
+   "path": "lib/core/widgets/attachments.dart, lib/core/api/storage_requests.dart (UploadFileRequest moved from features/auth)",
+   "api": "Future<List<PickedFile>> pickAttachments(AttachmentSource source /* camera | photos | files */) via image_picker (camera/photos) and a file picker (files: PDF/images); rejects > 2 MB with the error toast 'File size must be less than 2 MB.'. AttachmentList({required List<AttachmentItem> items /* name, size text, icon image|picture_as_pdf, error */, ValueChanged<int>? onRemove, ValueChanged<int>? onView}) = card of FormRows: 36 pt tile, name (wraps — names are never truncated, the board ellipsises) + size 13/18, RemoveButton(close) in forms or 'View' .tlink on details; 'No attachments.' row when empty. UploadFileRequest(file) → fileUrl, with progress and cancel.",
+   "implements": "PurchaseForm 'Attachments · optional / Invoices or delivery notes. Up to 2 MB each.' with Camera / Photos / Files action chips; Purchase detail ATTACHMENTS with View.",
+   "usedBy": "Purchase form and detail; M5 vouchers (BUILD_PLAN: attachments via POST /storage/upload)."
+  },
+  {
+   "name": "PdfPreviewSheet (generalised receipt sheet)",
+   "path": "lib/core/widgets/pdf_preview/pdf_preview_sheet.dart (+ pdf_download.dart from features/orders/presentation/receipt/receipt_download.dart)",
+   "api": "Future<void> showPdfPreviewSheet(BuildContext context, {required String title /* 'P-0043' */, required String? url /* Voucher.preview */, required String fileName /* 'Purchase-P-0043.pdf' */, String emptyBody}) — grey sheet, body 4 28 8 28, the server PDF downloaded WITHOUT auth headers (separate Dio, as receipts), rasterised at its own page size (not a fixed 90 mm roll), footer ButtonPair Share (ios_share, shareFile) + Print (print, Printing.layoutPdf). Stays English (server document).",
+   "implements": "Purchases 'Preview' sheet (the board's hand-drawn slip stands in for the server's goods received note: Voucher.preview, PurchaseVoucherPreviewService).",
+   "usedBy": "Purchase detail; the Orders receipt sheet should be refactored onto it; M5 voucher previews."
+  },
+  {
+   "name": "Record activity entry",
+   "path": "lib/features/admin/... (M7) or a minimal lib/core/widgets/record_activity_sheet.dart",
+   "api": "openRecordActivity(context, {required String table, required String id, required String title}) → GET /audit/activity-log/table/{table}/record/{id} (VIEW_ACTIVITY_LOGS).",
+   "implements": "Product and purchase ⋯ 'Activity' rows (boards only toast 'Opens who changed … and when.'); Canvas 7 designs the activity list.",
+   "usedBy": "Product detail, purchase detail. Until M7 builds it, hide the row (decide — see openQuestions)."
+  },
+  {
+   "name": "Inventory lookups",
+   "path": "lib/core/lookups/lookups.dart, lib/core/lookups/lookup_requests.dart",
+   "api": "suppliersProvider (/core/supplier; id, name, phone) for the purchase picker and the Purchases Supplier filter; ledgerAccountsProvider (/core/ledger/accounts; id, code + name '1001 - Cash', group, balance) for 'Paid from' + 'Current balance' and the return refund's payment mode (M5 reuses it); LookupRepository.productSelection({search, page}) (/core/product/selection); portionSizesProvider (/core/configuration/portion-sizes); categoriesWithTypeProvider (/core/product-category?kind=ALL; id, name, type STANDARD|SERVICE|OTHER_INCOME, product count); returnWindowProvider (/core/configuration/return-window). All business-keyed, autoDispose, noProviderRetry, like _lookup.",
+   "implements": "Specs: purchase form fields, Purchases filter, categories, portion sizes, return window; portal AddPurchaseVoucherForm / AddPurchaseReturnForm.",
+   "usedBy": "Purchase form, Purchases filter, product form, categories, portion sizes, returns; M5."
+  },
+  {
+   "name": "Live counts for quick chips",
+   "path": "lib/core/api/live_counts.dart",
+   "api": "final liveCountsProvider = FutureProvider.autoDispose.family<Map<K,int>, LiveCountsQuery<K>>(...) where LiveCountsQuery = (String path, Map<K, ListParams> params, String businessId) with value equality: runs the size=1 CountRequests in parallel (cancelled together, retried on connection errors), keeps the last map while reloading (counts never flash to 0), returns nothing for another business. Wrapped by a feature provider that follows the Products search + filters.",
+   "implements": "Specs 'Quick chips: All · Low stock · Out of stock · Not for sale · No opening stock, each with its live count' (stockCapacity LOW_STOCK / OUT_OF_STOCK, isAvailableForSale=false, missingOpeningStock=true).",
+   "usedBy": "Products; any later list with counted quick chips."
+  },
+  {
+   "name": "Canvas 4 period presets and scopes",
+   "path": "lib/core/utils/period.dart, lib/features/inventory/application/inventory_periods.dart",
+   "api": "PeriodPreset.inventoryLists = [today, yesterday, thisWeek, thisMonth, all] (+ movementLists without `all` only if the owner keeps the boards' difference); const purchasesPeriodScope = PeriodScope('purchases', defaultPreset: PeriodPreset.thisWeek), supplierReturnsPeriodScope, and one per movement kind (stock-count, damage, lost, sample). Lists use Period.applyTo(params) (startDate/endDate), not business dates — confirm per endpoint in the contract.",
+   "implements": "Purchases/Returns/Movements renderVals PER lists, default period 'week'; Specs 'Period: All, Today, Yesterday, This week, This month, or a custom range'.",
+   "usedBy": "Purchases, Supplier returns, the four movement lists."
+  },
+  {
+   "name": "Stock and price text (inventory domain)",
+   "path": "lib/features/inventory/domain/stock_text.dart",
+   "api": "String stockText(ProductStock p) → '86 pc' (fixed; always with 'pc', unlike formatQuantity which drops the piece unit), '30 Bottle, 12 Six-pack' (each variant, never summed), '1 pc + 1,100 g' / '900 g' / '3 pc' (portion: sealed floor + open-bottle grams = empty + fraction × (full − empty), rounded to 10 g), 'No opening stock yet'; String priceText(p) → 'RWF 1,500' or 'From RWF 1,500' (lowest variant/portion); StockLevel level(p) (out ≤ 0, low > 0 and < 10, else none; noOpening first; 'Not for sale' outranks all for the chip); canStillSellAs(p) → [(count, portionName)] = floor(stock ÷ conversionQuantity); estimatedEmptyWeight(full, ml) = round((full − ml × 0.95) / 10) × 10; portionsPerBottle(size, bottleMl).",
+   "implements": "Products.dc.html stockText/priceText/status/chipOf; Specs 'Stock text' and 'Low stock'; decision 'stock unit shown as the API's pc'.",
+   "usedBy": "Product rows, product detail, opening stock, count cards, purchase line subtitles, promotion pickers."
+  },
+  {
+   "name": "ExportFormat.html",
+   "path": "lib/core/export/export_table.dart, lib/core/export/html_writer.dart, lib/core/export/export_sheet.dart",
+   "api": "ExportFormat.html('html', 'text/html') with a 'code' or 'html' glyph and 'Export as HTML' label; an HTML table writer (UTF-8, money columns in full) run in the same cancellable isolate.",
+   "implements": "Specs Purchases 'Export PDF, Excel, CSV or HTML'; Purchases board formats list has 4 rows.",
+   "usedBy": "Purchases export (only if the owner keeps HTML)."
+  },
+  {
+   "name": "Small shared additions",
+   "path": "lib/core/widgets/chips.dart, count_badge.dart, text_tabs.dart, record_row.dart, detail_rows.dart, rows.dart, state_views.dart, inline_notice.dart, fields/guidance_line.dart",
+   "api": "ChipTone.muted (#F4F4F5/#3F3F46); CountBadgeTone.amber (no ring); UmoTextTabs tab badge; RecordRow.detail + amountColor + metaTrailing; KeyValueRow.labelHint + strongValue + dense; RowIcon size; StateCard primary action + icon + iconFill; InlineNotice.compact; GuidanceTone.warning + filled ok (500); CountPill ('Can still be sold as': 32 pt r16 #F4F4F5, padding 0 12, bold count + name, 15 pt, tabular).",
+   "implements": "Gaps listed under widgets.",
+   "usedBy": "Products, Purchases, movements, categories, suppliers, opening stock, portion sizes."
+  },
+  {
+   "name": "M4 strings",
+   "path": "lib/core/l10n/arb/app_{en,fr,rw}.arb (via fragments per unit, as M3)",
+   "api": "Hub (8 rows, 4 quick actions × first/second + a11y), every Canvas 4 screen, sheet, error and toast; plural counts ('{count} products', '{count} pending', 'Total entries: {count}'); 'pc' kept as the API unit in every language. Reuse existing: tabInventory, titleNewPurchase, ordersTitle, ordersOpenCount, ordersBackToInventory, ordersFilterProduct/AnyProduct, ordersProductSearch/NoMatch, saleReturned/salePartiallyReturned, period/date keys, export keys, passcode keys.",
+   "implements": "Canvas 4 copy (en verbatim), fr/rw drafts.",
+   "usedBy": "All units."
+  }
+ ],
+ "promote": [
+  {
+   "from": "lib/features/clients/presentation/client_sheet.dart `_whileSameBusiness`",
+   "to": "lib/core/widgets/umo_sheet.dart `showWhileSameBusiness`",
+   "why": "Every M4 sheet flow (supplier, category, portion size, draft, movement view) needs it; today it exists three times (clients, receipt _CloseOnBusinessSwitch, product picker listener)."
+  },
+  {
+   "from": "lib/features/orders/presentation/receipt/receipt_sheet.dart `_CloseOnBusinessSwitch`",
+   "to": "lib/core/widgets/close_on_business_switch.dart",
+   "why": "Same guard as a widget; the purchase preview sheet needs it."
+  },
+  {
+   "from": "lib/features/clients/presentation/client_form_sheet.dart `_ComeIn`, `_pointToErrors`, error-key map",
+   "to": "lib/core/widgets/form/inline_error.dart (InlineErrorReveal) + lib/core/widgets/form/form_errors.dart",
+   "why": "Canvas 9 'Inline errors' for every M4 form (product, purchase, opening stock, counts, removals, return, supplier, category, portion size)."
+  },
+  {
+   "from": "lib/features/clients/domain/client_rules.dart `newClientId`, `optionalText`",
+   "to": "lib/core/utils/ids.dart (newRecordId), lib/core/utils/text.dart",
+   "why": "Idempotent creates and optional fields in supplier/category/product forms."
+  },
+  {
+   "from": "lib/features/clients/domain/client_rules.dart `ClientPhoneInputFormatter`, `clientPhoneDigits`, `checkClientPhone`, `displayClientPhone`",
+   "to": "lib/core/utils/phone.dart (contact phone helpers)",
+   "why": "Suppliers use the same rule (digits, +, spaces, hyphens; spaces and hyphens removed on save) — confirm the length rule in the contract."
+  },
+  {
+   "from": "lib/features/auth/data/onboarding_requests.dart `UploadFileRequest`",
+   "to": "lib/core/api/storage_requests.dart",
+   "why": "Purchase attachments (and M5 vouchers)."
+  },
+  {
+   "from": "lib/features/orders/presentation/receipt/receipt_download.dart + receipt_sheet.dart",
+   "to": "lib/core/widgets/pdf_preview/*",
+   "why": "The purchase Preview is the server PDF too (Voucher.preview, goods received note)."
+  },
+  {
+   "from": "lib/features/orders/domain/order_labels.dart `sameName`",
+   "to": "lib/core/utils/text.dart",
+   "why": "Picker selection checks in inventory pickers."
+  },
+  {
+   "from": "lib/features/home/application/home_controller.dart HomeGates.purchase / newProduct",
+   "to": "aliases of InventoryGates.purchaseCreate / productCreate in lib/core/permissions/gates.dart",
+   "why": "One source for inventory scopes."
+  },
+  {
+   "from": "lib/core/router/placeholder_screens.dart PlaceholderInventoryRoot + the 'purchases/new' _fullScreenPlaceholder",
+   "to": "deleted (InventoryHubScreen, PurchaseFormScreen)",
+   "why": "Replaced in M4; Home's 'Add your products' (home_states.dart:61) should then push the product form instead of going to the Inventory tab."
+  }
+ ],
+ "dependencies": [
+  "Barcode scanning: mobile_scanner is already a direct dependency (pubspec ^7.1.3, pubspec.lock 7.5.0) and unused. No new package. iOS: the podspec targets iOS 12 and uses Apple's Vision framework (no ML Kit pod). Android: the plugin needs minSdk 23 (the app uses flutter.minSdkVersion); it merges android.permission.CAMERA itself and bundles ML Kit barcode-scanning 17.3.0 by default — set dev.steenbakker.mobile_scanner.useUnbundled=true in android/gradle.properties to use the Play Services model and save APK size (owner's call).",
+  "ios/Runner/Info.plist NSCameraUsageDescription says 'Umo uses the camera to take photos, such as your business logo.' and NSPhotoLibraryUsageDescription mentions only the logo; both need wording that covers scanning barcodes and attaching invoices before the scanner/attachments ship (App Review checks the purpose string).",
+  "Attachments: image_picker (^1.2.4) covers Camera and Photos. 'Files' (PDF invoices, delivery notes) needs a document picker that is NOT in pubspec or the pub cache (e.g. file_picker); adding it is a new download, so ask the owner, or ship Camera + Photos only.",
+  "Purchase Preview Share/Print: printing ^5.14.3, pdf ^3.12.0 and share_plus ^13.3.1 are present (as for receipts).",
+  "Labels printing: nothing to add — Print labels was removed entirely (owner 29/11).",
+  "Crate presets: none — Canvas 4 Specs 'Not in the API: … crate conversion, so none are shown' overrides BUILD_PLAN's 'crate presets' and Canvas 0's '+12 / +24 crate' stepper presets."
+ ],
+ "rules": [
+  "Latest decision wins: the Inventory hub is ONE flat list (Orders, Products, Purchases, Supplier returns, Stock adjustments, Damages, Thefts and losses, Samples and gifts); Categories and Portion sizes only from Products' ⋯ ('Product setup' sheet), Suppliers only from the Purchases bar; quick actions New product, New purchase, New adjustment, Record damage, all with the + badge; navigation only (the one figure is Orders' 'N open').",
+  "Tab bar: drill-downs keep it with Inventory selected (owner 1/12 for every detail screen M3–M8) — Products, Product detail, Categories, Portion sizes, Purchases, Purchase detail, Suppliers, Supplier returns, the four movement lists. Only full-screen forms cover it: product form, opening stock, purchase form (new/complete/edit), new return, new adjustment, damage/loss/sample forms. The boards draw lists with a 48 pt bottom and no bar; use PushedScaffold's 124.",
+  "Fields: Canvas 4 uses Canvas 0's SOLID .fld (white, #A1A1AA ring, 2 pt blue focus), not the onboarding glass field M3's client form uses. Don't copy client_form_sheet.dart's field look into suppliers/categories.",
+  "The LAST inv.css rule wins: .rmbtn is the raised light-red square (40 pt r12 #FEF2F2/#B91C1C with the small raised shadow), not the earlier 40 pt round grey button; .nav/.btab are the BK bar already built.",
+  "Money: 'RWF 1,284,500' in full everywhere, including button labels ('Add purchase · RWF 79,200') and cost lines ('New unit cost RWF 1,050 · was RWF 1,100'); no sums the API doesn't return (no list totals: inventory lists have no metadata).",
+  "Units: always the API's 'pc' ('86 pc', '1 pc + 1,100 g', 'Quantity (pc)'), variants by their own names, never summed across variants; no raw codes (OUT_OF_STOCK) and no long decimals.",
+  "Names are never truncated: the boards ellipsise .ot/.om and attachment names — wrap instead (RecordRow already wraps).",
+  "Copy drift to clean up: 'labelled' / 'label it' survives after Print labels was removed (ProductForm opening prompt 'can't be bought, counted or labelled', Products detail 'Set its opening stock before you can buy, count or label it.', Specs 'Opening stock' rules) — drop the label part.",
+  "One sheet at a time: form sheet → passcode → message sheet, picker → variant picker, portion edit → helper → edit, filter → product picker → filter all go through runSheetFlow; the product form's opening-stock prompt opens after the form route saves, then pushReplacement to opening stock.",
+  "Reuse before building: M3 kits (PagedController, CountRequest, gates, TabRootScaffold/PushedScaffold.slivers, pagedCardSlivers, UmoTextTabs, UmoSearchField, FilterButton/AppliedFilterChips, RecordRow, ListSkeleton, picker sheet, filter sheet, detail rows, chips, figures, export kit, lookups, WholeWordsText, BigInputField/KeyboardBar, PasscodeSheet, date picker + PeriodButton, business switch) cover lists, details, filters, export, deletes and dates; M4's new work is almost all FORM controls.",
+  "Core-plumbing first (single owner, before parallel units): tokens/type additions, promotions listed above, InventoryGates, routes + _fullScreen + redirects, form scaffold and every new control/field, picker-sheet extensions, message sheet, info card, lookups, live counts, period presets, ARB keys. Feature units then only compose.",
+  "Strings for printed or server documents stay English (the purchase preview is the server's PDF; nothing to translate)."
+ ],
+ "openQuestions": [
+  "Full-screen form chrome: Canvas 4 boards give every form the frosted BACK chevron ('Back to Products'), while Canvas 9 'Full-screen form' rises from the bottom and closes with 'Cancel'. Slide up with a back chevron, slide up with a close (X) button, or push sideways like a drill-down?",
+  "Pending cashier adjustments (Specs open question): the API has approve/reject and autoApprove is ignored for cashiers, but neither the list nor the portal shows status. Leave out (portal parity) or add a Pending chip with Approve / Reject?",
+  "Period presets differ per board: Purchases [Today, Yesterday, This week, This month, All], Returns [All, Today, …], movement lists without All; all default to This week. One list for all (which order?) or keep each board's?",
+  "Export formats: keep HTML (Specs + board) and build an HTML writer, or PDF / Excel / CSV only like Orders?",
+  "Attachments 'Files': add a document picker package (new download) or ship Camera + Photos only?",
+  "'Activity' on product and purchase ⋯ menus needs Canvas 7's record activity screen (M7). Build a minimal one now, or hide the row until M7?",
+  "Barcode scanner screen: no board draws it (PurchaseForm only toasts). Approve a plain full-screen camera with a close button, torch and a framed cut-out (Canvas 0 IconsMotion shows qr_code_scanner; the form uses barcode_scanner), or mock it first per the mockup-first rule?",
+  "Should the scanner also reach the product filter picker (Orders Closed and Purchases), which M3 shipped search-only 'until M4's scanner'?",
+  "Supplier phone rule: the same as clients (≥ 10 characters after removing spaces/hyphens) or the auth phone rules? Is GET /core/supplier paged (filter on the phone like Clients, or server search)?",
+  "Return window gate: the portal page has no Authorizer. Require UPDATE on /inventory/supplier-returns (Specs 'edits need UPDATE') or CREATE?",
+  "Home pushes /inventory/purchases/new from the Home tab: confirm go_router keeps Home under the form and returns to Home on close; if not, register full-screen forms as top-level routes outside the shell.",
+  "Top edge mask: keep the app's 30 → 96 pt or switch to Canvas 0/4's 40 → 112 pt for M4 screens?",
+  "Stepper hit targets: the .step buttons are 40 × 40 (below the 48 pt rule); keep 40 drawn with a 4 pt slop (as OptionChip) — OK?"
+ ]
+}

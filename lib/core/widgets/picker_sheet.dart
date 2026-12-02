@@ -7,13 +7,37 @@ import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
+import 'package:umo_bars_portal/core/utils/text.dart';
 import 'package:umo_bars_portal/core/widgets/async_body.dart';
+import 'package:umo_bars_portal/core/widgets/chips.dart';
 import 'package:umo_bars_portal/core/widgets/inline_notice.dart';
 import 'package:umo_bars_portal/core/widgets/paged_list.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 import 'package:umo_bars_portal/core/widgets/search_field.dart';
+import 'package:umo_bars_portal/core/widgets/rows.dart';
 import 'package:umo_bars_portal/core/widgets/state_views.dart';
+import 'package:umo_bars_portal/core/widgets/umo_button.dart';
 import 'package:umo_bars_portal/core/widgets/umo_sheet.dart';
+
+/// The picker's pinned secondary button ("New supplier", add icon): the
+/// picker closes, then [onTap] runs once it has left the screen (one sheet
+/// at a time), and what [onTap] returns is the picker's result, as if picked.
+typedef PickerFooterAction<T> = ({
+  String label,
+  IconData icon,
+  Future<T?> Function() onTap,
+});
+
+/// The chip on a row that can't be picked ("Out of stock", "Added").
+typedef PickerRowChip = ({String label, ChipTone tone});
+
+enum PickerRowSize {
+  /// Canvas 3/5 pickers: rows from 56 pt, lines 2 pt apart.
+  regular,
+
+  /// Canvas 4 pickers (".row"): rows from 60 pt, lines 3 pt apart.
+  tall,
+}
 
 /// A tall searchable picker (Canvas 0 SheetPicker, Canvas 5 look): the white
 /// sheet at full height with [title] and Close, the in-sheet search (focused
@@ -29,16 +53,28 @@ import 'package:umo_bars_portal/core/widgets/umo_sheet.dart';
 /// rows when a later search fails, "No results for “…”" ([noResults]) or
 /// [emptyTitle] when nothing comes back, and the list's "Loading more" /
 /// "Couldn’t load more. · Retry" footer.
+///
+/// Canvas 4 additions:
+/// - [loadAll] instead of [fetch]: an unpaged source (suppliers, accounts,
+///   the product selection) read once when the sheet opens and searched on
+///   the phone as you type, with [matches] (defaults to the title and
+///   subtitle containing the query);
+/// - [footerAction]: a full-width secondary button pinned under the rows
+///   (4 16 34 16), see [PickerFooterAction];
+/// - [disabledChipOf]: a row that can't be picked, at 50% with its chip
+///   ("Out of stock" red), not tappable, still read ("…, Out of stock,
+///   dimmed");
+/// - [opensMore]: a trailing chevron on rows that lead to another picker (a
+///   product with variants), opened by the caller after this one closes;
+/// - [rowSize] [PickerRowSize.tall] for the Canvas 4 row height.
 Future<T?> showPickerSheet<T>(
   BuildContext context, {
   required String title,
   required String searchPlaceholder,
-  required Future<Paged<T>> Function(
-    String query,
-    int page,
-    CancelToken cancelToken,
-  )
+  Future<Paged<T>> Function(String query, int page, CancelToken cancelToken)?
   fetch,
+  Future<List<T>> Function(CancelToken cancelToken)? loadAll,
+  bool Function(T item, String query)? matches,
   required String Function(T item) titleOf,
   String? Function(T item)? subtitleOf,
   bool Function(T item)? isSelected,
@@ -46,14 +82,42 @@ Future<T?> showPickerSheet<T>(
   String Function(String query)? noResults,
   String? emptyTitle,
   String? loadingLabel,
-}) {
-  return showUmoSheet<T>(
+  PickerFooterAction<T>? footerAction,
+  PickerRowChip? Function(T item)? disabledChipOf,
+  bool Function(T item)? opensMore,
+  PickerRowSize rowSize = PickerRowSize.regular,
+}) async {
+  assert(
+    (fetch == null) != (loadAll == null),
+    'Pass exactly one of fetch or loadAll.',
+  );
+  var footerTapped = false;
+  final picked = await showUmoSheet<T>(
     context,
     title: title,
+    footer: footerAction == null
+        ? null
+        : Builder(
+            builder: (sheetContext) => UmoButton(
+              label: footerAction.label,
+              icon: footerAction.icon,
+              kind: UmoButtonKind.secondary,
+              onPressed: () {
+                footerTapped = true;
+                Navigator.pop(sheetContext);
+              },
+            ),
+          ),
+    footerPadding: const EdgeInsets.fromLTRB(16, 4, 16, 34),
     builder: (context, controller) => _PickerBody<T>(
       controller: controller,
       searchPlaceholder: searchPlaceholder,
       fetch: fetch,
+      loadAll: loadAll,
+      matches:
+          matches ??
+          (item, query) =>
+              matchesSearch(query, [titleOf(item), subtitleOf?.call(item)]),
       titleOf: titleOf,
       subtitleOf: subtitleOf,
       isSelected: isSelected,
@@ -61,8 +125,16 @@ Future<T?> showPickerSheet<T>(
       noResults: noResults,
       emptyTitle: emptyTitle,
       loadingLabel: loadingLabel,
+      hasFooter: footerAction != null,
+      disabledChipOf: disabledChipOf,
+      opensMore: opensMore,
+      rowSize: rowSize,
     ),
   );
+  if (!footerTapped || footerAction == null) return picked;
+  await umoSheetsClosed();
+  if (!context.mounted) return null;
+  return footerAction.onTap();
 }
 
 class _PickerBody<T> extends StatefulWidget {
@@ -70,6 +142,12 @@ class _PickerBody<T> extends StatefulWidget {
     required this.controller,
     required this.searchPlaceholder,
     required this.fetch,
+    required this.loadAll,
+    required this.matches,
+    required this.hasFooter,
+    required this.disabledChipOf,
+    required this.opensMore,
+    required this.rowSize,
     required this.titleOf,
     required this.subtitleOf,
     required this.isSelected,
@@ -81,7 +159,13 @@ class _PickerBody<T> extends StatefulWidget {
 
   final ScrollController controller;
   final String searchPlaceholder;
-  final Future<Paged<T>> Function(String, int, CancelToken) fetch;
+  final Future<Paged<T>> Function(String, int, CancelToken)? fetch;
+  final Future<List<T>> Function(CancelToken)? loadAll;
+  final bool Function(T item, String query) matches;
+  final bool hasFooter;
+  final PickerRowChip? Function(T item)? disabledChipOf;
+  final bool Function(T item)? opensMore;
+  final PickerRowSize rowSize;
   final String Function(T item) titleOf;
   final String? Function(T item)? subtitleOf;
   final bool Function(T item)? isSelected;
@@ -105,6 +189,11 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
   int _epoch = 0;
   CancelToken? _cancel;
 
+  /// [_PickerBody.loadAll]'s answer, searched as you type.
+  List<T>? _all;
+
+  bool get _local => widget.loadAll != null;
+
   @override
   void initState() {
     super.initState();
@@ -125,8 +214,26 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
     final cancel = _cancel = CancelToken();
     final query = _query;
     setState(() => _loading = true);
+    if (_local) {
+      try {
+        final all = await widget.loadAll!(cancel);
+        if (!_current(epoch)) return;
+        setState(() {
+          _all = all;
+          _error = null;
+          _loading = false;
+        });
+      } catch (error) {
+        if (!_current(epoch)) return;
+        setState(() {
+          _error = error;
+          _loading = false;
+        });
+      }
+      return;
+    }
     try {
-      final first = await widget.fetch(query, 1, cancel);
+      final first = await widget.fetch!(query, 1, cancel);
       if (!_current(epoch)) return;
       setState(() {
         _page = PagedItems<T>().append(first, idOf: widget.idOf);
@@ -145,11 +252,17 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
 
   Future<void> _loadMore() async {
     final page = _page;
-    if (page == null || _loading || !page.hasMore || page.loadingMore) return;
+    if (_local ||
+        page == null ||
+        _loading ||
+        !page.hasMore ||
+        page.loadingMore) {
+      return;
+    }
     final epoch = _epoch;
     setState(() => _page = page.loadingNext());
     try {
-      final next = await widget.fetch(_shownQuery, page.nextPage, _cancel!);
+      final next = await widget.fetch!(_shownQuery, page.nextPage, _cancel!);
       if (!_current(epoch)) return;
       setState(() => _page = _page!.append(next, idOf: widget.idOf));
     } catch (error) {
@@ -160,7 +273,22 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
 
   void _search(String query) {
     _query = query;
+    if (_local) {
+      setState(() {});
+      return;
+    }
     _load();
+  }
+
+  /// The local list as a single page for the shared states below.
+  PagedItems<T>? get _localPage {
+    final all = _all;
+    if (all == null) return null;
+    final rows = [
+      for (final item in all)
+        if (widget.matches(item, _query)) item,
+    ];
+    return PagedItems<T>(items: rows, hasMore: false);
   }
 
   @override
@@ -174,6 +302,9 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
             placeholder: widget.searchPlaceholder,
             tone: UmoSearchFieldTone.sheet,
             autofocus: true,
+            debounce: _local
+                ? Duration.zero
+                : const Duration(milliseconds: 300),
             onQuery: _search,
           ),
         ),
@@ -184,8 +315,9 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
 
   Widget _body(BuildContext context) {
     final l10n = context.l10n;
-    final bottom = umoSheetBottomMargin(context);
-    final page = _page;
+    final bottom = widget.hasFooter ? 8.0 : umoSheetBottomMargin(context);
+    final page = _local ? _localPage : _page;
+    final shownQuery = _local ? _query : _shownQuery;
 
     if (page == null) {
       final Widget child = _error != null && !_loading
@@ -211,7 +343,7 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
         : null;
 
     if (page.isEmpty) {
-      final query = _shownQuery;
+      final query = shownQuery;
       return SingleChildScrollView(
         controller: widget.controller,
         child: Column(
@@ -239,10 +371,11 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
       );
     }
 
+    final tall = widget.rowSize == PickerRowSize.tall;
     return DimWhileLoading(
       loading: _loading,
       child: PagedList<T>(
-        key: ValueKey(_shownQuery),
+        key: ValueKey(shownQuery),
         items: page.items,
         hasMore: page.hasMore,
         loadingMore: page.loadingMore,
@@ -252,13 +385,19 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
         separated: false,
         padding: EdgeInsets.only(top: 4, bottom: bottom),
         header: notice,
-        itemBuilder: (context, item, index) => _PickerRow(
-          title: widget.titleOf(item),
-          subtitle: widget.subtitleOf?.call(item),
-          selected: widget.isSelected?.call(item),
-          divider: index > 0,
-          onTap: () => Navigator.pop(context, item),
-        ),
+        itemBuilder: (context, item, index) {
+          final chip = widget.disabledChipOf?.call(item);
+          return _PickerRow(
+            title: widget.titleOf(item),
+            subtitle: widget.subtitleOf?.call(item),
+            selected: widget.isSelected?.call(item),
+            divider: index > 0,
+            chip: chip,
+            chevron: widget.opensMore?.call(item) ?? false,
+            tall: tall,
+            onTap: chip != null ? null : () => Navigator.pop(context, item),
+          );
+        },
       ),
     );
   }
@@ -271,6 +410,9 @@ class _PickerRow extends StatelessWidget {
     required this.selected,
     required this.divider,
     required this.onTap,
+    this.chip,
+    this.chevron = false,
+    this.tall = false,
   });
 
   final String title;
@@ -279,10 +421,39 @@ class _PickerRow extends StatelessWidget {
   /// Null when the picker has no current value.
   final bool? selected;
   final bool divider;
-  final VoidCallback onTap;
+
+  /// Null for a row that can't be picked (it has a [chip]).
+  final VoidCallback? onTap;
+  final PickerRowChip? chip;
+  final bool chevron;
+  final bool tall;
 
   @override
   Widget build(BuildContext context) {
+    final chip = this.chip;
+    final large = umoLargeText(context);
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tall ? 3 : 2,
+      children: [
+        Text(title, style: UmoType.bodyStrong),
+        if (subtitle != null) Text(subtitle!, style: UmoType.metaTabular),
+        if (chip != null && large)
+          StatusChip(label: chip.label, tone: chip.tone),
+      ],
+    );
+    Widget content = Row(
+      spacing: 12,
+      children: [
+        Expanded(child: texts),
+        if (selected == true)
+          const Icon(Symbols.check_rounded, size: 22, color: UmoColors.primary),
+        if (chip != null && !large)
+          StatusChip(label: chip.label, tone: chip.tone),
+        if (chevron) const UmoChevron(),
+      ],
+    );
+    if (chip != null) content = Opacity(opacity: 0.5, child: content);
     final row = Pressable(
       onTap: onTap,
       scale: 1,
@@ -291,34 +462,13 @@ class _PickerRow extends StatelessWidget {
       button: selected == null,
       checked: selected,
       inMutuallyExclusiveGroup: selected == null ? null : true,
-      semanticLabel: [title, ?subtitle].join(', '),
+      semanticLabel: [title, ?subtitle, ?chip?.label].join(', '),
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: BoxConstraints(minHeight: tall ? 60 : 56),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 10, 10),
-          child: Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(title, style: UmoType.bodyStrong),
-                    if (subtitle != null)
-                      Text(subtitle!, style: UmoType.metaTabular),
-                  ],
-                ),
-              ),
-              if (selected == true)
-                const Icon(
-                  Symbols.check_rounded,
-                  size: 22,
-                  color: UmoColors.primary,
-                ),
-            ],
-          ),
+          child: content,
         ),
       ),
     );

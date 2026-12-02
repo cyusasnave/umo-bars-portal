@@ -58,7 +58,7 @@ class _OutOfStockBodyState extends ConsumerState<_OutOfStockBody> {
     final state = ref.watch(outOfStockProvider);
     final notifier = ref.read(outOfStockProvider.notifier);
     final canPurchase =
-        ref.watch(homeAllowsProvider(HomeGates.purchase)) == true;
+        ref.watch(allowsCreateProvider(HomeGates.purchase)) == true;
     final bottom = umoSheetBottomMargin(context);
 
     // A failed refresh keeps what loaded (dimmed while it reloads) and says

@@ -50,27 +50,29 @@ class KeyboardBar extends StatelessWidget {
                   onTap: onNext,
                 ),
               ],
-              const Spacer(),
-              Flexible(
-                child: Pressable(
-                  onTap:
-                      onDone ??
-                      () => FocusManager.instance.primaryFocus?.unfocus(),
-                  haptic: UmoHaptic.selection,
-                  semanticLabel: l10n.authKeyboardDone,
-                  child: SizedBox(
-                    height: height,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Center(
-                        widthFactor: 1,
-                        child: ExcludeSemantics(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              l10n.authKeyboardDone,
-                              style: AuthType.button.copyWith(
-                                color: AuthColors.link,
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Pressable(
+                    onTap:
+                        onDone ??
+                        () => FocusManager.instance.primaryFocus?.unfocus(),
+                    haptic: UmoHaptic.selection,
+                    semanticLabel: l10n.authKeyboardDone,
+                    child: SizedBox(
+                      height: height,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Center(
+                          widthFactor: 1,
+                          child: ExcludeSemantics(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.authKeyboardDone,
+                                style: AuthType.button.copyWith(
+                                  color: AuthColors.link,
+                                ),
                               ),
                             ),
                           ),
@@ -131,7 +133,19 @@ class _Arrow extends StatelessWidget {
 /// )
 /// ```
 class KeyboardBarHost extends StatefulWidget {
-  const KeyboardBarHost({super.key, required this.bars, required this.child});
+  const KeyboardBarHost({super.key, required this.bars, required this.child})
+    : inSheet = false;
+
+  /// For a sheet that hugs its content: the sheet route has already lifted
+  /// the sheet above the keyboard, so the bar sits at the sheet's bottom and
+  /// [child] keeps its own size, padded by the bar's height while it shows.
+  const KeyboardBarHost.sheet({
+    super.key,
+    required this.bars,
+    required this.child,
+  }) : inSheet = true;
+
+  final bool inSheet;
 
   /// The bar for each number or phone field, keyed by the field's focus node.
   final Map<FocusNode, KeyboardBar> bars;
@@ -177,6 +191,18 @@ class _KeyboardBarHostState extends State<KeyboardBarHost> {
       }
     }
     final extra = bar == null ? 0.0 : KeyboardBar.height;
+
+    if (widget.inSheet) {
+      return Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: extra),
+            child: _BarScope(height: extra, child: widget.child),
+          ),
+          if (bar != null) Positioned(left: 0, right: 0, bottom: 0, child: bar),
+        ],
+      );
+    }
 
     return Stack(
       children: [

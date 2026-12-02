@@ -1,0 +1,1459 @@
+{
+ "meta": {
+  "milestone": "M4 Inventory (Canvas 4 'Umo Bars Portal · 4 Inventory', approved 29/11; navigation changes 29/11; owner decisions 1/12 from design/m3/DESIGN.md)",
+  "scope": "Product creation and edit and their satellites: the New / Edit product full-screen form (category step, stock item / made to order / promotion, fixed / variable / portion pricing, bottle size and weights, promotion items and their picker sheet, the 'Set opening stock?' sheet after saving), the Opening stock full-screen form (portion, fixed and variable products, done and already-set states), Categories (list, add/update sheet, passcode delete, 'can't delete' sheet) and Portion sizes (list, 'What this gives you', edit sheet, 'Not sure?' helper, confirm-on-save). The Products list, product details, filter and the ⋯ menus are specified elsewhere; only their links into these screens are listed here.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, push bar 56 pt (top 54), home indicator 34 pt.",
+  "extractedOn": "2026-12-01",
+  "sources": [
+   "design/umo-canvas4/project/ProductForm.dc.html (markup lines 17-199; props line 201; logic 202-355: constructor 203-227, sizesCatalog 232-234, pickables 235-240, portionInfo 242-252, problems 253-268, renderVals 269-354)",
+   "design/umo-canvas4/project/{FormEdit,FormErrors,FormOpeningPrompt,FormPromotion,FormService,FormVariable}.dc.html (one dc-import line each, line 18)",
+   "design/umo-canvas4/project/OpeningStock.dc.html (markup 17-108; props 110; logic 111-187) and {OpeningCount,OpeningPlain,OpeningVariable}.dc.html",
+   "design/umo-canvas4/project/Categories.dc.html (markup 17-112; props 114; logic 115-202) and {CategoryBlocked,CategoryEdit}.dc.html",
+   "design/umo-canvas4/project/PortionSizes.dc.html (markup 17-153; props 155; logic 156-252) and {PortionChanged,PortionEdit,PortionHelper}.dc.html",
+   "design/umo-canvas4/project/inv.css (every class quoted below), Specs.dc.html sections 'New and edit product', 'Opening stock', 'Categories and portion sizes', 'Who sees what', 'Portal behaviours not copied', 'Open questions'",
+   "design/umo-canvas4/project/Main.dc.html line 23 (New product quick action) and Products.dc.html lines 60, 79-80, 155-156, 181-190, 388 (entry links)",
+   "design/umo-live/project/inventory/{ProductForm,OpeningStock,Categories,PortionSizes}.dc.html and inv.css: byte-identical to the module boards (diff empty)",
+   "design/umo-canvas0/project/Fields.dc.html (keyboard rules), design/umo-canvas9/project/Spec.dc.html rows 'Full-screen form', 'Keyboard', 'Inline errors', 'Saving', 'Toast', 'Open a sheet', 'Passcode confirm', 'Push to a detail'; FullScreenForm.dc.html; Feedback.dc.html",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 4 paragraph; navigation bullets 29/11), umo-bars-portal-api-only.md, design/BUILD_PLAN.md M4, design/m3/DESIGN.md (owner 1/12: drill-downs keep the tab bar, only full-screen forms cover it)",
+   "umo-pos-bars-portal origin/main a583312: components/forms/shop/AddProductForm.tsx (schemas 52-215, portionsPerUnitFor 383-395, onSubmit 1149-1245, success/prompt 1290-1360, edit load 1523-1700, opening modal 2631-2672), ProductTypeAndCategory.tsx, AddProductCategoryForm.tsx, SetOpeningStockForm.tsx, ContainerCountInput.tsx, PurchaseInformationCard.tsx, utils/container-count.ts, utils/opening-stock.ts, app/(dashboard)/inventory/products/{categories,portion-sizes,[id]/opening-stock,new,edit/[id]}/page.tsx",
+   "umo-pos-service origin/main a31d158: product/core/ProductController.java (create 50-74, get 205-211, update 213-238, opening stock 296-327), dto/{StandardProductRequest,ServiceProductRequest,ComboProductRequest,ProductResponse}.java, combo/dto/{ProductComboRequest,ProductComboResponse}.java, variant/dto/{VariantItemRequest,ProductVariantResponse}.java, common/annotation/ValidPricing.java, core/service/ProductService.java (getProductSelectionForComboItems 302-319, convertToProductResponseList 335-375, errors 856-975), opening_stock/{OpeningStockService.java 63-285, dto/*}, measure/{ContainerCountService.java, dto/*}, configuration/portion_size/{PortionSizeController,PortionSizeService,dto/*}.java, product/category/{ProductCategoryController,ProductCategoryService,dto/*}.java, product/unit/ProductUnitController.java (/base)",
+   "umo-bars-portal origin/main d9b57e6 (M0-M3 merged): lib/core/widgets/{umo_sheet,umo_alert,toast,umo_button,scaffolds,chips,picker_sheet,search_field,state_views,inline_notice,rows,hub,pressable}.dart, widgets/fields/{big_input_field,keyboard_bar,guidance_line}.dart, widgets/passcode/passcode_sheet.dart, permissions/{gates,menu_resource,permissions_providers}.dart, router/app_router.dart, utils/{money,quantity}.dart, l10n/arb/app_en.arb (662 keys)"
+  ],
+  "boards": {
+   "ProductForm.dc.html": {
+    "title": "New or edit product (interactive)",
+    "props": {
+     "mode": "new|edit (default new)",
+     "step": "form|category",
+     "type": "stock|service|combo (default stock)",
+     "pricing": "fixed|variable|portion (default portion for stock, fixed otherwise)",
+     "showErrors": "bool",
+     "openSheet": "none|opening|pick"
+    },
+    "note": "With no props the board starts on the category step (startPick, line 210). The seed data after a pick is a demo: stock items open on Portion pricing with Shot / Quarter / Full bottle and a 750 ml bottle (see conflictsResolved 'Default pricing structure' and 'Default bottle size')."
+   },
+   "FormErrors.dc.html": {
+    "title": "New product · missing fields",
+    "props": {
+     "pricing": "fixed",
+     "showErrors": true
+    },
+    "draws": "Category row with nothing selected + 'Choose a category.', empty Name + 'Give the product a name.', Unit price empty + 'Enter a price above 0.'"
+   },
+   "FormVariable.dc.html": {
+    "title": "New product · variable pricing",
+    "props": {
+     "pricing": "variable"
+    },
+    "draws": "Bar selected, 'Heineken 33 cl', Variants: Bottle RWF 1,800, Six-pack RWF 10,000."
+   },
+   "FormService.dc.html": {
+    "title": "New product · made to order",
+    "props": {
+     "type": "service"
+    },
+    "draws": "Kitchen selected, 'Goat brochette', two pricing tiles (Fixed price on), Price RWF 3,000."
+   },
+   "FormPromotion.dc.html": {
+    "title": "New product · promotion",
+    "props": {
+     "type": "combo"
+    },
+    "draws": "Promotions selected, 'Primus happy hour', Shows on POS under: Bar, Promotion price RWF 4,000, item Primus 72 cl × 3 ('Bar · stock: 86 pc')."
+   },
+   "FormEdit.dc.html": {
+    "title": "Edit product",
+    "props": {
+     "mode": "edit"
+    },
+    "draws": "'Edit product', type card 'Stock item · Portion pricing' + 'The type can’t change once a product is saved.', Category chips Bar / Soft drinks, Red Label 75 cl, portion rows, 'Save changes'."
+   },
+   "FormOpeningPrompt.dc.html": {
+    "title": "Saved · set opening stock?",
+    "props": {
+     "openSheet": "opening"
+    },
+    "draws": "The form under a scrim and the 'Set opening stock for this product?' sheet for Jameson 75 cl."
+   },
+   "OpeningStock.dc.html": {
+    "title": "Set opening stock (interactive)",
+    "props": {
+     "product": "portion|plain|variable|alreadySet (default portion)",
+     "openMode": "weigh|count|tooHeavy (default weigh)"
+    },
+    "draws": "Jameson 75 cl, 3 sealed, Open 1 weighed at 930 g → '51% of a full one · 360 g of content', Counted '3.51 pc · 3 sealed + 1 open', '105 Shot in all', cost RWF 84,000 for 3 → 'Unit cost: RWF 28,000 per unit'."
+   },
+   "OpeningCount.dc.html": {
+    "title": "Opening stock · count portions left",
+    "props": {
+     "openMode": "count"
+    },
+    "draws": "Open 1 counted in Shot, 12 left → '12 Shot left'; Counted '3.4 pc · 3 sealed + 1 open', '102 Shot in all'."
+   },
+   "OpeningPlain.dc.html": {
+    "title": "Opening stock · fixed price product",
+    "props": {
+     "product": "plain"
+    },
+    "draws": "Coca-Cola 50 cl, Opening quantity (pc) 48, RWF 24,000 for 24 → RWF 1,000 per unit."
+   },
+   "OpeningVariable.dc.html": {
+    "title": "Opening stock · variants",
+    "props": {
+     "product": "variable"
+    },
+    "draws": "Heineken 33 cl, 'Variants without opening stock': Bottle (36, RWF 33,600 for 24 → RWF 1,400) and Six-pack (empty)."
+   },
+   "Categories.dc.html": {
+    "title": "Categories (interactive)",
+    "props": {
+     "openSheet": "none|new|edit|editOther|passcode|blocked"
+    },
+    "note": "Prototype passcode 2580."
+   },
+   "CategoryEdit.dc.html": {
+    "title": "Category · update",
+    "props": {
+     "openSheet": "edit"
+    },
+    "draws": "Update category sheet for Snacks (Standard, 0 products): Other Income disabled + the product-category lock line, Save changes, Delete category."
+   },
+   "CategoryBlocked.dc.html": {
+    "title": "Category · can’t delete",
+    "props": {
+     "openSheet": "blocked"
+    },
+    "draws": "'Can’t delete Bar', '‘Bar’ still holds 9 products. …', See products / Close."
+   },
+   "PortionSizes.dc.html": {
+    "title": "Portion sizes (interactive)",
+    "props": {
+     "openSheet": "none|edit|new|helper|helperCount|changed"
+    }
+   },
+   "PortionEdit.dc.html": {
+    "title": "Portion size · edit",
+    "props": {
+     "openSheet": "edit"
+    },
+    "draws": "Shot sheet: Fixed amount on, Size 25 ml, Add to every new bottle on, 'Used by 6 products. Changes apply to them when you save.', Done, Remove portion."
+   },
+   "PortionHelper.dc.html": {
+    "title": "Portion size · not sure?",
+    "props": {
+     "openSheet": "helperCount"
+    },
+    "draws": "'Find the size of your Shot', Count from one bottle, 750 ml, 25 → 'It is 30 ml', '750 ml shared between 25 is 30 ml each.', 'Use 30 ml'."
+   },
+   "PortionChanged.dc.html": {
+    "title": "Portion sizes · confirm change",
+    "props": {
+     "openSheet": "changed"
+    },
+    "draws": "Shot changed to 30 ml; sticky bar: amber 'This changes 6 products that use Shot. Press Save changes again to confirm.' + Save changes."
+   }
+  },
+  "render": "Board PNG rendering with headless Chrome is broken on this Mac (blank 2.7 KB PNG). Every value here comes from the markup, inv.css and renderVals."
+ },
+ "obsolete": [
+  {
+   "item": "ProductForm renderVals values that no markup binds: typeName, typeDesc, catOpen, catChosen, catName, catNameColor, changeAria, changeCat, catStepHint ('Start here. Each product takes the type of its category.' / 'Pick another one, or keep …'), catHint ('Promotions also have their own tab on the POS.' / 'Only categories of the same type.'), and the TYPES array (type cards with descriptions).",
+   "reason": "Leftovers of an earlier step design (a chosen-category summary row with a Change button, and type option cards with descriptions). Superseded by the decision 'step one is only the category toggles in one sideways row that stays after a pick, then the rest appears (type follows the category)' and 'option pickers … no descriptions'. Build none of them."
+  },
+  {
+   "item": "Canvas 4 Specs 'Layout': 'Pushed screens … cover the tab bar.'",
+   "reason": "Owner 1/12 (design/m3/DESIGN.md decision 4) and Canvas 9: drill-downs keep the tab bar with Inventory selected; only full-screen forms cover it. Categories and Portion sizes keep it; the product form and Opening stock cover it."
+  },
+  {
+   "item": "'labelled' in the opening-stock copy: the prompt body '… it can’t be bought, counted or labelled.' (ProductForm line 174) and Specs 'Opening stock › Rules' '… can’t be bought, counted or labelled'.",
+   "reason": "Print labels was removed entirely (owner 29/11). Proposed body: '{name} is saved. Until it has opening stock, it can’t be bought or counted.' (see gaps G1)."
+  },
+  {
+   "item": "Decisions 28/11 'menu groups (Products, Purchases, Stock movements)'",
+   "reason": "Superseded 29/11: the hub is one flat list. Only relevant here for the back labels: Categories and Portion sizes say 'Back to Products' because they open from Products' ⋯ 'Product setup' sheet."
+  },
+  {
+   "item": "OpeningStock prototype seeds (3 sealed, one open bottle at 930 g, cost RWF 84,000 for 3) and ProductForm seeds (names, prices, Shot 25 ml, 750 ml bottle)",
+   "reason": "Demo data. The real Opening stock starts with 0 sealed and no open bottle (portal emptyContainerCount: openContainers []); the real form starts empty (see conflictsResolved)."
+  }
+ ],
+ "liveVsCanvas": {
+  "summary": "design/umo-live/project/inventory/{ProductForm,OpeningStock,Categories,PortionSizes}.dc.html and inv.css are byte-identical to the Canvas 4 boards (diff empty). The Live app has none of the Form*/Opening*/Category*/Portion* state boards; they only dc-import these four.",
+  "entryPoints": [
+   "Inventory hub quick action 'New product' (inventory_2 + blue + badge) → ProductForm (Main.dc.html line 23).",
+   "Products top bar '+' (aria 'New product') → ProductForm (Products line 80); Products empty state 'Add a product' button → ProductForm (line 60).",
+   "Product details bottom bar 'Edit' → ProductForm (line 155; the prototype link opens the NEW form because it passes no mode; the build opens Edit for that product).",
+   "Product details primary button 'Set opening stock' (playlist_add, only for a stock item without opening stock) → OpeningStock (line 388).",
+   "Products ⋯ (more_horiz, aria 'Product setup') → grey sheet 'Product setup' with rows Categories ('Where products show on the POS') and Portion sizes ('Shots and shares sold from a bottle') (lines 181-190).",
+   "Inside the form: 'Manage' (category step) → Categories; 'Portion sizes' (Portions header) → PortionSizes; the opening sheet's 'Set opening stock' → OpeningStock.",
+   "Back links on all four boards go to Products.dc.html ('Back to Products'). Opening stock's done card 'Back to products' → Products."
+  ]
+ },
+ "portalVsCanvas": [
+  {
+   "topic": "Category step",
+   "canvas": "Step one shows only the category toggles (every product category + Promotions) in one sideways-scrolling row; the rest of the form appears once one is picked; the row stays with the choice selected.",
+   "portal": "Category tabs + Promotions tab above the whole form; a tab is preselected (URL category, else the first of the type, else the first).",
+   "proposal": "Canvas (owner's call 28/11)."
+  },
+  {
+   "topic": "Pricing structure default",
+   "canvas": "Icon tiles; the prototype preselects Portion pricing for a stock item and Fixed price for made to order (constructor line 206). No 'nothing chosen' state or error is drawn.",
+   "portal": "Select with no value; 'pricing structure is required' on submit.",
+   "proposal": "See conflictsResolved 'Default pricing structure': preselect Fixed price for both types."
+  },
+  {
+   "topic": "Type change resets",
+   "canvas": "Switching to a category of another type keeps the name, price, variants and pricing (portion becomes fixed for made to order).",
+   "portal": "resetTypeSpecificFields(): variants, combo items and pricing are cleared when the type changes (create only).",
+   "proposal": "Keep name, description and Available for sale; clear type-specific fields (variants, portions, bottle, weights, promotion items, promotion price) when the TYPE changes; switching between two categories of the same type keeps everything. Pricing goes back to the default (Fixed price)."
+  },
+  {
+   "topic": "Product unit",
+   "canvas": "No unit field (Specs: 'No unit or code field: the API sets them').",
+   "portal": "Sends productUnitId = the first unit of GET /core/product-unit/base (hidden); the service REQUIRES productUnitId for standard products (@NotNull 'Product unit is required').",
+   "proposal": "Hidden like the portal: load /core/product-unit/base with the form and send the first unit's id for stock items; on edit, the unit whose shortName equals product.productUnit (fallback: first). Never for service or combo."
+  },
+  {
+   "topic": "Promotion 'Shows on POS under'",
+   "canvas": "Picking Promotions clears the category; the user must pick one (error 'Choose where it shows on the POS.').",
+   "portal": "Preselects the first category.",
+   "proposal": "Canvas (no preselection)."
+  },
+  {
+   "topic": "Promotion items",
+   "canvas": "'Add product' opens a search sheet; a picked product is added at quantity 1 with a stepper (− becomes delete at 1). The picker rows include variants as their own rows ('Chips · Large').",
+   "portal": "A table of select rows + 'add entry', quantity stepper starting at 0 and capped at stock, a variant modal for products with variants; combo unitPrice = the product's unitCost or unitPrice.",
+   "proposal": "Canvas, with the portal's stock cap and hidden unitPrice (see screens promotionPicker)."
+  },
+  {
+   "topic": "Variants minimum",
+   "canvas": "Every variant can be removed; with none left, Save shows 'Add at least one variant.'",
+   "portal": "Removing the last row leaves one empty row.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Portion rows",
+   "canvas": "Each row: editable name, price, and its count per bottle shown as a hint (sized from Portion sizes) or a stepper (free 'Add portion' rows). Full bottle can't be removed.",
+   "portal": "Table columns Portion name / Portion price / 'Number of portions in {name}' (typed, disabled when linked to a portion size); any row can be removed.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Bottle weight messages",
+   "canvas": "Errors only after Save, inline under the weights; ok line names the first portion only.",
+   "portal": "Conflict shown live; on submit a toast; the content card lists every portion with more than 1 per bottle.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "After saving",
+   "canvas": "Prototype stays on the form: a new stock item opens the opening-stock sheet, anything else shows the toast 'Saved {name}.'",
+   "portal": "Toast 'product created/updated successfully!' then /inventory/products, or the opening-stock modal (new stock item; on edit also when variants were added to a variable product, variable → fixed, or into/out of portion pricing).",
+   "proposal": "Close the form back to where it was opened, with the toast; the sheet for a new stock item. Edit-time prompts: gaps G2."
+  },
+  {
+   "topic": "Opening stock: open bottles",
+   "canvas": "Each open bottle chooses Weigh it or Count portions left; count limited to less than a full one; a blank weight counts as nothing.",
+   "portal": "One mode for all open bottles; count may reach a full one; a blank row blocks submit ('Fill this in, or remove the row.').",
+   "proposal": "Canvas per-bottle mode (the API takes either per open container); blank rows block submit as the portal does (gaps G6)."
+  },
+  {
+   "topic": "Opening stock: variable products",
+   "canvas": "Button enabled once at least one variant card is complete.",
+   "portal": "Every variant without opening stock must be filled; the service REQUIRES all variants the first time ('Opening stock must be provided for all variants of this product').",
+   "proposal": "Portal rule (gaps G7)."
+  },
+  {
+   "topic": "Opening stock done",
+   "canvas": "Success card in place ('Opening stock set successfully' + 'Back to products') and the toast 'Opening stock set for {name}.'",
+   "portal": "Toast then /inventory/products.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Counted summary",
+   "canvas": "'3.51 pc · 3 sealed + 1 open' and '105 Shot in all'.",
+   "portal": "'3 pc + 1 Quarter + 3 Shot' and '{count} {portion} in all'.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Categories list",
+   "canvas": "One card, local search, a sheet to add/update, passcode delete, a 'Can’t delete' sheet; locked types shown disabled with a lock line.",
+   "portal": "Paged table with server search, pencil and trash icon buttons, type options that can't apply are hidden, delete errors as a toast.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Portion sizes",
+   "canvas": "Rows open an edit sheet; one 'Save changes' for everything; 'What this gives you' for 700 ml / 750 ml / 1 L; helper rounds to whole ml; confirm text 'This changes N products that use {names}. Press Save changes again to confirm.'",
+   "portal": "Inline editable rows; same single save (DELETE removed, then PUT changed, POST new, one by one); bottles '1,000 ml'; helper rounds to 0.1 ml; confirm text '… Their stock stays as it is; only later sales use the new size. …'",
+   "proposal": "Canvas, with the portal's save sequence."
+  }
+ ],
+ "dataContract": {
+  "envelope": "Every call returns {message, data}; lists that are not paged still come as data: [...] (ResponseUtils.paginatedResponse with all rows). Errors: ApiException with the server's English message (Accept-Language does not translate these). All paths go through the gateway with the /core prefix, as the portal calls them.",
+  "productCategoriesForForm": {
+   "call": "GET /core/product-category (no kind → PRODUCT: product categories only; no page/size → every row, unpaged)",
+   "fields": "ProductCategoryResponse: id, name, business, ledger, otherIncome (false here), productType STANDARD|SERVICE, createdOn.",
+   "use": "Category toggles (new) and the Category / 'Shows on POS under' chips. productType SERVICE → made to order (service); anything else → stock item (standard). Order: server order (the board lists Bar, Soft drinks, Kitchen, Cafe). Promotions is appended last as a toggle of its own."
+  },
+  "categoriesScreen": {
+   "list": "GET /core/product-category?kind=ALL (no page/size → all). Type of a row: otherIncome true → OTHER_INCOME; productType SERVICE → SERVICE; else STANDARD.",
+   "create": "POST /core/product-category body {name, otherIncome: true} for Other Income, else {name, otherIncome: false, productType: 'STANDARD'|'SERVICE'}. 409 'Category with name '{name}' already exists'.",
+   "update": "PUT /core/product-category/{id} same body. Other-income categories only take a new name. 409 'Category with name '{name}' already exists'; 409 ''{name}' already holds N product(s) of its current type. Move or delete them before changing its type.'",
+   "delete": "DELETE /core/product-category/{id} → 409 ''{name}' still holds N product(s). Move or delete them before deleting the category.' (also clears it as the business's credit category).",
+   "notUsed": "GET /core/product-category/{id} (the list row already holds name and type); /pos variant."
+  },
+  "portionSizes": {
+   "list": "GET /core/configuration/portion-sizes → [{id, name, measureType FIXED|SHARE|WHOLE, sizeMl, shareParts, addToNewProducts, sortOrder, linkedProductsCount, createdOn}], sorted with WHOLE last. The first call for a business creates the defaults: Shot (FIXED, NO size, added to new), Quarter (SHARE 4, added), Half (SHARE 2, not added), Full bottle (WHOLE).",
+   "create": "POST /core/configuration/portion-sizes {name (≤100), measureType FIXED|SHARE, sizeMl (FIXED; may be null; >0, ≤2 decimals), shareParts (SHARE; 2..100), addToNewProducts}. 409 'A portion size named {name} already exists'; 400 'Choose how {name} divides the container'.",
+   "update": "PUT /core/configuration/portion-sizes/{id} same body; WHOLE takes only a new name. 400 '{name} is used by products, so it needs a size' (FIXED with no size while linked). Saving recalculates every linked variant's conversion (stock stays).",
+   "delete": "DELETE /core/configuration/portion-sizes/{id}; WHOLE refused ('… stands for the whole container and cannot be deleted'). Linked products keep their portion and stop following the size.",
+   "saveSequence": "Portal parity: DELETE each removed id, then PUT each changed existing row, then POST each new row, one by one; then GET again whatever happened (a failure part-way leaves earlier calls saved)."
+  },
+  "productUnits": "GET /core/product-unit/base → [{id, name, shortName ('pc'), …}]. The form sends the first id as productUnitId for stock items (create and edit).",
+  "comboItems": {
+   "call": "GET /core/product/selection/combo-items (no paging; optional search, category). Returns every stock and made-to-order product (not combos) as ProductResponse, with variants; for stock items only variants that have opening stock.",
+   "fieldsUsed": "id, name, category, type STANDARD|SERVICE, isForSale, stockQuantity, productUnit, unitCost, unitPrice, hasVariants, variants[{id, name, unitCost, unitPrice, stockQuantity, stockControlType, conversionQuantity}]."
+  },
+  "productCreate": {
+   "stockFixed": "POST /core/product/standard {name, categoryId, description, isForSale, unitPrice, productUnitId}",
+   "stockVariable": "POST /core/product/standard {name, categoryId, description, isForSale, productUnitId, variants: [{name, unitPrice}]} (no unitPrice: the service refuses both or neither, @ValidPricing 'Provide either a unit price or a list of price variants, not both')",
+   "stockPortion": "POST /core/product/standard {name, categoryId, description, isForSale, productUnitId, containerSizeMl (or null), fullWeightG (or null), emptyWeightG (or null), variants: [{name, unitPrice, stockControlType: 'DERIVED_FROM_PARENT', portionSizeId? , conversionQuantity?}]}. A row that follows a portion size sends portionSizeId (the service works out the conversion from the size and the bottle; it refuses an unsized FIXED size 'Set the size of {size} in Portion sizes before using it on a product', a missing bottle 'Enter the container size of {product} to use {size} on it', or a size bigger than the bottle '{size} ({ml} ml) is bigger than {product} ({ml} ml)'). A free row sends conversionQuantity = 1 / count (rounded to 6 decimals). The portal also sends conversionQuantity on sized rows; harmless, optional.",
+   "serviceFixed": "POST /core/product/service {name, categoryId, description, isForSale, unitPrice}",
+   "serviceVariable": "POST /core/product/service {name, categoryId, description, isForSale, variants: [{name, unitPrice}]}",
+   "combo": "POST /core/product/combo {name, categoryId, description, isForSale, unitPrice, combos: [{productId, productVariantId?, quantity, unitPrice}]} where each item's unitPrice is the picked product's (or variant's) unitCost, else its unitPrice (portal parity; required > 0 by the service).",
+   "response": "data = ProductResponse; data.id is used for the opening-stock prompt.",
+   "serverErrors": "'Product name is required'; ''{category}' holds made-to-order products, so a stock item …' (type mismatch); ''{category}' records other income and cannot hold products'; 'Only stock items can be sold in portions'; 'An empty {name} must weigh less than a full one'; 'Product code '{code}' is already taken in this business' (code is never sent); 'Product unit is required'."
+  },
+  "productEdit": {
+   "load": "GET /core/product/{id} → ProductResponse: id, name, code, category, categoryId, description, type STANDARD|SERVICE|COMBO, unitCost, unitPrice, stockQuantity, productUnit, containerSizeMl, fullWeightG, emptyWeightG, emptyWeightEstimated, liquidWeightG, isForSale, hasOpeningStock, hasVariants, variants[{id, name, code, unitCost, unitPrice, stockQuantity, hasOpeningStock, stockControlType INDEPENDENT|DERIVED_FROM_PARENT, conversionQuantity, portionSizeId}], combos[{id, name (the variant's name for a variant item), code, productId, productVariantId, quantity, stockQuantity, unit, unitPrice, totalPrice, type, isForSale}].",
+   "detect": "type SERVICE → made to order; COMBO → promotion; else stock item. Pricing: hasVariants (or variants non-empty) and any DERIVED_FROM_PARENT → portion; hasVariants → variable; else fixed.",
+   "save": "PUT /core/product/{id}/standard | /service | /combo with the create body; existing variants keep their id ({id, name, unitPrice, …}); new ones have none.",
+   "pricingChange": "The tiles stay active in edit (board: hasPricing ignores mode), so a stock item may move between fixed, variable and portion, as on the portal."
+  },
+  "openingStock": {
+   "load": "GET /core/product/{id} every time the screen opens (no cache; the portal revalidates on mount).",
+   "portionOrFixed": "POST /core/product/standard/opening-stock — portion: {productId, count: {fullUnits (whole number ≥ 0), openContainers: [{weightG} | {productVariantId, portionsLeft}] (≤ 50)}, unitCost}; fixed: {productId, quantity (≥ 0), unitCost}. unitCost ≥ 0.01.",
+   "variableFirstTime": "POST /core/product/standard/multi-price/opening-stock {productId, variants: [{variantId, quantity, unitCost}]} — when no variant has opening stock yet; the service requires EVERY variant.",
+   "variableNewVariants": "POST /core/product/{id}/multi-price/opening-stock [{variantId, quantity, unitCost}] — when some variants already have it (only the ones without).",
+   "unitCost": "Cost for purchase quantity ÷ Purchase quantity (both required: amount ≥ 0.01, purchase quantity ≥ 1). Send rounded to 2 decimals (portal sends the raw division).",
+   "serverErrors": "409 'Opening stock has already been recorded for this product' / '… for variant: {name}'; 'Unit cost must be greater than zero'; 'Opening stock must be provided for all variants of this product'; ContainerCountService: 'Full units of {product} must be a whole number of 0 or more', '{Open n} weighs more than a full one (…)' / '… less than an empty one (…)', 'Add what a full {product} weighs …', '{Open n} cannot hold {n} {portion} …'.",
+   "applies": "Stock items only (type STANDARD). The product is unusable for purchases, counts and adjustments until it has opening stock (GET /core/product/selection lists only products that have it)."
+  }
+ },
+ "sharedTokens": {
+  "page": ".screen #EEF1F9 with .shape1 (left −120, top −60, 420 pt, rotate 32°, #F4F6FC, r48) and .shape2 (right −170, top 220, 360 pt, rotate 28°, #E8ECF7, r48) behind everything; text #09090B Inter.",
+  "pushBar": ".pushbar top 54, height 56, padding 0 8, space-between. .navback 48 pt hit (margin-left 6) holding a 44 pt glass circle: rgba(255,255,255,0.5) + blur 20 saturate 1.8, inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.55), 0 0 0 0.5px rgba(9,9,11,0.14), 0 4px 14px rgba(9,9,11,0.08); chevron_left 30 pt wght 500, margin-left −2; pressed scale 0.92 + 75% white. .tbtn (Categories '+') 48 pt hit, 44 pt white circle, shadow 0 3px 10px rgba(16,24,40,0.12), icon 22.",
+  "scroll": "padding 114 16 24 16 (Categories 114 16 48 16); .edge mask: transparent to 40 pt, opaque from 112 pt (content fades under the push bar). Children keep their size (flex-shrink 0).",
+  "bigTitle": "34/41 700, −0.022em, padding 0 4. Screen subtitle 15/20 #52525B, 4 pt under the title.",
+  "sectionHeader": ".fhd padding 0 4, gap 2: .t 17/22 600; .s 14/19 #52525B. Section gap to its content 10.",
+  "card": ".card white, r20, shadow 0 0 0 1px rgba(16,24,40,0.04), 0 2px 4px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.07); rows inside separated by 1px #E4E4E7 (none above the first).",
+  "fieldFloating": ".fld min 56, padding 0 16, gap 10, r16, white, inset 1px #A1A1AA; focus inset 2px #2563EB; error inset 2px #B91C1C (also while focused). Label inside 17/22 #52525B at top 17 → floats to 12/16 600 at top 8 on focus or when filled (150 ms ease); red when in error. Value 17/24 500 at bottom 8. Placeholder #71717A only while focused and empty. Optional 20 pt leading icon #71717A (.fld-ic).",
+  "moneyField": ".mfld min 64, padding 8 16, gap 2, r16, white, inset 1px #A1A1AA (focus 2px blue, error 2px red). Label first: 13/18 600 #52525B (red in error). Then a row: 'RWF' 17/24 600 #52525B, gap 6, the amount 20/28 600 tabular, placeholder '0' #A1A1AA. Number pad, digits only, thousands separators live ('10,000').",
+  "inlineFields": ".tfield flex, 44, r12, #F4F4F5, padding 0 12, 17 pt text, placeholder #71717A; focus white + inset 2px blue; error inset 2px red. .pfield 128 × 44, r12, #F4F4F5, padding 0 12, gap 6: 'RWF' 13/18 600 #71717A then the amount 17 600 right-aligned tabular.",
+  "textArea": ".area min 88, r16, white, inset 1px #A1A1AA (focus 2px blue), padding 12 16, gap 2: label 13/18 600 #52525B then textarea 17/24, min 52, no resize.",
+  "helpLine": ".help padding 0 4, gap 6, 13/18 #52525B with a 16 pt icon; .err #B91C1C 500 (role alert); .ok #166534 500. Live lines are aria-live polite.",
+  "chips": ".opt 40 tall, r20, white, ring 1px #E4E4E7, padding 0 14, gap 6, 15/20 500, nowrap; on: #EFF6FF, #1D4ED8, inset 1.5px #2563EB, 600. In sheets: #F4F4F5 with no ring (on stays blue). Sideways rows (.qchips): gap 8, bleed to the screen edges (margin 0 −16, padding 2 16), no scrollbar. Wrapping rows: flex-wrap gap 8.",
+  "iconTiles": ".hscroll gap 10, bleed (margin 0 −16, padding 4 16 10 16), snap x mandatory, scroll-padding 16. .htile 136 wide, min 112 tall, r18, white, padding 14, gap 12, shadow 0 0 0 1px rgba(16,24,40,0.04), 0 4px 14px rgba(16,24,40,0.07); icon tile 40 r12 #F4F4F5 #3F3F46 (icon 24); title 16/21 600; on: #EFF6FF + inset 1.5px blue, icon tile #DBEAFE/#1D4ED8, title #1D4ED8, filled check_circle 22 #2563EB at top/right 12. Press scale 0.97.",
+  "selectCards": ".selcard full width, r16, white, inset 1px #E4E4E7, padding 14 44 14 14, gap 12; icon tile 36 r10 #F4F4F5 #52525B (20); title 17/22 600; description 14/19 #52525B; on: #EFF6FF + inset 1.5px blue, icon tile #DBEAFE/#1D4ED8, filled check_circle 22 at top/right 14; .dis opacity 0.5. Press scale 0.98.",
+  "stepper": ".step 40 tall, r12, #F4F4F5: − and + buttons 40 × 40 (icon 20, #1D4ED8; disabled #A1A1AA), value min 40 wide 17/22 600 tabular centred.",
+  "switch": ".tgl 51 × 31, r16, off #E4E4E7, on #2563EB; knob 27 white with 0 3px 8px rgba(9,9,11,0.15), 0 1px 1px rgba(9,9,11,0.16); 200 ms. Row .trow min 60, padding 8 12 8 16, gap 12, 17/22.",
+  "segmented": ".seg 40 tall, r12, #E4E4E7, padding 3, gap 2; options r9 15/20 500 #52525B; on white, #09090B 600, shadow 0 1px 3px rgba(9,9,11,0.10), 0 0 0 0.5px rgba(9,9,11,0.06).",
+  "removeButton": ".rmbtn 40 × 40, r12, #FEF2F2, #B91C1C delete 20, shadow 0 1px 2px rgba(16,24,40,0.06), 0 4px 12px rgba(16,24,40,0.10), press scale 0.95 (the 'raised light-red square').",
+  "textLink": ".tlink 44 tall, padding 0 8, gap 6, #2563EB 15/20 600, nowrap, icon 20 (add).",
+  "destructiveLink": ".dlink 48 tall, padding 0 16, gap 8, #B91C1C 17 500, delete icon 22, centred.",
+  "buttons": ".btn 56 tall, r16, 17 600. .pri #2563EB white; .sec white, #1D4ED8, inset 1px #E4E4E7; .off #E4E4E7, #52525B (disabled look).",
+  "stickyBar": ".stickybar padding 12 16 34 16, background linear-gradient(180deg, rgba(238,241,249,0) 0%, #EEF1F9 22%); no divider line above it (owner rule).",
+  "sheet": ".sheet white, r28 top, max height = screen − 64, shadow 0 −8px 32px rgba(9,9,11,0.10). Grabber 20 tall with a 36 × 5 r3 #D4D4D8 bar. Header .shead min 52, padding 0 8 0 20: title 20/25 600 + Close (48 pt hit, 32 pt #E4E4E7 circle, close 20). Body .sbody padding 4 16 8 16, gap 20, scrolls. Footer .sfoot padding 12 16 34 16. Scrim rgba(9,9,11,0.4).",
+  "toast": ".toast left/right 16, min 52, r16, #09090B, padding 12 16, gap 12, shadow 0 8px 24px rgba(9,9,11,0.16): filled check_circle 22 #4ADE80 + 15/20 500 white text. Bottom 104 on screens with a sticky bar, 34 otherwise (the app's showUmoToast puts it above the tab bar or the bar).",
+  "rows": ".orow padding 12 10 12 16, gap 10, pressed #F4F4F5: 36 pt r10 tile, title 17/22 500, sub 15/20 #52525B, chip, chevron_right 20 #A1A1AA. .chip 22 tall, r11, padding 0 8, 12/22 600.",
+  "kv": ".kv padding 13 16 (Opening stock: 11 16, 15/20), space-between, gap 16: label #52525B (no shrink), value right-aligned."
+ },
+ "screens": [
+  {
+   "id": "productForm",
+   "name": "New product / Edit product (full-screen form)",
+   "boards": "ProductForm.dc.html (all states via props); FormErrors, FormVariable, FormService, FormPromotion, FormEdit, FormOpeningPrompt.",
+   "presentation": [
+    "Full-screen form on the ROOT navigator: covers the tab bar. Canvas 9 'Full-screen form': rises from the bottom 350 ms ease, leaves 250 ms ease-in; Reduce Motion fades 150 ms.",
+    "Top-left: the glass back chevron (.navback), aria 'Back to Products' as drawn; when opened from the Inventory hub say 'Back to Inventory', from the product details 'Back to {product name}' (proposal; the board only has Products). No title in the bar, no Save in the bar: the 34 pt title scrolls with the content and the action is in the sticky bottom bar (Canvas 0 rule).",
+    "Back, the iOS edge swipe and Android back with unsaved input → showUmoDiscardPrompt ('Discard changes' / 'Keep editing'); 'unsaved' = a new form with anything typed or chosen below the category (a category pick alone does not count), or an edit form that differs from what was loaded.",
+    "Keyboard: the form starts with a choice (category toggles), so nothing is focused on open (Canvas 0 'Opens on the first field … unless the form starts with a choice'); edit also opens with the keyboard down. The sticky Save bar rides up with the keyboard; the focused field scrolls clear; drag closes the keyboard. Number pads get the KeyboardBar (previous / next / Done)."
+   ],
+   "entry": [
+    "New: Inventory hub quick action 'New product'; Products '+' (aria 'New product'); Products empty state 'Add a product'. Needs CREATE on /inventory/products (hidden otherwise).",
+    "Edit: product details 'Edit' (needs UPDATE on /inventory/products; the portal forgets this check — Specs 'Who sees what').",
+    "Proposed routes: Routes.productNew = '/inventory/products/new' and Routes.productEdit(id) = '/inventory/products/{id}/edit', both on the root navigator (like Routes.purchaseNew)."
+   ],
+   "loads": [
+    "New: GET /core/product-category (toggles), GET /core/configuration/portion-sizes (portion pricing), GET /core/product-unit/base (hidden productUnitId), GET /core/product/selection/combo-items (only when Promotions is picked, for the picker). Load the first three on open in parallel.",
+    "Edit: GET /core/product/{id} plus the same lookups for its type (combo-items for a promotion, to label its items with category and stock).",
+    "Loading: categories → the Category row shows three 40 × 96 skeleton pills (#E4E4E7, r20) in the sideways row; edit → skeleton of the type card and two 56 pt fields under the title. Failure → ErrorStateView under the title ('Couldn’t load this' + Try again); offline → the shared offline card. Nothing is cached (online only)."
+   ],
+   "layout": [
+    "Scroll column: padding 114 16 24 16, gap 24, under the push bar with the .edge fade.",
+    "1 Title .bigtitle: 'New product' | 'Edit product'.",
+    "2a NEW only — Category section (aria 'Category', gap 10): header row = .fhd 'Category' left + .tlink 'Manage' right (padding-right 0; opens Categories). Then the sideways .qchips radiogroup 'Category': one .opt per product category in server order, then 'Promotions'. Under it, after a failed Save only: help err 'Choose a category.'",
+    "2b EDIT only — type card (.card padding 12 14, gap 12, centred row): 36 pt .mtile #F4F4F5/#3F3F46 with the type icon (inventory_2 stock item, restaurant made to order, loyalty promotion) + column gap 2: '{type} · {pricing}' 17/22 600 (e.g. 'Stock item · Portion pricing'; a promotion shows just 'Promotion') and 'The type can’t change once a product is saved.' 14/19 #52525B. The category toggles and 'Manage' are not shown in edit.",
+    "Everything below appears only once a category (or Promotions) is picked on a new product, and always in edit (showRest).",
+    "3 Name: .fld label 'Name', placeholder 'Enter name', words capitalised, return Next. Error 'Give the product a name.'",
+    "4 Only for a promotion (new or edit) or any edit — chips section: header 'Shows on POS under' (promotion) or 'Category' (edit of a stock item / made to order), sideways .qchips radiogroup with that title. Options: promotion → every product category (both types); edit → categories of the product's own type (plus its current one, portal). Error 'Choose where it shows on the POS.' (the board uses this one string for both titles).",
+    "5 Not for a promotion — 'Pricing structure' section: sideways .hscroll radiogroup of .htile cards, each with an aria label '{label}. {hint}'. Stock item: Fixed price (sell) · Variable pricing (stacks) · Portion pricing (local_bar). Made to order: Fixed price · Variable pricing.",
+    "6a Fixed price → money field: label 'Unit price' (stock item) or 'Price' (made to order), aria '{label} in RWF'. Error 'Enter a price above 0.'",
+    "6b Variable pricing → 'Variants' section: .fhd 'Variants' + sub ('Each variant has its own price, cost and stock.' stock item / 'Each variant has its own price.' made to order); a .card of .trow rows (padding-left 12): .tfield 'Variant name' (placeholder and aria) + .pfield (aria 'Price of {name|this variant}') + .rmbtn (aria 'Remove {name|this variant}'). Then the error line, then .tlink '+ Add variant' (align start, padding-left 4).",
+    "6c Portion pricing (stock item only) → three sections, see productFormPortion.",
+    "6d Promotion → 'Promotion price' money field (aria 'Promotion price in RWF'; error 'Enter a price of at least RWF 1.') then the 'Promotion items' section, see productFormPromotion.",
+    "7 Available for sale: a .card with one .trow: 'Available for sale' (flex 1) + switch (role switch, aria 'Available for sale'). On by default; edit loads isForSale.",
+    "8 Description: .area with label 'Description · optional', textarea aria 'Description', placeholder 'Enter product description', sentence caps, new-line return.",
+    "Sticky bar (only with showRest): one full-width .btn.pri: 'Save product' (new) | 'Save changes' (edit)."
+   ],
+   "dataBindings": [
+    "Category toggles: label = category.name; checked = picked id; 'Promotions' checked when the type is promotion. Picking a category sets categoryId and the type from its productType (SERVICE → made to order, else stock item); picking Promotions sets the type to promotion and clears categoryId (canvas).",
+    "Edit type card: type from ProductResponse.type, pricing detected as in dataContract.productEdit.detect.",
+    "Name ← name (trimmed on send). Description ← description (send trimmed; empty → omit, portal sends the raw text). Available for sale ← isForSale (default true).",
+    "Fixed price ← unitPrice, shown with separators; sent as a whole number of RWF.",
+    "Variants ← variants[] (id kept), each name + unitPrice.",
+    "Promotion price ← unitPrice; items ← combos[] (see productFormPromotion).",
+    "productUnitId: hidden (dataContract.productUnits)."
+   ],
+   "interactions": [
+    "Picking a toggle: selection haptic; the row stays where it is with the choice selected; the first pick reveals the rest of the form (fade + 6 pt rise, 200 ms; Reduce Motion: fade) and the sticky Save bar. Switching is one tap; see conflictsResolved 'Type change' for what is kept.",
+    "Manage → Categories, pushed OVER the form on the root navigator (no tab bar), back returns to the form with everything kept; the category list is fetched again on return (a new category appears; a deleted picked one clears the pick).",
+    "Pricing tile tap → that structure; the fields below swap (expand 200 ms).",
+    "Save: closes the keyboard, validates (validation), then calls the endpoint (dataContract.productCreate / productEdit). While saving the button shows the shared spinner in place of its label and can't be tapped twice; the form is not editable.",
+    "Success, NEW stock item → the opening-stock sheet (productOpeningPrompt) over the form.",
+    "Success otherwise (new made-to-order or promotion, every edit) → the form closes and showUmoToast 'Saved {name}.' over the screen it was opened from; the Products list and (for edit) the product details are fetched again.",
+    "Server refusal → the server's message as an InlineNotice (danger) directly above the sticky bar, kept until the next Save (proposal; nothing drawn). Offline → the shared offline notice; nothing typed is lost."
+   ],
+   "validation": {
+    "when": "Nothing is checked until the first Save. After a failed Save every problem shows at once and each one re-evaluates as the user types (board: s.tried stays true). Focus/scroll goes to the first problem; the error haptic plays once per failed Save (Canvas 9).",
+    "rules": [
+     "Name blank (trimmed) → Name .fld err + 'Give the product a name.'",
+     "No category (new stock / made to order) → 'Choose a category.' under the toggles.",
+     "No category for a promotion, or none in edit → 'Choose where it shows on the POS.'",
+     "Fixed price (stock, made to order) < 1 → .mfld err + 'Enter a price above 0.'",
+     "Promotion price < 1 → .mfld err + 'Enter a price of at least RWF 1.'",
+     "Variable pricing with no variants → 'Add at least one variant.'; any variant without a name or with a price < 1 → that row's .tfield / .pfield err + 'Give every variant a name and a price above 0.'",
+     "Portion pricing: any portion without a name or with a price < 1 → that row's field err + 'Give every portion a name and a price above 0.'",
+     "Bottle weight: empty given without full → full .fld err + 'Add the weight of a full bottle too.'; empty ≥ full → empty .fld err + 'The empty bottle must weigh less than the full bottle.' (shown in the weight help line).",
+     "Promotion with no items → 'Add at least one product.'"
+    ]
+   },
+   "statesDrawn": [
+    "Category step only (default board)",
+    "missing fields (FormErrors)",
+    "variable (FormVariable)",
+    "made to order (FormService)",
+    "promotion (FormPromotion)",
+    "edit (FormEdit)",
+    "saved → opening prompt (FormOpeningPrompt)",
+    "toast after save (prototype)",
+    "promotion picker sheet (openSheet pick)"
+   ],
+   "statesNotDrawn": [
+    "No product categories at all (new): show the Category header with 'Manage', and in place of the toggles a StateCard (empty variant, icon category): 'No categories yet' / 'Every product goes in a category. Create your first category to start adding products.' (the Categories empty strings) — Promotions is not offered either, because a promotion needs a category to show under. Portal shows the same sentence with 'manage categories'.",
+    "Loading and load failure (see loads).",
+    "Saving (spinner in the button).",
+    "Server refusal and offline (see interactions)."
+   ],
+   "motion": [
+    "Open/close: Canvas 9 full-screen form (350 in / 250 out).",
+    "Rest of the form appears: 200 ms fade + rise; type switch swaps sections with a 200 ms expand/collapse; chips and tiles change colour 150 ms; tiles press 0.97.",
+    "Inline errors: border turns red and the message slides down 4 pt as it fades in, 150 ms; fades away when fixed (Canvas 9 'Inline errors'). Fields never shake.",
+    "Saving: label cross-fades to a spinner 150 ms (Canvas 9 'Saving').",
+    "Reduce Motion: fades only."
+   ],
+   "accessibility": [
+    "Toggles, chips and tiles are radio groups with their section title as the group label; each option announces selected / not selected; tiles announce '{label}. {hint}'.",
+    "Errors are announced (role alert) and linked to their field; after a failed Save focus moves to the first error.",
+    "Money fields read 'Unit price in RWF, 1,500'. Inline variant/portion fields carry their own labels ('Variant name', 'Price of Bottle').",
+    "Targets: .opt (40), .step buttons (40), .rmbtn (40) and .tlink (44) get a 48 pt hit area without changing their drawn size (CLAUDE.md 48 pt rule).",
+    "Largest text: chips and tiles grow in height; names wrap in rows (never truncated); amounts never wrap."
+   ],
+   "reuse": "PushedScaffold(tabBar: false) or a new FullScreenFormScaffold (title in the scroll, sticky bottomBar, glass back, discard guard); UmoButton (loading); BigInputField (see reuse notes on the Canvas 4 field look); OptionChip (sideways variant); new PricingTile/IconTileRadio, MoneyField, InlineTextField/InlinePriceField, RemoveSquareButton, Stepper, SwitchRow; showUmoDiscardPrompt; showUmoToast; InlineNotice; ErrorStateView/Skeleton."
+  },
+  {
+   "id": "productFormPricingHints",
+   "name": "Pricing structure tiles: labels, icons and hints",
+   "boards": "ProductForm renderVals PR/PICON (lines 285-289).",
+   "values": {
+    "stockItem": [
+     {
+      "key": "fixed",
+      "icon": "sell",
+      "label": "Fixed price",
+      "hint": "One price for the whole item, like a beer or a soda sold bottle by bottle."
+     },
+     {
+      "key": "variable",
+      "icon": "stacks",
+      "label": "Variable pricing",
+      "hint": "Same drink, different sizes or packs, each with its own price: a single bottle, a six-pack, a crate."
+     },
+     {
+      "key": "portion",
+      "icon": "local_bar",
+      "label": "Portion pricing",
+      "hint": "One bottle sold as smaller servings, like tots of whisky. Stock stays on the bottle and drops with every serving."
+     }
+    ],
+    "madeToOrder": [
+     {
+      "key": "fixed",
+      "icon": "sell",
+      "label": "Fixed price",
+      "hint": "One price for this product."
+     },
+     {
+      "key": "variable",
+      "icon": "stacks",
+      "label": "Variable pricing",
+      "hint": "Different options, each with its own price, like small and large."
+     }
+    ]
+   },
+   "note": "The hint is only read to screen readers (aria-label); the tile shows the icon and label (owner: option pickers without descriptions). The edit type card's pricing word uses the same labels."
+  },
+  {
+   "id": "productFormPortion",
+   "name": "Portion pricing sections (stock item)",
+   "boards": "ProductForm markup lines 89-133; logic portionInfo 242-252, portions 298-311, addFree 342, weights 312-317.",
+   "layout": [
+    "Bottle size (aria 'Bottle size', gap 10): .fhd 'Bottle size'; sideways .qchips radiogroup: '350 ml', '500 ml', '700 ml', '750 ml', '1,000 ml', 'Other'. 'Other' adds a .fld 'Size printed on the bottle (ml)', placeholder 'e.g. 375', number pad, digits only, tabular.",
+    "Portions (aria 'Portions', gap 10): header row = .fhd 'Portions' + .tlink 'Portion sizes' right (opens Portion sizes over the form, like Manage). A .card of portion rows (separators), each padding 10 12, column gap 8: line 1 (gap 8) = .tfield 'Portion name' (editable, aria 'Portion name') + .pfield (aria 'Price of {name|this portion}') + .rmbtn (aria 'Remove {name|this portion}') — the Full bottle row has a 40 pt blank instead of the remove button; line 2 (padding-left 4, 14/19) = either the count hint or, for a free row, the stepper.",
+    "Count hint (rows taken from portion sizes): 16 pt icon + text, gap 6, tabular: whole → icon liquor, '1 per bottle · the whole bottle'; share → icon link, '{parts} per bottle · from your portion sizes'; fixed with a bottle → icon link, '{floor(bottleMl ÷ sizeMl)} per bottle · {sizeMl} ml, from your portion sizes'; fixed without a bottle size → icon warning #B45309 'Pick the bottle size above'; fixed bigger than the bottle → warning #B45309 'Bigger than this bottle'. Text #52525B otherwise.",
+    "Free row (from 'Add portion'): .step (aria − 'One fewer per bottle', + 'One more per bottle'; − disabled at 1) then '{count}' and 'in one {product name, else bottle}' (14/19 #52525B, gap 10). New free rows start at 2.",
+    "Under the card: the portion error line, then a wrapping row (padding-left 4, gap 8): 'Add from your portion sizes:' (14/19 #52525B) + one sheet-less .opt '+ {size name}' per portion size not yet in the list (only when any), then .tlink '+ Add portion'.",
+    "Bottle weight (aria 'Bottle weight', gap 10): .fhd 'Bottle weight' with ' · optional' (400, #52525B) + sub 'Lets you count an open bottle on a scale.'; two .fld (gap 8): 'Weight of a full bottle (g)' placeholder 'Weigh a sealed bottle, e.g. 1150'; 'Weight of an empty bottle (g)' placeholder 'Estimated {est}' when it can be worked out, else 'e.g. 400'. Both number pad, digits, separators, tabular. Then one aria-live help line."
+   ],
+   "rules": [
+    "Starting rows (new, or on switching to Portion pricing): every portion size with addToNewProducts, leaving out a FIXED size that has no sizeMl yet, plus the WHOLE size (Full bottle) — WHOLE always last. Each row starts with the size's name and an empty price. If the business has no portion sizes at all (cannot happen: the first GET creates the defaults) start with one free row 'whole' (portal fallback).",
+    "Adding from a portion size inserts the row just before Full bottle. Adding a free portion does the same (count 2).",
+    "Full bottle (the WHOLE size) can't be removed (Specs: the product needs exactly one whole unit).",
+    "Counts are worked out again whenever the bottle size changes.",
+    "Estimated empty weight (canvas): est = round((full − bottleMl × 0.95) ÷ 10) × 10 g, only when full and a bottle size are known. Content of a full bottle = full − (empty or est).",
+    "Weight help line: default (icon scale) 'Leave the empty weight blank and it is estimated from the bottle size.'; once full is given and the content is > 0 (icon check_circle, .ok): 'Content of one full bottle: {content} g' + ' (empty bottle estimated)' when empty is blank + ' · {first portion name} ≈ {round(content ÷ its count)} g' when the first row has a count; after a failed Save with a weight problem (icon error, .err) the weight error text."
+   ],
+   "send": "containerSizeMl = the chosen chip or the Other value (null when none); fullWeightG / emptyWeightG = the typed grams or null (an estimated empty weight is never sent); variants as in dataContract.productCreate.stockPortion, in row order.",
+   "edit": [
+    "Bottle chip from containerSizeMl; a value not in the list selects Other with the value in the field.",
+    "Full weight from fullWeightG; empty weight from emptyWeightG ONLY when emptyWeightEstimated is false (an estimate was never typed), else blank.",
+    "Rows from variants in order: portionSizeId → that size's row kind (whole / share / fixed) with the variant's own name and price; no portionSizeId → a free row with count = round(1 ÷ conversionQuantity). A free row with conversionQuantity 1 is the whole bottle (older products typed by hand): treat it as the Full bottle row — not removable, hint '1 per bottle · the whole bottle' (gaps G4)."
+   ],
+   "statesNotDrawn": [
+    "A FIXED portion size with no size yet added from 'Add from your portion sizes': hint (warning) 'Set its size in Portion sizes first' (portal string; new) — the service refuses it on save.",
+    "Portion sizes failed to load: the 'Add from your portion sizes' row is left out and the starting rows are only the Full bottle as a free whole row; an InlineRetry under the Portions card ('Couldn’t load your portion sizes. Try again')."
+   ]
+  },
+  {
+   "id": "productFormPromotion",
+   "name": "Promotion items section",
+   "boards": "ProductForm lines 135-155 (section), 319-323 (items), FormPromotion.",
+   "layout": [
+    "After 'Promotion price': section (aria 'Promotion items', gap 10): .fhd 'Promotion items' + sub 'Pick products from any category.'",
+    "When there are items: a .card of .trow rows (separators): left column (flex, gap 2) = item name (17/22, wraps) over the stock line 13/18 #52525B tabular; right = .step: '−' (icon remove, aria 'One fewer {name}') or, at quantity 1, a delete icon (aria 'Remove {name}') that removes the item; value; '+' (aria 'One more {name}').",
+    "Error line 'Add at least one product.' after a failed Save.",
+    ".tlink '+ Add product' (align start, padding-left 4) → the promotion picker sheet."
+   ],
+   "dataBindings": [
+    "Item name: product name; for a variant 'Product · Variant' (canvas 'Chips · Large').",
+    "Stock line: stock item '{category} · stock: {formatQuantity(stockQuantity)} {productUnit}' (e.g. 'Bar · stock: 86 pc'); made to order '{category} · made to order'.",
+    "Quantity starts at 1 (Specs: 'promotion items start at 1'). '+' is disabled (#A1A1AA) at the item's stock for stock items (portal caps at stockQuantity; the board never disables it — gaps G8)."
+   ],
+   "send": "combos: [{productId, productVariantId (variants only), quantity, unitPrice = the variant's or product's unitCost, else unitPrice}].",
+   "edit": "Items from ProductResponse.combos: productId, productVariantId, quantity, unitPrice kept as loaded; name = the product's name from combo-items (combo.name is the variant's name for a variant: 'Product · Variant'); category and stock from the matching combo-items row (if the product is gone from that list, show the name with no stock line)."
+  },
+  {
+   "id": "promotionPicker",
+   "name": "Add a product (sheet)",
+   "boards": "ProductForm lines 180-194; pickRows 324-325; openSheet 'pick'.",
+   "layout": [
+    "showUmoSheet, white, title 'Add a product' + Close; dialog label 'Add a product'.",
+    "Search field under the header (padding 0 16 8 16): the .search look on #F4F4F5 with no shadow, search icon 22 #71717A, placeholder and aria 'Search products'.",
+    "Body (gap 0, bottom padding 34): one row per selectable product (.row padding-left 4, separators): name (.ot 17/22 500) over the sub line (.om 15/20 #52525B tabular), and a red chip 'Out of stock' (#FEF2F2 / #B91C1C) on rows that can't be picked."
+   ],
+   "data": "GET /core/product/selection/combo-items, once per sheet opening; filter on the phone by name (the list is complete and unpaged). Flatten products with variants into one row per variant: 'Product · Variant' with the variant's own stock. Leave out what is already in the promotion (same product and variant).",
+   "rowRules": [
+    "Sub line as the item stock line (productFormPromotion).",
+    "Disabled (opacity 0.5, aria-disabled, not tappable) when a stock item's (or variant's) stock ≤ 0 → chip 'Out of stock'; or a made-to-order product with isForSale false → chip 'Not for sale' (portal: 'not available'; proposal reuses the Products chip wording).",
+    "Tap an enabled row → added at quantity 1, the sheet closes (selection haptic)."
+   ],
+   "states": [
+    "Loading: three skeleton rows. Failed: ErrorStateView compact with Try again.",
+    "No products at all: 'No products to add' (new string) — practically only for a new business.",
+    "Search with no match: 'No products match “{query}”' + 'Try another name.' (the Categories pattern; new key)."
+   ],
+   "reuse": "Not showPickerSheet as is (it pages through a server search); a small sheet on showUmoSheet + UmoSearchField(tone: sheet) + rows, or extend PickerSheet with an in-memory mode. The purchase form's product picker (another M4 spec) may share it."
+  },
+  {
+   "id": "productOpeningPrompt",
+   "name": "Set opening stock for this product? (sheet after saving)",
+   "boards": "ProductForm lines 169-178; FormOpeningPrompt; save() line 349; later() line 351.",
+   "when": "After a NEW stock item is saved (any pricing). Edit cases: gaps G2.",
+   "layout": [
+    "Scrim, then a white sheet (padding 0 16 34 16, gap 10, role dialog, label 'Set its opening stock now?'): grabber; 36 pt tile #F0FDF4 with a filled check_circle #15803D (margin 4 4 0 4); title 22/28 700 −0.02em 'Set opening stock for this product?' (padding 0 4); body 17/24 #52525B '{name} is saved. Until it has opening stock, it can’t be bought, counted or labelled.' (see obsolete: drop 'or labelled'); .btn.pri 'Set opening stock'; .btn.sec 'Do it later'."
+   ],
+   "interactions": [
+    "Set opening stock → the form route is REPLACED by Opening stock for the new product id (full-screen, so back from it returns where the form was opened from). Opening stock is gated by CREATE, which creating the product already required.",
+    "Do it later → sheet closes, the form closes, toast 'Saved {name}. Set its opening stock from Products.'",
+    "Scrim tap, swipe down and Android back behave like Do it later (the product is already saved; the board's closeSheet would leave a saved product on an editable form)."
+   ],
+   "motion": "Sheet 350 ms ease up + scrim 250 ms; Reduce Motion fades. Success haptic when it appears (the save succeeded).",
+   "accessibility": "Focus starts on the title; the body is read after it. Buttons 56 pt."
+  },
+  {
+   "id": "openingStock",
+   "name": "Opening stock (full-screen form)",
+   "boards": "OpeningStock.dc.html; OpeningCount, OpeningPlain, OpeningVariable; product 'alreadySet' prop.",
+   "presentation": "Full-screen on the root navigator (covers the tab bar), back chevron 'Back to Products' (from details: 'Back to {name}'). Proposed route Routes.openingStock(id) = '/inventory/products/{id}/opening-stock'. Needs READ and CREATE on /inventory/products (Specs: the app checks the scope the portal forgets). Back with typed input → discard prompt.",
+   "entry": [
+    "Product details 'Set opening stock' (stock item, hasOpeningStock false or some variant without it).",
+    "The 'Set opening stock' button of the sheet after saving a new stock item."
+   ],
+   "load": "GET /core/product/{id} on every open. Skeleton of the product card while loading; ErrorStateView on failure. A product that is not a stock item: StateCard 'Opening stock is only for stock items.' (portal 'opening stock is only available for standard products'; new string).",
+   "layout": [
+    "Scroll column padding 114 16 24 16, gap 22.",
+    "Title block (padding 0 4, gap 4): 'Opening stock' 34/41 700 + 'Set the initial stock quantity and unit cost.' 15/20 #52525B.",
+    "Product card (.card): header (padding 14 16 10 16, gap 2) name 20/25 600 + meta 15/20 #52525B '{category} · Stock item · {Fixed price|Variable pricing|Portion pricing}'; then .kv rows (15/20, padding 11 16, separators): Code; portion: Portions (variant names joined ', '), Bottle size ('{ml} ml'), Full bottle weight ('{g} g'), Empty bottle weight ('{g} g', + ' · Estimated' when emptyWeightEstimated); fixed: Unit price (money); variable: Variants (names joined ', '). A row is left out when its value is missing.",
+    "Then the form for the product's pricing (openingPortion / openingPlain / openingVariable), then the Cost information section(s).",
+    "Sticky bar: one full-width button 'Set opening stock' — .btn.off with aria-disabled until valid, .btn.pri when valid; label 'Saving…' while saving. Hidden in the done and already-set states."
+   ],
+   "costSection": {
+    "layout": "Section (aria = its title, gap 10): .fhd title + sub; (variable only) the quantity field first; then a column (gap 8): .mfld 'Cost for purchase quantity' (aria '… in RWF', placeholder 0) and .fld 'Purchase quantity' (placeholder '1', number pad, digits); then an aria-live help line.",
+    "titles": "Portion: 'Cost information' / 'What you paid for a recent purchase of this bottle.'; fixed: 'Cost information' / 'What you paid for a recent purchase.'; variable: the variant's name, no sub.",
+    "help": "Until both are valid (icon info): 'Enter what you paid and for how many to work out the unit cost.'; then (icon calculate, .ok): 'Unit cost: {money(amount ÷ quantity)} per unit' (money rounded to whole RWF for display).",
+    "rules": "amount ≥ 1 RWF (digits only), purchase quantity whole ≥ 1. No date, supplier or payment account (as the portal)."
+   },
+   "submit": [
+    "Portion → POST …/standard/opening-stock with count; fixed → same endpoint with quantity; variable → the multi-price endpoint (first time: every variant) or /{id}/multi-price for the variants still without (dataContract.openingStock).",
+    "Success: the done card replaces the form in place and showUmoToast 'Opening stock set for {name}.'; the Products list, the product details and the out-of-stock badge are fetched again.",
+    "409 'already recorded' → the already-set state. Other refusals → the server message as an InlineNotice above the sticky bar. Offline → the shared notice; nothing is lost."
+   ],
+   "doneState": "Card (padding 28 24, centred, gap 10): filled check_circle 40 #15803D; 'Opening stock set successfully' 20/25 600; 'Opening stock is set once. Later changes come from purchases and stock adjustments.' 15/20 #52525B; then a 44 pt #EFF6FF button with #1D4ED8 15 600 text 'Back to products' (margin-top 6) that closes the screen. The product card stays above it.",
+   "alreadySetState": "Same card with the title 'This product already has opening stock' (also for a variable product whose variants all have it; portal says 'all variants already have opening stock' — one string kept). Shown when hasOpeningStock is true (fixed, portion) or no variant lacks it (variable).",
+   "accessibility": "The disabled button stays focusable and says why with a hint ('Fill in the cost first' — proposal) rather than silently doing nothing; help lines are polite live regions; steppers read 'Full pc (sealed), 3'."
+  },
+  {
+   "id": "openingPortion",
+   "name": "Opening stock · portion-priced product (sealed + open bottles)",
+   "boards": "OpeningStock lines 44-76, 139-161; OpeningCount; default board (weigh).",
+   "layout": [
+    "Section (aria 'Opening stock', gap 12).",
+    "Sealed card: one .trow: column (flex, gap 2) 'Full {unit} (sealed)' 17/22 500 + 'Bottles nobody has opened.' 14/19 #52525B; .step (aria 'One fewer sealed' / 'One more sealed'; − disabled at 0). Starts at 0 (board seed 3).",
+    ".fhd 'Open {unit}' + sub 'Ones that have already been poured from.'",
+    "One card per open bottle (padding 12, gap 12): header row (margin −4 −4 −6 4, gap 8) 'Open {n}' 17/22 600 + .rmbtn (aria 'Remove open {n}'); .seg radiogroup (aria 'How to count open {n}') 'Weigh it' | 'Count portions left'.",
+    "Weigh it: .fld with the scale icon, label 'Open {n}: weight on the scale (g)', placeholder 'e.g. 700', number pad, digits, separators.",
+    "Count portions left: column (gap 10): 'Open {n}: counted in' 13/18 600 #52525B; wrapping radiogroup (aria 'Portion') of .opt, one per portion of the product (DERIVED variants with conversionQuantity < 1, in the product's order — board 'Shot', 'Quarter'); row 'How many are left' 17/22 (flex) + .step (aria 'One fewer left' / 'One more left'; − disabled at 0, + disabled at per − 1).",
+    "Each card ends with an aria-live help line (below).",
+    ".tlink '+ Add an open {unit}' (none yet) / '+ Add another open {unit}' (align start, padding-left 4). New cards start in Weigh it (when the product can be weighed) with an empty weight, portion = the first portion, 0 left.",
+    "Counted card (padding 14 16, gap 12): .mtile #EFF6FF/#1D4ED8 inventory_2 + column (gap 2): 'Counted' 13/18 600 #52525B; '{total} {unit} · {sealed} sealed + {open count} open' 17/22 600 tabular (total to at most 2 decimals); '{floor(total ÷ smallest portion's conversion)} {smallest portion} in all' 14/19 #52525B tabular."
+   ],
+   "openHelp": [
+    "Weigh, blank: icon scale 'Weigh the open bottle with its cap.'",
+    "Weigh, valid: icon check_circle .ok '{round((g − empty) ÷ content × 100)}% of a full one · {g − empty} g of content'.",
+    "Weigh, too heavy: icon error .err 'Heavier than a full one ({full} g). Check the number.' (field .fld err). Too light: 'Lighter than an empty one ({empty} g). Check the number.'",
+    "Count, 0 left: icon error .err 'Fill this in, or remove the row.'; count > 0: icon check_circle .ok '{left} {portion} left'."
+   ],
+   "rules": [
+    "full = product.fullWeightG; content = product.liquidWeightG; empty = full − content (the product's estimated empty weight when no empty one was weighed).",
+    "A bottle's share: weigh → (g − empty) ÷ content; count → left × the portion's conversionQuantity. Switching the portion clamps 'left' to per − 1 (per = round(1 ÷ conversion)).",
+    "Valid when every open bottle is valid AND the cost is valid. Blank weights block submit (gaps G6).",
+    "The product can't be weighed when fullWeightG or liquidWeightG is missing: no segmented control, every open bottle is counted in portions, and a help line under 'Open {unit}' says 'To count open ones on a scale, add what a full one weighs on the product.' (portal string; new).",
+    "{unit} = product.productUnit ('pc')."
+   ],
+   "send": "count = {fullUnits: sealed, openContainers: [{weightG: g} for weighed | {productVariantId, portionsLeft: left} for counted]}; unitCost; at most 50 open bottles (the add link hides at 50)."
+  },
+  {
+   "id": "openingPlain",
+   "name": "Opening stock · fixed-price product",
+   "boards": "OpeningStock lines 78-82; OpeningPlain.",
+   "layout": ".fld 'Opening quantity ({unit})', placeholder 'Enter quantity', decimal pad, tabular; then the Cost information section.",
+   "rules": "Quantity required, ≥ 0 (0 is allowed: a product you have none of yet). Sent as quantity."
+  },
+  {
+   "id": "openingVariable",
+   "name": "Opening stock · variable-priced product",
+   "boards": "OpeningStock lines 84-98; OpeningVariable.",
+   "layout": ".fhd 'Variants without opening stock' + sub 'Each one has its own quantity and cost.'; then one section per variant WITHOUT opening stock (title = variant name): .fld 'Opening quantity ({unit})' (decimal pad) + the two cost fields + its help line.",
+   "rules": "Every listed variant must be complete (quantity ≥ 0, amount ≥ 1, purchase quantity ≥ 1) before the button enables (portal; the service needs all of them the first time). Variants that already have opening stock are not listed."
+  },
+  {
+   "id": "categories",
+   "name": "Categories (list screen)",
+   "boards": "Categories.dc.html lines 17-50, 140-170.",
+   "presentation": "Drill-down that keeps the tab bar with Inventory selected (owner 1/12), opened from Products ⋯ › Product setup › Categories. Opened from the product form's 'Manage' it is pushed on the root navigator over the form (no tab bar) and back returns to the form. Back chevron 'Back to Products' (from the form: 'Back to New product'). Proposed route '/inventory/products/categories'. Needs READ on /inventory/products.",
+   "layout": [
+    "Scroll (absolute, padding 114 16 48 16, gap 14) under the push bar: back chevron left, '+' circle right (.tbtn, aria 'Add category', only with CREATE).",
+    "Title block (padding 0 4, gap 4): 'Categories' 34/41 700 + 'Products are added by category. Each product takes the type of its category.' 15/20 #52525B.",
+    "Search (.search 44, r12, white, shadow 0 0 0 1px rgba(16,24,40,0.04), 0 4px 14px rgba(16,24,40,0.07), icon search 22 #71717A): placeholder and aria 'Search categories', return Search.",
+    "One .card of .orow buttons (separators): .mtile #F4F4F5/#3F3F46 with the type icon; name (.ot, wraps) over the type title (.om); the type chip; chevron. aria '{name}, {label}, {title}'.",
+    "Empty card (padding 32 24, centred, gap 10): icon 'category' 44 #A1A1AA; title 20/25 600; body 15/20 #52525B."
+   ],
+   "typeMap": {
+    "STANDARD": {
+     "label": "Standard",
+     "title": "Stock item",
+     "desc": "Counted in stock. Bottles, cans, packs.",
+     "icon": "inventory_2",
+     "chip": "#EFF6FF / #1D4ED8"
+    },
+    "SERVICE": {
+     "label": "Service",
+     "title": "Made to order",
+     "desc": "Prepared when ordered, no stock count. Food, coffee.",
+     "icon": "restaurant",
+     "chip": "#F0FDF4 / #166534"
+    },
+    "OTHER_INCOME": {
+     "label": "Other Income",
+     "title": "Not a sale",
+     "desc": "Money received that is not a sale. Holds no product.",
+     "icon": "payments",
+     "chip": "#F4F4F5 / #3F3F46"
+    }
+   },
+   "data": "GET /core/product-category?kind=ALL once (unpaged); search filters on the phone, case-insensitive 'contains' on the name, as you type (no request). Server order. Pull to refresh fetches again.",
+   "interactions": [
+    "'+' → the category sheet in Add mode (keyboard on Name).",
+    "Row → the sheet in Update mode (keyboard down). Without UPDATE and DELETE the rows are plain (no chevron, not tappable).",
+    "After a save or delete the list is fetched again (and the product form's categories when it is underneath)."
+   ],
+   "states": [
+    "Empty, no search: 'No categories yet' / 'Every product goes in a category. Create your first category to start adding products.'",
+    "No match: 'No categories match “{query}”' / 'Try another name.'",
+    "Loading: skeleton card of 5 rows; failure: ErrorStateView; offline: the shared offline card. Not drawn; M3 patterns."
+   ],
+   "toasts": "showUmoToast above the tab bar (the board, drawn without a tab bar, puts it at bottom 34): 'Added {name}.', 'Category updated.', 'Deleted {name}.'",
+   "accessibility": "Rows are buttons with the combined label; the chip is not read separately; the empty card is a live region after a search."
+  },
+  {
+   "id": "categorySheet",
+   "name": "Add category / Update category (sheet)",
+   "boards": "Categories lines 54-76, 145-163, 171-177; CategoryEdit (and openSheet 'new', 'editOther').",
+   "layout": [
+    "White sheet, title 'Add category' | 'Update category' + Close; dialog labelled with the title.",
+    "Body (gap 20): Name .fld (label 'Name', placeholder 'e.g. Bar, Kitchen, Cafe', words caps) + error line.",
+    "'Type' section (aria 'Type', gap 10): .fhd 'Type' + 'Choose the type of this category’s products.'; a vertical radiogroup (gap 8) of three .selcard: icon tile + '{label} · {title}' + description (typeMap). Locked options are .dis (opacity 0.5, aria-disabled) and not tappable; then a help line with the lock icon.",
+    "Footer (column, gap 4): .btn.pri 'Add category' | 'Save changes'; in Update mode, with DELETE, .dlink 'Delete category'."
+   ],
+   "rules": [
+    "Add: Type defaults to Standard; nothing locked.",
+    "Update of an Other Income category: Standard and Service disabled; lock line 'An other income category can’t become a product category.'",
+    "Update of a product category: Other Income disabled; lock line 'A product category can’t become an other income category. Switching between Standard and Service works only while it holds no products of the other type.'",
+    "Validation on Save: blank name → 'Give the category a name.'; same name as another category (case-insensitive, trimmed, against the loaded list) → 'Another category already has this name.' Errors re-check as you type after the first failed Save.",
+    "Save body per dataContract.categoriesScreen. 409 on the name → the duplicate error under Name; 409 on a type change → the server's message as an error line under the Type section (not drawn; gaps G9).",
+    "Add needs CREATE; Save changes needs UPDATE. With DELETE but not UPDATE the Update sheet shows the fields disabled and only 'Delete category'; with neither, rows are not tappable."
+   ],
+   "interactions": "Save → spinner in the button, then the sheet closes and the toast shows. Close, scrim, swipe down: with a changed name or type → discard prompt, else closes. Delete category → the passcode step (categoryDelete) replaces this sheet (no sheet on a sheet).",
+   "keyboard": "Add: keyboard opens on Name; return Done saves. Update: keyboard down."
+  },
+  {
+   "id": "categoryDelete",
+   "name": "Delete category: passcode, then 'Can’t delete' when it still holds products",
+   "boards": "Categories lines 78-107, 178-201; CategoryBlocked (and openSheet 'passcode').",
+   "passcode": [
+    "The app's passcode sheet (showPasscodeSheet / verifyPasscodeThen): title 'Delete {name}?', subtitle 'Products can’t be added to it any more. Enter your passcode to delete.'; dots, keypad, Cancel.",
+    "Cancel goes BACK to the Update category sheet with its draft (board cancelPasscode → sheet 'form'), via runSheetFlow.",
+    "Wrong passcode: the shared sheet's own wording and shake (board 'Wrong passcode. Try again.'; the app says 'Wrong passcode. Please try again.' — keep the app's).",
+    "Right passcode → DELETE /core/product-category/{id} runs while the sheet shows its busy state ('Deleting'). Success → sheets close, list refreshes, toast 'Deleted {name}.'"
+   ],
+   "blocked": [
+    "409 'still holds N product(s)' → the passcode sheet closes and the 'Can’t delete' sheet opens (role alertdialog, label 'Can’t delete this category'): grabber; 36 pt tile #FEF2F2/#B91C1C 'block'; title 22/28 700 'Can’t delete {name}'; body 17/24 #52525B '‘{name}’ still holds {count} products. Move them to another category or delete them first. Nothing was deleted.'; .btn.pri 'See products'; .btn.sec 'Close'.",
+    "{count}: parsed from the server message (/still holds (\\d+)/); if it can't be parsed show the server message as the body. Plural: '1 product' / '{n} products' (ICU).",
+    "See products → the Products list filtered to that category (category name filter); hidden when Categories was opened from the product form (leaving would drop the form).",
+    "Close / scrim / swipe → back to the list."
+   ],
+   "gate": "Delete needs DELETE on /inventory/products plus the passcode."
+  },
+  {
+   "id": "portionSizes",
+   "name": "Portion sizes (screen)",
+   "boards": "PortionSizes lines 17-64, 184-234; PortionChanged.",
+   "presentation": "Drill-down that keeps the tab bar (Inventory selected) from Products ⋯ › Product setup; pushed on the root navigator over the form when opened from the Portions 'Portion sizes' link. Back 'Back to Products' (from the form 'Back to New product' / 'Back to Edit product'). Proposed route '/inventory/products/portion-sizes'. READ on /inventory/products; changes need UPDATE (portal permission='update'). Back with unsaved changes → discard prompt.",
+   "layout": [
+    "Scroll padding 114 16 24 16, gap 22. Title block: 'Portion sizes' + 'Set these once for your bar. Every bottle you add uses them.'",
+    "'Your portions' section (gap 10): .fhd 'Your portions' + 'Say how each portion is measured. You never need to count how many fit in a bottle.'; .card of .orow buttons: name (or 'New portion') over the description (.om, wraps) and, when linkedProductsCount > 0, 'Used by {n} product(s)' 13/18 #71717A tabular; a blue 'Not saved' chip on rows added since the last save; chevron. aria '{name}, {description}'. Then .tlink '+ Add portion size' (with UPDATE).",
+    "'What this gives you' section (gap 10): .fhd 'What this gives you' + 'Worked out from the sizes above. Pick a bottle to see it.'; .seg radiogroup (aria 'Bottle size') '700 ml' | '750 ml' | '1 L' (default 750 ml); .card of rows (padding 12 16, gap 12, wrap, tabular): name 17/22 500 (flex 1 1 120) and a right-aligned column: top 17/22 600, bottom 13/18 #52525B.",
+    "Sticky bar ONLY while there are unsaved changes (column, gap 8): optional amber line (role alert, #92400E 500, warning icon) + .btn.pri 'Save changes'. With the tab bar visible it sits just above it (like M3's Receipt bar)."
+   ],
+   "describe": {
+    "WHOLE": "The whole bottle. Always 1 per bottle, and always added.",
+    "FIXED": "'{ml} ml', or 'Fixed amount · add a size' with no size",
+    "SHARE": "'Half of the bottle' (2), 'A third of the bottle' (3), 'A quarter of the bottle' (4), else 'A share of the bottle'",
+    "suffix": "' · added to new bottles' when addToNewProducts (not for WHOLE)"
+   },
+   "gives": [
+    "One row per named size, in list order. b = the chosen bottle (700 / 750 / 1000 ml).",
+    "WHOLE: top '1 per bottle', bottom '{b} ml' (1,000 ml for 1 L).",
+    "SHARE: '{parts} per bottle' / '{round(b ÷ parts)} ml each'.",
+    "FIXED without size: 'Add a size' / 'Set its ml above' (top in #B45309).",
+    "FIXED bigger than b: 'Bigger than this bottle' / '{ml} ml' (#B45309).",
+    "FIXED: '{floor(b ÷ ml)} per bottle' / '{ml} ml each'."
+   ],
+   "save": [
+    "Save changes: if any row has no name → error toast 'Check the highlighted portions before saving.' and those rows show their name in red 'New portion' (proposal; the board doesn't highlight).",
+    "If the measure (type, ml or parts) of a size used by products changed and this is the first press → show the amber line 'This changes {total linked} products that use {names joined ', '}. Press Save changes again to confirm.' and stop. Any later edit hides it again.",
+    "Otherwise run the save sequence (dataContract.portionSizes.saveSequence) with the button's spinner; success → 'Portion sizes saved. New bottles will use them.' toast, the bar goes away, the list is fetched again; a refusal → error toast with the server's message and the list is fetched again (what was saved stays)."
+   ],
+   "statesNotDrawn": [
+    "Loading (skeleton card of 4 rows + the seg), load failure (ErrorStateView), offline. Read-only without UPDATE: no add link, rows not tappable (no chevron), no bar."
+   ],
+   "accessibility": "The bar's amber line is announced when it appears. 'What this gives you' rows read 'Shot, 30 per bottle, 25 ml each'."
+  },
+  {
+   "id": "portionEditSheet",
+   "name": "Portion size sheet (edit / new)",
+   "boards": "PortionSizes lines 68-112, 199-212, 236-244; PortionEdit (and openSheet 'new').",
+   "layout": [
+    "White sheet; title = the portion's name, 'New portion' for a new one; Close.",
+    "Body (gap 20): .fld 'Portion name' (placeholder 'e.g. Glass', words caps) + error.",
+    "WHOLE: only a help line (icon liquor) 'The whole bottle. Always 1 per bottle, and always added.'",
+    "Otherwise: 'How it is measured' section — .fhd 'How it is measured'; a vertical radiogroup of two .selcard WITHOUT icon (padding 12 top/bottom, title 16/21, check at top 12): 'A fixed amount, the same for every bottle' | 'A share of the bottle'.",
+    "Fixed: a row (gap 8): .fld 'Size (ml)' (placeholder 'e.g. 30', number pad, digits; flex 1) + .tlink 'Not sure?' → the helper; error line.",
+    "Share: 'Share of the bottle' section — wrapping radiogroup of sheet .opt 'Half' (2) | 'Third' (3) | 'Quarter' (4); error 'Choose how it divides the bottle.'",
+    "A card with an inset 1 px #E4E4E7 ring and one .trow: 'Add to every new bottle' + 'New bottles start with this portion.' 14/19 #52525B + switch (aria 'Add to every new bottle').",
+    "When used by products: help line (icon link) 'Used by {n} product(s). Changes apply to them when you save.'",
+    "Footer (gap 4): .btn.pri 'Done'; .dlink 'Remove portion' (not for WHOLE)."
+   ],
+   "rules": [
+    "Done validates: blank name → 'Portion name is required.'; same name as another size (case-insensitive) → 'Another portion already has this name.'; FIXED used by products with no size → 'Products use this portion, so it needs a size.'; FIXED with a typed size ≤ 0 → 'Portion size must be greater than 0.'; SHARE with no share → 'Choose how it divides the bottle.'",
+    "Done applies the draft to the list (no request), marks the screen unsaved and clears the confirm line; a measure change on a used size marks it for the confirm step.",
+    "Remove portion: drops it from the list (its id goes to the removed list; no request yet) and toasts '{name} will be removed when you save.' + ' Products that use it keep their portion.' when used.",
+    "Close / scrim / swipe: keeps the list as it was (the draft is dropped). A NEW row closed without Done stays in the list unnamed ('New portion', 'Not saved'), as the board does, and blocks Save until named or removed.",
+    "An existing share with parts other than 2, 3 or 4 (the service allows 2-100): no chip selected and the row describes it 'A share of the bottle' until one is picked (gaps G10)."
+   ],
+   "keyboard": "New: keyboard on Name. Edit: down.",
+   "send": "Per row: {name: trimmed, measureType, sizeMl (FIXED, null when blank), shareParts (SHARE), addToNewProducts}; WHOLE sends its name (the service keeps its type)."
+  },
+  {
+   "id": "portionHelperSheet",
+   "name": "Find the size of your {portion} (helper sheet)",
+   "boards": "PortionSizes lines 114-148, 213-223, 245-248; PortionHelper (count) and openSheet 'helper' (water).",
+   "layout": [
+    "Replaces the portion sheet (never a sheet on a sheet; runSheetFlow); title 'Find the size of your {name, else portion}'; Close returns to the portion sheet with its draft.",
+    ".seg (aria 'How to find it'): 'Weigh it with water' | 'Count from one bottle' (default water).",
+    "Water: an ordered list (15/21 #3F3F46, padding-left 22, gap 6): '1. Put an empty glass on the scale and set the scale to zero.' '2. Pour one {portion name, lower case} of water, as you would serve it.' '3. Type the number the scale shows.'; .fld with the scale icon 'What the scale shows (g)', placeholder 'e.g. 25', number pad.",
+    "Count: 'Bottle you counted from' — wrapping sheet .opt '350 ml' … '1,000 ml' (default 750 ml); .fld 'How many you get from one full bottle', placeholder 'e.g. 25', number pad.",
+    "Result card (once a size > 0; card with an inset #E4E4E7 ring, padding 14 16, gap 4): 'It is {size} ml' 20/25 600; explanation 14/19 #52525B — water 'Water weighs 1 g for every ml, so {g} g on the scale is {g} ml.', count '{bottle} ml shared between {n} is {size} ml each.'; when size < 15 or > 100 an amber line (warning, #92400E 500) 'Most portions are between 15 and 100 ml. Check the number.'",
+    "Footer: full-width 'Use {size} ml' (.btn.pri) or the disabled 'Use this size' (.btn.off)."
+   ],
+   "rules": "size = grams (water) or round(bottle ÷ count) (count; whole ml as drawn, portal keeps 0.1 ml). 'Use' puts the size in the portion sheet's Size field and returns to it (the measure stays Fixed).",
+   "keyboard": "Opens on a choice: keyboard down until a field is tapped."
+  }
+ ],
+ "gates": {
+  "route": "/inventory/products (Specs 'Who sees what': READ there covers products, the form, opening stock, categories and portion sizes). Proposed ProductGates in lib/core/permissions/gates.dart style.",
+  "list": [
+   {
+    "gate": "products",
+    "scope": "READ",
+    "covers": "the form routes, Opening stock, Categories, Portion sizes; the router sends users without it to /inventory"
+   },
+   {
+    "gate": "productCreate",
+    "scope": "CREATE",
+    "covers": "hub 'New product', Products '+', 'Add a product', Routes.productNew"
+   },
+   {
+    "gate": "productUpdate",
+    "scope": "UPDATE",
+    "covers": "details 'Edit', Routes.productEdit"
+   },
+   {
+    "gate": "openingStock",
+    "scope": "CREATE",
+    "covers": "details 'Set opening stock', the prompt's 'Set opening stock', Routes.openingStock (portal forgets this check)"
+   },
+   {
+    "gate": "categoryCreate",
+    "scope": "CREATE",
+    "covers": "Categories '+'"
+   },
+   {
+    "gate": "categoryUpdate",
+    "scope": "UPDATE",
+    "covers": "Update category 'Save changes'"
+   },
+   {
+    "gate": "categoryDelete",
+    "scope": "DELETE",
+    "covers": "'Delete category' (+ passcode)"
+   },
+   {
+    "gate": "portionSizesEdit",
+    "scope": "UPDATE",
+    "covers": "'Add portion size', row sheets, 'Save changes'"
+   }
+  ],
+  "rule": "Fail closed (allowsProvider null hides); actions without the scope are hidden, never shown disabled."
+ },
+ "routesProposed": [
+  "Routes.productNew '/inventory/products/new' — root navigator, full-screen.",
+  "Routes.productEdit(id) '/inventory/products/{id}/edit' — root navigator, full-screen.",
+  "Routes.openingStock(id) '/inventory/products/{id}/opening-stock' — root navigator, full-screen; the prompt uses pushReplacement from the form.",
+  "Routes.categories '/inventory/products/categories' and Routes.portionSizes '/inventory/products/portion-sizes' — Inventory branch (tab bar stays).",
+  "From inside the form: child routes of the form route on the root navigator ('…/new/categories', '…/new/portion-sizes', '…/{id}/edit/portion-sizes') building the same screens with tabBar: false, so the form stays underneath with its state.",
+  "Final route names belong to contract/units; these only fix navigator and tab-bar behaviour."
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Default pricing structure",
+   "sources": "Board constructor (line 206): stock item → Portion pricing, made to order → Fixed price; FormErrors board passes pricing='fixed'; portal: nothing chosen + 'pricing structure is required'.",
+   "resolution": "Preselect Fixed price for both types (the most common product, no new error string). The board's Portion default is a demo seed (it also seeds Shot/Quarter rows and a 750 ml bottle). Lead/owner to confirm (openQuestions 1)."
+  },
+  {
+   "topic": "Default bottle size",
+   "sources": "Board seeds 750 ml; the hint 'Pick the bottle size above' exists for no size; portal starts with none.",
+   "resolution": "No chip selected on a new product; the hints say 'Pick the bottle size above' until one is picked."
+  },
+  {
+   "topic": "Type change keeps or resets",
+   "sources": "Board keeps every field; portal resets type-specific fields.",
+   "resolution": "Keep name, description, Available for sale; reset the rest when the type changes (portal; sending portions for a made-to-order product would be refused: 'Only stock items can be sold in portions')."
+  },
+  {
+   "topic": "Field look (in-app field)",
+   "sources": "Canvas 4 inv.css and Canvas 9 Feedback: white fill, 1 px #A1A1AA border, 2 px #2563EB focus ring, 2 px red error. The app's BigInputField with AuthPalette.app (M3 client form, from Canvas 3's onboarding field): 1 px #71717A border, focus raises the fill only, no ring. Canvas 0 Fields: 'Focused · 2 pt accent border, white fill', control border ≥ 3:1.",
+   "resolution": "Canvas 4/9 look with a 2 pt blue focus ring, but the border in #71717A (#A1A1AA is 2.6:1 on white, under the 3:1 Canvas 0 requires). Add a focus-ring option to BigInputField rather than a second field widget. Flag to the critic."
+  },
+  {
+   "topic": "Full-screen form control: chevron or Cancel",
+   "sources": "Canvas 4 boards draw the glass back chevron; Canvas 9 'Full-screen form' text and demo say 'Cancel' in a top bar.",
+   "resolution": "Board (chevron, top-left) with Canvas 9's slide-up motion and the discard prompt."
+  },
+  {
+   "topic": "Back label",
+   "sources": "Boards: 'Back to Products' everywhere.",
+   "resolution": "Name the screen it returns to (hub: 'Back to Inventory'; details: 'Back to {name}'; form: 'Back to New product')."
+  },
+  {
+   "topic": "Categories / Portion sizes and the tab bar",
+   "sources": "Canvas 4 Specs: pushed screens cover the tab bar; owner 1/12: drill-downs keep it.",
+   "resolution": "Keep it, except when opened from the product form (root navigator over the form)."
+  },
+  {
+   "topic": "Opening-stock blank weights",
+   "sources": "Board treats a blank weight as 0 and enables the button; portal blocks.",
+   "resolution": "Block (a blank open bottle would be sent as an empty container)."
+  },
+  {
+   "topic": "Variable opening stock completeness",
+   "sources": "Board: one complete variant is enough; portal and service: all.",
+   "resolution": "All (the service refuses otherwise)."
+  },
+  {
+   "topic": "Promotion item quantity cap",
+   "sources": "Board never disables '+'; portal caps at stock.",
+   "resolution": "Cap at stock for stock items (portal parity)."
+  },
+  {
+   "topic": "Opening prompt body",
+   "sources": "Board '… bought, counted or labelled'; Print labels removed 29/11.",
+   "resolution": "Drop 'or labelled'."
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "issue": "Opening prompt and details copy still mention labels.",
+   "recommendation": "Body: '{name} is saved. Until it has opening stock, it can’t be bought or counted.' (the details hint 'Set its opening stock before you can buy, count or label it.' belongs to the details spec; same fix)."
+  },
+  {
+   "id": "G2",
+   "issue": "Edit-time opening stock prompts: the portal asks after an edit that added variants to a variable product ('set opening stock for new variants?' / 'you added new variants. would you like to set their opening stock now?'), switched variable → fixed, or into/out of portion pricing. The board's edit only toasts.",
+   "recommendation": "Keep portal parity with the same sheet: title 'Set opening stock for the new variants?' and body 'You added variants. Until they have opening stock, they can’t be bought or counted.' for new variants; the product wording for a pricing switch. New strings; owner to confirm (openQuestions 2)."
+  },
+  {
+   "id": "G3",
+   "issue": "After saving, where does the form go? The prototype stays on the form; the portal goes to the Products list.",
+   "recommendation": "Close the form back to the screen it was opened from (hub, Products, details) with the toast; refresh Products and details."
+  },
+  {
+   "id": "G4",
+   "issue": "Older portion products may have a hand-typed whole row (conversionQuantity 1, no portionSizeId).",
+   "recommendation": "Treat any portion row with conversion 1 as the Full bottle row (not removable)."
+  },
+  {
+   "id": "G5",
+   "issue": "A FIXED portion size without a size (the default Shot is created with none) can be added from 'Add from your portion sizes'; the service then refuses the product.",
+   "recommendation": "Show the warning hint 'Set its size in Portion sizes first' on that row and show the server message if saved anyway; or leave unsized FIXED sizes out of the add chips (portal shows them)."
+  },
+  {
+   "id": "G6",
+   "issue": "Opening stock with an open bottle whose weight is blank (or 0 left).",
+   "recommendation": "Invalid: help line 'Fill this in, or remove the row.' and the button stays disabled."
+  },
+  {
+   "id": "G7",
+   "issue": "Variable opening stock: the board enables Save with one variant filled; the first call needs every variant.",
+   "recommendation": "Require every listed variant."
+  },
+  {
+   "id": "G8",
+   "issue": "Promotion picker: variants, made-to-order products not for sale, and the stock cap are not drawn.",
+   "recommendation": "Flatten variants into rows ('Product · Variant'), disable not-for-sale made-to-order rows with the 'Not for sale' chip, cap quantity at stock."
+  },
+  {
+   "id": "G9",
+   "issue": "Category type change refused (409 'already holds N products of its current type').",
+   "recommendation": "Show the server message as an error line under the Type section of the sheet."
+  },
+  {
+   "id": "G10",
+   "issue": "Shares other than 2, 3, 4 (API allows 2-100) can't be shown by the Half/Third/Quarter chips.",
+   "recommendation": "Keep the three chips; for another stored value describe it 'A share of the bottle' and leave no chip selected until the user picks one (portal shows the same three options)."
+  },
+  {
+   "id": "G11",
+   "issue": "Opening stock for a product that can't be weighed (no full weight) is not drawn.",
+   "recommendation": "Count-only mode with the portal line 'To count open ones on a scale, add what a full one weighs on the product.'"
+  },
+  {
+   "id": "G12",
+   "issue": "Save failures, offline and loading are not drawn on any of these boards.",
+   "recommendation": "M3 patterns: InlineNotice above the sticky bar with the server message; shared offline notice; skeletons; nothing typed is lost."
+  },
+  {
+   "id": "G13",
+   "issue": "Opening stock's 'Back to products' is a 44 pt capsule (r22), against 'no fully rounded controls'.",
+   "recommendation": "UmoButton tinted (#EFF6FF / #1D4ED8), compact, standard 12 pt corners; same label."
+  },
+  {
+   "id": "G14",
+   "issue": "Several drawn controls are under 48 pt (chips 40, steppers 40, remove 40, text links 44).",
+   "recommendation": "Keep the drawn size; extend the hit area to 48 pt."
+  },
+  {
+   "id": "G15",
+   "issue": "The portion-size helper rounds to whole ml (board) while the portal keeps 0.1 ml; the API takes 2 decimals.",
+   "recommendation": "Board (whole ml); Size (ml) accepts digits only."
+  },
+  {
+   "id": "G16",
+   "issue": "unitCost for opening stock is a division (e.g. 1,000 ÷ 3).",
+   "recommendation": "Send it rounded to 2 decimals; show it rounded to whole RWF."
+  },
+  {
+   "id": "G17",
+   "issue": "Product code is never shown or typed in the form (the service generates it).",
+   "recommendation": "As drawn: no code field. Opening stock shows it read-only."
+  }
+ ],
+ "stringsNeeded": {
+  "reuseExisting": [
+   "back",
+   "cancel",
+   "close",
+   "search",
+   "tryAgain",
+   "errorTitle",
+   "discardPrompt",
+   "discardChanges",
+   "keepEditing",
+   "passcodeWrong",
+   "authKeyboardDone",
+   "listLoadMoreFailed",
+   "offline strings (noConnection*)"
+  ],
+  "productForm": [
+   "New product",
+   "Edit product",
+   "Back to Products",
+   "Back to Inventory",
+   "Back to {name}",
+   "Category",
+   "Manage",
+   "Promotions",
+   "Choose a category.",
+   "The type can’t change once a product is saved.",
+   "Stock item",
+   "Made to order",
+   "Promotion",
+   "{type} · {pricing}",
+   "Name",
+   "Enter name",
+   "Give the product a name.",
+   "Shows on POS under",
+   "Choose where it shows on the POS.",
+   "Pricing structure",
+   "Fixed price",
+   "Variable pricing",
+   "Portion pricing",
+   "{label}. {hint}",
+   "One price for the whole item, like a beer or a soda sold bottle by bottle.",
+   "Same drink, different sizes or packs, each with its own price: a single bottle, a six-pack, a crate.",
+   "One bottle sold as smaller servings, like tots of whisky. Stock stays on the bottle and drops with every serving.",
+   "One price for this product.",
+   "Different options, each with its own price, like small and large.",
+   "Unit price",
+   "Price",
+   "{label} in RWF",
+   "RWF",
+   "Enter a price above 0.",
+   "Variants",
+   "Each variant has its own price, cost and stock.",
+   "Each variant has its own price.",
+   "Variant name",
+   "Price of {name}",
+   "Price of this variant",
+   "Remove {name}",
+   "Remove this variant",
+   "Add variant",
+   "Add at least one variant.",
+   "Give every variant a name and a price above 0.",
+   "Bottle size",
+   "{ml} ml",
+   "Other",
+   "Size printed on the bottle (ml)",
+   "e.g. 375",
+   "Portions",
+   "Portion sizes",
+   "Portion name",
+   "Price of this portion",
+   "Remove this portion",
+   "1 per bottle · the whole bottle",
+   "{count} per bottle · from your portion sizes",
+   "{count} per bottle · {ml} ml, from your portion sizes",
+   "Pick the bottle size above",
+   "Bigger than this bottle",
+   "Set its size in Portion sizes first (new, portal)",
+   "One fewer per bottle",
+   "One more per bottle",
+   "in one {name}",
+   "bottle",
+   "Give every portion a name and a price above 0.",
+   "Add from your portion sizes:",
+   "Add portion",
+   "Bottle weight",
+   "· optional",
+   "Lets you count an open bottle on a scale.",
+   "Weight of a full bottle (g)",
+   "Weigh a sealed bottle, e.g. 1150",
+   "Weight of an empty bottle (g)",
+   "Estimated {grams}",
+   "e.g. 400",
+   "Leave the empty weight blank and it is estimated from the bottle size.",
+   "Content of one full bottle: {grams} g",
+   " (empty bottle estimated)",
+   " · {portion} ≈ {grams} g",
+   "Add the weight of a full bottle too.",
+   "The empty bottle must weigh less than the full bottle.",
+   "Promotion price",
+   "Enter a price of at least RWF 1.",
+   "Promotion items",
+   "Pick products from any category.",
+   "{category} · stock: {quantity}",
+   "{category} · made to order",
+   "One fewer {name}",
+   "One more {name}",
+   "Add at least one product.",
+   "Add product",
+   "Available for sale",
+   "Description · optional",
+   "Description",
+   "Enter product description",
+   "Save product",
+   "Save changes",
+   "Saved {name}.",
+   "No categories yet",
+   "Every product goes in a category. Create your first category to start adding products."
+  ],
+  "promotionPicker": [
+   "Add a product",
+   "Search products",
+   "Out of stock",
+   "Not for sale (exists for Products chips)",
+   "No products to add (new)",
+   "No products match “{query}”",
+   "Try another name."
+  ],
+  "openingPrompt": [
+   "Set its opening stock now?",
+   "Set opening stock for this product?",
+   "{name} is saved. Until it has opening stock, it can’t be bought or counted.",
+   "Set opening stock",
+   "Do it later",
+   "Saved {name}. Set its opening stock from Products.",
+   "(G2, if adopted) Set opening stock for the new variants?",
+   "(G2) You added variants. Until they have opening stock, they can’t be bought or counted."
+  ],
+  "openingStock": [
+   "Opening stock",
+   "Set the initial stock quantity and unit cost.",
+   "Code",
+   "Portions",
+   "Bottle size",
+   "Full bottle weight",
+   "Empty bottle weight",
+   "{grams} g",
+   "{grams} g · Estimated",
+   "Unit price",
+   "Variants",
+   "{category} · Stock item · {pricing}",
+   "Full {unit} (sealed)",
+   "Bottles nobody has opened.",
+   "One fewer sealed",
+   "One more sealed",
+   "Open {unit}",
+   "Ones that have already been poured from.",
+   "Open {n}",
+   "Remove open {n}",
+   "How to count open {n}",
+   "Weigh it",
+   "Count portions left",
+   "Open {n}: weight on the scale (g)",
+   "e.g. 700",
+   "Open {n}: counted in",
+   "Portion",
+   "How many are left",
+   "One fewer left",
+   "One more left",
+   "Weigh the open bottle with its cap.",
+   "{percent}% of a full one · {grams} g of content",
+   "Heavier than a full one ({grams} g). Check the number.",
+   "Lighter than an empty one ({grams} g). Check the number.",
+   "{count} {portion} left",
+   "Fill this in, or remove the row.",
+   "To count open ones on a scale, add what a full one weighs on the product. (new, portal)",
+   "Add an open {unit}",
+   "Add another open {unit}",
+   "Counted",
+   "{total} {unit} · {sealed} sealed + {open} open",
+   "{count} {portion} in all",
+   "Opening quantity ({unit})",
+   "Enter quantity",
+   "Variants without opening stock",
+   "Each one has its own quantity and cost.",
+   "Cost information",
+   "What you paid for a recent purchase of this bottle.",
+   "What you paid for a recent purchase.",
+   "Cost for purchase quantity",
+   "Cost for purchase quantity in RWF",
+   "Purchase quantity",
+   "Enter what you paid and for how many to work out the unit cost.",
+   "Unit cost: {money} per unit",
+   "Set opening stock",
+   "Saving…",
+   "Opening stock set successfully",
+   "This product already has opening stock",
+   "Opening stock is set once. Later changes come from purchases and stock adjustments.",
+   "Back to products",
+   "Opening stock set for {name}.",
+   "Opening stock is only for stock items. (new)"
+  ],
+  "categories": [
+   "Categories",
+   "Products are added by category. Each product takes the type of its category.",
+   "Search categories",
+   "Add category",
+   "Update category",
+   "{name}, {label}, {title}",
+   "Standard",
+   "Service",
+   "Other Income",
+   "Stock item",
+   "Made to order",
+   "Not a sale",
+   "Counted in stock. Bottles, cans, packs.",
+   "Prepared when ordered, no stock count. Food, coffee.",
+   "Money received that is not a sale. Holds no product.",
+   "{label} · {title}",
+   "No categories yet",
+   "Every product goes in a category. Create your first category to start adding products.",
+   "No categories match “{query}”",
+   "Try another name.",
+   "Name",
+   "e.g. Bar, Kitchen, Cafe",
+   "Give the category a name.",
+   "Another category already has this name.",
+   "Type",
+   "Choose the type of this category’s products.",
+   "An other income category can’t become a product category.",
+   "A product category can’t become an other income category. Switching between Standard and Service works only while it holds no products of the other type.",
+   "Save changes",
+   "Delete category",
+   "Added {name}.",
+   "Category updated.",
+   "Deleted {name}.",
+   "Delete {name}?",
+   "Products can’t be added to it any more. Enter your passcode to delete.",
+   "Deleting",
+   "Can’t delete this category",
+   "Can’t delete {name}",
+   "‘{name}’ still holds {count, plural, =1{1 product} other{{count} products}}. Move them to another category or delete them first. Nothing was deleted.",
+   "See products"
+  ],
+  "portionSizes": [
+   "Portion sizes",
+   "Set these once for your bar. Every bottle you add uses them.",
+   "Your portions",
+   "Say how each portion is measured. You never need to count how many fit in a bottle.",
+   "New portion",
+   "Not saved",
+   "Used by {count, plural, =1{1 product} other{{count} products}}",
+   "Add portion size",
+   "The whole bottle. Always 1 per bottle, and always added.",
+   "{ml} ml",
+   "Fixed amount · add a size",
+   "Half of the bottle",
+   "A third of the bottle",
+   "A quarter of the bottle",
+   "A share of the bottle",
+   " · added to new bottles",
+   "What this gives you",
+   "Worked out from the sizes above. Pick a bottle to see it.",
+   "700 ml",
+   "750 ml",
+   "1 L",
+   "1 per bottle",
+   "{count} per bottle",
+   "{ml} ml each",
+   "Add a size",
+   "Set its ml above",
+   "Bigger than this bottle",
+   "Save changes",
+   "This changes {count} products that use {names}. Press Save changes again to confirm.",
+   "Check the highlighted portions before saving.",
+   "Portion sizes saved. New bottles will use them.",
+   "Portion name",
+   "e.g. Glass",
+   "Portion name is required.",
+   "Another portion already has this name.",
+   "How it is measured",
+   "A fixed amount, the same for every bottle",
+   "Size (ml)",
+   "e.g. 30",
+   "Not sure?",
+   "Portion size must be greater than 0.",
+   "Products use this portion, so it needs a size.",
+   "Share of the bottle",
+   "Half",
+   "Third",
+   "Quarter",
+   "Choose how it divides the bottle.",
+   "Add to every new bottle",
+   "New bottles start with this portion.",
+   "Used by {count} products. Changes apply to them when you save.",
+   "Done",
+   "Remove portion",
+   "{name} will be removed when you save.",
+   " Products that use it keep their portion.",
+   "Find the size of your {name}",
+   "portion",
+   "How to find it",
+   "Weigh it with water",
+   "Count from one bottle",
+   "Put an empty glass on the scale and set the scale to zero.",
+   "Pour one {portion} of water, as you would serve it.",
+   "Type the number the scale shows.",
+   "What the scale shows (g)",
+   "e.g. 25",
+   "Bottle you counted from",
+   "How many you get from one full bottle",
+   "It is {size} ml",
+   "Water weighs 1 g for every ml, so {grams} g on the scale is {grams} ml.",
+   "{bottle} ml shared between {count} is {size} ml each.",
+   "Most portions are between 15 and 100 ml. Check the number.",
+   "Use {size} ml",
+   "Use this size"
+  ],
+  "note": "en verbatim from the boards; fr and rw drafts (M3 rule). Product, category and portion names are data and never translated; printed slips are not involved."
+ },
+ "reuse": [
+  {
+   "need": "Full-screen form shell (title in scroll, glass back, sticky bottom bar riding the keyboard, discard guard, root navigator, slide-up)",
+   "use": "PushedScaffold(tabBar: false, bottomBar:) exists; the slide-up page transition and the PopScope discard guard are missing → add a FullScreenFormScaffold/route helper in core (also needed by PurchaseForm, StockCount, Removal, Finance forms).",
+   "status": "extend"
+  },
+  {
+   "need": "Floating-label field",
+   "use": "BigInputField (core/widgets/fields) + KeyboardBarHost; add the Canvas 4 focus ring option (conflictsResolved 'Field look').",
+   "status": "extend"
+  },
+  {
+   "need": "Money field (label first, 'RWF' + amount)",
+   "use": "New MoneyField in core (also PurchaseForm, Finance amounts).",
+   "status": "new"
+  },
+  {
+   "need": "Inline name/price fields, remove square, stepper, switch row, segmented control, icon tile radio row, select card radio list",
+   "use": "New core widgets: InlineTextField, InlinePriceField, RemoveSquareButton, UmoStepper, SwitchRow, UmoSegmented, IconTileRadioRow (sideways .hscroll), SelectCardGroup. OptionChip/OptionChipGroup exist (chips.dart) — add a sideways single-row mode and a 'sheet' tone.",
+   "status": "new/extend"
+  },
+  {
+   "need": "Sheets, scrim, sheet flows (passcode back to form, helper back to edit)",
+   "use": "showUmoSheet, UmoSheetFrame/Footer, runSheetFlow, umoSheetsClosed.",
+   "status": "reuse"
+  },
+  {
+   "need": "Passcode delete",
+   "use": "showPasscodeSheet + verifyPasscodeThen (busyLabel 'Deleting').",
+   "status": "reuse"
+  },
+  {
+   "need": "Discard prompt, alerts",
+   "use": "showUmoDiscardPrompt.",
+   "status": "reuse"
+  },
+  {
+   "need": "Toast",
+   "use": "showUmoToast (aboveTabBar / bottom over a sticky bar; error: true for refusals).",
+   "status": "reuse"
+  },
+  {
+   "need": "Loading / errors / empty",
+   "use": "Skeleton, ErrorStateView, StateCard, InlineNotice, InlineRetry, AsyncBody.",
+   "status": "reuse"
+  },
+  {
+   "need": "Rows, cards, chips, chevrons",
+   "use": "UmoCard, UmoListRow/RowIcon/UmoChevron/DividedRows, StatusChip (blue/green/zinc tones), UmoSearchField.",
+   "status": "reuse"
+  },
+  {
+   "need": "Buttons",
+   "use": "UmoButton (primary, secondary, tinted; loading + loadingLabel), UmoTextButton (text link), UmoDestructiveLink.",
+   "status": "reuse"
+  },
+  {
+   "need": "Permissions",
+   "use": "Gate + allowsProvider with a new ProductGates class.",
+   "status": "extend"
+  },
+  {
+   "need": "Number formatting",
+   "use": "formatMoney, formatCount, formatQuantity (utils/money.dart, quantity.dart).",
+   "status": "reuse"
+  },
+  {
+   "need": "Lookups",
+   "use": "core/lookups for product categories (product kind), portion sizes and base units — cached per business only for the life of the screen (online only).",
+   "status": "extend"
+  },
+  {
+   "need": "Product picker for promotions",
+   "use": "In-memory search sheet (see promotionPicker.reuse); share with the purchase form's picker where possible.",
+   "status": "new"
+  }
+ ],
+ "motionSummary": {
+  "tokens": "UmoMotion: press 100, select 150, expand 200, close 250, push 300, sheetOpen 350, toast 200 in / 2.8 s / 200 out; ease cubic(0.2,0.8,0.2,1), easeIn cubic(0.4,0,1,1).",
+  "moments": [
+   "Product form and Opening stock: full-screen rise 350 ms ease, leave 250 ms ease-in (Canvas 9); Categories / Portion sizes: push 300 ms, back 250 ms or finger-driven; tab bar stays.",
+   "First category pick: the rest of the form fades in with a 6 pt rise (200 ms); type/pricing changes expand/collapse sections 200 ms.",
+   "Chips, tiles, select cards, switches, segmented: colour 150 ms; switch knob 200 ms; press scale 0.97 (tiles), 0.98 (select cards), 0.95 (remove squares, '+' circle 0.94).",
+   "Rows added (variant, portion, open bottle, promotion item): insert 200 ms fade + height; removed rows collapse 200 ms.",
+   "Inline errors 150 ms slide-down fade; saving spinner cross-fade 150 ms; error haptic once per failed save.",
+   "Sheets 350 ms up with scrim 250 ms; close 250 ms; helper and passcode replace the sheet (close then open).",
+   "Toast 12 pt rise; success haptic with the opening prompt and 'Opening stock set'."
+  ],
+  "reduceMotion": "Pushes, rises and sheets become 150 ms fades; nothing slides; haptics stay.",
+  "neverAnimate": "Amounts and counts never count up; the counted summary and unit cost change in place."
+ },
+ "openQuestions": [
+  "1. Default pricing structure on a new product: the board preselects Portion pricing for stock items; this spec proposes Fixed price for both types (or nothing preselected, as the portal). Owner's call.",
+  "2. Edit-time opening stock prompt (portal: after adding variants, variable → fixed, or into/out of portion pricing): build it with new wording (G2) or keep the board's toast only?",
+  "3. In-app field look: Canvas 4/9's blue focus ring vs the M3 client form's no-ring field; and the #A1A1AA border failing 3:1. This spec proposes the ring with a #71717A border.",
+  "4. Opening prompt copy without 'labelled' (Print labels removed) — confirm the shortened sentence.",
+  "5. Promotion items: cap quantity at stock (portal) although the board never disables '+'?",
+  "6. Portion size helper precision: whole ml (board) or 0.1 ml (portal)?"
+ ]
+}

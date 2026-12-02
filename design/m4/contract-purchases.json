@@ -1,0 +1,1415 @@
+{
+ "meta": {
+  "milestone": "M4 Inventory (Canvas 4): Purchases, Pending from app, Suppliers, Supplier returns",
+  "written": "2026-12-01",
+  "sources": [
+   "portal = umo-pos-bars-portal at main a583312 (== origin/main). Every 'portal:' file:line is relative to its root.",
+   "core = umo-pos-service origin/main a31d158 (the local HEAD 213d463 is behind; read with git show). 'core:' paths are relative to src/main/java/com/umopos/ unless they start with src/.",
+   "app = umo-bars-portal on feature/inventory (M0-M3 merged, d9b57e6). 'app:' paths are relative to lib/.",
+   "Canvas 4 = design/umo-canvas4/project (Purchases.dc.html, PurchaseForm.dc.html, Suppliers.dc.html, Returns.dc.html, Specs.dc.html). Decisions = design/memory/umo-bars-portal-decisions.md (latest statement wins: the Inventory hub is a flat navigation list with no data except Orders' 'N open'; Suppliers open from the Purchases top bar).",
+   "Shared calls already documented are referenced, not repeated: design/m2/contract.json (routeScopes, verifyPasscode, business-day, pagination, error body) and design/m3/contract.json (salesAccounts, products, receiptPdf download, export kit, ApiException mapping)."
+  ],
+  "scope": "Every call the Purchases screen (Purchases and Pending from app tabs), the purchase details screen, the new / complete / edit purchase form (pickers, scan, attachments), Suppliers, Supplier returns (list, details, new return with the purchase-number lookup) and the return window make, as the portal makes them on a583312, with the server's real rules, messages and quirks. Products, stock adjustments and the hub's other rows are in the other M4 contracts."
+ },
+ "conventions": [
+  "Gateway, headers (Authorization, Accept-Language), success envelope {message, data, count?, pagination?, metadata?}, error body {status, error, message} and the pagination object are as in design/m2/contract.json conventions. None of these lists sends metadata, so there are no list totals (api-only rule): no 'total purchased this week', no 'total returned'.",
+  "core serialises with default-property-inclusion NON_NULL (core: src/main/resources/application.yml:34-35): a null field is OMITTED. Lists built with List.of() or mapped from a non-null list (items, attachments) are always present, possibly []. Primitive and Boolean fields that the code always sets (returnWindowExpired, updateProductUnitCost, isCombo on items) are always present.",
+  "Instants annotated with TimezoneUtils.DateTimeSerializer come as 'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim), NOT ISO-8601 (core: common/utils/TimezoneUtils.java:30, 95-106): VoucherResponse.createdOn, VoucherReturnResponse.createdOn, PurchaseDraftResponse.createdOn, SupplierResponse.createdOn, Ledger/BaseEntity createdOn. Instants WITHOUT that annotation come as ISO-8601 UTC ('2026-11-28T15:40:12.345Z'): StockReturnResponse.approvedOn/rejectedOn, ReturnWindowConfigurationResponse.createdOn/lastUpdatedOn (application.yml:36-39 time-zone UTC, write-dates-as-timestamps false). Neither kind is shown on Canvas 4.",
+  "Business dates (LocalDate) are 'yyyy-MM-dd': VoucherResponse.date (the purchase's voucherDate), PurchaseDraftResponse.receivedDate, StockReturnResponse.date (returnDate), VoucherReturnResponse.date. Every M4 purchase / draft / return list filters with startDate / endDate ('yyyy-MM-dd', inclusive, @DateTimeFormat ISO.DATE) on that business date, NOT businessDateFrom/To (those are Orders only). app: ListParams.startDate/endDate already writes this format (core/api/list_params.dart:51-52).",
+  "Money and quantities are Java BigDecimal written as JSON numbers. Parse as num. DB precision: voucher_item.unit_price and unit_cost NUMERIC(18,2), quantity NUMERIC(18,4), total_price NUMERIC(18,2) GENERATED as quantity * unit_price (core: src/main/resources/db/migration/V1__initial_db_migration.sql:413-440). Ids are UUID strings. Numbers are strings: purchase vouchers 'PUV-<n>' with no zero padding (core: common/service/DocumentType.java:13, 24-26), drafts 'PD-<n>' (core: voucher/purchase_draft/PurchaseDraftService.java:49, 525-527). Canvas 4's 'P-0043' / 'PD-12' are placeholders: show the server's no as-is (M3 decision: numbers keep their prefix).",
+  "No server-side permission checks: core has no @PreAuthorize / hasAuthority anywhere (as M3 found). READ/CREATE/UPDATE/DELETE/EXPORT/VIEW_ACTIVITY_LOGS on /inventory/purchases and /inventory/supplier-returns are enforced only by the client (portal: proxy.ts:30-47 for READ on the translated route; lib/permissions/path-translations.ts:7-13, 113-124 map /inventory/purchases/{new,edit/:id,details/:id,suppliers} -> /inventory/purchases and /inventory/supplier-returns/{new,details/:id,return-window} -> /inventory/supplier-returns). The app hides what the scopes deny (app: core/permissions/gates.dart allowsProvider + Gate).",
+  "Every list and detail is limited to the user's active business (core: common/service/BusinessService.java:59-85 getActiveBusinesses / getActiveBusinessIds). No X-Business-Id header. After a business switch every M4 result changes, so every provider watches activeBusinessIdProvider (app: core/session/active_business.dart).",
+  "page is 1-based; page < 1 or size < 1 on these lists is a 500 from PageRequest. Purchases, drafts and returns default to page 1 size 10 and sort createdOn DESC (core: common/utils/PaginationUtils.java:13-15) - i.e. by when the record was SAVED, not by its business date. Suppliers return EVERY row, unpaged and in no fixed order, when page or size is missing (core: supplier/SupplierService.java:52-61). A malformed date or UUID is a 500 carrying Spring's conversion message; @Valid errors are 400 with the first field message (core: common/exception/GlobalExceptionHandler.java:34-68).",
+  "Search strings are NOT trimmed by any of these endpoints; a blank string is ignored (':search = '''). The app trims (ListParams.toQuery) and debounces 300 ms; the portal sends the raw text unencoded on every keystroke (portal: components/table/data-table.tsx:188-190).",
+  "Error messages come back in English (core ignores Accept-Language). app: core/exception/api_exception_mapper.dart:44-99 maps 400 -> BadRequestException, 403 -> ForbiddenException, 404 -> NotFoundException, 409 -> ConflictException, >=500 -> ServerException, each carrying the server's message."
+ ],
+ "endpoints": [
+  {
+   "id": "purchasesList",
+   "use": "Purchases tab: rows, search, period, filters (Supplier, Payment mode, Product), infinite scroll, Export.",
+   "method": "GET",
+   "path": "/core/voucher/purchase",
+   "query": {
+    "search": "optional, not trimmed. Case-insensitive contains on voucherNo, description, partyName, the voucher STATUS name, the ledger's name and code, and the account's name and code (core: voucher/VoucherRepository.java:295-306). Every purchase has status 'Pending' and ledger 'Purchases', so a search such as 'pen' or 'purch' matches EVERY purchase. Canvas placeholder 'Search purchases' (Specs: no., narration, supplier, account).",
+    "startDate / endDate": "optional 'yyyy-MM-dd', inclusive, on voucherDate (VoucherRepository.java:295-296; controller @DateTimeFormat ISO.DATE, core: voucher/VoucherController.java:288-292). Portal day buttons: Today = T..T, Yesterday, This week (Sunday-Saturday around T), This month (1st..last day), All = no dates (portal: lib/business-day.ts:252-271 daybookRange; app/(dashboard)/inventory/purchases/page.tsx:117, 337-346 default 'all'). A custom range replaces them (portal: components/table/data-table.tsx:228-281). app: PeriodPreset today / yesterday / thisWeek (Sunday-Saturday) / thisMonth / all ('All', Canvases 4-5; PeriodPreset.lists ends with allTime 'All time' instead) (core/utils/period.dart:8-52).",
+    "supplier": "optional; case-insensitive CONTAINS on the joined supplier entity's CURRENT name (v.supplier.name, not partyName) (VoucherRepository.java:308). Portal value: supplier name from GET /core/supplier (unpaged) (portal: purchases/page.tsx:131, 315-320). 'Bralirwa' also matches 'Bralirwa Ltd' and 'Bralirwa Gisenyi'.",
+    "paymentMode": "optional; case-insensitive CONTAINS on the account's ledgerName (VoucherRepository.java:309). Portal options come from GET /core/ledger/sales-accounts (ledgerName) (purchases/page.tsx:132-134, 321-330), i.e. bank / cash-in-hand / deposit ledgers limited to the user's allowed ledgers, NOT the purchase account list (/core/ledger/accounts). 'Cash' also matches 'Petty Cash'.",
+    "product": "optional; case-insensitive contains on the item's VARIANT name when the product has variants and the line has a variant, else on the product name when the product has NO variants (VoucherRepository.java:310-312). Portal options: GET /core/product with no size = the 10 newest products, one option per variant for products with variants (portal: purchases/page.tsx:135, 331-336; utils/listFilters.ts:117-143). Portion-priced products have hasVariants=true but are bought with no variant, so filtering by one NEVER matches its purchases (see gotchas).",
+    "page": "1-based, default 1.",
+    "size": "default 10. Portal sends 10; Canvas 4 loads 20 per page like M3.",
+    "rules": [
+     "Order: createdOn DESC (core: VoucherService.java:405-425 -> resolvePageQueryContext 967-974 -> PaginationUtils.createPageRequest). A purchase back-dated to last week but saved today is first in the list. Keep API order; de-duplicate by id when appending pages.",
+     "Only type PURCHASE, never deleted (VoucherRepository.java:307, 313).",
+     "Every filter is a single value; send one value per key.",
+     "No active business: 200 with an empty page (VoucherService.java:413-415)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Purchase vouchers retrieved successfully', data: Purchase[], count: <rows on this page>, pagination} (core: voucher/VoucherController.java:286-307). No metadata.",
+    "fields": {
+     "id": "uuid",
+     "no": "string 'PUV-<n>', always.",
+     "date": "'yyyy-MM-dd': the voucher date (business date the purchase is booked on; any date the form sent). Canvas row/detail 'Sat 28/11'.",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim): when it was saved. Not shown on Canvas 4.",
+     "type": "'PURCHASE'.",
+     "partyName": "string: the supplier's name copied at save time (core: voucher/VoucherService.java:1464-1470, 2087-2089; SupplierService.getNameById returns null when the supplier can't be read, so it can be omitted). This is the row title and 'Supplier'. It does NOT follow a later supplier rename until the purchase is edited.",
+     "account": "string: 'Paid from', the payment account's ledgerName (core: voucher/dto/VoucherResponse.java:157). No accountId is returned.",
+     "ledger": "'Purchases' (the business's Purchases ledger, core: VoucherService.java:1160-1164). Not shown on Canvas 4 (the portal details page shows it as 'Ledger').",
+     "amount": "number: sum of the request's totalAmountPaid lines, exact (core: VoucherService.java:1198-1202). This is the row total, 'Amount' and the export's Total Amount.",
+     "discount": "number, 0 on every purchase (core: VoucherService.java:1209-1214). Never shown (portal shows it only when > 0).",
+     "currency": "string currency code ('RWF').",
+     "preview": "string, absolute URL of the Goods Received Note PDF (see purchaseGrnPdf). Regenerated on every edit (new URL).",
+     "business": "business name. Not shown.",
+     "description": "string, omitted when null: the narration (Canvas 'Description', 'None' when absent).",
+     "creator": "string, omitted when null: who saved it (creatorName). Not shown on the portal or Canvas 4 (decisions: Recorded by/on are API-only, not shown).",
+     "status": "omitted: VoucherResponse only fills it for CREDIT_SALES (core: voucher/dto/VoucherResponse.java:150-151). Purchases have NO paid/unpaid status (Canvas 4 Specs 'Not in the API').",
+     "unpaidAmount": "number, LIST ONLY and only when the purchase was paid from a ledger in the LIABILITY group named 'Sundry Creditors' and AccountsPayable reports a balance > 0 for it (core: VoucherService.java:888-896, 991-1001; VoucherResponse.java:159-161). GET /core/voucher/{id} reads the entity column instead, normally null, so it is omitted there. Neither the portal nor Canvas 4 shows it: do not show it.",
+     "items[]": "always (possibly []): top-level items only (combo components filtered, VoucherResponse.java:101-108): {id (voucher item id; CHANGES on every edit), name (product name; for an INDEPENDENT variant the variant's name; for a portion variant 'Portion - Product', core: voucher/item/VoucherItemService.java:325-333), code (variant code, else product code), productId, productType ('STANDARD'), productVariantId? (omitted for plain and portion products bought at parent level), variantName?, quantity (number, NUMERIC(18,4)), returnedQuantity (number, ALWAYS present on purchases: sum of non-REJECTED, non-deleted return items for this voucher item, 0 when none; core: VoucherService.java:976-989, stock/returns/item/StockReturnItemRepository.java:42-46), unit? (product unit short name, 'pc'), unitPrice (= the unit cost the purchase was booked at, rounded to 2 dp), unitCost (same value), margin (0: unitPrice - unitCost; never show), totalPrice (quantity x unitPrice, NUMERIC(18,2), can differ from the line's paid total by rounding, see gotchas), currency, description?, isCombo, parentId?, comboSequence?} (core: voucher/item/dto/VoucherItemResponse.java:23-77).",
+     "attachments[]": "always, possibly []: {id, url} (core: voucher/attachment/dto/VoucherAttachmentResponse.java:15-24). No file name or size: the portal shows the URL's last path segment as the name (portal: app/(dashboard)/inventory/purchases/details/[id]/page.tsx:150-157). Canvas 4's '412 KB' has no source: show the name only.",
+     "particulars / payments / tabName / tipAmount / payerName": "never on purchases."
+    },
+    "portalReads": [
+     "Columns: No (no + 'Returned' badge when every unit came back, 'Partially Returned' when some did: sums of quantity vs returnedQuantity over items, portal: app/(dashboard)/inventory/purchases/page.tsx:164-205), Date (date), Payment Mode (account), Supplier (partyName), Items purchased (chips 'qty unit x name = totalPrice', first two then '+N more', page.tsx:55-104, 219-226), Total Amount (amount, page.tsx:227-234), actions menu (Preview, View details, Edit, Delete - none of them permission-gated, page.tsx:235-310).",
+     "Canvas 4 row (Purchases.dc.html renderVals rows): P1 partyName + amount; P2 'no · date · account'; P3 items 'qty unit × name', two then '+N more'; one amber chip Returned / Partially returned."
+    ]
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1 and for a malformed date (Spring conversion message).",
+    "No active business: 200 with an empty page.",
+    "Portal: DataChecker's red box with error.message in place of the table."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/page.tsx:355-374 (DataTable baseUrl '/core/voucher/purchase', filters, enableExport, showActivityLogs table 'voucher', ToggleDayBook).",
+    "Lookups loaded on mount: GET /core/supplier, GET /core/ledger/sales-accounts, GET /core/product (page.tsx:131-135)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:286-307",
+    "core: voucher/VoucherService.java:405-425, 871-931 (convertToVoucherResponse), 976-989 (returnedQuantity)",
+    "core: voucher/VoucherRepository.java:295-322 (findPurchaseVouchersByBusinessIds)",
+    "core: voucher/dto/VoucherResponse.java:31-163"
+   ],
+   "permission": "READ on /inventory/purchases (portal: purchases/page.tsx:413 Authorizer 'read'; proxy). Export: EXPORT on /inventory/purchases.",
+   "app": "MISSING: features/purchases data layer: PurchasesRequest (GET, ListParams with startDate/endDate + filters supplier/paymentMode/product), Purchase / PurchaseItem / Attachment models (the M3 Sale model is close but has sales-only fields; a shared VoucherItem decoder is fine), a PagedController keyed by (businessId, period, search, filters)."
+  },
+  {
+   "id": "purchasesCount",
+   "use": "The filter sheet's live 'Show N purchases' / 'No purchases match' button (Canvas 4 Purchases filter sheet).",
+   "method": "GET",
+   "path": "/core/voucher/purchase",
+   "query": {
+    "same as purchasesList": "with the draft filters, page=1, size=1"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "fields": {
+     "pagination.totalElements": "the count."
+    }
+   },
+   "errors": [
+    "As purchasesList."
+   ],
+   "portalCalls": [
+    "None: the portal's filter popover has no count."
+   ],
+   "server": [
+    "As purchasesList."
+   ],
+   "permission": "READ on /inventory/purchases.",
+   "app": "EXISTS: core/api/count.dart CountRequest('/core/voucher/purchase', params). Debounce like M3's Closed count."
+  },
+  {
+   "id": "purchaseDetail",
+   "use": "Purchase details screen (Canvas 4 Purchases detail: total, date, supplier, paid from, amount, description, items with returned quantities, attachments; Preview, Edit, ⋯ Return to supplier / Activity / Delete) and the edit form's prefill.",
+   "method": "GET",
+   "path": "/core/voucher/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Voucher retrieved successfully', data: Purchase} (core: voucher/VoucherController.java:415-420).",
+    "fields": "As purchasesList.response.fields, built by getVoucherResponse (core: voucher/VoucherService.java:715-741): items (top-level) with returnedQuantity, attachments; unpaidAmount from the entity column (normally omitted). The endpoint returns ANY voucher type: check type == 'PURCHASE' before showing it as a purchase.",
+    "portalReads": [
+     "portal: app/(dashboard)/inventory/purchases/details/[id]/page.tsx:105-450: Purchase No. (badge), Date, Party name, Ledger, Account, Amount, Discount (only > 0), Description; items table (name + code, 'quantity unit', returned quantity, status badge Returned / Partially Returned / Purchased per item (page.tsx:71-103), unit price, total price), totals 'Total items', 'Total quantity', 'Grand total' (= amount); attachments with View (FileViewer) and Download. No actions on the details page itself.",
+     "Canvas 4 detail rows: Date, Supplier (partyName), Paid from (account), Amount (amount), Description ('None' when absent); 'Items (N) · X returned' (X = sum of returnedQuantity), per item 'q unit × unitPrice · r returned' + totalPrice + chip; attachments list."
+    ]
+   },
+   "errors": [
+    "404 'Voucher with identifier <id> does not exist in our system' (core: voucher/VoucherService.java:759-763): also after a delete.",
+    "403 'You don't have access to this voucher' (another business, VoucherService.java:765-770)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/details/[id]/page.tsx:108-110",
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:256-258, 313-374 (edit prefill)"
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:415-420",
+    "core: voucher/VoucherService.java:715-741, 759-773"
+   ],
+   "permission": "READ on /inventory/purchases (the details route translates to it).",
+   "app": "MISSING: PurchaseRequest(id). The list row can seed the screen (same shape, plus unpaidAmount which is not shown) and the detail refreshes it, as M3's sale screen does."
+  },
+  {
+   "id": "purchaseCreate",
+   "use": "New purchase form (Inventory quick action 'New purchase', Purchases '+', Home's New purchase and out-of-stock Purchase, Products' New purchase with productId / productVariantId prefilled). CTA 'Add purchase · RWF 79,200'.",
+   "method": "POST",
+   "path": "/core/voucher/purchase",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "voucherDate": "string 'yyyy-MM-dd', required: @NotNull 'Voucher date is required' (core: voucher/dto/request/PurchaseVoucherRequest.java:18-19). Any date is accepted (no future or past check on the server). New: defaults to the business date T (portal: hooks/useBusinessDateDefault.ts; AddPurchaseVoucherForm.tsx:271-275); complete: the draft's receivedDate (AddPurchaseVoucherForm.tsx:384-386); edit: the purchase's date. Canvas 4: no future dates (app rule).",
+    "supplierId": "uuid, required: @NotNull 'Supplier is required' (PurchaseVoucherRequest.java:21-22). Must be a non-deleted supplier of an active business, else 404 'Supplier with identifier <id> does not exist in our system' / 403 'You don't have access to this supplier' (core: supplier/SupplierService.java:80-93).",
+    "accountId": "uuid, required: @NotNull 'Account is required' (PurchaseVoucherRequest.java:26-27). 'Paid from'. Looked up with findById (not business-scoped, deleted ones included) -> 404 'Ledger with identifier <id> does not exist' (core: voucher/VoucherService.java:1386-1391). Portal options: GET /core/ledger/accounts (see paymentAccounts).",
+    "description": "string, optional: the narration. On completion, null (key omitted) means 'keep the draft's description' (core: VoucherService.java:258-260); an empty string overwrites it. Send the key only when non-blank.",
+    "voucherProductItems": "array, required: @NotNull 'Voucher product items are required' + @Valid (PurchaseVoucherRequest.java:29-31). [] passes validation, then fails: plain create -> 400 'No product items found for the purchase voucher' from the GRN step (VoucherService.java:1711-1714); completion -> 400 'Add at least one product to the delivery' (PurchaseDraftService.java:268-270).",
+    "voucherProductItems[].productId": "uuid, required: 'Product ID is required' (core: voucher/item/dto/PurchaseVoucherItemRequest.java:13-14). Unknown -> 404 'Product with identifier <id> does not exist' (core: voucher/item/VoucherItemService.java:69-72).",
+    "voucherProductItems[].productVariantId": "uuid, optional: only for INDEPENDENT variants (Bottle / Six-pack). Portion-priced products are bought at product level with NO variant (portal: utils/variant-stock.ts:26-32 isPortionPricedProduct; AddPurchaseVoucherForm.tsx:768-794). The portal deletes the key when empty (AddPurchaseVoucherForm.tsx:1058-1063). Unknown -> 404 'Product variant with identifier <id> does not exist' (VoucherItemService.java:78-81).",
+    "voucherProductItems[].totalQuantityPurchased": "number, required: 'Quantity is required' (PurchaseVoucherItemRequest.java:18-19). Plain create: no further check, and a value <= 0 is silently saved as 1 (VoucherItemService.java:87-89). Completion: must be a WHOLE number >= 1 or 400 'Quantity of <name> must be a whole number of at least 1' (PurchaseDraftService.java:329-333). Portal zod: >= 1 'quantity must be at least 1' (fractions allowed) (AddPurchaseVoucherForm.tsx:85-87). Canvas 4: a stepper in whole pc. App: whole numbers >= 1 everywhere.",
+    "voucherProductItems[].totalAmountPaid": "number, required: 'Total amount is required' (PurchaseVoucherItemRequest.java:21-22). The LINE total paid, not a unit price. The server books unitCost = totalAmountPaid / quantity (4 dp, then stored at 2 dp) as the item's unit price and cost (core: VoucherService.java:2105-2131). Plain create accepts negatives; completion refuses them: 400 'Total amount of <name> cannot be negative' (PurchaseDraftService.java:335-338). Portal zod >= 0 'amount must be greater than or equal to 0' (AddPurchaseVoucherForm.tsx:88-90).",
+    "voucherProductItems[].updateProductUnitCost": "boolean, optional, default false (PurchaseVoucherItemRequest.java:24). true -> the product's (or the INDEPENDENT variant's) unitCost becomes this line's unit cost (core: VoucherService.java:2127-2148). The portal forces false unless |current - new| > 0.001 and new > 0 (AddPurchaseVoucherForm.tsx:172-181, 1049-1056). Canvas 4: 'Update unit cost Yes/No' only when they differ, No by default.",
+    "attachments": "array of {attachmentUrl: string} (fileUrl from POST /storage/upload), optional. NOT validated (no @Valid on the list). On create the list is saved; on EDIT the list REPLACES the voucher's attachments and a missing/null list REMOVES them all (core: VoucherService.java:1335-1344): re-send every kept attachment's url as attachmentUrl (portal: AddPurchaseVoucherForm.tsx:332-341, 1065-1070).",
+    "purchaseDraftId": "uuid, optional: completes that Pending-from-app draft (see purchaseComplete). Never send it on edit.",
+    "id": "NOT accepted: PurchaseVoucherRequest has no client id, so a create is NOT idempotent; a retried POST makes a second purchase (completion is idempotent, see purchaseComplete)."
+   },
+   "response": {
+    "envelope": "{message: 'Purchase voucher created successfully', data: Purchase} (core: voucher/VoucherController.java:91-98). data is VoucherResponse.of(voucher): the BASE fields only (no items, no attachments, no returnedQuantity). Re-read the list / detail instead of using it.",
+    "effects": [
+     "Stock goes IN at once for every line (plain products: product.stockQuantity += qty; INDEPENDENT variants: the variant's stock, then the product's total; services/combos are not filtered by the server) with inventory records 'Purchased' dated voucherDate (core: voucher/item/VoucherItemService.java:61-178, 521-549).",
+     "Ledger: debit the Purchases ledger, credit the account; the stock value is capitalised on each category's stock ledger (core: VoucherService.java:1547-1602).",
+     "A Goods Received Note PDF is rendered and uploaded; its URL becomes preview (core: VoucherService.java:1986-1989, 1699-1735). A failure of the file service is a 500 and rolls the whole purchase back.",
+     "Number taken from the PURCHASE series: 'PUV-<n>' (core: VoucherService.java:1393-1397)."
+    ]
+   },
+   "errors": [
+    "400 (first @Valid message): 'Voucher date is required' | 'Supplier is required' | 'Account is required' | 'Voucher product items are required' | 'Product ID is required' | 'Quantity is required' | 'Total amount is required' (GlobalExceptionHandler.java:41-45).",
+    "400 'Insufficient balance for <account> account. Available: RWF 120,000, Requested: RWF 150,000' (core: voucher/VoucherService.java:2206-2253): checked when the total > 0 and the account's group is an ACCOUNT_GROUP (cash, bank, MoMo...) or a BOTH group other than Sundry Creditors (2255-2274). Amounts use the business currency code and '#,##0'. Canvas 4 shows it under Paid from on Save (as Finance does).",
+    "400 'No product items found for the purchase voucher' (empty items, VoucherService.java:1711-1714).",
+    "404 'Supplier with identifier <id> does not exist in our system' (deleted supplier) / 403 'You don't have access to this supplier'.",
+    "404 'Ledger with identifier <id> does not exist' / 'Product with identifier <id> does not exist' / 'Product variant with identifier <id> does not exist'.",
+    "404 'No active business found' (core: common/service/BusinessService.java:42-44).",
+    "500 'Purchases ledger not found' (VoucherService.java:1160-1164) or the file service's message when the GRN upload fails.",
+    "400 with Jackson's message for a malformed body (e.g. voucherDate '28/11/2026')."
+   ],
+   "portalCalls": [
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:295-300 (useAddData '/core/voucher/purchase'), 1027-1080 (onSubmit: drop empty rows, upload files first, strip productLabel, force updateProductUnitCost false unless costs differ, add existing + new attachments), 1082-1104 (success: toast 'Purchase created successfully!', refetch out-of-stock alerts, go to /inventory/purchases).",
+    "Portal quirk not copied: when the total is 0 the form silently does nothing (AddPurchaseVoucherForm.tsx:1036-1038). Canvas 4 Specs: 'a zero-total purchase isn't silently blocked'. The server accepts a 0 total (validateBalance skips it)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:91-98",
+    "core: voucher/VoucherService.java:246-270, 1003-1046, 1393-1449, 2101-2148, 2206-2274",
+    "core: voucher/dto/request/PurchaseVoucherRequest.java:17-36; voucher/item/dto/PurchaseVoucherItemRequest.java:12-25"
+   ],
+   "permission": "CREATE on /inventory/purchases (portal: purchases/page.tsx:443-450 New purchase button permission 'create'; app/(dashboard)/inventory/purchases/new/page.tsx:24 Authorizer 'create'; components/partials/header/index.tsx:27 header action route /inventory/purchases 'create').",
+   "app": "MISSING: CreatePurchaseRequest. Validate on the phone exactly like the canvas errors (supplier, account, at least one line) plus whole qty >= 1 and amount >= 0. Disable the CTA while saving: the server has no idempotency key."
+  },
+  {
+   "id": "purchaseComplete",
+   "use": "Pending from app -> draft sheet -> 'Complete purchase' -> the purchase form in complete mode (Canvas 4 PurchaseForm mode 'draft', title 'Complete purchase', date chip 'Today · Sat 28/11 · received 17:40'). Supplier and Paid from start empty.",
+   "method": "POST",
+   "path": "/core/voucher/purchase",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "same as purchaseCreate": "plus purchaseDraftId = the draft's id.",
+    "prefill": "From GET /core/purchase-draft/{id}: voucherDate = receivedDate, description = draft.description, one line per draft item {productId, productVariantId, totalQuantityPurchased = quantity, totalAmountPaid = totalAmount, updateProductUnitCost}; 'current unit cost' for the cost comparison = item.currentUnitCost (portal: AddPurchaseVoucherForm.tsx:377-415, 588-603)."
+   },
+   "response": {
+    "envelope": "{message: 'Purchase voucher created successfully', data: Purchase} (same as create).",
+    "effects": [
+     "Locks the PURCHASE number series, then the draft row (PESSIMISTIC_WRITE) (core: voucher/VoucherService.java:247-251; voucher/purchase_draft/PurchaseDraftRepository.java:42-44).",
+     "IDEMPOTENT: when the draft is already COMPLETED with a voucherId, the existing purchase is returned with 200 and nothing changes (VoucherService.java:252-254). A double tap or a retry after a lost response is safe.",
+     "Only the DIFFERENCES between the draft and the submitted lines move stock (the delivery is already in stock): lines pair by product+variant; raised quantities go IN, lowered or removed ones come back OUT as 'Correction' (core: voucher/purchase_draft/PurchaseDraftService.java:174-192, 344-458). The voucher items are then saved WITHOUT a stock movement (VoucherService.java:1088-1099).",
+     "The draft becomes COMPLETED with voucherId / voucherNo and leaves the Pending list (PurchaseDraftService.java:194-200).",
+     "Balance check, ledger posting and GRN as create."
+    ]
+   },
+   "errors": [
+    "All of purchaseCreate's, plus the draft line rules (each line is re-validated against the catalogue, PurchaseDraftService.java:267-342):",
+    "400 'Add at least one product to the delivery'.",
+    "400 'Quantity of <item> must be a whole number of at least 1' / 'Total amount of <item> cannot be negative'.",
+    "400 '<product> is a service and cannot be received into stock' / '<product> is a combo and cannot be received into stock' (only STANDARD products).",
+    "400 '<variant> is not a variant of <product>' / '<portion> is a portion of <product>. Record the delivery on <product> itself.' / 'Select which variant of <product> was delivered'.",
+    "404 'Product with identifier <id> does not exist in this business' / 'Product variant with identifier <id> does not exist'.",
+    "400 '<sold> of <item> from this delivery were already sold. Lower the quantity to at least <min>.' when a lowered line would take back stock that was sold (ensureStockCovers, PurchaseDraftService.java:460-476).",
+    "400 'Purchase draft PD-12 belongs to another business. Switch to that business to complete it.' (PurchaseDraftService.java:178-183).",
+    "404 'Purchase draft with identifier <id> not found or you don't have access to it' (discarded meanwhile, PurchaseDraftService.java:228-233, 251-254).",
+    "409 'Purchase draft PD-12 has already been completed as PUV-45 and can no longer be changed' only in the odd case COMPLETED without a voucherId (PurchaseDraftService.java:243-249)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/new/page.tsx:15-21 (?draftId= -> title 'Complete purchase'); components/forms/voucher/AddPurchaseVoucherForm.tsx:260-265 (GET draft), 377-415 (prefill), 1072 (purchaseDraftId), 1082-1104 (success toast 'Purchase completed successfully!', refetch drafts + count, back to ?tab=pending).",
+    "Before the form: draft missing -> 'Purchase not found' + 'Back to pending purchases' (AddPurchaseVoucherForm.tsx:1143-1155); draft already COMPLETED -> 'This purchase was already completed as <voucherNo>' linking to its details (1159-1180).",
+    "Info banner: 'Completing purchase {reference}, recorded in the bar app. Stock was already added; only changes you make here will adjust stock.' (AddPurchaseVoucherForm.tsx:1124-1127, 1225-1240)."
+   ],
+   "server": [
+    "core: voucher/VoucherService.java:246-270, 1088-1099",
+    "core: voucher/purchase_draft/PurchaseDraftService.java:165-200, 243-249, 267-476"
+   ],
+   "permission": "CREATE on /inventory/purchases (portal: components/purchases/purchase-drafts-table.tsx:163-177 Authorizer 'create' around Complete).",
+   "app": "MISSING: same request as create with purchaseDraftId. After success invalidate the Pending list, the pending count and the Purchases list."
+  },
+  {
+   "id": "purchaseUpdate",
+   "use": "Edit purchase (details screen 'Edit', Canvas 4 PurchaseForm mode 'edit', CTA 'Update purchase').",
+   "method": "PUT",
+   "path": "/core/voucher/{id}/purchase",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "same as purchaseCreate": "without purchaseDraftId (ignored on update). Every field is replaced: items, attachments (omitted = all removed), description (omitted = cleared), supplier, account, date.",
+    "prefill (portal)": "voucherDate = date; description; accountId = the id of the /core/ledger/accounts entry whose ledgerName equals 'account'; supplierId = the id of the /core/supplier entry whose name equals partyName; lines = items {productId, productVariantId, totalQuantityPurchased = quantity, totalAmountPaid = totalPrice}; attachments = [{attachmentUrl: url}] (portal: AddPurchaseVoucherForm.tsx:313-374). The response carries NO supplierId or accountId, so matching by name is the only way (see gotchas)."
+   },
+   "response": {
+    "envelope": "{message: 'Purchase voucher updated successfully', data: Purchase (base fields)} (core: voucher/VoucherController.java:494-501).",
+    "effects": [
+     "Every old item is soft-deleted after its stock is reversed (OUT), then the new lines are created and go IN (core: voucher/VoucherService.java:1279-1309, 2101-2131; voucher/item/VoucherItemService.java:510-518, 614-637). Item ids change, which cuts the link to earlier supplier returns (see gotchas).",
+     "partyName is re-read from the supplier, description / date / account / supplier / total replaced (VoucherService.java:2079-2099). Ledger entries rebuilt (1634-1637). A new GRN PDF and preview URL (1300)."
+    ]
+   },
+   "errors": [
+    "As purchaseCreate (same @Valid and balance rules; the balance check adds back this purchase's old total when the account is unchanged, VoucherService.java:2222-2234).",
+    "404 'Voucher with identifier <id> does not exist in our system' / 403 'You don't have access to this voucher'.",
+    "409 'Voucher <no> belongs to a loan charged to an employee. Revert the charge first.' (shared guard, VoucherService.java:708-713; not reachable for purchases in practice).",
+    "404 'Supplier with identifier <id> does not exist in our system' when the purchase's supplier was deleted and the user didn't pick another.",
+    "400 \"Insufficient stock for variant '<variant>'. Current stock: 3, Requested: 6\" when reversing an INDEPENDENT-variant line whose stock was sold since (core: product/variant/ProductVariantService.java:305-325). Plain products are reversed with NO check and can go negative (VoucherItemService.java:551-561)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/edit/[id]/page.tsx:21 (Authorizer 'update'), 55; components/forms/voucher/AddPurchaseVoucherForm.tsx:302-311 (useUpdateData), 1082-1104 (toast 'Purchase updated successfully!', back to the list).",
+    "The list's Edit menu item is NOT permission-gated (purchases/page.tsx:278-290); the page it opens is."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:494-501",
+    "core: voucher/VoucherService.java:816-819, 1279-1309, 2079-2131, 2206-2253"
+   ],
+   "permission": "UPDATE on /inventory/purchases.",
+   "app": "MISSING: UpdatePurchaseRequest(id, body). Prefill ids by exact name match against the loaded supplier and account lists; when no match, leave the picker empty with its error."
+  },
+  {
+   "id": "purchaseDelete",
+   "use": "Details ⋯ Delete purchase, after the passcode (Canvas 4: 'Delete PUV-45?' 'Its stock comes back out: … Enter your passcode.'; toast 'Purchase deleted. Its stock came back out.').",
+   "method": "DELETE",
+   "path": "/core/voucher/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Voucher deleted successfully'} (no data) (core: voucher/VoucherController.java:521-526).",
+    "effects": [
+     "Each item's FULL quantity is reversed (OUT), even the part that was already returned to the supplier (core: voucher/VoucherService.java:831-840; voucher/item/VoucherItemService.java:614-637). Plain products can go negative with no check; INDEPENDENT variants refuse (400 below).",
+     "Inventory records, ledger entries and the voucher are (soft) deleted; a draft completed into it is soft-deleted with its movement history (VoucherService.java:850-860; voucher/purchase_draft/PurchaseDraftService.java:206-212).",
+     "Supplier returns made against it are NOT touched: they stay in the Supplier returns list pointing at a deleted purchase."
+    ]
+   },
+   "errors": [
+    "404 / 403 from getById.",
+    "400 \"Insufficient stock for variant '<variant>'. Current stock: a, Requested: b\" (core: product/variant/ProductVariantService.java:317-321).",
+    "409 'Voucher <no> belongs to a loan charged to an employee. Revert the charge first.' (shared guard; not reachable for purchases)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/page.tsx:119-129 (useDeleteData '/core/voucher/{id}'), 142-162 (passcode via usePassword -> POST /auth/passcode/verify/{userId} -> DELETE; toast 'Purchase deleted successfully' or error.message; refetch out-of-stock alerts), 291-304 (Delete menu item, NOT permission-gated)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:521-526",
+    "core: voucher/VoucherService.java:831-861"
+   ],
+   "permission": "DELETE on /inventory/purchases (the portal forgets it; Canvas 4 Specs: the app checks it). Passcode first (design/m2/contract.json verifyPasscode; app: core/widgets/passcode).",
+   "app": "MISSING: DeletePurchaseRequest(id). Word the passcode subtitle with the FULL purchased quantities (what the server takes out), not quantity - returned as the canvas draws it (see gotchas)."
+  },
+  {
+   "id": "purchaseGrnPdf",
+   "use": "Details 'Preview' (Canvas 4: the purchase document with Share and Print).",
+   "method": "GET",
+   "path": "<purchase.preview> — an absolute file URL on the storage service, not a gateway path.",
+   "query": "none",
+   "headers": "None. The portal opens it in FileViewer (an iframe) without the Authorization header (portal: purchases/page.tsx:137-140, 375-379; components/global/FileViewer.tsx:60). Download it with a plain client, as M3's receipt (app: features/orders/presentation/receipt/receipt_download.dart:16-30).",
+   "body": "none",
+   "response": {
+    "content": "application/pdf 'goods-received-note.pdf', default page size (A4, not the 90 mm roll of sales receipts) (core: voucher/preview/purchase/PurchaseVoucherPreviewService.java:22-29; common/utils/OpenHtmlToPdfUtils.java:15-26).",
+    "contents": "English: 'GOODS RECEIVED NOTE (GRN)', Date, No, FROM (supplier) / TO (business), lines '# Product Price Qty. Subtotal', TOTAL, Note (description) (core: src/main/resources/templates/goods-received-note.html; VoucherService.java:1737-1750)."
+   },
+   "errors": [
+    "preview omitted (legacy purchase): show 'no document' state; the portal opens an empty viewer.",
+    "Errors come from the file host (no {status, error, message} body)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/page.tsx:255-263 (Preview menu item), 375-379 (FileViewer file=details.preview)."
+   ],
+   "server": [
+    "core: voucher/VoucherService.java:1699-1735",
+    "core: voucher/preview/purchase/PurchaseVoucherPreviewService.java:22-36"
+   ],
+   "permission": "None beyond READ on /inventory/purchases.",
+   "app": "MISSING: reuse M3's plain-client PDF download + printing/share. Printed documents stay English."
+  },
+  {
+   "id": "purchaseDraftsList",
+   "use": "'Pending from app' tab: drafts the bar app recorded (stock already added) waiting for a supplier and payment account. Rows: reference, date received, recorded by, items, total. Tap -> draft sheet.",
+   "method": "GET",
+   "path": "/core/purchase-draft",
+   "query": {
+    "status": "'PENDING' (case-insensitive, trimmed). Omitted: every status. Anything else -> 400 'Status must be PENDING or COMPLETED' (core: voucher/purchase_draft/PurchaseDraftService.java:256-265).",
+    "startDate / endDate": "optional 'yyyy-MM-dd', inclusive, on receivedDate (core: voucher/purchase_draft/PurchaseDraftRepository.java:23-24). Portal: only a 'Received between' date range, no day buttons, so All by default (portal: components/purchases/purchase-drafts-table.tsx:205-214). Canvas 4: the period button reads 'Received …' on this tab.",
+    "search": "optional, not trimmed. Case-insensitive contains on referenceNo, voucherNo, creatorName, description (PurchaseDraftRepository.java:25-29). Canvas placeholder 'Search pending'.",
+    "page / size": "1-based, defaults 1 / 10.",
+    "rules": [
+     "Order: createdOn DESC (PurchaseDraftService.java:129).",
+     "Lists drafts of every business in getActiveBusinessIds() (normally only the active one); no business id in the response (PurchaseDraftService.java:122-137).",
+     "No active business: an empty page."
+    ]
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Purchase drafts retrieved successfully', data: PurchaseDraft[], count, pagination} (core: voucher/purchase_draft/PurchaseDraftController.java:38-49).",
+    "fields": {
+     "id": "uuid (chosen by the bars app).",
+     "referenceNo": "string 'PD-<n>', always. Canvas 'PD-12' row title / sheet title.",
+     "receivedDate": "'yyyy-MM-dd', always: the night the delivery was received (the bars app may back-date it within its trusted window, PurchaseDraftService.java:100-106). Portal column 'Date received'.",
+     "status": "'PENDING' | 'COMPLETED' (core: voucher/purchase_draft/PurchaseDraft.java:72-74).",
+     "totalAmount": "number, always: sum of items[].totalAmount (2 dp) (PurchaseDraftService.java:399-401).",
+     "description": "string, omitted when null.",
+     "creatorName": "string, omitted when null: who recorded it in the bar app (Canvas 'recorded by Jean Niyonzima').",
+     "voucherId / voucherNo": "omitted while PENDING; set once COMPLETED.",
+     "createdBy": "uuid, omitted when null. Not shown.",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim): when it was first recorded. Canvas time '17:40'.",
+     "items[]": "always, possibly []: {id, productId, productVariantId?, productName (always), variantName? (omitted unless a variant), productCode, unit? ('pc'), quantity (whole number), totalAmount (line total, 2 dp), unitCost (totalAmount / quantity, 2 dp; 0.00 when quantity is 0), currentUnitCost? (the product's or variant's unit cost NOW, 2 dp; a portion variant's derived cost; omitted when null), updateProductUnitCost (boolean, always)} (core: voucher/purchase_draft/item/dto/PurchaseDraftItemResponse.java:20-71). Display name: variantName || productName (portal: components/purchases/purchase-drafts-table.tsx:30-37)."
+    },
+    "portalReads": [
+     "Columns: Reference (referenceNo || '-'), Date received (receivedDate), Recorded by (creatorName || '-'), Items (chips 'qty unit x name = totalAmount', two then '+N more', via OrderItemsCell), Total (totalAmount), actions Complete (CREATE) and Discard (DELETE) (portal: components/purchases/purchase-drafts-table.tsx:115-203).",
+     "Empty: 'No Pending Purchases' / 'Purchases recorded in the bar app appear here.' only when the global pending count is 0 (purchase-drafts-table.tsx:39-48, 228).",
+     "Canvas 4 row: title referenceNo, total, meta '<day> <HH:mm> · recorded by <creatorName>', items line; draft sheet: referenceNo, same subtitle, info 'Stock was added when it was recorded in the bar app. Complete it to add the supplier and how it was paid.', lines 'q pc × unitCost' + totalAmount, Total, Complete purchase, Discard."
+    ]
+   },
+   "errors": [
+    "401.",
+    "400 'Status must be PENDING or COMPLETED'.",
+    "500 for page/size < 1 and malformed dates."
+   ],
+   "portalCalls": [
+    "portal: components/purchases/purchase-drafts-table.tsx:216-229 (DataTable baseUrl '/core/purchase-draft', extraQueryParams {status: 'PENDING'}, enableSearch, no export)."
+   ],
+   "server": [
+    "core: voucher/purchase_draft/PurchaseDraftController.java:38-49",
+    "core: voucher/purchase_draft/PurchaseDraftService.java:122-137",
+    "core: voucher/purchase_draft/PurchaseDraftRepository.java:21-36",
+    "core: voucher/purchase_draft/dto/PurchaseDraftResponse.java:23-57"
+   ],
+   "permission": "READ on /inventory/purchases (same page).",
+   "app": "MISSING: PurchaseDraftsRequest (status PENDING + ListParams startDate/endDate/search), PurchaseDraft / PurchaseDraftItem models, a PagedController."
+  },
+  {
+   "id": "pendingDraftsCount",
+   "use": "The count on the 'Pending from app' tab label (Canvas 4 Purchases text tabs; hidden at 0). NOT on the Inventory hub's Purchases row (decisions: the hub shows no data except Orders' 'N open').",
+   "method": "GET",
+   "path": "/core/purchase-draft",
+   "query": {
+    "status": "PENDING",
+    "page": "1 (the portal omits it: default 1)",
+    "size": "1"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "fields": {
+     "pagination.totalElements": "pending drafts of the business, regardless of the tab's period or search."
+    }
+   },
+   "errors": [
+    "As purchaseDraftsList."
+   ],
+   "portalCalls": [
+    "portal: api/elements/purchaseDrafts.ts:3-6 (PENDING_PURCHASE_DRAFTS_COUNT_PATH = '/core/purchase-draft?status=PENDING&size=1'); app/(dashboard)/inventory/purchases/page.tsx:392-397, 466-470 (warning badge when > 0). Revalidated with every key under /core/purchase-draft after complete / discard (api/elements/purchaseDrafts.ts:8-18)."
+   ],
+   "server": [
+    "As purchaseDraftsList."
+   ],
+   "permission": "READ on /inventory/purchases.",
+   "app": "EXISTS: CountRequest('/core/purchase-draft', ListParams(filters: {status: 'PENDING'})). Invalidate after complete, discard and pull to refresh."
+  },
+  {
+   "id": "purchaseDraftDetail",
+   "use": "Load one draft for the Complete form (and to refresh the draft sheet).",
+   "method": "GET",
+   "path": "/core/purchase-draft/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Purchase draft retrieved successfully', data: PurchaseDraft} (core: voucher/purchase_draft/PurchaseDraftController.java:51-56). Returns COMPLETED drafts too (then voucherId / voucherNo are set)."
+   },
+   "errors": [
+    "404 'Purchase draft with identifier <id> not found or you don't have access to it' (discarded, deleted with its purchase, or another business) (core: voucher/purchase_draft/PurchaseDraftService.java:139-145, 251-254).",
+    "403 'You don't have access to any businesses' (PurchaseDraftService.java:235-241)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:260-265."
+   ],
+   "server": [
+    "core: voucher/purchase_draft/PurchaseDraftController.java:51-56",
+    "core: voucher/purchase_draft/PurchaseDraftService.java:139-145"
+   ],
+   "permission": "READ on /inventory/purchases (the form itself needs CREATE).",
+   "app": "MISSING: PurchaseDraftRequest(id). When it comes back COMPLETED, show 'This purchase was already completed as <voucherNo>' with a link to the purchase instead of the form (portal parity)."
+  },
+  {
+   "id": "purchaseDraftDiscard",
+   "use": "Draft sheet 'Discard' after the passcode (Canvas 4: 'Discard PD-12?' 'Its stock comes back out: …'; success toast 'Purchase discarded and stock reversed.'; refusal sheet 'Can't discard PD-12').",
+   "method": "DELETE",
+   "path": "/core/purchase-draft/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Purchase draft deleted successfully'} (no data) (core: voucher/purchase_draft/PurchaseDraftController.java:58-63).",
+    "effects": "Locks the draft, requires PENDING, takes every line's quantity back OUT of stock (refusing when it was sold), records 'Correction' movements, then soft-deletes the draft (core: voucher/purchase_draft/PurchaseDraftService.java:147-159, 426-458). All-or-nothing: on a refusal nothing changes."
+   },
+   "errors": [
+    "409 'Purchase draft PD-12 has already been completed as PUV-45 and can no longer be changed' (ensurePending, PurchaseDraftService.java:243-249): completed on another device meanwhile -> app ConflictException. The portal toasts the message and refetches the list and count (portal: components/purchases/purchase-drafts-table.tsx:102-112).",
+    "400 '<sold> of <item> from this delivery were already sold. Lower the quantity to at least <min>.' (ensureStockCovers, PurchaseDraftService.java:460-476; <sold> and <min> are plain numbers like '6'; <item> is 'Primus 72 cl', a variant's name, or 'Portion - Product'). This is Canvas 4's refusal state ('6 of 24 Primus 72 cl from this delivery were already sold, so its stock can't be taken back out. Complete it instead. Nothing was changed.'): the '24' comes from the draft row, the rest from the message; the server's own advice 'Lower the quantity' does not fit a discard.",
+    "404 'Purchase draft with identifier <id> not found or you don't have access to it' (already discarded).",
+    "403 'You don't have access to any businesses'."
+   ],
+   "portalCalls": [
+    "portal: components/purchases/purchase-drafts-table.tsx:68-78 (useDeleteData '/core/purchase-draft/{id}'), 80-113 (passcode -> DELETE; success toast 'Purchase discarded and stock reversed', refetch out-of-stock alerts; error toast message || 'Failed to discard purchase'), 178-198 (Discard button inside Authorizer 'delete')."
+   ],
+   "server": [
+    "core: voucher/purchase_draft/PurchaseDraftController.java:58-63",
+    "core: voucher/purchase_draft/PurchaseDraftService.java:147-159, 243-249, 426-476"
+   ],
+   "permission": "DELETE on /inventory/purchases + passcode.",
+   "app": "MISSING: DiscardPurchaseDraftRequest(id). Map ConflictException -> toast the message, drop the row, refresh list + count; BadRequestException whose message matches /^(\\S+) of (.+) from this delivery were already sold\\./ -> the canvas refusal sheet (fall back to the raw message)."
+  },
+  {
+   "id": "purchaseDraftUpsert",
+   "use": "NOT called by the portal or the app: the bars app records deliveries with it. Documented because it explains the 409s and the stock the Pending rows already moved.",
+   "method": "POST",
+   "path": "/core/purchase-draft",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "id": "uuid, required: 'Purchase draft ID is required' (core: voucher/purchase_draft/dto/PurchaseDraftRequest.java:19-20). Client-generated; re-posting the same id UPDATES the draft (upsert).",
+    "receivedDate": "'yyyy-MM-dd', optional: defaults to the business date (new) or keeps the old one; a future or untrusted night is silently replaced (PurchaseDraftService.java:100-106).",
+    "description": "string, optional.",
+    "items": "required non-empty: 'Add at least one product to the delivery' (PurchaseDraftRequest.java:26-28): [{id?, productId ('Product ID is required'), productVariantId?, quantity ('Quantity is required'), totalAmount ('Total amount is required'), updateProductUnitCost? (default false)}] (item/dto/PurchaseDraftItemRequest.java:13-29)."
+   },
+   "response": {
+    "envelope": "{message: 'Purchase draft saved successfully', data: PurchaseDraft} (PurchaseDraftController.java:30-36)."
+   },
+   "errors": [
+    "409 'Purchase draft with identifier <id> already exists' (id used by another business) / 'Purchase draft PD-12 has been deleted' / 'Purchase draft PD-12 has already been completed as PUV-45 and can no longer be changed' (PurchaseDraftService.java:83-93, 243-249).",
+    "400 line rules as purchaseComplete."
+   ],
+   "portalCalls": [
+    "None."
+   ],
+   "server": [
+    "core: voucher/purchase_draft/PurchaseDraftController.java:30-36",
+    "core: voucher/purchase_draft/PurchaseDraftService.java:78-120"
+   ],
+   "permission": "n/a (bars app).",
+   "app": "Not needed."
+  },
+  {
+   "id": "productSelection",
+   "use": "Purchase form 'Add product' picker (Canvas 4: 'Search name or code', rows with category and 'unit cost RWF …' or 'N variants') and the source of 'current unit cost'. Also the scan match list (see productByCode).",
+   "method": "GET",
+   "path": "/core/product/selection",
+   "query": {
+    "search": "optional: contains on product name or code (core: product/core/ProductRepository.java:246-257). The portal sends nothing and filters in its select box.",
+    "category / brand": "optional exact names (not used).",
+    "startDate / endDate": "optional, on createdOn (not used)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Products retrieved successfully', data: Product[], count, pagination} UNPAGED: every match at once (core: product/core/ProductController.java:132-151; product/core/service/ProductService.java:283-300).",
+    "selection": "Only the active business's non-deleted products that are NOT SERVICE or COMBO and have hasOpeningStock = true (ProductRepository.java:246-257). Each product's variants[] is limited to variants with opening stock (ProductService.java:335-358). No ORDER BY: sort on the phone (by name) if the canvas needs it.",
+    "fields": "For the form: id, name, code, category, type ('STANDARD'), unitCost (current cost of one unit, may be omitted), productUnit ('pc'), stockQuantity, hasVariants, variants[] {id, name, code, unitCost, stockQuantity, hasOpeningStock, stockControlType 'INDEPENDENT' | 'DERIVED_FROM_PARENT', conversionQuantity} (core: product/core/dto/ProductResponse.java:28-66; product/variant/dto/ProductVariantResponse.java:23-36)."
+   },
+   "errors": [
+    "401.",
+    "No active business: data []."
+   ],
+   "portalCalls": [
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:277-281 (GET /core/product/selection), 679-713 (options 'name (code)'; a product already on another row is hidden unless it has an unused INDEPENDENT variant), 734-838 (pick: plain -> one row with totalAmountPaid = unitCost; with variants -> GET /core/product/{id}?onlyVariantsWithOpeningStock=true; portion-priced (any DERIVED_FROM_PARENT variant) -> one row on the product itself, no variant; otherwise the variant modal with filterVariantsForStockMovement and already-used variants removed)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:132-151",
+    "core: product/core/service/ProductService.java:283-300, 335-375"
+   ],
+   "permission": "None on the server (the form needs CREATE / UPDATE on /inventory/purchases).",
+   "app": "MISSING (Products contract may add a shared Product model): ProductSelectionRequest. Rules for the picker: hide products already on a line unless an unused INDEPENDENT variant remains; portion-priced products ('Counted in full bottles' on Canvas 4) never open the variant picker; the variant picker lists INDEPENDENT variants only (filterVariantsForStockMovement keeps derived ones with conversionQuantity 1, but the portion branch runs first so they never show)."
+  },
+  {
+   "id": "productDetailForVariants",
+   "use": "Optional: the portal re-reads a product with its opening-stocked variants before showing the variant picker. The selection list already carries the same variants, so the app can skip this call.",
+   "method": "GET",
+   "path": "/core/product/{id}",
+   "query": {
+    "onlyVariantsWithOpeningStock": "'true' (STANDARD products only keep variants with opening stock) (core: product/core/ProductController.java:205-211; service/ProductService.java:416-430)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product retrieved successfully', data: Product} (fields as productSelection)."
+   },
+   "errors": [
+    "404 / 403 for an unknown or other-business product (see the Products contract).",
+    "Portal toast on failure: 'Failed to fetch product details' (AddPurchaseVoucherForm.tsx:140-151)."
+   ],
+   "portalCalls": [
+    "portal: utils/product.ts:1-11 getProductByIdUrl; components/forms/voucher/AddPurchaseVoucherForm.tsx:140-151, 763-766, 352-372 (edit: variant unit costs)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:205-211"
+   ],
+   "permission": "None.",
+   "app": "Optional. Prefer the selection row's variants."
+  },
+  {
+   "id": "productByCode",
+   "use": "Scan-to-add on the purchase form (Canvas 4 'Scan' button: 'Opens the camera to scan a barcode').",
+   "method": "GET",
+   "path": "/core/product",
+   "query": {
+    "search": "the scanned code",
+    "size": "1 (page 1)"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "Products page (see design/m3/contract.json products).",
+    "match": "The portal takes the rows and keeps the one whose code equals the scan, case-insensitive (portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:153-170), then adds it like a picked product (1006-1025)."
+   },
+   "errors": [
+    "No exact match: portal toast 'Product with code \"<code>\" not found' (AddPurchaseVoucherForm.tsx:1010-1012).",
+    "A product found here but missing from /core/product/selection (no opening stock, a service or a combo) is silently ignored by the portal (handleProductSelect returns when it isn't in the selection list, AddPurchaseVoucherForm.tsx:756-758)."
+   ],
+   "portalCalls": [
+    "portal: AddPurchaseVoucherForm.tsx:926-1004: a keyboard-wedge (USB/Bluetooth) scanner listener: printable keys typed outside fields within ~100 ms, ended by Enter, are treated as a scan. There is no camera scanner and no barcode endpoint."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:76-106; product/core/ProductRepository.java:18-23 (search = name or code contains)."
+   ],
+   "permission": "None.",
+   "app": "MISSING. Scans come from mobile_scanner (pubspec). What a scan can match: the product's own code (generated by the portal and printed on its labels; product.barcode is an image URL, not a value: core: product/core/service/ProductService.java:647-662). Recommended: match the scan locally against the already-loaded selection list (product.code, case-insensitive; optionally variants[].code), which also enforces the opening-stock gate, instead of the portal's size=1 search (see gotchas). Not found -> toast 'No product with code <code>' (portal wording 'Product with code \"<code>\" not found')."
+  },
+  {
+   "id": "paymentAccounts",
+   "use": "Purchase form 'Paid from' picker (Canvas 4 rows '1001 - Cash' / 'Cash and bank · balance RWF 420,000', and the balance under the field) and the supplier-return 'Payment mode' chips (where the refund goes).",
+   "method": "GET",
+   "path": "/core/ledger/accounts",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger retrieved successfully', data: Ledger[]} not paged (core: ledger/LedgerController.java:65-70).",
+    "selection": "The active business's non-deleted ledgers whose group's accountType is ACCOUNT_GROUP or BOTH and is not an inventory group (cash, bank, MoMo, deposits, and BOTH groups such as Sundry Creditors / Debtors) (core: ledger/LedgerService.java:112-128; ledger/LedgerRepository.java:88-93). NOT limited to the user's allowed ledgers (unlike sales-accounts). No fixed order.",
+    "fields": "The Ledger entity: id, ledgerName, ledgerCode, ledgerGroup {id, name, type, category, accountType, isInventoryGroup, …}, balance (computed for EVERY ledger on each call), systemGenerated, business {…}, BaseEntity audit fields (createdOn as 'yyyy-MM-dd HH:mm:ss') (core: ledger/Ledger.java:25-50; ledger/group/LedgerGroup.java:22-41). Read id, ledgerName, ledgerCode, ledgerGroup.name, balance."
+   },
+   "errors": [
+    "401.",
+    "No active business: data []."
+   ],
+   "portalCalls": [
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:283-287, 1287-1345: option label '<ledgerCode> - <ledgerName> | <ledgerGroup.name>', selected value '<ledgerCode> - <ledgerName>', message under the field 'Current balance: <currency> <balance.toLocaleString()>' green when > 0 else red.",
+    "portal: components/forms/shop/AddPurchaseReturnForm.tsx:146-154, 739-790 (return payment mode buttons: value id, label ledgerName)."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:65-70",
+    "core: ledger/LedgerService.java:112-128"
+   ],
+   "permission": "None.",
+   "app": "MISSING (Finance M5 will also need ledger lists; one Ledger model). Load once per picker opening."
+  },
+  {
+   "id": "suppliersForPickers",
+   "use": "Purchase form 'Supplier' picker (Canvas 4 rows name + phone, 'New supplier' at the end) and the Purchases filter's Supplier options.",
+   "method": "GET",
+   "path": "/core/supplier",
+   "query": {
+    "none": "no page or size -> every supplier of the business, unpaged, in NO fixed order (core: supplier/SupplierService.java:52-61; SupplierRepository.java:61-71)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Suppliers retrieved successfully', data: Supplier[], count, pagination} (fields as suppliersList)."
+   },
+   "errors": [
+    "401.",
+    "No active business: data []."
+   ],
+   "portalCalls": [
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:289-293, 1254-1285 (select value id, label name; '+' opens AddSupplierForm and selects the new supplier's id on success, 1196-1203)",
+    "portal: app/(dashboard)/inventory/purchases/page.tsx:131, 315-320 (filter value = name)."
+   ],
+   "server": [
+    "core: supplier/SupplierController.java:41-59",
+    "core: supplier/SupplierService.java:44-73"
+   ],
+   "permission": "None on the server.",
+   "app": "MISSING: SuppliersAllRequest; sort by name on the phone; filter the picker by name / phone locally."
+  },
+  {
+   "id": "fileUpload",
+   "use": "Purchase form 'Attachments' (camera, photos, files; 2 MB each).",
+   "method": "POST",
+   "path": "/storage/upload",
+   "query": "none",
+   "headers": "Authorization, Content-Type: multipart/form-data",
+   "body": {
+    "file": "multipart field 'file'."
+   },
+   "response": {
+    "envelope": "{data: {fileUrl}} -> send as attachments[].attachmentUrl (design/m1/contract.json logo upload)."
+   },
+   "errors": [
+    "Portal toast 'File upload failed' and the file is dropped from the request (AddPurchaseVoucherForm.tsx:506-518, 1041-1044)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/voucher/AddPurchaseVoucherForm.tsx:506-528: react-dropzone maxSize 2,000,000 bytes, any type; a rejected file toasts 'File size must be less than 2 MB'. Files upload one by one at submit time, before the purchase POST (1039-1044)."
+   ],
+   "server": [
+    "storage service (not in the local repos)."
+   ],
+   "permission": "None.",
+   "app": "EXISTS: features/auth/data/onboarding_requests.dart:123-139 UploadFileRequest (multipart 'file' -> data.fileUrl). Enforce 2,000,000 bytes on the phone before upload (Canvas 4 error toast 'File size must be less than 2 MB.')."
+  },
+  {
+   "id": "newAccountInline",
+   "use": "Purchase form Paid from picker 'New account' (Canvas 4). Cross-reference only: the ledger contract belongs to M5 Finance.",
+   "method": "POST",
+   "path": "/core/ledger",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "ledgerName": "string, @NotBlank 'Ledger name is required'",
+    "ledgerGroupId": "uuid, @NotNull 'Ledger group ID is required' (core: ledger/LedgerRequest.java). Group options: GET /core/ledger-group/account (core: ledger/group/LedgerGroupController.java:41-46)."
+   },
+   "response": {
+    "envelope": "{data: Ledger}; the portal selects data.id as accountId (portal: components/forms/shop/AddLedgerForm.tsx:68, 98-99; AddPurchaseVoucherForm.tsx:1185-1194)."
+   },
+   "errors": [
+    "See the M5 contract."
+   ],
+   "portalCalls": [
+    "portal: AddPurchaseVoucherForm.tsx:1185-1194 (AddLedgerForm with ledgerGroupUrl '/core/ledger-group/account')."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:32-37"
+   ],
+   "permission": "The portal does not gate the '+'. Recommended: CREATE on /finance/financial-accounts (the page that creates accounts).",
+   "app": "Build with M5's account sheet, or hide 'New account' in M4 until it exists (open question)."
+  },
+  {
+   "id": "suppliersList",
+   "use": "Suppliers screen (from the Purchases top bar): search, rows 'name' + 'phone · TIN …', infinite scroll, tap -> details sheet.",
+   "method": "GET",
+   "path": "/core/supplier",
+   "query": {
+    "page / size": "BOTH required to page (1-based). Missing either -> every row unpaged.",
+    "search": "optional, not trimmed. Paged: case-insensitive contains on name, phone, email, tin (core: supplier/SupplierRepository.java:49-59). Unpaged: name, phone, tin only (no email) (61-71).",
+    "startDate / endDate": "optional 'yyyy-MM-dd' on createdOn (the controller turns them into the business-timezone day bounds); ignored unless BOTH are sent (SupplierController.java:51-52; SupplierRepository.java:50). Portal 'Filter by date'; Canvas 4 leaves it out.",
+    "businessName": "optional contains filter on the business name (ignored by the app).",
+    "rules": [
+     "Paged order: createdOn DESC (PaginationUtils). Unpaged: no ORDER BY.",
+     "No active business: an empty page."
+    ]
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Suppliers retrieved successfully', data: Supplier[], count, pagination} (core: supplier/SupplierController.java:41-59).",
+    "fields": {
+     "id": "uuid",
+     "name": "string, always.",
+     "phone": "string, always (as typed on save; the portal strips spaces and hyphens).",
+     "email": "string, omitted when null; can be '' (empty strings are stored).",
+     "address": "string, omitted when null.",
+     "tin": "string, omitted when null.",
+     "business": "business name. Not shown.",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' wall-clock time in the caller's JWT timezone (UTC when the token has no claim). Not shown."
+    },
+    "portalReads": [
+     "portal: app/(dashboard)/inventory/purchases/suppliers/page.tsx:72-96: Name, Phone, TIN number, Email, Address ('-' when empty), actions Edit (UPDATE) / Delete (DELETE), activity logs (table 'supplier')."
+    ]
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1 or malformed dates."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/suppliers/page.tsx:148-175 (DataTable baseUrl '/core/supplier', enablePagination, enableSearch, dateRange filter, showActivityLogs 'supplier', no export)."
+   ],
+   "server": [
+    "core: supplier/SupplierController.java:41-59",
+    "core: supplier/SupplierService.java:44-73",
+    "core: supplier/SupplierRepository.java:49-71",
+    "core: supplier/dto/SupplierResponse.java:19-43"
+   ],
+   "permission": "READ on /inventory/purchases (the suppliers route translates to it; portal: suppliers/page.tsx:148 Authorizer 'read'). The Purchases page's Suppliers button has no extra gate (purchases/page.tsx:432-442).",
+   "app": "MISSING: SuppliersRequest (paged, search), Supplier model. Canvas 4 sorts nothing explicitly: keep API order (newest first) for the paged screen."
+  },
+  {
+   "id": "supplierDetail",
+   "use": "The portal reads one supplier to prefill its edit form. Canvas 4's details sheet can use the row.",
+   "method": "GET",
+   "path": "/core/supplier/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Supplier retrieved successfully', data: Supplier} (core: supplier/SupplierController.java:61-66)."
+   },
+   "errors": [
+    "404 'Supplier with identifier <id> does not exist in our system' (deleted too) (core: supplier/SupplierService.java:80-84).",
+    "403 'You don't have access to this supplier' (SupplierService.java:86-90)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddSupplierForm.tsx:53-57, 79-87."
+   ],
+   "server": [
+    "core: supplier/SupplierController.java:61-66",
+    "core: supplier/SupplierService.java:80-93"
+   ],
+   "permission": "READ on /inventory/purchases.",
+   "app": "Optional."
+  },
+  {
+   "id": "supplierCreate",
+   "use": "Suppliers '+' -> 'Add supplier' sheet, and the purchase form's Supplier picker 'New supplier' (the new supplier is then selected).",
+   "method": "POST",
+   "path": "/core/supplier",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required: @NotBlank 'Name is required' (core: supplier/dto/SupplierRequest.java:10-11). Not trimmed by the server; DB VARCHAR(255). Portal zod: min 1 'Name is required' (portal: components/forms/shop/AddSupplierForm.tsx:21-22).",
+    "phone": "string, required: @NotBlank 'Phone is required' (SupplierRequest.java:13-14). DB VARCHAR(20) NOT NULL (core: src/main/resources/db/migration/V1__initial_db_migration.sql:343-360): a longer value is a 500 with the database's message. NOT unique (two suppliers may share a phone). Portal: required 'Phone number is required', regex /^[+]?[\\d\\s-]+$/ 'Phone number can only contain digits, +, spaces, and hyphens', sent with spaces and hyphens removed and no country code (defaultCountryCode is '') (portal: utils/phone.ts:9-21, 28-30, 43; AddSupplierForm.tsx:89-94). Canvas 4: 'Phone is required.' / 'Enter a phone number with digits only, like 0788 123 456.', spaces and hyphens removed on save.",
+    "email": "string, optional: @Email 'Email should be valid' (SupplierRequest.java:16-17); '' passes and is stored as ''. The portal does not validate it (AddSupplierForm.tsx:24). No uniqueness in the database (the entity's unique=true is not in the Flyway schema; ddl-auto validate).",
+    "address": "string, optional.",
+    "tin": "string, optional (free text; Canvas 4 'TIN number · optional', numeric keyboard)."
+   },
+   "response": {
+    "envelope": "{message: 'Supplier created successfully', data: Supplier} (core: supplier/SupplierController.java:34-39). Portal toast 'Supplier created successfully!'; Canvas 4 'Supplier created successfully.'"
+   },
+   "errors": [
+    "400 'Name is required' / 'Phone is required' / 'Email should be valid' (first @Valid message).",
+    "404 'No active business found'.",
+    "500 for a phone longer than 20 characters or a name/address/tin/email longer than 255 (DB constraint, raw message). Validate lengths on the phone."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddSupplierForm.tsx:59-65, 96-120 (success: toast, onSuccess(created id), close; server error under the form via FormError, 210-219)."
+   ],
+   "server": [
+    "core: supplier/SupplierController.java:34-39",
+    "core: supplier/SupplierService.java:29-42"
+   ],
+   "permission": "CREATE on /inventory/purchases (portal: DataTable add button permission 'create', components/table/data-table.tsx:653-660). The purchase form's inline '+' is not gated in the portal; the form itself needs CREATE / UPDATE.",
+   "app": "MISSING: CreateSupplierRequest. No idempotency (no client id): disable Save while saving."
+  },
+  {
+   "id": "supplierUpdate",
+   "use": "Supplier details sheet 'Edit' -> 'Update supplier' sheet.",
+   "method": "PUT",
+   "path": "/core/supplier/{id}",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "same as supplierCreate": "Every field is REPLACED: an omitted optional field is cleared (core: supplier/SupplierService.java:111-115). Send all five."
+   },
+   "response": {
+    "envelope": "{message: 'Supplier updated successfully', data: Supplier} (core: supplier/SupplierController.java:68-75). Portal toast 'Supplier updated successfully!'."
+   },
+   "errors": [
+    "400 as create.",
+    "404 'Supplier with identifier <id> does not exist in our system' / 403 'You don't have access to this supplier' (also when the supplier belongs to a business that is not the ACTIVE one, SupplierService.java:106-109)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddSupplierForm.tsx:67-77, 96-120; suppliers/page.tsx:106-118 (Edit button permission 'update')."
+   ],
+   "server": [
+    "core: supplier/SupplierController.java:68-75",
+    "core: supplier/SupplierService.java:103-118"
+   ],
+   "permission": "UPDATE on /inventory/purchases.",
+   "app": "MISSING: UpdateSupplierRequest. Purchases keep their old partyName until edited (see gotchas)."
+  },
+  {
+   "id": "supplierDelete",
+   "use": "Supplier details sheet 'Delete' after the passcode (Canvas 4 toast 'Deleted <name>.').",
+   "method": "DELETE",
+   "path": "/core/supplier/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Supplier deleted successfully'} (core: supplier/SupplierController.java:77-82). Portal toast 'Supplier deleted successfully'.",
+    "effect": "SOFT delete (core: supplier/Supplier.java:22). No check for purchases: they keep partyName, the Supplier filter can still match them by name (the join ignores is_deleted), but EDITING such a purchase fails with 404 until another supplier is picked."
+   },
+   "errors": [
+    "404 / 403 from getById."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/suppliers/page.tsx:27-55 (passcode -> DELETE; toast success or error.message), 119-131 (Delete button permission 'delete')."
+   ],
+   "server": [
+    "core: supplier/SupplierController.java:77-82",
+    "core: supplier/SupplierService.java:120-123"
+   ],
+   "permission": "DELETE on /inventory/purchases + passcode.",
+   "app": "MISSING: DeleteSupplierRequest."
+  },
+  {
+   "id": "supplierReturnsList",
+   "use": "Supplier returns screen (hub row 'Supplier returns'): period button, search, rows, tap -> details sheet; top bar return-window button and '+'.",
+   "method": "GET",
+   "path": "/core/stock-return/purchase-return",
+   "query": {
+    "search": "optional, not trimmed: case-insensitive contains on notes ONLY (core: stock/returns/StockReturnRepository.java:36). Returns without notes never match a search. Canvas 4 Specs: 'search notes (the only field the API searches)'.",
+    "startDate / endDate": "optional 'yyyy-MM-dd', inclusive, on returnDate (StockReturnRepository.java:33-34). Portal day buttons All (default), Today, Yesterday, This week, This month + a date range (portal: app/(dashboard)/inventory/supplier-returns/page.tsx:108, 249-260, 315-360).",
+    "page / size": "defaults 1 / 10.",
+    "rules": [
+     "Category PURCHASE_RETURN only; not deleted.",
+     "Order: createdOn DESC (StockReturnRepository.java:37-38).",
+     "No active business: an empty page (core: stock/returns/StockReturnService.java:393-414)."
+    ]
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock returns retrieved successfully', data: StockReturn[], count, pagination} (core: stock/returns/StockReturnController.java:103-114). No metadata.",
+    "fields": {
+     "id": "uuid",
+     "date": "'yyyy-MM-dd', always: the business date when the return was made (returnDate = current business date at creation, core: stock/returns/StockReturnService.java:121). Canvas 'Fri 27/11'.",
+     "referenceVoucherNo": "string, omitted when the return was made without a purchase (never from the portal): the purchase number. Canvas row title 'Return for PUV-43', detail 'Reference purchase no.'.",
+     "referenceVoucherId": "uuid, omitted likewise.",
+     "category": "'PURCHASE_RETURN'.",
+     "totalAmount": "number, always: sum of items[].totalPrice (core: stock/returns/dto/StockReturnResponse.java:50-52). Canvas row total and 'Total return amount'.",
+     "notes": "string, omitted when null. Canvas 'Notes' ('None' when absent); the only searchable field.",
+     "paymentMethodId / paymentMethod": "uuid / ledgerName of the account the refund went to; omitted when none. Not shown on the portal or Canvas 4.",
+     "business": "business name. Not shown.",
+     "status": "'APPROVED' for every supplier return (they are auto-approved, core: stock/returns/StockReturnController.java:50-57). 'PENDING' | 'REJECTED' exist only for sale returns. Not shown.",
+     "approvedBy / approvedOn / approvedByFullName": "set on approval (approvedOn is ISO-8601 UTC, not the TZ format). Not shown.",
+     "rejectedBy / rejectedOn / rejectedByFullName / rejectReason": "omitted (supplier returns are never rejected).",
+     "requestedByFullName": "string, omitted when null: who made the return. Canvas row 'by Aimable Nkurunziza' and detail 'Creator' (portal column 'Creator').",
+     "items[]": "always for list/detail rows: {id, name (product; an INDEPENDENT variant's name; 'Portion - Product' for a derived variant), quantity, unit? ('pc'), unitPrice (the purchase line's unit cost), totalPrice (quantity x unitPrice), isDamaged (false), originalVoucherItemId?} (core: stock/returns/dto/StockReturnResponse.java:78-107; item/dto/StockReturnItemResponse.java:14-24). No fixed item order.",
+     "createdOn": "NOT returned (StockReturnResponse has no createdOn)."
+    },
+    "portalReads": [
+     "Columns: Date, Purchase No (referenceVoucherNo || '-'), Returned Items (chips 'qty unit x name = totalPrice', two then '+N more'), Total return amount (totalAmount), Creator (requestedByFullName || '-'), actions eye (details) and delete (DELETE) (portal: app/(dashboard)/inventory/supplier-returns/page.tsx:173-247).",
+     "Canvas 4 row: title 'Return for <referenceVoucherNo>', total, meta '<date> · by <requestedByFullName>', items 'q unit × name' joined ', '. Empty: 'No returns in this period' / 'Goods sent back to a supplier show here.'"
+    ]
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1 or malformed dates."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/supplier-returns/page.tsx:289-309 (DataTable baseUrl '/core/stock-return/purchase-return', add button -> /inventory/supplier-returns/new, filters, enableSearch, extraQueryParams {_refresh} (an ignored cache-buster), no export, no activity logs)."
+   ],
+   "server": [
+    "core: stock/returns/StockReturnController.java:103-114",
+    "core: stock/returns/StockReturnService.java:393-414",
+    "core: stock/returns/StockReturnRepository.java:31-44"
+   ],
+   "permission": "READ on /inventory/supplier-returns (portal: supplier-returns/page.tsx:273 Authorizer 'read').",
+   "app": "MISSING: SupplierReturnsRequest, StockReturn / StockReturnItem models, PagedController."
+  },
+  {
+   "id": "supplierReturnDetail",
+   "use": "Details sheet (Canvas 4: Date, Reference purchase no., Total return amount, Notes, Creator; Return items; Delete return). The list row already holds everything; the portal re-reads by id.",
+   "method": "GET",
+   "path": "/core/stock-return/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock return retrieved successfully', data: StockReturn} (core: stock/returns/StockReturnController.java:76-81). Same shape as a list row."
+   },
+   "errors": [
+    "404 'Stock return with identifier <id> does not exist in our system' (deleted too) (core: stock/returns/StockReturnService.java:378-382).",
+    "403 \"You don't have access to this stock return\" (StockReturnService.java:384-388)."
+   ],
+   "portalCalls": [
+    "portal: components/adjustments/SupplierReturnDetailView.tsx:89-190: rows Date, Reference purchase no, Total return amount (totalAmount, else the sum of item totals), Notes (hidden when empty), Creator; items table Name, Quantity ('q unit'), Unit Price, Total price."
+   ],
+   "server": [
+    "core: stock/returns/StockReturnController.java:76-81",
+    "core: stock/returns/StockReturnService.java:378-391"
+   ],
+   "permission": "READ on /inventory/supplier-returns.",
+   "app": "Optional (seed from the row)."
+  },
+  {
+   "id": "returnLookup",
+   "use": "New return step 1 'Find the purchase receipt': type the purchase number (or come from a purchase's ⋯ Return to supplier with its number) -> purchase card (Purchase no., Purchase date, Supplier, Total amount), 'Ineligible for return' when the window has passed, items with Purchased / Returned / Available.",
+   "method": "GET",
+   "path": "/core/stock-return/voucher-no/{voucherNo}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Voucher retrieved successfully', data: VoucherReturn} (core: stock/returns/StockReturnController.java:83-88).",
+    "fields": {
+     "id": "uuid of the purchase -> request voucherId.",
+     "no / date / partyName / ledger / account / amount / discount / currency / type / preview? / business / description? / creator? / status? / createdOn": "as purchaseDetail (core: stock/returns/dto/VoucherReturnResponse.java:23-45). type tells what was found: it can be ANY voucher type (see rules). unpaidAmount: the entity column, normally omitted for purchases.",
+     "returnWindowExpired": "boolean, always: current business date > date + returnWindowDays (core: stock/returns/StockReturnService.java:443-447).",
+     "items[]": "always (possibly []): {id (voucher item id -> voucherItemId), name, code, productId, productType ('STANDARD' / 'SERVICE' / 'COMBO'), productVariantId?, variantName?, quantity (purchased), returnedQuantity (always; non-rejected, non-deleted returns), unit?, unitPrice (unit cost), unitDiscount (0.00 for purchases), unitCost, margin (never show), totalPrice ((unitPrice - unitDiscount) x quantity), currency, description?, isCombo, parentId?, comboSequence?} (core: stock/returns/dto/ReturnItemResponse.java:16-37; StockReturnService.java:449-482)."
+    },
+    "rules": [
+     "Exact number, case-insensitive (LOWER(voucherNo) = LOWER(:no)), NOT trimmed: trim on the phone; URL-encode the path segment (core: voucher/VoucherRepository.java:216-217; portal: components/forms/shop/AddPurchaseReturnForm.tsx:184, 198-200).",
+     "Only the ACTIVE business's vouchers (core: voucher/VoucherService.java:775-785).",
+     "Any voucher type is returned (a sale 'SV-12', a payment 'PV-3' with no items). The portal does not check; submitting then fails with 400 'Purchase return must reference a PURCHASE voucher'. The app should treat type != 'PURCHASE' as not found.",
+     "Available = quantity - returnedQuantity; a line is not selectable when Available <= 0 ('Fully returned') or productType == 'SERVICE' ('Service — not returnable') (portal: AddPurchaseReturnForm.tsx:223-255, 646-660).",
+     "Window end date for the banner = date + returnWindowDays (days from returnWindowGet; 7 when it 404s). Canvas 4: 'The 7-day return window for this purchase ended on Thu 26/11.'"
+    ]
+   },
+   "errors": [
+    "404 'Voucher with number <no> does not exist in our system' (core: voucher/VoucherService.java:781-784). Portal: shows the server message under the field, else 'Purchase not found. Please check the number and try again.' (AddPurchaseReturnForm.tsx:204-214). Canvas 4: 'Purchase not found. Check the number and try again.'",
+    "404 'No active business found'.",
+    "Empty field: portal toast 'Please enter a Purchase Number' (AddPurchaseReturnForm.tsx:185-188); Canvas 4 'Enter a purchase number.'"
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPurchaseReturnForm.tsx:183-217 (handleSearch, resets the selection and payment mode on every search), 463-497 (Ineligible banner: 'items must be returned within <days> days. Since the return window for this purchase expired on <date + days>, the system cannot process this request.'), 499-545 (purchase card)."
+   ],
+   "server": [
+    "core: stock/returns/StockReturnController.java:83-88",
+    "core: stock/returns/StockReturnService.java:440-505",
+    "core: voucher/VoucherService.java:775-785"
+   ],
+   "permission": "CREATE on /inventory/supplier-returns (it is part of the new-return page, portal: app/(dashboard)/inventory/supplier-returns/new/page.tsx:26).",
+   "app": "MISSING: ReturnLookupRequest(no)."
+  },
+  {
+   "id": "supplierReturnCreate",
+   "use": "New return 'Return RWF 26,000 to <supplier>' / 'Submit supplier return' (Canvas 4 toast 'Supplier return submitted. Stock went down by N pc.').",
+   "method": "POST",
+   "path": "/core/stock-return/purchase-return",
+   "query": "none (no autoApprove parameter: supplier returns are always approved at once)",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "voucherId": "uuid, optional on the server but always sent: the looked-up purchase's id. Unknown -> 404 'Reference voucher not found' (core: stock/returns/StockReturnService.java:101-106). Not a PURCHASE -> 400 'Purchase return must reference a PURCHASE voucher' (StockReturnService.java:512-514). Window passed -> 400 'Return window of 7 days has expired.' (StockReturnService.java:520-524).",
+    "paymentMethodId": "uuid, required in practice: the account the supplier's refund goes into (Canvas 4 'Payment mode · Where the supplier’s refund goes.'). Must be a non-deleted ledger of the active business, else 400 'Payment method not found for the active business' (StockReturnService.java:108-113). Missing while the return is worth > 0 -> 400 'Payment method is required for this settlement' (StockReturnService.java:266-296, 313-317), because a purchase's own unpaidAmount column is normally null so the whole value is refunded. The portal shows the chips when returnCost > (unpaidAmount ?? 0) (portal: utils/checkers.ts:62-83; AddPurchaseReturnForm.tsx:336-352, 390-399): i.e. always for a non-zero return. Options: GET /core/ledger/accounts.",
+    "notes": "string, optional; the portal sends notes.trim() or omits it (AddPurchaseReturnForm.tsx:357).",
+    "items": "required non-empty: @NotEmpty 'At least one item is required' (core: stock/returns/dto/StockReturnRequest.java:20-22).",
+    "items[].voucherItemId": "uuid: the lookup item's id. Unknown -> 404 'Original voucher item not found' (StockReturnService.java:554-555).",
+    "items[].productId": "uuid, required: 'Product ID is required' (core: stock/returns/item/dto/StockReturnItemRequest.java:15-16). SERVICE -> 400 'Return not allowed for SERVICE products'.",
+    "items[].productVariantId": "uuid, only when the lookup item has one; must belong to productId (400 'Product variant <id> does not belong to product <id>', core: product/variant/ProductVariantService.java:139-156).",
+    "items[].quantity": "number, required: 'Quantity is required', @DecimalMin 0.01 'Quantity must be greater than 0' (StockReturnItemRequest.java:20-22). Cumulative per voucher item (earlier returns + this request) must not exceed the purchased quantity: 400 'Total returned quantity (3.00) for product <product name> exceeds original quantity in voucher (2.00)' (StockReturnService.java:574-588). Portal: whole-number stepper from 1 up to Available (AddPurchaseReturnForm.tsx:74, 264-286).",
+    "items[].unitPrice": "number, optional. If sent it must EQUAL the voucher item's unit price, else 400 'Unit price 1050.00 for product <name> does not match the effective unit price 1033.33' (StockReturnService.java:557-572). Omitted (or 0) -> the server uses the voucher item's unit price (628-645). The portal sends the lookup's unitPrice (AddPurchaseReturnForm.tsx:358-366). Recommended: omit it.",
+    "items[].isDamaged": "ignored for supplier returns (StockReturnService.java:609-612)."
+   },
+   "response": {
+    "envelope": "{message: 'Purchase return created successfully', data: StockReturn} (status APPROVED) (core: stock/returns/StockReturnController.java:50-57).",
+    "effects": [
+     "Stock goes OUT for every line (plain and derived-variant products: the product's stock; INDEPENDENT variants: the variant's) (StockReturnService.java:674-786).",
+     "Settlement: a RECEIPT voucher ('RV-<n>') debiting the payment account and crediting Inventory, description 'Purchase Return refund Ref: <returnId>' (StockReturnService.java:283-295). It shows up under Finance > Payments received. The part that reduces an unpaid purchase balance (rare) becomes a PAYMENT voucher instead (271-281).",
+     "The purchase's items[].returnedQuantity and its Returned / Partially returned chips update."
+    ]
+   },
+   "errors": [
+    "400 \"Insufficient stock for product '<name>'. Current stock: 1, Requested: 2\" (StockReturnService.java:736-750) / \"Insufficient stock for variant '<name>'. Current stock: …, Requested: …\" (ProductVariantService.java:317-321): what was bought was partly sold, so it can't be sent back. Show the server message.",
+    "400 'Return window of <days> days has expired.' (the window passed between lookup and submit).",
+    "400 'Purchase return must reference a PURCHASE voucher' / 'Payment method is required for this settlement' / 'Payment method not found for the active business' / 'Return not allowed for SERVICE products' / the quantity and unit-price messages above / 'At least one item is required' / 'Quantity must be greater than 0'.",
+    "404 'Reference voucher not found' / 'Original voucher item not found' / 'Product with identifier <id> does not exist'.",
+    "403 \"You don't have access to product with ID <id>\".",
+    "409 'Voucher <no> was charged to an employee. Revert the charge first.' (shared guard; sale returns only in practice).",
+    "500 '<ledger> ledger not found' (Inventory) for a broken chart of accounts."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPurchaseReturnForm.tsx:156-181 (useAddData; success toast 'Supplier return submitted successfully', refetch out-of-stock alerts, back to the list; error toast message), 318-370 (submit checks: 'Please search for a purchase first', 'Return window has expired for this purchase', 'Please select at least one item to return', 'Please select a payment method').",
+    "Canvas 4 inline errors: 'Select at least one item to return.', 'Select a payment method.'"
+   ],
+   "server": [
+    "core: stock/returns/StockReturnController.java:50-57",
+    "core: stock/returns/StockReturnService.java:93-172, 243-297, 507-645, 674-786"
+   ],
+   "permission": "CREATE on /inventory/supplier-returns (portal: DataTable add button + new/page.tsx:26 Authorizer 'create'). Also gates the purchase details ⋯ 'Return to supplier'.",
+   "app": "MISSING: CreateSupplierReturnRequest. No idempotency key: disable the CTA while saving."
+  },
+  {
+   "id": "supplierReturnDelete",
+   "use": "Details sheet 'Delete return' after the passcode (Canvas 4: 'Delete this return?' 'The … go back into stock. Enter your passcode to delete.'; toast 'Supplier return deleted. Its items are back in stock.').",
+   "method": "DELETE",
+   "path": "/core/stock-return/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock return deleted successfully'} (core: stock/returns/StockReturnController.java:116-121).",
+    "effects": "Puts every line back IN stock (no failure possible for supplier returns), deletes the refund receipt / payment vouchers made for it, its inventory records, then soft-deletes the return and its items (cascade) so the purchase's returnedQuantity drops back (core: stock/returns/StockReturnService.java:421-438; StockReturn.java:92-94). No window or status check."
+   },
+   "errors": [
+    "404 'Stock return with identifier <id> does not exist in our system' / 403 \"You don't have access to this stock return\"."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/supplier-returns/page.tsx:117-156 (passcode -> DELETE; toast 'Supplier return deleted successfully' or error.message; refetch out-of-stock alerts), 229-242 (Authorizer 'delete')."
+   ],
+   "server": [
+    "core: stock/returns/StockReturnController.java:116-121",
+    "core: stock/returns/StockReturnService.java:421-438"
+   ],
+   "permission": "DELETE on /inventory/supplier-returns + passcode.",
+   "app": "MISSING: DeleteSupplierReturnRequest. The endpoint also deletes SALE returns: only call it with ids from the purchase-return list."
+  },
+  {
+   "id": "returnWindowGet",
+   "use": "The return-window sheet's current value (Canvas 4 'Return window days', stepper) and the 'N-day' figure in the Ineligible banner.",
+   "method": "GET",
+   "path": "/core/configuration/return-window",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Return window configuration retrieved successfully', data: {id, businessId, returnWindowDays (integer >= 1), createdBy (uuid string)?, createdOn (ISO-8601 UTC)?, lastUpdatedBy?, lastUpdatedOn?}} (core: configuration/return_window/ReturnWindowConfigurationController.java:28-33; dto/ReturnWindowConfigurationResponse.java:14-22).",
+    "default": "A business that never saved one has NO row: GET is 404, while every return check uses 7 days (core: configuration/return_window/ReturnWindowConfigurationService.java:22-26, 42-49)."
+   },
+   "errors": [
+    "404 'Return window configuration not found for this business' (never set): treat as 7 days, not as an error."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/supplier-returns/return-window/page.tsx:14-16 (DataChecker: a 404 shows the error and HIDES the update form, so the portal can't set the window the first time; Canvas 4 Specs 'Flow: the return window can be set the first time').",
+    "portal: components/forms/shop/AddPurchaseReturnForm.tsx:139-144 (days for the Ineligible banner, '—' when missing)."
+   ],
+   "server": [
+    "core: configuration/return_window/ReturnWindowConfigurationController.java:28-33",
+    "core: configuration/return_window/ReturnWindowConfigurationService.java:22-26, 42-49"
+   ],
+   "permission": "READ on /inventory/supplier-returns (the return-window route translates to it).",
+   "app": "MISSING: ReturnWindowRequest; map NotFoundException -> 7."
+  },
+  {
+   "id": "returnWindowSave",
+   "use": "Return-window sheet 'Update return window' (Canvas 4 toast 'Return window set to N days.'). The same setting covers client (sale) returns.",
+   "method": "POST",
+   "path": "/core/configuration/return-window",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "returnWindowDays": "integer, required: @NotNull 'Return window days is required', @Min(1) 'Return window days must be at least 1' (core: configuration/return_window/dto/ReturnWindowConfigurationRequest.java:10-14). Creates the row the first time, updates it after (upsert). Portal zod: 'Return window days is required.', 'Must be a whole number.', 'Must be at least 1 day.' (portal: components/forms/shop/UpdateReturnWindowConfigurationForm.tsx:15-22). No maximum."
+   },
+   "response": {
+    "envelope": "{message: 'Return window configuration saved successfully', data: ReturnWindowConfiguration} (core: ReturnWindowConfigurationController.java:21-26). Portal toast 'Return window configuration updated successfully'."
+   },
+   "errors": [
+    "400 as above.",
+    "404 'No active business found'."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/UpdateReturnWindowConfigurationForm.tsx:40-67 (useAddData POST; FormError with the server message)."
+   ],
+   "server": [
+    "core: configuration/return_window/ReturnWindowConfigurationController.java:21-26",
+    "core: configuration/return_window/ReturnWindowConfigurationService.java:28-40"
+   ],
+   "permission": "The portal gates nothing beyond READ on the page (no Authorizer on return-window/page.tsx, no permission on the button). See openQuestions (recommended UPDATE on /inventory/supplier-returns).",
+   "app": "MISSING: SaveReturnWindowRequest. Invalidate returnWindowGet; lookups made afterwards use the new value."
+  },
+  {
+   "id": "activityLog",
+   "use": "Purchase details ⋯ 'Activity' (Canvas 4: 'Opens who changed PUV-43 and when'). Shared with Products; full contract wherever the shared activity sheet is specified.",
+   "method": "GET",
+   "path": "/audit/activity-log/table/voucher/record/{purchaseId}",
+   "query": {
+    "page / size / filters": "as the portal's ActivityLogsComponent builds them (portal: components/activity-logs/ActivityLogsComponent.tsx:160-212)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message, data: [{id, serviceName, recordId, operationTime, operationType 'CREATE' | 'UPDATE' | 'DELETE', userName, userEmail, changes {}, description, relatedActivities[]…}], count, pagination, statistics} (portal: ActivityLogsComponent.tsx:62-104). Audit service source is not in the local repos."
+   },
+   "errors": [
+    "As the audit service returns."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/purchases/page.tsx:364-365 (showActivityLogs, activityLogsTableName 'voucher'); suppliers/page.tsx:161-162 ('supplier'); components/table/data-table.tsx:318-375, 566-575 (button inside Authorizer 'view_activity_logs')."
+   ],
+   "server": [
+    "audit service (not local)."
+   ],
+   "permission": "VIEW_ACTIVITY_LOGS on /inventory/purchases. Canvas 4 offers it on purchases only (not on suppliers or returns).",
+   "app": "MISSING (shared with Products' ⋯ Activity)."
+  },
+  {
+   "id": "routeScopes",
+   "use": "Gate the hub rows, routes and every action below.",
+   "method": "GET",
+   "path": "/access/resource/alias/scopes",
+   "query": {
+    "alias": "'/inventory/purchases' or '/inventory/supplier-returns' (also '/finance/financial-accounts' if 'New account' is built)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message, data: string[]} — see design/m2/contract.json routeScopes."
+   },
+   "scopesUsed": {
+    "/inventory/purchases": [
+     "READ: the hub's Purchases row, the Purchases screen (both tabs), purchase details, Preview, the Suppliers button and screen (portal: purchases/page.tsx:413; suppliers/page.tsx:148; path-translations.ts:7-13).",
+     "CREATE: Inventory quick action 'New purchase' and Home's (M2), Purchases '+', Complete on a pending draft (purchase-drafts-table.tsx:163), New supplier (data-table.tsx:653-660), the purchase form's inline New supplier.",
+     "UPDATE: Edit purchase (edit/[id]/page.tsx:21; the list menu item itself is ungated), Edit supplier (suppliers/page.tsx:113).",
+     "DELETE: Discard draft (purchase-drafts-table.tsx:178), Delete supplier (suppliers/page.tsx:125), Delete purchase (UNGATED in the portal, purchases/page.tsx:291-304; Canvas 4 Specs: the app checks it).",
+     "EXPORT: Purchases Export (components/global/Export.tsx:980; data-table-toolbar.tsx:328-337).",
+     "VIEW_ACTIVITY_LOGS: purchase ⋯ Activity."
+    ],
+    "/inventory/supplier-returns": [
+     "READ: the hub's Supplier returns row, the list, details, the return-window sheet (supplier-returns/page.tsx:273; path-translations.ts:113-124).",
+     "CREATE: '+' New return and purchase details ⋯ Return to supplier (new/page.tsx:26; data-table add button).",
+     "DELETE: Delete return (supplier-returns/page.tsx:229).",
+     "Return window save: no scope in the portal (see openQuestions)."
+    ]
+   },
+   "errors": [
+    "See design/m2/contract.json. The app hides gated actions while the check is pending or failed (allowsProvider returns null)."
+   ],
+   "portalCalls": [
+    "portal: provider/permission.provider.tsx (Button permission / Authorizer use the current pathname's translated alias)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:94-99 (see M2)."
+   ],
+   "app": "EXISTS: core/permissions/gates.dart allowsProvider + Gate, Scope constants (core/permissions/menu_resource.dart:3-13). MISSING: an InventoryGates / PurchasesGates class with the gates above."
+  }
+ ],
+ "notUsed": [
+  {
+   "call": "GET /core/voucher/{id}/product-items",
+   "why": "Items already come with the purchase (core: voucher/VoucherController.java:436-450)."
+  },
+  {
+   "call": "GET /core/voucher/next-voucher-number?voucherType=PURCHASE",
+   "why": "The purchase form never previews its number (only journals do); the number is fixed on save."
+  },
+  {
+   "call": "POST /core/purchase-draft",
+   "why": "The bars app records deliveries; the portal and the phone app only list, complete and discard (see purchaseDraftUpsert)."
+  },
+  {
+   "call": "POST /core/stock-return/{id}/approve, /{id}/reject",
+   "why": "Supplier returns are created already APPROVED; approve/reject only matter for cashier sale returns (core: stock/returns/StockReturnController.java:59-74)."
+  },
+  {
+   "call": "GET /core/stock-return/sale-return, POST /core/stock-return/sale-return",
+   "why": "Client (sale) returns are not on Canvas 4's Inventory hub (the return window setting covers them, nothing else)."
+  },
+  {
+   "call": "GET /core/voucher/purchase?... with the portal's dateRange 'start and end date'",
+   "why": "Canvas 4 replaces day buttons + range with the reusable period sheet (presets + custom range on the wheels); the query is the same startDate/endDate."
+  },
+  {
+   "call": "Supplier list 'Filter by date' (startDate/endDate on createdOn)",
+   "why": "Canvas 4 Suppliers has search only."
+  },
+  {
+   "call": "HTML export of purchases",
+   "why": "The portal offers PDF, Excel and CSV on Purchases; its HTML option exists only where isHtmlViewExport is set (financial reports). Canvas 4 lists HTML (see openQuestions)."
+  },
+  {
+   "call": "Crate presets / crate conversion",
+   "why": "Neither the portal, the server nor the bars app has them (no 'crate' anywhere in portal a583312 or core a31d158). Canvas 4 Specs: 'No paid/unpaid status, discount, tax or crate conversion, so none are shown.' BUILD_PLAN's 'crate presets' is superseded."
+  }
+ ],
+ "exports": {
+  "canvas": "Purchases top bar Export -> sheet with PDF, Excel, CSV (and HTML on the board) for the current tab's period, search and filters; subtitle '<rows> purchases · <period>' (+ ' · filtered'); then the system share sheet (Purchases.dc.html renderVals formats / exportSub).",
+  "portal": {
+   "trigger": "Export button in the Purchases table toolbar, EXPORT on /inventory/purchases, only when the list has rows (as M3: data-table-toolbar.tsx:328-337; Export.tsx:980).",
+   "data": "One GET of '/core/voucher/purchase' with the same filters and size=1000000000 (and the current page: the portal's page>1 bug, see design/m3/contract.json exports).",
+   "fileName": "'Purchases' (the DataTable title translate('purchases')).",
+   "columns": [
+    "No: no, followed by ' Returned' / ' Partially Returned' badge text when it applies",
+    "Date: date",
+    "Payment Mode: account",
+    "Supplier: partyName",
+    "Items purchased: items as 'qty unit x name = totalPrice' joined ', '",
+    "Total Amount: amount (raw number)"
+   ],
+   "notExported": "Pending from app, Suppliers and Supplier returns have no export in the portal (no enableExport)."
+  },
+  "app": "Reuse core/export (export_fetch, csv_writer, xlsx_writer, pdf_table_writer, share_file). Fetch with page=1 and size = totalElements (or paged), never the portal's huge-size-on-current-page. Money in full in the PDF; numbers stay numbers in CSV/Excel. Show the button only with EXPORT and rows."
+ },
+ "clientRules": [
+  {
+   "rule": "Returned chip (purchase row and detail header)",
+   "source": "portal: app/(dashboard)/inventory/purchases/page.tsx:164-205; Canvas 4 Purchases.dc.html retChip",
+   "logic": "total = sum(items.quantity), returned = sum(items.returnedQuantity ?? 0). returned == total > 0 -> 'Returned'; 0 < returned < total -> 'Partially returned'; else none. Per item on the detail: returnedQuantity >= quantity > 0 -> 'Returned', > 0 -> 'Partially returned' (portal details page.tsx:71-103 adds 'Purchased' for the rest; Canvas 4 shows no chip then)."
+  },
+  {
+   "rule": "Items line",
+   "source": "portal: purchases/page.tsx:55-104; purchase-drafts-table.tsx:30-37; supplier-returns/page.tsx:51-104; Canvas 4 itemsText",
+   "logic": "'<quantity> <unit> × <name>' (unit omitted when absent; whole quantities without decimals), first two joined ', ' then ' +N more'. Drafts use variantName || productName. The portal adds ' = <line total>'; Canvas 4 rows don't."
+  },
+  {
+   "rule": "Purchase line in the form: paid total and unit cost",
+   "source": "portal: AddPurchaseVoucherForm.tsx:579-603, 172-181; Canvas 4 PurchaseForm lines",
+   "logic": "The user enters quantity (stepper) and 'Total amount paid' for the line. newUnitCost = totalAmountPaid / quantity. currentUnitCost = draft item currentUnitCost (completion) else the selected variant's unitCost (INDEPENDENT variant) else the product's unitCost from selection, else 0. Show 'New unit cost RWF x · was RWF y' and the Update unit cost Yes/No only when |new - current| > 0.001 and new > 0; otherwise send updateProductUnitCost = false. Portion products: 'Counted in full bottles' and no variant. New lines start at quantity 1 with totalAmountPaid = the current unit cost (portal: AddPurchaseVoucherForm.tsx:819-836)."
+  },
+  {
+   "rule": "Form total and CTA",
+   "source": "portal: AddPurchaseVoucherForm.tsx:579-586, 1567-1576 ('Overall amount paid'); Canvas 4 cta",
+   "logic": "total = sum of line totalAmountPaid; CTA 'Add purchase · RWF 79,200' / 'Complete purchase · …' / 'Update purchase · …' (no amount when 0). A 0 total is allowed (Canvas 4 Specs: not silently blocked)."
+  },
+  {
+   "rule": "Paid from balance",
+   "source": "portal: AddPurchaseVoucherForm.tsx:1330-1345",
+   "logic": "Under the picker: '<currency> <balance>' of the chosen /core/ledger/accounts row (green > 0, red otherwise in the portal; Canvas 4 shows the balance plainly). The server's insufficient-balance message is the only blocker; don't pre-block on the phone (the BOTH groups don't check)."
+  },
+  {
+   "rule": "Supplier and account ids on edit",
+   "source": "portal: AddPurchaseVoucherForm.tsx:319-328",
+   "logic": "accountId = first /core/ledger/accounts row whose ledgerName == purchase.account; supplierId = first /core/supplier row whose name == purchase.partyName; none -> leave the picker empty."
+  },
+  {
+   "rule": "Return value and payment mode",
+   "source": "portal: AddPurchaseReturnForm.tsx:336-352, 385-399; utils/checkers.ts:62-83",
+   "logic": "value = sum(selected qty × item.unitPrice). Payment mode required when value > (unpaidAmount ?? 0), i.e. whenever value > 0 for a normal purchase. CTA 'Return RWF <value> to <supplier>' when value > 0, else 'Submit supplier return' (Canvas 4)."
+  },
+  {
+   "rule": "Return window end",
+   "source": "core: StockReturnService.java:443-447, 520-524; portal: AddPurchaseReturnForm.tsx:463-471",
+   "logic": "eligible while T <= purchase.date + days (T = business date). Ended on = purchase.date + days. days = returnWindowGet.returnWindowDays, 7 on 404."
+  },
+  {
+   "rule": "Pending row time",
+   "source": "Canvas 4 Purchases drafts meta; core: PurchaseDraftResponse",
+   "logic": "Day label from receivedDate (the night it was received: 'Today' / weekday 'dd/mm', as Orders labels business dates against T); time from createdOn characters 11-16 (when it was recorded). Subtitle '<label> <HH:mm> · recorded by <creatorName>' (omit 'recorded by' when creatorName is absent)."
+  },
+  {
+   "rule": "Passcode subtitles",
+   "source": "Canvas 4 Purchases pcSub / Returns pcSub; core: VoucherItemService.java:614-637",
+   "logic": "Discard draft: 'Its stock comes back out: <qty> <unit> <name>, …' from the draft items. Delete purchase: the server removes each item's FULL quantity, so list quantity (not quantity - returnedQuantity as the board does). Delete return: 'The <qty> <unit> <name> go back into stock.'"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Purchases screen",
+   "steps": [
+    "Entry: Inventory hub row 'Purchases' (READ /inventory/purchases; the hub fetches nothing for it) and the 'New purchase' quick action (CREATE) straight to the form. The drill-down keeps the tab bar with Inventory selected; the form is full-screen.",
+    "Wait for T (businessDateProvider) before the first call when a dated preset is selected; 'All' sends no dates.",
+    "Purchases tab: GET /core/voucher/purchase?page=1&size=20[&startDate&endDate][&search][&supplier][&paymentMode][&product]. Pending tab: GET /core/purchase-draft?status=PENDING&page=1&size=20[&startDate&endDate][&search]. Tab label count: GET /core/purchase-draft?status=PENDING&page=1&size=1.",
+    "Top bar: Suppliers (READ) and '+' New purchase (CREATE); Export (EXPORT, rows > 0) on the Purchases tab only.",
+    "Filter sheet (Purchases tab only): Supplier options from GET /core/supplier (unpaged, names), Payment mode from GET /core/ledger/sales-accounts (portal parity, names), Product via the paged product picker (GET /core/product?search=, variant or product name); live count with size=1."
+   ]
+  },
+  {
+   "name": "Purchase details",
+   "steps": [
+    "Seed from the row, refresh with GET /core/voucher/{id}.",
+    "Preview: download purchase.preview with the plain client; Share / Print.",
+    "Edit (UPDATE): open the form prefilled (needs GET /core/supplier and GET /core/ledger/accounts to resolve ids by name).",
+    "⋯ Return to supplier (CREATE /inventory/supplier-returns): open New return and run the lookup with purchase.no.",
+    "⋯ Activity (VIEW_ACTIVITY_LOGS): /audit/activity-log/table/voucher/record/{id}.",
+    "⋯ Delete (DELETE): passcode -> DELETE /core/voucher/{id} -> toast, pop, invalidate the list, the purchase and Home's out-of-stock data."
+   ]
+  },
+  {
+   "name": "New / complete / edit purchase form",
+   "steps": [
+    "Load in parallel: GET /core/product/selection, GET /core/ledger/accounts, GET /core/supplier (and GET /core/purchase-draft/{id} or GET /core/voucher/{id}).",
+    "Date: new -> T; complete -> receivedDate; edit -> date. One-date wheel, no future days (app rule).",
+    "Lines: picker or scan; variant picker for INDEPENDENT variants; portion products at product level.",
+    "Attachments: pick (2 MB max each) -> upload each at Save time (POST /storage/upload) -> attachments[]; on edit include the kept existing urls.",
+    "Save: POST /core/voucher/purchase (with purchaseDraftId when completing) or PUT /core/voucher/{id}/purchase. Success toasts (Canvas 4): 'Purchase created successfully.' / 'Purchase completed successfully.' / 'Purchase updated successfully.'. Invalidate Purchases list + count, Pending list + count, the purchase, Home out-of-stock alerts.",
+    "Server errors: the insufficient-balance message under Paid from; others as a toast / inline notice with the server message."
+   ]
+  },
+  {
+   "name": "Pending from app",
+   "steps": [
+    "Tap a row -> draft sheet from the row data.",
+    "Complete purchase (CREATE) -> the form in complete mode (GET /core/purchase-draft/{id}; COMPLETED -> 'already completed as <voucherNo>').",
+    "Discard (DELETE) -> passcode -> DELETE /core/purchase-draft/{id}: 200 -> toast 'Purchase discarded and stock reversed.'; 400 sold -> refusal sheet; 409 -> toast message, refresh."
+   ]
+  },
+  {
+   "name": "Suppliers",
+   "steps": [
+    "GET /core/supplier?page=1&size=20[&search] (newest first).",
+    "Row -> details sheet (Phone, TIN number, Email, Address; 'None' when empty) with Edit (UPDATE) and Delete (DELETE + passcode).",
+    "'+' (CREATE) -> Add supplier sheet: name and phone required, phone digits/+/spaces/hyphens with spaces and hyphens removed on save; POST /core/supplier. From the purchase form the created supplier is selected."
+   ]
+  },
+  {
+   "name": "Supplier returns",
+   "steps": [
+    "Entry: Inventory hub row 'Supplier returns' (READ /inventory/supplier-returns).",
+    "GET /core/stock-return/purchase-return?page=1&size=20[&startDate&endDate][&search] (search = notes).",
+    "Top bar: return window (sheet; GET then POST /core/configuration/return-window) and '+' (CREATE).",
+    "New return: number -> GET /core/stock-return/voucher-no/{no} (type must be PURCHASE) -> eligible: select items (1..Available), payment mode from GET /core/ledger/accounts, notes -> POST /core/stock-return/purchase-return -> toast, back to the list, invalidate the purchase (returned chips) and stock data.",
+    "Row -> details sheet -> Delete (DELETE + passcode) -> DELETE /core/stock-return/{id}."
+   ]
+  }
+ ],
+ "formatting": [
+  "Money in full with the business currency (activeBusiness.currency.code; app: core/utils/money.dart). Purchase line totals (totalPrice) are rounded to 2 dp and may not add up exactly to amount: show amount as the total.",
+  "Quantities: whole values without decimals ('48 pc'), keep the API's unit short name ('pc'); returned quantities likewise.",
+  "Dates: 'yyyy-MM-dd' business dates -> the app's day labels ('Sat 28/11'); createdOn times -> characters 11-16.",
+  "Numbers as sent: 'PUV-45', 'PD-12'; the canvas's 'P-0043' is a placeholder.",
+  "Phones: suppliers show the stored phone; Canvas 4 groups 10-digit numbers '0788 300 100' (display only).",
+  "Server messages are English; the app shows them as-is where the canvas has no own wording."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api: ApiRequest, ListParams (page, size, search trimmed, startDate/endDate 'yyyy-MM-dd', filters), Paged<T>/Pagination, envelope decoders (decodeObject, decodeAck), CountRequest (size=1 totalElements), PagedController + PagedCardSliver, MultipartRequest, ApiException family incl. ConflictException (409), BadRequestException (400), NotFoundException (404).",
+   "core/utils/period.dart: PeriodPreset today, yesterday, thisWeek, thisMonth and all ('All', Canvases 4-5), the portal week (Sunday-Saturday), Period.applyTo(params) writing startDate/endDate.",
+   "core/business_day: businessDateProvider (T).",
+   "core/permissions: routeScopesProvider(alias), allowsProvider(Gate), Scope constants.",
+   "core/lookups: PaymentMode (GET /core/ledger/sales-accounts) for the Purchases Payment mode filter, ProductsRequest / ProductPick (paged product picker) for the Product filter.",
+   "core/export: csv / xlsx / pdf writers, export sheet, share.",
+   "core/widgets: passcode sheet, picker sheet, filter sheet + AppliedFilterChips, record rows, detail rows, chips, date picker + PeriodButton, toast, state views.",
+   "features/auth/data/onboarding_requests.dart:123-139 UploadFileRequest (POST /storage/upload).",
+   "features/orders/presentation/receipt/receipt_download.dart: plain-client PDF download (reuse for the GRN).",
+   "Routes.purchaseNew / purchaseNewFor(productId, productVariantId) placeholders (core/router/app_router.dart:86-104); Home's out-of-stock Purchase and New purchase gate CREATE /inventory/purchases (features/home/application/home_controller.dart:30)."
+  ],
+  "missing": [
+   "features/purchases/data: models Purchase (+ PurchaseItem, Attachment), PurchaseDraft (+ PurchaseDraftItem), Supplier, StockReturn (+ StockReturnItem), VoucherReturn (+ ReturnItem), ReturnWindow, Ledger (account option with group name and balance), SelectionProduct (+ variants with stockControlType / conversionQuantity / unitCost / code).",
+   "Requests: purchases list/count/detail/create/update/delete, drafts list/count/detail/discard, product selection, ledger accounts, suppliers paged/all/create/update/delete, purchase-return list/detail/lookup/create/delete, return window get/save, activity log (shared).",
+   "A PurchasesRepository with the HomeRepository retry rule (connection errors only); NO automatic retry on POST/PUT/DELETE (no idempotency keys, except draft completion which is idempotent).",
+   "Gates: /inventory/purchases READ/CREATE/UPDATE/DELETE/EXPORT/VIEW_ACTIVITY_LOGS and /inventory/supplier-returns READ/CREATE/DELETE (+ the return-window decision).",
+   "mobile_scanner wiring for scan-to-add.",
+   "Invalidations: after purchase create/update/delete, draft complete/discard and return create/delete -> purchases list + count, pending list + count, purchase detail, Home out-of-stock alerts (the portal calls refetchOutOfStockAlerts after each)."
+  ]
+ },
+ "gotchas": [
+  "NO SERVER PERMISSIONS: hide every action by scope; the portal forgets DELETE on purchase rows and UPDATE on the Edit menu item (only the edit page checks).",
+  "Purchases have no status and no paid/unpaid state. unpaidAmount appears on LIST rows only for purchases paid from a 'Sundry Creditors' ledger; don't show it (portal and Canvas don't).",
+  "Purchase search over-matches: it also searches the status ('Pending') and the ledger ('Purchases'), so typing 'pen' or 'purch' returns every purchase.",
+  "Supplier, paymentMode and product filters are CONTAINS matches; supplier matches the supplier's CURRENT name, while rows show the partyName saved with the purchase.",
+  "The Product filter can never find purchases of portion-priced products (spirits): those lines have no variant while the product has hasVariants=true, and the query only checks variant names for such products (core: voucher/VoucherRepository.java:310-312). The portal's options also come from only the 10 newest products (GET /core/product with no size).",
+  "The portal's Payment mode filter options are the SALES accounts (/core/ledger/sales-accounts, limited to the user's allowed ledgers), not the purchase accounts (/core/ledger/accounts). A purchase paid from another account can't be picked in the filter.",
+  "Lists sort by createdOn (when saved), not by the purchase date: a back-dated purchase saved today is on top. Same for drafts and returns.",
+  "POST /core/voucher/purchase is NOT idempotent (no client id): a retried create makes a duplicate purchase and moves stock twice. Only draft completion is idempotent (a completed draft returns its voucher).",
+  "The create/update response data has no items or attachments: re-read GET /core/voucher/{id}.",
+  "GET /core/voucher/{id} and the return lookup return ANY voucher type; check type == 'PURCHASE'. The portal's return form doesn't, so entering a sale number shows the sale and then fails on submit.",
+  "Edit has no supplierId/accountId in the response: the portal matches them by NAME (duplicate names pick the first; a renamed or deleted supplier leaves the picker empty; editing a purchase whose supplier was deleted is a 404 until another is chosen).",
+  "PUT replaces attachments: omitting the list deletes every existing attachment. It also replaces description (omitted = cleared).",
+  "Editing a purchase re-creates its items with NEW ids, so earlier supplier returns lose their link: returnedQuantity resets to 0 and the Returned chips disappear, the lookup then shows the full quantity as Available again (over-return becomes possible), while the returned stock stays out.",
+  "Deleting a purchase reverses each item's FULL quantity, even the part already returned to the supplier (stock ends up lower than real), and leaves its supplier returns listed. Plain products can go negative silently; INDEPENDENT variants refuse with 'Insufficient stock for variant …'. Canvas 4's passcode text ('quantity - returned') does not match what the server does.",
+  "Unit cost is stored at 2 dp: 1,000 for 3 pc books 333.33 per pc and a line totalPrice of 999.99, while amount stays 1,000. The portal's edit prefill uses totalPrice, so saving an edit unchanged can shift the purchase total by a few cents.",
+  "Plain create accepts fractional and negative quantities/amounts (qty <= 0 silently becomes 1); completion rejects them. Validate whole qty >= 1 and amount >= 0 on the phone for both.",
+  "The server does not check opening stock, product type or business on plain purchase lines; only the picker (GET /core/product/selection: STANDARD + hasOpeningStock) keeps services, combos and never-stocked products out. Keep the picker as the only source.",
+  "Draft discard refusal is a 400 (not 409) with the message '<n> of <item> from this delivery were already sold. Lower the quantity to at least <n>.'; the 409 is 'already completed as <PUV-n>'. Canvas 4's refusal sheet needs the item's total quantity from the draft row.",
+  "Scan-to-add in the portal is a keyboard-wedge listener + GET /core/product?search=<code>&size=1: with size 1 a newer product whose name or code merely CONTAINS the scanned code can hide the exact match. It matches product codes only (not variant codes, not manufacturer EANs unless entered as the code), and products not in the selection list are silently ignored.",
+  "The return lookup's number is matched exactly (case-insensitive) and is not trimmed; trim before calling.",
+  "Supplier returns always need a payment method when worth > 0 (a purchase's own unpaidAmount column is normally null), and each return creates a RECEIPT voucher (RV-) in Finance > Payments received; deleting the return deletes it.",
+  "Sending unitPrice on return items risks a 400 if the number round-trips differently ('does not match the effective unit price'); omit it and let the server use the purchase line's price.",
+  "The return window GET is 404 until someone saves it, but returns use 7 days by default. The portal then can't show or set it; the app must treat 404 as 7 and allow saving.",
+  "The cumulative-return error names the PRODUCT even for a variant line, and prints quantities with 2 decimals ('3.00').",
+  "Supplier phone is VARCHAR(20) and other fields VARCHAR(255): longer values are a 500 with a database message. Phones are not unique; the email 'unique' in the entity is not in the schema.",
+  "GET /core/supplier without page AND size returns everything in no fixed order and its search skips email; with both it's paged newest first.",
+  "Purchase attachments carry only {id, url}: no file name or size (Canvas 4 shows '412 KB'); the portal derives the name from the URL's last segment.",
+  "Pending count on the tab is global (status only), the list below follows the period and search: a filtered empty list can sit under a non-zero count (the portal shows its 'No pending purchases' card only when the count is 0)."
+ ],
+ "openQuestions": [
+  "Delete purchase with returns: the server takes out the full purchased quantity even when part was returned. Options: (a) allow it and word the passcode text with the full quantities (server truth), (b) hide Delete when any item has returnedQuantity > 0 (no API change, safer stock), (c) report to backend. Recommended: (b) + (c).",
+  "Edit purchase with returns: editing breaks the link to the returns (returned quantities reset). Recommended: hide Edit when any item has returnedQuantity > 0, and report to backend.",
+  "Purchases filter 'Payment mode': copy the portal (sales accounts) or use the purchase accounts (/core/ledger/accounts) that purchases are actually paid from? Recommended: purchase accounts (same API, correct options).",
+  "Purchases Export 'HTML': Canvas 4 lists it but the portal's Purchases export has no HTML (only PDF, Excel, CSV). Recommended: drop HTML (portal parity).",
+  "Return window save: the portal checks no scope. Gate it with UPDATE on /inventory/supplier-returns (recommended, matches 'edits need UPDATE' in Canvas 4 Specs) or leave it open to everyone with READ?",
+  "Paid from 'New account': build the Finance account sheet in M4 (POST /core/ledger + GET /core/ledger-group/account) or hide the row until M5? Recommended: hide until M5, gated by CREATE on /finance/financial-accounts when it lands.",
+  "Scan matching: copy the portal (product codes via search size=1) or match locally against the selection list's product AND variant codes? Recommended: local match on product.code and variants[].code (same data, no extra call, respects the opening-stock gate).",
+  "Preview: Canvas 4 draws a slip; the server provides the GRN PDF (A4). Recommended, as M3 did for receipts: show the server's PDF.",
+  "Supplier returns created from a purchase whose items were edited after an earlier return can over-return (see gotchas). Report to backend; nothing to do on the phone beyond the Edit decision above."
+ ]
+}

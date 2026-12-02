@@ -25,8 +25,22 @@ enum StateCardVariant {
 
   /// List empty and no-results cards (Canvas 3): padding 32 24, gap 10,
   /// 44 pt #A1A1AA icon, 20/25 title, 15/20 tabular body, a 48 pt r12 tinted
-  /// action 6 pt lower.
+  /// action 6 pt lower (or, with [StateCardAction.primary], a 48 pt r16 blue
+  /// one 8 pt lower: Products' "Add a product").
   list,
+
+  /// A finished step (Canvas 4 Opening stock "… is set"): padding 28 24,
+  /// gap 10, a 40 pt icon (pass [StateCard.iconFill] and its colour), 20/25
+  /// title, 15/20 body, a 48 pt r12 tinted action 6 pt lower.
+  done,
+}
+
+enum StateCardAction {
+  /// #EFF6FF / #1D4ED8, 48 pt, radius 12 ("Clear search").
+  tinted,
+
+  /// #2563EB / white, 48 pt, radius 16 ("Add a product" with its icon).
+  primary,
 }
 
 /// One centred card for empty, error and offline views. It is its own
@@ -35,6 +49,10 @@ enum StateCardVariant {
 ///
 /// [bare] draws the same content without the card (Clients' "No clients
 /// match …", which also has no [body]); the caller adds the 32 pt above it.
+///
+/// The [StateCardVariant.list] and [StateCardVariant.done] cards take an
+/// [actionKind] and an [actionIcon] for their action, and [iconFill] draws
+/// the glyph filled (the green check_circle).
 class StateCard extends StatelessWidget {
   const StateCard({
     super.key,
@@ -47,6 +65,9 @@ class StateCard extends StatelessWidget {
     this.variant = StateCardVariant.regular,
     this.liveRegion = false,
     this.bare = false,
+    this.actionKind = StateCardAction.tinted,
+    this.actionIcon,
+    this.iconFill = false,
   });
 
   final IconData icon;
@@ -63,6 +84,9 @@ class StateCard extends StatelessWidget {
   /// changes.
   final bool liveRegion;
   final bool bare;
+  final StateCardAction actionKind;
+  final IconData? actionIcon;
+  final bool iconFill;
 
   @override
   Widget build(BuildContext context) {
@@ -72,9 +96,11 @@ class StateCard extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: variant == StateCardVariant.list
-          ? _list(hasAction: hasAction)
-          : _card(regular: regular, empty: empty, hasAction: hasAction),
+      child: switch (variant) {
+        StateCardVariant.list => _list(hasAction: hasAction),
+        StateCardVariant.done => _done(hasAction: hasAction),
+        _ => _card(regular: regular, empty: empty, hasAction: hasAction),
+      },
     );
   }
 
@@ -120,23 +146,40 @@ class StateCard extends StatelessWidget {
     );
   }
 
+  /// The list and done cards' action: tinted 6 pt lower, primary 8.
+  Widget _action() {
+    if (actionKind == StateCardAction.primary) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: UmoButton.compactPrimary(
+          label: actionLabel!,
+          onPressed: onAction,
+          icon: actionIcon,
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: UmoButton.compactTinted(
+        label: actionLabel!,
+        onPressed: onAction,
+        icon: actionIcon,
+      ),
+    );
+  }
+
+  Widget _glyph(double size, Color color) => ExcludeSemantics(
+    child: Icon(icon, size: size, color: color, fill: iconFill ? 1 : null),
+  );
+
   Widget _list({required bool hasAction}) {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       spacing: 10,
       children: [
-        ExcludeSemantics(
-          child: Icon(icon, size: 44, color: iconColor ?? UmoColors.chevron),
-        ),
+        _glyph(44, iconColor ?? UmoColors.chevron),
         _message(spacing: 10, empty: false, tabularBody: true),
-        if (hasAction)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: UmoButton.emptyAction(
-              label: actionLabel!,
-              onPressed: onAction,
-            ),
-          ),
+        if (hasAction) _action(),
       ],
     );
     if (bare) {
@@ -145,6 +188,24 @@ class StateCard extends StatelessWidget {
     return UmoCard(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: SizedBox(width: double.infinity, child: content),
+    );
+  }
+
+  Widget _done({required bool hasAction}) {
+    return UmoCard(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            _glyph(40, iconColor ?? UmoColors.textSecondary),
+            _message(spacing: 10, empty: false),
+            if (hasAction) _action(),
+          ],
+        ),
+      ),
     );
   }
 

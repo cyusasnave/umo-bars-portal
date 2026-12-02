@@ -117,6 +117,13 @@ sealed class PasscodeCheck<T> {
 
   /// Dots clear without a shake; defaults to the generic server error.
   const factory PasscodeCheck.failed([String? message]) = PasscodeFailed<T>;
+
+  /// The sheet closes with [PasscodeHandOff.value], without the success
+  /// haptic, so the flow around it can open a message sheet in its place
+  /// (critic 54: a refused discard, "Can't delete Bar"). Give the sheet a
+  /// result type that tells a hand-off from an accepted value, and open the
+  /// next sheet from a `runSheetFlow` step.
+  const factory PasscodeCheck.handOff(T value) = PasscodeHandOff<T>;
 }
 
 final class PasscodeAccepted<T> extends PasscodeCheck<T> {
@@ -141,6 +148,12 @@ final class PasscodeFailed<T> extends PasscodeCheck<T> {
   const PasscodeFailed([this.message]);
 
   final String? message;
+}
+
+final class PasscodeHandOff<T> extends PasscodeCheck<T> {
+  const PasscodeHandOff(this.value);
+
+  final T value;
 }
 
 /// The one-step keypad sheet: [onSubmit] runs 220 ms after the 4th digit,
@@ -410,14 +423,9 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
       case PasscodeAccepted(:final value):
         // Keys stay off while the sheet closes.
         UmoHaptic.success.play();
-        final route = ModalRoute.of(context);
-        if (route == null) return;
-        if (route.isCurrent) {
-          Navigator.of(context).pop(value);
-        } else {
-          // Covered (e.g. by "Still there?"): close it underneath.
-          route.navigator?.removeRoute(route, value);
-        }
+        _close(value);
+      case PasscodeHandOff(:final value):
+        _close(value);
       case PasscodeWrong(:final message):
         _pad.reject();
         setState(() {
@@ -439,6 +447,17 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
           _actionLabel = null;
           _error = message ?? l10n.errorBody;
         });
+    }
+  }
+
+  void _close(T value) {
+    final route = ModalRoute.of(context);
+    if (route == null) return;
+    if (route.isCurrent) {
+      Navigator.of(context).pop(value);
+    } else {
+      // Covered (e.g. by "Still there?"): close it underneath.
+      route.navigator?.removeRoute(route, value);
     }
   }
 

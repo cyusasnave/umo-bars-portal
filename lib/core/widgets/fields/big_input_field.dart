@@ -4,6 +4,9 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
+import 'package:umo_bars_portal/core/theme/tokens.dart';
+import 'package:umo_bars_portal/core/theme/type.dart';
+import 'package:umo_bars_portal/core/widgets/form/form_scaffold.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.dart';
 
@@ -15,10 +18,21 @@ AuthPalette fieldPaletteOf(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<AuthPaletteScope>()?.palette ??
     AuthPalette.app;
 
+enum FieldStyle {
+  /// The onboarding field (auth, the M3 client form).
+  glass,
+
+  /// The Canvas 4 in-app field (.fld): white, a 1 pt
+  /// [UmoColors.controlBorder] ring, 2 pt blue while focused, 2 pt red with
+  /// a red label on error (also while focused); a #71717A leading icon.
+  solid,
+}
+
 /// The canvas "onboarding field": 56 pt, radius 16, 30% white with a 1 pt
 /// #64748B border; focus only raises the fill to 85% (no ring); [hasError]
 /// gives a 2 pt red border and red icon and label. The label sits inside and
 /// floats up on focus or once filled. Tapping anywhere on it focuses it.
+/// [FieldStyle.solid] is the Canvas 4 look.
 class BigInputField extends StatefulWidget {
   const BigInputField({
     super.key,
@@ -46,6 +60,8 @@ class BigInputField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
+    this.style = FieldStyle.glass,
+    this.suffix,
   });
 
   final String label;
@@ -82,6 +98,10 @@ class BigInputField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onEditingComplete;
+  final FieldStyle style;
+
+  /// A unit after the value ("g", "ml"): 15 pt #52525B.
+  final String? suffix;
 
   @override
   State<BigInputField> createState() => _BigInputFieldState();
@@ -131,12 +151,14 @@ class _BigInputFieldState extends State<BigInputField> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = fieldPaletteOf(context);
+    final solid = widget.style == FieldStyle.solid;
+    final palette = solid ? AuthPalette.app : fieldPaletteOf(context);
     final focused = _focus.hasFocus;
     final filled = _controller.text.isNotEmpty;
     final floated = focused || filled;
     final error = widget.hasError;
     final tone = error ? AuthColors.danger : palette.fieldBorder;
+    final iconTone = solid ? UmoColors.textTertiary : tone;
     final labelColor = error ? AuthColors.danger : palette.textSecondary;
     final hasAction = widget.obscurable || widget.trailing != null;
     final large = AuthType.largeText(context);
@@ -173,6 +195,7 @@ class _BigInputFieldState extends State<BigInputField> {
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
         onEditingComplete: widget.onEditingComplete,
+        scrollPadding: FormScrollScope.paddingOf(context),
         decoration: InputDecoration.collapsed(
           hintText: focused && !filled ? widget.placeholder : null,
           hintStyle: AuthType.placeholder.copyWith(color: palette.placeholder),
@@ -193,8 +216,10 @@ class _BigInputFieldState extends State<BigInputField> {
           style: large
               ? AuthType.labelFloating.copyWith(color: labelColor)
               : labelStyle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          // Canvas 4 labels wrap at the largest sizes instead of ending in
+          // an ellipsis.
+          maxLines: solid && large ? null : 1,
+          overflow: solid && large ? TextOverflow.clip : TextOverflow.ellipsis,
           child: Text(widget.label),
         ),
       ),
@@ -252,8 +277,59 @@ class _BigInputFieldState extends State<BigInputField> {
               )
             : null);
 
+    final content = Row(
+      children: [
+        Expanded(
+          child: MergeSemantics(
+            child: Semantics(
+              label: widget.label,
+              child: Row(
+                children: [
+                  if (widget.icon != null) ...[
+                    SizedBox(
+                      width: 20,
+                      child: TweenAnimationBuilder<Color?>(
+                        duration: AuthMotion.field,
+                        tween: ColorTween(end: iconTone),
+                        builder: (context, color, _) =>
+                            Icon(widget.icon, size: 20, color: color),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(child: body),
+                  if (widget.suffix case final suffix?) ...[
+                    const SizedBox(width: 10),
+                    MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 2,
+                      child: Text(suffix, style: UmoType.meta),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
+    );
+
     // Only the icon, label and text merge into the field's node; the eye
     // stays its own button. The field handles screen-reader taps itself.
+    if (solid) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: widget.enabled ? _focus.requestFocus : null,
+        child: SolidFieldFrame(
+          focused: focused,
+          hasError: error,
+          minHeight: 56,
+          padding: EdgeInsets.only(left: 16, right: hasAction ? 4 : 16),
+          child: content,
+        ),
+      );
+    }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
@@ -271,37 +347,56 @@ class _BigInputFieldState extends State<BigInputField> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: tone, width: error ? 2 : 1),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: MergeSemantics(
-                  child: Semantics(
-                    label: widget.label,
-                    child: Row(
-                      children: [
-                        if (widget.icon != null) ...[
-                          SizedBox(
-                            width: 20,
-                            child: TweenAnimationBuilder<Color?>(
-                              duration: AuthMotion.field,
-                              tween: ColorTween(end: tone),
-                              builder: (context, color, _) =>
-                                  Icon(widget.icon, size: 20, color: color),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(child: body),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              ?trailing,
-            ],
-          ),
+          child: content,
         ),
       ),
+    );
+  }
+}
+
+/// The white box of every Canvas 4 field (.fld, .mfld, .pick, .area): radius
+/// [radius], a 1 pt [UmoColors.controlBorder] ring, 2 pt #2563EB while
+/// [focused], 2 pt #B91C1C on [hasError] (also while focused), 150 ms. The
+/// ring is drawn over the content, so the text never moves.
+class SolidFieldFrame extends StatelessWidget {
+  const SolidFieldFrame({
+    super.key,
+    required this.child,
+    this.focused = false,
+    this.hasError = false,
+    this.minHeight = 56,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.radius = UmoRadius.field,
+    this.fill = UmoColors.surface,
+  });
+
+  final Widget child;
+  final bool focused;
+  final bool hasError;
+  final double minHeight;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final Color fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, width) = hasError
+        ? (UmoColors.danger, 2.0)
+        : focused
+        ? (UmoColors.primary, 2.0)
+        : (UmoColors.controlBorder, 1.0);
+    final shape = BorderRadius.circular(radius);
+    return AnimatedContainer(
+      duration: UmoMotion.reduced(context) ? Duration.zero : AuthMotion.field,
+      curve: UmoMotion.ease,
+      constraints: BoxConstraints(minHeight: minHeight),
+      padding: padding,
+      decoration: BoxDecoration(color: fill, borderRadius: shape),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: shape,
+        border: Border.all(color: color, width: width),
+      ),
+      child: child,
     );
   }
 }

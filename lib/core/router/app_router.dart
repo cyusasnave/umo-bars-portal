@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/router/placeholder_screens.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
+import 'package:umo_bars_portal/core/widgets/record_activity/record_activity_screen.dart';
 import 'package:umo_bars_portal/core/widgets/tab_shell.dart';
 import 'package:umo_bars_portal/core/widgets/top_bar.dart';
 import 'package:umo_bars_portal/features/auth/presentation/account_locked/account_locked_screen.dart';
@@ -24,6 +26,22 @@ import 'package:umo_bars_portal/features/auth/presentation/welcome/welcome_scree
 import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.dart';
 import 'package:umo_bars_portal/features/clients/presentation/clients_screen.dart';
 import 'package:umo_bars_portal/features/home/presentation/home_screen.dart';
+import 'package:umo_bars_portal/features/inventory/hub/inventory_hub_screen.dart';
+import 'package:umo_bars_portal/features/inventory/movements/presentation/movement_list_screen.dart';
+import 'package:umo_bars_portal/features/inventory/movements/presentation/removal_form_screen.dart';
+import 'package:umo_bars_portal/features/inventory/movements/presentation/stock_count_form_screen.dart';
+import 'package:umo_bars_portal/features/inventory/product_form/presentation/product_form_screen.dart';
+import 'package:umo_bars_portal/features/inventory/product_setup/presentation/categories_screen.dart';
+import 'package:umo_bars_portal/features/inventory/product_setup/presentation/opening_stock_screen.dart';
+import 'package:umo_bars_portal/features/inventory/product_setup/presentation/portion_sizes_screen.dart';
+import 'package:umo_bars_portal/features/inventory/products/presentation/product_detail_screen.dart';
+import 'package:umo_bars_portal/features/inventory/products/presentation/products_screen.dart';
+import 'package:umo_bars_portal/features/inventory/purchase_form/presentation/purchase_form_screen.dart';
+import 'package:umo_bars_portal/features/inventory/purchases/presentation/purchase_detail_screen.dart';
+import 'package:umo_bars_portal/features/inventory/purchases/presentation/purchases_screen.dart';
+import 'package:umo_bars_portal/features/inventory/supplier_returns/presentation/new_return_screen.dart';
+import 'package:umo_bars_portal/features/inventory/supplier_returns/presentation/supplier_returns_screen.dart';
+import 'package:umo_bars_portal/features/inventory/suppliers/presentation/suppliers_screen.dart';
 import 'package:umo_bars_portal/features/orders/presentation/orders_screen.dart';
 import 'package:umo_bars_portal/features/orders/presentation/sale/sale_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/change_password_screen.dart';
@@ -83,22 +101,128 @@ abstract final class Routes {
   static const settings = '/settings';
   static const changePassword = '/settings/change-password';
 
-  /// Full-screen forms (over the tab bar): push them. Placeholders until
-  /// M4 and M5. Open a purchase for one product with [purchaseNewFor].
+  // ---- Inventory (M4) ----
+  // Drill-downs keep the tab bar with Inventory selected. Full-screen forms
+  // slide up over the tab bar on the root navigator: `context.push` them, so
+  // Cancel and Save slide back down to whatever opened them. Each route
+  // needs its scopes (inventoryRedirect).
+
+  /// Products. Query `filter`: [productsFilterLow], [productsFilterOut],
+  /// [productsFilterNotForSale] or [productsFilterNoOpening]; none is All.
+  static const products = '/inventory/products';
+  static const productsFilterLow = 'low';
+  static const productsFilterOut = 'out';
+  static const productsFilterNotForSale = 'notForSale';
+  static const productsFilterNoOpening = 'noOpening';
+
+  /// Products on one quick chip.
+  static String productsOn(String filter) =>
+      Uri(path: products, queryParameters: {'filter': filter}).toString();
+
+  /// From Products' Product setup sheet (tab bar kept).
+  static const categories = '/inventory/products/categories';
+  static const portionSizes = '/inventory/products/portion-sizes';
+
+  /// New product, full screen (the hub, Products +, Home's "Add your
+  /// products").
+  static const productNew = '/inventory/products/new';
+
+  /// A product's details, pushed with the list row as `extra` (the seed).
+  static String product(String id) => '$products/${_segment(id)}';
+
+  /// Edit product, full screen.
+  static String productEdit(String id) => '${product(id)}/edit';
+
+  /// Opening stock, full screen. The product form's prompt pops the form,
+  /// then pushes this with the form's own String `extra` (its opener).
+  static String openingStock(String id) => '${product(id)}/opening-stock';
+
+  /// The product's activity, pushed with its name as `extra` (a String).
+  static String productActivity(String id) => '${product(id)}/activity';
+
+  /// Categories over the product form (root navigator, no tab bar; the form
+  /// keeps its state underneath): New product's, or Edit's with [productId].
+  static String formCategories({String? productId}) =>
+      '${productId == null ? productNew : productEdit(productId)}/categories';
+
+  /// Portion sizes over the product form, as [formCategories].
+  static String formPortionSizes({String? productId}) =>
+      '${productId == null ? productNew : productEdit(productId)}'
+      '/portion-sizes';
+
+  /// Purchases. Query `tab`: [purchasesTabPending] opens Pending from app.
+  static const purchases = '/inventory/purchases';
+  static const purchasesTabPending = 'pending';
+
+  /// Purchases on one tab.
+  static String purchasesOn(String tab) =>
+      Uri(path: purchases, queryParameters: {'tab': tab}).toString();
+
+  /// Suppliers, from the Purchases bar (tab bar kept).
+  static const suppliers = '/inventory/purchases/suppliers';
+
+  /// New purchase, full screen (Home, the hub, Purchases +). Prefill it or
+  /// complete a pending draft with [purchaseNewFor].
   static const purchaseNew = '/inventory/purchases/new';
+
+  /// A purchase's details, pushed with the list row as `extra`.
+  static String purchase(String id) => '$purchases/${_segment(id)}';
+
+  /// Edit purchase, full screen.
+  static String purchaseEdit(String id) => '${purchase(id)}/edit';
+
+  /// The purchase's activity, pushed with its number as `extra` (a String).
+  static String purchaseActivity(String id) => '${purchase(id)}/activity';
+
+  /// Complete a pending purchase (the draft sheet, the refused sheet).
+  static String purchaseComplete(String draftId) =>
+      purchaseNewFor(draftId: draftId);
+
+  /// Supplier returns (tab bar kept).
+  static const supplierReturns = '/inventory/supplier-returns';
+
+  /// New return, full screen; [supplierReturnNewFor] passes a purchase
+  /// number to look up at once.
+  static const supplierReturnNew = '/inventory/supplier-returns/new';
+
+  static String supplierReturnNewFor({String? voucherNo}) {
+    final no = voucherNo?.trim() ?? '';
+    return Uri(
+      path: supplierReturnNew,
+      queryParameters: no.isEmpty ? null : {'voucherNo': no},
+    ).toString();
+  }
+
+  /// One of the four movement lists (tab bar kept).
+  static String movements(MovementRoute kind) => kind.path;
+
+  /// That list's form, full screen: New stock adjustment, or Record a
+  /// damage, a theft or loss, a sample or gift.
+  static String movementNew(MovementRoute kind) => '${kind.path}/new';
+
+  static String _segment(String id) => Uri.encodeComponent(id);
+
+  /// Payment made, a full-screen form (over the tab bar): push it.
+  /// Placeholder until M5.
   static const paymentMadeNew = '/finance/payments-made/new';
 
   /// Reports › Client loans, a drill-down that keeps the tab bar with
   /// Reports selected: `context.go` it. Placeholder until M6.
   static const clientLoans = '/reports/client-loans';
 
-  /// New purchase prefilled with an out-of-stock product (query parameters
-  /// `productId` and `productVariantId`).
-  static String purchaseNewFor({String? productId, String? productVariantId}) {
+  /// New purchase prefilled with one product (query parameters `productId`
+  /// and `productVariantId`: one line at quantity 1), or completing the
+  /// pending draft `draftId`.
+  static String purchaseNewFor({
+    String? productId,
+    String? productVariantId,
+    String? draftId,
+  }) {
     final query = {
       if (productId != null && productId.isNotEmpty) 'productId': productId,
       if (productVariantId != null && productVariantId.isNotEmpty)
         'productVariantId': productVariantId,
+      if (draftId != null && draftId.isNotEmpty) 'draftId': draftId,
     };
     return Uri(
       path: purchaseNew,
@@ -142,6 +266,27 @@ abstract final class Routes {
   };
 }
 
+/// The four movement lists as the router knows them: their portal alias is
+/// their route. inventory-shared's MovementKind carries the rest (API path,
+/// copy, icons).
+enum MovementRoute {
+  stockAdjustments('stock-adjustments'),
+  damages('damages'),
+  losses('thefts-or-losses'),
+  samples('sample-or-gift');
+
+  const MovementRoute(this.segment);
+
+  /// The path segment under /inventory.
+  final String segment;
+
+  /// The list route and portal alias, e.g. `/inventory/damages`.
+  String get path => '${Routes.inventory}/$segment';
+
+  /// READ / CREATE / UPDATE / DELETE on this list's alias.
+  AliasGates get gates => InventoryGates.on(path);
+}
+
 /// The Admin tab needs READ on some /administration route. Watched only in a
 /// business session, so the menu is never fetched without a token.
 @Riverpod(keepAlive: true)
@@ -171,6 +316,58 @@ final ordersAccessProvider = Provider<({bool orders, bool clients})>((ref) {
     orders: ref.watch(allowsProvider(OrdersGates.orders)) == true,
     clients: ref.watch(allowsProvider(OrdersGates.clients)) == true,
   );
+});
+
+/// The inventory gates the router checks; [InventoryAccess.allows] is false
+/// for every other gate.
+final _inventoryRouteGates = <Gate>{
+  InventoryGates.products,
+  InventoryGates.productCreate,
+  InventoryGates.productUpdate,
+  InventoryGates.productActivity,
+  InventoryGates.purchases,
+  InventoryGates.purchaseCreate,
+  InventoryGates.purchaseUpdate,
+  InventoryGates.purchaseActivity,
+  InventoryGates.supplierReturns,
+  InventoryGates.supplierReturnCreate,
+  for (final kind in MovementRoute.values) ...[
+    kind.gates.read,
+    kind.gates.create,
+  ],
+};
+
+/// The inventory scopes granted right now, as the router reads them.
+@immutable
+class InventoryAccess {
+  const InventoryAccess(this.granted);
+
+  static const none = InventoryAccess({});
+
+  final Set<Gate> granted;
+
+  bool allows(Gate gate) => granted.contains(gate);
+
+  @override
+  bool operator ==(Object other) =>
+      other is InventoryAccess && setEquals(other.granted, granted);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(granted);
+}
+
+/// What the Inventory routes may open (critic 49). Fails closed: nothing
+/// until known; a gate keeps its last answer while the scopes reload after
+/// a business switch. Watched only in a business session.
+final inventoryAccessProvider = Provider<InventoryAccess>((ref) {
+  final ready = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.ready),
+  );
+  if (!ready) return InventoryAccess.none;
+  return InventoryAccess({
+    for (final gate in _inventoryRouteGates)
+      if (ref.watch(allowsProvider(gate)) == true) gate,
+  });
 });
 
 /// Five branches always (indexes stay stable); without Admin its bar item is
@@ -236,6 +433,69 @@ GoRoute _pushed(
     child: build(context, state),
   ),
 );
+
+/// A full-screen form on the root navigator (Canvas 9): it rises over the
+/// tab bar in 350 ms (ease) and slides back down in 250 ms (ease-in); Reduce
+/// Motion cross-fades in 150 ms. No edge swipe: the form's chevron and the
+/// Android back button act as Cancel (asking first when something was
+/// typed).
+GoRoute _fullScreen(
+  GlobalKey<NavigatorState> root,
+  String path,
+  Widget Function(BuildContext context, GoRouterState state) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  parentNavigatorKey: root,
+  routes: routes,
+  pageBuilder: (context, state) {
+    final reduced = UmoMotion.reduced(context);
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      arguments: {...state.pathParameters, ...state.uri.queryParameters},
+      restorationId: state.pageKey.value,
+      fullscreenDialog: true,
+      transitionDuration: reduced ? UmoMotion.reducedFade : UmoMotion.formOpen,
+      reverseTransitionDuration: reduced
+          ? UmoMotion.reducedFade
+          : UmoMotion.formClose,
+      transitionsBuilder: (context, animation, _, child) {
+        if (UmoMotion.reduced(context)) {
+          return FadeTransition(opacity: animation, child: child);
+        }
+        return SlideTransition(
+          position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: UmoMotion.ease,
+              reverseCurve: UmoMotion.easeIn,
+            ),
+          ),
+          child: child,
+        );
+      },
+      child: build(context, state),
+    );
+  },
+);
+
+/// Categories and Portion sizes over the product form: root navigator, no
+/// tab bar, the form underneath.
+List<RouteBase> _overProductForm(GlobalKey<NavigatorState> root) => [
+  _pushed(
+    'categories',
+    (_, _) => const CategoriesScreen(tabBar: false),
+    parentNavigatorKey: root,
+  ),
+  _pushed(
+    'portion-sizes',
+    (_, _) => const PortionSizesScreen(tabBar: false),
+    parentNavigatorKey: root,
+  ),
+];
+
+String? _title(Object? extra) => extra is String ? extra : null;
 
 /// A placeholder pushed onto the root navigator, over the tab bar.
 GoRoute _fullScreenPlaceholder(
@@ -328,6 +588,70 @@ String? ordersRedirect(
   return null;
 }
 
+/// Where an Inventory route without its scope goes, or null to stay
+/// (critic 49). Applied after [ordersRedirect] in a business session:
+/// - a route without READ on its alias → [Routes.inventory];
+/// - a create form without CREATE → its list;
+/// - an edit form without UPDATE, Opening stock without CREATE, Activity
+///   without VIEW_ACTIVITY_LOGS → the record's details.
+String? inventoryRedirect(String location, InventoryAccess access) {
+  final segments = Uri.parse(location).pathSegments;
+  // inventory/<list>/<id, new or a static page>/<action>
+  String? at(int i) => segments.length > i ? segments[i] : null;
+  final id = at(2);
+
+  if (_isUnder(location, Routes.products)) {
+    if (!access.allows(InventoryGates.products)) return Routes.inventory;
+    if (id == 'new') {
+      return access.allows(InventoryGates.productCreate)
+          ? null
+          : Routes.products;
+    }
+    if (id == null || id == 'categories' || id == 'portion-sizes') return null;
+    final allowed = switch (at(3)) {
+      'edit' => access.allows(InventoryGates.productUpdate),
+      'opening-stock' => access.allows(InventoryGates.openingStock),
+      'activity' => access.allows(InventoryGates.productActivity),
+      _ => true,
+    };
+    return allowed ? null : Routes.product(id);
+  }
+
+  if (_isUnder(location, Routes.purchases)) {
+    if (!access.allows(InventoryGates.purchases)) return Routes.inventory;
+    if (id == 'new') {
+      return access.allows(InventoryGates.purchaseCreate)
+          ? null
+          : Routes.purchases;
+    }
+    if (id == null || id == 'suppliers') return null;
+    final allowed = switch (at(3)) {
+      'edit' => access.allows(InventoryGates.purchaseUpdate),
+      'activity' => access.allows(InventoryGates.purchaseActivity),
+      _ => true,
+    };
+    return allowed ? null : Routes.purchase(id);
+  }
+
+  if (_isUnder(location, Routes.supplierReturns)) {
+    if (!access.allows(InventoryGates.supplierReturns)) {
+      return Routes.inventory;
+    }
+    if (id == 'new' && !access.allows(InventoryGates.supplierReturnCreate)) {
+      return Routes.supplierReturns;
+    }
+    return null;
+  }
+
+  for (final kind in MovementRoute.values) {
+    if (!_isUnder(location, kind.path)) continue;
+    if (!access.allows(kind.gates.read)) return Routes.inventory;
+    if (id == 'new' && !access.allows(kind.gates.create)) return kind.path;
+    return null;
+  }
+  return null;
+}
+
 bool _isUnder(String location, String root) =>
     location == root || location.startsWith('$root/');
 
@@ -341,6 +665,7 @@ GoRouter appRouter(Ref ref) {
   );
   ref.listen(showAdminTabProvider, (_, _) => refresh.notify());
   ref.listen(ordersAccessProvider, (_, _) => refresh.notify());
+  ref.listen(inventoryAccessProvider, (_, _) => refresh.notify());
 
   final root = GlobalKey<NavigatorState>(debugLabel: 'root');
   final business = List.generate(5, (_) => TabStackObserver());
@@ -363,10 +688,14 @@ GoRouter appRouter(Ref ref) {
       if (target != null || session.stage != SessionStage.ready) return target;
       final access = ref.read(ordersAccessProvider);
       return ordersRedirect(
-        state.matchedLocation,
-        orders: access.orders,
-        clients: access.clients,
-      );
+            state.matchedLocation,
+            orders: access.orders,
+            clients: access.clients,
+          ) ??
+          inventoryRedirect(
+            state.matchedLocation,
+            ref.read(inventoryAccessProvider),
+          );
     },
     routes: [
       _authRoute(Routes.splash, (_) => const SplashScreen()),
@@ -410,7 +739,7 @@ GoRouter appRouter(Ref ref) {
           _branch(Routes.home, (_) => const HomeScreen(), business[0]),
           _branch(
             Routes.inventory,
-            (c) => const PlaceholderInventoryRoot(),
+            (c) => const InventoryHubScreen(),
             business[1],
             routes: [
               _pushed(
@@ -428,11 +757,126 @@ GoRouter appRouter(Ref ref) {
                   _pushed('clients', (_, _) => const ClientsScreen()),
                 ],
               ),
-              _fullScreenPlaceholder(
-                root,
-                'purchases/new',
-                (l10n) => l10n.titleNewPurchase,
+              // Static children before ':id' so they win.
+              _pushed(
+                'products',
+                (_, state) => ProductsScreen(
+                  filter: state.uri.queryParameters['filter'],
+                  category: state.uri.queryParameters['category'],
+                ),
+                routes: [
+                  _pushed('categories', (_, _) => const CategoriesScreen()),
+                  _pushed(
+                    'portion-sizes',
+                    (_, _) => const PortionSizesScreen(),
+                  ),
+                  _fullScreen(
+                    root,
+                    'new',
+                    (_, _) => const ProductFormScreen(),
+                    routes: _overProductForm(root),
+                  ),
+                  _pushed(
+                    ':id',
+                    (_, state) => ProductDetailScreen(
+                      id: state.pathParameters['id']!,
+                      seed: state.extra,
+                    ),
+                    routes: [
+                      _fullScreen(
+                        root,
+                        'edit',
+                        (_, state) => ProductFormScreen(
+                          productId: state.pathParameters['id']!,
+                        ),
+                        routes: _overProductForm(root),
+                      ),
+                      _fullScreen(
+                        root,
+                        'opening-stock',
+                        (_, state) => OpeningStockScreen(
+                          productId: state.pathParameters['id']!,
+                        ),
+                      ),
+                      _pushed(
+                        'activity',
+                        (_, state) => RecordActivityScreen(
+                          table: 'product',
+                          id: state.pathParameters['id']!,
+                          title: _title(state.extra),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
+              _pushed(
+                'purchases',
+                (_, state) =>
+                    PurchasesScreen(tab: state.uri.queryParameters['tab']),
+                routes: [
+                  _pushed('suppliers', (_, _) => const SuppliersScreen()),
+                  _fullScreen(root, 'new', (_, state) {
+                    final query = state.uri.queryParameters;
+                    return PurchaseFormScreen(
+                      draftId: query['draftId'],
+                      productId: query['productId'],
+                      productVariantId: query['productVariantId'],
+                    );
+                  }),
+                  _pushed(
+                    ':id',
+                    (_, state) => PurchaseDetailScreen(
+                      id: state.pathParameters['id']!,
+                      seed: state.extra,
+                    ),
+                    routes: [
+                      _fullScreen(
+                        root,
+                        'edit',
+                        (_, state) => PurchaseFormScreen(
+                          purchaseId: state.pathParameters['id']!,
+                        ),
+                      ),
+                      _pushed(
+                        'activity',
+                        (_, state) => RecordActivityScreen(
+                          table: 'voucher',
+                          id: state.pathParameters['id']!,
+                          title: _title(state.extra),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              _pushed(
+                'supplier-returns',
+                (_, _) => const SupplierReturnsScreen(),
+                routes: [
+                  _fullScreen(
+                    root,
+                    'new',
+                    (_, state) => NewReturnScreen(
+                      voucherNo: state.uri.queryParameters['voucherNo'],
+                    ),
+                  ),
+                ],
+              ),
+              for (final kind in MovementRoute.values)
+                _pushed(
+                  kind.segment,
+                  (_, _) => MovementListScreen(kind: kind),
+                  routes: [
+                    _fullScreen(
+                      root,
+                      'new',
+                      (_, _) => kind == MovementRoute.stockAdjustments
+                          ? const StockCountFormScreen()
+                          : RemovalFormScreen(kind: kind),
+                    ),
+                  ],
+                ),
             ],
           ),
           _branch(

@@ -1880,5 +1880,2177 @@
   "saleRefreshStaleBody": "This sale may be out of date.",
   "@saleRefreshStaleBody": {
     "description": "Sale screen: inline notice body after a failed reload, after listRefreshOfflineLead or listRefreshFailedLead"
+  },
+  "backTo": "Back to {name}",
+  "@backTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActionsA11y": "More actions",
+  "edit": "Edit",
+  "saveChanges": "Save changes",
+  "saving": "Saving…",
+  "deleting": "Deleting",
+  "deletingEllipsis": "Deleting…",
+  "done": "Done",
+  "valueNone": "None",
+  "total": "Total",
+  "filterAny": "Any",
+  "optionalTag": "optional",
+  "deleteNameTitle": "Delete {name}?",
+  "@deleteNameTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedNameToast": "Deleted {name}.",
+  "@deletedNameToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeNameA11y": "Remove {name}",
+  "@removeNameA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fewerNameA11y": "One fewer {name}",
+  "@fewerNameA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreNameA11y": "One more {name}",
+  "@moreNameA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepperFewer": "One fewer",
+  "stepperMore": "One more",
+  "tryAnotherName": "Try another name.",
+  "addProduct": "Add product",
+  "searchNameOrCode": "Search name or code",
+  "atLeastOneItem": "At least one item is required.",
+  "formUnknownOutcome": "We couldn’t confirm it was saved. Check the list before trying again.",
+  "formCouldntSave": "Couldn’t save. Check the entries and try again.",
+  "formNothingSaved": "{message} Nothing was saved.",
+  "@formNothingSaved": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "formOfflineNotSaved": "No internet connection. Nothing was saved.",
+  "activityTitle": "Activity",
+  "stockComesBackOut": "Its stock comes back out: {items}. Enter your passcode.",
+  "@stockComesBackOut": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsMore": "+{count} more",
+  "@itemsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsLine": "{quantity} × {name}",
+  "@itemsLine": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTooBig": "File size must be less than 2 MB.",
+  "openSettings": "Open Settings",
+  "noneSelected": "none selected",
+  "fieldA11y": "{label}, {value}. Change",
+  "@fieldA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pageOf": "Page {page} of {count}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invNewProductFirst": "New",
+  "invNewProductSecond": "product",
+  "invNewProductA11y": "New product",
+  "invNewAdjustmentFirst": "New",
+  "invNewAdjustmentSecond": "adjustment",
+  "invNewAdjustmentA11y": "New stock adjustment",
+  "invRecordDamageFirst": "Record",
+  "invRecordDamageSecond": "damage",
+  "invRecordDamageA11y": "Record a damage",
+  "invNoAccessTitle": "No inventory access",
+  "invNoAccessBody": "Ask the business owner to give your role access to inventory.",
+  "productsTitle": "Products",
+  "productsSetupTitle": "Product setup",
+  "productsSetupCategoriesHint": "Where products show on the POS",
+  "productsSetupPortionsHint": "Shots and shares sold from a bottle",
+  "productsChipAll": "All",
+  "productsChipLow": "Low stock",
+  "productsChipOut": "Out of stock",
+  "productsChipNotForSale": "Not for sale",
+  "productsChipNoOpening": "No opening stock",
+  "productsChipCountA11y": "{label}, {count, plural, =1{1 product} other{{count} products}}",
+  "@productsChipCountA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsForSale": "For sale",
+  "productsFilterTitle": "Filter products",
+  "productsFilterCategory": "Category",
+  "productsFilterForSale": "Available for sale",
+  "productsFilterShow": "{count, plural, =1{Show 1 product} other{Show {count} products}}",
+  "@productsFilterShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsFilterShowNoCount": "Show products",
+  "productsFilterNoMatch": "No products match",
+  "productsEmptyTitle": "No products yet",
+  "productsEmptyBody": "Add what you sell. Stock items are counted; made-to-order food and coffee are not.",
+  "productsAddProduct": "Add a product",
+  "productsNoMatchTitle": "Nothing matches “{query}”",
+  "@productsNoMatchTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "productsSearchHint": "Search looks at product names and codes.",
+  "productsViewEmptyTitle": "No products here",
+  "productsViewEmptyBody": "Nothing fits this view and your filters.",
+  "productsNothingInView": "Nothing in this view",
+  "productsShowAll": "Show all products",
+  "productsOfflineBody": "Products need a connection, so stock is never shown from an old copy.",
+  "productsErrorTitle": "Couldn’t load products",
+  "productsLoadingA11y": "Loading products",
+  "productPriceFrom": "From {price}",
+  "@productPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "productPromotionOn": "Promotion · on {category}",
+  "@productPromotionOn": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "productNoOpeningYet": "No opening stock yet",
+  "productKindStock": "Stock item",
+  "productKindMadeToOrder": "Made to order",
+  "productKindPromotion": "Promotion",
+  "productPricingFixed": "Fixed price",
+  "productPricingVariable": "Variable pricing",
+  "productPricingPortion": "Portion pricing",
+  "productInStock": "In stock",
+  "productInStockByVariant": "In stock, by variant",
+  "productOpenBottleHint": "The open bottle should weigh {grams} g on the scale.",
+  "@productOpenBottleHint": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "productCanStillSell": "Can still be sold as",
+  "productSetOpeningFirst": "Set its opening stock before you can buy or count it.",
+  "productMadeToOrderNote": "Made to order, so it isn’t counted in stock.",
+  "productPrice": "Price",
+  "productPortionsAndPrices": "Portions and prices",
+  "productVariantsAndPrices": "Variants and prices",
+  "productUnitPrice": "Unit price",
+  "productUnitCost": "Unit cost",
+  "productUnitCostHint": "Per {unit}, from purchases",
+  "@productUnitCostHint": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productBottleCostHint": "Per bottle, from purchases",
+  "productVariantCostHint": "Cost {cost}",
+  "@productVariantCostHint": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "productPortionPerBottle": "{count} per bottle",
+  "@productPortionPerBottle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "productPortionMlPerBottle": "{ml} ml · {count} per bottle",
+  "@productPortionMlPerBottle": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "productWholeBottle": "the whole bottle",
+  "productPromotionPrice": "Promotion price",
+  "productInThisPromotion": "In this promotion",
+  "productItemInStock": "{quantity} in stock",
+  "@productItemInStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "productItemTimes": "× {quantity}",
+  "@productItemTimes": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "productBottle": "Bottle",
+  "productBottleSize": "Bottle size",
+  "productFullBottle": "Full bottle",
+  "productEmptyBottle": "Empty bottle",
+  "productEstimated": "estimated",
+  "productDetails": "Details",
+  "productCategory": "Category",
+  "productShowsOnPosUnder": "Shows on POS under",
+  "productCode": "Code",
+  "productUnit": "Unit",
+  "productDescription": "Description",
+  "productSetOpening": "Set opening stock",
+  "productBackToProducts": "Back to Products",
+  "productMarkNotForSale": "Mark as not for sale",
+  "productMakeForSale": "Make available for sale",
+  "productDelete": "Delete product",
+  "productStopSellingTitle": "Stop selling {name}?",
+  "@productStopSellingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productStopSellingBody": "It disappears from the POS straight away. Its stock and history stay, and you can sell it again any time.",
+  "productSellAgainTitle": "Sell {name} again?",
+  "@productSellAgainTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productSellAgainBody": "It shows on the POS under {category} straight away.",
+  "@productSellAgainBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "productSellAgainBodyPlain": "It shows on the POS straight away.",
+  "productNoLongerForSaleToast": "{name} is no longer for sale.",
+  "@productNoLongerForSaleToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productOnPosAgainToast": "{name} is on the POS again.",
+  "@productOnPosAgainToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productForSaleFailed": "Couldn’t change {name}. Nothing was changed.",
+  "@productForSaleFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productDeleteBody": "It leaves the POS and your product list. Enter your passcode to delete.",
+  "productDeleteBodyPortions": "It leaves the POS and your product list, with all its portions. Enter your passcode to delete.",
+  "productDeleteBodySizes": "It leaves the POS and your product list, with all its sizes. Enter your passcode to delete.",
+  "productNotFound": "This product is no longer available.",
+  "productLoadingA11y": "Loading product",
+  "productRefreshStaleBody": "This product may be out of date.",
+  "productFormNewTitle": "New product",
+  "productFormEditTitle": "Edit product",
+  "pfCategory": "Category",
+  "pfChooseCategoryTitle": "Choose a category",
+  "pfChangeCategoryA11y": "Change category, now {name}",
+  "@pfChangeCategoryA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pfCategoryStepStart": "Start here. Each product takes the type of its category.",
+  "pfCategoryStepKeep": "Pick another one, or keep {name}. Each product takes the type of its category.",
+  "@pfCategoryStepKeep": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pfTypeStockHint": "Counted in stock: bottles, cans, packs.",
+  "pfTypeServiceHint": "Not counted: food, coffee and the like.",
+  "pfTypePromotionHint": "Several products sold together at one price.",
+  "pfManage": "Manage",
+  "pfPromotions": "Promotions",
+  "pfPromotionsHint": "Promotions also have their own tab on the POS.",
+  "pfSameTypeOnly": "Only categories of the same type.",
+  "pfChooseCategory": "Choose a category.",
+  "pfTypeLocked": "The type can’t change once a product is saved.",
+  "pfTypePricing": "{type} · {pricing}",
+  "@pfTypePricing": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "pricing": {
+        "type": "String"
+      }
+    }
+  },
+  "pfName": "Name",
+  "pfNamePlaceholder": "Enter name",
+  "pfNameRequired": "Give the product a name.",
+  "pfChooseShowsUnder": "Choose where it shows on the POS.",
+  "pfPricing": "Pricing structure",
+  "pfPricingRequired": "Choose a pricing structure.",
+  "pfTileA11y": "{label}. {hint}",
+  "@pfTileA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "pfFixedHint": "One price for the whole item, like a beer or a soda sold bottle by bottle.",
+  "pfVariableHint": "Same drink, different sizes or packs, each with its own price: a single bottle, a six-pack, a crate.",
+  "pfPortionHint": "One bottle sold as smaller servings, like tots of whisky. Stock stays on the bottle and drops with every serving.",
+  "pfFixedHintService": "One price for this product.",
+  "pfVariableHintService": "Different options, each with its own price, like small and large.",
+  "pfPrice": "Price",
+  "pfInRwfA11y": "{label} in RWF",
+  "@pfInRwfA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pfPriceAboveZero": "Enter a price above 0.",
+  "pfVariants": "Variants",
+  "pfVariantsHintStock": "Each variant has its own price, cost and stock.",
+  "pfVariantsHintService": "Each variant has its own price.",
+  "pfVariantName": "Variant name",
+  "pfPriceOf": "Price of {name}",
+  "@pfPriceOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pfPriceOfVariant": "Price of this variant",
+  "pfRemoveVariant": "Remove this variant",
+  "pfAddVariant": "Add variant",
+  "pfAddOneVariant": "Add at least one variant.",
+  "pfVariantsIncomplete": "Give every variant a name and a price above 0.",
+  "pfBottleSizeOther": "Other",
+  "pfBottleSizeOtherLabel": "Size printed on the bottle (ml)",
+  "pfBottleSizePlaceholder": "e.g. 375",
+  "pfPortions": "Portions",
+  "pfPortionName": "Portion name",
+  "pfPriceOfPortion": "Price of this portion",
+  "pfRemovePortion": "Remove this portion",
+  "pfFullBottleHint": "1 per bottle · the whole bottle",
+  "pfPortionCountHint": "{count} per bottle · from your portion sizes",
+  "@pfPortionCountHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pfPortionCountMlHint": "{count} per bottle · {ml} ml, from your portion sizes",
+  "@pfPortionCountMlHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "pfPickBottleSize": "Pick the bottle size above",
+  "pfBiggerThanBottle": "Bigger than this bottle",
+  "pfSetSizeFirst": "Set its size in Portion sizes first.",
+  "pfFewerPerBottle": "One fewer per bottle",
+  "pfMorePerBottle": "One more per bottle",
+  "pfInOne": "in one {name}",
+  "@pfInOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pfBottleWord": "bottle",
+  "pfPortionsIncomplete": "Give every portion a name and a price above 0.",
+  "pfAddFromSizes": "Add from your portion sizes:",
+  "pfAddPortion": "Add portion",
+  "pfBottleWeight": "Bottle weight",
+  "pfBottleWeightHint": "Lets you count an open bottle on a scale.",
+  "pfFullWeight": "Weight of a full bottle (g)",
+  "pfFullWeightPlaceholder": "Weigh a sealed bottle, e.g. 1150",
+  "pfEmptyWeight": "Weight of an empty bottle (g)",
+  "pfEmptyWeightEstimated": "Estimated {grams}",
+  "@pfEmptyWeightEstimated": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "pfEmptyWeightPlaceholder": "e.g. 400",
+  "pfEmptyWeightHelp": "Leave the empty weight blank and it is estimated from the bottle size.",
+  "pfContent": "Content of one full bottle: {grams} g",
+  "@pfContent": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "pfContentEstimated": "Content of one full bottle: {grams} g (empty bottle estimated)",
+  "@pfContentEstimated": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "pfContentPortion": "{portion} ≈ {grams} g",
+  "@pfContentPortion": {
+    "placeholders": {
+      "portion": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "pfAddFullWeight": "Add the weight of a full bottle too.",
+  "pfEmptyHeavier": "The empty bottle must weigh less than the full bottle.",
+  "pfPromotionPriceMin": "Enter a price of at least RWF 1.",
+  "pfPromotionItems": "Promotion items",
+  "pfPromotionItemsHint": "Pick products from any category.",
+  "pfItemStockSub": "{category} · stock: {quantity}",
+  "@pfItemStockSub": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "pfItemMadeToOrderSub": "{category} · made to order",
+  "@pfItemMadeToOrderSub": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "pfAddOneProduct": "Add at least one product.",
+  "pfAvailableForSale": "Available for sale",
+  "pfDescriptionOptional": "Description · optional",
+  "pfDescriptionPlaceholder": "Enter product description",
+  "pfSave": "Save product",
+  "pfSavedToast": "Saved {name}.",
+  "@pfSavedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pfLoadingA11y": "Loading the product form",
+  "pickerAddProductTitle": "Add a product",
+  "pickerSearchProducts": "Search products",
+  "pickerNoProductsToAdd": "No products to add",
+  "pickerAdded": "Added",
+  "openingPromptTitle": "Set opening stock for this product?",
+  "openingPromptA11y": "Set its opening stock now?",
+  "openingPromptBody": "{name} is saved. Until it has opening stock, it can’t be bought or counted.",
+  "@openingPromptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openingPromptLater": "Do it later",
+  "openingPromptLaterToast": "Saved {name}. Set its opening stock from Products.",
+  "@openingPromptLaterToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openingPromptVariantsTitle": "Set opening stock for the new variants?",
+  "openingPromptVariantsBody": "You added variants. Until they have opening stock, they can’t be bought or counted.",
+  "openingTitle": "Opening stock",
+  "openingSubtitle": "Set the initial stock quantity and unit cost.",
+  "openingPortions": "Portions",
+  "openingFullWeight": "Full bottle weight",
+  "openingEmptyWeight": "Empty bottle weight",
+  "openingEstimatedGrams": "{grams} g · Estimated",
+  "@openingEstimatedGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "openingVariants": "Variants",
+  "openingMeta": "{category} · Stock item · {pricing}",
+  "@openingMeta": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "pricing": {
+        "type": "String"
+      }
+    }
+  },
+  "openingFullSealed": "Full {unit} (sealed)",
+  "@openingFullSealed": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "openingFullSealedHint": "Bottles nobody has opened.",
+  "openingFewerSealed": "One fewer sealed",
+  "openingMoreSealed": "One more sealed",
+  "openingOpenUnit": "Open {unit}",
+  "@openingOpenUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "openingOpenHint": "Ones that have already been poured from.",
+  "openingOpenN": "Open {n}",
+  "@openingOpenN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openingRemoveOpenN": "Remove open {n}",
+  "@openingRemoveOpenN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openingHowToCount": "How to count open {n}",
+  "@openingHowToCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weighIt": "Weigh it",
+  "countPortionsLeft": "Count portions left",
+  "openingWeightLabel": "Open {n}: weight on the scale (g)",
+  "@openingWeightLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openingWeightPlaceholder": "e.g. 700",
+  "openingCountedIn": "Open {n}: counted in",
+  "@openingCountedIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openingPortion": "Portion",
+  "openingHowManyLeft": "How many are left",
+  "openingFewerLeft": "One fewer left",
+  "openingMoreLeft": "One more left",
+  "openingWeighWithCap": "Weigh the open bottle with its cap.",
+  "bottlePercent": "{percent}% of a full one · {grams} g of content",
+  "@bottlePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "bottleTooHeavy": "Heavier than a full one ({grams} g). Check the number.",
+  "@bottleTooHeavy": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "bottleTooLight": "Lighter than an empty one ({grams} g). Check the number.",
+  "@bottleTooLight": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "bottleTooManyPortions": "That is more than a full one. Check the number.",
+  "bottlePortionsLeft": "{count} {portion} left",
+  "@bottlePortionsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "bottlePortionLeftLabel": "{portion} left",
+  "@bottlePortionLeftLabel": {
+    "placeholders": {
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "fillOrRemove": "Fill this in, or remove the row.",
+  "openingNoFullWeight": "To count open ones on a scale, add what a full one weighs on the product.",
+  "addOpenUnit": "Add an open {unit}",
+  "@addOpenUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "addAnotherOpenUnit": "Add another open {unit}",
+  "@addAnotherOpenUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "openingCounted": "Counted",
+  "openingCountedSummary": "{total} {unit} · {sealed} sealed + {open} open",
+  "@openingCountedSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "sealed": {
+        "type": "String"
+      },
+      "open": {
+        "type": "String"
+      }
+    }
+  },
+  "openingPortionsInAll": "{count} {portion} in all",
+  "@openingPortionsInAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "openingQuantity": "Opening quantity ({unit})",
+  "@openingQuantity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "openingEnterQuantity": "Enter quantity",
+  "openingQuantityRequired": "Enter the opening quantity.",
+  "openingEveryVariant": "Enter the opening quantity of every variant.",
+  "openingVariantsWithout": "Variants without opening stock",
+  "openingVariantsHint": "Each one has its own quantity and cost.",
+  "openingCostInfo": "Cost information",
+  "openingCostHintBottle": "What you paid for a recent purchase of this bottle.",
+  "openingCostHint": "What you paid for a recent purchase.",
+  "openingCostForQuantity": "Cost for purchase quantity",
+  "openingCostForQuantityA11y": "Cost for purchase quantity in RWF",
+  "openingPurchaseQuantity": "Purchase quantity",
+  "openingCostHelp": "Enter what you paid and for how many to work out the unit cost.",
+  "openingUnitCost": "Unit cost: {money} per unit",
+  "@openingUnitCost": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "openingDoneTitle": "Opening stock set successfully",
+  "openingAlreadyTitle": "This product already has opening stock",
+  "openingAlreadyBody": "Opening stock is set once. Later changes come from purchases and stock adjustments.",
+  "openingBackToProducts": "Back to products",
+  "openingSetToast": "Opening stock set for {name}.",
+  "@openingSetToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openingOnlyStockItems": "Opening stock is only for stock items.",
+  "openingLoadingA11y": "Loading opening stock",
+  "categoriesTitle": "Categories",
+  "categoriesSubtitle": "Products are added by category. Each product takes the type of its category.",
+  "categoriesSearch": "Search categories",
+  "categoryAdd": "Add category",
+  "categoryUpdate": "Update category",
+  "categoryRowA11y": "{name}, {label}, {title}",
+  "@categoryRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryTypeStandard": "Standard",
+  "categoryTypeService": "Service",
+  "categoryTypeOtherIncome": "Other Income",
+  "categoryTitleNotASale": "Not a sale",
+  "categoryHintStandard": "Counted in stock. Bottles, cans, packs.",
+  "categoryHintService": "Prepared when ordered, no stock count. Food, coffee.",
+  "categoryHintOtherIncome": "Money received that is not a sale. Holds no product.",
+  "categoryTypeLine": "{label} · {title}",
+  "@categoryTypeLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesEmptyTitle": "No categories yet",
+  "categoriesEmptyBody": "Every product goes in a category. Create your first category to start adding products.",
+  "categoriesNoMatch": "No categories match “{query}”",
+  "@categoriesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesOfflineBody": "Categories need a connection. Nothing is kept on this phone.",
+  "categoriesErrorTitle": "Couldn’t load categories",
+  "categoryName": "Name",
+  "categoryNamePlaceholder": "e.g. Bar, Kitchen, Cafe",
+  "categoryNameRequired": "Give the category a name.",
+  "categoryNameTaken": "Another category already has this name.",
+  "categoryType": "Type",
+  "categoryTypeHint": "Choose the type of this category’s products.",
+  "categoryOtherIncomeLocked": "An other income category can’t become a product category.",
+  "categoryProductLocked": "A product category can’t become an other income category. Switching between Standard and Service works only while it holds no products of the other type.",
+  "categoryDelete": "Delete category",
+  "categoryAddedToast": "Added {name}.",
+  "@categoryAddedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryUpdatedToast": "Category updated.",
+  "categoryDeleteBody": "Products can’t be added to it any more. Enter your passcode to delete.",
+  "categoryCantDeleteTitle": "Can’t delete {name}",
+  "@categoryCantDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryCantDeleteA11y": "Can’t delete this category",
+  "categoryCantDeleteBody": "‘{name}’ still holds {count, plural, =1{1 product} other{{count} products}}. Move them to another category or delete them first. Nothing was deleted.",
+  "@categoryCantDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categorySeeProducts": "See products",
+  "portionSizesTitle": "Portion sizes",
+  "portionSizesSubtitle": "Set these once for your bar. Every bottle you add uses them.",
+  "portionYourPortions": "Your portions",
+  "portionYourPortionsHint": "Say how each portion is measured. You never need to count how many fit in a bottle.",
+  "portionNew": "New portion",
+  "portionNotSaved": "Not saved",
+  "portionUsedBy": "Used by {count, plural, =1{1 product} other{{count} products}}",
+  "@portionUsedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portionAdd": "Add portion size",
+  "portionFullBottleHint": "The whole bottle. Always 1 per bottle, and always added.",
+  "portionFixedNoSize": "Fixed amount · add a size",
+  "portionHalf": "Half of the bottle",
+  "portionThird": "A third of the bottle",
+  "portionQuarter": "A quarter of the bottle",
+  "portionShare": "A share of the bottle",
+  "portionAddedToNew": "added to new bottles",
+  "portionGivesTitle": "What this gives you",
+  "portionGivesHint": "Worked out from the sizes above. Pick a bottle to see it.",
+  "portionOnePerBottle": "1 per bottle",
+  "portionMlEach": "{ml} ml each",
+  "@portionMlEach": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "portionAddSize": "Add a size",
+  "portionSetMlAbove": "Set its ml above",
+  "portionUsedConfirm": "This changes {count, plural, =1{1 product} other{{count} products}} that use {names}. Press Save changes again to confirm.",
+  "@portionUsedConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "portionCheckHighlighted": "Check the highlighted portions before saving.",
+  "portionSavedToast": "Portion sizes saved. New bottles will use them.",
+  "portionName": "Portion name",
+  "portionNamePlaceholder": "e.g. Glass",
+  "portionNameRequired": "Portion name is required.",
+  "portionNameTaken": "Another portion already has this name.",
+  "portionHowMeasured": "How it is measured",
+  "portionFixedAmount": "A fixed amount, the same for every bottle",
+  "portionSizeMl": "Size (ml)",
+  "portionSizePlaceholder": "e.g. 30",
+  "portionNotSure": "Not sure?",
+  "portionSizeAboveZero": "Portion size must be greater than 0.",
+  "portionSizeNeeded": "Products use this portion, so it needs a size.",
+  "portionShareOfBottle": "Share of the bottle",
+  "portionShareHalf": "Half",
+  "portionShareThird": "Third",
+  "portionShareQuarter": "Quarter",
+  "portionShareRequired": "Choose how it divides the bottle.",
+  "portionAddToNew": "Add to every new bottle",
+  "portionAddToNewHint": "New bottles start with this portion.",
+  "portionUsedByHint": "Used by {count, plural, =1{1 product} other{{count} products}}. Changes apply to them when you save.",
+  "@portionUsedByHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portionRemove": "Remove portion",
+  "portionWillBeRemoved": "{name} will be removed when you save.",
+  "@portionWillBeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portionWillBeRemovedUsed": "{name} will be removed when you save. Products that use it keep their portion.",
+  "@portionWillBeRemovedUsed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portionSizesOfflineBody": "Portion sizes need a connection. Nothing is kept on this phone.",
+  "portionSizesErrorTitle": "Couldn’t load portion sizes",
+  "helperTitle": "Find the size of your {name}",
+  "@helperTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helperPortionWord": "portion",
+  "helperHowTo": "How to find it",
+  "helperWeigh": "Weigh it with water",
+  "helperCount": "Count from one bottle",
+  "helperStep1": "Put an empty glass on the scale and set the scale to zero.",
+  "helperStep2": "Pour one {portion} of water, as you would serve it.",
+  "@helperStep2": {
+    "placeholders": {
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "helperStep3": "Type the number the scale shows.",
+  "helperScale": "What the scale shows (g)",
+  "helperScalePlaceholder": "e.g. 25",
+  "helperBottle": "Bottle you counted from",
+  "helperHowMany": "How many you get from one full bottle",
+  "helperResult": "It is {size} ml",
+  "@helperResult": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "helperWaterNote": "Water weighs 1 g for every ml, so {grams} g on the scale is {grams} ml.",
+  "@helperWaterNote": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "helperShareNote": "{bottle} ml shared between {count} is {size} ml each.",
+  "@helperShareNote": {
+    "placeholders": {
+      "bottle": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "helperOutOfRange": "Most portions are between 15 and 100 ml. Check the number.",
+  "helperUse": "Use {size} ml",
+  "@helperUse": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "helperUseThis": "Use this size",
+  "purchasesTitle": "Purchases",
+  "purchasesTabPurchases": "Purchases",
+  "purchasesTabPending": "Pending from app",
+  "purchasesPendingCountA11y": "{count, plural, =1{1 pending} other{{count} pending}}",
+  "@purchasesPendingCountA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesExportTitle": "Export purchases",
+  "purchasesSearch": "Search purchases",
+  "purchasesCount": "{count, plural, =1{1 purchase} other{{count} purchases}}",
+  "@purchasesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesExportFiltered": "filtered",
+  "purchasesExportFile": "Purchases",
+  "exportColSupplier": "Supplier",
+  "exportColItemsPurchased": "Items purchased",
+  "exportReturnedTag": "Returned",
+  "exportPartiallyReturnedTag": "Partially Returned",
+  "purchasesEmptyTitle": "No purchases here",
+  "purchasesEmptyBody": "Nothing was bought in this period with these filters.",
+  "purchasesNoMatch": "No purchases match “{query}”",
+  "@purchasesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesOfflineBody": "Purchases need a connection. Nothing is kept on this phone.",
+  "purchasesErrorTitle": "Couldn’t load purchases",
+  "purchasesLoadingA11y": "Loading purchases",
+  "purchasesFilterTitle": "Filter purchases",
+  "purchasesFilterSupplier": "Supplier",
+  "purchasesFilterShow": "{count, plural, =1{Show 1 purchase} other{Show {count} purchases}}",
+  "@purchasesFilterShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesFilterShowNoCount": "Show purchases",
+  "purchasesFilterNoMatch": "No purchases match",
+  "pendingPeriodLabel": "Received {period}",
+  "@pendingPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingPeriodAll": "Received · Any day",
+  "pendingPeriodSheetTitle": "Received between",
+  "pendingPeriodA11y": "Received between, {period}. Change",
+  "@pendingPeriodA11y": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingSearch": "Search pending",
+  "pendingRowMeta": "{when} · recorded by {name}",
+  "@pendingRowMeta": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingEmptyTitle": "No pending purchases",
+  "pendingEmptyBody": "Purchases recorded in the bar app appear here.",
+  "pendingPeriodEmptyTitle": "Nothing received in this period",
+  "pendingShowAnyDay": "Show any day",
+  "pendingNoMatch": "No pending purchases match “{query}”",
+  "@pendingNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "draftSheetNote": "Stock was added when it was recorded in the bar app. Complete it to add the supplier and how it was paid.",
+  "draftComplete": "Complete purchase",
+  "draftDiscard": "Discard",
+  "quantityTimesPrice": "{quantity} × {price}",
+  "@quantityTimesPrice": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "draftDiscardTitle": "Discard {reference}?",
+  "@draftDiscardTitle": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "draftDiscardedToast": "Purchase discarded and stock reversed.",
+  "draftRefusedTitle": "Can’t discard {reference}",
+  "@draftRefusedTitle": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "draftRefusedA11y": "Can’t discard this delivery",
+  "draftRefusedBody": "{message} Complete it instead. Nothing was changed.",
+  "@draftRefusedBody": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "draftGoneToast": "This pending purchase was already completed or removed.",
+  "purchaseBackToPurchases": "Back to Purchases",
+  "purchaseDetails": "Details",
+  "purchaseDate": "Date",
+  "purchaseSupplier": "Supplier",
+  "purchasePaidFrom": "Paid from",
+  "purchaseAmount": "Amount",
+  "purchaseDescription": "Description",
+  "purchaseItems": "Items ({count})",
+  "@purchaseItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseItemsReturned": "Items ({count}) · {returned} returned",
+  "@purchaseItemsReturned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "returned": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseAttachments": "Attachments",
+  "attachmentView": "View",
+  "attachmentsNone": "No attachments.",
+  "purchasePreview": "Preview",
+  "purchaseReturnToSupplier": "Return to supplier",
+  "purchaseDelete": "Delete purchase",
+  "purchaseDeletedToast": "Purchase deleted. Its stock came back out.",
+  "purchaseNotFound": "This purchase is no longer available.",
+  "purchaseLoadingA11y": "Loading purchase",
+  "purchaseRefreshStaleBody": "This purchase may be out of date.",
+  "purchaseDocumentTitle": "Purchase document",
+  "purchaseDocumentA11y": "Purchase {no} from {supplier}, {total}",
+  "@purchaseDocumentA11y": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "supplier": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseDocumentNone": "This purchase has no document yet.",
+  "documentLoadFailed": "Couldn’t load the document.",
+  "documentLoadingA11y": "Loading the document",
+  "attachmentOpenFailed": "Couldn’t open this file.",
+  "purchaseFormCompleteTitle": "Complete purchase",
+  "purchaseFormEditTitle": "Edit purchase",
+  "draftNotice": "Completing purchase {reference}, recorded in the bar app by {name}. Stock was already added; only changes you make here will adjust stock.",
+  "@draftNotice": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "draftNoticePlain": "Completing purchase {reference}, recorded in the bar app. Stock was already added; only changes you make here will adjust stock.",
+  "@draftNoticePlain": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "voucherDate": "Voucher date",
+  "supplierField": "Supplier",
+  "selectSupplier": "Select supplier",
+  "paidFrom": "Paid from",
+  "selectAccount": "Select account",
+  "currentBalance": "Current balance {money}",
+  "@currentBalance": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseItemsSection": "Items",
+  "scan": "Scan",
+  "overallAmountPaid": "Overall amount paid",
+  "quantityUnit": "Quantity ({unit})",
+  "@quantityUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "totalAmountPaid": "Total amount paid",
+  "totalPaidForA11y": "Total amount paid for {name}",
+  "@totalPaidForA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "currentUnitCost": "Current unit cost {money}",
+  "@currentUnitCost": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "countedInFullBottles": "Counted in full bottles",
+  "unitCostSame": "Unit cost {money}, same as now",
+  "@unitCostSame": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "unitCostNew": "New unit cost {money} · was {was}",
+  "@unitCostNew": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      },
+      "was": {
+        "type": "String"
+      }
+    }
+  },
+  "updateUnitCost": "Update unit cost",
+  "updateUnitCostA11y": "Update unit cost of {name}",
+  "@updateUnitCostA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "narrationOptional": "Narration · optional",
+  "narration": "Narration",
+  "narrationPlaceholder": "Enter narration",
+  "attachmentsOptional": "Attachments · optional",
+  "attachmentsHint": "Invoices or delivery notes. Up to 2 MB each.",
+  "attachCamera": "Camera",
+  "attachPhotos": "Photos",
+  "attachFiles": "Files",
+  "attachUploadFailed": "Couldn’t upload this file.",
+  "attachUploadFailedNotice": "A file couldn’t be uploaded. Nothing was saved.",
+  "purchaseCtaAdd": "Add purchase · {amount}",
+  "@purchaseCtaAdd": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseCtaAddPlain": "Add purchase",
+  "purchaseCtaComplete": "Complete purchase · {amount}",
+  "@purchaseCtaComplete": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseCtaUpdate": "Update purchase · {amount}",
+  "@purchaseCtaUpdate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseCtaUpdatePlain": "Update purchase",
+  "purchaseCreatedToast": "Purchase created successfully.",
+  "purchaseCompletedToast": "Purchase completed successfully.",
+  "purchaseUpdatedToast": "Purchase updated successfully.",
+  "supplierRequired": "Supplier is required.",
+  "accountRequired": "Account is required.",
+  "amountPaidRequired": "Enter the amount paid.",
+  "draftNotFoundTitle": "Purchase not found",
+  "draftAlreadyCompleted": "This purchase was already completed as {voucherNo}",
+  "@draftAlreadyCompleted": {
+    "placeholders": {
+      "voucherNo": {
+        "type": "String"
+      }
+    }
+  },
+  "viewPurchase": "View purchase",
+  "backToPendingPurchases": "Back to pending purchases",
+  "purchaseFormLoadingA11y": "Loading the purchase",
+  "searchSuppliers": "Search suppliers",
+  "newSupplier": "New supplier",
+  "searchAccounts": "Search accounts",
+  "newAccount": "New account",
+  "accountRowSub": "{group} · balance {money}",
+  "@accountRowSub": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "productRowUnitCost": "{category} · unit cost {money}",
+  "@productRowUnitCost": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "productRowVariants": "{category} · {count, plural, =1{1 variant} other{{count} variants}}",
+  "@productRowVariants": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productRowInStock": "{category} · In stock {stock}",
+  "@productRowInStock": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "variantsCount": "{count, plural, =1{1 variant} other{{count} variants}}",
+  "@variantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchVariants": "Search variants",
+  "variantRowSub": "Unit cost {money} · has opening stock",
+  "@variantRowSub": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "variantLineName": "{product} · {variant}",
+  "@variantLineName": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "inStockValue": "In stock {stock}",
+  "@inStockValue": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerAllAdded": "Every product is already in this list.",
+  "pickerNoStock": "No product has stock to take off.",
+  "pickerNoStockedProducts": "No products with stock",
+  "scannerTitle": "Scan a barcode",
+  "scannerHint": "Point the camera at the barcode.",
+  "scannerTorchOn": "Turn on the torch",
+  "scannerTorchOff": "Turn off the torch",
+  "scannerCameraDenied": "Allow camera access in Settings to scan barcodes.",
+  "scanAlreadyOnPurchase": "{name} is already on this purchase.",
+  "@scanAlreadyOnPurchase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNoMatch": "No product with code “{code}”.",
+  "@scanNoMatch": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "suppliersTitle": "Suppliers",
+  "suppliersSearch": "Search name, phone, TIN or email",
+  "supplierRowTin": "{phone} · TIN {tin}",
+  "@supplierRowTin": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "tin": {
+        "type": "String"
+      }
+    }
+  },
+  "suppliersNoMatch": "No suppliers match “{query}”",
+  "@suppliersNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "suppliersEmptyTitle": "No suppliers yet",
+  "suppliersEmptyBody": "Add the suppliers you buy from.",
+  "suppliersOfflineBody": "Suppliers need a connection. Nothing is kept on this phone.",
+  "suppliersErrorTitle": "Couldn’t load suppliers",
+  "suppliersLoadingA11y": "Loading suppliers",
+  "supplierPhone": "Phone",
+  "supplierTin": "TIN number",
+  "supplierEmail": "Email",
+  "supplierAddress": "Address",
+  "supplierEdit": "Edit supplier",
+  "supplierDelete": "Delete supplier",
+  "supplierFormAdd": "Add supplier",
+  "supplierFormUpdate": "Update supplier",
+  "supplierName": "Name",
+  "supplierNamePlaceholder": "Enter supplier name",
+  "supplierPhonePlaceholder": "e.g. 0788 123 456",
+  "supplierTinOptional": "TIN number · optional",
+  "supplierTinPlaceholder": "Enter TIN number",
+  "supplierEmailOptional": "Email · optional",
+  "supplierEmailPlaceholder": "Enter email address",
+  "supplierAddressOptional": "Address · optional",
+  "supplierAddressPlaceholder": "Enter address",
+  "supplierNameRequired": "Name is required.",
+  "supplierPhoneRequired": "Phone is required.",
+  "supplierPhoneInvalid": "Enter a phone number with digits only, like 0788 123 456.",
+  "supplierEmailInvalid": "Check the email, like name@example.com.",
+  "supplierCreatedToast": "Supplier created successfully.",
+  "supplierUpdatedToast": "Supplier updated successfully.",
+  "supplierDeleteBody": "It can’t be picked on new purchases any more. Enter your passcode to delete.",
+  "activityLoadingA11y": "Loading activity",
+  "activityEmptyTitle": "No activity logs found",
+  "activityEmptyBody": "Changes to this record show here.",
+  "activityErrorTitle": "Couldn’t load activity logs",
+  "activityErrorBody": "Something went wrong while loading the activity logs.",
+  "activityOfflineBody": "Activity needs a connection. Nothing is kept on this phone.",
+  "activityEnd": "You’ve reached the end of the activity logs",
+  "activityOperationType": "Operation type",
+  "activityUser": "User",
+  "activityRequestTime": "Request time",
+  "activityIpAddress": "IP address",
+  "activityUserAgent": "User agent",
+  "activityStatus": "Status",
+  "activityPrevious": "Previous",
+  "activityNew": "New",
+  "activityCreate": "Create",
+  "activityUpdate": "Update",
+  "activityDelete": "Delete",
+  "activitySystem": "System",
+  "activityAllChanges": "All changes ({count})",
+  "@activityAllChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityViewMore": "View more",
+  "movTitleCount": "Stock adjustments",
+  "movTitleDamage": "Damages",
+  "movTitleLoss": "Thefts and losses",
+  "movTitleSample": "Samples and gifts",
+  "movNewCount": "New stock adjustment",
+  "movNewDamage": "Record a damage",
+  "movNewLoss": "Record a theft or loss",
+  "movNewSample": "Record a sample or gift",
+  "movSearch": "Search product or reason",
+  "movFilterByDate": "Filter by date",
+  "movEmptyCount": "{period, select, today{No stock adjustments today} yesterday{No stock adjustments yesterday} other{No stock adjustments in this period}}",
+  "@movEmptyCount": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "movEmptyDamage": "{period, select, today{No damages today} yesterday{No damages yesterday} other{No damages in this period}}",
+  "@movEmptyDamage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "movEmptyLoss": "{period, select, today{No thefts and losses today} yesterday{No thefts and losses yesterday} other{No thefts and losses in this period}}",
+  "@movEmptyLoss": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "movEmptySample": "{period, select, today{No samples and gifts today} yesterday{No samples and gifts yesterday} other{No samples and gifts in this period}}",
+  "@movEmptySample": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "movEmptyBodyCanAdd": "Try another period, or record one with +.",
+  "movEmptyBody": "Try another period.",
+  "movSearchHint": "Entries are found by product or reason.",
+  "movOfflineBody": "Stock movements need a connection. Nothing is kept on this phone.",
+  "movErrorTitle": "Couldn’t load stock movements",
+  "movLoadingA11y": "Loading stock movements",
+  "movDetailDate": "Date",
+  "movDetailProduct": "Product",
+  "movDetailChange": "Change",
+  "movDetailCounted": "Counted",
+  "movDetailChangeValue": "Change value",
+  "movDetailQuantity": "Quantity",
+  "movDetailQuantityValue": "Quantity value",
+  "movDetailReason": "Reason",
+  "movCountedFull": "{count} full",
+  "@movCountedFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movCountedWeighed": "{grams} g ({percent}%)",
+  "@movCountedWeighed": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "movCountedPortions": "{count} {portion} ({percent}%)",
+  "@movCountedPortions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "portion": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "movDeleteAdjustment": "Delete this adjustment",
+  "movDeleteEntry": "Delete this entry",
+  "movDeleteAdjustmentTitle": "Delete this adjustment?",
+  "movDeleteEntryTitle": "Delete this entry?",
+  "movDeleteBody": "Enter your passcode to delete it.",
+  "movSavedCount": "Stock adjustment recorded successfully.",
+  "movSavedDamage": "Damage recorded successfully.",
+  "movSavedLoss": "Theft or loss recorded successfully.",
+  "movSavedSample": "Sample or gift recorded successfully.",
+  "movDeletedCount": "Stock adjustment deleted successfully.",
+  "movDeletedDamage": "Damage deleted successfully.",
+  "movDeletedLoss": "Theft or loss deleted successfully.",
+  "movDeletedSample": "Sample or gift deleted successfully.",
+  "movPendingToast": "Recorded. Stock changes once a manager approves it.",
+  "movFormSubCount": "Enter what is on the shelf. The difference is saved as the adjustment.",
+  "movFormSubDamage": "Broken or spoiled stock. It comes off the stock and is booked as a damage expense.",
+  "movFormSubLoss": "Stock that went missing. It comes off the stock and is booked as a loss.",
+  "movFormSubSample": "Stock given away for free. It comes off the stock and is booked as a gift expense.",
+  "movFormDate": "Date",
+  "movAddEntry": "Add entry",
+  "movTotalEntries": "Total entries: {count}",
+  "@movTotalEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSystemQuantity": "System quantity {quantity}",
+  "@countSystemQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "countPhysicalQuantity": "Physical quantity",
+  "countWhatYouCounted": "What you counted, in {unit}",
+  "@countWhatYouCounted": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "countCounted": "Counted {quantity}",
+  "@countCounted": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "countChange": "Change {change}",
+  "@countChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "countReason": "Reason",
+  "countReasonPlaceholder": "e.g. Broken, not recorded",
+  "countReasonRequired": "Reason is required.",
+  "countMissingOpen": "The system expects an open one with {remainder} left. Add it, or leave it out if it is finished: it will then be taken off the stock.",
+  "@countMissingOpen": {
+    "placeholders": {
+      "remainder": {
+        "type": "String"
+      }
+    }
+  },
+  "countFinishCounting": "Finish counting the full and open units before saving.",
+  "countPickerHint": "Opens the product picker. Each product can be counted once per count.",
+  "countFullOpen": "{full} full + 1 open",
+  "@countFullOpen": {
+    "placeholders": {
+      "full": {
+        "type": "String"
+      }
+    }
+  },
+  "countFullOpenWith": "{full} full + 1 open ({remainder})",
+  "@countFullOpenWith": {
+    "placeholders": {
+      "full": {
+        "type": "String"
+      },
+      "remainder": {
+        "type": "String"
+      }
+    }
+  },
+  "countCta": "{count, plural, =0{Adjust stock} =1{Adjust stock · 1 product} other{Adjust stock · {count} products}}",
+  "@countCta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removalQuantity": "Quantity",
+  "removalInUnit": "In {unit}",
+  "@removalInUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "removalWholeBottles": "Whole bottles only",
+  "removalReasonOptional": "Reason · optional",
+  "removalReasonPlaceholderDamage": "e.g. Dropped crate",
+  "removalReasonPlaceholderLoss": "e.g. Missing after the event",
+  "removalReasonPlaceholderSample": "e.g. For the DJ",
+  "removalCtaDamage": "{count, plural, =0{Record damage} =1{Record damage · 1 entry} other{Record damage · {count} entries}}",
+  "@removalCtaDamage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removalCtaLoss": "{count, plural, =0{Record loss} =1{Record loss · 1 entry} other{Record loss · {count} entries}}",
+  "@removalCtaLoss": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removalCtaSample": "{count, plural, =0{Record gift} =1{Record gift · 1 entry} other{Record gift · {count} entries}}",
+  "@removalCtaSample": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removalPickerHint": "Opens the product picker with in-stock products.",
+  "removalQuantityRequired": "Enter a quantity of at least 1.",
+  "returnsTitle": "Supplier returns",
+  "returnsSearch": "Search notes",
+  "returnsWindowButton": "{count, plural, =1{Return window, 1 day} other{Return window, {count} days}}",
+  "@returnsWindowButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnsNew": "New supplier return",
+  "returnsRowTitle": "Return for {no}",
+  "@returnsRowTitle": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "returnsRowTitleFallback": "Supplier return",
+  "returnsRowMeta": "{date} · by {name}",
+  "@returnsRowMeta": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "returnsEmptyTitle": "No returns in this period",
+  "returnsEmptyBody": "Goods sent back to a supplier show here.",
+  "returnsSearchHint": "Returns are found by their notes.",
+  "returnsOfflineBody": "Supplier returns need a connection. Nothing is kept on this phone.",
+  "returnsErrorTitle": "Couldn’t load supplier returns",
+  "returnsLoadingA11y": "Loading supplier returns",
+  "returnDetailsA11y": "Supplier return details",
+  "returnDetailDate": "Date",
+  "returnDetailReference": "Reference purchase no.",
+  "returnDetailTotal": "Total return amount",
+  "returnDetailNotes": "Notes",
+  "returnDetailCreator": "Creator",
+  "returnDetailItems": "Return items",
+  "returnDelete": "Delete return",
+  "returnDeleteTitle": "Delete this return?",
+  "returnDeleteBody": "The {items} go back into stock. Enter your passcode to delete.",
+  "@returnDeleteBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "returnDeletedToast": "Supplier return deleted. Its items are back in stock.",
+  "returnWindowTitle": "Return window",
+  "returnWindowDays": "Return window days",
+  "returnWindowRule": "Whole days, at least 1.",
+  "returnWindowHelp": "How long after a purchase its goods can go back to the supplier. The same setting covers client returns.",
+  "returnWindowFewer": "One day fewer",
+  "returnWindowMore": "One day more",
+  "returnWindowSave": "Update return window",
+  "returnWindowSaved": "{count, plural, =1{Return window set to 1 day.} other{Return window set to {count} days.}}",
+  "@returnWindowSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnNewTitle": "New return",
+  "returnFindReceipt": "Find the purchase receipt",
+  "returnPurchaseNumber": "Purchase number",
+  "returnPurchasePlaceholder": "e.g. PUV-43",
+  "returnSearch": "Search",
+  "returnEnterNumber": "Enter a purchase number.",
+  "returnNotFound": "Purchase not found. Check the number and try again.",
+  "returnNotAPurchase": "No purchase with number {no}.",
+  "@returnNotAPurchase": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "returnLookupOffline": "No internet connection. Check Wi-Fi or mobile data, then search again.",
+  "returnEmptyHint": "Enter the purchase number from the receipt, like PUV-43, to see what can go back.",
+  "returnPurchaseNo": "Purchase no.",
+  "returnPurchaseDate": "Purchase date",
+  "returnSupplier": "Supplier",
+  "returnTotalAmount": "Total amount",
+  "returnIneligible": "Ineligible for return",
+  "returnWindowEnded": "The {days}-day return window for this purchase ended on {day}.",
+  "@returnWindowEnded": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "returnWindowEndedUnknown": "The return window for this purchase has ended.",
+  "returnAllReturned": "Everything on this purchase was already returned.",
+  "returnProductsPurchased": "Products purchased",
+  "returnSelectToReturn": "Select the ones to return.",
+  "returnCounts": "Purchased {purchased} · Returned {returned} · Available {available}",
+  "@returnCounts": {
+    "placeholders": {
+      "purchased": {
+        "type": "String"
+      },
+      "returned": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "returnUnitPrice": "Unit price {money}",
+  "@returnUnitPrice": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "returnQuantity": "Return quantity",
+  "returnSelectItem": "Select at least one item to return.",
+  "returnPaymentMode": "Payment mode",
+  "returnPaymentHelp": "Where the supplier’s refund goes.",
+  "returnSelectPayment": "Select a payment method.",
+  "returnNotesOptional": "Notes · optional",
+  "returnNotesPlaceholder": "Why it is going back",
+  "returnCtaTo": "Return {amount} to {supplier}",
+  "@returnCtaTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "supplier": {
+        "type": "String"
+      }
+    }
+  },
+  "returnCtaAmount": "Return {amount}",
+  "@returnCtaAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnSubmit": "Submit supplier return",
+  "returnSubmittedToast": "Supplier return submitted. Stock went down by {quantity}.",
+  "@returnSubmittedToast": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "returnLookupA11y": "Looking up the purchase",
+  "activityJustNow": "Just now",
+  "activityMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@activityMinutesAgo": {
+    "description": "Activity row time, same day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@activityHoursAgo": {
+    "description": "Activity row time, same day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@activityDaysAgo": {
+    "description": "Activity row time, two or more days back.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityMoreChanges": "{count, plural, =1{and 1 more change} other{and {count} more changes}}",
+  "@activityMoreChanges": {
+    "description": "Under an activity row's first three changes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRelated": "Related activities ({count})",
+  "@activityRelated": {
+    "description": "Activity details sheet section header.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityUserName": "Name",
+  "activityUserEmail": "Email",
+  "activityChangeA11y": "{field}, from {from} to {to}",
+  "@activityChangeA11y": {
+    "description": "Screen reader text for one changed field.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerCameraFailed": "Couldn’t start the camera.",
+  "@scannerCameraFailed": {
+    "description": "Barcode scanner: the camera failed to start for a reason other than a refused permission."
+  },
+  "productDeleteOffline": "No internet connection. The product isn’t deleted.",
+  "@productDeleteOffline": {
+    "description": "Under the passcode dots when Delete product finds no connection."
+  },
+  "productsChipGroupA11y": "Show",
+  "@productsChipGroupA11y": {
+    "description": "Screen-reader name of Products' quick chip row (board aria-label 'Show')."
+  },
+  "pfMl": "{ml} ml",
+  "@pfMl": {
+    "description": "Bottle size chip on the product form, e.g. '1,000 ml'.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "pfSetSizeBeforeUse": "Set the size of {size} in Portion sizes before using it on a product.",
+  "@pfSetSizeBeforeUse": {
+    "description": "Product form: error under Portions on Save when a row follows a fixed portion size with no ml yet (the server's sentence).",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pfSizeBiggerThanBottle": "{size} ({ml} ml) is bigger than this bottle ({bottle} ml).",
+  "@pfSizeBiggerThanBottle": {
+    "description": "Product form: error under Portions on Save when a fixed portion size is bigger than the bottle.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "ml": {
+        "type": "String"
+      },
+      "bottle": {
+        "type": "String"
+      }
+    }
+  },
+  "openingCtaHint": "Fill in the missing fields first.",
+  "@openingCtaHint": {
+    "description": "Screen-reader hint on the disabled Set opening stock button; tapping it points to what is missing."
+  },
+  "categoryDeleteOffline": "No internet connection. The category isn’t deleted.",
+  "@categoryDeleteOffline": {
+    "description": "Passcode sheet line when Delete category gets no answer."
+  },
+  "portionSavePartialLead": "Not every change was saved.",
+  "@portionSavePartialLead": {
+    "description": "Portion sizes: notice lead when Save changes stopped part-way; the server message follows and the unsaved changes stay on screen."
+  },
+  "purchaseReceivedAt": "received {time}",
+  "@purchaseReceivedAt": {
+    "description": "Purchase form, Voucher date value after the day when completing a pending purchase: 'Today · Sat 28/11 · received 17:40'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseLineReturned": "{line} · {returned} returned",
+  "@purchaseLineReturned": {
+    "description": "Purchase details item line: '2 pc × RWF 26,000' then the returned quantity.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "returned": {
+        "type": "String"
+      }
+    }
+  },
+  "draftDiscarding": "Discarding",
+  "@draftDiscarding": {
+    "description": "Passcode sheet busy line while a pending purchase is discarded."
+  },
+  "supplierGone": "This supplier was deleted on another device.",
+  "@supplierGone": {
+    "description": "Supplier form notice and delete sheet line after a 404."
+  },
+  "supplierDeleteOffline": "No internet connection. The supplier isn’t deleted.",
+  "@supplierDeleteOffline": {
+    "description": "Delete supplier passcode sheet, no connection."
+  },
+  "pfItemNoPrice": "{name} has no price or cost yet, so it can’t go in a promotion.",
+  "@pfItemNoPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "returnLookupFailed": "Couldn’t look up this purchase. Search again.",
+  "purchaseRecordedQuantity": "Saved as {quantity}",
+  "@purchaseRecordedQuantity": {
+    "description": "Under a purchase line's stepper on Edit when the saved quantity has decimals, e.g. \"Saved as 1.5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
   }
 }

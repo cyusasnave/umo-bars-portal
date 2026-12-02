@@ -200,3 +200,115 @@ String? phoneTail(String phone) {
   final digits = phone.replaceAll(RegExp(r'\D'), '');
   return digits.length < 4 ? null : digits.substring(digits.length - 4);
 }
+
+// ---- Contact phones (clients and suppliers): stored as typed, without
+// spaces or hyphens; no Rwandan-mobile rule. ----
+
+/// Spaces and hyphens removed: what client and supplier forms send and
+/// check.
+String contactPhoneDigits(String raw) =>
+    raw.trim().replaceAll(RegExp(r'[\s-]'), '');
+
+/// A stored 10-digit number grouped 4-3-3 ("0788 452 145"); anything else
+/// ("+250788452145", short numbers) as stored.
+String displayContactPhone(String phone) {
+  final value = phone.trim();
+  return RegExp(r'^\d{10}$').hasMatch(value) ? formatPhoneDigits(value) : value;
+}
+
+enum ClientPhoneProblem {
+  /// "Enter a phone number, like 0788 123 456."
+  empty,
+
+  /// "Use digits only, like 0788 123 456."
+  notDigits,
+
+  /// "Enter all 10 digits, like 0788 123 456."
+  short,
+}
+
+/// The Clients rule (Canvas 3), in order: something typed, digits with an
+/// optional leading +, at least 10 characters. Null when the number is fine.
+ClientPhoneProblem? checkClientPhone(String raw) {
+  final digits = contactPhoneDigits(raw);
+  if (digits.isEmpty) return ClientPhoneProblem.empty;
+  if (!RegExp(r'^\+?\d+$').hasMatch(digits)) {
+    return ClientPhoneProblem.notDigits;
+  }
+  if (digits.length < 10) return ClientPhoneProblem.short;
+  return null;
+}
+
+enum SupplierPhoneProblem {
+  /// "Phone is required."
+  empty,
+
+  /// "Enter a phone number with digits only, like 0788 123 456."
+  invalid,
+}
+
+final _supplierPhone = RegExp(r'^[+0-9][0-9 \-]{8,}$');
+
+/// The Suppliers rule (Canvas 4): a `+` or a digit, then at least 8 digits,
+/// spaces or hyphens. Null when the number is fine. Save sends
+/// [contactPhoneDigits] (at most 20 characters, the column's size).
+SupplierPhoneProblem? checkSupplierPhone(String raw) {
+  final value = raw.trim();
+  if (value.isEmpty) return SupplierPhoneProblem.empty;
+  return _supplierPhone.hasMatch(value) ? null : SupplierPhoneProblem.invalid;
+}
+
+/// A contact's Phone field: keeps digits, `+`, spaces and hyphens. A plain
+/// local number (digits only, at most 10) is grouped 4-3-3 as it is typed;
+/// anything else stays as typed. Deleting a space deletes the digit before
+/// it.
+class ContactPhoneInputFormatter extends TextInputFormatter {
+  const ContactPhoneInputFormatter();
+
+  static final _notAllowed = RegExp(r'[^\d+\s-]');
+  static final _localDigits = RegExp(r'^\d{0,10}$');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final caret = newValue.selection.isValid
+        ? newValue.selection.extentOffset.clamp(0, newValue.text.length)
+        : newValue.text.length;
+    final before = newValue.text
+        .substring(0, caret)
+        .replaceAll(_notAllowed, '');
+    final text = newValue.text.replaceAll(_notAllowed, '');
+
+    var compact = text.replaceAll(' ', '');
+    if (!_localDigits.hasMatch(compact)) {
+      return TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: before.length),
+      );
+    }
+
+    var digitsBefore = before.replaceAll(' ', '').length;
+    final oldCompact = oldValue.text.replaceAll(' ', '');
+    if (compact == oldCompact &&
+        newValue.text.length < oldValue.text.length &&
+        digitsBefore > 0) {
+      compact =
+          compact.substring(0, digitsBefore - 1) +
+          compact.substring(digitsBefore);
+      digitsBefore--;
+    }
+
+    final grouped = formatPhoneDigits(compact);
+    var offset = 0;
+    for (var seen = 0; offset < grouped.length && seen < digitsBefore;) {
+      if (grouped[offset] != ' ') seen++;
+      offset++;
+    }
+    return TextEditingValue(
+      text: grouped,
+      selection: TextSelection.collapsed(offset: offset),
+    );
+  }
+}

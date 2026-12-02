@@ -11,14 +11,21 @@ import 'package:umo_bars_portal/core/widgets/rows.dart';
 ///   [amount] 17/22 600 tabular on its first baseline, never wrapping.
 /// - Line 2, 3 pt lower: [meta] 15/20 #52525B tabular, wrapping, with
 ///   [chip] (a StatusChip) centred beside it.
+/// - [metaTrailing] (Canvas 4 movement rows' value, "RWF 4,500"): 15/20
+///   #52525B tabular at the right of the meta line, on its baseline 12 pt
+///   from it, never wrapping.
+/// - [detail], [lineGap] lower (Canvas 4 items line, "48 pc × Primus 72 cl,
+///   …"): 14/19 #71717A tabular, wrapping.
 /// - [earlier]: the amber "Earlier day · Fri 27/11" mark ('history' 14,
 ///   #92400E on #FFFBEB) 6 pt under the meta (gap 3 + margin 3).
 /// - The chevron (only when the row opens something), centred on the row.
 ///
-/// Pressed fill #F4F4F5, no scale. The row is one button whose label reads
-/// "title, meta, amount, chip, earlier" unless [semanticLabel] says better.
+/// [amountColor] colours the amount (stock counts: #166534 up, #B91C1C
+/// down). Pressed fill #F4F4F5, no scale. The row is one button whose label
+/// reads "title, meta, value, amount, chip, detail, earlier" unless
+/// [semanticLabel] says better (signed figures should be spoken as words).
 /// At the accessibility sizes the amount drops under the title (scaled down
-/// to fit, never cut) and the chip under the meta.
+/// to fit, never cut), and the chip and the value under the meta.
 ///
 /// [leading] (Clients' 40 pt initials) sits before the texts and top-aligns
 /// at the accessibility sizes; Clients' rows pass [lineGap] 2 and
@@ -37,6 +44,9 @@ class RecordRow extends StatelessWidget {
     this.semanticLabel,
     this.lineGap = 3,
     this.minHeight,
+    this.amountColor,
+    this.metaTrailing,
+    this.detail,
   });
 
   final String title;
@@ -54,18 +64,35 @@ class RecordRow extends StatelessWidget {
   final String? semanticLabel;
   final double lineGap;
   final double? minHeight;
+  final Color? amountColor;
+  final String? metaTrailing;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
     final large = umoLargeText(context);
     final label =
         semanticLabel ??
-        [title, ?meta, ?amount, ?chipLabel, ?earlier].join(', ');
+        [
+          title,
+          ?meta,
+          ?metaTrailing,
+          ?amount,
+          ?chipLabel,
+          ?detail,
+          ?earlier,
+        ].join(', ');
 
     final titleText = Text(title, style: UmoType.bodyStrong);
     final amountText = amount == null
         ? null
-        : Text(amount!, style: UmoType.amount, softWrap: false);
+        : Text(
+            amount!,
+            style: amountColor == null
+                ? UmoType.amount
+                : UmoType.amount.copyWith(color: amountColor),
+            softWrap: false,
+          );
     final Widget line1 = amountText == null
         ? titleText
         : large
@@ -94,21 +121,60 @@ class RecordRow extends StatelessWidget {
     final metaText = meta == null
         ? null
         : Text(meta!, style: UmoType.metaTabular);
-    final Widget? line2 = metaText == null && chip == null
+    final valueText = metaTrailing == null
         ? null
-        : large || metaText == null || chip == null
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [?metaText, ?chip],
-          )
-        : Row(
-            spacing: 12,
-            children: [
-              Expanded(child: metaText),
-              chip!,
-            ],
-          );
+        : Text(metaTrailing!, style: UmoType.metaTabular, softWrap: false);
+    final Widget? line2;
+    if (valueText == null) {
+      line2 = metaText == null && chip == null
+          ? null
+          : large || metaText == null || chip == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [?metaText, ?chip],
+            )
+          : Row(
+              spacing: 12,
+              children: [
+                Expanded(child: metaText),
+                chip!,
+              ],
+            );
+    } else if (large || metaText == null) {
+      line2 = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          ?metaText,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: valueText,
+          ),
+          ?chip,
+        ],
+      );
+    } else {
+      final value = Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: 12,
+        children: [
+          Expanded(child: metaText),
+          valueText,
+        ],
+      );
+      line2 = chip == null
+          ? value
+          : Row(
+              spacing: 12,
+              children: [
+                Expanded(child: value),
+                chip!,
+              ],
+            );
+    }
 
     final texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +183,7 @@ class RecordRow extends StatelessWidget {
       children: [
         line1,
         ?line2,
+        if (detail != null) Text(detail!, style: _detailStyle),
         if (earlier != null)
           Padding(
             padding: EdgeInsets.only(top: 6 - lineGap),
@@ -182,6 +249,11 @@ class RecordRow extends StatelessWidget {
     );
   }
 }
+
+final _detailStyle = UmoType.hint.copyWith(
+  color: UmoColors.textTertiary,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
 
 /// The amber earlier-day mark: chip shape (22 pt, radius 11, padding
 /// 0 8 0 6, gap 4), 'history' 14 and 12/16 600 tabular, #92400E on #FFFBEB.

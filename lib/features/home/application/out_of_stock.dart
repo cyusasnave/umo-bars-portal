@@ -105,7 +105,8 @@ class OutOfStockNotifier extends Notifier<OutOfStockState> {
   @override
   OutOfStockState build() {
     final businessId = ref.watch(activeBusinessIdProvider);
-    final allowed = ref.watch(homeAllowsProvider(HomeGates.purchase)) ?? false;
+    final allowed =
+        ref.watch(allowsCreateProvider(HomeGates.purchase)) ?? false;
     final epoch = ++_epoch;
     if (businessId != _businessId) {
       _businessId = businessId;

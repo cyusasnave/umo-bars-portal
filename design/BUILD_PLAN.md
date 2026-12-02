@@ -174,10 +174,10 @@ Each milestone is its own branch and PR (`feature/<name>`). Before each one, per
   - detail and form (standard, service, combo, plus `availability-for-sale`);
   - opening stock, categories, portion sizes.
 - **Purchases:**
-  - list and form, with scan-to-add and crate presets;
-  - drafts (`/core/purchase-draft`; a 409 on discard → ConflictException);
+  - list and form, with scan-to-add on the purchase form only (it matches `code`); no crate presets;
+  - drafts (`/core/purchase-draft`; a refused discard is a 400, a 409 means the draft was already completed);
   - suppliers.
-- **Stock adjustments:** stock adjustments and damage / loss / sample (`/core/stock-adjustment/{kind}`, `…/bulk?autoApprove=true`).
+- **Stock adjustments:** stock adjustments and damage / loss / sample (`/core/stock-adjustment/{kind}`, `…/bulk?autoApprove=true`). A cashier's entries are saved as PENDING and shown as the portal shows them: no Pending chip, no Approve or Reject.
 - **Supplier returns:** with lookup by voucher number and the return window.
 
 **M5 — Finance (Canvas 5)**

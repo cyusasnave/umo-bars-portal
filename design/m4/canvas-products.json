@@ -1,0 +1,907 @@
+{
+ "meta": {
+  "milestone": "M4 Inventory (Canvas 4 'Umo Bars Portal · 4 Inventory', approved 29/11; navigation changed 29/11 after the Live app)",
+  "scope": "The INVENTORY HUB (tab root: quick actions, flat menu, Orders 'N open') and the PRODUCTS LIST and PRODUCT DETAILS: list frame, search, quick chips with counts, filter button + sheet + applied chips, product row (stock text, price, one status chip), loading / empty / no-results / offline / error states, the Product setup (⋯) sheet, the details screen for every product kind (fixed, variable, portion, made to order, promotion, missing opening stock, not for sale), its ⋯ More actions sheet, the availability-for-sale confirm sheet, Delete with the passcode, toasts. The product form, opening stock, categories, portion sizes, purchases and stock movements are specified elsewhere; this file only says how the hub and Products open them.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt, tab bar 84 pt. Sample business date Sat 28/11/2026. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas4/project/Main.dc.html: the Inventory hub (quick actions + one flat menu card). renderVals rows R[] give href, icon, title, note.",
+   "design/umo-canvas4/project/Products.dc.html: the Products prototype. Props variant live|filtered|search|noResults|empty|loading|offline, quick all|low|out|notForSale|noOpening, openSheet none|filter|tools|actions|forSale|passcode, item none|absolut|redlabel|primus|heineken|chips|happyhour|coke|lemons. The details are a pushed region INSIDE this board (class a-push), not a separate board.",
+   "State boards (one-line dc-import wrappers of Products): ProductsLow {quick: low}, ProductsFilter {variant: filtered, openSheet: filter}, ProductsNoResults {variant: noResults}, ProductsLoading {variant: loading}, ProductPortion {item: absolut}, ProductVariable {item: heineken}, ProductPromo {item: happyhour}, ProductDelete {item: absolut, openSheet: passcode}. There is NO PrintLabels board any more (removed 29/11; canvas.json lists none).",
+   "design/umo-canvas4/project/inv.css (last rule wins: .nav 84 pt glass bar, .qplus, .rmbtn, .navback repeated at the end) and Specs.dc.html (sections 'The Inventory tab', 'Products list', 'Product details', 'Who sees what', 'Portal behaviours not copied', 'Open questions').",
+   "design/umo-live/project/inventory/Main.dc.html and Products.dc.html (Live copies, 29/11), umo-live/project/{home,orders,finance,admin,reports}/Main.dc.html (tab-bar links into the hub).",
+   "design/umo-canvas9/project/Spec.dc.html (Push, Back, Switching tabs, Tap the current tab, Large title, Open/Drag a sheet, First load, Pull to refresh, Row leaves a list, Chips/toggles, Press, Saving, Passcode confirm, Toast, Badges, Search results).",
+   "design/umo-canvas0/project/Coverage.dc.html (4 · Inventory routes; Print labels left out 29/11), SheetPasscode, SheetFilter.",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 4 paragraph + 'Navigation change 29/11' + 'Later on 29/11'), umo-bars-portal-api-only.md, money-full-amounts.md, ui-avoid-ai-look.md; design/m3/DESIGN.md (owner decision 4: drill-downs keep the tab bar).",
+   "umo-pos-bars-portal origin/main a583312: app/(dashboard)/inventory/products/page.tsx (list, filters, row actions, header buttons), products/details/[id]/page.tsx, utils/container-count.ts (formatStockForChecking, sellableAsEachPortion), components/forms/shop/{ProductTypeAndCategory,AddProductForm}.tsx, lib/permissions/path-translations.ts (route aliases), components/table/data-table.tsx (per-record activity), app/dictionaries/en.json.",
+   "umo-pos-service origin/main a31d158: product/core/ProductController.java (GET /product, /{id}, PATCH /{id}/availability-for-sale, DELETE /{id}), ProductService.getAll/convertToProductResponseList/updateAvailabilityForSale/delete/updateProductStockFromVariants, ProductRepository.findAllByBusinessIdsNonDeleted (search, category, stockCapacity, missingOpeningStock rules), dto/ProductResponse, variant/dto/ProductVariantResponse (+ ProductVariant.getEffectiveStockQuantity), combo/dto/ProductComboResponse, PaginationUtils (createdOn DESC), ProductCategoryController (kind default PRODUCT), configuration/portion_size/dto/PortionSizeResponse.",
+   "umo-bars-portal origin/main d9b57e6 (M3 merged): core/router/{app_router,placeholder_screens}.dart (PlaceholderInventoryRoot, Routes.orders, Routes.purchaseNew/purchaseNewFor), core/widgets/{hub,scaffolds,paged_list,record_row,filter_bar,filter_sheet,search_field,chips,detail_rows,state_views,umo_sheet,toast,top_bar}.dart, core/api/{paged_controller,count}.dart, core/permissions/{gates,menu_resource,permissions_providers}.dart, core/lookups/lookups.dart (productCategoriesProvider), core/widgets/passcode/passcode_sheet.dart, features/home/application/home_controller.dart (HomeGates), features/orders/application/open_tabs.dart (openTabsBadgeProvider)."
+  ],
+  "howToRead": [
+   "Same keys and depth as design/m3/canvas-*.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, dataBindings, interactions, states, motion, accessibility), conflictsResolved, reuse, motionSummary, openQuestions.",
+   "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar. Where a board value is overridden by a later CSS rule, the LAST rule is given.",
+   "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead."
+  ],
+  "render": "Board PNG rendering with headless Chrome is broken on this Mac (writes a blank 2.7 KB PNG). Everything here was read from the markup, inv.css and renderVals. The seed rows quoted per screen are computed from Products.dc.html seed() with its own stockText/priceText/chipOf rules."
+ },
+ "obsolete": [
+  {
+   "item": "PrintLabels board, Specs 'Product details › Actions' ('⋯ menu: Print labels, …'), the portal's 'print labels' header button (/inventory/products/print-labels), and Canvas 4 decisions paragraph listing 'PrintLabels' among the 14 prototypes.",
+   "reason": "Print labels was removed entirely (decisions 'Navigation change 29/11'; Canvas 0 Coverage: 'left out, user's call 29/11'; Specs 'Left out'). Products.dc.html's ⋯ sheets have no labels row. Build nothing for labels."
+  },
+  {
+   "item": "Copy that still mentions labels: details help 'Set its opening stock before you can buy, count or label it.'; Specs 'Opening stock › Rules' '…can't be bought, counted or labelled'; ProductForm prompt '…it can't be bought, counted or labelled.'",
+   "reason": "Same removal. Use 'Set its opening stock before you can buy or count it.' on the details (conflictsResolved 'Label wording'). The form prompt belongs to the product-form spec; flag it there."
+  },
+  {
+   "item": "Decisions 28/11 Canvas 4 paragraph: 'Inventory tab root … = quick actions + menu groups (Products, Purchases, Stock movements)' and 'movements are one screen with kind chips'.",
+   "reason": "Superseded 29/11: the hub is ONE FLAT LIST with no groups (Orders, Products, Purchases, Supplier returns, Stock adjustments, Damages, Thefts and losses, Samples and gifts); each movement kind is its own row (no kind switcher)."
+  },
+  {
+   "item": "Specs 'The Inventory tab › Layout': 'Pushed screens use the same background, a back button and a 34 pt title, and cover the tab bar.' The Products board draws no tab bar (scroll bottom padding 48, detail action bar on 34 pt, toast at bottom 34).",
+   "reason": "Superseded by the 29/11 navigation decision (Orders keeps the tab bar with Inventory selected), Canvas 9 ('Push to a detail … The tab bar stays'; 'only full-screen forms cover it') and M3 owner decision 4 (every drill-down in M3–M8 keeps the tab bar). Products, product details, Categories and Portion sizes keep the tab bar with Inventory selected; only the product form and opening stock (full-screen forms) cover it."
+  },
+  {
+   "item": "Original decision 28/11 'Tabs: Home · Orders · Inventory · Finance · Reports' and the earlier Orders tab.",
+   "reason": "Business tabs are Home · Inventory · Finance · Admin · Reports; Orders is the first hub row (already built in M3)."
+  },
+  {
+   "item": "Main.dc.html (module board) Orders row href 'Main.dc.html' (links to itself) and the plain <button> tab bar.",
+   "reason": "Stand-ins; the Live app links the row to /orders/Main.dc.html and the tab bar to the five module roots (see liveVsCanvas)."
+  },
+  {
+   "item": "Specs 'Filter sheet': 'Type has no filter in the API, so none here.'",
+   "reason": "Factually wrong: GET /core/product takes `type` (STANDARD | SERVICE | COMBO). The UI still offers no type filter (the portal has none), but the app uses `type=STANDARD` internally with the stock chips (conflictsResolved 'Services in Out of stock')."
+  },
+  {
+   "item": "Canvas 0 Coverage lists /inventory/products/units under Canvas 4.",
+   "reason": "Specs 'Left out: Units page (unreachable, unused)'; the portal's Units link is commented out. Not built."
+  },
+  {
+   "item": "Products board's own passcode sheet (76 pt keys, 14 pt dots, 'Wrong passcode. Try again.').",
+   "reason": "A stand-in for the shared passcode confirm (Canvas 0 SheetPasscode / M2 PasscodeSheet). Use confirm via showPasscodeSheet + verifyPasscodeThen and the settled wording 'Wrong passcode. Please try again.' (passcodeWrong)."
+  },
+  {
+   "item": "Details 'Activity' row action: toast 'Opens who changed {name} and when.'",
+   "reason": "Prototype stand-in; no per-record activity screen exists on any canvas (openQuestions 1)."
+  }
+ ],
+ "liveVsCanvas": {
+  "summary": "design/umo-live/project/inventory/Products.dc.html is byte-for-byte the module board (diff empty), and inv.css is identical. inventory/Main.dc.html differs only in navigation and the logo blob id. The Live app holds no Products state boards (ProductsLow etc.). The Live app is later; its links are the navigation to build.",
+  "differences": [
+   {
+    "where": "Hub Orders row",
+    "canvas": "href 'Main.dc.html' (the hub itself)",
+    "live": "href '/orders/Main.dc.html' (Orders, inside the Inventory tab; back returns to the hub)"
+   },
+   {
+    "where": "Hub tab bar",
+    "canvas": "plain <button>s, Inventory current",
+    "live": "<a> links to /home, /inventory, /finance, /admin, /reports Main boards; Inventory has aria-current=page"
+   },
+   {
+    "where": "Umo mark",
+    "canvas": "/_blob/4e7b8228f555e49d65ee23ba1c164d9c",
+    "live": "/_blob/e5c8f2994f5a5372142a58bba146ebcb (remapped copy of the same mark)"
+   },
+   {
+    "where": "Entry points into the hub (other Live boards)",
+    "canvas": "-",
+    "live": "home, finance, admin, reports and orders tab bars link /inventory/Main.dc.html; orders back button links the hub; home 'New purchase' links /inventory/PurchaseForm.dc.html directly."
+   },
+   {
+    "where": "Forms opened from Products",
+    "canvas": "ProductForm / OpeningStock back buttons link Products.dc.html",
+    "live": "same (Products.dc.html) even when ProductForm was opened from the hub quick action. Inferred: in the app a full-screen form pops back to whatever opened it (hub, Products or details)."
+   }
+  ]
+ },
+ "portalVsCanvas": [
+  {
+   "topic": "Filters",
+   "canvas": "Quick chips All · Low stock · Out of stock · Not for sale · No opening stock (each with a live count) + filter sheet Category and Available for sale.",
+   "portal": "One filter panel: category (name), stock capacity (/core/lookup/stock-capacity), available for sale (boolean), missing opening stock (boolean), start and end date (created between).",
+   "proposal": "Canvas (Specs: dates dropped on purpose). Same API params, so nothing new is sent."
+  },
+  {
+   "topic": "Header buttons",
+   "canvas": "⋯ 'Product setup' sheet (Categories, Portion sizes) + '+' New product.",
+   "portal": "Print labels, Categories, Portion sizes, New product (permission create); Import is commented out.",
+   "proposal": "Canvas (Print labels removed 29/11)."
+  },
+  {
+   "topic": "List row",
+   "canvas": "Name + price; category + stock text; one chip (Not for sale > No opening stock > Out of stock > Low stock).",
+   "portal": "Columns: Product (with 'not for sale' and 'missing opening stock' badges), Category, Unit cost, Unit price (variants in a tooltip), Stock quantity (+ out/low badges; portion as '3 pc + 723 g'; variants in a tooltip), Actions, Activity logs.",
+   "proposal": "Canvas. Unit cost moves to the details (still shown, so nothing the portal shows is lost)."
+  },
+  {
+   "topic": "Row actions",
+   "canvas": "Tap → details; Edit / New purchase / Set opening stock on the details bar; ⋯ For sale, Activity, Delete on the details.",
+   "portal": "Row menu: View details, Edit, Set opening stock (when missing), Make available / Mark as not for sale (no confirmation, no scope check), Delete (DELETE scope + passcode modal); Activity logs column (view_activity_logs).",
+   "proposal": "Canvas: same actions, on the details screen; the app adds the confirm sheet and the UPDATE gate on the for-sale switch (Specs 'Who sees what')."
+  },
+  {
+   "topic": "Variable product stock",
+   "canvas": "Each variant's own stock ('30 Bottle, 12 Six-pack'); never one total.",
+   "portal": "Product stockQuantity (the sum of variants, kept by updateProductStockFromVariants) with the variants in a tooltip.",
+   "proposal": "Canvas for the text. The list chip follows the server's sum rule (conflictsResolved 'Variable product chip')."
+  },
+  {
+   "topic": "Out-of-stock rule",
+   "canvas": "≤ 0 (status()).",
+   "portal": "List badge === 0; the server filter OUT_OF_STOCK is ≤ 0.",
+   "proposal": "≤ 0 (server and canvas)."
+  },
+  {
+   "topic": "Portion stock text",
+   "canvas": "'1 pc + 1,100 g', grams rounded to 10.",
+   "portal": "formatStockForChecking: whole grams ('3 pc + 723 g'); without weights it falls back to portions ('3 pc + 1 Quarter + 3 Shot').",
+   "proposal": "Portal's arithmetic (whole grams, portion fallback) in the canvas's layout (conflictsResolved 'Open-bottle grams')."
+  },
+  {
+   "topic": "Details content",
+   "canvas": "Name, '{category} · {type} · {pricing}', For sale chip + status chip, stock card (+ open-bottle weight hint, Can still be sold as, per-variant stock), prices with hints, promotion items, bottle size/weights, Details (Category or 'Shows on POS under', Code, Unit, Description).",
+   "portal": "Table: Name, Type, Shows on POS under, Tax type, Description, Unit cost, Unit price, Product unit, Sale unit, Purchase unit, Stock quantity, Alert quantity, Available for sale; Variants table (name, unit cost, unit price); Promotion items (name, quantity).",
+   "proposal": "Canvas. Tax type, sale/purchase unit and alert quantity are never set by the product form (StandardProductRequest has no taxType; the portal form never sends alertQuantity), so they are always empty (Specs 'no details rows the API never fills')."
+  },
+  {
+   "topic": "Paging",
+   "canvas": "Infinite scroll.",
+   "portal": "Pages of 10 with controls.",
+   "proposal": "Infinite scroll, 20 a page (M3 convention); both use page (1-based) + size."
+  },
+  {
+   "topic": "API-only product fields",
+   "canvas": "Not shown.",
+   "portal": "Not shown on these pages (image, brand, barcode, qrcode, favourite, guarantee).",
+   "proposal": "Leave out (show only what the portal shows). PATCH /favorite exists but the portal never offers it."
+  }
+ ],
+ "dataContract": {
+  "list": {
+   "call": "GET /core/product?page={n}&size=20[&search][&category][&isAvailableForSale][&stockCapacity][&missingOpeningStock][&type=STANDARD] → {data: ProductResponse[], message, pagination{pageNumber 1-based, pageSize, totalPages, totalElements, last…}}. page and size default to 1 and 10 server-side; always send both.",
+   "sort": "createdOn DESC (PaginationUtils.createPageRequest), newest product first; no sort parameter.",
+   "search": "Contains, case-insensitive, on name OR code; empty string is ignored. Trim it and leave it out when empty.",
+   "category": "Exact name match, case-insensitive (LOWER(p.productCategory.name) = LOWER(:groupName)). Send the category NAME from productCategoriesProvider (GET /core/product-category, default kind PRODUCT = Standard + Service categories, Other Income excluded).",
+   "isAvailableForSale": "true | false → p.isForSale.",
+   "stockCapacity": "LOW_STOCK → p.stockQuantity > 0 AND < 10; OUT_OF_STOCK → p.stockQuantity ≤ 0. No type restriction server-side, and stockQuantity defaults to 0 for EVERY product, so made-to-order items and promotions match OUT_OF_STOCK unless type=STANDARD is also sent (conflictsResolved 'Services in Out of stock'). p.stockQuantity is the sum of variants for variable products and the bottle count for portion products.",
+   "missingOpeningStock": "true → STANDARD products only, where p.hasOpeningStock = false OR any non-deleted variant has hasOpeningStock = false. (false → the opposite; not used.)",
+   "type": "STANDARD | SERVICE | COMBO. Sent only with the Low stock / Out of stock chips (Inferred).",
+   "variants": "List rows come with ALL variants (onlyVariantsWithOpeningStock = false) and combos, so a row can seed the details.",
+   "dates": "startDate/endDate (createdOn) exist but are not used (Specs)."
+  },
+  "counts": {
+   "chips": "Five CountRequest('/core/product', params) calls (size=1 → pagination.totalElements), one per quick chip, each with the current search and the APPLIED sheet filters plus that chip's own params. Re-read after the debounced search, after Apply/remove/Clear all of filters, on pull to refresh, after a for-sale change or a delete, and on a business switch. Stale answers are dropped (cancel tokens).",
+   "filterShow": "'Show N products' in the filter sheet: one CountRequest with the DRAFT filters + the current quick chip + search, refreshed as the draft changes (M3 FilterSheet live count).",
+   "conflict": "Sheet 'Available for sale: Yes' together with the 'Not for sale' chip can't be sent (one isAvailableForSale param): treat it as 0 rows / count 0 without a call (the prototype's matches() gives 0 too). Inferred."
+  },
+  "productResponse": {
+   "fields": "id, name, code, category (name), categoryId, description, type STANDARD|SERVICE|COMBO, unitCost, unitPrice, stockQuantity, productUnit (unit short name, 'pc'), containerSizeMl, fullWeightG, emptyWeightG, emptyWeightEstimated, liquidWeightG, isForSale, hasOpeningStock, hasVariants, canBeSold (combos), createdOn, variants[], combos[]. Ignore image, barcode, qrcode, brand, taxType, guarantee*, serialNumber, isFavorite, lastTransactionDate.",
+   "hidden": "SERVICE and COMBO: stockQuantity, containerSizeMl and weights are null; unitCost null; hasOpeningStock null. STANDARD with variants: unitPrice null; hasOpeningStock null (read the variants'); unitCost null unless portion-priced. COMBO: hasVariants null.",
+   "variant": "ProductVariantResponse: id, name, code, unitCost (null for SERVICE and for DERIVED_FROM_PARENT portions; 0 when unset), unitPrice, stockQuantity (INDEPENDENT: its own; DERIVED_FROM_PARENT: floor(parent stock ÷ conversionQuantity) = how many of this portion can still be sold), hasOpeningStock (null for SERVICE), stockControlType INDEPENDENT|DERIVED_FROM_PARENT, conversionQuantity (share of one bottle: Shot 0.025, Quarter 0.25, Full bottle 1), portionSizeId.",
+   "combo": "ProductComboResponse: name (for a variant item: the VARIANT's name only, e.g. 'Large'), productId, productVariantId, quantity, stockQuantity, unit (item product's unit short name), unitPrice, totalPrice, type (item product's type), isForSale.",
+   "pricing": "Derived: COMBO → promotion; hasVariants != true → fixed; any variant DERIVED_FROM_PARENT → portion; else variable. Service products are fixed or variable.",
+   "missingOpening": "Derived (portal needsOpeningStock): type STANDARD and (hasVariants ? any variant hasOpeningStock != true : hasOpeningStock != true). Never for SERVICE or COMBO.",
+   "weights": "canCountByWeight = fullWeightG != null and liquidWeightG > 0 (liquidWeightG is present only then). emptyWeight = fullWeightG − liquidWeightG (= emptyWeightG)."
+  },
+  "detail": {
+   "call": "GET /core/product/{id} → ProductResponse with every variant and combo (onlyVariantsWithOpeningStock defaults to false). 404 when deleted, 403 when not in the active business.",
+   "portionSizes": "GET /core/configuration/portion-sizes → [{id, name, measureType FIXED|SHARE|WHOLE, sizeMl, shareParts, addToNewProducts, sortOrder, linkedProductsCount}] — only to print '25 ml' in a portion's hint (match variant.portionSizeId). Shared with the product form and the Portion sizes screen (one provider). If it fails, the hint keeps only '{n} per bottle' (Inferred)."
+  },
+  "forSale": {
+   "call": "PATCH /core/product/{id}/availability-for-sale?isForSale=true|false with an empty body → ProductResponse.",
+   "caveat": "The response is built with ProductResponse.of(product) WITHOUT variants or combos (and unitPrice null for variant products): never replace the details model with it. Patch isForSale locally, then refetch GET /core/product/{id} quietly (Inferred)."
+  },
+  "delete": {
+   "call": "Passcode: POST /auth/passcode/verify/{userId} (shared sheet), then DELETE /core/product/{id} → {message}. The service deletes the product's variants and its own combo lines with it.",
+   "errors": "Server message under the dots (verifyPasscodeThen maps the action's failure to PasscodeCheck.failed); offline → PasscodeCheck.offline."
+  },
+  "activity": {
+   "call": "GET /audit/activity-log/table/product/record/{id} (the portal DataTable's per-record logs, permission view_activity_logs). Screen not designed (openQuestions 1)."
+  },
+  "envelope": "Lists: {data, message, pagination}; single objects: {data, message}. Errors carry message (shown as is).",
+  "money": "formatMoney → 'RWF 1,500' in full, business currency code (currencyCodeProvider; the canvas shows RWF).",
+  "quantities": "Stock and quantities: up to 3 decimals, no trailing zeros, en grouping ('1,250', '0.5'); grams and ml are whole numbers with grouping ('1,100 g', '1,000 ml'). Unlike core/utils/quantity.dart formatQuantity, the product stock text ALWAYS prints the unit ('86 pc').",
+  "permissions": "Portal aliases (path-translations.ts): /inventory/products covers details, new, edit, opening stock, categories, portion sizes; /inventory/purchases covers purchases and suppliers; /inventory/supplier-returns, /inventory/stock-adjustments, /inventory/damages, /inventory/thefts-or-losses, /inventory/sample-or-gift each their own. Core checks no scopes, so hiding actions and guarding routes is the only protection (as M3)."
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 top to bottom with the two fixed rotated shapes behind the content (M2 UmoPage): #F4F6FC 420 pt at left −120 / top −60, 32°, radius 48; #E8ECF7 360 pt at right −170 / top 220, 28°, radius 48. The details screen repeats them on its own page.",
+  "text": "Inter, #09090B; secondary #52525B; icons/placeholder #71717A; chevrons #A1A1AA; separators #E4E4E7; tile glyphs #3F3F46 on #F4F4F5. Tabular figures on prices, stock, counts.",
+  "accent": "#2563EB: filter icon + badge, selected quick chip ring, Clear all, primary buttons, quick-action icons and second label line, + badges, current tab. #1D4ED8 on #EFF6FF: selected chips text, applied chips, secondary button text, tinted clear button.",
+  "statusPairs": {
+   "Low stock, No opening stock (amber)": "#92400E on #FFFBEB (ChipTone.caution)",
+   "Out of stock (red)": "#B91C1C on #FEF2F2 (ChipTone.danger)",
+   "For sale (green, details only)": "#166534 on #F0FDF4 (ChipTone.successSoft)",
+   "Not for sale (grey)": "#3F3F46 on #F4F4F5 (board; ChipTone.neutral draws #52525B — see reuse.gaps)"
+  },
+  "card": "White, radius 20, no border; shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07); rows clip to it; 1 pt #E4E4E7 line above every row but the first (UmoCard).",
+  "fieldShadow": "Search field and filter button: 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07).",
+  "chip (.chip)": "22 tall, radius 11, padding 0 8, 12/22 600, no wrap at default sizes (StatusChip).",
+  "pushbar": ".pushbar: absolute top 54, height 56, padding 0 8, space-between, z 3, no background. Back = .navback (48 hit, 44 frosted circle, chevron_left 30 wght 500, margin-left 6) = UmoBackButton. Right actions = .tbtn (48 hit, 44 white circle, 0 3px 10px rgba(16,24,40,.12), glyph 22 #09090B, pressed 0.94), 4 pt apart = UmoCircleButton.compact.",
+  "edgeMask": ".edge on the scroll view: mask transparent 0–40 pt → opaque at 112 pt, so rows fade out under the pushbar (PushedScaffold _TopEdgeMask).",
+  "tabBar": "Final .nav: 84 tall incl. home indicator, rgba(255,255,255,.92) + blur 20 saturate 1.8, 0 −0.5px 0 rgba(15,23,42,.10) + 0 −6px 18px rgba(15,23,42,.05), padding 8 6 26, five tabs; icon 26 #64748B outline, label 12/14 500; current #2563EB, FILL 1, 600. .botfade 130 pt (0 → .6 at 70% → .85) under it. M2 UmoTabShell — Inventory current on the hub AND on every Products screen.",
+  "sheetShell": "M2/M3 sheet: white or grey (#EEF1F9, .sheet.grey), top radius 28, shadow 0 −8px 32px rgba(9,9,11,.10), max height screen − 64, hugs content + 34 pt bottom; grabber 20 tall with 36 x 5 #D4D4D8; header min 52, padding 0 8 0 20, title 20/25 600; close = 48 hit, 32 pt #E4E4E7 circle, 'close' 20. Scrim rgba(9,9,11,.40). Never a sheet on a sheet: hand off (close, then open the next).",
+  "buttons": ".btn 56 tall radius 16, 17/600, icon 22, gap 8. pri #2563EB/white; sec white, #1D4ED8 text, inset ring 1 pt #E4E4E7; off #E4E4E7/#52525B. .dlink 48 tall, transparent, #B91C1C 17/500, 'delete' 22.",
+  "toast": "M2 showUmoToast: #09090B, radius 16, left/right 16, min 52, check_circle FILL #4ADE80 22, 15/20 500 white; bottom 104 above the tab bar (the board's 34 is the no-tab-bar stand-in); rises 12 pt, 2.8 s."
+ },
+ "screens": [
+  {
+   "name": "Inventory hub (tab root)",
+   "boards": "Main.dc.html; Live inventory/Main.dc.html",
+   "purpose": "The Inventory tab root. NAVIGATION ONLY: four create shortcuts and one flat menu card. It fetches nothing of its own, has no period, no figures, no loading/offline/error state; the only data is Orders' 'N open' note (M3 openTabsBadgeProvider).",
+   "layout": [
+    "Route: Routes.inventory '/inventory' (branch 1 of the business StatefulShellRoute). Replaces PlaceholderInventoryRoot in core/router/placeholder_screens.dart.",
+    "TabRootScaffold (children form): content starts y 132 (status 54 + bar 56 + 22), gutters 16, bottom room 124 (84 tab bar + 40). #EEF1F9 + shapes.",
+    "Top bar (UmoTopBar, top 54, h 56, padding 0 16, grid 104 | 1fr | 104): left the Umo mark 40 pt tall (decorative, alt 'Umo'); centre h1 'Inventory' 19/24 600, −0.01em; right empty.",
+    "Top fade: after > 24 pt of scroll, the 132 pt #EEF1F9 fade (82% solid) fades in over 200 ms (TabRootScaffold).",
+    "Quick actions (nav 'Quick actions'): y 132, grid of 4 equal columns, gap 4 (QuickActionsRow). Each: 68 pt white circle, shadow 0 6px 14px rgba(16,24,40,.13), glyph 28 #2563EB outline; blue + badge (.qplus) at right −3 / bottom −3: 24 pt #2563EB disc, white 'add' 18 wght 600, 2.5 pt #EEF1F9 ring; under it (gap 8) two centred lines: 16/21 500 #09090B and 15/20 400 #2563EB. Block height 117 (y 132–249).",
+    "Order (board): New product (inventory_2) · New purchase (shopping_cart) · New adjustment (fact_check) · Record damage (heart_broken). ALL FOUR carry the + badge (decisions 'Later on 29/11').",
+    "Menu card (nav 'Inventory'): margin-top 32 → y 281; one UmoCard, no section title, no groups. Rows (.row, min-height 56): padding 10 10 10 16, gap 12; tile 36 x 36 radius 10 #F4F4F5 with a 20 pt #3F3F46 glyph; title 17/22 500 #09090B (flex 1); optional note 15/20 #52525B tabular; chevron_right 20 #A1A1AA. 1 pt #E4E4E7 line above every row but the first. 8 rows → 455 pt (y 281–736). = M2 HubList/HubItem.",
+    "Row order and icons (renderVals R): 1 Orders (receipt_long, note '5 open') · 2 Products (inventory_2) · 3 Purchases (shopping_cart) · 4 Supplier returns (assignment_return) · 5 Stock adjustments (fact_check) · 6 Damages (heart_broken) · 7 Thefts and losses (report) · 8 Samples and gifts (redeem). No other row has a note.",
+    "Tab bar: Inventory current. Content is 8 pt taller than the screen at default text (scrolls slightly).",
+    "Without any quick action (no CREATE anywhere): the menu card starts at y 132 (no 32 pt gap) (Inferred)."
+   ],
+   "colours": [
+    "Quick-action circles white, glyph and second line #2563EB, + badge #2563EB with white glyph and #EEF1F9 ring.",
+    "Menu tiles #F4F4F5 / #3F3F46 (neutral; no per-row colours — restraint rule)."
+   ],
+   "icons": [
+    "Quick actions: inventory_2, shopping_cart, fact_check, heart_broken (28, outline wght 400) + 'add' 18 wght 600 in the badge.",
+    "Rows: receipt_long, inventory_2, shopping_cart, assignment_return, fact_check, heart_broken, report, redeem (20, outline); chevron_right 20 #A1A1AA.",
+    "Tab bar: home, inventory_2 (FILL 1 current), account_balance_wallet, shield_person, bar_chart."
+   ],
+   "copy": [
+    "Inventory (title; existing tabInventory)",
+    "New / product · New / purchase (existing homeQuickNewPurchaseFirst/Second) · New / adjustment · Record / damage",
+    "a11y quick actions (board aria-labels): New product · New purchase · New stock adjustment · Record a damage",
+    "Orders (existing ordersTitle) · Products · Purchases · Supplier returns · Stock adjustments · Damages · Thefts and losses · Samples and gifts",
+    "{n} open (existing ordersOpenCount)",
+    "a11y row: '{title}' or '{title}, {n} open'",
+    "Inferred, no readable row: StateCard 'No inventory access' / 'Ask the business owner to give your role access to products or purchases.'"
+   ],
+   "dataBindings": [
+    "Orders note = openTabsBadgeProvider (null at 0, while unknown, on error, or for another business → no note). Nothing else is fetched.",
+    "Row gates (READ, hidden without it; order kept): Orders /orders (OrdersGates.orders, existing) · Products /inventory/products · Purchases /inventory/purchases · Supplier returns /inventory/supplier-returns · Stock adjustments /inventory/stock-adjustments · Damages /inventory/damages · Thefts and losses /inventory/thefts-or-losses · Samples and gifts /inventory/sample-or-gift.",
+    "Inferred: read the row gates from the MENU tree already loaded at sign-in (menuTreeProvider(owner).value?.canRead(alias), the same source as the portal sidebar) so rows don't pop in one by one; keep allowsProvider (route scopes) for the routes' redirects, as M3 does for Orders.",
+    "Quick-action gates (CREATE, hidden without it): New product /inventory/products · New purchase /inventory/purchases (HomeGates.purchase) · New adjustment /inventory/stock-adjustments · Record damage /inventory/damages. While a gate is null (loading) the action stays hidden (fail closed); fewer actions centre at the same size (QuickActionsRow).",
+    "Business switch: gates re-answer for the new owner (allowsProvider keeps its last answer while reloading); the Orders note follows the business."
+   ],
+   "interactions": [
+    "Orders → context.go(Routes.orders) (built in M3: lands on Open; back returns here).",
+    "Products → '/inventory/products' (Routes.products, pushed in the Inventory branch, tab bar kept). Purchases → '/inventory/purchases'; Supplier returns → '/inventory/supplier-returns'; Stock adjustments → '/inventory/stock-adjustments'; Damages → '/inventory/damages'; Thefts and losses → '/inventory/thefts-or-losses'; Samples and gifts → '/inventory/sample-or-gift' (paths mirror the portal aliases so gates and redirects read the same string; each screen spec'd elsewhere; placeholders until its unit lands).",
+    "New product → push '/inventory/products/new' on the ROOT navigator (full-screen form over the tab bar). New purchase → Routes.purchaseNew (already a root placeholder). New adjustment → '/inventory/stock-adjustments/new'; Record damage → '/inventory/damages/new' (both root, full screen). Light haptic on press.",
+    "Tap the Inventory tab while on the hub: scroll to top (300 ms); while on a drill-down: first tap scrolls that screen to top, second pops to the hub (Canvas 9).",
+    "Pull to refresh (Inferred): re-reads only the Orders count (ref.invalidate(openTabsCountProvider)); light haptic at the threshold.",
+    "Route guards (Inferred, as M3): a pushed inventory route without READ redirects to /inventory; a create route without CREATE redirects to its list (or the hub)."
+   ],
+   "states": [
+    "Only one state: the menu. No skeleton, no error, no offline card (Specs 'Navigation only'). The Orders note simply doesn't show until known.",
+    "Inferred: if the user can read none of the 8 routes, show the StateCard above instead of an empty card."
+   ],
+   "motion": [
+    "Tab switch into Inventory: content fades in 150 ms with a 6 pt rise (old fades out 75 ms); selection haptic; Reduce Motion instant (UmoTabShell).",
+    "Quick action press: circle scale 0.94, 100 ms in / 150 out, light haptic. Row press: fill #F4F4F5, no scale.",
+    "Orders note appears/changes: badge-style cross-fade (no count-up).",
+    "Push to a drill-down 300 ms ease cubic(0.2,0.8,0.2,1), hub moves left 30% and dims; back 250 ms ease-in or finger-driven. Full-screen forms rise from the bottom 350 ms over the tab bar. Reduce Motion: 150 ms cross-fades."
+   ],
+   "accessibility": [
+    "'Inventory' is a header; the mark is decorative.",
+    "Each quick action is one button with its aria-label (board): 'New product', 'New purchase', 'New stock adjustment', 'Record a damage'; the + badge is decorative.",
+    "Rows are buttons labelled '{title}[, {note}]'; tiles and chevrons hidden.",
+    "Largest text: quick actions drop to 2 columns, then 1 (QuickActionsRow); row titles WRAP (the board's .ot ellipsis loses to 'names are never truncated'); notes stay on the first line.",
+    "All targets ≥ 48 pt (rows 56, quick actions 68 + labels)."
+   ]
+  },
+  {
+   "name": "Products: route, frame, pushbar, large title",
+   "boards": "Products.dc.html (every prop); Live inventory/Products.dc.html (identical)",
+   "purpose": "The fixed frame of the Products list, a drill-down of the Inventory tab.",
+   "layout": [
+    "Route: Routes.products = '/inventory/products' (pushed, Inventory branch, tab bar kept, Inventory selected). Children (declare the literal ones BEFORE ':id' so go_router doesn't read 'new' as an id): 'new' (root, full screen), 'categories' (pushed), 'portion-sizes' (pushed), ':id' (details, pushed), ':id/edit' (root, full screen), ':id/opening-stock' (root, full screen).",
+    "PushedScaffold.slivers (collapsingTitle true): #EEF1F9 + shapes; scroll view inset 0, padding 114 16 124 16 (board bottom 48 → 124 with the tab bar), vertical gap 14 between blocks (spacing 14, not the default 20), keyboard closes on drag, .edge top mask.",
+    "Pushbar: back button (label 'Back to Inventory', existing ordersBackToInventory) at x 14; right group, 4 pt gap: ⋯ ('more_horiz', label 'Product setup') then + ('add', label 'New product'), both UmoCircleButton.compact; '+' hit x 337–385, '⋯' hit x 285–333.",
+    "Large title (.bigtitle) 'Products' 34/41 700, −0.022em, padding 0 4 → y 114–155. Collapsing: once it passes under the bar, the small title 'Products' 17/22 600 fades into the bar centre (150 ms, rises 4 pt) with the page-colour top fade (Canvas 9 'Large title').",
+    "Then, 14 apart: search row (y 169–213), quick chips (y 227–271), applied chips (only with filters, 40 + gap), the list card / a state card (y 285 unfiltered, 339 with one row of applied chips).",
+    "Tab bar (Inventory current) + .botfade."
+   ],
+   "copy": [
+    "Products (title)",
+    "Back to Inventory (back label)",
+    "Product setup (⋯ label)",
+    "New product (+ label)"
+   ],
+   "dataBindings": [
+    "Whole route needs READ /inventory/products (ProductsGates.products); without it → redirect to /inventory (Inferred, as M3 Orders).",
+    "'+' only with CREATE /inventory/products (ProductsGates.create); hidden, not dimmed. ⋯ always (Categories and Portion sizes need only READ, path-translations)."
+   ],
+   "interactions": [
+    "Back / edge swipe / Android back → the hub.",
+    "⋯ → Product setup sheet. '+' → push '/inventory/products/new' on the root navigator (ProductForm, owned elsewhere). After a save there, the list refetches page 1 and the counts quietly, keeping the scroll (Inferred).",
+    "Pull to refresh (Inferred, Canvas 9 'every list'): page 1 + the five chip counts; light haptic at the threshold.",
+    "Kept while details or setup screens are pushed: search, quick chip, filters, scroll. Reset when Products is popped (Inferred, as M3)."
+   ],
+   "motion": [
+    "Push from the hub 300 ms; back 250 ms or finger-driven; Reduce Motion 150 ms cross-fade.",
+    "Small title 150 ms fade + 4 pt rise; Reduce Motion fade only.",
+    "Circle buttons press 0.94."
+   ],
+   "accessibility": [
+    "'Products' is a header (large title; the small title is hidden from screen readers while the large one is on screen).",
+    "Bar buttons 48 pt targets with the labels above."
+   ]
+  },
+  {
+   "name": "Search field and filter button",
+   "boards": "Products.dc.html (live, search 'mutz', noResults 'gin', filtered badge 2)",
+   "purpose": "Server search on name or code; entry to the filter sheet.",
+   "layout": [
+    "Row y 169–213: flex, gap 8, align centre.",
+    "Search (.search): flex 1 (x 16–325), height 44, radius 12, white, fieldShadow, padding 0 6 0 12, gap 8; 'search' 22 #71717A; input 17 #09090B, placeholder #71717A; clear button only with text: 36 x 36 transparent, 'cancel' FILL 1 20 #71717A. = M3 UmoSearchField.",
+    "Filter (.gbtn): 44 x 44 (x 333–377), radius 12, white, fieldShadow, 'tune' 22 #2563EB, no edge in any state; pressed 0.95. Badge with filters: top −5 / right −5, min 20 x 20, radius 10, padding 0 6, #2563EB, white 12/20 700 tabular, 2 pt #EEF1F9 ring. = M3 FilterButton."
+   ],
+   "copy": [
+    "Search name or code (placeholder and field label)",
+    "Clear search (existing clearSearch)",
+    "Filter / Filter, {n} applied (existing filterButtonA11y pattern)"
+   ],
+   "dataBindings": [
+    "search = trimmed text; empty → param omitted.",
+    "Badge = number of applied sheet filters (0–2: Category, Available for sale). The quick chip does not count."
+   ],
+   "interactions": [
+    "Typing: list and chip counts ask again 300 ms after typing stops, from page 1 (Canvas 9 / M3 debounce); text keyboard, search return key, autocorrect off; return closes the keyboard.",
+    "Clear → empties the field and reloads; scrolling closes the keyboard.",
+    "Filter → the filter sheet with a draft copied from the applied filters."
+   ],
+   "motion": [
+    "Results: rows stay at 70% until page 1 lands, then cross-fade 150 ms; Reduce Motion instant.",
+    "Badge pops 1 → 1.15 → 1, 250 ms spring when its number changes."
+   ],
+   "accessibility": [
+    "Field label = placeholder.",
+    "Clear 48 pt hit around the 36 drawing; filter 48 pt hit; the badge is hidden (the label carries the count)."
+   ]
+  },
+  {
+   "name": "Quick chips (All · Low stock · Out of stock · Not for sale · No opening stock)",
+   "boards": "Products.dc.html; ProductsLow.dc.html {quick: low}",
+   "purpose": "One-tap views of the list, each with its live count.",
+   "layout": [
+    "Row (.qchips) y 227–271: horizontal scroll, edge to edge (margin 0 −16, padding 2 16), gap 8, no scrollbar; role radiogroup 'Show'.",
+    "Chip (.opt on the page): 40 tall, radius 20, WHITE, inset ring 1 pt #E4E4E7, padding 0 14, gap 6, label 15/20 500 #09090B, count (.n) 15/20 500 #71717A tabular, no wrap.",
+    "Selected (.opt.on): #EFF6FF, text and count #1D4ED8, label 600, inset ring 1.5 pt #2563EB.",
+    "Exactly one selected; All by default."
+   ],
+   "colours": [
+    "Unselected white + #E4E4E7 ring (unlike the sheet chips, which are #F4F4F5 with no ring).",
+    "Selected #EFF6FF / #1D4ED8 / 1.5 pt #2563EB."
+   ],
+   "copy": [
+    "All · Low stock · Out of stock · Not for sale · No opening stock (+ ' {n}')",
+    "a11y: '{label}, {n} products' (Inferred; '1 product' singular)",
+    "Board counts (seed of 19): All 19 · Low stock 3 · Out of stock 2 · Not for sale 1 · No opening stock 1"
+   ],
+   "dataBindings": [
+    "All → no extra params. Low stock → stockCapacity=LOW_STOCK&type=STANDARD. Out of stock → stockCapacity=OUT_OF_STOCK&type=STANDARD (type: conflictsResolved). Not for sale → isAvailableForSale=false. No opening stock → missingOpeningStock=true.",
+    "Counts: dataContract.counts.chips (search + applied filters + the chip). While a count is unknown the chip shows its label only; on a failed count, label only (Inferred). Counts for another business never show."
+   ],
+   "interactions": [
+    "Tap a chip → select it, list reloads from page 1 (old rows dimmed 70%). Tapping the selected one does nothing (radio).",
+    "The selected chip scrolls into view if it is off-screen (Inferred).",
+    "The chip survives filter changes and searches; 'Show all products' resets it to All."
+   ],
+   "motion": [
+    "Selection 150 ms colour change + selection haptic; Reduce Motion instant.",
+    "Count changes: number cross-fades (Canvas 9 'Badges' without the pop); never counts up."
+   ],
+   "accessibility": [
+    "Radio semantics in a group 'Show' (OptionChipGroup pattern); 48 pt targets (40 drawn + 4 above/below).",
+    "Largest text: chips grow, the row still scrolls sideways; labels don't wrap."
+   ]
+  },
+  {
+   "name": "Applied filter chips",
+   "boards": "ProductsFilter.dc.html (behind the sheet: 'Bar', 'For sale'); Products {variant: filtered}",
+   "purpose": "Shows the applied sheet filters as removable chips plus Clear all.",
+   "layout": [
+    "Only with ≥ 1 sheet filter: row under the quick chips (14 gap), flex-wrap, gap 8, align centre.",
+    "Chip (.gchip): 40 tall, radius 10, #EFF6FF, #1D4ED8 15/20 600, inset ring 1 pt #BFDBFE, padding 0 8 0 12, gap 4, trailing 'close' 18. Then 'Clear all' text button (.tlink 44 tall, #2563EB 15/600). = M3 AppliedFilterChips."
+   ],
+   "copy": [
+    "{category name} (alone, e.g. 'Bar')",
+    "For sale | Not for sale",
+    "Clear all (existing clearAll)",
+    "a11y 'Remove filter {label}'"
+   ],
+   "dataBindings": [
+    "Order: Category, then Available for sale (sheet order; Inferred — the prototype keeps key order)."
+   ],
+   "interactions": [
+    "Tap a chip → removes that filter (and from the draft), reloads list + counts.",
+    "Clear all → removes both sheet filters (the quick chip stays)."
+   ],
+   "motion": [
+    "Row appears/disappears with AnimatedSize 200 ms (Inferred, as M3); Reduce Motion instant."
+   ],
+   "accessibility": [
+    "48 pt targets; each chip one button."
+   ]
+  },
+  {
+   "name": "Product row and the list card",
+   "boards": "Products.dc.html (live), ProductsLow.dc.html, ProductsFilter.dc.html",
+   "purpose": "One product in two flexible lines: what it is called and costs, where it shows and how much is left.",
+   "layout": [
+    "List card (UmoCard) from y 285; lazy, paged (PagedCardSliver): 20 a page, next page when the last 5 rows come into view, 'Loading more' row under the card, 'Couldn't load more · Retry' on failure. No count line at the end.",
+    "Row (.orow) = M3 RecordRow: padding 12 10 12 16, gap 10, pressed #F4F4F5. Line 1 (baseline): name 17/22 500 (flex 1) + price 17/22 600 tabular, never wraps. Line 2 (gap 3): meta 15/20 #52525B tabular (flex 1, wraps) + at most ONE StatusChip, centred. Chevron 20 #A1A1AA. 69 pt at default text (+20 per extra meta line).",
+    "Name: the board ellipsises (.ot nowrap); the owner rule wins: names WRAP, the price stays on the first line."
+   ],
+   "colours": [
+    "Chip pairs: sharedTokens.statusPairs (Not for sale grey, No opening stock amber, Out of stock red, Low stock amber)."
+   ],
+   "icons": [
+    "chevron_right 20 #A1A1AA. Chips have no glyph."
+   ],
+   "copy": [
+    "Price: fixed → 'RWF 1,500' (unitPrice); variable or portion → 'From RWF 1,500' (lowest variant unitPrice; the Full bottle counts); promotion → 'RWF 4,000' (unitPrice).",
+    "Meta, stock item: '{category} · {stock text}'. Made to order: '{category} · Made to order'. Promotion: 'Promotion · on {category}'. No category → that part left out (Inferred).",
+    "Stock text, fixed: '{qty} {unit}' → '86 pc', '0 pc', '−2 pc' (up to 3 decimals; negative kept as the API says — Inferred).",
+    "Stock text, variable: each variant WITH opening stock as '{qty} {variant name}', joined ', ' → '30 Bottle, 12 Six-pack' (never one total). Variants without opening stock are left out; none has it → 'No opening stock yet' (Inferred).",
+    "Stock text, portion with weights (canCountByWeight): sealed = floor(stock); open grams = round(emptyWeight + (stock − sealed) × liquidWeightG) → '1 pc + 1,100 g'; no sealed one → '900 g'; nothing open → '3 pc'; stock ≤ 0 → '0 pc'. Without weights: '{sealed} {unit} + {n} {portion} + …' using the portions biggest first below one bottle (portal formatStockBreakdown), '0 pc' when empty.",
+    "Missing opening stock (fixed): 'No opening stock yet'.",
+    "Chips (one, in this order): 'Not for sale' (isForSale false) > 'No opening stock' (missingOpening) > 'Out of stock' (STANDARD, stockQuantity ≤ 0) > 'Low stock' (STANDARD, 0 < stockQuantity < 10). Services and promotions only ever get 'Not for sale'.",
+    "a11y: '{name}, {meta}, {price}[, {chip}]'",
+    "Board rows (seed, board order; the app shows newest first): Primus 72 cl RWF 1,500 'Bar · 86 pc' · Mützig 33 cl RWF 1,500 'Bar · 7 pc' [Low stock] · Skol Lager 65 cl RWF 1,200 'Bar · 48 pc' · Heineken 33 cl From RWF 1,800 'Bar · 30 Bottle, 12 Six-pack' · Red Label 75 cl From RWF 1,500 'Bar · 900 g' [Low stock] · Absolut Vodka 1 L From RWF 1,500 'Bar · 1 pc + 1,100 g' [Low stock] · Amarula 75 cl From RWF 1,500 'Bar · 0 pc' [Out of stock] · Fanta Orange 30 cl RWF 800 'Soft drinks · 120 pc' · Inyange Water 50 cl RWF 600 'Soft drinks · 0 pc' [Out of stock] · Coca-Cola 50 cl RWF 1,000 'Soft drinks · No opening stock yet' [No opening stock] · Lemons RWF 300 'Bar · 40 pc' [Not for sale] · Goat brochette RWF 3,000 'Kitchen · Made to order' · Chicken brochette RWF 2,500 · Chips From RWF 2,500 'Kitchen · Made to order' · Isombe RWF 3,500 · Cappuccino RWF 2,000 'Cafe · Made to order' · Mocha RWF 3,000 · Primus happy hour RWF 4,000 'Promotion · on Bar' · Brochette combo RWF 9,000 'Promotion · on Kitchen'.",
+    "ProductsLow rows: Mützig 33 cl · Red Label 75 cl · Absolut Vodka 1 L (all 'Low stock')."
+   ],
+   "dataBindings": [
+    "Row from ProductResponse (dataContract.productResponse); unit = productUnit (API 'pc'; never 'bottles').",
+    "Variable-product chip uses the PRODUCT stockQuantity (sum of variants) with the server rule, so the row agrees with the Low/Out chips (conflictsResolved 'Variable product chip'); the details show each variant's own chip.",
+    "Money in full (formatMoney); grams and ml grouped."
+   ],
+   "interactions": [
+    "Tap → push '/inventory/products/{id}' with the row as `extra` (seed), tab bar kept.",
+    "When a product changes on its details (for sale switched) the row is patched in place; if it no longer fits the current chip/filters it leaves on return (Row leaves a list, 250 ms) and the counts are re-read (Inferred).",
+    "Deleted on its details → the row leaves the list (250 ms) + toast 'Deleted {name}.'"
+   ],
+   "motion": [
+    "Press fill #F4F4F5 (no scale on full-width rows).",
+    "First rows fade in rising 6 pt, 200 ms, 30 ms stagger, six at most (FadeInRise in PagedCardSliver); Reduce Motion at once.",
+    "Row leaves: fade + height closes 250 ms ease-in; Reduce Motion: disappears, toast still shows."
+   ],
+   "accessibility": [
+    "Each row one button with the merged label; the chip is not a separate stop.",
+    "Largest text: name wraps, the price drops under it (RecordRow), the chip moves under the meta; nothing truncates; amounts never wrap."
+   ]
+  },
+  {
+   "name": "Filter products sheet",
+   "boards": "ProductsFilter.dc.html → Products {variant: filtered, openSheet: filter} (draft Bar + Yes)",
+   "purpose": "Pick a category and availability; see how many products match before applying.",
+   "layout": [
+    "White sheet (M3 FilterSheet): grabber; header 'Filter products' (stitle 20/25 600) + 'Clear all' text (17/500; #2563EB with a draft, #A1A1AA and inert when the draft is empty) + close X.",
+    "Body (.sbody padding 4 16 8, gap 22): two caps groups (12/18 600 #52525B, 0.06 em, uppercase) each over a wrapping radiogroup of sheet chips (.sheet .opt: 40 tall, radius 20, #F4F4F5, no ring; selected #EFF6FF + 1.5 pt #2563EB ring, #1D4ED8 600), gap 8.",
+    "  CATEGORY: Any · {every product category, server order} (board: Any, Bar, Soft drinks, Kitchen, Cafe).",
+    "  AVAILABLE FOR SALE: Any · Yes · No.",
+    "Footer (.sfoot padding 12 16 34): full-width button: 'Show {n} products' (pri) or, at 0, 'No products match' (off, inert).",
+    "Sheet hugs its content; long category lists scroll inside the body."
+   ],
+   "copy": [
+    "Filter products",
+    "Clear all",
+    "Category · Any",
+    "Available for sale · Any · Yes · No",
+    "Show {n} products / Show 1 product",
+    "No products match",
+    "Show products (while the count is unknown; M3 'NoCount' pattern, Inferred)",
+    "ProductsFilter board: draft Bar + Yes → 'Show 8 products'; behind it the applied chips 'Bar', 'For sale', badge 2, and chip counts All 8 · Low stock 3 · Out of stock 1 · Not for sale 0 · No opening stock 0."
+   ],
+   "dataBindings": [
+    "Category options = productCategoriesProvider (existing; kind PRODUCT); send the NAME. Loading: OptionChipPlaceholders; failure: 'Couldn’t load these options.' (existing filterOptionsLoadFailed) with retry.",
+    "Draft count = dataContract.counts.filterShow (draft + quick chip + search)."
+   ],
+   "interactions": [
+    "Pick an option → draft changes (Any clears that field), count refreshes.",
+    "Clear all → empties the draft (sheet stays open).",
+    "Show N → applies the draft, closes, list + chip counts reload, applied chips appear.",
+    "X, scrim, drag down → close without applying."
+   ],
+   "motion": [
+    "Open 350 ms ease + scrim 250 ms; close 250 ms ease-in; drag snaps; Reduce Motion 150 ms fades.",
+    "Chip selection 150 ms + selection haptic; count label cross-fades; Show N light haptic."
+   ],
+   "accessibility": [
+    "Dialog labelled 'Filter products'; group titles are headers; each group a radiogroup; button label carries the count."
+   ]
+  },
+  {
+   "name": "Product setup sheet (⋯)",
+   "boards": "Products {openSheet: tools}",
+   "purpose": "Where Categories and Portion sizes live (decisions 29/11: they stay in Products' ⋯ menu).",
+   "layout": [
+    "GREY sheet (#EEF1F9): grabber; header 'Product setup' + close X; then padding 0 16 34: one white card with two rows (.row min-height 60, padding 10 10 10 16, gap 12): 36 pt tile #F4F4F5/#3F3F46 + title 17/22 500 over subtitle 15/20 #52525B + chevron; 1 pt #E4E4E7 between.",
+    "Rows: Categories (category) 'Where products show on the POS' · Portion sizes (liquor) 'Shots and shares sold from a bottle'."
+   ],
+   "icons": [
+    "category 20",
+    "liquor 20",
+    "chevron_right 20 #A1A1AA",
+    "close 20"
+   ],
+   "copy": [
+    "Product setup",
+    "Categories",
+    "Where products show on the POS",
+    "Portion sizes",
+    "Shots and shares sold from a bottle"
+   ],
+   "dataBindings": [
+    "Both rows need only READ /inventory/products (already required by the screen)."
+   ],
+   "interactions": [
+    "Row → close the sheet, then push '/inventory/products/categories' or '/inventory/products/portion-sizes' (tab bar kept; screens spec'd elsewhere)."
+   ],
+   "motion": [
+    "Standard sheet motion; push after the sheet has closed (hand-off)."
+   ],
+   "accessibility": [
+    "Dialog 'Product setup'; rows are buttons labelled '{title}, {subtitle}'."
+   ]
+  },
+  {
+   "name": "List states: loading, empty, no results, nothing in this view, offline, error, refresh failed",
+   "boards": "ProductsLoading {variant: loading}; ProductsNoResults {variant: noResults, q 'gin'}; Products {variant: empty | offline}",
+   "purpose": "What the list area shows when there are no rows to show.",
+   "layout": [
+    "Loading (first load, business switch): card of 6 skeleton rows, padding 14 16, gap 12: left two bars (14 tall at 62/48/70/55/66/44 % and 12 tall 18 points narrower), right an 80 x 14 bar over a 64 x 12 pill (radius 11), bars #E4E4E7 radius 6; status label 'Loading products'. = ListSkeleton(rows: 6) (its amount bar is 88; accept).",
+    "Search, quick chips and filter stay usable during loading; chip counts fill in as they arrive.",
+    "Empty card (.card padding 32 24, column centred, gap 10) = StateCard list variant: icon 44 #A1A1AA, title 20/25 600, body 15/20 #52525B, then one action.",
+    "Offline card (padding 28 24, gap 12): wifi_off 40 #52525B, title 20/25 600, body, 'Try again' 48 tall, radius 14, #2563EB, white 15/600, padding 0 20, margin-top 8. = ErrorStateView(offlineBody:)."
+   ],
+   "copy": [
+    "No products at all (no search, no filter, chip All): inventory_2 · 'No products yet' · 'Add what you sell. Stock items are counted; made-to-order food and coffee are not.' · button 'Add a product' (pri, 48 tall, padding 0 20, 15 pt, 'add' icon; only with CREATE).",
+    "Search with no match: search_off · 'Nothing matches “{query}”' · 'Search looks at product names and codes.' · tinted button 'Clear search' (44 tall, #EFF6FF / #1D4ED8 15/600, padding 0 18).",
+    "Chip/filters with no match: search_off · 'No products here' · 'Nothing fits this view and your filters.' · tinted button 'Show all products'.",
+    "Offline: 'No internet connection' · 'Products need a connection, so stock is never shown from an old copy.' · 'Try again'.",
+    "Other error (Inferred, not drawn): 'Couldn’t load products' · ErrorStateView default body · 'Try again'.",
+    "Refresh failed with rows on screen (Inferred, M3): InlineNotice 'No internet connection.' / 'Couldn’t load this.' + 'This list may be out of date.' + Try again (existing listRefresh* keys)."
+   ],
+   "dataBindings": [
+    "'No products yet' only when chip = All, no sheet filter and no search, and page 1 is empty.",
+    "ProductsNoResults: every chip count reads 0 under the 'gin' search."
+   ],
+   "interactions": [
+    "Add a product → '/inventory/products/new' (root).",
+    "Clear search → clears ONLY the search (Inferred deviation: the prototype's clearAll also resets filters and the chip; conflictsResolved 'Clear search'). If the list is still empty, the card becomes 'No products here'.",
+    "Show all products → chip All, no sheet filters, no search.",
+    "Try again → reload page 1 and the counts."
+   ],
+   "motion": [
+    "Skeleton pulses (1.2 s loop); rows fade in after; empty / error cards fade in 150 ms; Reduce Motion: no fade, pulse stays (M2 choice)."
+   ],
+   "accessibility": [
+    "Skeleton is one status node 'Loading products'; state cards are live regions; buttons ≥ 48 pt (the 44 tinted button gets a 48 hit)."
+   ]
+  },
+  {
+   "name": "Product details screen (all kinds)",
+   "boards": "Products {item: …} (the a-push region); ProductPortion {item: absolut}; ProductVariable {item: heineken}; ProductPromo {item: happyhour}; prototype-only items primus, redlabel, chips (made to order, variable), coke (no opening stock), lemons (not for sale)",
+   "purpose": "Everything the portal knows about one product, laid out for a phone, plus its actions.",
+   "layout": [
+    "Route '/inventory/products/:id' (pushed, tab bar kept, Inventory selected); `extra` = the list row as seed. #EEF1F9 + its own shapes.",
+    "Pushbar: back (label 'Back to Products') + right ⋯ (more_horiz, label 'More actions'; hidden when no action inside is allowed — Inferred).",
+    "Scroll: padding 114 16 24 16 above the bottom bar, gap 20 between blocks, .edge mask. No collapsing small title (Inferred: names may be long; the edge mask is enough).",
+    "Header block (padding 0 4, column gap 6): name h1 30/36 700, −0.022em, WRAPS (PushedScaffold draws 34/41 — reuse.gaps); meta 15/20 #52525B '{category} · {kind}[ · {pricing}]'; chip row (wrap, gap 6, margin-top 2): availability chip first ('For sale' green / 'Not for sale' grey), then at most one status chip.",
+    "Stock card (STANDARD only; card padding 16, column gap 10): label 15/20 #52525B; big figure 28/34 700, −0.02em, tabular (fixed and portion); then the optional lines below.",
+    "  Open-bottle hint (portion, part bottle, weights): .help 13/18 #52525B with 'scale' 16: 'The open bottle should weigh {g} g on the scale.'",
+    "  'Can still be sold as' (portion, stock > 0): top line 1 pt #E4E4E7 + padding-top 10, gap 8; label 13/18 600 #52525B; wrap of pills (32 tall, radius 16, #F4F4F5, padding 0 12, 15 pt, count 600 + ' ' + portion name), smallest portion first.",
+    "  Variant stock (variable): one line per variant, padding-top 8, 17/22 tabular, gap 10: name (flex 1), qty 600 '{qty} {unit}', own chip (Low stock / Out of stock; Inferred 'No opening stock' when that variant lacks it).",
+    "  Missing opening stock: .help with 'info' 16: 'Set its opening stock before you can buy or count it.'",
+    "Made-to-order card (SERVICE): card padding 16, row gap 12: 36 tile 'restaurant' + 15/20 #52525B 'Made to order, so it isn’t counted in stock.'",
+    "Prices section: caps title (12/18 600 #52525B, 0.06 em) 'PRICE' | 'PORTIONS AND PRICES' | 'VARIANTS AND PRICES', gap 8, card of .kv rows (padding 13 16, 17/22, label #52525B with optional 13/18 hint under it, value 600 #09090B right, tabular). = KeyValueRow(hint:).",
+    "'IN THIS PROMOTION' (COMBO): card of .line rows (padding 12 16, gap 12): name 17/22 over a 13/18 #52525B stock hint, right '× {qty}' (.amt 600). = LineItemRow.",
+    "'BOTTLE' (portion): card of .kv rows: Bottle size · Full bottle · Empty bottle.",
+    "'DETAILS': card of .kv rows: Category (or 'Shows on POS under' for promotions) · Code (when present) · Unit (STANDARD) · Description (or 'None').",
+    "Bottom bar (padding 12 16 12, just above the tab bar; board 12 16 34 without it): grid of 2 equal columns, gap 10 — Edit (sec, 'edit') + primary — or Edit alone full width. = PushedScaffold(bottomBar:)."
+   ],
+   "colours": [
+    "Chips per sharedTokens.statusPairs.",
+    "Big figure #09090B; hints #52525B; values #09090B 600."
+   ],
+   "icons": [
+    "scale 16, info 16 (help lines)",
+    "restaurant 20 (made to order tile)",
+    "edit 22, add_shopping_cart 22, playlist_add 22 (bar)",
+    "more_horiz 22, chevron_left 30"
+   ],
+   "copy": [
+    "Meta kinds: 'Stock item' | 'Made to order' | 'Promotion'; pricing: 'Fixed price' | 'Variable pricing' | 'Portion pricing' (not for promotions).",
+    "Chips: 'For sale' | 'Not for sale'; 'Low stock' | 'Out of stock' | 'No opening stock'.",
+    "Stock label: 'In stock' | 'In stock, by variant' (variable). Big figure: the row's stock text (dataContract rules) or 'No opening stock yet'.",
+    "'The open bottle should weigh {1,100} g on the scale.' · 'Can still be sold as' · pills '{61} Shot'.",
+    "'Set its opening stock before you can buy or count it.' (board says '…buy, count or label it.')",
+    "'Made to order, so it isn’t counted in stock.'",
+    "Fixed rows: 'Unit price' {price}; STANDARD with opening stock adds 'Unit cost' {unitCost} hint 'Per {unit}, from purchases' ('Per pc, from purchases').",
+    "Variable rows: '{variant}' {price}, hint 'Cost {variant unitCost}' when > 0.",
+    "Portion rows (smallest share first, Full bottle last): '{portion}' {price}, hint '{25 ml · }{40} per bottle' or 'the whole bottle'; then 'Unit cost' {product unitCost} hint 'Per bottle, from purchases'.",
+    "Promotion: 'Promotion price' {unitPrice}; items '{name}' hint '{86 pc} in stock' (STANDARD item: '{stockQuantity} {unit} in stock') or 'Made to order' (SERVICE item); right '× {quantity}'.",
+    "Bottle: 'Bottle size' '{1,000} ml' · 'Full bottle' '{1,530} g' · 'Empty bottle' '{600} g[ · estimated]'.",
+    "Details: 'Category' / 'Shows on POS under' · 'Code' · 'Unit' 'pc' · 'Description' text or 'None'.",
+    "Bar: 'Edit' · 'New purchase' (STANDARD with opening stock) · 'Set opening stock' (missing).",
+    "Back to Products (back label) · More actions (⋯ label)"
+   ],
+   "dataBindings": [
+    "Data: seed (list row) at once, then GET /core/product/{id} (Inferred, as M3's sale screen). Without a seed (deep link): skeleton, then content.",
+    "Per-portion count per bottle = 1 ÷ conversionQuantity (WHOLE → 'the whole bottle'), up to 2 decimals, no trailing zeros (Inferred: 700 ml / 30 ml = '23.33 per bottle'). '25 ml' = sizeMl of the variant's portion size (FIXED measure) from GET /core/configuration/portion-sizes; SHARE sizes print only the count.",
+    "Can still be sold as = each DERIVED_FROM_PARENT variant's own stockQuantity (the API already returns floor(stock ÷ conversionQuantity)), sorted by conversionQuantity ascending; shown only while stock > 0.",
+    "Open-bottle grams and stock text: dataContract rules (whole grams; portion breakdown without weights). Bottle rows: containerSizeMl, fullWeightG, emptyWeightG (+ ' · estimated' when emptyWeightEstimated); a missing value hides its row, no value hides the section (Inferred).",
+    "Status chip (header) = the list row's rule (product stockQuantity, server thresholds) — conflictsResolved 'Variable product chip'.",
+    "Unit cost row hidden when the product has no opening stock (Inferred; the board's seed has none then) and for services/promotions (API null).",
+    "Promotion item names come from the API as is (a variant item is only the variant name, e.g. 'Large'; the board shows 'Chips · Large') — openQuestions 6.",
+    "Gates (hidden, never dimmed): Edit = UPDATE /inventory/products; New purchase = CREATE /inventory/purchases (HomeGates.purchase); Set opening stock = CREATE /inventory/products (Inferred, openQuestions 3). No allowed button → no bottom bar; one → full width."
+   ],
+   "interactions": [
+    "Edit → push '/inventory/products/{id}/edit' on the root navigator (ProductForm in edit mode, owned elsewhere); on save, refetch the details and patch the list row.",
+    "New purchase → push Routes.purchaseNewFor(productId: id) (root, full screen; the form opens the variant picker for variable products — purchases spec).",
+    "Set opening stock → push '/inventory/products/{id}/opening-stock' (root, full screen; owned elsewhere); on save, refetch; the bar turns into Edit + New purchase.",
+    "⋯ → More actions sheet.",
+    "404 (deleted elsewhere) or 403 (business switched) → pop to the Products list, which reloads (Inferred, M3 'pop to Orders'). A business switch while the details are open pops them too (Inferred).",
+    "Refetch failure with the seed on screen: InlineNotice at the top + Try again (Inferred); without a seed: ErrorStateView (offline copy as the list)."
+   ],
+   "states": [
+    "ProductPortion (Absolut Vodka 1 L): meta 'Bar · Stock item · Portion pricing'; chips For sale + Low stock; 'In stock' '1 pc + 1,100 g'; hint 'The open bottle should weigh 1,100 g on the scale.'; Can still be sold as '61 Shot', '6 Quarter', '1 Full bottle'; PORTIONS AND PRICES Shot RWF 1,500 '25 ml · 40 per bottle', Quarter RWF 10,000 '4 per bottle', Full bottle RWF 38,000 'the whole bottle', Unit cost RWF 26,000 'Per bottle, from purchases'; BOTTLE 1,000 ml / 1,530 g / 600 g; DETAILS Bar, 7312040017010, pc, None; bar Edit + New purchase.",
+    "ProductVariable (Heineken 33 cl): 'Bar · Stock item · Variable pricing'; chip For sale; 'In stock, by variant' Bottle 30 pc, Six-pack 12 pc; VARIANTS AND PRICES Bottle RWF 1,800 'Cost RWF 1,400', Six-pack RWF 10,000 'Cost RWF 7,800'; DETAILS Bar, 8712000900045, pc, None; Edit + New purchase.",
+    "ProductPromo (Primus happy hour): 'Bar · Promotion'; chip For sale; no stock card; PRICE Promotion price RWF 4,000; IN THIS PROMOTION Primus 72 cl '86 pc in stock' × 3; DETAILS Shows on POS under Bar, Description None; bar Edit only (full width).",
+    "Made to order, variable (Chips): 'Kitchen · Made to order · Variable pricing'; For sale; made-to-order card; VARIANTS AND PRICES Small RWF 2,500, Large RWF 4,000 (no hints); DETAILS Kitchen, None; Edit only.",
+    "No opening stock (Coca-Cola 50 cl): chips For sale + No opening stock; big figure 'No opening stock yet'; info help line; PRICE Unit price RWF 1,000 (no unit cost); bar Edit + Set opening stock.",
+    "Not for sale (Lemons): chip Not for sale; '40 pc'; Unit price RWF 300, Unit cost RWF 100 'Per pc, from purchases'; Description 'For cocktails and tea. Not sold on its own.'",
+    "Loading without seed (Inferred): header and card skeletons; error: ErrorStateView."
+   ],
+   "motion": [
+    "Push 300 ms from the right, list slides left 30% and dims; back 250 ms / edge swipe; Reduce Motion 150 ms cross-fade (board class a-push).",
+    "Refetch landing: changed values cross-fade 150 ms (Canvas 9 'Figures change'); cards resize with AnimatedSize 200 ms; never count up.",
+    "Chip change after a for-sale switch: chip cross-fades 150 ms (Inferred)."
+   ],
+   "accessibility": [
+    "Name is the header; meta and chips read after it as one group ('Absolut Vodka 1 L, Bar, Stock item, Portion pricing, For sale, Low stock').",
+    "Section titles are headers (source text mixed case, drawn uppercase).",
+    "Key-value rows read '{label}, {value}[, {hint}]'.",
+    "Largest text: name wraps; key-value rows stack value under label (KeyValueRow); pills wrap; the two bar buttons stack (Inferred, as M3 bars)."
+   ]
+  },
+  {
+   "name": "More actions sheet (details ⋯)",
+   "boards": "Products {item, openSheet: actions}",
+   "purpose": "Availability for sale, Activity and Delete for one product.",
+   "layout": [
+    "GREY sheet: grabber; header = the product name (stitle 20/25 600; WRAPS — Inferred, names never truncated) + close X.",
+    "Body padding 0 16, gap 16: one white card with rows (.row min-height 60, padding 10 10 10 16, gap 12, 17/22): 22 pt #52525B glyph + label (flex 1). Availability row (no chevron) · Activity row ('history' + chevron). 1 pt line between.",
+    "Below: padding 8 16 34: full-width 'Delete product' .dlink (48 tall, #B91C1C 17/500, 'delete' 22, centred)."
+   ],
+   "icons": [
+    "visibility_off (when for sale) / visibility (when not)",
+    "history",
+    "delete",
+    "chevron_right 20 (Activity only)"
+   ],
+   "copy": [
+    "Mark as not for sale | Make available for sale",
+    "Activity",
+    "Delete product"
+   ],
+   "dataBindings": [
+    "Availability row: UPDATE /inventory/products (the app adds the gate the portal forgets). Activity: VIEW_ACTIVITY_LOGS /inventory/products. Delete: DELETE /inventory/products.",
+    "Hidden rows close up; the first visible row has no line above it. No row and no delete → no ⋯ button (Inferred)."
+   ],
+   "interactions": [
+    "Availability → hand off to the confirm sheet.",
+    "Activity → close, then the per-record activity screen (not designed; openQuestions 1).",
+    "Delete product → hand off to the passcode sheet."
+   ],
+   "motion": [
+    "Standard sheet motion; hand-offs close the first sheet (250 ms) before the next rises (350 ms)."
+   ],
+   "accessibility": [
+    "Dialog labelled with the product name; Delete reads 'Delete product, button'."
+   ]
+  },
+  {
+   "name": "Availability for sale confirm sheet",
+   "boards": "Products {item, openSheet: forSale}",
+   "purpose": "Confirms taking a product off the POS or putting it back (the portal toggles without asking).",
+   "layout": [
+    "White sheet, padding 0 16 34, gap 10, no header bar: grabber; title 22/28 700, −0.02em (padding 4 4 0); body 17/24 #52525B (padding 0 4 8); primary button (56); secondary 'Cancel' (56). Same shape as ProductForm's 'Set opening stock for this product?' prompt → one shared PromptSheet (reuse.newShared)."
+   ],
+   "copy": [
+    "For sale now → title 'Stop selling {name}?' · body 'It disappears from the POS straight away. Its stock and history stay, and you can sell it again any time.' · primary 'Mark as not for sale'",
+    "Not for sale now → 'Sell {name} again?' · 'It shows on the POS under {category} straight away.' · 'Make available for sale'",
+    "Cancel",
+    "Toasts: '{name} is no longer for sale.' / '{name} is on the POS again.'"
+   ],
+   "dataBindings": [
+    "PATCH /core/product/{id}/availability-for-sale?isForSale={!current} (dataContract.forSale caveat: don't use its body for the details)."
+   ],
+   "interactions": [
+    "Primary → button shows the spinner (Canvas 9 'Saving'), sheet stays until the answer; success → sheet closes, details chips update, toast, list row patched, chip counts re-read.",
+    "Failure → sheet stays, error toast with the server message (or offline copy) (Inferred).",
+    "Cancel / scrim / drag → close everything (the prototype does not go back to the ⋯ sheet)."
+   ],
+   "motion": [
+    "Sheet 350/250 ms; label → spinner 150 ms; toast rises 12 pt, 2.8 s."
+   ],
+   "accessibility": [
+    "Dialog labelled with the title; the toast is announced."
+   ]
+  },
+  {
+   "name": "Delete product with the passcode",
+   "boards": "ProductDelete {item: absolut, openSheet: passcode}",
+   "purpose": "A destructive action: passcode, then DELETE.",
+   "layout": [
+    "Shared passcode sheet (M2 showPasscodeSheet + verifyPasscodeThen; Canvas 0 SheetPasscode) — the board's custom keypad is its stand-in. Board: centred title 22/28 700, subtitle 15/20 #52525B, four 14 pt dots (filled #09090B), red 15/20 error line, 'Deleting…' busy line with spinner, 3 x 4 keys, Cancel 17/600 #2563EB."
+   ],
+   "copy": [
+    "Title 'Delete {name}?'",
+    "Message 'It leaves the POS and your product list[, with all its portions | , with all its sizes]. Enter your passcode to delete.' (portions: portion pricing; sizes: variable pricing incl. made to order; nothing for fixed and promotions)",
+    "Busy 'Deleting…'",
+    "Wrong: 'Wrong passcode. Please try again.' (existing passcodeWrong; the board's 'Try again.' wording was settled away in M2)",
+    "Toast 'Deleted {name}.'"
+   ],
+   "dataBindings": [
+    "POST /auth/passcode/verify/{userId} then DELETE /core/product/{id}; DELETE scope already required to see the row."
+   ],
+   "interactions": [
+    "Right passcode → busy line → success: sheet closes, the details pop back to the list, the row leaves (250 ms), toast 'Deleted {name}.', chip counts re-read.",
+    "Wrong → dots shake and clear, error line, stays open. Server refusal → its message under the dots (PasscodeCheck.failed).",
+    "Cancel → back to the More actions sheet (prototype cancelPasscode → sheet 'actions'), as a hand-off (Inferred: reopen it)."
+   ],
+   "motion": [
+    "Dots pop per digit (250 ms spring), shake 380 ms on wrong; Reduce Motion no shake. Back to the list 250 ms; row leaves 250 ms; toast."
+   ],
+   "accessibility": [
+    "Dots read '{n} of 4 digits entered'; error and busy lines are live regions; toast announced."
+   ]
+  }
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Tab bar on Products and product details",
+   "sources": "Products board draws no tab bar (bottom 48, bar 34, toast 34) and Specs 'Pushed screens … cover the tab bar' vs decisions 29/11, Canvas 9 'Push to a detail … The tab bar stays' and M3 owner decision 4.",
+   "resolution": "Tab bar kept, Inventory selected: list bottom room 124, details bar padding 12 16 12 above the tab bar, toasts at 104. Only full-screen forms (product form, opening stock, purchase, adjustment, damage) cover it."
+  },
+  {
+   "topic": "Print labels",
+   "sources": "Specs 'Product details › Actions' lists Print labels; decisions 29/11, Coverage and Specs 'Left out' remove it.",
+   "resolution": "No Print labels anywhere."
+  },
+  {
+   "topic": "Label wording",
+   "sources": "Details help 'Set its opening stock before you can buy, count or label it.' vs labels removed.",
+   "resolution": "'Set its opening stock before you can buy or count it.' (Inferred copy edit)."
+  },
+  {
+   "topic": "Name truncation",
+   "sources": ".ot nowrap + ellipsis on hub and product rows, .stitle ellipsis on the More actions sheet vs the owner rule 'names are never truncated'.",
+   "resolution": "Names wrap everywhere; prices/notes stay on the first line."
+  },
+  {
+   "topic": "Variable product chip",
+   "sources": "Canvas status(): Low if ANY variant 0 < q < 10, Out if EVERY variant ≤ 0; server stockCapacity uses the product stockQuantity = sum of variants.",
+   "resolution": "List row and details header use the server rule on the product stockQuantity, so the Low/Out chips, their counts and the rows agree; the details' per-variant lines keep each variant's own chip (canvas). Inferred; openQuestions 4."
+  },
+  {
+   "topic": "Services in Out of stock",
+   "sources": "Canvas: only stock items can be Low/Out; server: stockQuantity defaults to 0 for every product and OUT_OF_STOCK has no type check, so made-to-order items and promotions would be listed and counted.",
+   "resolution": "Send type=STANDARD with LOW_STOCK and OUT_OF_STOCK (an existing API param the portal doesn't use). Inferred; openQuestions 2."
+  },
+  {
+   "topic": "Open-bottle grams",
+   "sources": "Canvas stockText rounds to 10 g; portal formatStockForChecking / openContainerWeightG rounds to the gram ('3 pc + 723 g').",
+   "resolution": "Whole grams (portal arithmetic, so the phone and the portal show the same scale reading). Inferred; openQuestions 5."
+  },
+  {
+   "topic": "Portion stock without weights",
+   "sources": "Canvas assumes weights; API returns liquidWeightG only when countable by weight; portal falls back to portions.",
+   "resolution": "Portal fallback '3 pc + 1 Quarter + 3 Shot'; the scale hint is left out."
+  },
+  {
+   "topic": "Clear search",
+   "sources": "Prototype clearAll (search + filters + chip) behind a button labelled 'Clear search'; M3 Orders/Clients 'Clear search' clears the search only.",
+   "resolution": "Clear only the search (the label's promise); 'Show all products' is the reset-everything action. Inferred."
+  },
+  {
+   "topic": "Details as a sheet or a screen",
+   "sources": "Task brief 'details sheet or screen'; board a-push region with 'Back to Products'.",
+   "resolution": "Pushed screen."
+  },
+  {
+   "topic": "Category vs 'Shows on POS under'",
+   "sources": "Portal labels the category 'Shows on POS under' for every product; canvas only for promotions.",
+   "resolution": "Canvas."
+  },
+  {
+   "topic": "Hub row gates",
+   "sources": "Specs 'Who sees what' (READ per route); M3 used allowsProvider (one scopes call per alias).",
+   "resolution": "READ per alias, read from the MENU tree already loaded (no rows popping in); routes still guarded via allowsProvider. Inferred."
+  },
+  {
+   "topic": "Passcode sheet",
+   "sources": "Board's own keypad and 'Wrong passcode. Try again.' vs M2 shared PasscodeSheet and 'Wrong passcode. Please try again.'.",
+   "resolution": "Shared sheet and wording."
+  },
+  {
+   "topic": "Not for sale chip colour",
+   "sources": "Board #3F3F46 on #F4F4F5; M3 ChipTone.neutral #52525B on #F4F4F5.",
+   "resolution": "Board colour (add a tone or a foreground override; reuse.gaps)."
+  },
+  {
+   "topic": "Decisions 'menu groups' vs flat list",
+   "sources": "Decisions 28/11 vs 29/11 + Main.dc.html.",
+   "resolution": "Flat list of 8, Orders first; Categories and Portion sizes only in Products' ⋯; Suppliers in the Purchases bar."
+  }
+ ],
+ "reuse": {
+  "fromM3": [
+   "QuickActionsRow + QuickAction(adds: true, semanticLabel:) and HubList/HubItem(note:) — core/widgets/hub.dart (the hub is exactly these; HubRow title must WRAP).",
+   "TabRootScaffold (children) for the hub; PushedScaffold.slivers (actions, spacing, onRefresh, collapsingTitle, bottomBar, tabBar true) for Products and details — core/widgets/scaffolds.dart.",
+   "UmoBackButton, UmoCircleButton.compact (⋯, +), UmoMark — core/widgets/top_bar.dart.",
+   "PagedController<T, Q> + PagedState (dim on query change, business switch, gate) and PagedCardSliver (20 a page, load-ahead 5, Loading more, retry) — core/api/paged_controller.dart, core/widgets/paged_list.dart.",
+   "CountRequest + decodeTotal + BusinessCount (chip counts, Show N) — core/api/count.dart.",
+   "UmoSearchField (300 ms debounce, clear) — core/widgets/search_field.dart.",
+   "FilterButton + AppliedFilterChips + AppliedFilter — core/widgets/filter_bar.dart; filter sheet with live 'Show N' (FilterSheetScope, noMatchLabel, fallbackLabel) — core/widgets/filter_sheet.dart; OptionChip/OptionChipGroup/OptionChipPlaceholders — core/widgets/chips.dart.",
+   "RecordRow (name/price/meta/chip/chevron, large-text stacking) — core/widgets/record_row.dart.",
+   "StatusChip tones caution, danger, successSoft — core/widgets/chips.dart.",
+   "DetailSection + DetailCard + KeyValueRow(hint:) + LineItemRow — core/widgets/detail_rows.dart.",
+   "ListSkeleton(rows: 6), StateCard(variant: list), ErrorStateView(offlineBody:), InlineNotice, FadeInRise — core/widgets/state_views.dart, inline_notice.dart.",
+   "showUmoSheet / UmoSheetFrame(grey:) / UmoSheetHeader / sheet hand-off (SheetNext/SheetDone) — core/widgets/umo_sheet.dart.",
+   "showPasscodeSheet + verifyPasscodeThen (busy 'Deleting…', server refusals under the dots) — core/widgets/passcode/passcode_sheet.dart.",
+   "showUmoToast (104 above the tab bar, error: true) — core/widgets/toast.dart; UmoButton kinds primary/secondary/tinted + loading.",
+   "productCategoriesProvider (GET /core/product-category, kind PRODUCT) — core/lookups/lookups.dart.",
+   "allowsProvider + Gate + Scope; menuTreeProvider/MenuTree.canRead; HomeGates.purchase and HomeGates.newProduct (same gates as the hub's New purchase / New product) — core/permissions, features/home/application/home_controller.dart.",
+   "openTabsBadgeProvider (hub 'N open') — features/orders/application/open_tabs.dart; Routes.orders, Routes.purchaseNew, Routes.purchaseNewFor — core/router/app_router.dart.",
+   "formatMoney, activeBusinessIdProvider, currencyCodeProvider — core/utils/money.dart, core/session/active_business.dart."
+  ],
+  "newShared": [
+   "InventoryGates (or ProductsGates) in core/permissions/gates.dart: products READ/CREATE/UPDATE/DELETE/VIEW_ACTIVITY_LOGS on /inventory/products; row READ gates for the 7 other aliases; CREATE on /inventory/stock-adjustments and /inventory/damages.",
+   "Product model (ProductResponse + variants + combos, derived pricing/missingOpening/canCountByWeight) and a stock formatter (formatProductStock: fixed, variable list, portion grams/breakdown, 'Can still be sold as') — features/inventory/products/{data,domain}. The product form, opening stock, purchases and adjustments reuse the formatter.",
+   "portionSizesProvider (GET /core/configuration/portion-sizes) — shared with the product form and the Portion sizes screen.",
+   "PromptSheet: grabber + 22/28 700 title (left-aligned) + 17/24 body + primary + secondary, no header bar — the for-sale confirm here, ProductForm's 'Set opening stock for this product?' (with a 36 pt green check tile), Categories' 'Can’t delete {name}' and Purchases' 'Can’t discard {ref}' draw the same sheet. (The centred 22/28 titles on Suppliers, Returns and Movements are passcode sheets.)",
+   "Inventory route constants: Routes.products, product(id), productNew, productEdit(id), openingStock(id), categories, portionSizes, purchases, supplierReturns, stockAdjustments (+ New), damages (+ New), theftsLosses, samplesGifts."
+  ],
+  "gaps": [
+   "OptionChip has only the sheet look (#F4F4F5, no ring) and no count: the Products quick chips need the page look (white, 1 pt #E4E4E7 ring) and a trailing #71717A count (#1D4ED8 when selected), in a horizontally scrolling radiogroup edge to edge.",
+   "PushedScaffold's title is 34/41 and text-only: the details need 30/36 700 with the meta line and a chip row under it (a titleStyle option + a below-title slot, or build the header as the first sliver with an empty bar title).",
+   "PushedScaffold actions: two compact circle buttons 4 pt apart (Products ⋯ and +); check the right column fits them and the small title stays centred.",
+   "ChipTone.neutral draws #52525B; 'Not for sale' is #3F3F46 on #F4F4F5.",
+   "HubList is ready as is: _HubRow's title already wraps (no maxLines) and the note stays beside it; only PlaceholderInventoryRoot has to be replaced.",
+   "No per-record activity screen exists (Products, Purchases and vouchers all have an 'Activity' row) — openQuestions 1.",
+   "The hub needs a READ-from-menu-tree helper (Inferred) or eight allowsProvider calls."
+  ]
+ },
+ "motionSummary": {
+  "tokens": "motion.dart (Canvas 9): ease cubic(0.2,0.8,0.2,1), ease-in cubic(0.4,0,1,1), spring cubic(0.2,1.35,0.4,1). Press 100/150; selection 150; fade out 75–100; expand/insert 200; back, sheet close, row leave 250; push 300; sheet open 350; toast 200 + 2.8 s; skeleton pulse 1.2 s.",
+  "moments": [
+   "Tab switch into Inventory: 75 ms out / 150 ms in with 6 pt rise; tap current tab scrolls to top, second tap pops to the hub.",
+   "Hub: quick action press 0.94 + light haptic; rows fill on press; push 300 ms to drill-downs; full-screen forms rise 350 ms over the tab bar.",
+   "Products: large title → small title 150 ms; search/chip/filter changes keep rows dimmed 70% until page 1 lands, then 150 ms cross-fade; first load skeleton + 30 ms staggered row fade-in; Loading more spinner; pull to refresh with light haptic at the threshold.",
+   "Chips: selection 150 ms + selection haptic; counts cross-fade; filter badge pop 250 ms spring.",
+   "Sheets (filter, setup, actions, confirm, passcode): open 350 ms + scrim 250 ms, close 250 ms ease-in, drag to close; hand-offs never stack sheets.",
+   "Details: push 300 ms; refreshed values cross-fade 150 ms; for-sale chip cross-fades; Saving spinner in the primary button.",
+   "Delete: passcode dots/shake; details pop 250 ms; row leaves 250 ms; toast."
+  ],
+  "haptics": "Selection: quick chips, sheet chips, tab bar. Light impact: quick actions, primary buttons (Show N, Mark as not for sale, Try again), pull-to-refresh threshold. Passcode: selection per digit, error on wrong, success on right.",
+  "reduceMotion": "Pushes, sheets and full-screen forms become 150 ms fades; dims/cross-fades become instant swaps; small title appears without moving; badge number changes in place; no shake; skeleton keeps pulsing; haptics stay.",
+  "neverAnimate": "Prices, stock and counts never count up; no idle animation on the hub; the tab bar never hides on these screens."
+ },
+ "openQuestions": [
+  "1. Activity (details ⋯, VIEW_ACTIVITY_LOGS): no canvas draws a per-record activity screen (Products, Purchases and Canvas 5 vouchers all toast a stand-in). Build one shared RecordActivity screen now (GET /audit/activity-log/table/product/record/{id}, rows in Canvas 7 ActivityLogs' style), or leave the Activity row out until M7 builds the activity-log pieces?",
+  "2. Low stock / Out of stock chips: send type=STANDARD so made-to-order items and promotions (stockQuantity 0 by default) aren't listed and counted as out of stock? The portal's stock-capacity filter doesn't, and lists them.",
+  "3. Set opening stock gate: CREATE or UPDATE on /inventory/products? (Specs only say the app checks the scope the portal forgets.)",
+  "4. Variable products' list chip: the server's rule on the sum of variants (recommended, matches the chip counts) or the canvas's 'any variant low / every variant out'?",
+  "5. Open-bottle reading: whole grams like the portal ('723 g') or rounded to 10 g like the canvas ('1,100 g')?",
+  "6. Promotion items that are a variant: the API name is only the variant ('Large'); the board shows 'Chips · Large'. Show the API name (portal parity), or look up the parent product by productId?",
+  "7. Inventory hub when the user can read none of its routes: show a 'No inventory access' card (copy proposed), or hide the Inventory tab like Admin?",
+  "8. Five chip counts on every debounced search and filter change (6 requests with the list). Acceptable, or count only on open, filter change and refresh?",
+  "9. Specs open question carried over: every product's unit is 'pc' because the form never picks one; the stock text prints the API unit as is."
+ ]
+}

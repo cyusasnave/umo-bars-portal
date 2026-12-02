@@ -14,15 +14,23 @@ bool umoLargeText(BuildContext context) =>
 /// Leading glyphs for [UmoListRow]. Decorative.
 class RowIcon extends StatelessWidget {
   /// Settings rows: bare 22 pt #52525B.
-  const RowIcon.plain(this.icon, {super.key}) : _shape = _RowIconShape.plain;
+  const RowIcon.plain(this.icon, {super.key})
+    : _shape = _RowIconShape.plain,
+      size = 22;
 
-  /// Payment-mode rows: 36 pt #F4F4F5 circle, 20 pt #3F3F46 glyph.
-  const RowIcon.circle(this.icon, {super.key}) : _shape = _RowIconShape.circle;
+  /// Payment-mode rows: 36 pt #F4F4F5 circle, 20 pt #3F3F46 glyph; Canvas 4
+  /// supplier rows pass [size] 40.
+  const RowIcon.circle(this.icon, {super.key, this.size = 36})
+    : _shape = _RowIconShape.circle;
 
   /// Hub rows: 36 pt #F4F4F5 square, radius 10.
-  const RowIcon.tile(this.icon, {super.key}) : _shape = _RowIconShape.tile;
+  const RowIcon.tile(this.icon, {super.key, this.size = 36})
+    : _shape = _RowIconShape.tile;
 
   final IconData icon;
+
+  /// The circle's or tile's side (the glyph stays 20 pt).
+  final double size;
   final _RowIconShape _shape;
 
   @override
@@ -34,8 +42,8 @@ class RowIcon extends StatelessWidget {
     }
     return ExcludeSemantics(
       child: Container(
-        width: 36,
-        height: 36,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: UmoColors.tile,
           shape: _shape == _RowIconShape.circle

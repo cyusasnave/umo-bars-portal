@@ -56,9 +56,10 @@ class HomeEmptyCard extends ConsumerWidget {
       icon: Symbols.point_of_sale_rounded,
       title: today ? l10n.homeEmptyTitleToday : l10n.homeEmptyTitlePeriod,
       body: l10n.homeEmptyBody,
-      // No product form until M4: the Inventory tab stands in for it.
       actionLabel: addProducts ? l10n.homeAddProducts : null,
-      onAction: addProducts ? () => context.go(Routes.inventory) : null,
+      onAction: addProducts
+          ? () => context.push(Routes.productNew, extra: l10n.tabHome)
+          : null,
     );
   }
 }

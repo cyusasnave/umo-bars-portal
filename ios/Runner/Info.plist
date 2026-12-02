@@ -27,9 +27,9 @@
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>Umo uses the camera to take photos, such as your business logo.</string>
+		<string>Umo uses the camera to scan product barcodes, photograph invoices and take your business logo.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Umo opens your photos so you can choose a business logo.</string>
+		<string>Umo opens your photos so you can attach invoices and choose a business logo.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

@@ -25,6 +25,9 @@ abstract final class UmoType {
 
   static final display = _s(44, 46, weight: FontWeight.w700, em: -0.03);
   static final largeTitle = _s(34, 41, weight: FontWeight.w700, em: -0.022);
+
+  /// A details screen's title (product, purchase): 30/36 700.
+  static final detailTitle = _s(30, 36, weight: FontWeight.w700, em: -0.022);
   static final sectionTitle = _s(26, 32, weight: FontWeight.w600, em: -0.02);
   static final greeting = _s(28, 34, em: -0.02);
   static final cardTitle = _s(20, 25, weight: FontWeight.w600);
@@ -94,6 +97,17 @@ abstract final class UmoType {
     color: UmoColors.textSecondary,
   );
   static final caption = _s(12, 16, color: UmoColors.textTertiary);
+
+  /// Form section subtitles, selection-card hints and items lines: 14/19.
+  static final hint = _s(14, 19, color: UmoColors.textSecondary);
+
+  /// A flagged card's server message (15/21 #7F1D1D).
+  static final errorCard = _s(
+    15,
+    21,
+    color: UmoColors.errorCardText,
+    tabular: true,
+  );
 
   /// "Loading more", stock codes.
   static final footnote = _s(

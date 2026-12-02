@@ -11,6 +11,11 @@ abstract final class UmoMotion {
   static const close = Duration(milliseconds: 250);
   static const push = Duration(milliseconds: 300);
   static const sheetOpen = Duration(milliseconds: 350);
+
+  /// A full-screen form rises over the tab bar ([ease]) and slides back
+  /// down ([easeIn]); Reduce Motion cross-fades in [reducedFade].
+  static const formOpen = Duration(milliseconds: 350);
+  static const formClose = Duration(milliseconds: 250);
   static const onboardingStep = Duration(milliseconds: 380);
   static const checkDraw = Duration(milliseconds: 400);
   static const splash = Duration(milliseconds: 900);

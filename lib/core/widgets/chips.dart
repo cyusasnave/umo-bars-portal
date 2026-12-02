@@ -4,6 +4,7 @@ import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
+import 'package:umo_bars_portal/core/utils/money.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 import 'package:umo_bars_portal/core/widgets/rows.dart';
 import 'package:umo_bars_portal/core/widgets/state_views.dart';
@@ -33,6 +34,13 @@ enum ChipTone {
 
   /// #F0FDF4 / #166534: Canvas 3+ Paid, Declared.
   successSoft,
+
+  /// #F4F4F5 / #3F3F46: Canvas 4 "Not for sale", "Other income".
+  muted,
+
+  /// #FFFBEB / #92400E, as [caution]: Canvas 4 pending purchases (drafts
+  /// from the app).
+  pending,
 }
 
 /// A 22 pt status pill, radius 11, 12/16 600 (13 pt inside stock rows), with
@@ -60,8 +68,10 @@ class StatusChip extends StatelessWidget {
       ChipTone.warning => (UmoColors.warningSubtle, UmoColors.glyphAmber),
       ChipTone.info => (UmoColors.primarySubtle, UmoColors.primaryPressed),
       ChipTone.success => (UmoColors.successSubtle, UmoColors.success),
-      ChipTone.caution => (UmoColors.warningSubtle, UmoColors.warning),
+      ChipTone.caution ||
+      ChipTone.pending => (UmoColors.warningSubtle, UmoColors.warning),
       ChipTone.successSoft => (_successSoftFill, UmoColors.success),
+      ChipTone.muted => (UmoColors.chipMuted, UmoColors.onChipMuted),
     };
     return Container(
       constraints: const BoxConstraints(minHeight: 22),
@@ -93,12 +103,26 @@ class StatusChip extends StatelessWidget {
   }
 }
 
+enum OptionChipTone {
+  /// Inside a sheet (Canvas 3 filter groups): #F4F4F5, no edge.
+  sheet,
+
+  /// On the page (Canvas 4 ".opt"): white with a 1 pt #E4E4E7 ring outside
+  /// the 40 pt shape, dropped once selected.
+  page,
+}
+
 /// A selection chip (Canvas 3 ".opt"): 40 pt drawn inside a 48 pt target,
-/// radius 20, #F4F4F5, padding 0 14, 15/20 500, an optional 18 pt glyph 6 pt
-/// before the label. Selected: #EFF6FF with a 1.5 pt #2563EB inner edge and
-/// #1D4ED8 600 text. The colours change in 150 ms; a tap plays the selection
-/// haptic. A radio for screen readers: put it in an [OptionChipGroup] (or a
-/// radio-group [Semantics]). Long labels wrap rather than clip.
+/// radius 20, padding 0 14, 15/20 500, an optional 18 pt glyph 6 pt before
+/// the label. Selected: #EFF6FF with a 1.5 pt #2563EB inner edge and #1D4ED8
+/// 600 text. The colours change in 150 ms; a tap plays the selection haptic.
+/// A radio for screen readers: put it in an [OptionChipGroup], a
+/// [ChipScroller] (or a radio-group [Semantics]). Long labels wrap rather
+/// than clip, unless [singleLine].
+///
+/// [count] follows the label 6 pt later ("Low stock 12": 15/20 500 #71717A
+/// tabular, #1D4ED8 when selected) and cross-fades when it changes; the
+/// label then reads "Low stock, 12" unless [semanticLabel] says better.
 class OptionChip extends StatelessWidget {
   const OptionChip({
     super.key,
@@ -107,13 +131,54 @@ class OptionChip extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.semanticLabel,
-  });
+    this.tone = OptionChipTone.sheet,
+    this.count,
+    this.singleLine = false,
+  }) : _action = false,
+       _quietWhenSelected = false;
+
+  /// An action drawn as a chip (Camera, Photos, Files; "+ Shot"): a button
+  /// for screen readers, never selected.
+  const OptionChip.action({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.semanticLabel,
+    this.tone = OptionChipTone.page,
+    this.singleLine = false,
+  }) : selected = false,
+       count = null,
+       _action = true,
+       _quietWhenSelected = false;
+
+  const OptionChip._inScroller({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.icon,
+    required this.semanticLabel,
+    required this.tone,
+    required this.count,
+  }) : singleLine = true,
+       _action = false,
+       _quietWhenSelected = true;
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
   final IconData? icon;
   final String? semanticLabel;
+  final OptionChipTone tone;
+  final int? count;
+
+  /// Never wraps (sideways rows, where the chip grows instead).
+  final bool singleLine;
+  final bool _action;
+
+  /// Tapping the chosen chip of a scroller changes nothing, so no haptic.
+  final bool _quietWhenSelected;
 
   /// The drawn height; the target adds 4 pt above and below.
   static const height = 40.0;
@@ -124,20 +189,30 @@ class OptionChip extends StatelessWidget {
     final duration = UmoMotion.reduced(context)
         ? Duration.zero
         : UmoMotion.select;
-    final fg = selected ? UmoColors.primaryPressed : UmoColors.text;
+    final on = selected && !_action;
+    final page = tone == OptionChipTone.page;
+    final fg = on ? UmoColors.primaryPressed : UmoColors.text;
     final style = UmoType.body.copyWith(
       fontSize: 15,
       height: 20 / 15,
-      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
       color: fg,
+    );
+    final count = this.count;
+    final labelText = AnimatedDefaultTextStyle(
+      duration: duration,
+      style: style,
+      child: Text(label, softWrap: !singleLine),
     );
     return Pressable(
       onTap: onTap,
-      haptic: UmoHaptic.selection,
-      button: false,
-      checked: selected,
-      inMutuallyExclusiveGroup: true,
-      semanticLabel: semanticLabel ?? label,
+      haptic: on && _quietWhenSelected ? UmoHaptic.none : UmoHaptic.selection,
+      button: _action,
+      checked: _action ? null : on,
+      inMutuallyExclusiveGroup: _action ? null : true,
+      semanticLabel:
+          semanticLabel ??
+          (count == null ? label : '$label, ${formatCount(count)}'),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: hitSlop),
@@ -147,14 +222,26 @@ class OptionChip extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: height),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? UmoColors.primarySubtle : UmoColors.tile,
+            color: on
+                ? UmoColors.primarySubtle
+                : page
+                ? UmoColors.surface
+                : UmoColors.tile,
             borderRadius: BorderRadius.circular(UmoRadius.pill),
+            boxShadow: page
+                ? [
+                    BoxShadow(
+                      color: UmoColors.hairline.withValues(alpha: on ? 0 : 1),
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
           ),
           // In front, so the 1.5 pt edge doesn't pad the label.
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(UmoRadius.pill),
             border: Border.all(
-              color: UmoColors.primary.withValues(alpha: selected ? 1 : 0),
+              color: UmoColors.primary.withValues(alpha: on ? 1 : 0),
               width: 1.5,
               strokeAlign: BorderSide.strokeAlignInside,
             ),
@@ -164,18 +251,273 @@ class OptionChip extends StatelessWidget {
             spacing: 6,
             children: [
               if (icon != null) Icon(icon, size: 18, color: fg),
-              Flexible(
-                child: AnimatedDefaultTextStyle(
+              if (singleLine) labelText else Flexible(child: labelText),
+              if (count != null)
+                AnimatedSwitcher(
                   duration: duration,
-                  style: style,
-                  child: Text(label),
+                  child: Text(
+                    formatCount(count),
+                    key: ValueKey(count),
+                    softWrap: false,
+                    style: style.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: on
+                          ? UmoColors.primaryPressed
+                          : UmoColors.textTertiary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// One sideways-scrolling row of page chips (Canvas 4 ".qchips": Products'
+/// quick chips, the product form's Category and Bottle size): edge to edge
+/// past the 16 pt gutters (place it inside them), padding 2 16, chips 8 apart,
+/// no scrollbar. Exactly one chip is chosen; after a pick (and on first
+/// show) the chosen chip scrolls fully into view, 16 pt from the edge.
+/// Chips never wrap: at the largest text sizes they grow and the row still
+/// scrolls.
+///
+/// [counts] adds each chip's count ("Low stock 12"); a value missing from the
+/// map (unknown or failed) shows the label alone, never 0. For screen
+/// readers the row is one radio group named [semanticLabel] ("Show"), each
+/// chip read as [semanticLabelOf] ("Low stock, 12 products") or "label, n".
+///
+/// Laid out at the board's 44 pt (40 pt chips + 2 + 2) while each chip keeps
+/// its 48 pt target, reaching 2 pt into the gaps above and below.
+class ChipScroller<T> extends StatefulWidget {
+  const ChipScroller({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.counts,
+    this.semanticLabel,
+    this.semanticLabelOf,
+    this.tone = OptionChipTone.page,
+  });
+
+  final List<ChipOption<T>> options;
+  final T? value;
+  final ValueChanged<T>? onChanged;
+  final Map<T, int>? counts;
+  final String? semanticLabel;
+  final String Function(ChipOption<T> option, int? count)? semanticLabelOf;
+  final OptionChipTone tone;
+
+  @override
+  State<ChipScroller<T>> createState() => _ChipScrollerState<T>();
+}
+
+class _ChipScrollerState<T> extends State<ChipScroller<T>> {
+  final _controller = ScrollController();
+  final _keys = <T, GlobalKey>{};
+
+  static const _edge = 16.0;
+  static const _overhang =
+      (OptionChip.hitSlop * 2 + OptionChip.height - 44) / 2;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(false));
+  }
+
+  @override
+  void didUpdateWidget(ChipScroller<T> old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(true));
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _reveal(bool animate) {
+    if (!mounted || !_controller.hasClients) return;
+    final box = _keys[widget.value]?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return;
+    final position = _controller.position;
+    final lead = viewport.getOffsetToReveal(box, 0).offset - _edge;
+    final trail = viewport.getOffsetToReveal(box, 1).offset + _edge;
+    var target = position.pixels;
+    if (target > lead) {
+      target = lead;
+    } else if (target < trail) {
+      target = trail;
+    }
+    target = target.clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((target - position.pixels).abs() < 0.5) return;
+    if (animate && !UmoMotion.reduced(context)) {
+      _controller.animateTo(
+        target,
+        duration: UmoMotion.close,
+        curve: UmoMotion.ease,
+      );
+    } else {
+      _controller.jumpTo(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final changed = widget.onChanged;
+    final live = {for (final o in widget.options) o.value};
+    _keys.removeWhere((value, _) => !live.contains(value));
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.radioGroup,
+      label: widget.semanticLabel,
+      child: _Overhang(
+        horizontal: _edge,
+        vertical: _overhang,
+        child: SingleChildScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: _edge),
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final option in widget.options)
+                OptionChip._inScroller(
+                  key: _keys.putIfAbsent(option.value, GlobalKey.new),
+                  label: option.label,
+                  icon: option.icon,
+                  tone: widget.tone,
+                  selected: option.value == widget.value,
+                  count: widget.counts?[option.value],
+                  semanticLabel: widget.semanticLabelOf?.call(
+                    option,
+                    widget.counts?[option.value],
+                  ),
+                  onTap: changed == null
+                      ? null
+                      : () {
+                          if (option.value != widget.value) {
+                            changed(option.value);
+                          }
+                        },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lays [child] out [horizontal] pt wider on each side and [vertical] pt
+/// taller above and below than the room it is given, reports the given width
+/// and the trimmed height, and still paints and hit-tests the whole child
+/// (as far as the parents pass taps on).
+class _Overhang extends SingleChildRenderObjectWidget {
+  const _Overhang({
+    required this.horizontal,
+    required this.vertical,
+    required super.child,
+  });
+
+  final double horizontal;
+  final double vertical;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOverhang(horizontal, vertical);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderOverhang renderObject) {
+    renderObject
+      ..horizontal = horizontal
+      ..vertical = vertical;
+  }
+}
+
+class _RenderOverhang extends RenderShiftedBox {
+  _RenderOverhang(this._horizontal, this._vertical) : super(null);
+
+  double _horizontal;
+  double _vertical;
+
+  set horizontal(double value) {
+    if (value == _horizontal) return;
+    _horizontal = value;
+    markNeedsLayout();
+  }
+
+  set vertical(double value) {
+    if (value == _vertical) return;
+    _vertical = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _childConstraints(BoxConstraints constraints) {
+    final width = constraints.maxWidth + _horizontal * 2;
+    return BoxConstraints(
+      minWidth: width,
+      maxWidth: width,
+      maxHeight: constraints.maxHeight + _vertical * 2,
+    );
+  }
+
+  Size _size(BoxConstraints constraints, Size child) => constraints.constrain(
+    Size(
+      constraints.maxWidth,
+      (child.height - _vertical * 2).clamp(0, double.infinity),
+    ),
+  );
+
+  @override
+  void performLayout() {
+    final child = this.child!;
+    child.layout(_childConstraints(constraints), parentUsesSize: true);
+    (child.parentData! as BoxParentData).offset = Offset(
+      -_horizontal,
+      -_vertical,
+    );
+    size = _size(constraints, child.size);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _size(constraints, child!.getDryLayout(_childConstraints(constraints)));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      (super.computeMinIntrinsicHeight(width + _horizontal * 2) - _vertical * 2)
+          .clamp(0, double.infinity);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      (super.computeMaxIntrinsicHeight(width + _horizontal * 2) - _vertical * 2)
+          .clamp(0, double.infinity);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final area = Rect.fromLTRB(
+      -_horizontal,
+      -_vertical,
+      size.width + _horizontal,
+      size.height + _vertical,
+    );
+    if (!area.contains(position)) return false;
+    if (hitTestChildren(result, position: position)) {
+      result.add(BoxHitTestEntry(this, position));
+      return true;
+    }
+    return false;
   }
 }
 
