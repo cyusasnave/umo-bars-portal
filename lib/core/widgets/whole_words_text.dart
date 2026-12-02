@@ -13,9 +13,24 @@ class WholeWordsText extends StatelessWidget {
     this.textScaler,
     this.textAlign,
     this.minScale = 1,
-  });
+  }) : span = null,
+       measureStyle = null;
+
+  /// [span] is drawn; [text] (its plain text) and [measureStyle] (the
+  /// widest style used in it) decide the scale.
+  const WholeWordsText.rich(
+    InlineSpan this.span, {
+    super.key,
+    required this.text,
+    required this.style,
+    this.measureStyle,
+    this.textAlign,
+    this.minScale = 1,
+  }) : textScaler = null;
 
   final String text;
+  final InlineSpan? span;
+  final TextStyle? measureStyle;
   final TextStyle style;
 
   /// Defaults to the screen's scaler.
@@ -27,18 +42,26 @@ class WholeWordsText extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = textScaler ?? MediaQuery.textScalerOf(context);
     return LayoutBuilder(
-      builder: (context, constraints) => Text(
-        text,
-        style: style,
-        textAlign: textAlign,
-        textScaler: _fitted(context, base, constraints.maxWidth),
-      ),
+      builder: (context, constraints) {
+        final scaler = _fitted(context, base, constraints.maxWidth);
+        final rich = span;
+        return rich == null
+            ? Text(text, style: style, textAlign: textAlign, textScaler: scaler)
+            : Text.rich(
+                rich,
+                style: style,
+                textAlign: textAlign,
+                textScaler: scaler,
+              );
+      },
     );
   }
 
   TextScaler _fitted(BuildContext context, TextScaler base, double width) {
     if (!width.isFinite) return base;
-    var drawn = DefaultTextStyle.of(context).style.merge(style);
+    var drawn = DefaultTextStyle.of(context).style
+        .merge(style)
+        .merge(measureStyle);
     if (MediaQuery.boldTextOf(context)) {
       drawn = drawn.merge(const TextStyle(fontWeight: FontWeight.bold));
     }

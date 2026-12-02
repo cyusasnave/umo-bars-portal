@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
+import 'package:umo_bars_portal/core/widgets/whole_words_text.dart';
 import 'package:umo_bars_portal/core/utils/greeting.dart';
 
 /// "Good evening, **Aimable**": the page's header, centred, the first name
@@ -65,7 +66,7 @@ class _GreetingBlockState extends ConsumerState<GreetingBlock> {
     return Semantics(
       container: true,
       header: true,
-      child: Text.rich(
+      child: WholeWordsText.rich(
         at < 0
             ? TextSpan(text: line.text)
             : TextSpan(
@@ -78,7 +79,9 @@ class _GreetingBlockState extends ConsumerState<GreetingBlock> {
                   TextSpan(text: line.text.substring(at + name!.length)),
                 ],
               ),
+        text: line.text,
         style: style,
+        measureStyle: const TextStyle(fontWeight: FontWeight.w600),
         textAlign: TextAlign.center,
       ),
     );

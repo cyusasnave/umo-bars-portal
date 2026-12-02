@@ -1,0 +1,1568 @@
+{
+  "meta": {
+    "milestone": "M4 Inventory (Canvas 4 'Umo Bars Portal · 4 Inventory', approved 29/11; navigation changed 29/11 after the Live app)",
+    "scope": "STOCK MOVEMENTS and SUPPLIER RETURNS: the four movement lists (Stock adjustments, Damages, Thefts and losses, Samples and gifts; one screen per kind opened from its own hub row, no kind switcher), their period sheet, details sheet and passcode delete; New stock adjustment (count, no Scan) with plain and portion products; Record a damage / theft or loss / sample or gift; Supplier returns list, details, delete, Return window sheet and New return (lookup by purchase number, return window, items, payment mode). Also the Specs board's open questions. The Inventory hub, Products, Purchases, Suppliers and Opening stock are specified elsewhere; this file only says how they open these screens.",
+    "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date: Saturday 28/11/2026.",
+    "sources": [
+      "design/umo-canvas4/project/Movements.dc.html: the movement list prototype. Props kind count|damage|lost|sample (default count), openSheet none|view|period|passcode. renderVals still computes an unused 'kinds' list (the removed switcher).",
+      "design/umo-canvas4/project/MovDamages.dc.html (kind damage, page Prototype), MovLosses (kind lost), MovGifts (kind sample), MovementsDamages (kind damage, page 'Screens and states', title 'Damages list': same screen as MovDamages), CountView (Movements open-sheet view: details sheet of c1).",
+      "design/umo-canvas4/project/Removal.dc.html: Record a damage / theft or loss / sample or gift. Props kind damage|lost|sample, variant live|insufficient. Wrappers RemovalLoss (kind lost), RemovalSample and RemovalGift (both kind sample: same screen), RemovalInsufficient (variant insufficient).",
+      "design/umo-canvas4/project/StockCount.dc.html: New stock adjustment. Prop variant live|errors|openMissing|countPortions. Wrappers CountErrors (errors), CountMissing (openMissing). renderVals keeps an unused 'scan' value (Scan was removed).",
+      "design/umo-canvas4/project/Returns.dc.html: Supplier returns. Props screen list|new|newExpired|newEmpty, openSheet none|view|window|period|passcode. Wrappers ReturnNew (screen new), ReturnExpired (screen newExpired), ReturnWindow (openSheet window).",
+      "design/umo-canvas4/project/inv.css (every class below; later rules win: .rmbtn, .nav, .tlink are redefined near the end), Main.dc.html (hub rows and quick actions), Specs.dc.html ('Stock movements', 'Suppliers and returns', 'Who sees what', 'Portal behaviours not copied', 'Open questions'), PurchaseForm.dc.html (the shared 'Add product' and variant picker sheets), Purchases.dc.html (Return to supplier row).",
+      "design/umo-live/project/inventory/*: byte-identical copies of the boards above (checked with cmp); the Live hub links Stock adjustments, Damages, Thefts and losses, Samples and gifts, Supplier returns, New adjustment and Record damage to them.",
+      "design/umo-canvas0 (SheetPicker, SheetPasscode, DatePicker range/one-date), design/umo-canvas9/project/Spec.dc.html (push, back, sheet, full-screen form, keyboard, inline errors, saving, row leaves a list, toast, passcode confirm).",
+      "design/memory/umo-bars-portal-decisions.md (Canvas 4 paragraph, 29/11 navigation bullets: flat hub, movement rows, quick actions New adjustment / Record damage with + badges, drill-downs keep the tab bar), design/memory/umo-bars-portal-api-only.md (show only what the portal shows, use the API's unit names), design/m3/DESIGN.md (owner decision 4: drill-downs keep the tab bar, only full-screen forms cover it).",
+      "umo-pos-bars-portal origin/main a583312: app/(dashboard)/inventory/{stock-adjustments,damages,thefts-or-losses,sample-or-gift}/(new/)page.tsx, components/forms/shop/stock-adjustment/{StockAdjustmentListPage,StockAdjustmentDetailView,AddStockAdjustmentBulkForm,AddStockCountForm}.tsx, components/forms/shop/ContainerCountInput.tsx, utils/{container-count,variant-stock}.ts, app/(dashboard)/inventory/supplier-returns/(new|return-window/)page.tsx, components/forms/shop/{AddPurchaseReturnForm,UpdateReturnWindowConfigurationForm}.tsx, components/adjustments/SupplierReturnDetailView.tsx, utils/checkers.ts (needsPaymentMethod), lib/permissions/path-translations.ts, lib/business-day.ts (daybookRange, Sunday weeks), components/table/data-table.tsx, app/dictionaries/en.json.",
+      "umo-pos-service origin/main a31d158: stock/adjustment/{StockAdjustmentController,StockAdjustmentService,StockAdjustmentRepository,dto/*}, stock/returns/{StockReturnController,StockReturnService,StockReturnRepository,dto/*,item/dto/*}, configuration/return_window/*, product/core/ProductController GET /selection + ProductRepository.findAllForSelectionWithOpeningStockGate, product/core/measure/{ContainerCountService,dto/*}, voucher/VoucherService.getByVoucherNo, common/service/DocumentType (purchase numbers 'PUV-{n}').",
+      "umo-bars-portal origin/main d9b57e6 (M3 merged): lib/core/router/app_router.dart, core/permissions/gates.dart, core/api/{paged_controller,count,list_params}.dart, core/utils/{period,quantity,money,dates}.dart, core/widgets/{scaffolds,paged_list,record_row,search_field,state_views,picker_sheet,detail_rows,chips,umo_sheet,umo_alert,umo_button,inline_notice,toast,top_bar,hub}.dart, core/widgets/date_picker/*, core/widgets/passcode/passcode_sheet.dart, core/widgets/fields/{big_input_field,keyboard_bar}.dart, core/lookups/*, features/clients/presentation/clients_screen.dart (pattern), features/home/application/out_of_stock.dart."
+    ],
+    "howToRead": [
+      "Same keys and depth as design/m3/canvas-lists.json and canvas-clients.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, kinds, periodRules, routesAndGates, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, fields, dataBindings, interactions, states, motion, accessibility, endpoints), conflictsResolved, specsOpenQuestions, reuse, stringsNeeded, motionSummary, openQuestions.",
+      "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+      "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead.",
+      "Canvas sample text is quoted for side-by-side checks ('Mützig 33 cl', 'P-0043'); the build shows API data."
+    ],
+    "render": "Board PNG rendering with headless Chrome is broken on this Mac (blank 2.7 KB PNG). Values below come from the markup, inv.css and renderVals, not from renders."
+  },
+  "obsolete": [
+    {
+      "item": "Decisions 28/11 (Canvas 4 paragraph): 'movements are one screen with kind chips'.",
+      "reason": "Superseded by the late Canvas 4 change and the 29/11 hub: 'no kind switcher anywhere (each movement kind opens from its own hub row through dc-import wrapper boards)'. Movements.dc.html markup has no chips; its renderVals 'kinds' value and Removal's 'kinds' value are dead code. Build one list screen and one removal form parameterised by kind, never a switcher."
+    },
+    {
+      "item": "'Stock counts' as the list name; the Specs table header 'Stock movements' used as a screen title.",
+      "reason": "Renamed 'Stock adjustments' (the portal's word, 29/11). 'Stock movements' is only a spec grouping; no screen or hub row carries it (the <title> 'Stock movements' of Movements.dc.html is not shown)."
+    },
+    {
+      "item": "StockCount Scan action (renderVals 'scan': 'Opens the camera to scan a barcode.').",
+      "reason": "Removed ('no Scan on stock count'). No scan button, no camera permission on this form. The portal's keyboard-wedge scanner on its stock count form is not copied."
+    },
+    {
+      "item": "Specs open question 'labels print code only'.",
+      "reason": "Print labels was removed entirely (29/11). Nothing to build or ask."
+    },
+    {
+      "item": "Specs 'The Inventory tab › Layout': 'Pushed screens use the same background, a back button and a 34 pt title, and cover the tab bar.'",
+      "reason": "Superseded by the 29/11 navigation change and M3 owner decision 4: drill-downs (the four movement lists, Supplier returns and every sheet over them) keep the tab bar with Inventory selected; only full-screen forms (New stock adjustment, Record a damage/theft or loss/sample or gift, New return) cover it. The boards draw no tab bar on any of these screens."
+    },
+    {
+      "item": "MovementsDamages.dc.html ('Damages list', states page) and RemovalGift.dc.html ('Sample or gift', states page).",
+      "reason": "Duplicates: MovementsDamages = MovDamages (same dc-import kind damage); RemovalGift = RemovalSample (same kind sample). One screen each."
+    },
+    {
+      "item": "Prototype stand-ins: Removal 'Add entry' toast 'Opens the product picker with in-stock products.'; StockCount 'Add entry' toast 'Opens the product picker. Each product can be counted once per count.'; Removal save toast 'Stock adjustment created successfully.' for every kind; Movements delete toast 'Stock adjustment deleted successfully.' for every kind; Movements delete refusal toast 'Insufficient stock: the extra Fanta was already sold, so the adjustment can’t be undone.'",
+      "reason": "Stand-ins for behaviour. The build opens the real product picker (screen 'Add product picker'), uses per-kind toasts (kinds table) and shows the server's refusal message (screen 'Delete a movement')."
+    },
+    {
+      "item": "Canvas sample purchase numbers 'P-0043' / 'P-0039' and the placeholder 'e.g. P-0043'.",
+      "reason": "The service numbers purchases 'PUV-{n}' (DocumentType.PURCHASE 'PUV-', no zero padding). Copy becomes 'e.g. PUV-43' and 'like PUV-43' (M3 kept the SV-/CSV- prefixes the same way)."
+    },
+    {
+      "item": "Canvas period span 'This week · 23/11 – 28/11'.",
+      "reason": "Prototype slip. The portal's week (lib/business-day.ts startOfWeek, weekStartsOn 0) is Sunday to Saturday around T: 22/11 – 28/11 for Sat 28/11. M2's PeriodPreset.thisWeek already computes that."
+    }
+  ],
+  "liveVsCanvas": {
+    "summary": "design/umo-live/project/inventory/{Movements,MovDamages,MovLosses,MovGifts,StockCount,Removal,RemovalLoss,RemovalSample,Returns}.dc.html are byte-identical to the Canvas 4 boards (cmp). The Live app has none of the state boards (CountView, CountErrors, CountMissing, RemovalInsufficient, RemovalGift, ReturnNew, ReturnExpired, ReturnWindow, MovementsDamages); they only preset props of the same prototypes.",
+    "navigation": [
+      "Hub rows (Live inventory/Main): Supplier returns -> Returns.dc.html; Stock adjustments -> Movements.dc.html (kind count); Damages -> MovDamages; Thefts and losses -> MovLosses; Samples and gifts -> MovGifts.",
+      "Hub quick actions: 'New adjustment' (fact_check + blue + badge) -> StockCount.dc.html; 'Record damage' (heart_broken + badge) -> Removal.dc.html (kind damage).",
+      "List '+' -> that kind's form (StockCount, Removal, RemovalLoss, RemovalSample). Form back chevron -> that kind's LIST (StockCount -> Movements; Removal -> MovDamages / MovLosses / MovGifts by kind), even when the form was opened from the hub quick action. List back -> hub.",
+      "Purchases details sheet 'Return to supplier' row (assignment_return) -> Returns.dc.html (the list; the prototype cannot preset the form)."
+    ]
+  },
+  "portalVsCanvas": [
+    {
+      "topic": "Period",
+      "canvas": "Movement lists: blue period text button + 'Filter by date' sheet with Today, Yesterday, This week, This month + custom range; default This week. Returns: All, Today, Yesterday, This week, This month + custom; default This week.",
+      "portal": "Movement lists: only a date-range filter, nothing applied by default (all time). Supplier returns: All / Today / Yesterday / This week / This month day-book buttons, default All, plus a date-range filter that overrides them.",
+      "proposal": "Canvas (approved design). Dates go out as startDate/endDate (LocalDate) like the portal. Consequence: movement lists have no 'All'; older entries need a custom range."
+    },
+    {
+      "topic": "Paging",
+      "canvas": "One card of rows, infinite scroll (M3 pattern).",
+      "portal": "DataTable pages of 10.",
+      "proposal": "M3: 20 a page, next page when the last 5 rows show, 'Loading more'."
+    },
+    {
+      "topic": "Row",
+      "canvas": "Two lines: product + signed change (counts) or quantity; date · reason + value.",
+      "portal": "Columns Date, Product, Change/Quantity, Change value/Quantity value, Actions (eye, delete).",
+      "proposal": "Canvas. Same fields; the reason is shown on the row (the portal only shows it in the details modal)."
+    },
+    {
+      "topic": "Details and delete",
+      "canvas": "Row opens a grey details sheet with 'Delete this adjustment/entry' (passcode).",
+      "portal": "Eye opens a modal (GET /{id}); a delete icon on each row asks for the passcode.",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "Counted row in details",
+      "canvas": "Counts always show 'Counted' (plain: '7 pc'; portion: '0 full · 900 g (53%)').",
+      "portal": "'Counted' only when countDetail exists (portion counts by full + open units); plain counts have no Counted row.",
+      "proposal": "Portal (see conflictsResolved 'Counted row')."
+    },
+    {
+      "topic": "Forms: date",
+      "canvas": "One Date pick card at the top for every entry; business-date default.",
+      "portal": "A date field on each entry, default the phone's date.",
+      "proposal": "Canvas; the one date is sent on every entry. Default = business date T, no future."
+    },
+    {
+      "topic": "Forms: product",
+      "canvas": "'Add entry' opens the product picker sheet (Purchase form's 'Add product' sheet); variant products open the variant sheet.",
+      "portal": "A select per entry; variable products open VariableProductModal (multi-select with quantities); stock count also takes a keyboard-wedge barcode scanner.",
+      "proposal": "Canvas: one pick per open, no scan."
+    },
+    {
+      "topic": "Stock count validation",
+      "canvas": "The button is always enabled; tapping it marks every missing reason.",
+      "portal": "Submit disabled while a reason is empty.",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "Portion counting",
+      "canvas": "Full pc (sealed) stepper; at most one open bottle with its own 'Weigh it / Count portions left' control; counting portions uses a '{portion} left' stepper on the smallest portion.",
+      "portal": "Full units typed (blank until typed); any number of open bottles; one mode per product (switching clears the rows); count mode picks the portion ('counted in') and types how many are left.",
+      "proposal": "Canvas, with the portal's rules for what is valid (too heavy, too light, blank, more than a full one) and its payload."
+    },
+    {
+      "topic": "Removal picker",
+      "canvas": "'Opens the product picker with in-stock products.'",
+      "portal": "Every product from /core/product/selection; the server refuses insufficient stock.",
+      "proposal": "Canvas: products with no stock are left out of the removal picker (UI filter on returned stockQuantity); counts list every product."
+    },
+    {
+      "topic": "New return: payment mode",
+      "canvas": "Always shown under the items.",
+      "portal": "Shown only when needsPaymentMethod (PURCHASE: return value > unpaidAmount) and at least one item is ticked.",
+      "proposal": "Portal condition (the server only needs an account when part of the value is refunded)."
+    },
+    {
+      "topic": "New return: window ended",
+      "canvas": "Purchase card + 'Ineligible for return' card only; no items, notes or button.",
+      "portal": "Red banner plus the items table, read-only.",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "New return: quantities",
+      "canvas": "Checkbox per item, stepper 1..available; no select-all.",
+      "portal": "Checkbox + select-all; typed decimal quantity capped at available.",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "Supplier return row",
+      "canvas": "'Return for P-0043' + total; date · by creator; items '1 pc × Absolut Vodka 1 L'.",
+      "portal": "Columns Date, Purchase no, Returned items badges '1 pc × name = RWF …' (two then '+N more'), Total, Creator.",
+      "proposal": "Canvas text, with the portal's two-then-'+N more' cut (also what the Purchases row does)."
+    },
+    {
+      "topic": "Return window",
+      "canvas": "Calendar-repeat button in the Returns bar opens a sheet with a day stepper.",
+      "portal": "Its own page (current value card + form), reachable by anyone who sees the list; no Authorizer.",
+      "proposal": "Canvas sheet; Save needs UPDATE (Specs 'edits need UPDATE'; see openQuestions)."
+    },
+    {
+      "topic": "Empty optional values",
+      "canvas": "Details show 'None' (grey on movements) for an empty reason or notes.",
+      "portal": "Rows with no value are left out.",
+      "proposal": "Canvas for Reason and Notes; Creator is left out when the API has none (Inferred)."
+    }
+  ],
+  "dataContract": {
+    "movementList": {
+      "call": "GET /core/stock-adjustment/{kindPath}?page={n}&size=20[&search=][&startDate=YYYY-MM-DD&endDate=YYYY-MM-DD]  (kindPath stock-count | damage | lost | sample)",
+      "dates": "LocalDate ISO on StockAdjustment.date (the date picked on the form). Period.dateQuery / Period.applyTo(params) (startDate/endDate, NOT business-date params). Presets anchored on business date T.",
+      "search": "Server LIKE on the PRODUCT's name (not the variant's) or the description (reason). Empty or blank search is omitted.",
+      "sort": "createdOn desc (newest recorded first), whatever the date. Keep API order; no day sections.",
+      "notSent": "status (PENDING | APPROVED | REJECTED) and productName exist on the endpoint; the portal sends neither, so the lists mix every status (see specsOpenQuestions 1).",
+      "fields": "StockAdjustmentResponse: id, date, name (variant name when a variant, else product name), quantity (always >= 0; for counts the absolute change), unitCost, totalCost (generated column, may be null), category (STOCK_COUNT | DAMAGE | LOST | SAMPLE), status, productId, productVariantId, productUnit (short name, 'pc'), physicalCount (counts), countDetail (JSON {fullUnits, openContainers[{weightG?, portionName?, portionsLeft?, fraction}]} or null when a figure was typed), isAddition (counts: true when the count is at or above the system stock; null for removals), description, business, approvedBy/On, rejectedBy/On, requestedByFullName, approvedByFullName, rejectedByFullName, rejectReason.",
+      "derived": "value = totalCost ?? |quantity| x unitCost (portal lineAdjustmentTotal). Counts: signed by isAddition (false -> minus). Change text = (isAddition true '+', false '−', null none) + formatQuantity(|quantity|, 3 decimals) + ' ' + unit.",
+      "envelope": "{data[], pagination{pageNumber 1-based, pageSize, totalPages, totalElements, last}}; no metadata, so no list totals."
+    },
+    "movementDetail": "GET /core/stock-adjustment/{id} exists (portal modal). The list row already is the same StockAdjustmentResponse, so the sheet opens from the row with no call (Inferred, as M3 Clients).",
+    "movementDelete": {
+      "call": "POST /auth/passcode/verify/{userId} (PasscodeSheet) then DELETE /core/stock-adjustment/{id}.",
+      "effect": "APPROVED: stock reversed (counts by isAddition, removals put back), its journal voucher deleted, inventory rows removed. PENDING/REJECTED: the record is removed, stock untouched.",
+      "errors": "400 'Insufficient stock for product '{name}'. Current stock: {a}, Requested: {b}' when reversing would go below 0 (e.g. the found Fanta was sold since). 404 / 403 when gone or not yours."
+    },
+    "movementCreate": {
+      "call": "POST /core/stock-adjustment/{kindPath}/bulk?autoApprove=true with a JSON array, one object per entry.",
+      "removalEntry": "{date, productId, productVariantId?, quantity (whole number >= 1), description? (trimmed reason, left out when empty)}",
+      "countEntry": "Plain or variant: {date, productId, productVariantId?, quantity: physical (>= 0), description: reason}. Portion product (no variant): {date, productId, count: {fullUnits (whole >= 0), openContainers: [] | [{weightG}] | [{productVariantId: smallest portion id, portionsLeft}]}, description: reason}.",
+      "rules": "Server: count only for STOCK_COUNT ('Full and open units can only be given for a stock count'); count with a variant refused; removals validate stock: 'Insufficient stock for {variant or product name}. Available: {a}, Requested: {b}' (400). Bulk is one transaction: one failure saves nothing. A cashier's autoApprove is ignored (status PENDING, stock untouched).",
+      "response": "ApiResponse<List<StockAdjustmentResponse>> message 'Damage adjustments created successfully' etc. (the app shows its own per-kind toast).",
+      "afterSave": "Refresh that kind's list and the Home out-of-stock bell (ref.invalidate(outOfStockProvider)), as the portal's refetchOutOfStockAlerts()."
+    },
+    "productsForForms": {
+      "selection": "GET /core/product/selection[?search=] -> every stock product with opening stock (no SERVICE, no COMBO; hasOpeningStock = true), unpaged (one page holds all, pagination present). Search matches name or code. ProductResponse: id, name, code, category, stockQuantity, productUnit, hasVariants, variants[] (for STANDARD only variants with opening stock), fullWeightG, emptyWeightG, liquidWeightG, emptyWeightEstimated…",
+      "variantProduct": "When a picked product hasVariants, GET /core/product/{id} as the portal does (full variant list with stockControlType INDEPENDENT | DERIVED_FROM_PARENT and conversionQuantity, plus weights). isPortionPricedProduct = any DERIVED_FROM_PARENT variant -> treat as the product itself (no variant pick). Otherwise the variant sheet lists filterVariantsForStockMovement(variants) = INDEPENDENT ones plus a derived one with conversionQuantity 1."
+    },
+    "returnList": {
+      "call": "GET /core/stock-return/purchase-return?page={n}&size=20[&search=][&startDate=&endDate=]",
+      "dates": "On StockReturn.returnDate = the business date when it was recorded. Period.dateQuery.",
+      "search": "Server LIKE on notes ONLY.",
+      "sort": "createdOn desc.",
+      "fields": "StockReturnResponse: id, date, referenceVoucherNo ('PUV-43'), referenceVoucherId, category PURCHASE_RETURN, totalAmount (sum of item totals), notes, paymentMethodId, paymentMethod (ledger name), status (always APPROVED: purchase returns are auto-approved for everyone), requestedByFullName (creator), items[{id, name, quantity, unit, unitPrice, totalPrice, isDamaged (false for purchase returns), originalVoucherItemId}]."
+    },
+    "returnDetail": "GET /core/stock-return/{id} exists (portal modal); the row carries every field, so the sheet opens from the row (Inferred).",
+    "returnDelete": "POST /auth/passcode/verify/{userId} then DELETE /core/stock-return/{id}: puts the items back into stock and deletes the refund / payable vouchers. Errors as the server words them.",
+    "voucherLookup": {
+      "call": "GET /core/stock-return/voucher-no/{voucherNo} (voucherNo URL-encoded, uppercased, trimmed).",
+      "fields": "VoucherReturnResponse: id, no, date, partyName (supplier), amount (total), unpaidAmount, type (PURCHASE | SALES | CREDIT_SALES …), returnWindowExpired (current business date > date + window days), items[{id (voucherItemId), name, code, productId, productVariantId, variantName, quantity, returnedQuantity, unit, unitPrice, unitCost, totalPrice, productType, isCombo, parentId}].",
+      "errors": "404 'Voucher with number {no} does not exist in our system'. Any voucher type comes back (a sale number too); the POST refuses non-purchases."
+    },
+    "returnCreate": {
+      "call": "POST /core/stock-return/purchase-return",
+      "body": "{voucherId, paymentMethodId? (only when needed), notes? (trimmed, left out when empty), items: [{voucherItemId, productId, productVariantId?, quantity, unitPrice}]}",
+      "needsPaymentMethod": "type PURCHASE: return value (sum quantity x unitPrice) > (unpaidAmount ?? 0) (portal utils/checkers.ts). The server books what the purchase still owes against the supplier and needs an account only for the rest.",
+      "errors": "400 'Return window of {n} days has expired.'; 400 'Total returned quantity (…) for product {name} exceeds original quantity in voucher (…)'; 400 'Purchase return must reference a PURCHASE voucher'; 400 'Payment method is required for this settlement'; 409 'Voucher {no} was charged to an employee. Revert the charge first.'",
+      "afterSave": "Refresh Supplier returns and the out-of-stock bell."
+    },
+    "returnWindow": {
+      "read": "GET /core/configuration/return-window -> {returnWindowDays, …}. 404 'Return window configuration not found for this business' when never saved; the service then applies 7 days (ReturnWindowConfigurationService default).",
+      "write": "POST /core/configuration/return-window {returnWindowDays: integer >= 1} (creates or updates; the same value covers client returns)."
+    },
+    "paymentModes": "GET /core/ledger/accounts -> [{id, ledgerName, …}] in API order; chip label = ledgerName. NOT M3's /core/ledger/sales-accounts lookup.",
+    "passcode": "M2 PasscodeSheet: POST /auth/passcode/verify/{userId}; wrong code shakes and clears ('Wrong passcode. Please try again.')."
+  },
+  "kinds": {
+    "summary": "One enum MovementKind drives the list, the form, copy, icons, routes and gates. Route paths equal the portal's permission aliases.",
+    "table": [
+      {
+        "kind": "count",
+        "apiPath": "stock-count",
+        "category": "STOCK_COUNT",
+        "route": "/inventory/stock-adjustments",
+        "gateRoute": "/inventory/stock-adjustments",
+        "icon": "fact_check",
+        "listTitle": "Stock adjustments",
+        "plusLabel": "New stock adjustment",
+        "form": "New stock adjustment (StockCount)",
+        "formBack": "Back to Stock adjustments",
+        "deleteLink": "Delete this adjustment",
+        "deleteTitle": "Delete this adjustment?",
+        "savedToast": "Stock adjustment recorded successfully.",
+        "deletedToast": "Stock adjustment deleted successfully.",
+        "emptyTitle": "No stock adjustments today | yesterday | in this period"
+      },
+      {
+        "kind": "damage",
+        "apiPath": "damage",
+        "category": "DAMAGE",
+        "route": "/inventory/damages",
+        "gateRoute": "/inventory/damages",
+        "icon": "heart_broken",
+        "listTitle": "Damages",
+        "plusLabel": "Record a damage",
+        "form": "Record a damage",
+        "formSub": "Broken or spoiled stock. It comes off the stock and is booked as a damage expense.",
+        "cta": "Record damage · {n} entries",
+        "reasonPlaceholder": "e.g. Dropped crate",
+        "formBack": "Back to Damages",
+        "deleteLink": "Delete this entry",
+        "deleteTitle": "Delete this entry?",
+        "savedToast": "Damage recorded successfully.",
+        "deletedToast": "Damage deleted successfully.",
+        "emptyTitle": "No damages today | yesterday | in this period"
+      },
+      {
+        "kind": "lost",
+        "apiPath": "lost",
+        "category": "LOST",
+        "route": "/inventory/thefts-or-losses",
+        "gateRoute": "/inventory/thefts-or-losses",
+        "icon": "report",
+        "listTitle": "Thefts and losses",
+        "plusLabel": "Record a theft or loss",
+        "form": "Record a theft or loss",
+        "formSub": "Stock that went missing. It comes off the stock and is booked as a loss.",
+        "cta": "Record loss · {n} entries",
+        "reasonPlaceholder": "e.g. Missing after the event",
+        "formBack": "Back to Thefts and losses",
+        "deleteLink": "Delete this entry",
+        "deleteTitle": "Delete this entry?",
+        "savedToast": "Theft or loss recorded successfully.",
+        "deletedToast": "Theft or loss deleted successfully.",
+        "emptyTitle": "No thefts and losses today | yesterday | in this period"
+      },
+      {
+        "kind": "sample",
+        "apiPath": "sample",
+        "category": "SAMPLE",
+        "route": "/inventory/sample-or-gift",
+        "gateRoute": "/inventory/sample-or-gift",
+        "icon": "redeem",
+        "listTitle": "Samples and gifts",
+        "plusLabel": "Record a sample or gift",
+        "form": "Record a sample or gift",
+        "formSub": "Stock given away for free. It comes off the stock and is booked as a gift expense.",
+        "cta": "Record gift · {n} entries",
+        "reasonPlaceholder": "e.g. For the DJ",
+        "formBack": "Back to Samples and gifts",
+        "deleteLink": "Delete this entry",
+        "deleteTitle": "Delete this entry?",
+        "savedToast": "Sample or gift recorded successfully.",
+        "deletedToast": "Sample or gift deleted successfully.",
+        "emptyTitle": "No samples and gifts today | yesterday | in this period"
+      }
+    ],
+    "notes": [
+      "savedToast / deletedToast: the portal's per-kind messages in the canvas's naming (Inferred; the canvas uses one generic text for every kind, the portal's own strings say 'Theft / Lost …').",
+      "Ledgers the server books (for reference, never shown): Stock Adjustment Expense, Damage Expense, Theft/Loss Expense, Marketing/Promotion Expense (samples). The canvas subtitle says 'gift expense'; keep the approved copy."
+    ]
+  },
+  "periodRules": {
+    "summary": "Each movement list and Supplier returns has its own period, separate from Home's and Orders'.",
+    "rules": [
+      "Movement lists: presets [today, yesterday, thisWeek, thisMonth] (2 x 2 tiles: 'Today · Sat 28/11', 'Yesterday · Fri 27/11', 'This week · 22/11 – 28/11', 'This month · November') + custom range on the wheels. Default This week. No 'All'.",
+      "Supplier returns: presets [all, today, yesterday, thisWeek, thisMonth] (tiles 'All · Any day', 'Today', 'Yesterday', 'This week', 'This month'; the fifth tile sits alone in the last row) + custom range. Default This week. 'All' (PeriodPreset.all, label 'All' alone) sends no dates.",
+      "Sheet: M2 showDatePickerSheet(mode: range, presets: …, title: 'Filter by date'); tiles apply on tap and close; the custom card's CTA 'Show 1/11 – 28/11 · 28 days' appears once a wheel moved. Min 1 Jan 2024, max T, future dates greyed.",
+      "Query: Period.dateQuery (startDate/endDate). Presets rebase on T rollover; custom ranges stay.",
+      "Lifetime (Inferred): screen state; reopening a list starts again on This week with an empty search. Kept while a details sheet, the passcode or a form is on top.",
+      "Placement: PeriodButton placement leading, alone on its row under the large title (no Export on these lists: the portal has none)."
+    ]
+  },
+  "routesAndGates": {
+    "routes": [
+      "Routes.stockAdjustments = '/inventory/stock-adjustments'; Routes.damages = '/inventory/damages'; Routes.lossesAndThefts = '/inventory/thefts-or-losses'; Routes.samplesAndGifts = '/inventory/sample-or-gift'. Pushed in the Inventory branch with _pushed (platform slide, edge swipe); the tab bar stays, Inventory selected.",
+      "Forms: '{list}/new' for each, on the ROOT navigator (parentNavigatorKey: root) so they cover the tab bar, like the existing purchases/new placeholder.",
+      "Routes.supplierReturns = '/inventory/supplier-returns' (branch, tab bar stays); Routes.supplierReturnNew = '/inventory/supplier-returns/new' (root) with optional query voucherNo (Purchases details › Return to supplier passes it; the form then looks it up at once).",
+      "Hub rows -> context.push(list). Hub quick actions -> context.go('{list}/new') so the stack becomes [hub, list] under the form: back or a save lands on the list (the Live prototype's back links do this). List '+' -> context.push('{list}/new').",
+      "Sheets (period, details, passcode, return window, pickers, date) are never routes."
+    ],
+    "gates": [
+      "InventoryGates (new, in core/permissions/gates.dart, as OrdersGates): read/create/delete on each of '/inventory/stock-adjustments', '/inventory/damages', '/inventory/thefts-or-losses', '/inventory/sample-or-gift', '/inventory/supplier-returns'; update on '/inventory/supplier-returns' (Return window Save). The portal's PATH_TRANSLATIONS map every …/new, details and return-window page onto these aliases.",
+      "Hub row and route: READ (row left out; the router sends the route to /inventory). Form route without CREATE -> its list (Inferred). '+' and the hub quick action: CREATE. 'Delete this adjustment/entry' and 'Delete return': DELETE. Return window button: shown with READ (it shows the value); its Save button needs UPDATE (Inferred) and the sheet shows the value read-only without it.",
+      "Core checks no scopes, so hiding plus the router redirect is the only protection (as M3)."
+    ]
+  },
+  "entryPoints": [
+    "Inventory hub (owned by the hub spec): rows in the flat list, after Orders, Products, Purchases: 'Supplier returns' (assignment_return), 'Stock adjustments' (fact_check), 'Damages' (heart_broken), 'Thefts and losses' (report), 'Samples and gifts' (redeem). Icon tile 36 radius 10 #F4F4F5 / #3F3F46, title, chevron; no note, no data (the hub is navigation only). Each row needs READ on its alias.",
+    "Hub quick actions: 'New adjustment' (fact_check, label 'New' / 'adjustment', aria 'New stock adjustment') -> context.go('/inventory/stock-adjustments/new'); 'Record damage' (heart_broken, 'Record' / 'damage', aria 'Record a damage') -> context.go('/inventory/damages/new'). Both carry the blue + badge and need CREATE on their alias.",
+    "Purchases details sheet 'Return to supplier' (assignment_return row, owned by the purchases spec) -> context.push('/inventory/supplier-returns/new?voucherNo={no}') (Inferred; the prototype opens the Returns list). Needs CREATE on /inventory/supplier-returns."
+  ],
+  "sharedTokens": {
+    "page": "#EEF1F9 with the two rotated shapes (M2 UmoPage) on lists and forms alike.",
+    "text": "#09090B; secondary #52525B; icons #71717A; chevrons #A1A1AA; separators #E4E4E7; tabular figures on quantities, money and dates.",
+    "accent": "#2563EB (period text, '+' pressed state, tlink 'Add entry', primary buttons, checkbox on, selected chips/tiles); #1D4ED8 on #EFF6FF tints; stepper glyphs #1D4ED8.",
+    "signs": "Increase #166534, decrease #B91C1C, zero / unknown #52525B. Minus is U+2212 '−' (formatMoney / formatSignedMoney already use it).",
+    "card": "White, radius 20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07) (UmoCard). An entry card with a server error swaps the shadow for inset 0 0 0 1.5px #FCA5A5.",
+    "pickField": ".pick: min 60, radius 16, white, inset 0 0 0 1px #A1A1AA, padding 8 12 8 16, gap 12; leading icon 22 #71717A; label 12/16 600 #52525B over value 17/22 500 tabular (gap 2); chevron_right 20 #A1A1AA.",
+    "field": ".fld: min 56, radius 16, white, inset 1px #A1A1AA, padding 0 16; focus inset 2px #2563EB; error inset 2px #B91C1C and red label; floating label 17/22 #52525B -> 12/16 600 at top 8 when focused or filled; value 17/24 500 at bottom 8; placeholder #71717A only while focused. = BigInputField with the app palette (M3 client form).",
+    "area": ".area: min 88, radius 16, white, inset 1px #A1A1AA (focus 2px #2563EB), padding 12 16, gap 2; label 13/18 600 #52525B; textarea 17/24, min 52.",
+    "stepper": ".step: height 40, radius 12, #F4F4F5 (white inside the grey open box); − / + buttons 40 x 40, glyph remove / add 20 #1D4ED8 (#A1A1AA when disabled); value min-width 40, 17/22 600 tabular, centred.",
+    "removeButton": ".rmbtn (last rule): 40 x 40, radius 12, #FEF2F2, glyph 'delete' 20 #B91C1C, shadow 0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.10); pressed scale 0.95. The open-bottle variant is 36 x 36, radius 10, glyph 'close' 20.",
+    "segmented": ".seg: height 40, radius 12, #E4E4E7, padding 3, gap 2, equal columns; option radius 9, 15/20 500 #52525B; selected white, #09090B 600, shadow 0 1px 3px rgba(9,9,11,.10), 0 0 0 .5px rgba(9,9,11,.06).",
+    "help": ".help: row gap 6, padding 0 4, 13/18 #52525B, icon 16; .err #B91C1C 500; .ok #166534 500.",
+    "tlink": ".tlink: height 44, padding 0 8 (0 on the left where the board sets it), #2563EB 15/20 600, icon 20, gap 6, no wrap.",
+    "stickyBar": ".stickybar: padding 12 16 34 16, background linear-gradient(180deg, rgba(238,241,249,0) 0%, #EEF1F9 22%); primary button 56 tall, radius 16, #2563EB, white 17 600, full width.",
+    "sheet": "M2 sheet shell: white (period, passcode, return window, pickers, date) or grey #EEF1F9 (details); top radius 28; grabber 20 with a 36 x 5 #D4D4D8 handle; header min 52, padding 0 8 0 20, title 20/25 600 (wraps in the app); close 48 hit with a 32 #E4E4E7 circle; hugs content + 34 pt; max = screen − 64; scrim rgba(9,9,11,.40).",
+    "toast": "M2 toast: #09090B, radius 16, min 52, padding 12 16, check_circle #4ADE80 / error #F87171 22 filled, text 15/20 500 white; bottom 104 (above the tab bar on lists, above the sticky bar on forms)."
+  },
+  "screens": [
+    {
+      "name": "Movement list frame (Stock adjustments, Damages, Thefts and losses, Samples and gifts)",
+      "boards": "Movements.dc.html (kind count, title 'Stock adjustments'), MovDamages / MovementsDamages (kind damage), MovLosses (kind lost), MovGifts (kind sample); Live inventory/Movements, MovDamages, MovLosses, MovGifts.",
+      "purpose": "One list screen per movement kind, each opened from its own Inventory hub row. No kind switcher. A drill-down: the tab bar stays with Inventory selected.",
+      "layout": [
+        "PushedScaffold.slivers(title: kind.listTitle, tabBar: true, collapsingTitle: true, onRefresh). Root #EEF1F9 + shapes; the scroll view runs under the bar with the .edge mask (content fades from transparent at 40 pt to opaque at 112 pt).",
+        "Board scroll: padding 114 16 48 16, column gap 14. With the tab bar the bottom room is PushedScaffold's 124 pt (84 bar + 40).",
+        "Top bar (.pushbar): absolute top 54, height 56, padding 0 8, space-between, z 3. Left: UmoBackButton (48 hit, margin-left 6, 44 frosted circle, chevron_left 30 wght 500), label 'Back to Inventory'. Right: '+' = UmoCircleButton.compact (48 hit, 44 white circle, shadow 0 3px 10px rgba(16,24,40,.12), 'add' 22 #09090B), label kind.plusLabel ('New stock adjustment', 'Record a damage', 'Record a theft or loss', 'Record a sample or gift'). '+' only with CREATE.",
+        "Large title (.bigtitle): 34/41 700, tracking −0.022em, padding 0 4: 'Stock adjustments' | 'Damages' | 'Thefts and losses' | 'Samples and gifts'. Collapses into the bar's small title on scroll (Canvas 9 'Large title').",
+        "Then: period row (14 − 4 = 10 pt under the title), search field (14 − 6 = 8 pt under the period row), the rows card or a state card 14 pt below (see the header and row entries).",
+        "Bottom fade (.botfade, 130 pt) and the M2 tab bar with Inventory current (inventory_2 filled #2563EB, label 600)."
+      ],
+      "copy": [
+        "Stock adjustments",
+        "Damages",
+        "Thefts and losses",
+        "Samples and gifts",
+        "Back to Inventory",
+        "New stock adjustment",
+        "Record a damage",
+        "Record a theft or loss",
+        "Record a sample or gift"
+      ],
+      "dataBindings": [
+        "Screen exists only with READ on kind.gateRoute (hub row hidden, route redirected to /inventory without it).",
+        "List: a PagedController<StockAdjustment, MovementQuery(kind, period, search)> per kind (family by kind), fetch GET /core/stock-adjustment/{kind.apiPath} with ListParams(page, size 20, search, startDate/endDate); idOf = id; gate = READ on kind.gateRoute; isReady waits for T (businessDateProvider) like Orders."
+      ],
+      "interactions": [
+        "Entry: Inventory hub rows 'Stock adjustments' (fact_check), 'Damages' (heart_broken), 'Thefts and losses' (report), 'Samples and gifts' (redeem) -> context.push(kind.route).",
+        "Back, iOS edge swipe, Android back -> the hub. Tapping the Inventory tab: first tap scrolls to top, second pops to the hub (Canvas 9).",
+        "'+' -> context.push('{kind.route}/new') (full-screen form over the tab bar). On a successful save the form pops back here; this list reloads page 1 (rows kept at full strength until it lands) and the form's toast shows above the tab bar.",
+        "Pull to refresh: RefreshIndicator.adaptive with the light haptic at the threshold; reloads page 1."
+      ],
+      "motion": [
+        "Push 300 ms ease cubic(0.2,0.8,0.2,1), hub moves left 30% and dims; back 250 ms or finger-driven; Reduce Motion 150 ms cross-fade. Large title -> small title 150 ms."
+      ],
+      "accessibility": [
+        "Large title is a header.",
+        "Back 'Back to Inventory'; '+' labelled with kind.plusLabel; both 48 pt.",
+        "Tab bar region 'Main', Inventory selected."
+      ]
+    },
+    {
+      "name": "Movement list header: period row and search",
+      "boards": "Movements.dc.html markup lines 'periodbtn' and '.search'.",
+      "purpose": "Pick the dates and search by product or reason.",
+      "layout": [
+        "Period row: flex, gap 8, margin −4 0 −6 0 (so 10 pt under the title and 8 pt above the search). PeriodButton(placement: leading): 44 tall, transparent, padding 0 8 0 0, #2563EB 17/22 600 one line, 'This week · 22/11 – 28/11' then expand_more 20 #71717A (gap 4).",
+        "Search (.search) = UmoSearchField: 44 tall, radius 12, white, shadow 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07), padding 0 6 0 12, gap 8; 'search' 22 #71717A; input 17 #09090B; placeholder 'Search product or reason' #71717A; clear button when text is present (M3)."
+      ],
+      "copy": [
+        "This week · 22/11 – 28/11 (period label from Period.label)",
+        "Search product or reason",
+        "Clear search"
+      ],
+      "dataBindings": [
+        "Period from this list's own state (periodRules). Search: trimmed text after the 300 ms debounce -> search param (server matches product name or reason).",
+        "Changing either keeps the old rows dimmed to 70% until page 1 of the new query lands (PagedController)."
+      ],
+      "interactions": [
+        "Period button -> 'Filter by date' sheet (screen 'Movement period sheet').",
+        "Search: keyboard 'Search' return key closes the keyboard; dragging the list closes it; clear (x) empties and keeps focus (M3 UmoSearchField)."
+      ],
+      "motion": [
+        "Results cross-fade 150 ms after typing stops (Canvas 9 'Search results')."
+      ],
+      "accessibility": [
+        "Period button reads 'Period: This week, 22/11 – 28/11. Change period' (M2 PeriodButton).",
+        "Search field labelled 'Search product or reason'."
+      ]
+    },
+    {
+      "name": "Movement row (counts and removals)",
+      "boards": "Movements.dc.html sc-for rows (.orow / .ogrid / .oline).",
+      "purpose": "One recorded adjustment, damage, loss or gift.",
+      "layout": [
+        "Card (UmoCard, overflow hidden) holding all rows; separator 1 pt #E4E4E7 on top of every row but the first.",
+        ".orow: full width, padding 12 10 12 16, gap 10, centred; pressed fill #F4F4F5, no scale. Text column (.ogrid) gap 3; chevron_right 20 #A1A1AA at the end.",
+        "Line 1 (.oline, baseline, gap 12): product name 17/22 500 #09090B (flex; WRAPS in the app, names are never truncated) + quantity 17/22 600 tabular, never wraps.",
+        "Line 2 (.oline): meta 15/20 #52525B tabular (flex; wraps) + value 15/20 #52525B tabular, no shrink, never wraps.",
+        "At the accessibility sizes: quantity drops under the name and value under the meta (RecordRow rule)."
+      ],
+      "colours": [
+        "Counts: quantity #166534 when isAddition true and quantity > 0 ('+1 pc'), #B91C1C when isAddition false ('−2 pc'), #52525B when quantity is 0 or isAddition null (Inferred: '0 pc', no sign).",
+        "Removals: quantity #09090B ('2 pc').",
+        "Value always #52525B (the canvas does not colour it; the portal does)."
+      ],
+      "copy": [
+        "Counts: 'Mützig 33 cl' · '−2 pc' / 'Sat 28/11 · Two broken bottles, not recorded' · '−RWF 2,200'; 'Fanta Orange 30 cl' · '+1 pc' · 'RWF 500'; 'Red Label 75 cl' · '−0.083 pc' · '−RWF 1,992'.",
+        "Removals: 'Primus 72 cl' · '2 pc' / 'Sat 28/11 · Dropped crate at delivery' · 'RWF 2,100'; no reason -> meta is the date alone ('Thu 26/11').",
+        "Variant rows show the API name ('Heineken 33 cl · Bottle' on the canvas)."
+      ],
+      "dataBindings": [
+        "Name: name (variant name when a variant).",
+        "Quantity: counts = sign(isAddition) + formatQuantity(|quantity|) + ' ' + unit; removals = formatQuantity(quantity) + ' ' + unit. formatQuantity = up to 3 decimals, no trailing zeros; unit = productUnit?.trim() or 'pc' (specsOpenQuestions 2). The unit is always printed, unlike M3's formatQuantity which hides 'pc' (gap).",
+        "Meta: UmoDateFormat.day(date) ('Sat 28/11'; with the year outside the business year) + (' · ' + description when not blank).",
+        "Value: formatMoney(totalCost ?? |quantity| x unitCost), negative for counts with isAddition false ('−RWF 2,200').",
+        "No status chip (portal parity; specsOpenQuestions 1)."
+      ],
+      "interactions": [
+        "Tap -> details sheet for that row (no call). Selection haptic none; light press fill."
+      ],
+      "motion": [
+        "First load: rows fade in 200 ms, 30 ms apart (six at most). Appended pages: no animation after 600 ms.",
+        "A deleted row fades and its height closes in 250 ms ease-in (Canvas 9 'Row leaves a list'), then the toast."
+      ],
+      "accessibility": [
+        "One button per row: '{name}, {quantity}, {date}, {reason}, {value}' (canvas aria + the visible reason). Signs spoken as words: 'minus 2 pc', 'plus 1 pc', 'minus RWF 2,200' (spokenSignedMoney pattern)."
+      ]
+    },
+    {
+      "name": "Movement lists: loading, empty, no results, paging, offline and error",
+      "boards": "Movements noRows card (drawn); the rest not drawn (M3 patterns).",
+      "purpose": "Every state a movement list can be in.",
+      "layout": [
+        "Empty card (drawn): UmoCard padding 32 24, centred column gap 10: kind icon 44 #A1A1AA (fact_check | heart_broken | report | redeem), title 20/25 600, body 15/20 #52525B. = StateCard(variant: list).",
+        "First load: ListSkeleton(rows 6, trailing true) under the header (period and search stay usable).",
+        "Paging: PagedCardSliver: next page when the last 5 rows show; 'Loading more' spinner row 16 pt under the card; failure 'Couldn’t load more.' + Retry.",
+        "Offline / failed page 1: ErrorStateView (offline card or 'Couldn’t load this' + Try again) in place of the card; header stays.",
+        "Refresh or query change failed with rows on screen: InlineNotice above the card ('No internet connection.' / 'Couldn’t load this.' + 'This list may be out of date.' + Try again); rows stay."
+      ],
+      "copy": [
+        "Empty title by period: Today -> 'No {list} today'; Yesterday -> 'No {list} yesterday'; This week, This month, custom -> 'No {list} in this period' ({list} = 'stock adjustments' | 'damages' | 'thefts and losses' | 'samples and gifts').",
+        "Empty body: 'Try another period, or record one with +.' (with CREATE); 'Try another period.' without CREATE (Inferred).",
+        "With a search: title 'No results for “{query}”', body 'Entries are found by product or reason.' (Inferred, M3 pattern).",
+        "Offline body: 'Stock movements need a connection. Nothing is kept on this phone.' (Inferred, M3 wording)."
+      ],
+      "dataBindings": [
+        "PagedState: showSkeleton, showError (offline picks the offline card), isEmpty, refreshError, loadingMore, loadMoreError."
+      ],
+      "interactions": [
+        "Try again -> PagedController.refresh. Retry (load more) -> next page again."
+      ],
+      "motion": [
+        "Empty and error cards fade in 150 ms; skeleton pulse 1.2 s (kept under Reduce Motion)."
+      ],
+      "accessibility": [
+        "Skeleton region labelled 'Loading {list title}'. Empty icon decorative; title is read first."
+      ]
+    },
+    {
+      "name": "Movement period sheet ('Filter by date')",
+      "boards": "Movements.dc.html sc-if isPeriod (openSheet period).",
+      "purpose": "Pick a preset or a custom range for the list.",
+      "layout": [
+        "M2 showDatePickerSheet(mode: range, title: 'Filter by date', presets: [today, yesterday, thisWeek, thisMonth], current, today: T). White sheet; body gap 24: 2-column preset tiles (gap 8; tile min 60, radius 14, #F4F4F5, padding 10 14; label 16/21 600; span 13/18 #52525B; selected #EFF6FF + inset 1.5px #2563EB, text #1D4ED8, check_circle filled 20 #2563EB top-right 10/10).",
+        "Section 'CUSTOM RANGE' (caps 12, 0.06em) + range card (radius 16, white, inset 1px #E4E4E7): From / To rows (min 52, 17/22, date pill 34 tall radius 8 #F4F4F5 padding 0 11, 17 tabular, blue while its wheel is open) with the 180 pt day/month/year wheels under the row being edited. Card outlined blue when the current period is custom and untouched.",
+        "Footer only after a wheel moved: padding 12 16 34 16, primary 'Show 1/11 – 28/11 · 28 days'."
+      ],
+      "copy": [
+        "Filter by date",
+        "Today · Sat 28/11",
+        "Yesterday · Fri 27/11",
+        "This week · 22/11 – 28/11",
+        "This month · November",
+        "CUSTOM RANGE",
+        "From",
+        "To",
+        "Show {range} · {n} days"
+      ],
+      "dataBindings": [
+        "Returns a Period; the list's state takes it and reloads with the old rows dimmed."
+      ],
+      "interactions": [
+        "Tile tap applies and closes (selection haptic). Wheels snap per row with a selection haptic. Close, scrim, swipe down: nothing changes."
+      ],
+      "motion": [
+        "Sheet 350 ms ease + scrim 250 ms; close 250 ms ease-in; Reduce Motion 150 ms fade."
+      ],
+      "accessibility": [
+        "Tiles are a radio group 'Quick periods'. Wheels labelled '{From|To} date'."
+      ]
+    },
+    {
+      "name": "Movement details sheet",
+      "boards": "CountView.dc.html (Movements open-sheet view, c1 Mützig 33 cl); Movements sc-if isView for every kind.",
+      "purpose": "Everything the portal's details modal shows for one entry, and its delete.",
+      "layout": [
+        "Grey sheet (#EEF1F9): grabber, header (title = the row's name, 20/25 600, wraps; close X), body padding 0 16 (card right under the header).",
+        "Details card: key-value rows (.kv = KeyValueRow): padding 13 16, 17/22, label #52525B no shrink, value right-aligned, wraps, tabular; separators 1 pt #E4E4E7.",
+        "Bottom: padding 8 16 34 16, UmoDestructiveLink full width 48 tall, 'delete' 22 + label, #B91C1C 17 500. Only with DELETE; without it the sheet ends 34 pt under the card."
+      ],
+      "copy": [
+        "Counts: Date 'Sat 28/11' · Product 'Mützig 33 cl' · Change '−2 pc' (red) · Counted (only when countDetail exists) · Change value '−RWF 2,200' · Reason 'Two broken bottles, not recorded' | 'None' (#71717A). Link 'Delete this adjustment'.",
+        "Removals: Date · Product · Quantity '2 pc' · Quantity value 'RWF 2,100' · Reason | 'None'. Link 'Delete this entry'.",
+        "Counted text (portal describeCount in the canvas's words): '{fullUnits} full' then for each open bottle ' · {weightG} g ({pct}%)' when weighed or ' · {portionsLeft} {portionName} ({pct}%)' when counted in portions; e.g. '0 full · 900 g (53%)', '1 full · 1,100 g (54%)'."
+      ],
+      "dataBindings": [
+        "From the tapped row (same StockAdjustmentResponse; Inferred no GET /{id}).",
+        "Change colour as on the row; Change value signed like the row value (canvas colours only the Change line).",
+        "pct = round(fraction x 100) from countDetail.openContainers[].fraction; grams via formatQuantity."
+      ],
+      "interactions": [
+        "'Delete this adjustment/entry' -> this sheet is replaced by the passcode sheet (screen 'Delete a movement'); Cancel there brings this sheet back.",
+        "Close, scrim, swipe down, Back -> the list."
+      ],
+      "states": [
+        "No loading state. If the entry was deleted elsewhere, the delete fails with the server's message and the list refreshes."
+      ],
+      "motion": [
+        "Open 350 ms ease + scrim 250 ms; close 250 ms ease-in; Reduce Motion fade 150 ms."
+      ],
+      "accessibility": [
+        "Dialog labelled with the product name. Each row reads 'Change, minus 2 pc'. Largest text: label above value (KeyValueRow rule)."
+      ],
+      "endpoints": [
+        "None to open."
+      ]
+    },
+    {
+      "name": "Delete a movement (passcode confirm)",
+      "boards": "Movements sc-if isPasscode (openSheet passcode; '25' typed).",
+      "purpose": "Reverse a recorded entry after the passcode, as the portal does.",
+      "layout": [
+        "M2 showPasscodeSheet: white sheet, padding 0 24 30 24, centred, gap 14: title 22/28 700 −0.02em; subtitle 15/20 #52525B centred tabular; 4 dots 14 pt (gap 18; filled #09090B, empty ring 2px #A1A1AA); error line min 20, 15/20 #B91C1C; keypad 3 x 76 pt keys (gap 12 x 28, #F4F4F5, 28 600; backspace 28); 'Cancel' 48 tall #2563EB 17 600."
+      ],
+      "copy": [
+        "Title: kind.deleteTitle ('Delete this adjustment?' | 'Delete this entry?').",
+        "Counts subtitle: 'Stock goes back to what it was before: {reversal} of {name}. Enter your passcode.' where reversal is the opposite signed change ('+2 pc' for a −2 pc count). Zero change: 'Nothing in stock changes. Enter your passcode.' (Inferred).",
+        "Removals subtitle: 'The {quantity} of {name} go back into stock. Enter your passcode.' ('The 2 pc of Primus 72 cl go back into stock.').",
+        "Wrong code: 'Wrong passcode. Please try again.' (M2).",
+        "Success toast: kind.deletedToast. Refusal: error toast with the server's message, e.g. 'Insufficient stock for product 'Fanta Orange 30 cl'. Current stock: 0, Requested: 1'."
+      ],
+      "dataBindings": [
+        "onSubmit verifies the passcode then DELETE /core/stock-adjustment/{id}; a server refusal is returned as the sheet's result so the sheet closes and the details sheet comes back with the error toast (canvas: sheet 'view' + error toast)."
+      ],
+      "interactions": [
+        "Fourth digit submits (150 ms later). Right code: sheet closes, the row leaves the list (250 ms), toast, list refetched quietly, outOfStockProvider invalidated.",
+        "Cancel -> back to the details sheet."
+      ],
+      "states": [
+        "Checking: dots stay, keypad disabled, spinner label 'Checking your passcode'. Offline: M2 sheet's offline line; nothing deleted."
+      ],
+      "motion": [
+        "Dot pop 250 ms spring; wrong code shake 380 ms (Reduce Motion: no shake); success haptic."
+      ],
+      "accessibility": [
+        "Dialog 'Confirm with your passcode'; dots read '{n} of 4 digits entered'; error is a live region."
+      ],
+      "endpoints": [
+        "POST /auth/passcode/verify/{userId}",
+        "DELETE /core/stock-adjustment/{id}"
+      ]
+    },
+    {
+      "name": "Movement form frame (New stock adjustment and the three removal forms)",
+      "boards": "StockCount.dc.html, Removal.dc.html (kind damage), RemovalLoss (lost), RemovalSample / RemovalGift (sample).",
+      "purpose": "Full-screen forms that cover the tab bar, with the action in a sticky bottom bar.",
+      "layout": [
+        "Root route on the root navigator. PushedScaffold(tabBar: false, bottomBar: sticky bar). Screen is a column: fixed top bar, scroll view (padding 114 16 24 16, column gap 18), sticky bar.",
+        "Top bar: UmoBackButton only; label kind.formBack ('Back to Stock adjustments', 'Back to Damages', 'Back to Thefts and losses', 'Back to Samples and gifts').",
+        "Heading block: padding 0 4, gap 4: title 34/41 700 −0.022em; subtitle 15/20 #52525B (wraps).",
+        "Date pick card (.pick, see sharedTokens): calendar_today 22 #71717A; 'Date' over 'Today · Sat 28/11'; chevron.",
+        "Then the entry cards (gap 18), the 'Add entry' / 'Total entries' block, and the sticky bar (.stickybar) with the primary button carrying the count.",
+        "Toast here sits at bottom 104 (above the sticky bar)."
+      ],
+      "copy": [
+        "Count: 'New stock adjustment' / 'Enter what is on the shelf. The difference is saved as the adjustment.'",
+        "Damage: 'Record a damage' / 'Broken or spoiled stock. It comes off the stock and is booked as a damage expense.'",
+        "Lost: 'Record a theft or loss' / 'Stock that went missing. It comes off the stock and is booked as a loss.'",
+        "Sample: 'Record a sample or gift' / 'Stock given away for free. It comes off the stock and is booked as a gift expense.'",
+        "Date",
+        "Add entry",
+        "Total entries: {n}"
+      ],
+      "dataBindings": [
+        "Date: a Period.day held by the form, default the business date T (Specs 'dates default to the business date and can't be in the future'; the portal uses the phone's date). Sent as ISO 'YYYY-MM-DD' on every entry.",
+        "Entries live only in memory (online only, no drafts kept)."
+      ],
+      "interactions": [
+        "Entry: list '+' (push) or the hub quick action (go: stack [hub, list] under the form). 'New adjustment' opens the count form; 'Record damage' opens the damage form.",
+        "Back / edge swipe / Android back with at least one entry -> showUmoDiscardPrompt ('Discard changes' / 'Keep editing'); with no entries it just closes (Canvas 9 'Full-screen form', Inferred trigger).",
+        "Opening: no field focused and no keyboard (the first control is the date card). The product picker does not open by itself (Inferred).",
+        "Save success -> pop to the kind's list, toast kind.savedToast there, list reloads, outOfStockProvider invalidated."
+      ],
+      "states": [
+        "Saving: the primary button shows the M2 spinner, cannot be tapped twice; every control is disabled; back asks nothing while saving and is ignored (Inferred).",
+        "No connection on save: alert card at the top 'No internet connection. Nothing was saved.' (Inferred, same card as the server error); entries kept."
+      ],
+      "motion": [
+        "Enter/leave as a pushed root page (platform slide; see conflictsResolved 'Form transition'). Keyboard: the focused field scrolls clear and the sticky bar rides up with the keyboard; drag closes it (Canvas 9 'Keyboard').",
+        "A new entry card opens in place 200 ms ease; a removed card fades and closes 250 ms ease-in (Canvas 9)."
+      ],
+      "accessibility": [
+        "Title is a header. Date card reads 'Date, Today, Sat 28/11. Change'. Sticky button label includes the count. 48 pt targets throughout."
+      ]
+    },
+    {
+      "name": "Date sheet for movement forms (one-date picker)",
+      "boards": "StockCount / Removal sc-if isDate.",
+      "purpose": "Pick the day the movement happened.",
+      "layout": [
+        "M2 showDatePickerSheet(mode: single, title: 'Date', presets: PeriodPreset.oneDate, max: T, singleCta: 'Use {day}'). Tiles: 'Today · Sat 28/11', 'Yesterday · Fri 27/11', 'Thursday · Thu 26/11'; section 'PICK A DATE' with one 'Date' row + wheels; footer 'Use Thu 19/11' once a wheel moved."
+      ],
+      "copy": [
+        "Date",
+        "Today",
+        "Yesterday",
+        "{Weekday}",
+        "PICK A DATE",
+        "Use {day}"
+      ],
+      "dataBindings": [
+        "Card text afterwards: 'Today · Sat 28/11', 'Yesterday · Fri 27/11', 'Thursday · Thu 26/11', or a wheel day 'Thu 19/11' (Period.label)."
+      ],
+      "interactions": [
+        "Tile applies and closes. Future days greyed; min 1 Jan 2024."
+      ],
+      "motion": [
+        "Standard sheet."
+      ],
+      "accessibility": [
+        "Tiles radio group 'Quick dates'."
+      ]
+    },
+    {
+      "name": "Add product picker and variant sheet (movement forms)",
+      "boards": "Stand-in toasts on StockCount and Removal ('Add entry'); the sheets themselves are PurchaseForm.dc.html's 'Add product' and variant sheets (isList, product / variant).",
+      "purpose": "Add one product (or one variant) as an entry.",
+      "layout": [
+        "M3 showPickerSheet, as drawn on PurchaseForm: white sheet; title 'Add product'; a grey search field (#F4F4F5, no shadow) 'Search name or code'; rows (.row, padding-left 4): name 17/22 500 (wraps) over a 15/20 #52525B sub line; chevron_right on products that open the variant sheet.",
+        "Variant sheet: title = product name; search 'Search variants'; rows = variant name + sub; no chevrons."
+      ],
+      "copy": [
+        "Add product",
+        "Search name or code",
+        "Search variants",
+        "Product sub line (Inferred, PurchaseForm pattern with stock instead of unit cost): '{category} · In stock {stock}' or '{category} · {n} variants'.",
+        "Variant sub line (Inferred): 'In stock {stock}'.",
+        "Nothing left to add (Inferred): 'Every product is already in this list.' / removals: 'No product has stock to take off.'"
+      ],
+      "dataBindings": [
+        "Source GET /core/product/selection with the search (server matches name or code); one page holds all.",
+        "Removal forms: products with stockQuantity <= 0 are left out (canvas 'in-stock products'); variants with stockQuantity <= 0 too (Inferred).",
+        "Both forms: a product already in the form is left out; a variant product stays until all its listable variants are in (portal getAvailableProductOptions rule; Specs: 'adding a product the picker already holds is refused for counts').",
+        "Variant products: GET /core/product/{id} first (spinner row 'Loading'), then: portion-priced (any DERIVED_FROM_PARENT variant) -> add the product itself; otherwise open the variant sheet with filterVariantsForStockMovement(variants) minus variants already in the form.",
+        "Stock text: plain/variant '{formatQuantity(stock)} {unit}'; portion product '{floor} full + 1 open' when there is a remainder, else '{n} {unit}'."
+      ],
+      "interactions": [
+        "Pick -> the sheet closes and a new entry card is appended at the bottom (count card or removal card); the scroll view brings it into view (Inferred).",
+        "Close / swipe down -> nothing added."
+      ],
+      "states": [
+        "Loading list: picker skeleton rows. Failure: 'Couldn’t load these options.' + Try again (M3 picker). Offline: same with the offline wording."
+      ],
+      "motion": [
+        "Sheet 350 / 250 ms; variant sheet replaces the product sheet (close 250, open 350), never stacked."
+      ],
+      "accessibility": [
+        "Rows are buttons '{name}, {sub}'; rows with a chevron add 'opens variants'."
+      ]
+    },
+    {
+      "name": "New stock adjustment: plain or variant product card",
+      "boards": "StockCount.dc.html (entry 'mutzig'); CountErrors (reason missing).",
+      "purpose": "Count one product that is not sold by the portion: the physical quantity against the system one.",
+      "layout": [
+        "UmoCard, padding 12 12 14 16, column gap 12.",
+        "Head row (align start, gap 8): column (gap 2): name 17/22 600 (wraps) + 'System quantity 9 pc' 14/19 #52525B tabular; RemoveButton (40 x 40 raised light red, margin-top −2).",
+        "Physical row (centred, gap 12): column (gap 2): 'Physical quantity' 17/22 + 'What you counted, in pc' 13/18 #52525B; stepper (min 0; − disabled at 0).",
+        "Counted line: border-top 1 pt #E4E4E7, padding-top 10, baseline row gap 8, 15/20 tabular: 'Counted 7 pc' (flex, #52525B) + 'Change −2 pc' 600 coloured.",
+        "Reason block (gap 6): field (.fld) label 'Reason', placeholder 'e.g. Broken, not recorded'; after a failed save with it empty: red field + help line (error 16 + 'Reason is required.')."
+      ],
+      "colours": [
+        "Change: #B91C1C below zero, #166534 above, #52525B at zero."
+      ],
+      "copy": [
+        "System quantity {quantity}",
+        "Physical quantity",
+        "What you counted, in {unit}",
+        "Counted {quantity}",
+        "Change {signed quantity}",
+        "Reason",
+        "e.g. Broken, not recorded",
+        "Reason is required.",
+        "Remove {name}"
+      ],
+      "fields": [
+        "Physical quantity: stepper starting at the system quantity (portal), step 1, min 0. Inferred: tapping the number makes it editable with the number pad (KeyboardBar 'Done') so large counts need no tapping; long-press on − / + repeats.",
+        "Reason: required, single line, sentence capitalisation, return key Done, max 255 (Inferred)."
+      ],
+      "dataBindings": [
+        "System quantity: product.stockQuantity, or the variant's stockQuantity for a variant entry (portal), formatQuantity + unit.",
+        "Counted = physical; Change = physical − system (rounded to 6 decimals, shown with up to 3).",
+        "Payload: {date, productId, productVariantId?, quantity: physical, description: reason.trim()}."
+      ],
+      "interactions": [
+        "Remove -> the card leaves (no confirm; the canvas removes at once); the count and the button text update.",
+        "Typing in the reason clears its error once it has text (Inferred: errors clear as fixed, Canvas 9 'Inline errors')."
+      ],
+      "motion": [
+        "Change figure updates in place (no count-up). Error message fades in moving 4 pt, 150 ms."
+      ],
+      "accessibility": [
+        "Stepper is one adjustable control: 'Physical quantity, 7 pc', increase / decrease actions; its buttons 'One more' / 'One fewer'. Remove button 'Remove Mützig 33 cl'. Change read with words ('minus 2 pc')."
+      ]
+    },
+    {
+      "name": "New stock adjustment: portion product card (sealed + open bottle)",
+      "boards": "StockCount.dc.html entry 'redlabel' (variant live: weighed 900 g), variant countPortions (16 Shot left, not a board), CountMissing (open bottle left out).",
+      "purpose": "Count a product sold by the portion: whole sealed bottles plus the open one, weighed or counted in portions.",
+      "layout": [
+        "Same card, head 'System quantity 0 full + 1 open (18 Shot)'.",
+        "Column gap 10: row 'Full pc (sealed)' 17/22 + stepper (min 0).",
+        "Open box (when an open bottle is in): radius 14, #F4F4F5, padding 10, column gap 10:",
+        "  header row (gap 8): 'Open 1' 15/20 600 (flex) + small RemoveButton 36 x 36 radius 10 'close' 20 ('Remove open 1').",
+        "  segmented control (.seg, 40 tall, on #E4E4E7): 'Weigh it' | 'Count portions left' (radio group 'How to count open 1'). Shown only when both ways are possible (Inferred, portal rule).",
+        "  Weigh: field (.fld) with leading 'scale' 20 #71717A, label 'Open 1: weight on the scale (g)', placeholder 'e.g. 700', number pad.",
+        "  Count: row '{portion} left' 15/20 (flex) + stepper on white (min 0, max = the largest n with n x portion size < 1).",
+        "  Help line (aria-live, padding 0): ok (check_circle, #166534 500) '53% of a full one · 380 g of content' or '16 Shot left'; error (error, #B91C1C 500) 'Heavier than a full one (1,240 g). Check the number.' / 'Lighter than an empty one (520 g). Check the number.'; blank weight after a failed save 'Fill this in, or remove the row.' (portal); nothing while blank before saving (Inferred: no lone icon).",
+        "Missing-open warning (when the system expects an open bottle and none is in): radius 14, #FFFBEB, padding 10 12, gap 8: 'warning' 18 #B45309 + 14/19 #78350F text; then tlink 'Add an open pc' (padding-left 0).",
+        "Counted line and Reason block as on the plain card."
+      ],
+      "copy": [
+        "Full {unit} (sealed)",
+        "Open 1",
+        "Weigh it",
+        "Count portions left",
+        "Open 1: weight on the scale (g)",
+        "e.g. 700",
+        "{portion} left",
+        "{pct}% of a full one · {grams} g of content",
+        "{n} {portion} left",
+        "Heavier than a full one ({grams} g). Check the number.",
+        "Lighter than an empty one ({grams} g). Check the number.",
+        "Fill this in, or remove the row.",
+        "The system expects an open one with {remainder} left. Add it, or leave it out if it is finished: it will then be taken off the stock.",
+        "Add an open {unit}",
+        "Remove open 1"
+      ],
+      "fields": [
+        "Full sealed: stepper, step 1, min 0, starts at floor(system) (Inferred; the canvas sample 0 = floor(0.61); the portal starts blank).",
+        "Open bottle: present at start when the system has a remainder (system − floor(system) > 0.000001), with a blank weight (Inferred); at most ONE open bottle (canvas; the API takes up to 50).",
+        "Mode: Weigh when the product can be weighed (fullWeightG and liquidWeightG > 0), else Count; switching mode clears what was typed for the other way (portal).",
+        "Weight: digits only, up to 8 (server allows 2 decimals; the canvas keypad is numeric).",
+        "Portions left: counted in the SMALLEST portion (portionVariantsOf, the portal's default for a new open row); the label uses that portion's API name ('Shot left'; the canvas sample says 'Shots left'). Starts at floor(remainder / portion size) (Inferred)."
+      ],
+      "dataBindings": [
+        "emptyWeight = fullWeightG − liquidWeightG; weighed fraction = (grams − empty) / liquid; too heavy when grams > full, too light when grams < empty (portal openContainerFraction). Canvas sample: full 1,240 g, empty 520 g, 900 g -> 53%, 380 g.",
+        "Count fraction = left x portion conversionQuantity (more than 1 is invalid: 'That is more than a full one. Check the number.', unreachable with the stepper max).",
+        "Counted = sealed + fraction (0 while the open row is blank or invalid); Change = counted − system. Shown with up to 3 decimals ('Counted 0.528 pc', 'Change −0.082 pc' for the sample; the canvas rounds to 2: 'Counted 0.53 pc', 'Change −0.08 pc').",
+        "System text: '{floor} full + 1 open ({remainder})' when there is a remainder, else '{n} {unit}'. remainder = formatRemainder(fraction, variants) ('18 Shot', '1 Half + 3 Shot'), or '{pct}%' when it is less than one portion.",
+        "Warning shows when the system remainder > 0 and the open bottle was removed (CountMissing: 'Counted 0 pc', 'Change −0.61 pc').",
+        "Payload: {date, productId, count: {fullUnits: sealed, openContainers: [] | [{weightG: grams}] | [{productVariantId: smallest portion id, portionsLeft: left}]}, description: reason}. No productVariantId (the server refuses one with a count)."
+      ],
+      "interactions": [
+        "'Add an open pc' adds the open box (blank weight, default mode) and moves focus to the weight field when weighing (Inferred).",
+        "Remove open 1 -> the box leaves and the warning shows if the system expects one.",
+        "Segment change: selection haptic; typed values for the old way are dropped."
+      ],
+      "motion": [
+        "Open box and warning swap with a 200 ms size + fade. Help line text cross-fades 150 ms."
+      ],
+      "accessibility": [
+        "Weight field labelled 'Open 1: weight on the scale (g)'; its help line is announced politely. Segment is a radio group. Warning is read as one block."
+      ]
+    },
+    {
+      "name": "New stock adjustment: entries block, validation and save",
+      "boards": "StockCount.dc.html (Add entry, Total entries, CTA), CountErrors (variant errors).",
+      "purpose": "Add products, check what is missing, save the whole count at once.",
+      "layout": [
+        "Under the cards: row padding 0 4 with tlink 'Add entry' (add 20, padding-left 0); then on its own line 'Total entries: 2' 15/20 #52525B tabular, padding 0 4.",
+        "Sticky button: 'Adjust stock · 2 products' ('· 1 product'); with no entries 'Adjust stock' (Inferred).",
+        "No entries (Inferred, not drawn): the Add entry row and 'Total entries: 0' only."
+      ],
+      "copy": [
+        "Add entry",
+        "Total entries: {n}",
+        "Adjust stock · {n} products",
+        "Adjust stock",
+        "At least one item is required.",
+        "Finish counting the full and open units before saving.",
+        "Reason is required."
+      ],
+      "dataBindings": [
+        "POST /core/stock-adjustment/stock-count/bulk?autoApprove=true with every card's payload."
+      ],
+      "interactions": [
+        "Tap the button, in order: (1) no entries -> help line under Add entry 'At least one item is required.' (PurchaseForm wording); (2) any reason empty -> every empty reason turns red with 'Reason is required.' (CountErrors), scroll to the first; (3) any open bottle blank / too heavy / too light -> error toast 'Finish counting the full and open units before saving.' and those rows show their errors; (4) otherwise save. One error haptic per failed tap.",
+        "Server refusal (e.g. ContainerCountService 'Open 1 of Red Label 75 cl weighs more than a full one…') -> the same alert card as the removal forms at the top, nothing saved (Inferred)."
+      ],
+      "states": [
+        "Saving / offline as in the form frame."
+      ],
+      "motion": [
+        "Errors 150 ms fade + 4 pt; the toast rises 12 pt."
+      ],
+      "accessibility": [
+        "Errors are announced; focus moves to the first invalid field."
+      ]
+    },
+    {
+      "name": "Record a damage / theft or loss / sample or gift: entry card and save",
+      "boards": "Removal.dc.html (damage, live), RemovalLoss (lost), RemovalSample / RemovalGift (sample), RemovalInsufficient (variant insufficient).",
+      "purpose": "Take stock off as damaged, lost or given away, one card per product.",
+      "layout": [
+        "Entry card: UmoCard padding 12 12 14 16, column gap 12; with a server error the shadow becomes inset 0 0 0 1.5px #FCA5A5.",
+        "Head row: name 17/22 600 (wraps) + stock line 14/19 tabular ('In stock 86 pc'; portion 'In stock 0 full + 1 open') #52525B, #B91C1C on the card the error names; RemoveButton.",
+        "Quantity row: column 'Quantity' 17/22 + unit note 13/18 #52525B ('In pc'; portion products 'Whole bottles only'); stepper min 1 (− disabled at 1), no max (the server checks).",
+        "Reason field: label 'Reason · optional', placeholder per kind ('e.g. Dropped crate' | 'e.g. Missing after the event' | 'e.g. For the DJ').",
+        "Server error card (above the entries, under the date card): UmoCard padding 12 14, row gap 10 align start, inset 0 0 0 1.5px #FCA5A5; 'error' 20 #B91C1C; text 15/21 #7F1D1D tabular, role alert.",
+        "Under the cards: ONE row (space-between, padding 0 4): tlink 'Add entry' (padding-left 0) + 'Total entries: 3' 15/20 #52525B.",
+        "Sticky button: kind.cta 'Record damage · 3 entries' | 'Record loss · 3 entries' | 'Record gift · 3 entries' ('· 1 entry'); no entries -> 'Record damage' etc. (Inferred)."
+      ],
+      "copy": [
+        "In stock {stock}",
+        "Quantity",
+        "In {unit}",
+        "Whole bottles only",
+        "Reason · optional",
+        "Add entry",
+        "Total entries: {n}",
+        "{server message} Nothing was saved.",
+        "At least one item is required."
+      ],
+      "fields": [
+        "Quantity: whole number >= 1, starts at 1 (portal), tap-to-type as on the count card (Inferred).",
+        "Reason: optional; trimmed; left out of the payload when empty."
+      ],
+      "dataBindings": [
+        "Stock line from the picked product/variant (selection response): plain/variant stockQuantity; portion products as '{floor} full + 1 open'. Portion products are recorded in whole bottles on the product itself (no variant).",
+        "Payload per card: {date, productId, productVariantId?, quantity, description?}; POST /core/stock-adjustment/{kind.apiPath}/bulk?autoApprove=true.",
+        "Error mapping (Inferred): parse 'Insufficient stock for {name}. Available: {a}, Requested: {b}' and mark the card whose API name equals {name}; any other refusal shows the card text only. The app appends ' Nothing was saved.' (the bulk is one transaction). Canvas sample: 'Insufficient stock for Mützig 33 cl. Available: 7, Requested: 9. Nothing was saved.'"
+      ],
+      "interactions": [
+        "Any change to an entry (quantity, reason, remove) or the date clears the error card and the ring (canvas set() clears serverErr).",
+        "Button: no entries -> 'At least one item is required.' under Add entry; else save; success -> pop to the kind's list + kind.savedToast."
+      ],
+      "states": [
+        "Saving, offline: form frame rules."
+      ],
+      "motion": [
+        "Error card fades in 150 ms; ring colour 150 ms; error haptic once."
+      ],
+      "accessibility": [
+        "Stepper adjustable 'Quantity, 2 pc'. The error card is an alert; the named card's stock line is read with it ('In stock 7 pc')."
+      ]
+    },
+    {
+      "name": "Supplier returns list (frame, header, row)",
+      "boards": "Returns.dc.html (screen list); Live inventory/Returns.",
+      "purpose": "Goods sent back to suppliers, newest first; opens details, the return window and New return.",
+      "layout": [
+        "Same frame as the movement lists (PushedScaffold.slivers, tab bar kept, scroll padding 114 16 48 16 on the board, gap 14).",
+        "Top bar right: two UmoCircleButton.compact in a row (gap 4): 'event_repeat' (return window) then 'add' (New supplier return; CREATE only).",
+        "Large title 'Supplier returns'; period row (leading PeriodButton, 'This week · 22/11 – 28/11'); search 'Search notes'.",
+        "Rows card: .orow (padding 12 10 12 16, gap 10, chevron). Text column gap 3: line 1 (baseline, gap 12) title 17/22 500 (wraps) + total 17/22 600 tabular; line 2 meta 15/20 #52525B tabular; line 3 items 14/19 #71717A tabular (wraps)."
+      ],
+      "copy": [
+        "Supplier returns",
+        "Back to Inventory",
+        "Return window, {n} days",
+        "New supplier return",
+        "Search notes",
+        "Return for {purchase no}",
+        "{date} · by {creator}",
+        "{qty} {unit} × {name}, …",
+        "+{n} more"
+      ],
+      "dataBindings": [
+        "PagedController<StockReturn, ReturnsQuery(period, search)>: GET /core/stock-return/purchase-return, size 20, gate READ on /inventory/supplier-returns, waits for T.",
+        "Title: 'Return for ' + referenceVoucherNo ('Return for PUV-43'); 'Supplier return' when it is missing (Inferred).",
+        "Total: formatMoney(totalAmount) ('RWF 26,000').",
+        "Meta: day(date) + (' · by ' + requestedByFullName when present) ('Fri 27/11 · by Aimable Nkurunziza').",
+        "Items: the first two as '{formatQuantity(quantity)} {unit or pc} × {name}' joined with ', ', then ', +{n} more' (portal and Purchases rule; the canvas sample has one item).",
+        "Window button label needs the current days: GET /core/configuration/return-window when the screen opens (404 -> 7, the server default); until known the label is 'Return window' (Inferred)."
+      ],
+      "interactions": [
+        "Entry: hub row 'Supplier returns' (assignment_return). Back -> hub.",
+        "Row -> return details sheet. event_repeat -> Return window sheet. '+' -> context.push('/inventory/supplier-returns/new') (root, covers the tab bar). Pull to refresh."
+      ],
+      "motion": [
+        "As the movement lists."
+      ],
+      "accessibility": [
+        "Row label '{title}, {date}, {total}, {items}'. Buttons 48 pt, labelled as in copy."
+      ]
+    },
+    {
+      "name": "Supplier returns: period sheet and list states",
+      "boards": "Returns.dc.html sc-if isPeriod; noRows card.",
+      "purpose": "Dates, empty, loading, error states for the returns list.",
+      "layout": [
+        "Period sheet: as the movement one with presets [all, today, yesterday, thisWeek, thisMonth] ('All · Any day' first); default This week.",
+        "Empty card: 'assignment_return' 44 #A1A1AA, 'No returns in this period', 'Goods sent back to a supplier show here.'",
+        "Loading, paging, offline, error, refresh failure: the movement list rules."
+      ],
+      "copy": [
+        "Filter by date",
+        "All",
+        "Any day",
+        "No returns in this period",
+        "Goods sent back to a supplier show here.",
+        "No results for “{query}”",
+        "Returns are found by their notes. (Inferred)",
+        "Supplier returns need a connection. Nothing is kept on this phone. (Inferred)"
+      ],
+      "dataBindings": [
+        "'All' sends no dates; other presets startDate/endDate on returnDate."
+      ],
+      "interactions": [
+        "As the movement lists."
+      ],
+      "motion": [
+        "As the movement lists."
+      ],
+      "accessibility": [
+        "As the movement lists."
+      ]
+    },
+    {
+      "name": "Supplier return details sheet",
+      "boards": "Returns.dc.html sc-if isView (openSheet view, r1).",
+      "purpose": "What the portal's details modal shows, and Delete return.",
+      "layout": [
+        "Grey sheet; header title 'Return for PUV-43' (wraps); body padding 4 16 8 16, gap 16.",
+        "Details card (KeyValueRow): Date 'Fri 27/11' · Reference purchase no. 'PUV-43' · Total return amount 'RWF 26,000' · Notes 'Seal broken on delivery' or 'None' (#71717A, Inferred grey as on movements) · Creator 'Aimable Nkurunziza' (row left out when the API has no name, Inferred).",
+        "Section (gap 8): caps header 'RETURN ITEMS' (12, 0.06em, #52525B 600; source text 'Return items'); card of LineItemRow (.line: padding 12 16, gap 12, 17/22): name over '1 pc × RWF 26,000' 13/18 #52525B; line total 17/22 600 right.",
+        "Bottom padding 8 16 34 16: UmoDestructiveLink 'Delete return' (DELETE only)."
+      ],
+      "copy": [
+        "Return for {no}",
+        "Date",
+        "Reference purchase no.",
+        "Total return amount",
+        "Notes",
+        "None",
+        "Creator",
+        "Return items",
+        "{qty} {unit} × {unit price}",
+        "Delete return"
+      ],
+      "dataBindings": [
+        "From the row (Inferred no GET /core/stock-return/{id}). Line total = totalPrice ?? quantity x unitPrice."
+      ],
+      "interactions": [
+        "Delete return -> passcode sheet; Cancel brings this sheet back. Close/scrim/swipe -> list."
+      ],
+      "motion": [
+        "Standard grey sheet."
+      ],
+      "accessibility": [
+        "Dialog labelled 'Supplier return details'. Item lines read '{name}, {qty line}, {total}'."
+      ]
+    },
+    {
+      "name": "Delete a supplier return (passcode confirm)",
+      "boards": "Returns.dc.html sc-if isPasscode (openSheet passcode).",
+      "purpose": "Undo a supplier return after the passcode.",
+      "layout": [
+        "M2 passcode sheet, as for movements."
+      ],
+      "copy": [
+        "Delete this return?",
+        "The {items} go back into stock. Enter your passcode to delete. ({items} = '1 pc Absolut Vodka 1 L', joined ', ')",
+        "Supplier return deleted. Its items are back in stock.",
+        "{server message} (error toast)"
+      ],
+      "dataBindings": [
+        "POST /auth/passcode/verify/{userId} then DELETE /core/stock-return/{id}."
+      ],
+      "interactions": [
+        "Success: sheet closes, row leaves (250 ms), toast, list refetched quietly, outOfStockProvider invalidated. Refusal: details sheet back + error toast."
+      ],
+      "motion": [
+        "As the movement delete."
+      ],
+      "accessibility": [
+        "As the movement delete."
+      ],
+      "endpoints": [
+        "POST /auth/passcode/verify/{userId}",
+        "DELETE /core/stock-return/{id}"
+      ]
+    },
+    {
+      "name": "Return window sheet",
+      "boards": "ReturnWindow.dc.html (Returns open-sheet window).",
+      "purpose": "How many days after a purchase its goods can go back (the same setting covers client returns).",
+      "layout": [
+        "White sheet; header 'Return window' + close; body (padding 4 16 8 16, gap 20):",
+        "Card with a 1 pt #E4E4E7 ring (no shadow): .trow (min 60, padding 8 12 8 16, gap 12, 17/22): column 'Return window days' + 'Whole days, at least 1.' 14/19 #52525B; stepper (min 1, − disabled at 1; tap-to-type, Inferred).",
+        "Help (.help, info 16): 'How long after a purchase its goods can go back to the supplier. The same setting covers client returns.'",
+        "Footer (.sfoot 12 16 34 16): primary 'Update return window' (UPDATE only; without it the stepper is read-only and there is no footer, Inferred)."
+      ],
+      "copy": [
+        "Return window",
+        "Return window days",
+        "Whole days, at least 1.",
+        "How long after a purchase its goods can go back to the supplier. The same setting covers client returns.",
+        "Update return window",
+        "Return window set to {n} days.",
+        "Return window set to 1 day."
+      ],
+      "dataBindings": [
+        "Starts at the value read when Returns opened (or re-read now while it loads: stepper value skeleton, button disabled). 404 -> 7 (server default) so a first save is possible (Specs 'the return window can be set the first time').",
+        "Save: POST /core/configuration/return-window {returnWindowDays}."
+      ],
+      "interactions": [
+        "Update -> spinner in the button; success: sheet closes, toast, the window button label updates. Failure: the sheet stays with the server's message under the card (Inferred)."
+      ],
+      "motion": [
+        "Standard sheet; stepper value changes in place."
+      ],
+      "accessibility": [
+        "Stepper adjustable 'Return window days, 7'."
+      ],
+      "endpoints": [
+        "GET /core/configuration/return-window",
+        "POST /core/configuration/return-window"
+      ]
+    },
+    {
+      "name": "New return: find the purchase receipt",
+      "boards": "Returns.dc.html screen newEmpty (no board), first section of ReturnNew / ReturnExpired.",
+      "purpose": "Look a purchase up by its number before choosing what goes back.",
+      "layout": [
+        "Full-screen form on the root navigator (covers the tab bar; the canvas slides it in from the right, a-push). Top bar: back 'Back to Supplier returns'. Scroll padding 114 16 24 16, gap 20.",
+        "Large title 'New return' (.bigtitle).",
+        "Section (gap 10): heading 'Find the purchase receipt' 17/22 600; row (gap 8, stretch): field (.fld, flex 1) 'Purchase number', placeholder 'e.g. PUV-43', uppercase, return key Search; secondary button 'Search' (56 tall, padding 0 18, white, #1D4ED8, 1 pt #E4E4E7 ring, radius 16).",
+        "Error help under the row (help err).",
+        "Before a purchase is found: card padding 24, centred, gap 8: 'receipt_long' 40 #A1A1AA + 'Enter the purchase number from the receipt, like PUV-43, to see what can go back.' 15/21 #52525B.",
+        "No sticky bar until a purchase within its window is found."
+      ],
+      "copy": [
+        "New return",
+        "Back to Supplier returns",
+        "Find the purchase receipt",
+        "Purchase number",
+        "e.g. PUV-43",
+        "Search",
+        "Enter a purchase number.",
+        "Purchase not found. Check the number and try again.",
+        "This number isn’t a purchase. Purchase numbers start with PUV-. (Inferred)",
+        "Enter the purchase number from the receipt, like PUV-43, to see what can go back."
+      ],
+      "fields": [
+        "Purchase number: text, autocapitalise characters, no autocorrect, tabular; trimmed and uppercased before the call."
+      ],
+      "dataBindings": [
+        "GET /core/stock-return/voucher-no/{no}. 404 -> 'Purchase not found. Check the number and try again.'; other refusals -> the server's message; type other than PURCHASE -> the Inferred message above (the POST would refuse it anyway).",
+        "Opened with ?voucherNo= (Purchases details › Return to supplier): the field is filled and the lookup runs at once (Inferred; the prototype links to the list)."
+      ],
+      "interactions": [
+        "Search button or keyboard Search: empty -> 'Enter a purchase number.' and red field; else lookup (button spinner; the purchase card area shows a skeleton). A new search clears the ticked items, payment mode and errors.",
+        "Back with nothing ticked closes; with ticked items or notes -> discard prompt (Inferred, Canvas 9)."
+      ],
+      "states": [
+        "Offline lookup: help line 'No internet connection. Check Wi-Fi or mobile data, then search again.' (Inferred)."
+      ],
+      "motion": [
+        "Found purchase content fades in 200 ms."
+      ],
+      "accessibility": [
+        "Field labelled 'Purchase number'; the error is announced."
+      ],
+      "endpoints": [
+        "GET /core/stock-return/voucher-no/{voucherNo}"
+      ]
+    },
+    {
+      "name": "New return: purchase found, items, payment mode, notes, submit",
+      "boards": "ReturnNew.dc.html (Returns screen new: P-0043, Red Label ticked x1, Bank of Kigali).",
+      "purpose": "Pick what goes back and where the refund goes, then submit.",
+      "layout": [
+        "Purchase card: KeyValueRow rows with 11 pt vertical padding: Purchase no. 'PUV-43' · Purchase date 'Fri 27/11' · Supplier 'Kigali Spirits Ltd' · Total amount 'RWF 100,000'.",
+        "Section 'Products purchased' + 'Select the ones to return.' (14/19 #52525B), gap 10: one card per item, padding 12 12 12 14, gap 10, opacity 0.5 when nothing is left to return.",
+        "  Checkbox row (one button, role checkbox, align start, gap 12): box 24, radius 7, 2 pt #A1A1AA ring (on: #2563EB fill, white 'check' 18); column: name 17/22 600, 'Purchased 2 · Returned 0 · Available 2' 14/19 #52525B tabular, 'Unit price RWF 24,000' 14/19 #52525B tabular.",
+        "  When ticked: divider 1 pt #E4E4E7, padding-top 10, row 'Return quantity' 15/20 + stepper 1..available (+ disabled at available).",
+        "  'Select at least one item to return.' help err under the cards after a failed submit.",
+        "Section 'Payment mode' + 'Where the supplier’s refund goes.': OptionChipWrap (gap 8, wraps): chips 40 tall, radius 20, white, 1 pt #E4E4E7 ring, 15/20 500; selected #EFF6FF, #1D4ED8 600, inset 1.5px #2563EB. 'Select a payment method.' help err after a failed submit.",
+        "Notes (.area): 'Notes · optional', placeholder 'Why it is going back'.",
+        "Sticky bar: primary 'Return RWF 24,000 to Kigali Spirits Ltd' once something is ticked, else 'Submit supplier return'."
+      ],
+      "copy": [
+        "Purchase no.",
+        "Purchase date",
+        "Supplier",
+        "Total amount",
+        "Products purchased",
+        "Select the ones to return.",
+        "Purchased {q} · Returned {r} · Available {a}",
+        "Unit price {money}",
+        "Return quantity",
+        "Select at least one item to return.",
+        "Payment mode",
+        "Where the supplier’s refund goes.",
+        "Select a payment method.",
+        "Notes · optional",
+        "Why it is going back",
+        "Return {amount} to {supplier}",
+        "Return {amount}",
+        "Submit supplier return",
+        "Supplier return submitted. Stock went down by {n} pc."
+      ],
+      "fields": [
+        "Item tick: only when available > 0 and productType is not SERVICE; ticking sets quantity 1.",
+        "Return quantity: stepper 1..available, whole numbers (canvas).",
+        "Payment mode: single choice among GET /core/ledger/accounts (ledgerName).",
+        "Notes: optional, multi-line, sentence capitalisation."
+      ],
+      "dataBindings": [
+        "available = quantity − returnedQuantity (formatQuantity, no unit, as drawn).",
+        "value = Σ ticked quantity x unitPrice.",
+        "Payment mode section shown only when something is ticked and value > (unpaidAmount ?? 0) (portal needsPaymentMethod for PURCHASE); hiding it drops the choice. Chips load on first show: OptionChipPlaceholders; failure 'Couldn’t load these options.' + Try again.",
+        "Button text: value > 0 -> 'Return {formatMoney(value)} to {partyName}' with the FULL supplier name (the canvas keeps its first two words; names are never truncated); if that does not fit on one line, or partyName is empty -> 'Return {amount}' (Inferred).",
+        "POST /core/stock-return/purchase-return {voucherId: id, paymentMethodId (only when the section shows), notes (trimmed, omitted when empty), items[{voucherItemId: item.id, productId, productVariantId?, quantity, unitPrice}]}.",
+        "Toast n = Σ returned quantities (formatQuantity) with the items' unit, 'pc' (canvas copy; the portal says 'Supplier return submitted successfully')."
+      ],
+      "interactions": [
+        "Submit: nothing ticked -> items error; payment needed and none chosen -> payment error; both can show; error haptic; else save (spinner, controls disabled).",
+        "Success: pop to Supplier returns (reloads), toast, outOfStockProvider invalidated.",
+        "Server refusal (window ended meanwhile, quantity exceeded, payment method required, 409 'Voucher PUV-43 was charged to an employee. Revert the charge first.'): alert card (the removal form's error card) under the purchase card with the message; nothing saved (Inferred)."
+      ],
+      "states": [
+        "Saving, offline: as the movement forms."
+      ],
+      "motion": [
+        "Ticking: box fills 150 ms with a selection haptic; the quantity row opens 200 ms. Payment section fades/opens 200 ms when it appears."
+      ],
+      "accessibility": [
+        "Each item is a checkbox 'Red Label 75 cl, Purchased 2, Returned 0, Available 2, Unit price RWF 24,000', checked / not checked, disabled when nothing is left. Stepper adjustable 'Return quantity, 1'. Chips a radio group 'Payment mode'."
+      ],
+      "endpoints": [
+        "GET /core/ledger/accounts",
+        "POST /core/stock-return/purchase-return"
+      ]
+    },
+    {
+      "name": "New return: window ended",
+      "boards": "ReturnExpired.dc.html (Returns screen newExpired: P-0039, Thu 19/11, Bralirwa Ltd, RWF 75,600).",
+      "purpose": "Say clearly that this purchase can no longer go back.",
+      "layout": [
+        "Purchase card as when found, then a card padding 14 16, row gap 12 align start: tile 36 radius 10 #FEF2F2 with 'event_busy' 20 #B91C1C; column (gap 2): 'Ineligible for return' 17/22 600 + body 15/20 #52525B.",
+        "No items, payment mode, notes or sticky bar."
+      ],
+      "copy": [
+        "Ineligible for return",
+        "The {n}-day return window for this purchase ended on {day}.",
+        "The return window for this purchase has ended. (Inferred fallback when the window days are unknown)"
+      ],
+      "dataBindings": [
+        "Shown when returnWindowExpired is true. {n} = window days (config, 7 when never saved); {day} = day(date + n days) ('Thu 26/11' for Thu 19/11 + 7): the last day a return was still allowed (server: expired when today > date + n)."
+      ],
+      "interactions": [
+        "Search again with another number; back closes."
+      ],
+      "motion": [
+        "Fades in with the purchase card."
+      ],
+      "accessibility": [
+        "The card is read as one block after the purchase details."
+      ]
+    }
+  ],
+  "conflictsResolved": [
+    {
+      "topic": "Tab bar on these screens",
+      "sources": "Specs 'Layout' (pushed screens cover the tab bar; boards draw none) vs decisions 29/11 + M3 owner decision 4 (drill-downs keep it, only full-screen forms cover it).",
+      "resolution": "Lists and their sheets keep the tab bar with Inventory selected; the four forms and New return cover it."
+    },
+    {
+      "topic": "Form transition",
+      "sources": "Canvas 9 'Full-screen form: rises from the bottom … Cancel' vs every Canvas 4/5 form drawing a chevron back button, Returns' New return sliding in from the right (a-push), and the router's existing convention (purchases/new placeholder = _pushed on the root navigator, platform slide).",
+      "resolution": "Keep the drawn chevron and the codebase convention (root-navigator push, edge swipe back) for all M4 forms; the lead should settle it once for every M4/M5 form (openQuestions 4)."
+    },
+    {
+      "topic": "Back target of a form opened from a hub quick action",
+      "sources": "Live: StockCount back -> Movements, Removal back -> MovDamages, even from the hub's quick action.",
+      "resolution": "Quick actions use context.go so the stack is [hub, list, form]; back and save land on the list."
+    },
+    {
+      "topic": "Counted row",
+      "sources": "Canvas details show 'Counted 7 pc' for a plain count (physicalCount) vs portal shows Counted only when countDetail exists; owner 29/11 (Canvas 5): screens follow what the portal SHOWS (Recorded by/on removed from details for the same reason).",
+      "resolution": "Counted row only when countDetail exists, worded like the canvas ('0 full · 900 g (53%)'). Plain counts show Date, Product, Change, Change value, Reason."
+    },
+    {
+      "topic": "Period default and presets",
+      "sources": "Canvas This week default, no 'All' on movement lists vs portal all-time default.",
+      "resolution": "Canvas (approved design), recorded in portalVsCanvas; confirm (openQuestions 3)."
+    },
+    {
+      "topic": "Week span",
+      "sources": "Canvas 'This week · 23/11 – 28/11' vs portal Sunday-start week.",
+      "resolution": "22/11 – 28/11 (PeriodPreset.thisWeek)."
+    },
+    {
+      "topic": "Names and long text",
+      "sources": "Board .ot / .om / .stitle nowrap + ellipsis vs product rule 'names are never truncated'.",
+      "resolution": "Product names, sheet titles, meta and reasons wrap; quantities and amounts never wrap."
+    },
+    {
+      "topic": "Supplier name in the return button",
+      "sources": "Canvas keeps the first two words ('Kigali Spirits') vs never truncate names.",
+      "resolution": "Full name; if it cannot fit on one line, 'Return {amount}' without the name (Inferred)."
+    },
+    {
+      "topic": "Quantity decimals",
+      "sources": "Movements row rounds to 3 decimals, StockCount card to 2, portal formatQuantity 3.",
+      "resolution": "Everywhere formatQuantity (up to 3 decimals, no trailing zeros)."
+    },
+    {
+      "topic": "Unit on quantities",
+      "sources": "Canvas always prints 'pc' ('2 pc', '−2 pc'); M3 formatQuantity drops 'pc'; portal appends productUnit when present.",
+      "resolution": "Always print the product's unit (productUnit, fallback 'pc') on movement and return quantities; needs a unit-always variant of formatQuantity (gap)."
+    },
+    {
+      "topic": "Toasts",
+      "sources": "Canvas generic 'Stock adjustment created/deleted successfully.' for every kind vs portal per-kind messages.",
+      "resolution": "Per kind (kinds table), canvas naming."
+    },
+    {
+      "topic": "Delete refusal text",
+      "sources": "Canvas custom 'Insufficient stock: the extra Fanta was already sold…' vs the server's message.",
+      "resolution": "Show the server's message (the canvas text describes the case, not a string the API returns)."
+    },
+    {
+      "topic": "Payment mode on New return",
+      "sources": "Canvas always vs portal only when the value exceeds what the purchase still owes.",
+      "resolution": "Portal condition (API truth)."
+    },
+    {
+      "topic": "Return window Save permission",
+      "sources": "Portal: any user who reaches the page; Specs 'edits need UPDATE' and 'the app checks scopes the portal forgets'.",
+      "resolution": "UPDATE on /inventory/supplier-returns; confirm (openQuestions 6)."
+    },
+    {
+      "topic": "Open bottles per count",
+      "sources": "Canvas one open bottle per product vs portal/API several (up to 50).",
+      "resolution": "Canvas (one); the system stock can only expect one (its remainder is below one bottle)."
+    },
+    {
+      "topic": "Portion-count label",
+      "sources": "Canvas 'Shots left' (sample) vs API portion names ('Shot') and the rule to use the API's unit names.",
+      "resolution": "'{portion} left' with the API name ('Shot left'); a plural can't be built from API names in three languages."
+    },
+    {
+      "topic": "Removal unit note for portion products",
+      "sources": "Canvas 'Whole bottles only' vs the 28/11 rule 'use the API's unit names, not bottles'.",
+      "resolution": "Keep the approved canvas copy (it is guidance, not a quantity)."
+    },
+    {
+      "topic": "Empty Notes/Reason",
+      "sources": "Canvas 'None' vs portal hides the row.",
+      "resolution": "Canvas 'None' in #71717A (Reason and Notes); Creator left out when missing."
+    }
+  ],
+  "specsOpenQuestions": [
+    {
+      "question": "Pending adjustments: approve / reject cashier adjustments? (Specs: 'Cashier adjustments stay PENDING (autoApprove is ignored for them) and the API has approve and reject, but neither the list nor the portal shows status. Add a Pending chip with Approve / Reject? Needs your call.')",
+      "facts": [
+        "Server: shouldAutoApprove = autoApprove && !userConfig.isCashier(). A cashier's damage, loss, sample or count is saved PENDING: no stock change, no voucher.",
+        "GET lists take status but the portal never sends it, so PENDING and REJECTED rows show beside APPROVED ones with nothing telling them apart (same quantity and value).",
+        "POST /core/stock-adjustment/{id}/approve (no body) applies the stock change and voucher; POST /{id}/reject {rejectReason (required)}; both record who and when (approvedByFullName, rejectedByFullName, rejectReason in the response). The retail umo-pos-app calls approve; the bars portal does not.",
+        "Deleting a PENDING entry removes it without touching stock, so the delete sheet's 'go back into stock' line would be wrong for it.",
+        "If a cashier records something in this app, the per-kind 'recorded successfully' toast shows while stock is unchanged."
+      ],
+      "recommendation": "Build M4 at portal parity (no status, no Approve/Reject), keep `status` in the model so a later 'Pending' chip (amber #92400E on #FFFBEB) + details Approve / Reject (reject asks for a reason; gate UPDATE) is a small add. Owner to decide."
+    },
+    {
+      "question": "Product unit always pc (Specs: 'Every product is “pc” because the form never picks a unit. Fine for now; a bottle unit would need the API to accept one.')",
+      "facts": [
+        "StockAdjustmentResponse.productUnit and return item unit are the unit's short name ('pc'). Nothing in these screens picks a unit."
+      ],
+      "recommendation": "Accept. Print productUnit as given (fallback 'pc') on every quantity and in 'Full {unit} (sealed)', 'Add an open {unit}', 'What you counted, in {unit}', 'In {unit}'; never hard-code 'pc' in strings."
+    },
+    {
+      "question": "Labels print code only",
+      "facts": [
+        "Print labels was removed entirely on 29/11."
+      ],
+      "recommendation": "Obsolete; nothing to build or ask."
+    }
+  ],
+  "reuse": {
+    "fromM2M3": [
+      "PushedScaffold.slivers (lists: tabBar true, collapsingTitle, onRefresh, actions) and PushedScaffold(tabBar false, bottomBar) for forms; UmoBackButton; UmoCircleButton.compact ('+', 'event_repeat').",
+      "PeriodButton(placement leading) + showDatePickerSheet (range with presets and title; single with PeriodPreset.oneDate, max T, singleCta) + Period / PeriodPreset (thisWeek Sunday-based, all, oneDate) + Period.dateQuery / applyTo.",
+      "PagedController + PagedState + PagedCardSliver + ListSkeleton + StateCard(list) + ErrorStateView + InlineNotice + LoadingMoreRow; ListParams (size 20) ; businessDateProvider; activeBusinessIdProvider (reload on switch).",
+      "UmoSearchField (300 ms debounce, clear button). RecordRow (with the extensions in gaps).",
+      "Sheet shell (showUmoSheet, UmoSheetFrame/Header/Body/Footer; grey variant), DetailCard + KeyValueRow + LineItemRow + DetailSection (caps), UmoDestructiveLink, UmoButton (primary, secondary, loading), showPasscodeSheet, showUmoToast, showUmoDiscardPrompt, showUmoAlert.",
+      "showPickerSheet (product and variant pickers; M3 product_picker pattern), OptionChipWrap + OptionChipPlaceholders (payment modes), BigInputField (app palette) + KeyboardBar, InlineRetry.",
+      "allowsProvider / Gate (add InventoryGates), CountRequest (not needed here: no counts on these screens), outOfStockProvider (invalidate after saves and deletes), formatMoney / formatSignedMoney / spokenSignedMoney, UmoDateFormat.day / pill.",
+      "Clients screen pattern for a row leaving after a delete (_leaving set, umoSheetsClosed, refetchQuietly)."
+    ],
+    "newShared": [
+      "UmoStepper (.step): 40 tall, − / + 40 x 40, value 17/22 600, min/max, disabled ends, tap-to-type with KeyboardBar, long-press repeat, adjustable semantics. Also needed by Opening stock, Purchase form quantities and Portion sizes.",
+      "PickerField (.pick): 60 pt bordered tile with leading icon, small label, value, chevron (Date here; Voucher date / Supplier / Paid from on the purchase form; Finance forms).",
+      "RemoveButton (.rmbtn raised light-red square, 40 and 36 sizes).",
+      "UmoSegmented (.seg) — also Opening stock's 'Weigh it / Count portions left'.",
+      "MultilineField (.area) for Notes / Narration / Description.",
+      "ContainerCountEditor: the sealed stepper + one open bottle (weigh or portions) + missing-open warning + counted/change maths, shared by New stock adjustment and Opening stock (OpeningCount board) — one widget and one pure Dart port of utils/container-count.ts (canCountByWeight, openContainerFraction, formatRemainder, portionVariantsOf, stockBreakdown).",
+      "FormAlertCard: the server error card (error 20, 15/21 #7F1D1D, 1.5 pt #FCA5A5 ring) for removal, count and return forms.",
+      "CheckCard: the return item card with its 24 pt checkbox (.ckb).",
+      "Lookups: productSelection (GET /core/product/selection, unpaged) + productDetail (GET /core/product/{id}); ledgerAccounts (GET /core/ledger/accounts) — the purchase form's 'Paid from' needs the same list.",
+      "MovementKind enum and InventoryGates."
+    ],
+    "gaps": [
+      "RecordRow has no amount colour and no trailing value on line 2 (movement rows need both) and no third line (return rows' items). Add amountColor, metaValue and detail parameters, or a MovementRow beside it.",
+      "formatQuantity hides 'pc'; movement and return quantities always print the unit. Add formatQuantity(q, unit:, alwaysUnit: true) or a formatStockQuantity helper.",
+      "showDatePickerSheet tile list for the returns presets must accept PeriodPreset.all first and an odd tile count (5 tiles, last alone).",
+      "PasscodeSheet subtitles here are long (two lines); check the sheet grows rather than clipping at the largest text size.",
+      "The M3 picker sheet's sub-line and chevron rows (variant products) must be available to callers, and an 'already added' filter applied client-side."
+    ]
+  },
+  "stringsNeeded": {
+    "note": "en verbatim; fr and rw drafts. Keys are proposals; reuse existing ones where noted.",
+    "movements": [
+      "movStockAdjustmentsTitle: Stock adjustments",
+      "movDamagesTitle: Damages",
+      "movLossesTitle: Thefts and losses",
+      "movSamplesTitle: Samples and gifts",
+      "movNewStockAdjustment: New stock adjustment",
+      "movRecordDamage: Record a damage",
+      "movRecordLoss: Record a theft or loss",
+      "movRecordSample: Record a sample or gift",
+      "movSearchPlaceholder: Search product or reason",
+      "movFilterByDate: Filter by date",
+      "movEmpty{Kind}: {period, select, today{No … today} yesterday{No … yesterday} other{No … in this period}} (one key per kind)",
+      "movEmptyBodyCanAdd: Try another period, or record one with +.",
+      "movEmptyBody: Try another period.",
+      "movSearchHint: Entries are found by product or reason.",
+      "movOfflineBody: Stock movements need a connection. Nothing is kept on this phone.",
+      "movDetailDate: Date",
+      "movDetailProduct: Product",
+      "movDetailChange: Change",
+      "movDetailCounted: Counted",
+      "movDetailChangeValue: Change value",
+      "movDetailQuantity: Quantity",
+      "movDetailQuantityValue: Quantity value",
+      "movDetailReason: Reason",
+      "valueNone: None",
+      "movCountedFull: {n} full",
+      "movCountedWeighed: {grams} g ({pct}%)",
+      "movCountedPortions: {n} {portion} ({pct}%)",
+      "movDeleteAdjustment: Delete this adjustment",
+      "movDeleteEntry: Delete this entry",
+      "movDeleteAdjustmentTitle: Delete this adjustment?",
+      "movDeleteEntryTitle: Delete this entry?",
+      "movDeleteCountBody: Stock goes back to what it was before: {change} of {name}. Enter your passcode.",
+      "movDeleteCountZeroBody: Nothing in stock changes. Enter your passcode.",
+      "movDeleteRemovalBody: The {quantity} of {name} go back into stock. Enter your passcode.",
+      "movSaved{Kind} / movDeleted{Kind}: see kinds table"
+    ],
+    "forms": [
+      "formDate: Date",
+      "formUseDay: Use {day}",
+      "formAddEntry: Add entry",
+      "formTotalEntries: Total entries: {n}",
+      "formAtLeastOneItem: At least one item is required.",
+      "formNothingSavedSuffix: {message} Nothing was saved.",
+      "formOfflineNotSaved: No internet connection. Nothing was saved.",
+      "formBackTo: Back to {list}",
+      "productPickerTitle: Add product",
+      "productPickerSearch: Search name or code",
+      "variantPickerSearch: Search variants",
+      "pickerInStock: In stock {stock}",
+      "pickerVariants: {n, plural, =1{1 variant} other{{n} variants}}",
+      "pickerAllAdded: Every product is already in this list.",
+      "pickerNoStock: No product has stock to take off.",
+      "stockFullOpen: {full} full + 1 open",
+      "stockFullOpenWith: {full} full + 1 open ({remainder})",
+      "countSubtitle: Enter what is on the shelf. The difference is saved as the adjustment.",
+      "countSystemQuantity: System quantity {quantity}",
+      "countPhysicalQuantity: Physical quantity",
+      "countWhatYouCounted: What you counted, in {unit}",
+      "countCounted: Counted {quantity}",
+      "countChange: Change {change}",
+      "countReason: Reason",
+      "countReasonPlaceholder: e.g. Broken, not recorded",
+      "countReasonRequired: Reason is required.",
+      "countFullSealed: Full {unit} (sealed)",
+      "countOpenN: Open {n}",
+      "countWeighIt: Weigh it",
+      "countPortionsLeft: Count portions left",
+      "countWeightLabel: Open {n}: weight on the scale (g)",
+      "countWeightPlaceholder: e.g. 700",
+      "countPortionLeftLabel: {portion} left",
+      "countWeighedHelp: {pct}% of a full one · {grams} g of content",
+      "countPortionsHelp: {n} {portion} left",
+      "countTooHeavy: Heavier than a full one ({grams} g). Check the number.",
+      "countTooLight: Lighter than an empty one ({grams} g). Check the number.",
+      "countTooManyPortions: That is more than a full one. Check the number.",
+      "countFillOrRemove: Fill this in, or remove the row.",
+      "countMissingOpen: The system expects an open one with {remainder} left. Add it, or leave it out if it is finished: it will then be taken off the stock.",
+      "countAddOpen: Add an open {unit}",
+      "countRemoveOpen: Remove open {n}",
+      "countFinishCounting: Finish counting the full and open units before saving.",
+      "countCta: {n, plural, =0{Adjust stock} =1{Adjust stock · 1 product} other{Adjust stock · {n} products}}",
+      "removalDamageSub / removalLossSub / removalSampleSub: (kinds table)",
+      "removalQuantity: Quantity",
+      "removalInUnit: In {unit}",
+      "removalWholeBottles: Whole bottles only",
+      "removalReasonOptional: Reason · optional",
+      "removalReasonPlaceholder{Kind}: e.g. Dropped crate | e.g. Missing after the event | e.g. For the DJ",
+      "removalCta{Kind}: {n, plural, =0{Record damage} =1{Record damage · 1 entry} other{Record damage · {n} entries}} (Record loss / Record gift)",
+      "removeItemA11y: Remove {name}",
+      "stepperMore: One more",
+      "stepperFewer: One fewer"
+    ],
+    "returns": [
+      "returnsTitle: Supplier returns",
+      "returnsSearch: Search notes",
+      "returnsWindowButton: Return window, {n} days",
+      "returnsWindowButtonUnknown: Return window",
+      "returnsNew: New supplier return",
+      "returnsRowTitle: Return for {no}",
+      "returnsRowTitleFallback: Supplier return",
+      "returnsRowMeta: {date} · by {name}",
+      "returnsItemLine: {quantity} × {name}",
+      "returnsMore: +{n} more",
+      "returnsEmptyTitle: No returns in this period",
+      "returnsEmptyBody: Goods sent back to a supplier show here.",
+      "returnsSearchHint: Returns are found by their notes.",
+      "returnsOfflineBody: Supplier returns need a connection. Nothing is kept on this phone.",
+      "returnDetailDate: Date",
+      "returnDetailReference: Reference purchase no.",
+      "returnDetailTotal: Total return amount",
+      "returnDetailNotes: Notes",
+      "returnDetailCreator: Creator",
+      "returnDetailItems: Return items",
+      "returnDelete: Delete return",
+      "returnDeleteTitle: Delete this return?",
+      "returnDeleteBody: The {items} go back into stock. Enter your passcode to delete.",
+      "returnDeletedToast: Supplier return deleted. Its items are back in stock.",
+      "returnWindowTitle: Return window",
+      "returnWindowDays: Return window days",
+      "returnWindowRule: Whole days, at least 1.",
+      "returnWindowHelp: How long after a purchase its goods can go back to the supplier. The same setting covers client returns.",
+      "returnWindowSave: Update return window",
+      "returnWindowSaved: {n, plural, =1{Return window set to 1 day.} other{Return window set to {n} days.}}",
+      "returnNewTitle: New return",
+      "returnNewBack: Back to Supplier returns",
+      "returnFindReceipt: Find the purchase receipt",
+      "returnPurchaseNumber: Purchase number",
+      "returnPurchasePlaceholder: e.g. PUV-43",
+      "returnSearch: Search",
+      "returnEnterNumber: Enter a purchase number.",
+      "returnNotFound: Purchase not found. Check the number and try again.",
+      "returnNotAPurchase: This number isn’t a purchase. Purchase numbers start with PUV-.",
+      "returnLookupOffline: No internet connection. Check Wi-Fi or mobile data, then search again.",
+      "returnEmptyHint: Enter the purchase number from the receipt, like PUV-43, to see what can go back.",
+      "returnPurchaseNo: Purchase no.",
+      "returnPurchaseDate: Purchase date",
+      "returnSupplier: Supplier",
+      "returnTotalAmount: Total amount",
+      "returnIneligible: Ineligible for return",
+      "returnWindowEnded: The {n}-day return window for this purchase ended on {day}.",
+      "returnWindowEndedUnknown: The return window for this purchase has ended.",
+      "returnProductsPurchased: Products purchased",
+      "returnSelectToReturn: Select the ones to return.",
+      "returnCounts: Purchased {q} · Returned {r} · Available {a}",
+      "returnUnitPrice: Unit price {money}",
+      "returnQuantity: Return quantity",
+      "returnSelectItem: Select at least one item to return.",
+      "returnPaymentMode: Payment mode",
+      "returnPaymentHelp: Where the supplier’s refund goes.",
+      "returnSelectPayment: Select a payment method.",
+      "returnNotes: Notes · optional",
+      "returnNotesPlaceholder: Why it is going back",
+      "returnCtaTo: Return {amount} to {supplier}",
+      "returnCtaAmount: Return {amount}",
+      "returnSubmit: Submit supplier return",
+      "returnSubmittedToast: Supplier return submitted. Stock went down by {quantity}."
+    ],
+    "reused": [
+      "Back to Inventory (ordersBackToInventory)",
+      "No results for “{query}” (ordersNoResults: rename to a shared key)",
+      "Try again",
+      "Wrong passcode. Please try again.",
+      "Discard changes / Keep editing",
+      "Loading more / Couldn’t load more.",
+      "Clear search",
+      "Period labels and tiles (periodToday, periodThisWeek, periodAll, periodAnyDay…)"
+    ]
+  },
+  "motionSummary": {
+    "tokens": "M2 motion.dart (Canvas 9): ease cubic(0.2,0.8,0.2,1), ease-in cubic(0.4,0,1,1), spring cubic(0.2,1.35,0.4,1). Press 100 ms (scale 0.97; rows only darken); colour 150; insert 200; sheet close/back 250; push 300; sheet open 350; toast 200 in / 2.8 s / 200 out.",
+    "moments": [
+      "List push / back with the tab bar kept; large title collapses; pull to refresh with the light haptic.",
+      "Period or search change: rows dimmed to 70% until page 1 lands, then cross-fade 150 ms.",
+      "Details sheet -> passcode sheet: one closes (250) before the other opens (350); never stacked.",
+      "Delete success: row fades and closes 250 ms ease-in, toast rises.",
+      "Form entry added: card opens 200 ms; removed: fades and closes 250 ms. Stepper value changes in place.",
+      "Inline errors fade in moving 4 pt (150 ms); fields never shake; one error haptic per failed save.",
+      "Save: label fades to the spinner (150 ms); success pops the form and shows the toast on the list.",
+      "Return item tick: box fills 150 ms with a selection haptic; quantity row opens 200 ms; payment section opens 200 ms when it becomes needed."
+    ],
+    "haptics": "Selection: tiles, wheels, segments, checkboxes, steppers, chips. Light impact: primary buttons, pull threshold. Success after a passcode delete; error once per failed save or wrong passcode.",
+    "reduceMotion": "Pushes and sheets become 150 ms fades; rows and cards appear/disappear without size animation; no passcode shake (dots clear with the red line); skeleton keeps pulsing.",
+    "neverAnimate": "Amounts and quantities never count up; no idle animation; the tab bar never hides on the lists."
+  },
+  "openQuestions": [
+    "1. Pending adjustments (Specs): build at portal parity now, or add a Pending/Rejected chip with Approve / Reject? (specsOpenQuestions 1).",
+    "2. Counted row on a plain count: this spec drops it (portal shows Counted only for full + open counts; the canvas shows 'Counted 7 pc'). Confirm.",
+    "3. Default period This week and no 'All' on the movement lists (canvas) while the portal lists everything by default. Confirm, or add 'All' as on Supplier returns.",
+    "4. Form transition for every M4/M5 form: drawn chevron + root-navigator push (this spec, codebase convention) or Canvas 9's rise from the bottom with Cancel. One answer for all units.",
+    "5. Steppers with tap-to-type and long-press repeat (not drawn; counts of 120 bottles are impractical with taps only). Confirm.",
+    "6. Return window Save needs UPDATE (Specs) while the portal lets anyone with READ change it. Confirm.",
+    "7. Removal picker leaves out products with no stock (canvas stand-in text) — the server would refuse them anyway. Confirm.",
+    "8. A cashier using this app gets a 'recorded successfully' toast for an entry that stays PENDING (no stock change). Tie to question 1."
+  ]
+}

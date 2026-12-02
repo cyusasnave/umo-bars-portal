@@ -61,6 +61,13 @@ enum PeriodPreset {
   /// One-date pickers: Today, Yesterday, the day before.
   static const oneDate = [today, yesterday, dayBefore];
 
+  /// Canvas 4's Purchases, Pending and Supplier returns: All last, named
+  /// "All" with "Any day" as its span.
+  static const purchases = [today, yesterday, thisWeek, thisMonth, all];
+
+  /// The four movement lists (Canvas 4): no All.
+  static const movements = [today, yesterday, thisWeek, thisMonth];
+
   bool get isOpenEnded => this == allTime || this == all;
 
   /// The inclusive dates for business date [today]; null for open-ended

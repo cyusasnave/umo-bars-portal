@@ -6,6 +6,12 @@ import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
+import 'package:umo_bars_portal/core/widgets/count_badge.dart';
+
+/// A count beside a tab's label (Purchases' "Pending from app 3"): the amber
+/// [CountBadge] 6 pt after the label, read as part of the tab ([label]:
+/// "3 pending"). Hidden at 0.
+typedef TabBadge = ({int count, String label});
 
 /// Canvas 3 text tabs (".gseg": Open · Paid · Closed): equal columns over a
 /// 1 pt #E4E4E7 hairline, labels 16/20 500 #52525B, the current one 600
@@ -18,6 +24,9 @@ import 'package:umo_bars_portal/core/theme/type.dart';
 /// and below) so each tab is a 48 pt target, so place it 2 pt further out
 /// than the board's margins. Labels wrap at the largest text sizes and the
 /// row grows.
+///
+/// [badges] puts a [TabBadge] after a tab's label (pops when its count
+/// changes); leave a tab out of the map while its count is unknown.
 class UmoTextTabs<T> extends StatelessWidget {
   const UmoTextTabs({
     super.key,
@@ -25,6 +34,7 @@ class UmoTextTabs<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.semanticLabel,
+    this.badges,
   });
 
   final List<(T value, String label)> tabs;
@@ -33,6 +43,12 @@ class UmoTextTabs<T> extends StatelessWidget {
 
   /// The tab list's name ("Orders").
   final String? semanticLabel;
+  final Map<T, TabBadge>? badges;
+
+  TabBadge? _badgeOf(T value) {
+    final badge = badges?[value];
+    return badge == null || badge.count <= 0 ? null : badge;
+  }
 
   static const hitSlop = 2.0;
   static const _drawn = 44.0;
@@ -62,6 +78,7 @@ class UmoTextTabs<T> extends StatelessWidget {
                       Expanded(
                         child: _Tab(
                           label: tabs[i].$2,
+                          badge: _badgeOf(tabs[i].$1),
                           selected: i == index,
                           textScaler: scaler,
                           semanticHint: localizations.tabLabel(
@@ -117,34 +134,56 @@ class UmoTextTabs<T> extends StatelessWidget {
   }
 
   /// The user's text size, eased down only as far as needed for the longest
-  /// word to fit its column, so labels wrap between words, never inside one.
+  /// word to fit its column (less a badge beside it), so labels wrap between
+  /// words, never inside one.
   TextScaler _fitWords(BuildContext context, double room) {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final style = _Tab._style.copyWith(fontWeight: FontWeight.w600);
-    var widest = 0.0;
-    for (final (_, label) in tabs) {
+    double measure(String text, TextStyle style, TextScaler scaler) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    // The smallest share of each tab's own room its widest word may take.
+    var fit = double.infinity;
+    for (final (value, label) in tabs) {
+      var tabRoom = room;
+      final badge = _badgeOf(value);
+      if (badge != null) {
+        final count = badge.count > 99 ? '99+' : '${badge.count}';
+        final figure = measure(
+          count,
+          UmoType.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+          TextScaler.noScaling,
+        );
+        tabRoom -= _Tab.badgeGap + math.max(20, figure + 12);
+      }
+      var widest = 0.0;
       for (final word in label.split(RegExp(r'\s+'))) {
         if (word.isEmpty) continue;
-        final painter = TextPainter(
-          text: TextSpan(text: word, style: style),
-          textDirection: direction,
-          textScaler: scaler,
-          maxLines: 1,
-        )..layout();
-        widest = math.max(widest, painter.width);
-        painter.dispose();
+        widest = math.max(widest, measure(word, style, scaler));
       }
+      if (widest > 0) fit = math.min(fit, tabRoom / widest);
     }
-    if (room <= 0 || widest <= room) return scaler;
+    if (fit >= 1) return scaler;
+    if (fit <= 0) return scaler;
     final size = _Tab._style.fontSize!;
-    return TextScaler.linear(scaler.scale(size) / size * room / widest * 0.99);
+    return TextScaler.linear(scaler.scale(size) / size * fit * 0.99);
   }
 }
 
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.label,
+    required this.badge,
     required this.selected,
     required this.textScaler,
     required this.semanticHint,
@@ -152,8 +191,11 @@ class _Tab extends StatelessWidget {
   });
 
   final String label;
+  final TabBadge? badge;
   final bool selected;
   final TextScaler textScaler;
+
+  static const badgeGap = 6.0;
 
   /// "Tab 1 of 3".
   final String semanticHint;
@@ -173,7 +215,7 @@ class _Tab extends StatelessWidget {
       role: SemanticsRole.tab,
       selected: selected,
       button: true,
-      label: '$label, $semanticHint',
+      label: [label, ?badge?.label, semanticHint].join(', '),
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
@@ -186,24 +228,36 @@ class _Tab extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: UmoTextTabs._drawn),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Center(
-                child: AnimatedDefaultTextStyle(
-                  duration: reduced ? Duration.zero : UmoMotion.select,
-                  curve: UmoMotion.ease,
-                  style: selected
-                      ? _style.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: UmoColors.primary,
-                        )
-                      : _style,
-                  textAlign: TextAlign.center,
-                  child: Text(label, textScaler: textScaler),
-                ),
-              ),
+              child: Center(child: _label(reduced)),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _label(bool reduced) {
+    final text = AnimatedDefaultTextStyle(
+      duration: reduced ? Duration.zero : UmoMotion.select,
+      curve: UmoMotion.ease,
+      style: selected
+          ? _style.copyWith(
+              fontWeight: FontWeight.w600,
+              color: UmoColors.primary,
+            )
+          : _style,
+      textAlign: TextAlign.center,
+      child: Text(label, textScaler: textScaler),
+    );
+    final badge = this.badge;
+    if (badge == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: badgeGap,
+      children: [
+        Flexible(child: text),
+        CountBadge(count: badge.count, tone: CountBadgeTone.amber),
+      ],
     );
   }
 }

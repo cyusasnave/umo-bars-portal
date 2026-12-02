@@ -1,0 +1,1611 @@
+{
+ "meta": {
+  "milestone": "M4 Inventory (Canvas 4): products and stock",
+  "written": "2026-12-01",
+  "sources": [
+   "portal = umo-pos-bars-portal at main a583312 (== origin/main). Every 'portal:' file:line is relative to its root.",
+   "core = umo-pos-service origin/main a31d158 (read with git archive/git show; the local checkout is not used). 'core:' paths are relative to src/main/java/com/umopos/ unless they start with src/.",
+   "app = umo-bars-portal on feature/inventory (M0-M3 merged, d9b57e6). 'app:' paths are relative to lib/.",
+   "Canvas 4 = design/umo-canvas4/project (Specs.dc.html, Products, ProductForm, OpeningStock, Categories, PortionSizes, Movements, StockCount, Removal boards). Decisions = design/memory/umo-bars-portal-decisions.md (latest statement wins), api-only = design/memory/umo-bars-portal-api-only.md."
+  ],
+  "scope": "Every call the Products side of M4 makes (list, chips, filters, details, create/edit for stock items (fixed, variable, portion), made-to-order and promotions, the for-sale switch, delete, opening stock, categories, portion sizes, the base unit) and every call the four stock movement lists make (stock adjustments by count, damages, thefts and losses, samples and gifts: list, details, bulk create, delete), plus the pickers they share (/core/product/selection, /selection/combo-items), the pending-adjustment approve/reject calls the API has but the portal never makes, and the scopes per route. Purchases, purchase drafts, suppliers and supplier returns are another contract. Shared calls already in design/m2/contract.json (businessDay, outOfStockAlerts, routeScopes, verifyPasscode) and design/m3/contract.json (conventions, products/productCategories lookups) are referenced, not repeated."
+ },
+ "conventions": [
+  "Gateway, headers (Authorization, Accept-Language), success envelope {message, data, count?, pagination?, metadata?}, error body {status, error, message} and the pagination object are as in design/m2/contract.json and design/m3/contract.json. None of the M4 product or stock lists sends metadata, so there are no list totals (api-only rule).",
+  "core serialises with default-property-inclusion NON_NULL (core: src/main/resources/application.yml:35): a null field is OMITTED. Primitive booleans (ProductCategoryResponse.otherIncome, ProductUnitResponse.systemGenerated) are always present; Boolean objects (isForSale, hasVariants, hasOpeningStock, canBeSold, emptyWeightEstimated, isAddition) are omitted when null.",
+  "Two time formats. Fields with @JsonSerialize(TimezoneUtils.DateTimeSerializer) are 'yyyy-MM-dd HH:mm:ss' wall-clock in the caller's JWT timezone (ProductResponse.createdOn, ProductVariantResponse.createdOn, ProductComboResponse.createdOn, ProductCategoryResponse.createdOn, PortionSizeResponse.createdOn, ProductUnitResponse.createdOn, OpeningStockResponse.createdOn). Plain Instants without it are ISO-8601 UTC strings (write-dates-as-timestamps false, time-zone UTC; core: src/main/resources/application.yml:34-39): ProductResponse.lastTransactionDate, StockAdjustmentResponse.approvedOn / rejectedOn. Plain dates are 'yyyy-MM-dd' (StockAdjustmentRequest/Response.date).",
+  "Quantities are BigDecimal JSON numbers with up to 6 decimals (stock columns are scale 6: core: product/core/Product.java:94-96, common/utils/QuantityUtils.java:6-7); a portion-priced bottle holds fractional stock such as 1.538000. Money is scale 2 on the columns but request echoes can carry more (see openingStockStandard). Parse every number as num.",
+  "Ids are UUID strings. Product and variant `code` is the scannable value (13 random digits when left blank: core: product/core/service/ProductService.java:579-591). `barcode` and `qrcode` are NOT codes: they are URLs of generated PNG images uploaded to storage (core: common/service/ImageGenerationService.java:34-58, 60-80). Never match a scan against `barcode`.",
+  "No server-side permission checks: core has no @PreAuthorize/hasAuthority/hasRole anywhere (git grep on origin/main finds none). READ/CREATE/UPDATE/DELETE/VIEW_ACTIVITY_LOGS on the inventory routes are enforced only by the client (portal: proxy.ts:30-47 for READ on the page via lib/permissions/path-translations.ts; components/ui/button.tsx and components/global/Authorizer.tsx for actions). The app hides what the scopes deny (see permissions).",
+  "Every list and detail is limited to the user's active businesses (core: common/service/BusinessService.java getActiveBusinessIds); writes use the active business. No X-Business-Id header. Every M4 provider watches activeBusinessIdProvider (app: core/session/active_business.dart).",
+  "page is 1-based. Lists with defaultValue page=1/size=10 (/core/product, /core/stock-adjustment/{kind}) 500 on page or size < 1 ('Page index must not be less than zero' / 'Page size must not be less than one'). /core/product-category and /core/product-unit return EVERY row, unpaged, when page or size is missing. /core/product/selection, /selection/combo-items and /core/configuration/portion-sizes are never paged.",
+  "Paged lists sort createdOn DESC (core: common/utils/PaginationUtils.java:13-15). Unpaged /core/product-category sorts createdOn ASC, then name (core: product/category/ProductCategoryRepository.java:66-80): the same categories come in opposite orders paged and unpaged.",
+  "Errors: an ApiException carries its own status and message; a @Valid failure is 400 with the FIRST binding error's message only (core: common/exception/GlobalExceptionHandler.java:27-30, 44-46), and with several violations which one comes first is not fixed (Hibernate Validator returns a Set). Everything else (bad UUID or enum in a query, a null id reaching a repository, HandlerMethodValidationException from a @Valid List body) is a 500 carrying the Java message. Messages are English; core ignores Accept-Language.",
+  "Search strings go through Dio queryParameters (encoded), trimmed, 300 ms after typing stops (M3 rule). Product searches match name or code only (core: product/core/ProductRepository.java:21-23); stock movement searches match the PRODUCT name or the description only (core: stock/adjustment/StockAdjustmentRepository.java:32)."
+ ],
+ "endpoints": [
+  {
+   "id": "productsList",
+   "use": "Products list: rows, search, quick chips' lists, filter sheet, infinite scroll (Canvas 4 Products).",
+   "method": "GET",
+   "path": "/core/product",
+   "query": {
+    "page": "1-based, default 1.",
+    "size": "default 10. The portal sends its DataTable page size (10); Canvas 4 loads 20 per page.",
+    "search": "optional; case-insensitive contains on product name OR product code (core: product/core/ProductRepository.java:21-23). Not variant names, not variant codes, not barcodes (those are image URLs). Blank is ignored.",
+    "category": "optional category NAME (not id), exact case-insensitive match on the product's category name (ProductRepository.java:24). The portal's options are GET /core/product-category names (portal: app/(dashboard)/inventory/products/page.tsx:231, 236-240; utils/listFilters.ts:50-62).",
+    "stockCapacity": "optional 'OUT_OF_STOCK' | 'LOW_STOCK' (enum core: product/core/Product.java:159-161). OUT_OF_STOCK = product.stockQuantity <= 0; LOW_STOCK = 0 < stockQuantity < 10 (ProductRepository.java:28). The threshold 10 is hard-coded; alertQuantity is never used. Any other value is a 500 (enum conversion).",
+    "isAvailableForSale": "optional true|false on product.isForSale (ProductRepository.java:27).",
+    "missingOpeningStock": "optional true|false. When SET (either value) only STANDARD products are returned (ProductRepository.java:29, openingStockTypes = [STANDARD] at core: product/core/service/ProductService.java:221). true: product.hasOpeningStock = false OR any non-deleted variant with hasOpeningStock = false (ProductRepository.java:30). false: product.hasOpeningStock = true AND no variant missing it (ProductRepository.java:31).",
+    "type": "optional 'STANDARD' | 'SERVICE' | 'COMBO' (ProductRepository.java:26). The portal never sends it and offers no type filter; api-only says no Type filter on the canvas. It may still be sent silently to fix the Out of stock chip (see openQuestions).",
+    "startDate / endDate": "optional 'yyyy-MM-dd' on product.createdOn, from the start of startDate to the end of endDate in the caller's timezone (core: product/core/ProductController.java:91-92; common/utils/TimezoneUtils.java:79-85). BOTH are needed: with only one, no date filter applies (ProductRepository.java:20). The portal's 'start and end date' filter (products/page.tsx:257-261); Canvas 4 leaves it out.",
+    "brand": "optional brand name; the portal never sends it (no brands in the bars portal).",
+    "rules": [
+     "Order: createdOn DESC (newest product first), the only order (PaginationUtils.java:14). De-duplicate by id when appending pages.",
+     "Products of every type come back in one list: STANDARD (stock items), SERVICE (made to order) and COMBO (promotions).",
+     "No active business: an empty page (ProductService.java:214-218)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored by core)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Products retrieved successfully', data: Product[], count: <rows on this page>, pagination} (core: product/core/ProductController.java:76-106). No metadata.",
+    "fields": {
+     "id": "uuid, always.",
+     "name": "string, always.",
+     "code": "string, always (product codes are unique per business, case-insensitive: ProductService.java:571-577).",
+     "barcode / qrcode": "image URLs (PNG in storage), always. Not scannable values.",
+     "image": "string URL, omitted when none (the bars portal never sets one).",
+     "category": "category NAME, always for live products. categoryId: uuid.",
+     "brand / taxType / description / guaranteePeriod / guaranteeDuration / guaranteeTerms / serialNumber": "omitted when null. Only description is ever set from the bars portal.",
+     "type": "'STANDARD' | 'SERVICE' | 'COMBO', always.",
+     "unitCost": "number. OMITTED for SERVICE, COMBO and STANDARD with independent variants (hideUnitCost: core: product/core/dto/ProductResponse.java:80, 96). For a fixed stock item and a portion-priced product it is the product's cost per unit (bottle), 0 when never set (no opening stock yet). Variable products carry cost per variant instead.",
+     "unitPrice": "number. OMITTED for STANDARD with variants (fixed price only; ProductResponse.java:97). For SERVICE with variants the product's own unitPrice is null after the switch to variants (ProductService.java:523-525), so it is also omitted. COMBO: the promotion price.",
+     "stockQuantity": "number, OMITTED for SERVICE and COMBO (ProductResponse.java:79, 98). STANDARD fixed or portion: the product's own stock in its unit, fractional for portion products (open bottle). STANDARD variable: the SUM of its independent variants' stock (core: product/core/service/ProductService.java:1085-1096; product/variant/ProductVariantService.java:290-298). Can be negative only if stock was driven below 0 elsewhere; filters treat <= 0 as out.",
+     "productUnit": "the unit's SHORT name, e.g. 'pc' (ProductResponse.java:99). Omitted for COMBO (no unit). SERVICE products have no unit either (createServiceProduct never sets one), so omitted.",
+     "containerSizeMl / fullWeightG": "numbers, omitted when not set and for SERVICE/COMBO (ProductResponse.java:100-101).",
+     "emptyWeightG": "number: as entered, or ESTIMATED as fullWeightG - containerSizeMl x 0.95 (floored at 0) when it was left out and both others exist (core: product/core/measure/ContainerMeasure.java:17, 27-38). Omitted when unknown.",
+     "emptyWeightEstimated": "true when emptyWeightG above is the estimate (ContainerMeasure.java:22-24). The portal's edit form leaves the empty field blank in that case (portal: components/forms/shop/AddProductForm.tsx:1591-1597).",
+     "liquidWeightG": "fullWeightG - emptyWeightG when > 0, else omitted (ContainerMeasure.java:41-48). Present = open bottles can be counted by weight.",
+     "lastTransactionDate": "ISO-8601 UTC instant, omitted when none. Not shown by the portal.",
+     "isForSale": "boolean, always (default true).",
+     "isFavorite": "boolean, always (POS ordering; not used by the portal).",
+     "hasOpeningStock": "boolean, only for STANDARD WITHOUT variants (hideHasOpeningStock: ProductResponse.java:81, 112). Omitted for SERVICE, COMBO and every STANDARD product with variants (variable and portion): read variants[].hasOpeningStock instead.",
+     "hasVariants": "boolean for STANDARD and SERVICE, omitted for COMBO (ProductResponse.java:113).",
+     "canBeSold": "COMBO only: true when every item is a SERVICE or has at least its combo quantity in stock (ProductResponse.java:114, 132-149). Omitted for other types.",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' caller-zone wall clock.",
+     "variants[]": "present only when hasVariants (ProductResponse.java:117-121); in no fixed order (no ORDER BY: core: product/variant/ProductVariantRepository.java:45-53). Each: {id, name, code, barcode (URL), qrcode (URL), unitCost (omitted for SERVICE and for portion variants: ProductVariantResponse.java:50), unitPrice, stockQuantity (omitted for SERVICE; for a portion variant it is FLOOR(parent stock / conversionQuantity): how many of that portion can still be sold, core: product/variant/ProductVariant.java:86-95), hasOpeningStock (omitted for SERVICE), stockControlType ('INDEPENDENT' | 'DERIVED_FROM_PARENT'), conversionQuantity (portion share of one container, e.g. 0.033333 for a 25 ml shot of a 750 ml bottle, 1 for the whole bottle; omitted for independent variants), portionSizeId (uuid of the portion size it follows, omitted when typed by hand or after that size was deleted), createdOn} (core: product/variant/dto/ProductVariantResponse.java:21-59).",
+     "combos[]": "COMBO only (ProductResponse.java:123-127). Each: {id, name (the VARIANT's name for a variant item, else the product's), code, productId, productVariantId (omitted for simple items), quantity (scale 2), stockQuantity (the item's effective stock; for a SERVICE item 0 because services keep stock 0), unit (short name, omitted for services), unitPrice (variant item: the variant's CURRENT price; simple item: the price stored on the combo row), totalPrice (quantity x stored unit price, a generated column), type, isForSale (of the item product), createdOn} (core: product/combo/dto/ProductComboResponse.java:38-79)."
+    },
+    "portalReads": [
+     "Product column: name, an info tooltip listing promotion items 'qty unit - name' (unit falls back to 'pc'), a 'not for sale' badge when isForSale === false, a 'missing opening stock' badge (STANDARD without variants: !hasOpeningStock; with variants: any variant !hasOpeningStock, listed in a tooltip) (portal: app/(dashboard)/inventory/products/page.tsx:55-120, 330-406).",
+     "Category column: category (name).",
+     "Unit cost: '-' for SERVICE; a per-variant tooltip for variable products; unitCost otherwise (page.tsx:411-463).",
+     "Unit price: per-variant tooltip when hasVariants, else unitPrice (page.tsx:464-510).",
+     "Stock quantity: '-' for SERVICE; for COMBO an info tooltip with each item's stock or Available/Not available for service items; for portion products formatStockForChecking ('3 pc + 723 g'); else 'qty unit'. Badges: 'out of stock' when stockQuantity === 0 (strict, negatives get no badge), 'low stock' when 0 < q < 10; per-variant badges in the tooltip ('Can still be sold as' header for portions) (page.tsx:511-708).",
+     "Row menu: view details, edit, set opening stock (needsOpeningStock: STANDARD only; variants any missing, else !hasOpeningStock: page.tsx:122-136), make available / mark as not for sale, delete (DELETE scope) (page.tsx:709-811)."
+    ]
+   },
+   "errors": [
+    "401 (expired token: refresh and replay, app core/api).",
+    "500 for page/size < 1, a bad stockCapacity/type value or a malformed date."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/page.tsx:816-833 (DataTable baseUrl '/core/product', enablePagination, enableSearch, filters 233-263: category select, stockCapacity select from /core/lookup/stock-capacity ids, isAvailableForSale boolean, missingOpeningStock boolean, dateRange).",
+    "portal: components/table/data-table.tsx:179-289 builds the query: page, size, search (unencoded), each applied filter as key=value, booleans as 'true'/'false', dateRange as startDate/endDate 'YYYY-MM-DD'."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:76-106",
+    "core: product/core/service/ProductService.java:204-230, 321-376",
+    "core: product/core/ProductRepository.java:19-48",
+    "core: product/core/dto/ProductResponse.java:26-130"
+   ],
+   "permission": "READ on /inventory/products (portal proxy + Authorizer read at products/page.tsx:814).",
+   "app": "MISSING. features/inventory/data: Product (+ ProductVariant, ComboItem) model with every field above nullable as described; ProductsRequest (ListParams + filters {category, stockCapacity, isAvailableForSale, missingOpeningStock}); PagedController<Product, ProductsQuery>. The existing core/lookups ProductOption/ProductsRequest (app: core/lookups/lookup_requests.dart:67-140, 216-232) only carry picker fields and stay for the Closed-sales filter."
+  },
+  {
+   "id": "productsCount",
+   "use": "Products quick chips' live counts (All · Low stock · Out of stock · Not for sale · No opening stock) and the filter sheet's 'Show N products'.",
+   "method": "GET",
+   "path": "/core/product",
+   "query": {
+    "page": "1",
+    "size": "1",
+    "search / category / isAvailableForSale": "the list's current search and filter-sheet values.",
+    "chip": "All: nothing more. Low stock: stockCapacity=LOW_STOCK. Out of stock: stockCapacity=OUT_OF_STOCK (see openQuestions: add missingOpeningStock=false so services, promotions and products without opening stock are not counted). Not for sale: isAvailableForSale=false. No opening stock: missingOpeningStock=true."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "fields": {
+     "pagination.totalElements": "the count."
+    }
+   },
+   "errors": [
+    "As productsList."
+   ],
+   "portalCalls": [
+    "Not on the portal (no counts); same query as the list's first page."
+   ],
+   "server": [
+    "As productsList."
+   ],
+   "permission": "READ on /inventory/products.",
+   "app": "EXISTS as a shape: core/api/count.dart CountRequest('/core/product', params) (5 calls per search/filter change, debounced with the search). The Not for sale chip and the filter sheet's 'Available for sale' both write isAvailableForSale: one key, so the chip and the sheet value must not both be sent (clientRules: 'Product quick chips -> query')."
+  },
+  {
+   "id": "stockCapacityLookup",
+   "use": "The portal's Stock capacity filter options. The app can hard-code the two values; listed so the labels match.",
+   "method": "GET",
+   "path": "/core/lookup/stock-capacity",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock capacities fetched successfully', data: [{id: 'OUT_OF_STOCK', name: 'Out Of Stock'}, {id: 'LOW_STOCK', name: 'Low Stock'}], count: 2} (core: lookup/LookupController.java:96-103; lookup/enums/Enum.java:30-32). Not paged."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/page.tsx:228-230, 242-247 (value = id)."
+   ],
+   "server": [
+    "core: lookup/LookupController.java:96-103"
+   ],
+   "permission": "None.",
+   "app": "NOT NEEDED: Canvas 4 uses fixed chips (Low stock, Out of stock) mapped to the two ids."
+  },
+  {
+   "id": "productDetail",
+   "use": "Product details screen; edit form prefill; opening stock screen; the variant step of a stock count, damage, loss or gift (fresh stock per variant).",
+   "method": "GET",
+   "path": "/core/product/{id}",
+   "query": {
+    "onlyVariantsWithOpeningStock": "optional boolean, default false. true drops STANDARD variants with hasOpeningStock false (core: product/core/service/ProductService.java:416-436). The purchase form sends it (portal: utils/product.ts:3-8); products, opening stock and stock movement forms do not."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product retrieved successfully', data: Product} (core: product/core/ProductController.java:205-211).",
+    "fields": "Same Product as productsList, with variants (when hasVariants) and combos (COMBO) always loaded. Not returned although the portal's details page reads them: alertQuantity, saleUnit, purchaseUnit (portal: app/(dashboard)/inventory/products/details/[id]/page.tsx renders them only when present, so never).",
+    "portalReads": "Details page: name, type (ProductTypeTag), category ('Shows on POS under'), taxType, description, unitCost, unitPrice, productUnit, stockQuantity (formatStockForChecking for portion products, formatQuantity otherwise), isForSale Yes/No; Product Variants table: name, unitCost, unitPrice; Promotion Items table: name, quantity (portal: app/(dashboard)/inventory/products/details/[id]/page.tsx:85, 165-480)."
+   },
+   "errors": [
+    "404 'Product with identifier <id> does not exist in our system' (deleted or unknown; core: product/core/service/ProductService.java:404-407).",
+    "403 \"You don't have access to this record\" for another business's product (ProductService.java:409-411).",
+    "500 for a malformed id."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/details/[id]/page.tsx:85",
+    "portal: components/forms/shop/AddProductForm.tsx:471-472 (edit prefill), 745-754 (combo item variants)",
+    "portal: app/(dashboard)/inventory/products/[id]/opening-stock/page.tsx (SWR on /core/product/{id}, forced revalidate so stock flags are fresh)",
+    "portal: components/forms/shop/stock-adjustment/AddStockAdjustmentBulkForm.tsx:74-82, 220-272 and AddStockCountForm.tsx:96-103, 320-409 (variant step)"
+   ],
+   "server": [
+    "core: product/core/ProductController.java:205-211",
+    "core: product/core/service/ProductService.java:404-436"
+   ],
+   "permission": "READ on /inventory/products (details/:id translates to /inventory/products: portal: lib/permissions/path-translations.ts:65). The stock movement forms read it under their own route's CREATE.",
+   "app": "MISSING: ProductRequest(id, {onlyVariantsWithOpeningStock}); productProvider(id) autoDispose family, invalidated after every product, opening stock and stock movement write. 'Can still be sold as' = variants[].stockQuantity of the portion variants (already the floor the portal computes in utils/container-count.ts:240-262)."
+  },
+  {
+   "id": "productCreateStandard",
+   "use": "New product under a STANDARD category (Canvas 4 'Stock item'): fixed price, variable pricing or portion pricing.",
+   "method": "POST",
+   "path": "/core/product/standard",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required: @NotBlank 'Product name is required' (core: product/core/dto/StandardProductRequest.java:20-21). Not trimmed by the server; not unique.",
+    "categoryId": "uuid, required by the service: missing -> 400 'Product category ID is required' (core: product/core/service/ProductService.java:878-880). Must be a STANDARD (or untyped legacy) product category of the active business.",
+    "productUnitId": "uuid, required on POST AND PUT: @NotNull 'Product unit is required' (StandardProductRequest.java:36-37). The portal never shows a unit picker: it sends the FIRST of GET /core/product-unit/base (normally Piece 'pc'), and on edit the base unit whose shortName equals product.productUnit (portal: components/forms/shop/AddProductForm.tsx:548, 1390-1399, 1446-1450, 1534-1553). See baseUnits.",
+    "unitPrice": "number > 0 (@DecimalMin 0 exclusive 'Product price must be greater than 0'). Fixed price only: send unitPrice XOR variants (@ValidPricing 'Provide either a unit price or a list of price variants, not both', also returned when NEITHER is sent: core: common/annotation/ValidPricing.java:29, 41-47).",
+    "variants": "array, variable or portion pricing only. Each VariantItemRequest {id? (existing variant on PUT), name (@NotBlank 'Name is required'), unitPrice (@NotNull 'Unit price is required', > 0 'Unit price must be greater than 0'), stockControlType? ('DERIVED_FROM_PARENT' for portions; default INDEPENDENT), conversionQuantity? (> 0 'Conversion quantity must be greater than 0'), portionSizeId?, code?, image?} (core: product/variant/dto/VariantItemRequest.java:15-34). Rules (ValidPricing.java:56-106): no duplicate codes ('Duplicate price variant code: X') or ids; if ANY variant is a portion (DERIVED or has portionSizeId) ALL must be ('All variants must use portion pricing when any variant does'); a portion without portionSizeId needs conversionQuantity > 0 ('Conversion quantity is required and must be greater than 0 for portion-priced variants'). The portal sends variable rows as {id?, name, unitPrice} and portion rows as {id?, name, unitPrice, stockControlType: 'DERIVED_FROM_PARENT', portionSizeId?, conversionQuantity: 1 / portionsPerUnit} (portal: AddProductForm.tsx:1175-1209). With portionSizeId the server REPLACES conversionQuantity with the size's share and forces DERIVED (core: product/core/service/ProductService.java:851-863).",
+    "containerSizeMl": "number > 0, at most 2 decimals ('Container size must be greater than 0' / 'Container size can have at most 2 decimals'). Portion pricing only on the portal (bottle size chips 350/500/700/750/1000 ml or typed). Needed when a portion follows a FIXED (ml) portion size.",
+    "fullWeightG": "number > 0, 2 decimals ('Full weight must be greater than 0' / 'Full weight can have at most 2 decimals').",
+    "emptyWeightG": "number >= 0, 2 decimals ('Empty weight must be zero or greater'). Must be below fullWeightG: 400 'An empty <name> must weigh less than a full one' (core: product/core/service/ProductService.java:868-874). The portal also refuses an empty weight without a full one on the phone ('Add the weight of a full bottle too.': AddProductForm.tsx:1166-1169).",
+    "isForSale": "boolean; null or missing -> true on POST AND on PUT (ProductService.java:107, 1000). Always send it on PUT or a not-for-sale product becomes for sale again.",
+    "description": "string, optional; PUT REPLACES it (null clears).",
+    "alertQuantity": "number, optional; never sent by the portal (default 0, PUT keeps the old value when null: ProductService.java:994). Never returned.",
+    "code / image / brandId / guaranteePeriod / guaranteeDurationId / guaranteeTerms / serialNumber": "the portal deletes these before sending (AddProductForm.tsx:1150-1157). On PUT the server REPLACES image, brand, guarantee and serial number with what is sent (null clears: ProductService.java:986-1001, 703-709, 727-733), which is harmless in the bars portal because none is ever set. A blank code keeps the current code on PUT (ProductService.java:979-984) and is generated on POST."
+   },
+   "examples": {
+    "fixed": {
+     "name": "Primus 72 cl",
+     "categoryId": "<STANDARD category id>",
+     "productUnitId": "<pc unit id>",
+     "unitPrice": 1500,
+     "isForSale": true,
+     "description": ""
+    },
+    "variable": {
+     "name": "Heineken 33 cl",
+     "categoryId": "<id>",
+     "productUnitId": "<pc unit id>",
+     "isForSale": true,
+     "variants": [
+      {
+       "name": "Bottle",
+       "unitPrice": 1800
+      },
+      {
+       "name": "Six-pack",
+       "unitPrice": 10000
+      }
+     ]
+    },
+    "portion": {
+     "name": "Red Label 75 cl",
+     "categoryId": "<id>",
+     "productUnitId": "<pc unit id>",
+     "isForSale": true,
+     "containerSizeMl": 750,
+     "fullWeightG": 1240,
+     "emptyWeightG": null,
+     "variants": [
+      {
+       "name": "Shot",
+       "unitPrice": 1500,
+       "stockControlType": "DERIVED_FROM_PARENT",
+       "portionSizeId": "<Shot id>",
+       "conversionQuantity": 0.0333333333
+      },
+      {
+       "name": "Quarter",
+       "unitPrice": 9000,
+       "stockControlType": "DERIVED_FROM_PARENT",
+       "portionSizeId": "<Quarter id>",
+       "conversionQuantity": 0.25
+      },
+      {
+       "name": "Full bottle",
+       "unitPrice": 32000,
+       "stockControlType": "DERIVED_FROM_PARENT",
+       "portionSizeId": "<Full bottle id>",
+       "conversionQuantity": 1
+      }
+     ]
+    }
+   },
+   "response": {
+    "envelope": "{message: 'Standard product created successfully', data: Product} (core: product/core/ProductController.java:50-57).",
+    "fields": "INCOMPLETE: built with ProductResponse.of(product) WITHOUT variants or combos (ProductResponse.java:68-70), so variants[] is missing, unitCost is hidden for a portion product (isPortionPriced reads as false) and hasOpeningStock is hidden. Use data.id only, then GET /core/product/{id}. The new product has stockQuantity 0 and hasOpeningStock false."
+   },
+   "errors": [
+    "400 (@Valid, first message only): 'Product name is required', 'Product unit is required', 'Product price must be greater than 0', 'Provide either a unit price or a list of price variants, not both', 'Name is required' / 'Unit price is required' / 'Unit price must be greater than 0' (a variant), 'All variants must use portion pricing when any variant does', 'Conversion quantity is required and must be greater than 0 for portion-priced variants', 'Duplicate price variant code: <code>', the container/weight messages above.",
+    "400 'An empty <name> must weigh less than a full one' (ProductService.java:868-874).",
+    "400 'Product category ID is required' (ProductService.java:878-880).",
+    "404 'Product category with identifier <id> does not exist' (ProductService.java:882-885). 404 'Product unit with identifier <id> does not exist' (ProductService.java:664-668).",
+    "403 \"You don't have access to the specified business\" (ProductService.java:620-622, 887-890).",
+    "400 \"'<category>' records other income and cannot hold products\" (ProductService.java:892-895).",
+    "400 \"'<category>' holds made-to-order products, so a stock item cannot be put in it\" (requireCategoryFits: ProductService.java:968-977).",
+    "400 'The specified product unit does not belong to the specified business' (ProductService.java:670-673).",
+    "409 \"Product code '<code>' is already taken in this business\" (ProductService.java:571-577; only with a typed code, which the app never sends; also for a typed variant code).",
+    "Portion sizes (ProductService.java:853-863 -> configuration/portion_size/PortionSizeService.java:156-184): 400 'Only stock items can be sold in portions'; 404 'Portion size with identifier <id> does not exist in our system'; 400 'Set how <portion> divides the container first'; 400 'Set the size of <portion> in Portion sizes before using it on a product'; 400 'Enter the container size of <product> to use <portion> on it'; 400 '<portion> (<ml> ml) is bigger than <product> (<ml> ml)'."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:553-559 (useAddData '/core/product/standard'), 1148-1237 (payload), 1239-1275 (dispatch by tab), 1277-1343 (success: toast 'product created successfully!' then the opening stock prompt for every new stock item, 1324-1340, 2631-2671: 'set opening stock for this product?' with 'set opening stock' / 'do it later').",
+    "Category tabs on create: every product category from GET /core/product-category (PRODUCT kind, unpaged) plus a Promotions tab; the tab's category decides the type (STANDARD -> stock item 'bar', SERVICE -> made to order 'kitchen') (AddProductForm.tsx:514-546, 1116-1135; components/forms/shop/ProductTypeAndCategory.tsx:54-64, 314-360). No categories: 'Every product goes in a category. Create your first category to start adding products.' + manage categories (AddProductForm.tsx:1756-1771).",
+    "Client checks before sending: name 'name is required'; categoryId 'Choose where it shows on the POS'; pricing structure 'pricing structure is required'; unit price 'unit price is required' / 'unit price must be greater than 0'; variants 'variant name is required', 'portion name is required', 'number of portions is required', 'number of portions must be at least 1', 'at least one variant is required'; product unit 'product unit is required'; weights 'The empty bottle must weigh less than the full bottle.' (AddProductForm.tsx:52-185, 1159-1169)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:50-57",
+    "core: product/core/service/ProductService.java:68-117, 615-645, 735-753, 837-877, 876-900",
+    "core: common/annotation/ValidPricing.java:28-107"
+   ],
+   "permission": "CREATE on /inventory/products (New product button: portal: app/(dashboard)/inventory/products/page.tsx:971; the /inventory/products/new page itself only needs READ). Hub quick action 'New product' uses the same gate.",
+   "app": "MISSING: CreateStandardProductRequest(body). Send portion variants with portionSizeId when the row follows a portion size and with conversionQuantity = 1 / portionsPerUnit otherwise (the server ignores conversionQuantity when portionSizeId is set). Then GET the product and offer the opening stock prompt (Canvas 4 FormOpeningPrompt)."
+  },
+  {
+   "id": "productCreateService",
+   "use": "New product under a SERVICE category (Canvas 4 'Made to order'): fixed price or variable pricing; never portions, never stock.",
+   "method": "POST",
+   "path": "/core/product/service",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required ('Product name is required').",
+    "categoryId": "uuid of a SERVICE (or untyped legacy) product category; required by the service as for standard.",
+    "unitPrice": "number > 0, fixed price only (XOR variants, @ValidPricing as for standard: core: product/core/dto/ServiceProductRequest.java:17, 33-34).",
+    "variants": "array of {id?, name, unitPrice} only (the portal strips everything else for kitchen products: portal: components/forms/shop/AddProductForm.tsx:1179-1185). No stockControlType/portions: a portion variant on a service -> 400 'Only stock items can be sold in portions' when portionSizeId is sent.",
+    "isForSale": "boolean; null -> true on POST and PUT.",
+    "description": "optional.",
+    "no productUnitId": "services have no unit and no stock; the service never reads one."
+   },
+   "response": {
+    "envelope": "{message: 'Service product created successfully', data: Product} (core: product/core/ProductController.java:67-74).",
+    "fields": "Incomplete like productCreateStandard (no variants). The product is born with hasOpeningStock true and stock 0 (core: product/core/service/ProductService.java:177-193)."
+   },
+   "errors": [
+    "400 'Product name is required', 'Product price must be greater than 0', 'Provide either a unit price or a list of price variants, not both', variant field messages.",
+    "400/403/404 category messages as productCreateStandard; 400 \"'<category>' holds stock items, so a made-to-order product cannot be put in it\" (ProductService.java:968-977)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:561-567, 1258-1266; no opening stock prompt for services (shouldPromptOpeningStock only for 'bar', 1324-1330).",
+    "Kitchen pricing structures: Fixed or Variable only (AddProductForm.tsx:234-236); client messages 'price is required', 'price must be greater than 0', 'variant name is required'."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:67-74",
+    "core: product/core/service/ProductService.java:160-202"
+   ],
+   "permission": "CREATE on /inventory/products.",
+   "app": "MISSING: CreateServiceProductRequest(body)."
+  },
+  {
+   "id": "productCreateCombo",
+   "use": "New promotion (the Promotions tab; Canvas 4 'Promotion'): a price for several products sold together.",
+   "method": "POST",
+   "path": "/core/product/combo",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required ('Product name is required': core: product/core/dto/ComboProductRequest.java:17-18).",
+    "categoryId": "uuid of ANY product category (a promotion can sit in a STANDARD or SERVICE category: requireCategoryFits skips COMBO; core: product/core/service/ProductService.java:968-972). Other-income categories are refused. It decides where the promotion shows on the POS ('Shows on POS under').",
+    "unitPrice": "number, required: @NotNull 'Product price is required', > 0 'Product price must be greater than 0' (ComboProductRequest.java:28-30). The portal requires at least 1 ('unit price must be greater than 0').",
+    "combos": "array, required non-empty: @NotEmpty 'Combos are required for combo products' (ComboProductRequest.java:34-36). Each ProductComboRequest {id? (ignored by the portal), productId (@NotNull 'Product ID is required'), productVariantId? (for a product with variants), quantity (@NotNull 'Quantity is required', > 0 'Quantity must be greater than 0'; stored with 2 decimals), unitPrice (@NotNull 'Unit price is required', > 0 'Unit price must be greater than 0')} (core: product/combo/dto/ProductComboRequest.java:14-27). The portal sends {productId, quantity, unitPrice, productVariantId?} with unitPrice = the item's unitCost || unitPrice for a simple product and the variant's unitPrice for a variant (portal: components/forms/shop/AddProductForm.tsx:886-905, 936-970, 1210-1234).",
+    "alertQuantity": "optional, never sent.",
+    "isForSale": "boolean; null -> true.",
+    "description": "optional."
+   },
+   "response": {
+    "envelope": "{message: 'Combo product created successfully', data: Product} (core: product/core/ProductController.java:59-65).",
+    "fields": "Incomplete (no combos, canBeSold false because combos were not loaded). Re-read with GET /core/product/{id}. Promotions are born with hasOpeningStock true (ProductService.java:149) and keep stock 0."
+   },
+   "errors": [
+    "400 'Product name is required', 'Product price is required', 'Product price must be greater than 0', 'Combos are required for combo products', item messages (first one only).",
+    "400 'A combo component cannot itself be a combo product' (core: product/combo/ProductComboService.java:148-152).",
+    "404 'Product with identifier <id> does not exist in our system' / 403 \"You don't have access to this product\" for an item (ProductComboService.java:154-164).",
+    "404 'Product variant with identifier <id> does not exist in our system' / 400 'Product variant does not belong to the specified product' (ProductComboService.java:135-146, 166-177).",
+    "400/403/404 category messages as productCreateStandard (no category-type error for promotions).",
+    "No stock check on the server: a promotion can be saved with items out of stock; it is then canBeSold false."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:569-575, 1258-1272.",
+    "Item picker = GET /core/product/selection/combo-items (comboItemSelection); out-of-stock stock items and not-for-sale services are disabled; a product with variants opens a variant picker; quantity is capped at the item's stock (AddProductForm.tsx:812-1020, 1452-1521). Client messages: 'product id is required', 'quantity must be greater than 0' (min 1), 'unit price must be greater than 0' (min 1), 'at least one combo item is required', 'This product is out of stock', 'not available', 'This product has no variants available' (AddProductForm.tsx:187-224, 827-891)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:59-65",
+    "core: product/core/service/ProductService.java:119-158, 755-757",
+    "core: product/combo/ProductComboService.java:31-79, 135-177"
+   ],
+   "permission": "CREATE on /inventory/products.",
+   "app": "MISSING: CreateComboProductRequest(body). Canvas 4 FormPromotion: items start at 1 with a stepper."
+  },
+  {
+   "id": "productUpdateStandard",
+   "use": "Edit a stock item (fixed, variable or portion), including a switch between pricing structures.",
+   "method": "PUT",
+   "path": "/core/product/{id}/standard",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "Same StandardProductRequest as productCreateStandard (productUnitId still @NotNull). Existing variants are sent WITH their id to keep them (and their stock); a variant left out is DELETED, a variant without id is created (core: product/core/service/ProductService.java:759-804). Send isForSale and description every time (replaced).",
+   "response": {
+    "envelope": "{message: 'Standard product updated successfully', data: Product} (core: product/core/ProductController.java:213-220).",
+    "fields": "Incomplete as on create; re-read GET /core/product/{id}."
+   },
+   "rules": [
+    "categoryId omitted or unchanged keeps the category; a new one must be of the product's own type (ProductService.java:953-962): the portal's edit only offers same-type categories (portal: components/forms/shop/AddProductForm.tsx:1427-1436).",
+    "Fixed -> variable/portion: unitPrice becomes null, hasOpeningStock false, and the product's stock is OVERWRITTEN with the sum of the new variants (0) for variable pricing (ProductService.java:451-466, 800-803, 1085-1096). Portion keeps the product's stock (derived variants: updateProductStockFromVariants returns early, 1086-1089). Either way opening stock must be set again; nothing records the stock that vanished.",
+    "Variable -> fixed: every variant is deleted, hasOpeningStock false, the product keeps the old variant sum as its stock (ProductService.java:456-458, 465).",
+    "A kept variant whose stockControlType changes (independent <-> portion) is reset: its stock 0 and hasOpeningStock false, and the product's hasOpeningStock false (core: product/variant/ProductVariantService.java:184-210).",
+    "Changing containerSizeMl does NOT recompute portions that follow a FIXED portion size unless those variants are sent again (they are: the portal resends every row, and portionSizeId makes the server work the share out again).",
+    "The portal then asks for opening stock again when: a new variable variant was added ('set opening stock for new variants?'), variable -> fixed, or a switch into/out of portion pricing (AddProductForm.tsx:1307-1340)."
+   ],
+   "errors": [
+    "400 'Product is not a standard product' (ProductService.java:441-443).",
+    "403 \"You don't have access to this record\" (product of another business: ProductService.java:1055-1058).",
+    "404 / 403 product messages as productDetail.",
+    "Every productCreateStandard error; 400 \"'<category>' holds made-to-order products, so a stock item cannot be put in it\" only when the category changes.",
+    "409 \"Product variant with code '<code>' already exists in this business\" / \"Product variant with barcode '<url>' already exists\" (ProductVariantService.java:240-255; only with typed codes)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:577-588, 1240-1256, 1523-1708 (prefill: pricing structure detected as portion when any variant is DERIVED_FROM_PARENT, variable when it has variants, else fixed; portionsPerUnit = round(1 / conversionQuantity, 6); empty weight blank when emptyWeightEstimated).",
+    "Success: toast 'product updated successfully!' then the products list or the opening stock prompt (AddProductForm.tsx:1292-1343)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:213-220",
+    "core: product/core/service/ProductService.java:438-469, 759-804, 1009-1083"
+   ],
+   "permission": "Portal: NONE beyond READ (the Edit menu item has no gate: portal: app/(dashboard)/inventory/products/page.tsx:740-748). Canvas 4 ('Who sees what'): UPDATE on /inventory/products.",
+   "app": "MISSING: UpdateStandardProductRequest(id, body)."
+  },
+  {
+   "id": "productUpdateService",
+   "use": "Edit a made-to-order product.",
+   "method": "PUT",
+   "path": "/core/product/{id}/service",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "ServiceProductRequest as productCreateService. Variants kept by id, others deleted, new ones created (ProductService.java:529-533). Fixed -> variable nulls unitPrice (523-525).",
+   "response": {
+    "envelope": "{message: 'Service product updated successfully', data: Product} (core: product/core/ProductController.java:231-238). Incomplete; re-read."
+   },
+   "errors": [
+    "400 'Product is not a service product' (core: product/core/service/ProductService.java:492-494).",
+    "403 \"You don't have access to this record\" (ProductService.java:496-499).",
+    "400 'The specified category does not belong to the product's business' (ProductService.java:505-508).",
+    "productCreateService errors."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:590-600, 1246-1248."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:231-238",
+    "core: product/core/service/ProductService.java:489-536"
+   ],
+   "permission": "Portal: none beyond READ. Canvas 4: UPDATE on /inventory/products.",
+   "app": "MISSING: UpdateServiceProductRequest(id, body)."
+  },
+  {
+   "id": "productUpdateCombo",
+   "use": "Edit a promotion.",
+   "method": "PUT",
+   "path": "/core/product/{id}/combo",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "ComboProductRequest as productCreateCombo. The portal sends items WITHOUT their combo id, so every old item is deleted and the list is created again (core: product/core/service/ProductService.java:806-835; portal: components/forms/shop/AddProductForm.tsx:1678-1697).",
+   "response": {
+    "envelope": "{message: 'Combo product updated successfully', data: Product} (core: product/core/ProductController.java:222-229). Incomplete; re-read."
+   },
+   "errors": [
+    "400 'Product is not a combo product' (ProductService.java:474-476).",
+    "403 \"You don't have access to this record\" (ProductService.java:1055-1058).",
+    "productCreateCombo errors."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:602-612, 1249-1251."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:222-229",
+    "core: product/core/service/ProductService.java:471-487, 806-835"
+   ],
+   "permission": "Portal: none beyond READ. Canvas 4: UPDATE on /inventory/products.",
+   "app": "MISSING: UpdateComboProductRequest(id, body)."
+  },
+  {
+   "id": "productAvailability",
+   "use": "Mark as not for sale / Make available for sale (product details ⋯ menu, confirm sheet on Canvas 4).",
+   "method": "PATCH",
+   "path": "/core/product/{id}/availability-for-sale",
+   "query": {
+    "isForSale": "required boolean, 'true' | 'false'. Missing -> 400 \"Required request parameter 'isForSale' for method parameter type Boolean is not present\" (MissingServletRequestParameterException: core: common/exception/GlobalExceptionHandler.java:31-34)."
+   },
+   "headers": "Authorization",
+   "body": "none (the portal sends {}).",
+   "response": {
+    "envelope": "{message: 'Product availability for sale updated successfully', data: Product} (core: product/core/ProductController.java:240-247). Incomplete (no variants/combos); re-read."
+   },
+   "rules": [
+    "Works for every type. Not for sale removes the product from the POS (/core/product/for-sale) and from the out-of-stock alerts (they list for-sale products only, design/m2/contract.json outOfStockAlerts); it stays in /core/product/selection, so it can still be bought, counted or removed."
+   ],
+   "errors": [
+    "404 / 403 as productDetail."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/page.tsx:194-225 (API.patch with '?isForSale=<!current>', then revalidates every '/core/product…' SWR key; toast 'product availability updated successfully' or the server message), 764-788 (menu item, no permission gate, label 'make available for sale' / 'mark as not for sale')."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:240-247",
+    "core: product/core/service/ProductService.java:538-543"
+   ],
+   "permission": "Portal: none beyond READ. Canvas 4: UPDATE on /inventory/products (app-added gate).",
+   "app": "MISSING: SetProductForSaleRequest(id, isForSale). Invalidate the products list, its counts (Not for sale chip), the detail, and Home's out-of-stock alerts."
+  },
+  {
+   "id": "productDelete",
+   "use": "Delete product (details ⋯ menu), after the passcode.",
+   "method": "DELETE",
+   "path": "/core/product/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product deleted successfully'} (no data: core: product/core/ProductController.java:258-263; common/response/ApiResponse.java:25-27)."
+   },
+   "rules": [
+    "Soft delete. The product's variants and its own promotion items are soft-deleted too; its code gets a '_deleted_<epoch>' suffix so the code can be reused (core: product/core/Product.java:33; product/core/service/ProductService.java:552-560).",
+    "NO checks: a product with stock, with sales history or used as an item of another promotion is deleted anyway (that promotion keeps an item pointing at a deleted product). Nothing reverses its stock value in the books."
+   ],
+   "errors": [
+    "404 'Product with identifier <id> does not exist in our system' (already deleted).",
+    "403 \"You don't have access to this record\"."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/page.tsx:161-176 (useDeleteData; fires after the passcode modal sets isTruePassword), 264-273 (toast 'Product deleted successfully' or the server message), 789-804 (menu item inside Authorizer permission='delete')."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:258-263",
+    "core: product/core/service/ProductService.java:552-560"
+   ],
+   "permission": "DELETE on /inventory/products + passcode (design/m2/contract.json verifyPasscode).",
+   "app": "MISSING: DeleteProductRequest(id). After success pop to the list and invalidate the list, counts and Home's out-of-stock alerts."
+  },
+  {
+   "id": "productSelection",
+   "use": "The product picker of New stock adjustment, Record damage / theft or loss / sample or gift (and New purchase, other contract): stock items that have opening stock, with system stock; the scanner's code match.",
+   "method": "GET",
+   "path": "/core/product/selection",
+   "query": {
+    "search": "optional, name or code contains (as productsList). The portal's scanner sends search=<code>&size=1 and keeps the product whose code equals the scan, case-insensitive (portal: components/forms/shop/stock-adjustment/AddStockCountForm.tsx:106-121); size is ignored, there is no paging.",
+    "category / brand / startDate / endDate": "optional, as productsList; unused."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Products retrieved successfully', data: Product[], count, pagination (unpaged: every row, pageNumber 1)} (core: product/core/ProductController.java:132-151).",
+    "selection": "STANDARD products only (no SERVICE, no COMBO) with product.hasOpeningStock true, for sale or not (core: product/core/ProductRepository.java:246-257, 269-289). No ORDER BY: order is not fixed.",
+    "fields": "Full Product objects (as productsList). variants[] are filtered to those WITH opening stock (onlyVariantsWithOpeningStock = true: core: product/core/service/ProductService.java:283-300, 335-356). A variable product gets hasOpeningStock true as soon as one variant has it."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/stock-adjustment/AddStockAdjustmentBulkForm.tsx:138-141, 176-179 (options 'name (code)'), AddStockCountForm.tsx:178-181.",
+    "Then for a product with variants the forms GET /core/product/{id} (all variants, not only those with opening stock) and keep filterVariantsForStockMovement (independent variants, plus a portion variant only if conversionQuantity === 1) (portal: utils/variant-stock.ts:12-32). A portion-priced product is picked as itself, with no variant (AddStockAdjustmentBulkForm.tsx:238-258; AddStockCountForm.tsx:337-387)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:132-151",
+    "core: product/core/service/ProductService.java:283-300"
+   ],
+   "permission": "None on the server; reached from the movement forms (CREATE on their route).",
+   "app": "MISSING: ProductSelectionRequest({search}). Load once per form opening (every row), filter and scan-match on the phone: code of the product or of a variant, case-insensitive, never barcode (a URL). The response already carries variants with stockControlType, conversionQuantity, stockQuantity and the container weights, so the per-product GET is only needed for freshness."
+  },
+  {
+   "id": "comboItemSelection",
+   "use": "Promotion items picker (new and edit promotion).",
+   "method": "GET",
+   "path": "/core/product/selection/combo-items",
+   "query": {
+    "search / category / brand / startDate / endDate": "optional, as productSelection; the portal sends none."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Products retrieved successfully', data: Product[], count, pagination (unpaged)} (core: product/core/ProductController.java:153-172).",
+    "selection": "Every SERVICE, and every STANDARD with hasOpeningStock true; never COMBO (core: product/core/ProductRepository.java:291-301). For sale or not. variants[] filtered to those with opening stock for STANDARD (services keep all)."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:549-551, 1452-1494 (label 'name [stock: q]' for stock items; disabled when out of stock (every variant <= 0, or stock <= 0) or a service not for sale), 1496-1521 (a product already added is hidden unless some of its variants are still free)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:153-172",
+    "core: product/core/service/ProductService.java:302-319"
+   ],
+   "permission": "None on the server; the form needs CREATE (new) or UPDATE (edit, app gate) on /inventory/products.",
+   "app": "MISSING: ComboItemsRequest()."
+  },
+  {
+   "id": "baseUnits",
+   "use": "The productUnitId every stock item must send (no unit field on the canvas: 'the API sets them').",
+   "method": "GET",
+   "path": "/core/product-unit/base",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Base product units retrieved successfully', data: Unit[]} (no count, no pagination: core: product/unit/ProductUnitController.java:63-71).",
+    "fields": "{id, name, shortName, business (name), baseUnit (omitted: null for seeded units), operator ('*'), operationValue (1.00), systemGenerated (true), createdOn} (core: product/unit/dto/ProductUnitResponse.java:20-45). Seeded per business: Piece 'pc', Meter 'm', Kilogram 'kg', Liter 'l' (core: src/main/resources/db/migration/V12__category_types.sql:129-134).",
+    "order": "NO ORDER BY (core: product/unit/ProductUnitRepository.java:115-119): 'the first one' is only usually Piece."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductForm.tsx:548, 1390-1399 (defaultUnit = unitOptions[0]), 1446-1450, 1534-1553 (edit: match by shortName === product.productUnit)."
+   ],
+   "server": [
+    "core: product/unit/ProductUnitController.java:63-71",
+    "core: product/unit/ProductUnitService.java:144-150"
+   ],
+   "permission": "None.",
+   "app": "MISSING: BaseUnitsRequest(). Pick the unit with shortName 'pc' (fallback: the first) on create, and the one whose shortName equals product.productUnit on edit (fallback 'pc'), so the unit never silently changes."
+  },
+  {
+   "id": "openingStockStandard",
+   "use": "Opening stock of a fixed stock item (quantity) or of a portion-priced product (full and open bottles).",
+   "method": "POST",
+   "path": "/core/product/standard/opening-stock",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "productId": "uuid, required: @NotNull 'Product ID is required' (core: product/core/opening_stock/dto/OpeningStockRequest.java:18-19).",
+    "quantity": "number >= 0 ('Quantity must be zero or greater'); required unless count is sent ('Quantity is required': core: product/core/opening_stock/OpeningStockService.java:96-106). Stored at scale 6. The portal sends it for fixed stock items.",
+    "count": "ContainerCountRequest {fullUnits (required, >= 0 and WHOLE: 'Number of full units is required', 'Number of full units must be zero or greater', 'Full units of <product> must be a whole number of 0 or more'), openContainers? (at most 50: 'At most 50 open units can be counted at once'; each EITHER {weightG} (>= 0, 2 decimals) OR {productVariantId, portionsLeft} (>= 0, 2 decimals))} (core: product/core/measure/dto/ContainerCountRequest.java:18-26; OpenContainerRequest.java:16-28). The portal always sends count for portion-priced products (portal: components/forms/shop/SetOpeningStockForm.tsx:466-481). When both are sent, count wins.",
+    "unitCost": "number, required: @NotNull 'Unit cost is required', >= 0.01 'Unit cost must be greater than zero' (OpeningStockRequest.java:29-31). The portal works it out as totalAmountPaid / packageQuantity ('Cost for purchase quantity' / 'Purchase quantity': portal: utils/opening-stock.ts:11-22) and sends the raw division (e.g. 1050.3333333333); the column keeps 2 decimals."
+   },
+   "response": {
+    "envelope": "{message: 'Opening stock recorded successfully', data: OpeningStock} (core: product/core/ProductController.java:296-302).",
+    "fields": "{id, productId, productName, productVariantId (omitted), variantName (omitted), quantity, unitCost (echo of the request, not rounded), totalValue (quantity x unitCost, unrounded), business (name), createdOn} (core: product/core/opening_stock/dto/OpeningStockResponse.java:22-49)."
+   },
+   "effects": [
+    "product.stockQuantity = quantity (replaces), product.unitCost = unitCost, product.hasOpeningStock = true; for a portion product every variant's hasOpeningStock = true (OpeningStockService.java:118-126).",
+    "An inventory IN 'Opening Stock' dated the CURRENT BUSINESS DATE, and when quantity x unitCost > 0 a journal voucher Inventory (debit) / Opening Capital (credit), 'Opening Stock Ref: <openingStockId>' (OpeningStockService.java:128-132, 334-375). No date, supplier or payment account is asked (Canvas 4)."
+   ],
+   "errors": [
+    "400 'Product ID is required' / 'Unit cost is required' / 'Unit cost must be greater than zero' / 'Quantity must be zero or greater' / count field messages (@Valid, first only).",
+    "404 'Product with identifier <id> does not exist' (OpeningStockService.java:67-70).",
+    "403 \"You don't have access to this product\" (another business: 72-74).",
+    "400 'This endpoint is only for STANDARD products without price variants' (service, promotion or variable product: 82-86).",
+    "409 'Opening stock has already been recorded for this product' (88-90): set once.",
+    "400 'Quantity is required' (104-106).",
+    "Count (core: product/core/measure/ContainerCountService.java:41-173): 400 '<product> keeps its stock on its variants, so it is counted variant by variant'; 'Full units of <product> must be a whole number of 0 or more'; 'Open unit <n> of <product> needs either its weight or the portions left in it, not both'; 'Add what a full <product> weighs before counting it by weight'; 'Add what an empty <product> weighs, or its container size, before counting it by weight'; 'Open unit <n> of <product> weighs more than a full one (<g> g). Check the number.'; '... weighs less than an empty one (<g> g). Check the number.'; '... needs both a portion and how many of it are left'; '... is counted in a portion that <product> does not have'; '<portion> of <product> has no size set'; 'Open unit <n> of <product> cannot hold <x> <portion>: that is more than a full one'.",
+    "500 'Inventory ledger not found' / 'Opening Capital ledger not found' (a business without its seeded ledgers)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/SetOpeningStockForm.tsx:382-391, 452-481 (standard: {productId, quantity, unitCost}; portion: {productId, count, unitCost}), 509-514 (toast 'opening stock set successfully', back to products), 520-556 ('this product already has opening stock' / 'all variants already have opening stock' states).",
+    "Client checks: 'quantity must be greater than or equal to 0', 'total quantity purchased must be at least 1', 'total amount paid must be at least 0.01', 'unit cost must be at least 0.01' (SetOpeningStockForm.tsx:94-250); the container count input (components/forms/shop/ContainerCountInput.tsx; utils/container-count.ts:108-188)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:296-302",
+    "core: product/core/opening_stock/OpeningStockService.java:63-135, 334-375",
+    "core: product/core/measure/ContainerCountService.java:41-173"
+   ],
+   "permission": "Portal: READ on /inventory/products only (/inventory/products/:id/opening-stock translates to /inventory/products and the menu item has no gate: portal: lib/permissions/path-translations.ts:66-69; app/(dashboard)/inventory/products/page.tsx:749-763). Canvas 4 says the app checks the scopes the portal forgets; which scope is an open question (recommended: CREATE).",
+   "app": "MISSING: SetOpeningStockRequest({productId, quantity | count, unitCost}). Re-read the product after success; invalidate the list, counts (No opening stock chip), /selection and Home's out-of-stock alerts."
+  },
+  {
+   "id": "openingStockMultiPrice",
+   "use": "First opening stock of a VARIABLE stock item (independent variants): one quantity and cost per variant, all variants at once.",
+   "method": "POST",
+   "path": "/core/product/standard/multi-price/opening-stock",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "productId": "uuid, required ('Product ID is required').",
+    "variants": "array, required, at least 1 ('Variants list is required', 'At least one variant is required': core: product/core/opening_stock/dto/MultiPriceOpeningStockRequest.java:17-23). Each VariantOpeningStockRequest {variantId (@NotNull 'Variant ID is required'), quantity (@NotNull 'Quantity is required', >= 0 'Quantity must be zero or greater'), unitCost (@NotNull 'Unit cost is required', >= 0.01 'Unit cost must be greater than zero')} (VariantOpeningStockRequest.java:16-25). Must list EVERY non-deleted variant of the product, exactly."
+   },
+   "response": {
+    "envelope": "{message: 'Opening stock recorded successfully for all variants', data: OpeningStock[]} (core: product/core/ProductController.java:304-310); each with productVariantId and variantName."
+   },
+   "effects": [
+    "Each variant: stockQuantity = quantity, unitCost = unitCost, hasOpeningStock = true; the product's stock = sum of variants, unitCost = quantity-weighted average (2 decimals), hasOpeningStock = true; one inventory IN per variant and ONE journal voucher for the total (core: product/core/opening_stock/OpeningStockService.java:197-237, 377-392). Quantities here are NOT rounded to scale 6 before being stored (no toStockScale)."
+   ],
+   "errors": [
+    "400 'This endpoint is only for STANDARD products with price variants' (OpeningStockService.java:150-153).",
+    "409 'Opening stock has already been recorded for this product' (155-157) once any variant has it: use openingStockNewVariants instead.",
+    "400 'Portion-priced products track opening stock at the product level. Use the standard product opening stock endpoint instead.' (161-165).",
+    "400 'Opening stock must be provided for all variants of this product' (174-178).",
+    "409 'Opening stock has already been recorded for variant: <name>' (185-189); 400 'Unit cost must be greater than zero for variant: <name>' (190-194).",
+    "404 / 403 product messages as openingStockStandard."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/SetOpeningStockForm.tsx:393-402, 483-507 (used when no variant has opening stock yet; rows = variants without opening stock, each with quantity, purchase quantity and amount paid)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:304-310",
+    "core: product/core/opening_stock/OpeningStockService.java:137-238"
+   ],
+   "permission": "As openingStockStandard.",
+   "app": "MISSING: SetVariantsOpeningStockRequest({productId, variants})."
+  },
+  {
+   "id": "openingStockNewVariants",
+   "use": "Opening stock for variants added later to a variable stock item that already has some (the 'set opening stock for new variants?' path).",
+   "method": "POST",
+   "path": "/core/product/{id}/multi-price/opening-stock",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "A bare JSON ARRAY of VariantOpeningStockRequest {variantId, quantity, unitCost} for the variants without opening stock (not wrapped in an object; core: product/core/ProductController.java:312-319).",
+   "response": {
+    "envelope": "{message: 'Opening stock recorded successfully for variants', data: OpeningStock[]}."
+   },
+   "effects": [
+    "As openingStockMultiPrice for the listed variants; the product's unitCost becomes the weighted average of THESE variants only (OpeningStockService.java:312-321)."
+   ],
+   "errors": [
+    "400 'This endpoint is only for STANDARD products with price variants' (OpeningStockService.java:253-256); 400 portion-priced message (260-264).",
+    "404 'Product variant with identifier <id> does not belong to this product' (266-272); 409 'Opening stock has already been recorded for variant: <name>' (274-278).",
+    "Element validation of the array (@Valid List<@Valid …>) runs as Spring method validation; HandlerMethodValidationException is not mapped by GlobalExceptionHandler, so a missing field is most likely a 500 with a generic 'Validation failure' message rather than 'Unit cost is required' (inferred, not tried on dev). Validate on the phone."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/SetOpeningStockForm.tsx:404-413, 498-501 (when hasAnyVariantWithOpeningStock)."
+   ],
+   "server": [
+    "core: product/core/ProductController.java:312-319",
+    "core: product/core/opening_stock/OpeningStockService.java:240-324"
+   ],
+   "permission": "As openingStockStandard.",
+   "app": "MISSING: SetNewVariantsOpeningStockRequest(productId, list)."
+  },
+  {
+   "id": "categoriesList",
+   "use": "Categories screen (Products ⋯ menu: every category with its type) and the product form's category toggles / filter options.",
+   "method": "GET",
+   "path": "/core/product-category",
+   "query": {
+    "kind": "optional 'PRODUCT' (default: categories products go in) | 'OTHER_INCOME' | 'ALL', case-insensitive; anything else -> 400 \"Unknown category kind '<x>'. Use PRODUCT, OTHER_INCOME or ALL.\" (core: product/category/ProductCategoryService.java:73-85). Categories screen: ALL (portal: app/(dashboard)/inventory/products/categories/page.tsx:135). Product form and Products filter: none (PRODUCT).",
+    "search": "optional, name contains, case-insensitive (core: product/category/ProductCategoryRepository.java:50-57).",
+    "page / size": "optional. Both present: paged, createdOn DESC (portal Categories screen, 10 per page). Either missing: every row, createdOn ASC then name (ProductCategoryRepository.java:66-80; the product form and filters).",
+    "startDate / endDate / business": "optional; unused."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product categories retrieved successfully', data: Category[], count, pagination} (core: product/category/ProductCategoryController.java:43-65).",
+    "fields": "{id, name, business (name), ledger (ledger NAME: the business's Stock-in-hand ledger for product categories, 'Other Income' for other-income ones), otherIncome (boolean, always), productType ('STANDARD' | 'SERVICE'; omitted for other-income categories and for legacy categories created before types), createdOn} (core: product/category/dto/ProductCategoryResponse.java:20-41).",
+    "portalReads": "Name; Type via CategoryKindTag: otherIncome -> 'Other Income', productType SERVICE -> 'Service', else 'Standard' (a missing productType reads as Standard) (portal: categories/page.tsx:74-88; components/forms/shop/ProductTypeAndCategory.tsx:54-75, 274-290). Canvas 4 labels: Standard · Stock item, Service · Made to order, Other Income · Not a sale."
+   },
+   "errors": [
+    "401.",
+    "400 unknown kind."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/categories/page.tsx:130-143 (DataTable, kind=ALL, paged, search, activity logs table 'product-category').",
+    "portal: components/forms/shop/AddProductForm.tsx:514-526 (unpaged, PRODUCT kind: the category toggles); app/(dashboard)/inventory/products/page.tsx:231 (filter options, names)."
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:43-65",
+    "core: product/category/ProductCategoryService.java:73-114"
+   ],
+   "permission": "READ on /inventory/products (categories translates to /inventory/products: portal: lib/permissions/path-translations.ts:70).",
+   "app": "EXISTS (partly): core/lookups ProductCategoriesRequest / productCategoriesProvider (app: core/lookups/lookup_requests.dart:35-46, 184-198; core/lookups/lookups.dart:87-91) decode only {id, name} and de-duplicate by name: fine for the filter sheet. MISSING: a full Category model (otherIncome, productType, ledger) and CategoriesRequest(kind, search, page?) for the Categories screen and the product form (the form needs productType to pick the product type)."
+  },
+  {
+   "id": "categoryDetail",
+   "use": "Prefill the category sheet on edit (the portal reads it; the row already holds everything).",
+   "method": "GET",
+   "path": "/core/product-category/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product category retrieved successfully', data: Category} (core: product/category/ProductCategoryController.java:88-93)."
+   },
+   "errors": [
+    "404 'Product category with identifier <id> does not exist in our system' (core: product/category/ProductCategoryService.java:156-160).",
+    "403 \"You don't have access to this record\" (162-164)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductCategoryForm.tsx:47-51, 72-84."
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:88-93"
+   ],
+   "permission": "READ on /inventory/products.",
+   "app": "OPTIONAL: the list row has the same fields; read it only if the sheet must be fresh."
+  },
+  {
+   "id": "categoryCreate",
+   "use": "Add category sheet.",
+   "method": "POST",
+   "path": "/core/product-category",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required: @NotBlank 'Name is required' (core: product/category/dto/ProductCategoryRequest.java:11-12). Unique per business, case-insensitive, among non-deleted categories (both kinds). Not trimmed by the server (the portal's zod trims: portal: components/forms/shop/AddProductCategoryForm.tsx:18-21).",
+    "otherIncome": "boolean (primitive, default false). true makes an other-income category (no products; offered on the terminal for money that is not a sale).",
+    "productType": "'STANDARD' | 'SERVICE', required when otherIncome is false: anything else (or missing) -> 400 'Choose what the category holds: stock items (STANDARD) or made-to-order products (SERVICE)' (core: product/category/ProductCategoryService.java:203-209). Ignored for other income.",
+    "portal bodies": "{name, otherIncome: true} or {name, otherIncome: false, productType} (AddProductCategoryForm.tsx:86-96)."
+   },
+   "response": {
+    "envelope": "{message: 'Product category created successfully', data: Category} (core: product/category/ProductCategoryController.java:35-41)."
+   },
+   "effects": [
+    "A product category is tied to the business's first Stock-in-hand ledger; an other-income one to the 'Other Income' ledger, created under Indirect Incomes the first time (ProductCategoryService.java:230-261)."
+   ],
+   "errors": [
+    "400 'Name is required'.",
+    "409 \"Category with name '<name>' already exists\" (ProductCategoryService.java:54-56).",
+    "400 type message above.",
+    "404 'No ledger found for business <id> with ledger group id 00000000-0000-4000-8000-000000000010' (a business missing its seeded ledger; 233-236)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductCategoryForm.tsx:53-58, 98-107 (toast 'category created successfully', closes); server error under the form (169-177). Type chips: Standard, Service, Other Income (CategoryTypeChips)."
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:35-41",
+    "core: product/category/ProductCategoryService.java:48-67"
+   ],
+   "permission": "CREATE on /inventory/products (the DataTable add button defaults to permission 'create': portal: components/table/data-table.tsx:653-660; categories/page.tsx:136-137).",
+   "app": "MISSING: CreateCategoryRequest({name, otherIncome, productType?}). Invalidate productCategoriesProvider and the Categories list."
+  },
+  {
+   "id": "categoryUpdate",
+   "use": "Edit category sheet (rename; change Standard <-> Service).",
+   "method": "PUT",
+   "path": "/core/product-category/{id}",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "{name, otherIncome, productType?} as create. otherIncome is IGNORED (a category never switches between product and other income: core: product/category/ProductCategoryService.java:181-185); productType null or unchanged keeps it. The portal hides the impossible types: Other Income when editing a product category, Standard and Service when editing an other-income one (portal: components/forms/shop/AddProductCategoryForm.tsx:111-118).",
+   "response": {
+    "envelope": "{message: 'Product category updated successfully', data: Category} (core: product/category/ProductCategoryController.java:95-101)."
+   },
+   "errors": [
+    "404 / 403 as categoryDetail; 403 \"You don't have access to this record\" when it is not the active business's (ProductCategoryService.java:171-174).",
+    "409 \"Category with name '<name>' already exists\" (176-178).",
+    "409 \"'<name>' already holds <n> product(s) of its current type. Move or delete them before changing its type.\" (216-228; promotions do not count: ProductCategoryRepository.java:86-92).",
+    "400 type message for a productType other than STANDARD/SERVICE."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddProductCategoryForm.tsx:60-70, 91-93 (toast 'category updated successfully')."
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:95-101",
+    "core: product/category/ProductCategoryService.java:169-188, 211-228"
+   ],
+   "permission": "UPDATE on /inventory/products (edit button permission='update': portal: app/(dashboard)/inventory/products/categories/page.tsx:94-105).",
+   "app": "MISSING: UpdateCategoryRequest(id, body)."
+  },
+  {
+   "id": "categoryDelete",
+   "use": "Delete category (passcode), refused while it holds products (Canvas 4 CategoryBlocked).",
+   "method": "DELETE",
+   "path": "/core/product-category/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product category deleted successfully'} (core: product/category/ProductCategoryController.java:103-108)."
+   },
+   "rules": [
+    "Blocked while ANY non-deleted product of any type (stock item, made to order OR promotion) is in it: 409 \"'<name>' still holds <n> product(s). Move or delete them before deleting the category.\" (core: product/category/ProductCategoryService.java:190-201; ProductCategoryRepository.java:82-83). The count is in the message only: Canvas 4 shows 'still holds {{ blockedCount }} products. Move them to another category or delete them first. Nothing was deleted.', so either parse <n> from the server message or show the server text.",
+    "If it was the business's credit category, that setting is cleared (businessRepository.clearCreditCategory: ProductCategoryService.java:199).",
+    "Soft delete; the name becomes free again."
+   ],
+   "errors": [
+    "404 / 403 as categoryDetail.",
+    "409 still-holds message above."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/categories/page.tsx:32-61 (useDeleteData after the passcode modal; toast 'category deleted successfully' or the server message), 106-121 (button permission='delete')."
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:103-108",
+    "core: product/category/ProductCategoryService.java:190-201"
+   ],
+   "permission": "DELETE on /inventory/products + passcode.",
+   "app": "MISSING: DeleteCategoryRequest(id). Map 409 to ConflictException and show the server message (it carries the count)."
+  },
+  {
+   "id": "portionSizesList",
+   "use": "Portion sizes screen (Products ⋯ menu) and the product form's portion rows ('Add from your portion sizes', defaults for a new portion product).",
+   "method": "GET",
+   "path": "/core/configuration/portion-sizes",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Portion sizes retrieved successfully', data: PortionSize[]} (no count, no pagination: core: configuration/portion_size/PortionSizeController.java:24-29).",
+    "fields": "{id, name, measureType ('FIXED' = the same ml for every bottle | 'SHARE' = 1/n of the bottle | 'WHOLE' = the bottle itself), sizeMl (FIXED only; omitted while a FIXED size has no size yet), shareParts (SHARE only, 2-100), addToNewProducts (boolean), sortOrder (int; WHOLE is 1000), linkedProductsCount (number of PRODUCTS with a portion following this size), createdOn} (core: configuration/portion_size/dto/PortionSizeResponse.java:19-44).",
+    "order": "sortOrder, then createdOn (core: configuration/portion_size/PortionSizeRepository.java:15-19): Full bottle (WHOLE) always last."
+   },
+   "rules": [
+    "A GET WRITES on first use: a business with no WHOLE size gets the defaults Shot (FIXED, no size, add to new), Quarter (SHARE 4, add to new), Half (SHARE 2), Full bottle (WHOLE, add to new) (core: configuration/portion_size/PortionSizeService.java:37-51, 235-250). Never call it speculatively for a business that may not want them."
+   ],
+   "errors": [
+    "401.",
+    "404 'No active business found' when there is none."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/portion-sizes/page.tsx:59, 128-148.",
+    "portal: components/forms/shop/AddProductForm.tsx:443-449 (form), 1072-1098 (a new portion product starts from WHOLE plus every addToNewProducts size that is not a FIXED size without ml)."
+   ],
+   "server": [
+    "core: configuration/portion_size/PortionSizeController.java:24-29",
+    "core: configuration/portion_size/PortionSizeService.java:37-61"
+   ],
+   "permission": "READ on /inventory/products (portion-sizes translates to /inventory/products: portal: lib/permissions/path-translations.ts:72-75; page Authorizer read at portion-sizes/page.tsx:323).",
+   "app": "MISSING: PortionSizesRequest(); portionSizesProvider (autoDispose, per business)."
+  },
+  {
+   "id": "portionSizeCreate",
+   "use": "'Add portion size' rows saved by 'Save changes'.",
+   "method": "POST",
+   "path": "/core/configuration/portion-sizes",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required: @NotBlank 'Portion name is required', at most 100 chars 'Portion name can have at most 100 characters' (core: configuration/portion_size/dto/PortionSizeRequest.java:14-16). Trimmed by the server; unique per business, case-insensitive.",
+    "measureType": "'FIXED' | 'SHARE', required: null -> 400 'Choose how the portion is measured'; 'WHOLE' -> 400 'The whole-container portion already exists' (core: configuration/portion_size/PortionSizeService.java:216-224).",
+    "sizeMl": "FIXED: number > 0 with at most 2 decimals ('Size must be greater than 0', 'Size can have at most 2 decimals'), may be null (a shot not measured yet). Ignored for SHARE.",
+    "shareParts": "SHARE: integer 2-100 ('A share must split the container into at least 2 parts' / 'at most 100 parts'), required for SHARE: null -> 400 'Choose how <name> divides the container' (PortionSizeService.java:200-214). The portal offers 2, 3, 4 only (Half, A third, A quarter of the bottle: portal: app/(dashboard)/inventory/products/portion-sizes/page.tsx:166-170).",
+    "addToNewProducts": "boolean; null -> false.",
+    "portal body": "{name: trimmed, measureType, sizeMl: FIXED ? sizeMl ?? null : null, shareParts: SHARE ? shareParts ?? null : null, addToNewProducts} (portion-sizes/page.tsx:265-278)."
+   },
+   "response": {
+    "envelope": "{message: 'Portion size created successfully', data: PortionSize} (PortionSizeController.java:31-38). New sizes sort just before Full bottle (max non-WHOLE sortOrder + 1: PortionSizeService.java:85-89)."
+   },
+   "errors": [
+    "400 (@Valid) messages above.",
+    "409 'A portion size named <name> already exists' (PortionSizeService.java:226-233).",
+    "400 'Choose how the portion is measured' / 'The whole-container portion already exists' / 'Choose how <name> divides the container'."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/portion-sizes/page.tsx:249-290 (Save: client checks first: 'portion name is required', 'Choose how it divides the bottle', 'portion size must be greater than 0', 'Products use this portion, so it needs a size', 'Another portion already has this name'; toast 'Check the highlighted portions before saving')."
+   ],
+   "server": [
+    "core: configuration/portion_size/PortionSizeController.java:31-38",
+    "core: configuration/portion_size/PortionSizeService.java:76-101"
+   ],
+   "permission": "UPDATE on /inventory/products (Add, Remove and Save buttons are permission='update': portion-sizes/page.tsx:515-524, 732-738, 834-840).",
+   "app": "MISSING: CreatePortionSizeRequest(body)."
+  },
+  {
+   "id": "portionSizeUpdate",
+   "use": "Changed rows saved by 'Save changes' (rename; change how a size is measured; add to every new bottle).",
+   "method": "PUT",
+   "path": "/core/configuration/portion-sizes/{id}",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "Same PortionSizeRequest. For the WHOLE size only the name is used (the portal sends its measureType 'WHOLE' and the server returns before reading it: core: configuration/portion_size/PortionSizeService.java:113-116).",
+   "response": {
+    "envelope": "{message: 'Portion size updated successfully', data: PortionSize} (PortionSizeController.java:40-47)."
+   },
+   "effects": [
+    "Every product variant following this size gets its conversionQuantity worked out again (stock stays on the bottle; only what each later sale takes changes). FIXED variants of products without a containerSizeMl are skipped (PortionSizeService.java:132, 186-198). This is why the portal asks to press Save again when a used size's measure changes ('affectedProducts' confirm: portion-sizes/page.tsx:241-258)."
+   ],
+   "errors": [
+    "404 'Portion size with identifier <id> does not exist in our system'; 403 \"You don't have access to this portion size\" (PortionSizeService.java:63-74).",
+    "409 'A portion size named <name> already exists'.",
+    "400 '<name> is used by products, so it needs a size' (FIXED without sizeMl while linked: 121-125).",
+    "400 measure messages as create; and from the recalculation: '<portion> (<ml> ml) is bigger than <product> (<ml> ml)' when a size grows past a linked bottle (156-184), which rolls the whole save back."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/portion-sizes/page.tsx:265-279 (PUT for rows with an id whose name, measure, size, share or addToNewProducts changed)."
+   ],
+   "server": [
+    "core: configuration/portion_size/PortionSizeController.java:40-47",
+    "core: configuration/portion_size/PortionSizeService.java:103-134, 186-198"
+   ],
+   "permission": "UPDATE on /inventory/products.",
+   "app": "MISSING: UpdatePortionSizeRequest(id, body)."
+  },
+  {
+   "id": "portionSizeDelete",
+   "use": "Removed rows, deleted first when 'Save changes' runs.",
+   "method": "DELETE",
+   "path": "/core/configuration/portion-sizes/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Portion size deleted successfully'} (PortionSizeController.java:49-54)."
+   },
+   "rules": [
+    "Linked product portions are kept; they only stop following the size (portionSizeId cleared, conversionQuantity kept) (core: configuration/portion_size/PortionSizeService.java:145-148). The WHOLE size can't be deleted."
+   ],
+   "errors": [
+    "400 '<name> stands for the whole container and cannot be deleted' (PortionSizeService.java:140-143).",
+    "404 / 403 as portionSizeUpdate."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/products/portion-sizes/page.tsx:205-210 (remove row; WHOLE rows have no remove button), 262-264 (DELETE each removed id before any PUT/POST)."
+   ],
+   "server": [
+    "core: configuration/portion_size/PortionSizeController.java:49-54",
+    "core: configuration/portion_size/PortionSizeService.java:136-151"
+   ],
+   "permission": "UPDATE on /inventory/products (the portal uses update, not delete, and asks for no passcode).",
+   "app": "MISSING: DeletePortionSizeRequest(id)."
+  },
+  {
+   "id": "adjustmentsList",
+   "use": "The four movement lists (Stock adjustments, Damages, Thefts and losses, Samples and gifts), each from its own hub row; period, search, infinite scroll.",
+   "method": "GET",
+   "path": "/core/stock-adjustment/{kind}",
+   "pathParams": {
+    "kind": "'stock-count' (STOCK_COUNT, Stock adjustments, portal route /inventory/stock-adjustments), 'damage' (DAMAGE, Damages, /inventory/damages), 'lost' (LOST, Thefts and losses, /inventory/thefts-or-losses), 'sample' (SAMPLE, Samples and gifts, /inventory/sample-or-gift) (core: stock/adjustment/StockAdjustmentController.java:180-238; enum core: stock/adjustment/dto/AdjustmentCategory.java:3-5)."
+   },
+   "query": {
+    "startDate / endDate": "optional 'yyyy-MM-dd', each on its own, inclusive, on the adjustment's own `date` (the date picked on the form, not when it was saved) (core: stock/adjustment/StockAdjustmentRepository.java:30-31). The portal's 'Filter by Date' sends both (portal: components/forms/shop/stock-adjustment/StockAdjustmentListPage.tsx:151-157; components/table/data-table.tsx:255-281). Canvas 4: presets Today / Yesterday / This week / This month or a custom range on the reusable date picker.",
+    "search": "optional; case-insensitive contains on the PRODUCT name or the description (reason) (StockAdjustmentRepository.java:32). Not the variant name, although a variant row is titled with it.",
+    "productName": "optional, product name contains; unused by the portal.",
+    "status": "optional 'PENDING' | 'APPROVED' | 'REJECTED' (core: stock/adjustment/dto/AdjustmentStatus.java:3-5); unused by the portal, so its lists mix all three without saying which.",
+    "page / size": "default 1 / 10. The portal sends its page size; Canvas 4 loads 20.",
+    "rules": [
+     "Order: createdOn DESC (StockAdjustmentRepository.java:35), i.e. newest RECORDED first, not by date. De-duplicate by id when appending pages."
+    ]
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock adjustments retrieved successfully', data: StockAdjustment[], count, pagination} (StockAdjustmentController.java:180-238). No metadata, no totals.",
+    "fields": {
+     "id": "uuid.",
+     "date": "'yyyy-MM-dd'.",
+     "name": "the VARIANT's name for a variant adjustment ('Six-pack'), else the product's (core: stock/adjustment/dto/StockAdjustmentResponse.java:50-52). The product name of a variant row is not in the response (only productId).",
+     "quantity": "number >= 0, scale 6. Damage/loss/sample: the quantity removed. Stock count: the ABSOLUTE difference between the count and the system stock at save time; sign in isAddition. A variant row is in that variant's units; a portion-priced product's row in bottles (fractional).",
+     "isAddition": "Stock count only: true when the count was >= the system stock (a zero difference reads as an addition), false when lower; omitted for the other kinds.",
+     "physicalCount": "Stock count only: what was counted (scale 6); omitted otherwise.",
+     "countDetail": "Stock count only, when it was given as full and open units: JSON {fullUnits: int, openContainers: [{weightG, fraction} | {productVariantId, portionName, portionsLeft, fraction}], fullWeightG?, emptyWeightG?, emptyWeightEstimated?} (weights only when some open unit was weighed) (core: product/core/measure/ContainerCountService.java:61-99, 102-112). Omitted when a figure was typed.",
+     "unitCost": "cost per unit used for the value: the variant's cost, a portion variant's parent cost x its share, else the product's unitCost; 0 when unknown (core: stock/adjustment/StockAdjustmentService.java:83-84; product/variant/ProductVariant.java:97-104).",
+     "totalCost": "ROUND(unitCost x quantity, 2), a generated column (core: src/main/resources/db/migration/V13__portion_stock_counting.sql:57). Present on GET; OMITTED in the create/approve responses (not refreshed after insert), where the portal falls back to |quantity| x unitCost (portal: StockAdjustmentListPage.tsx:56-71).",
+     "category": "'STOCK_COUNT' | 'DAMAGE' | 'LOST' | 'SAMPLE'.",
+     "status": "'PENDING' | 'APPROVED' | 'REJECTED' (see pendingAdjustments).",
+     "productId": "uuid. productVariantId: uuid, omitted for product-level rows (including portion-priced products).",
+     "productUnit": "the product's unit short name ('pc'), omitted when none.",
+     "description": "the reason, omitted when none.",
+     "business": "business name.",
+     "requestedByFullName": "who recorded it (omitted when the user service did not answer). approvedBy (uuid) / approvedOn (ISO-8601 UTC) / approvedByFullName: present once approved (also for auto-approved rows: the same person). rejectedBy / rejectedOn / rejectedByFullName / rejectReason: present once rejected.",
+     "no createdOn": "the response has no time of recording."
+    },
+    "portalReads": "Columns: Date (date), Product (name or '-'), Quantity (formatQuantity(|q|) + ' ' + productUnit; for stock counts 'Change' with '+'/'-' from isAddition, green/red), Value (totalCost ?? |quantity| x unitCost, '- ' prefix for a stock count with isAddition false), actions view and delete (portal: components/forms/shop/stock-adjustment/StockAdjustmentListPage.tsx:159-275). No status, no who."
+   },
+   "errors": [
+    "401.",
+    "500 for page/size < 1 or a malformed date/status."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/inventory/stock-adjustments/page.tsx (listUrl '/core/stock-adjustment/stock-count', showVariance), damages/page.tsx ('/core/stock-adjustment/damage'), thefts-or-losses/page.tsx ('/core/stock-adjustment/lost'), sample-or-gift/page.tsx ('/core/stock-adjustment/sample').",
+    "portal: components/forms/shop/stock-adjustment/StockAdjustmentListPage.tsx:297-309 (DataTable, enablePagination, enableSearch, dateRange filter, '_refresh' cache-buster param that core ignores)."
+   ],
+   "server": [
+    "core: stock/adjustment/StockAdjustmentController.java:180-238",
+    "core: stock/adjustment/StockAdjustmentService.java:212-230",
+    "core: stock/adjustment/StockAdjustmentRepository.java:25-43",
+    "core: stock/adjustment/dto/StockAdjustmentResponse.java:19-77"
+   ],
+   "permission": "READ on the kind's route (/inventory/stock-adjustments, /inventory/damages, /inventory/thefts-or-losses, /inventory/sample-or-gift: StockAdjustmentListPage.tsx:278).",
+   "app": "MISSING: StockAdjustment model (+ CountDetail), AdjustmentKind enum {stockCount('stock-count', route), damage, lost, sample}, AdjustmentsRequest(kind, ListParams with startDate/endDate), PagedController per kind."
+  },
+  {
+   "id": "adjustmentDetail",
+   "use": "The movement details sheet (Date, Product, Change/Quantity, Counted, Value, Reason, Delete).",
+   "method": "GET",
+   "path": "/core/stock-adjustment/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock adjustment retrieved successfully', data: StockAdjustment} (same fields as adjustmentsList: core: stock/adjustment/StockAdjustmentController.java:171-176). Any kind is returned whatever list it was opened from."
+   },
+   "errors": [
+    "404 'Stock adjustment with identifier <id> does not exist in our system' (deleted: core: stock/adjustment/StockAdjustmentService.java:197-201).",
+    "403 \"You don't have access to this stock adjustment\" (203-207)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/stock-adjustment/StockAdjustmentDetailView.tsx:149-151, 186-233: rows Date, Product, change/quantity (signed for counts), 'counted' from countDetail as '3 full pc · 723 g (40%) · 2 Shot (7%)' (describeCount, 37-58), change value / quantity value, reason. The view button has no permission gate."
+   ],
+   "server": [
+    "core: stock/adjustment/StockAdjustmentController.java:171-176"
+   ],
+   "permission": "READ on the kind's route.",
+   "app": "OPTIONAL: the list row carries every field; the sheet can open from the row and skip this call (Canvas 4 Movements opens it from the row)."
+  },
+  {
+   "id": "adjustmentsBulkCreate",
+   "use": "New stock adjustment (count), Record damage, Record theft or loss, Record sample or gift: one call for every card on the form, all or nothing.",
+   "method": "POST",
+   "path": "/core/stock-adjustment/{kind}/bulk",
+   "pathParams": {
+    "kind": "'stock-count' (STOCK_COUNT, Stock adjustments, portal route /inventory/stock-adjustments), 'damage' (DAMAGE, Damages, /inventory/damages), 'lost' (LOST, Thefts and losses, /inventory/thefts-or-losses), 'sample' (SAMPLE, Samples and gifts, /inventory/sample-or-gift)"
+   },
+   "query": {
+    "autoApprove": "'true' (the portal always sends it). Honoured only when the signed-in user is NOT a cashier (role com.umopos.roles.cashier): for a cashier every row stays PENDING and stock does not move (core: stock/adjustment/StockAdjustmentController.java:93-147; common/integration/user/configuration/UserConfigurationService.java:69-73). false or missing: PENDING for everyone."
+   },
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "shape": "A bare JSON ARRAY of StockAdjustmentRequest (core: stock/adjustment/dto/StockAdjustmentRequest.java:15-34).",
+    "date": "'yyyy-MM-dd', required (@NotNull 'Date is required'). Free: the server accepts past and future dates and does not compare with the business day. The portal defaults it to new Date().toISOString() sliced to a date (the UTC date, which is yesterday just after midnight in Kigali) (portal: AddStockAdjustmentBulkForm.tsx:28-35; AddStockCountForm.tsx:39-49). Canvas 4: the business date, no future dates. It becomes the inventory transaction date and the journal voucher date.",
+    "productId": "uuid, required (@NotNull 'Product ID is required').",
+    "productVariantId": "uuid, optional: an INDEPENDENT variant of a variable product. Never for a portion-priced product (the portal sends the product itself; damages then work in bottles). Must belong to productId.",
+    "quantity": "number >= 0, at most 6 decimals ('Quantity must be at least 0', 'Quantity can have at most 6 decimals'). Damage/loss/sample: how many to remove (the portal's stepper starts at 1, whole numbers: AddStockAdjustmentBulkForm.tsx:37-44, 486-510). Stock count: the PHYSICAL count (absolute), not the change; required unless count is sent ('Quantity is required': StockAdjustmentService.java:95-97).",
+    "count": "Stock count only: ContainerCountRequest {fullUnits, openContainers[]} as openingStockStandard, for a stock item without variants or a portion-priced product counted as itself. With another kind -> 400 'Full and open units can only be given for a stock count' (StockAdjustmentService.java:91-94); with a variant -> 400 'Count <product> itself, not one of its portions, when giving full and open units' (100-105).",
+    "description": "string, optional on the server. The stock count form REQUIRES it ('reason is required': portal: AddStockCountForm.tsx:62); removals send it only when not blank, trimmed (AddStockAdjustmentBulkForm.tsx:365-384). No reason list or codes: free text.",
+    "portal bodies": "Removal: [{date, productId, quantity, productVariantId?, description?}]. Count: [{date, productId, description, quantity | count, productVariantId?}] (AddStockCountForm.tsx:631-659)."
+   },
+   "response": {
+    "envelope": "{message: '<Damage|Stock count|Lost|Sample> adjustments created successfully', data: StockAdjustment[]} in request order (StockAdjustmentController.java:93-147). Rows have status APPROVED (or PENDING for a cashier) and NO totalCost (see adjustmentsList)."
+   },
+   "effects": [
+    "Each row (core: stock/adjustment/StockAdjustmentService.java:64-146, 157-178, 255-301, 334-402): saved PENDING with requestedByFullName; with auto-approve: stock changes (OUT for damage/loss/sample and for a count below the system stock, IN for a count above), an inventory transaction ('Damaged', 'Lost', 'Sample', 'Stock Count (In)' / 'Stock Count (Out)'), and when quantity > 0 a journal voucher between Inventory and the kind's expense ledger: 'Damage Expense', 'Theft/Loss Expense', 'Marketing/Promotion Expense', 'Stock Adjustment Expense'; status APPROVED, approvedBy = the same user.",
+    "Stock count: the difference is taken against the EXACT system stock at save time (a portion product's fractional bottle included), not against the figure the form showed; a sale in between changes the change (StockAdjustmentService.java:112-116).",
+    "A portion-priced product: removal quantity is in bottles on the product; a count gives physicalCount in bottles.",
+    "The whole array is one transaction: the first failing row rolls back every row ('Nothing was saved.' on Canvas 4). Rows are applied in order, so two rows of the same product see each other's stock change."
+   ],
+   "errors": [
+    "400 'Insufficient stock for <name>. Available: <a>, Requested: <b>' (removals, checked before saving; <name> is the variant's name or the product's; numbers without trailing zeros: StockAdjustmentService.java:303-313; common/utils/QuantityUtils.java:22-25).",
+    "400 \"Insufficient stock for product '<product>'. Current stock: <a>, Requested: <b>\" / \"Insufficient stock for variant '<variant>'. Current stock: <a>, Requested: <b>\" (when approval would drive stock below 0: StockAdjustmentService.java:352-367; core: product/variant/ProductVariantService.java:305-319).",
+    "400 'Quantity is required'; 'Full and open units can only be given for a stock count'; 'Count <product> itself, not one of its portions, when giving full and open units'; every container count message of openingStockStandard (ContainerCountService.java:41-173).",
+    "404 'Product with identifier <id> does not exist' / 403 \"You don't have access to product with ID <id>\" (StockAdjustmentService.java:68-76).",
+    "404 'Product variant with identifier <id> does not exist' / 403 \"You don't have access to product variant with ID <id>\" / 400 'Product variant <id> does not belong to product <id>' (ProductVariantService.java:139-158).",
+    "500 'Inventory ledger not found' / '<Damage Expense|Marketing/Promotion Expense|Theft/Loss Expense|Stock Adjustment Expense> ledger not found' (a business missing seeded ledgers: StockAdjustmentService.java:260-277).",
+    "Element validation of the array body (@Valid List<StockAdjustmentRequest>) runs as Spring method validation; its HandlerMethodValidationException is not mapped by GlobalExceptionHandler, so a missing date or a negative quantity most likely comes back as a 500 with a generic 'Validation failure' message instead of 'Date is required' (inferred from Spring 7 behaviour, not tried on dev). Validate every card on the phone."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/stock-adjustment/AddStockAdjustmentBulkForm.tsx:143-174 (bulkUrl `/core/stock-adjustment/${category}/bulk?autoApprove=true`; success: refetchOutOfStockAlerts, toast successMessage ('damage recorded successfully', 'theft / lost recorded successfully', 'sample / gift recorded successfully'), back to the list; error under the form).",
+    "portal: components/forms/shop/stock-adjustment/AddStockCountForm.tsx:183-210 ('/core/stock-adjustment/stock-count/bulk?autoApprove=true'; toast 'stock adjustment recorded successfully').",
+    "Client checks: removals 'date is required', 'product is required', 'quantity must be greater than 0' (min 1), 'at least one item is required'; counts 'physical quantity must be 0 or greater', 'reason is required', 'finish counting the full and open units before saving' (AddStockAdjustmentBulkForm.tsx:37-56; AddStockCountForm.tsx:51-75, 607-630).",
+    "New pages need CREATE: app/(dashboard)/inventory/damages/new/page.tsx:27, thefts-or-losses/new/page.tsx:27, sample-or-gift/new/page.tsx:27, stock-adjustments/new/page.tsx:26."
+   ],
+   "server": [
+    "core: stock/adjustment/StockAdjustmentController.java:93-147",
+    "core: stock/adjustment/StockAdjustmentService.java:64-178, 255-402"
+   ],
+   "permission": "CREATE on the kind's route. Quick actions: New adjustment = CREATE on /inventory/stock-adjustments; Record damage = CREATE on /inventory/damages.",
+   "app": "MISSING: CreateAdjustmentsRequest(kind, rows) with autoApprove=true. After success: invalidate that kind's list, the products list/counts/details/selection and Home's out-of-stock alerts (the portal calls refetchOutOfStockAlerts). If any returned row is PENDING (cashier), say so: stock has not moved yet."
+  },
+  {
+   "id": "adjustmentDelete",
+   "use": "Delete a movement from its details sheet, after the passcode; an approved one puts its stock back.",
+   "method": "DELETE",
+   "path": "/core/stock-adjustment/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock adjustment deleted successfully'} (core: stock/adjustment/StockAdjustmentController.java:242-247)."
+   },
+   "effects": [
+    "APPROVED: the stock change is reversed (a damage/loss/sample comes back IN; a count addition goes back OUT, a count reduction back IN) and its journal voucher(s) are deleted; its inventory transactions are deleted. PENDING or REJECTED: just deleted (core: stock/adjustment/StockAdjustmentService.java:232-253). Soft delete."
+   ],
+   "errors": [
+    "404 / 403 as adjustmentDetail.",
+    "400 \"Insufficient stock for product '<product>'. Current stock: <a>, Requested: <b>\" (or 'for variant') when reversing a count ADDITION whose stock was sold since (StockAdjustmentService.java:241-243, 352-367)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/stock-adjustment/StockAdjustmentListPage.tsx:93-134 (useDeleteData after the passcode modal; success: refetchOutOfStockAlerts, toast deleteSuccessMessage: 'stock adjustment deleted successfully', 'damage deleted successfully', 'theft / lost deleted successfully', 'sample / gift deleted successfully'; error: the server message), 257-270 (Authorizer permission='delete')."
+   ],
+   "server": [
+    "core: stock/adjustment/StockAdjustmentController.java:242-247",
+    "core: stock/adjustment/StockAdjustmentService.java:232-253"
+   ],
+   "permission": "DELETE on the kind's route + passcode.",
+   "app": "MISSING: DeleteAdjustmentRequest(id). Same invalidations as adjustmentsBulkCreate."
+  },
+  {
+   "id": "adjustmentApprove",
+   "use": "NOT ON THE PORTAL. Approve a PENDING (cashier) adjustment. Listed for the open question only.",
+   "method": "POST",
+   "path": "/core/stock-adjustment/{id}/approve",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Stock adjustment approved successfully', data: StockAdjustment} (core: stock/adjustment/StockAdjustmentController.java:151-157)."
+   },
+   "rules": [
+    "Applies the stock change, inventory transaction and voucher exactly as auto-approve (StockAdjustmentService.java:157-178). It also approves a REJECTED one (only APPROVED is refused). Stock is re-checked at approval: 400 \"Insufficient stock for product/variant ...\" when it was sold since. Anyone can call it; there is no role or scope check."
+   ],
+   "errors": [
+    "400 'Stock adjustment is already approved' (StockAdjustmentService.java:161-163).",
+    "404 / 403 as adjustmentDetail.",
+    "400 insufficient stock as adjustmentDelete."
+   ],
+   "portalCalls": [
+    "None (git grep 'approve' finds no stock-adjustment call in the portal)."
+   ],
+   "server": [
+    "core: stock/adjustment/StockAdjustmentController.java:151-157",
+    "core: stock/adjustment/StockAdjustmentService.java:157-178"
+   ],
+   "permission": "Undefined on the portal (no screen). If built: UPDATE on the kind's route is the closest scope.",
+   "app": "NOT BUILT unless the owner answers the open question."
+  },
+  {
+   "id": "adjustmentReject",
+   "use": "NOT ON THE PORTAL. Reject a PENDING adjustment with a reason.",
+   "method": "POST",
+   "path": "/core/stock-adjustment/{id}/reject",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "rejectReason": "string, required: @NotBlank 'Reject reason is required' (core: stock/adjustment/dto/StockAdjustmentRejectRequest.java:10-11)."
+   },
+   "response": {
+    "envelope": "{message: 'Stock adjustment rejected successfully', data: StockAdjustment} (core: stock/adjustment/StockAdjustmentController.java:159-167)."
+   },
+   "rules": [
+    "Only REJECTED is refused ('Stock adjustment is already rejected'): an APPROVED adjustment can be rejected and its stock change is NOT reversed (StockAdjustmentService.java:180-195). An app must only offer it on PENDING rows."
+   ],
+   "errors": [
+    "400 'Reject reason is required' / 'Stock adjustment is already rejected'.",
+    "404 / 403 as adjustmentDetail."
+   ],
+   "portalCalls": [
+    "None."
+   ],
+   "server": [
+    "core: stock/adjustment/StockAdjustmentController.java:159-167",
+    "core: stock/adjustment/StockAdjustmentService.java:180-195"
+   ],
+   "permission": "Undefined on the portal.",
+   "app": "NOT BUILT unless the owner answers the open question."
+  },
+  {
+   "id": "activityLogs",
+   "use": "Product details ⋯ Activity (Canvas 4 Specs) and the portal's per-row activity button on Products and Categories.",
+   "method": "GET",
+   "path": "/audit/activity-log/table/{table}/record/{recordId}",
+   "pathParams": {
+    "table": "'product' (Products: portal: app/(dashboard)/inventory/products/page.tsx:831-832) or 'product-category' (Categories: categories/page.tsx:141-142). The stock movement lists have no activity logs."
+   },
+   "query": {
+    "page": "1-based",
+    "size": "10 (the portal's load-more)",
+    "other": "the viewer's own service/search/filters (portal: components/activity-logs/ActivityLogsComponent.tsx:148-200)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message, data: ActivityLog[], count, pagination{pageNumber, pageSize, totalPages, totalElements, last, first}, statistics, metadata}",
+    "fields": "{id, serviceName, recordId, operationTime, operationType ('CREATE'|'UPDATE'|'DELETE'), userName, userEmail, changes (object), ipAddress, userAgent, requestMethod, requestUrl, description, requestTime, relatedActivities[]} as the portal types it (ActivityLogsComponent.tsx:64-107). The audit service is not in the local repos, so these come from the portal only."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: components/table/data-table.tsx:318-330, 569 (button inside Authorizer permission='view_activity_logs')."
+   ],
+   "server": [
+    "audit service (not available locally)."
+   ],
+   "permission": "VIEW_ACTIVITY_LOGS on /inventory/products.",
+   "app": "SHARED with M7 (Canvas 7 Activity logs owns the viewer and its contract). M4 only opens it with table 'product' and the product id."
+  },
+  {
+   "id": "outOfStockAlerts",
+   "use": "Refetched after every stock write in M4 (Home's out-of-stock button and sheet).",
+   "method": "GET",
+   "path": "/core/report/out-of-stock-alerts",
+   "query": "see design/m2/contract.json outOfStockAlerts",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "fields": "see design/m2/contract.json"
+   },
+   "errors": [
+    "see design/m2/contract.json"
+   ],
+   "portalCalls": [
+    "The portal calls refetchOutOfStockAlerts (portal: api/elements/outOfStockAlerts.ts:26-29) after stock adjustment create (AddStockAdjustmentBulkForm.tsx:161; AddStockCountForm.tsx:201) and delete (StockAdjustmentListPage.tsx:114). It does NOT after opening stock, the for-sale switch or product delete, although each changes the list; the app should."
+   ],
+   "server": [
+    "see design/m2/contract.json"
+   ],
+   "permission": "As M2.",
+   "app": "EXISTS (M2): invalidate its provider after the writes listed."
+  },
+  {
+   "id": "routeScopes",
+   "use": "Every M4 gate (see permissions).",
+   "method": "GET",
+   "path": "/access/resource/alias/scopes",
+   "query": {
+    "alias": "the route: /inventory/products, /inventory/stock-adjustments, /inventory/damages, /inventory/thefts-or-losses, /inventory/sample-or-gift (and /inventory/purchases, /inventory/supplier-returns, /orders in the other M4 contracts)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "fields": "see design/m2/contract.json routeScopes."
+   },
+   "errors": [
+    "see design/m2/contract.json"
+   ],
+   "portalCalls": [
+    "portal: provider/permission.provider.tsx:22-53 (page scopes for the current path through PATH_TRANSLATIONS), components/global/Authorizer.tsx:63-74, components/ui/button.tsx (permission prop)."
+   ],
+   "server": [
+    "see design/m2/contract.json"
+   ],
+   "permission": "-",
+   "app": "EXISTS: core/permissions/gates.dart allowsProvider(Gate) + routeScopesProvider (app: core/permissions/gates.dart:5-35; permissions_providers.dart:60-75). MISSING: InventoryGates (below). The hub rows can be decided from the MENU tree already loaded at sign-in (menuTreeProvider + MenuTree.canRead(alias): app: core/permissions/permissions_providers.dart:35-45; menu_resource.dart:62-74) so the hub fetches nothing; quick actions need CREATE, which needs the per-route scopes (or MenuResource.grantedScopes if the MENU tree carries them for those aliases)."
+  }
+ ],
+ "permissions": {
+  "rule": "Core checks nothing; the app hides what the user's scopes deny (actions are left out, never disabled). The portal's page gate is READ on the translated route (portal: lib/permissions/path-translations.ts:62-76 for products, 125-140 for the movement routes).",
+  "routes": [
+   {
+    "route": "/inventory/products",
+    "covers": "Products list, product details (/details/:id), new and edit product, opening stock (/:id/opening-stock), categories, portion sizes, units (unreachable), print labels (removed from the app).",
+    "READ": "every screen above (portal: proxy + products/page.tsx:814; categories/page.tsx:128; portion-sizes/page.tsx:323). Hub row 'Products'.",
+    "CREATE": "New product (products/page.tsx:971) and the hub quick action 'New product'; Add category (DataTable add button, permission 'create': components/table/data-table.tsx:653-660).",
+    "UPDATE": "Edit category (categories/page.tsx:94-105); portion sizes Add, Remove and Save (portion-sizes/page.tsx:515-524, 732-738, 834-840). App-added (the portal forgets them; Canvas 4 'Who sees what'): Edit product, Mark as not for sale / Make available.",
+    "DELETE": "Delete product (products/page.tsx:789-804) and Delete category (categories/page.tsx:106-121), both with the passcode.",
+    "VIEW_ACTIVITY_LOGS": "Activity on products and categories (components/table/data-table.tsx:318-330).",
+    "EXPORT": "The portal's table export (not on Canvas 4).",
+    "openingStock": "Portal: READ only (ungated). Canvas 4 wants a scope: recommended CREATE (it creates records and a voucher), see openQuestions."
+   },
+   {
+    "route": "/inventory/stock-adjustments",
+    "covers": "Stock adjustments list, details, New stock adjustment (/new).",
+    "READ": "list and details (StockAdjustmentListPage.tsx:278; the view button is ungated). Hub row 'Stock adjustments'.",
+    "CREATE": "the + button and /new page (stock-adjustments/new/page.tsx:26); hub quick action 'New adjustment'.",
+    "DELETE": "Delete (StockAdjustmentListPage.tsx:257-270) + passcode.",
+    "UPDATE": "nothing on the portal (no edit endpoint); approve/reject would be the only use."
+   },
+   {
+    "route": "/inventory/damages",
+    "READ": "Damages list and details; hub row.",
+    "CREATE": "Record damage (+, damages/new/page.tsx:27) and the hub quick action 'Record damage'.",
+    "DELETE": "Delete + passcode."
+   },
+   {
+    "route": "/inventory/thefts-or-losses",
+    "READ": "Thefts and losses list and details; hub row.",
+    "CREATE": "Record theft / loss (thefts-or-losses/new/page.tsx:27).",
+    "DELETE": "Delete + passcode."
+   },
+   {
+    "route": "/inventory/sample-or-gift",
+    "READ": "Samples and gifts list and details; hub row.",
+    "CREATE": "Record sample / gift (sample-or-gift/new/page.tsx:27).",
+    "DELETE": "Delete + passcode."
+   }
+  ],
+  "appGates": "InventoryGates (app: core/permissions/gates.dart, next to OrdersGates): products=(/inventory/products, READ), productCreate=(…, CREATE), productUpdate=(…, UPDATE), productDelete=(…, DELETE), productActivity=(…, VIEW_ACTIVITY_LOGS), categoryCreate=(…, CREATE), categoryUpdate=(…, UPDATE), categoryDelete=(…, DELETE), portionSizesEdit=(…, UPDATE), openingStock=(…, CREATE pending the owner), and per AdjustmentKind: read/create/delete on its route."
+ },
+ "notUsed": [
+  {
+   "call": "GET /core/product/for-sale",
+   "why": "The POS list (for-sale products, user's allowed categories, opening-stock gate); the portal's products screen uses /core/product (core: product/core/ProductController.java:108-130)."
+  },
+  {
+   "call": "GET /core/product/business/{businessId}",
+   "why": "Products of a named business; the app always works on the active business (ProductController.java:174-203)."
+  },
+  {
+   "call": "PATCH /core/product/{id}/favorite?isFavorite=",
+   "why": "POS favourites; the portal never calls it and Canvas 4 has no favourite (ProductController.java:249-256)."
+  },
+  {
+   "call": "POST /core/product/upload, GET /core/product/upload-template",
+   "why": "Excel import; the portal's Import button is commented out (portal: app/(dashboard)/inventory/products/page.tsx:932-940) and Canvas 4 left it out (retail template)."
+  },
+  {
+   "call": "GET /core/product/search-images?productName=",
+   "why": "Google image search; no image field in the bars portal."
+  },
+  {
+   "call": "GET /core/product/{id}/opening-stock",
+   "why": "Opening stock records of a product ({id, productId, productName, productVariantId, variantName, quantity, unitCost, totalValue, business, createdOn}[]); the portal never reads them (core: product/core/ProductController.java:321-327; product/core/opening_stock/OpeningStockService.java:326-332)."
+  },
+  {
+   "call": "POST /core/stock-adjustment/{kind} (single)",
+   "why": "Same request and rules as one element of the bulk call, with field-level @Valid messages (400 'Date is required' etc.) instead of the bulk call's method validation (core: stock/adjustment/StockAdjustmentController.java:39-89). The portal always uses /bulk; the app follows it for one-or-more cards. Fine as a fallback for a single card if the bulk 500 on validation becomes a problem."
+  },
+  {
+   "call": "GET/POST/PUT/DELETE /core/product-unit, GET /core/lookup/base-unit",
+   "why": "Units page: its link is commented out on the portal (products/page.tsx:965-970) and Canvas 4 leaves it out ('unreachable, unused'). Only GET /core/product-unit/base is used (baseUnits)."
+  },
+  {
+   "call": "GET /core/product-category/pos",
+   "why": "POS categories filtered by the user's allowed categories; not the portal's."
+  },
+  {
+   "call": "Print labels (/inventory/products/print-labels)",
+   "why": "Removed from the app by the owner (decisions 29/11). The portal builds the sheet in the browser from /core/product/selection barcode/qrcode image URLs (portal: components/forms/shop/PrintLabelsForm.tsx:76-120, 213-321); no print endpoint exists."
+  },
+  {
+   "call": "Export on Products and on the movement lists",
+   "why": "The portal's DataTable shows Export with EXPORT scope; Canvas 4 has no export on these screens."
+  },
+  {
+   "call": "POST /core/stock-adjustment/{id}/approve, /reject",
+   "why": "API only (see adjustmentApprove/adjustmentReject and openQuestions)."
+  }
+ ],
+ "exports": {
+  "canvas": "No export on Products, Categories, Portion sizes or the four movement lists (Canvas 4 boards have none).",
+  "portal": "The DataTable toolbar export exists on these portal tables with EXPORT scope (see design/m3/contract.json exports for its mechanics); not carried over."
+ },
+ "clientRules": [
+  {
+   "rule": "Product kind from its category",
+   "source": "portal: components/forms/shop/ProductTypeAndCategory.tsx:54-64; components/forms/shop/AddProductForm.tsx:1116-1135",
+   "logic": "Create: the category toggle decides the endpoint: productType STANDARD (or missing) -> /standard (stock item), SERVICE -> /service (made to order); the extra 'Promotions' toggle -> /combo with any product category in 'Shows on POS under'. Edit: type is fixed (parseApiProductType: SERVICE -> made to order, COMBO -> promotion, else stock item) and only same-type categories are offered (plus the current one); promotions may pick any."
+  },
+  {
+   "rule": "Pricing structure on edit",
+   "source": "portal: AddProductForm.tsx:1561-1626",
+   "logic": "variants present: portion when any variant.stockControlType == 'DERIVED_FROM_PARENT', else variable; no variants: fixed. Services offer fixed/variable only."
+  },
+  {
+   "rule": "Portion count <-> conversionQuantity",
+   "source": "portal: AddProductForm.tsx:382-394, 1186-1205, 1598-1614",
+   "logic": "Shown: portionsPerUnit = round(1 / conversionQuantity, 6) (25 shots per bottle). Sent: conversionQuantity = 1 / portionsPerUnit. From a portion size: WHOLE -> 1; SHARE -> shareParts; FIXED -> containerSizeMl / sizeMl when both are known and the size fits, else unknown (hints 'From your portion sizes', 'Set its size in Portion sizes first', 'Pick the bottle size above', 'Bigger than this bottle'). A row from a portion size is recomputed whenever the bottle size changes."
+  },
+  {
+   "rule": "New portion product rows",
+   "source": "portal: AddProductForm.tsx:1072-1098, 684-701",
+   "logic": "Start from WHOLE plus every addToNewProducts size except a FIXED one without sizeMl, in the list's order with the WHOLE row last; none -> one blank row with portionsPerUnit 1. 'Add from your portion sizes' offers the unused sizes and inserts before the WHOLE row. Canvas 4: Full bottle can't be removed (a UI rule: the product API does not require a whole portion; purchases and drafts refuse portion variants other than the 1:1 one: core: voucher/purchase_draft/PurchaseDraftService.java:314-319)."
+  },
+  {
+   "rule": "Bottle weights",
+   "source": "portal: AddProductForm.tsx:377-378, 722-742; core: product/core/measure/ContainerMeasure.java:17-48",
+   "logic": "estimated empty = max(round(full - ml x 0.95, 2), 0) when the empty field is blank; content of a full bottle = full - empty (only when > 0); empty >= full is an error ('The empty bottle must weigh less than the full bottle.'); empty without full is an error ('Add the weight of a full bottle too.'). Weights are sent only for portion pricing (others send nothing, so a PUT CLEARS them: ProductService.java:447-449)."
+  },
+  {
+   "rule": "Missing opening stock",
+   "source": "portal: app/(dashboard)/inventory/products/page.tsx:55-136",
+   "logic": "Only STANDARD. With variants (variable or portion): any variant.hasOpeningStock false. Without: !product.hasOpeningStock. Services and promotions never need it. Drives the 'No opening stock' chip and 'Set opening stock' action."
+  },
+  {
+   "rule": "Opening stock path",
+   "source": "portal: components/forms/shop/SetOpeningStockForm.tsx:280-293, 452-507",
+   "logic": "STANDARD without variants -> openingStockStandard with quantity; portion-priced -> openingStockStandard with count; variable -> openingStockMultiPrice when no variant has opening stock yet, else openingStockNewVariants with the variants still missing it. unitCost = totalAmountPaid / packageQuantity (both required: total >= 0.01, quantity >= 1)."
+  },
+  {
+   "rule": "Stock status chips (row)",
+   "source": "portal: products/page.tsx:511-708; Canvas 4 Products.dc.html status()/chipOf()",
+   "logic": "Order: Not for sale (isForSale false), No opening stock, Out of stock, Low stock. Stock items only. Fixed and portion: out when stockQuantity <= 0 (the portal's badge uses === 0), low when 0 < q < 10. Variable: from variants[].stockQuantity: out when every variant <= 0, low when any 0 < q < 10 (Canvas 4) - the server's stockCapacity filter instead tests the SUM on the product, so a row can carry 'Low stock' and still be absent from the Low stock chip (and the reverse)."
+  },
+  {
+   "rule": "Product quick chips -> query",
+   "source": "Canvas 4 Specs 'Products list'",
+   "logic": "All: none. Low stock: stockCapacity=LOW_STOCK. Out of stock: stockCapacity=OUT_OF_STOCK (+ missingOpeningStock=false recommended, see openQuestions). Not for sale: isAvailableForSale=false. No opening stock: missingOpeningStock=true. The filter sheet's 'Available for sale' writes the same isAvailableForSale key: while the Not for sale chip is on, drop the sheet's value (or hide that group); 'No opening stock' with the recommended Out of stock query would also clash on missingOpeningStock (they are separate chips, never both)."
+  },
+  {
+   "rule": "Stock text",
+   "source": "portal: utils/container-count.ts:62-74, 208-333; Canvas 4 Specs 'Stock text'",
+   "logic": "Fixed: formatQuantity(q) (at most 3 decimals) + ' ' + productUnit. Variable: each variant's own stock '30 Bottle, 12 Six-pack' (never the sum). Portion with liquidWeightG: whole = floor(q + 1e-6); rest = q - whole; open bottle weight = round(fullWeightG - liquidWeightG + rest x liquidWeightG) -> '1 pc + 1,100 g', '900 g' with no sealed one, '3 pc' with none open. Portion without weights: '3 pc + 1 Quarter + 3 Shot' from the portion variants (biggest first, conversion < 1). 'Can still be sold as': each portion variant's stockQuantity (server floor)."
+  },
+  {
+   "rule": "Price text",
+   "source": "Canvas 4 Products.dc.html priceText()",
+   "logic": "Fixed and service: unitPrice. Variable and portion: 'From ' + min(variants[].unitPrice). Promotion: unitPrice."
+  },
+  {
+   "rule": "Promotion items",
+   "source": "portal: AddProductForm.tsx:812-1020, 1452-1521",
+   "logic": "Picker from comboItemSelection. Disabled: stock item with stock <= 0 (all variants <= 0 for variable), service not for sale. Variable product -> variant picker (only variants not already added). Quantity capped at the item's stock (services uncapped), at least 1. unitPrice sent: simple item = its unitCost || unitPrice; variant = the variant's unitPrice."
+  },
+  {
+   "rule": "Variants for stock movements",
+   "source": "portal: utils/variant-stock.ts:12-32",
+   "logic": "Portion-priced product (any DERIVED variant): no variant pick, the product itself, quantities in bottles. Variable: independent variants only (a DERIVED variant with conversionQuantity exactly 1 would also pass), each once per form (AddStockCountForm.tsx:389-401)."
+  },
+  {
+   "rule": "Stock count card",
+   "source": "portal: AddStockCountForm.tsx:320-435, 607-690; utils/container-count.ts:108-188",
+   "logic": "system = product.stockQuantity (or the variant's); physical starts equal to system; change = physical - system shown signed (+ green / - red); reason required. Portion-priced product: count full bottles (whole) + each open bottle by weight (between empty and full) or by portions left (fraction = portionsLeft x conversionQuantity <= 1); physical = full + sum(fractions); sent as count. The server recomputes the change against the stock at save time."
+  },
+  {
+   "rule": "Movement row and sheet",
+   "source": "portal: StockAdjustmentListPage.tsx:37-71, 159-242; StockAdjustmentDetailView.tsx:37-58",
+   "logic": "Quantity text formatQuantity(|quantity|) + ' ' + productUnit; counts signed from isAddition. Value = totalCost ?? |quantity| x unitCost, negative for a count with isAddition false. 'Counted' (counts with countDetail): '<fullUnits> full <unit>' then each open unit '<weightG> g (<round(fraction x 100)>%)' or '<portionsLeft> <portionName> (<pct>%)', joined ' · '; without countDetail Canvas 4 shows physicalCount + unit. Reason = description ('None' when absent on Canvas 4)."
+  },
+  {
+   "rule": "Category type labels",
+   "source": "portal: components/forms/shop/ProductTypeAndCategory.tsx:54-75, 274-290; AddProductCategoryForm.tsx:111-118",
+   "logic": "otherIncome -> Other income (Not a sale); productType SERVICE -> Made to order; STANDARD or missing -> Stock item. Editing hides the types it can't become."
+  },
+  {
+   "rule": "Portion sizes Save",
+   "source": "portal: app/(dashboard)/inventory/products/portion-sizes/page.tsx:176-290",
+   "logic": "Edit rows locally; Save validates every row, asks once more when a used size's measure (type, ml or share) changed ('affectedProducts' = sum of linkedProductsCount), then DELETEs removed ids, then PUT/POSTs changed rows one by one, then reloads the list whatever happened (a failure leaves earlier calls saved). Unchanged rows are not sent."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Products list",
+   "steps": [
+    "Entry: Inventory hub row 'Products' (READ /inventory/products) -> pushed screen, tab bar stays on Inventory.",
+    "Page 1 of GET /core/product?page=1&size=20 plus the five chip counts (size=1) with the same search and sheet filters; search 300 ms debounced; infinite scroll appends, de-duplicated by id.",
+    "Filter sheet: Category (names from productCategoriesProvider, PRODUCT kind) and Available for sale; 'Show N products' from productsCount with the draft filters.",
+    "Row tap -> product details (GET /core/product/{id}).",
+    "⋯ menu: Categories, Portion sizes (READ /inventory/products)."
+   ]
+  },
+  {
+   "name": "New product",
+   "steps": [
+    "GET /core/product-category (unpaged) -> category toggles + Promotions; GET /core/product-unit/base (pc); GET /core/configuration/portion-sizes when portion pricing is picked; GET /core/product/selection/combo-items for a promotion.",
+    "Save -> POST /core/product/{standard|service|combo}; on 400/409 show the server message under the field it names, else under the form.",
+    "Success: GET /core/product/{id}; for a stock item the 'Set opening stock for this product?' prompt -> opening stock screen or back to the list. Invalidate products list and counts."
+   ]
+  },
+  {
+   "name": "Edit product",
+   "steps": [
+    "Prefill from GET /core/product/{id} (+ the unit by shortName, portion sizes, combo items for promotions).",
+    "Save -> PUT /core/product/{id}/{standard|service|combo} with isForSale, description, productUnitId and every kept variant with its id.",
+    "Opening stock prompt when variants were added, variable -> fixed, or into/out of portion pricing (portal parity). Invalidate list, counts, detail, selection."
+   ]
+  },
+  {
+   "name": "For-sale switch",
+   "steps": [
+    "Confirm sheet -> PATCH /core/product/{id}/availability-for-sale?isForSale=<new> -> toast, re-read detail; invalidate list/counts/out-of-stock alerts."
+   ]
+  },
+  {
+   "name": "Delete product",
+   "steps": [
+    "Consequence sheet -> PasscodeSheet (POST /auth/passcode/verify/{userId}) -> DELETE /core/product/{id} -> toast 'Product deleted', pop to the list; invalidate list/counts/out-of-stock alerts."
+   ]
+  },
+  {
+   "name": "Opening stock",
+   "steps": [
+    "GET /core/product/{id} (fresh; refuse if already set: 'this product already has opening stock' / 'all variants already have opening stock').",
+    "Fixed: quantity + cost info -> POST /standard/opening-stock {productId, quantity, unitCost}. Portion: full + open bottles -> {productId, count, unitCost}. Variable: per variant -> multi-price (first time) or /{id}/multi-price/opening-stock (new variants).",
+    "Success toast 'Opening stock set', back; invalidate product detail/list/counts/selection/out-of-stock alerts."
+   ]
+  },
+  {
+   "name": "Categories",
+   "steps": [
+    "GET /core/product-category?kind=ALL (paged 20, search) -> rows name + type.",
+    "Add/Edit sheet -> POST / PUT; Delete -> passcode -> DELETE; a 409 'still holds N products' shows the count and deletes nothing.",
+    "Invalidate productCategoriesProvider (form toggles and filters) after any change."
+   ]
+  },
+  {
+   "name": "Portion sizes",
+   "steps": [
+    "GET /core/configuration/portion-sizes -> edit rows -> Save: DELETE removed, PUT changed, POST new, sequentially -> reload."
+   ]
+  },
+  {
+   "name": "Movement list (per kind)",
+   "steps": [
+    "Entry: its own hub row (READ on its route). GET /core/stock-adjustment/{kind}?page=1&size=20&startDate&endDate[&search].",
+    "Period: presets map to startDate/endDate on the movement date (inclusive both ends); custom range on the reusable date picker.",
+    "Row -> details sheet from the row; Delete (DELETE + passcode) -> DELETE /core/stock-adjustment/{id}; a 400 insufficient-stock message is shown as is."
+   ]
+  },
+  {
+   "name": "New stock adjustment / Record damage, loss, gift",
+   "steps": [
+    "GET /core/product/selection once; scan matches code (product or variant), never barcode.",
+    "Variable product -> variant pick (independent variants); portion product -> itself (counts: full + open bottles; removals: whole bottles).",
+    "Date (business date default, no future), cards validated on the phone, then POST /core/stock-adjustment/{kind}/bulk?autoApprove=true with every card.",
+    "Success: toast, back to that kind's list; invalidate it, products and Home's out-of-stock alerts. Failure: nothing was saved; show the server message on the card it names (match the product/variant name in 'Insufficient stock for <name>')."
+   ]
+  }
+ ],
+ "formatting": [
+  "Money in full with the business currency (app: core/utils/money.dart), as M2/M3. Unit cost from openingStock math can carry many decimals: display rounded, send as computed (portal parity) or rounded to 2 (column scale).",
+  "Quantities: at most 3 decimals, no trailing zeros (portal formatQuantity: utils/container-count.ts:68-74), followed by the API unit short name ('pc'), never 'bottles'.",
+  "Movement dates 'yyyy-MM-dd' -> the app's day labels ('Sat 28/11'); there is no time on a movement.",
+  "Server literals never shown raw: OUT_OF_STOCK/LOW_STOCK, STANDARD/SERVICE/COMBO, INDEPENDENT/DERIVED_FROM_PARENT, FIXED/SHARE/WHOLE, STOCK_COUNT/DAMAGE/LOST/SAMPLE, PENDING/APPROVED/REJECTED.",
+  "Server error messages are English and printed with raw names and plain numbers ('Available: 7, Requested: 9', 'Current stock: 1.538'); they are shown as they come (core ignores Accept-Language), as in M3."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api: ApiRequest, ListParams (page, size, search, startDate/endDate, filters), Paged<T>, PagedController/PagedState, CountRequest (size=1 -> totalElements), envelope decoders (decodeObject, decodeList), ApiException family incl. ConflictException (409), BadRequestException, ForbiddenException, NotFoundException, ServerException (app: core/api/*, core/exception/api_exception.dart).",
+   "core/lookups: ProductCategory {id, name} (PRODUCT kind, unpaged, de-duplicated by name), ProductOption/ProductPick (picker fields incl. barcode, which is a URL and must not be used to match scans), LookupRepository, productCategoriesProvider (app: core/lookups/lookup_requests.dart, lookups.dart).",
+   "core/permissions: allowsProvider(Gate), routeScopesProvider, menuTreeProvider/MenuTree.canRead, Scope constants incl. VIEW_ACTIVITY_LOGS; OrdersGates (app: core/permissions/gates.dart, menu_resource.dart).",
+   "Passcode sheet + VerifyPasscodeRequest (M2/M3), date picker (range and one-date modes) + PeriodButton, picker sheet, filter sheet, detail rows, chips, toast, umo_alert, state views (app: core/widgets/*).",
+   "Home: out-of-stock alerts provider (M2) and openTabsCountProvider (the hub's Orders row, M3).",
+   "Routes.inventory '/inventory' (PlaceholderInventoryRoot with only the Orders row) and Routes.purchaseNew '/inventory/purchases/new' (app: core/router/app_router.dart:53-88; placeholder_screens.dart:46-80)."
+  ],
+  "missing": [
+   "features/inventory/data: models Product (+ ProductVariant, ComboItem), Category (full), PortionSize, BaseUnit, OpeningStockRecord, StockAdjustment (+ CountDetail, OpenContainerDetail), ContainerCount (request side); enums ProductType, StockControlType, MeasureType, AdjustmentKind (path segment + route alias), AdjustmentStatus.",
+   "Requests for every endpoint above; an InventoryRepository (connection-error retry only, like OrdersRepository: app: features/orders/data/orders_repository.dart).",
+   "Providers: products paged (businessId, search, chip, filters), chip counts, product detail family, base units, portion sizes, categories (full, kind=ALL paged), product selection, combo items, adjustments paged per kind (period, search), all watching activeBusinessIdProvider.",
+   "InventoryGates and the hub (one flat list: Orders, Products, Purchases, Supplier returns, Stock adjustments, Damages, Thefts and losses, Samples and gifts; quick actions New product, New purchase, New adjustment, Record damage with the + badge).",
+   "Invalidation helper after stock writes: products list + counts + detail + selection + Home out-of-stock alerts (+ the movement list of that kind)."
+  ]
+ },
+ "gotchas": [
+  "barcode and qrcode on products and variants are IMAGE URLs, not codes (core: common/service/ImageGenerationService.java:34-58). Scan matching must use code. The M3 lookup models carry `barcode` but never match on it; keep it that way.",
+  "Create, update and the for-sale PATCH return an INCOMPLETE product (ProductResponse.of(product) without variants/combos: core: product/core/dto/ProductResponse.java:68-70): no variants, unitCost hidden for portion products, canBeSold false for promotions. Always re-read GET /core/product/{id}.",
+  "PUT replaces, it doesn't patch: isForSale null becomes TRUE (a not-for-sale product turns for sale again: core: product/core/service/ProductService.java:1000), description/image/brand/guarantee/serial are replaced by what is sent, a variant or promotion item left out is deleted, and for stock items the container size and weights are replaced (null clears them). productUnitId is required on PUT too.",
+  "Switching a stock item's pricing wipes or orphans stock without a record: fixed -> variable overwrites the product's stock with 0 (sum of new variants); variable -> fixed deletes the variants and leaves their sum on the product; a kept variant changing between independent and portion is reset to 0 (core: product/core/service/ProductService.java:451-466; product/variant/ProductVariantService.java:184-210). Opening stock must then be set again; the portal prompts for it.",
+  "hasOpeningStock is hidden for every STANDARD product with variants (variable AND portion): read variants[].hasOpeningStock (ProductResponse.java:81).",
+  "Variable products: product.stockQuantity is the SUM of variants and stockCapacity filters test that sum (not each variant). A variant at 3 under a product totalling 42 is 'Low stock' on Canvas 4's row but not in the Low stock chip.",
+  "stockCapacity=OUT_OF_STOCK returns every SERVICE and COMBO (they keep stock_quantity 0) and every stock item without opening stock (stock 0), not only empty stock items (core: product/core/ProductRepository.java:28; product/core/Product.java:94-96). The portal shows exactly that. See openQuestions for the clean query.",
+  "Low stock is fixed at 0 < stock < 10 on the server and the portal; alertQuantity is never returned and never used.",
+  "Product categories come back in opposite orders: unpaged createdOn ASC (form toggles, filters), paged createdOn DESC (Categories screen) (core: product/category/ProductCategoryRepository.java:66-80; common/utils/PaginationUtils.java:13-15).",
+  "GET /core/configuration/portion-sizes creates the four default sizes on first call for a business without a WHOLE size (core: configuration/portion_size/PortionSizeService.java:37-51).",
+  "/core/product-unit/base has no ORDER BY; the portal's 'first unit' is usually but not provably Piece 'pc'. Pick by shortName.",
+  "Product delete has no guard: stock, history and use inside promotions are ignored (core: product/core/service/ProductService.java:552-560). Category delete IS guarded (409 with the product count, promotions included).",
+  "Stock movement rows for a variant are titled with the VARIANT name only ('Six-pack'); the product name is not in the response, and search does not match variant names (core: stock/adjustment/dto/StockAdjustmentResponse.java:50-52; StockAdjustmentRepository.java:32). Canvas 4's 'Heineken 33 cl · Bottle' needs the product name from elsewhere (the selection list, if loaded) or must show the variant name alone like the portal.",
+  "totalCost is missing from create/approve responses (generated column not refreshed); lists and details have it. Fall back to |quantity| x unitCost as the portal does.",
+  "A stock count's change is computed against the stock AT SAVE TIME, not the system figure the card showed; a zero difference is stored with isAddition true and quantity 0 (no voucher, no inventory transaction: core: stock/adjustment/StockAdjustmentService.java:112-116, 166-170, 256, 370).",
+  "autoApprove=true is silently ignored for cashier-role users: their rows are saved PENDING, stock does not move, and the portal's lists show them like any other row (no status column). Deleting a PENDING row reverses nothing (correct, nothing was applied).",
+  "Approve and reject exist but are unsafe as they stand: approve accepts a REJECTED row, reject accepts an APPROVED row WITHOUT reversing its stock (core: stock/adjustment/StockAdjustmentService.java:157-195). Neither checks a scope.",
+  "Deleting an approved count ADDITION (or any approved removal whose reversal is an OUT) can fail with \"Insufficient stock for product '<x>'. Current stock: ...\" once the stock was sold (Canvas 4 Movements Specs).",
+  "The bulk endpoints validate list elements through Spring method validation, which GlobalExceptionHandler does not map: expect a 500 with a generic message, not the field message, for a malformed card. The single-row endpoints return proper 400 messages.",
+  "The movement date is free on the server (future dates accepted; no business-day rule) and the portal defaults it to the UTC calendar date; the app defaults to the business date and blocks the future (Canvas 4).",
+  "Portion variants' stockQuantity is FLOOR(parent stock / share) per portion; they share one stock and don't add up (core: product/variant/ProductVariant.java:86-95).",
+  "Promotion item prices: a variant item always reports the variant's CURRENT price, a simple item the price stored when the promotion was saved; combo quantity keeps 2 decimals.",
+  "Opening stock unitCost: the portal sends total / quantity unrounded; the response echoes it unrounded while the database keeps 2 decimals, so the product's unitCost read back may differ in the last cent.",
+  "Canvas 4 Specs says 'the server needs exactly one whole unit' for portion products: the product API does NOT enforce it (ValidPricing only checks that every variant is a portion and has a share). Keeping Full bottle is a UI rule (purchases only accept the 1:1 portion variant: core: voucher/purchase_draft/PurchaseDraftService.java:314-319)."
+ ],
+ "openQuestions": [
+  "Pending adjustments (Canvas 4 open question): cashier-recorded rows stay PENDING; the API has approve/reject but the portal shows no status. Options: (a) portal parity, show nothing; (b) a 'Pending' chip from `status`, no actions; (c) chip + Approve/Reject (POST …/{id}/approve, …/{id}/reject {rejectReason}) restricted to PENDING rows, gated by UPDATE on the kind's route. Recommended: (b) now, (c) only after the backend makes approve/reject refuse non-PENDING rows.",
+  "Out of stock chip: the portal's OUT_OF_STOCK filter also returns services, promotions and products without opening stock. Recommended: send stockCapacity=OUT_OF_STOCK&missingOpeningStock=false (existing params; limits to stock items that have opening stock) so the chip matches Canvas 4's meaning. Alternative: type=STANDARD (keeps 'no opening stock' products in Out of stock). Needs the owner's OK because it deviates from the portal's raw filter.",
+  "Scopes the portal forgets: Canvas 4 gates product Edit and the for-sale switch with UPDATE on /inventory/products. Opening stock has no gate on the portal; recommended CREATE on /inventory/products (alternative: UPDATE).",
+  "Variable products in the Low/Out chips: the server tests the product's stock sum, Canvas 4's row chip tests each variant. Accept the mismatch (recommended, no extra calls) or compute the list chips only from the server filter and drop per-variant row chips?",
+  "Movement rows for variants: show the variant name alone (portal parity, recommended) or look the product name up in /core/product/selection when it is loaded?",
+  "Product unit stays 'pc' for every new stock item (Canvas 4 open question): confirm the app picks the base unit with shortName 'pc' rather than the portal's 'first of an unordered list'.",
+  "Bulk movement validation returns an opaque 500 for a malformed card: keep /bulk for one-or-more cards (portal parity, phone-side validation) or send single POSTs for single cards to get readable 400s? Recommended: /bulk only, with full phone-side validation."
+ ]
+}

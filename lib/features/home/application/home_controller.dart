@@ -25,11 +25,9 @@ typedef HomeGate = Gate;
 
 /// What gates Home's buttons (hidden, never dimmed).
 abstract final class HomeGates {
-  /// The out-of-stock button, its sheet and Purchase; New purchase.
-  static const HomeGate purchase = (
-    route: '/inventory/purchases',
-    scope: Scope.create,
-  );
+  /// The out-of-stock button, its sheet and Purchase; New purchase. Watch it
+  /// with [allowsCreateProvider].
+  static const CreateGates purchase = InventoryGates.newPurchase;
 
   /// Open tabs (and its count).
   static const HomeGate orders = OrdersGates.orders;
@@ -45,13 +43,19 @@ abstract final class HomeGates {
     scope: Scope.read,
   );
 
-  /// "Add your products" on the empty card.
-  static const HomeGate newProduct = (
-    route: '/inventory/products',
-    scope: Scope.create,
-  );
+  /// "Add your products" on the empty card. Watch it with
+  /// [allowsCreateProvider].
+  static const CreateGates newProduct = InventoryGates.newProduct;
 
-  static const all = [purchase, orders, paymentMade, clientLoans, newProduct];
+  static const all = <HomeGate>[
+    orders,
+    paymentMade,
+    clientLoans,
+    InventoryGates.purchases,
+    InventoryGates.purchaseCreate,
+    InventoryGates.products,
+    InventoryGates.productCreate,
+  ];
 }
 
 typedef HomeAllows = Allows;
@@ -77,7 +81,8 @@ final productCountProvider = FutureProvider.autoDispose<BusinessCount?>((
   ref,
 ) async {
   final businessId = ref.watch(activeBusinessIdProvider);
-  final allowed = ref.watch(homeAllowsProvider(HomeGates.newProduct)) ?? false;
+  final allowed =
+      ref.watch(allowsCreateProvider(HomeGates.newProduct)) ?? false;
   if (businessId == null || !allowed) return null;
   final cancel = CancelToken();
   ref.onDispose(cancel.cancel);

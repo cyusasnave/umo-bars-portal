@@ -2491,4 +2491,2884 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleRefreshStaleBody => 'This sale may be out of date.';
+
+  @override
+  String backTo(String name) {
+    return 'Back to $name';
+  }
+
+  @override
+  String get moreActionsA11y => 'More actions';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get deleting => 'Deleting';
+
+  @override
+  String get deletingEllipsis => 'Deleting…';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get valueNone => 'None';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get optionalTag => 'optional';
+
+  @override
+  String deleteNameTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String deletedNameToast(String name) {
+    return 'Deleted $name.';
+  }
+
+  @override
+  String removeNameA11y(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String fewerNameA11y(String name) {
+    return 'One fewer $name';
+  }
+
+  @override
+  String moreNameA11y(String name) {
+    return 'One more $name';
+  }
+
+  @override
+  String get stepperFewer => 'One fewer';
+
+  @override
+  String get stepperMore => 'One more';
+
+  @override
+  String get tryAnotherName => 'Try another name.';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get searchNameOrCode => 'Search name or code';
+
+  @override
+  String get atLeastOneItem => 'At least one item is required.';
+
+  @override
+  String get formUnknownOutcome =>
+      'We couldn’t confirm it was saved. Check the list before trying again.';
+
+  @override
+  String get formCouldntSave =>
+      'Couldn’t save. Check the entries and try again.';
+
+  @override
+  String formNothingSaved(String message) {
+    return '$message Nothing was saved.';
+  }
+
+  @override
+  String get formOfflineNotSaved =>
+      'No internet connection. Nothing was saved.';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String stockComesBackOut(String items) {
+    return 'Its stock comes back out: $items. Enter your passcode.';
+  }
+
+  @override
+  String itemsMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String itemsLine(String quantity, String name) {
+    return '$quantity × $name';
+  }
+
+  @override
+  String get fileTooBig => 'File size must be less than 2 MB.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get noneSelected => 'none selected';
+
+  @override
+  String fieldA11y(String label, String value) {
+    return '$label, $value. Change';
+  }
+
+  @override
+  String pageOf(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get invNewProductFirst => 'New';
+
+  @override
+  String get invNewProductSecond => 'product';
+
+  @override
+  String get invNewProductA11y => 'New product';
+
+  @override
+  String get invNewAdjustmentFirst => 'New';
+
+  @override
+  String get invNewAdjustmentSecond => 'adjustment';
+
+  @override
+  String get invNewAdjustmentA11y => 'New stock adjustment';
+
+  @override
+  String get invRecordDamageFirst => 'Record';
+
+  @override
+  String get invRecordDamageSecond => 'damage';
+
+  @override
+  String get invRecordDamageA11y => 'Record a damage';
+
+  @override
+  String get invNoAccessTitle => 'No inventory access';
+
+  @override
+  String get invNoAccessBody =>
+      'Ask the business owner to give your role access to inventory.';
+
+  @override
+  String get productsTitle => 'Products';
+
+  @override
+  String get productsSetupTitle => 'Product setup';
+
+  @override
+  String get productsSetupCategoriesHint => 'Where products show on the POS';
+
+  @override
+  String get productsSetupPortionsHint => 'Shots and shares sold from a bottle';
+
+  @override
+  String get productsChipAll => 'All';
+
+  @override
+  String get productsChipLow => 'Low stock';
+
+  @override
+  String get productsChipOut => 'Out of stock';
+
+  @override
+  String get productsChipNotForSale => 'Not for sale';
+
+  @override
+  String get productsChipNoOpening => 'No opening stock';
+
+  @override
+  String productsChipCountA11y(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$label, $_temp0';
+  }
+
+  @override
+  String productsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productsForSale => 'For sale';
+
+  @override
+  String get productsFilterTitle => 'Filter products';
+
+  @override
+  String get productsFilterCategory => 'Category';
+
+  @override
+  String get productsFilterForSale => 'Available for sale';
+
+  @override
+  String productsFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count products',
+      one: 'Show 1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productsFilterShowNoCount => 'Show products';
+
+  @override
+  String get productsFilterNoMatch => 'No products match';
+
+  @override
+  String get productsEmptyTitle => 'No products yet';
+
+  @override
+  String get productsEmptyBody =>
+      'Add what you sell. Stock items are counted; made-to-order food and coffee are not.';
+
+  @override
+  String get productsAddProduct => 'Add a product';
+
+  @override
+  String productsNoMatchTitle(String query) {
+    return 'Nothing matches “$query”';
+  }
+
+  @override
+  String get productsSearchHint => 'Search looks at product names and codes.';
+
+  @override
+  String get productsViewEmptyTitle => 'No products here';
+
+  @override
+  String get productsViewEmptyBody =>
+      'Nothing fits this view and your filters.';
+
+  @override
+  String get productsNothingInView => 'Nothing in this view';
+
+  @override
+  String get productsShowAll => 'Show all products';
+
+  @override
+  String get productsOfflineBody =>
+      'Products need a connection, so stock is never shown from an old copy.';
+
+  @override
+  String get productsErrorTitle => 'Couldn’t load products';
+
+  @override
+  String get productsLoadingA11y => 'Loading products';
+
+  @override
+  String productPriceFrom(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String productPromotionOn(String category) {
+    return 'Promotion · on $category';
+  }
+
+  @override
+  String get productNoOpeningYet => 'No opening stock yet';
+
+  @override
+  String get productKindStock => 'Stock item';
+
+  @override
+  String get productKindMadeToOrder => 'Made to order';
+
+  @override
+  String get productKindPromotion => 'Promotion';
+
+  @override
+  String get productPricingFixed => 'Fixed price';
+
+  @override
+  String get productPricingVariable => 'Variable pricing';
+
+  @override
+  String get productPricingPortion => 'Portion pricing';
+
+  @override
+  String get productInStock => 'In stock';
+
+  @override
+  String get productInStockByVariant => 'In stock, by variant';
+
+  @override
+  String productOpenBottleHint(String grams) {
+    return 'The open bottle should weigh $grams g on the scale.';
+  }
+
+  @override
+  String get productCanStillSell => 'Can still be sold as';
+
+  @override
+  String get productSetOpeningFirst =>
+      'Set its opening stock before you can buy or count it.';
+
+  @override
+  String get productMadeToOrderNote =>
+      'Made to order, so it isn’t counted in stock.';
+
+  @override
+  String get productPrice => 'Price';
+
+  @override
+  String get productPortionsAndPrices => 'Portions and prices';
+
+  @override
+  String get productVariantsAndPrices => 'Variants and prices';
+
+  @override
+  String get productUnitPrice => 'Unit price';
+
+  @override
+  String get productUnitCost => 'Unit cost';
+
+  @override
+  String productUnitCostHint(String unit) {
+    return 'Per $unit, from purchases';
+  }
+
+  @override
+  String get productBottleCostHint => 'Per bottle, from purchases';
+
+  @override
+  String productVariantCostHint(String cost) {
+    return 'Cost $cost';
+  }
+
+  @override
+  String productPortionPerBottle(String count) {
+    return '$count per bottle';
+  }
+
+  @override
+  String productPortionMlPerBottle(String ml, String count) {
+    return '$ml ml · $count per bottle';
+  }
+
+  @override
+  String get productWholeBottle => 'the whole bottle';
+
+  @override
+  String get productPromotionPrice => 'Promotion price';
+
+  @override
+  String get productInThisPromotion => 'In this promotion';
+
+  @override
+  String productItemInStock(String quantity) {
+    return '$quantity in stock';
+  }
+
+  @override
+  String productItemTimes(String quantity) {
+    return '× $quantity';
+  }
+
+  @override
+  String get productBottle => 'Bottle';
+
+  @override
+  String get productBottleSize => 'Bottle size';
+
+  @override
+  String get productFullBottle => 'Full bottle';
+
+  @override
+  String get productEmptyBottle => 'Empty bottle';
+
+  @override
+  String get productEstimated => 'estimated';
+
+  @override
+  String get productDetails => 'Details';
+
+  @override
+  String get productCategory => 'Category';
+
+  @override
+  String get productShowsOnPosUnder => 'Shows on POS under';
+
+  @override
+  String get productCode => 'Code';
+
+  @override
+  String get productUnit => 'Unit';
+
+  @override
+  String get productDescription => 'Description';
+
+  @override
+  String get productSetOpening => 'Set opening stock';
+
+  @override
+  String get productBackToProducts => 'Back to Products';
+
+  @override
+  String get productMarkNotForSale => 'Mark as not for sale';
+
+  @override
+  String get productMakeForSale => 'Make available for sale';
+
+  @override
+  String get productDelete => 'Delete product';
+
+  @override
+  String productStopSellingTitle(String name) {
+    return 'Stop selling $name?';
+  }
+
+  @override
+  String get productStopSellingBody =>
+      'It disappears from the POS straight away. Its stock and history stay, and you can sell it again any time.';
+
+  @override
+  String productSellAgainTitle(String name) {
+    return 'Sell $name again?';
+  }
+
+  @override
+  String productSellAgainBody(String category) {
+    return 'It shows on the POS under $category straight away.';
+  }
+
+  @override
+  String get productSellAgainBodyPlain => 'It shows on the POS straight away.';
+
+  @override
+  String productNoLongerForSaleToast(String name) {
+    return '$name is no longer for sale.';
+  }
+
+  @override
+  String productOnPosAgainToast(String name) {
+    return '$name is on the POS again.';
+  }
+
+  @override
+  String productForSaleFailed(String name) {
+    return 'Couldn’t change $name. Nothing was changed.';
+  }
+
+  @override
+  String get productDeleteBody =>
+      'It leaves the POS and your product list. Enter your passcode to delete.';
+
+  @override
+  String get productDeleteBodyPortions =>
+      'It leaves the POS and your product list, with all its portions. Enter your passcode to delete.';
+
+  @override
+  String get productDeleteBodySizes =>
+      'It leaves the POS and your product list, with all its sizes. Enter your passcode to delete.';
+
+  @override
+  String get productNotFound => 'This product is no longer available.';
+
+  @override
+  String get productLoadingA11y => 'Loading product';
+
+  @override
+  String get productRefreshStaleBody => 'This product may be out of date.';
+
+  @override
+  String get productFormNewTitle => 'New product';
+
+  @override
+  String get productFormEditTitle => 'Edit product';
+
+  @override
+  String get pfCategory => 'Category';
+
+  @override
+  String get pfChooseCategoryTitle => 'Choose a category';
+
+  @override
+  String pfChangeCategoryA11y(String name) {
+    return 'Change category, now $name';
+  }
+
+  @override
+  String get pfCategoryStepStart =>
+      'Start here. Each product takes the type of its category.';
+
+  @override
+  String pfCategoryStepKeep(String name) {
+    return 'Pick another one, or keep $name. Each product takes the type of its category.';
+  }
+
+  @override
+  String get pfTypeStockHint => 'Counted in stock: bottles, cans, packs.';
+
+  @override
+  String get pfTypeServiceHint => 'Not counted: food, coffee and the like.';
+
+  @override
+  String get pfTypePromotionHint =>
+      'Several products sold together at one price.';
+
+  @override
+  String get pfManage => 'Manage';
+
+  @override
+  String get pfPromotions => 'Promotions';
+
+  @override
+  String get pfPromotionsHint =>
+      'Promotions also have their own tab on the POS.';
+
+  @override
+  String get pfSameTypeOnly => 'Only categories of the same type.';
+
+  @override
+  String get pfChooseCategory => 'Choose a category.';
+
+  @override
+  String get pfTypeLocked => 'The type can’t change once a product is saved.';
+
+  @override
+  String pfTypePricing(String type, String pricing) {
+    return '$type · $pricing';
+  }
+
+  @override
+  String get pfName => 'Name';
+
+  @override
+  String get pfNamePlaceholder => 'Enter name';
+
+  @override
+  String get pfNameRequired => 'Give the product a name.';
+
+  @override
+  String get pfChooseShowsUnder => 'Choose where it shows on the POS.';
+
+  @override
+  String get pfPricing => 'Pricing structure';
+
+  @override
+  String get pfPricingRequired => 'Choose a pricing structure.';
+
+  @override
+  String pfTileA11y(String label, String hint) {
+    return '$label. $hint';
+  }
+
+  @override
+  String get pfFixedHint =>
+      'One price for the whole item, like a beer or a soda sold bottle by bottle.';
+
+  @override
+  String get pfVariableHint =>
+      'Same drink, different sizes or packs, each with its own price: a single bottle, a six-pack, a crate.';
+
+  @override
+  String get pfPortionHint =>
+      'One bottle sold as smaller servings, like tots of whisky. Stock stays on the bottle and drops with every serving.';
+
+  @override
+  String get pfFixedHintService => 'One price for this product.';
+
+  @override
+  String get pfVariableHintService =>
+      'Different options, each with its own price, like small and large.';
+
+  @override
+  String get pfPrice => 'Price';
+
+  @override
+  String pfInRwfA11y(String label) {
+    return '$label in RWF';
+  }
+
+  @override
+  String get pfPriceAboveZero => 'Enter a price above 0.';
+
+  @override
+  String get pfVariants => 'Variants';
+
+  @override
+  String get pfVariantsHintStock =>
+      'Each variant has its own price, cost and stock.';
+
+  @override
+  String get pfVariantsHintService => 'Each variant has its own price.';
+
+  @override
+  String get pfVariantName => 'Variant name';
+
+  @override
+  String pfPriceOf(String name) {
+    return 'Price of $name';
+  }
+
+  @override
+  String get pfPriceOfVariant => 'Price of this variant';
+
+  @override
+  String get pfRemoveVariant => 'Remove this variant';
+
+  @override
+  String get pfAddVariant => 'Add variant';
+
+  @override
+  String get pfAddOneVariant => 'Add at least one variant.';
+
+  @override
+  String get pfVariantsIncomplete =>
+      'Give every variant a name and a price above 0.';
+
+  @override
+  String get pfBottleSizeOther => 'Other';
+
+  @override
+  String get pfBottleSizeOtherLabel => 'Size printed on the bottle (ml)';
+
+  @override
+  String get pfBottleSizePlaceholder => 'e.g. 375';
+
+  @override
+  String get pfPortions => 'Portions';
+
+  @override
+  String get pfPortionName => 'Portion name';
+
+  @override
+  String get pfPriceOfPortion => 'Price of this portion';
+
+  @override
+  String get pfRemovePortion => 'Remove this portion';
+
+  @override
+  String get pfFullBottleHint => '1 per bottle · the whole bottle';
+
+  @override
+  String pfPortionCountHint(String count) {
+    return '$count per bottle · from your portion sizes';
+  }
+
+  @override
+  String pfPortionCountMlHint(String count, String ml) {
+    return '$count per bottle · $ml ml, from your portion sizes';
+  }
+
+  @override
+  String get pfPickBottleSize => 'Pick the bottle size above';
+
+  @override
+  String get pfBiggerThanBottle => 'Bigger than this bottle';
+
+  @override
+  String get pfSetSizeFirst => 'Set its size in Portion sizes first.';
+
+  @override
+  String get pfFewerPerBottle => 'One fewer per bottle';
+
+  @override
+  String get pfMorePerBottle => 'One more per bottle';
+
+  @override
+  String pfInOne(String name) {
+    return 'in one $name';
+  }
+
+  @override
+  String get pfBottleWord => 'bottle';
+
+  @override
+  String get pfPortionsIncomplete =>
+      'Give every portion a name and a price above 0.';
+
+  @override
+  String get pfAddFromSizes => 'Add from your portion sizes:';
+
+  @override
+  String get pfAddPortion => 'Add portion';
+
+  @override
+  String get pfBottleWeight => 'Bottle weight';
+
+  @override
+  String get pfBottleWeightHint => 'Lets you count an open bottle on a scale.';
+
+  @override
+  String get pfFullWeight => 'Weight of a full bottle (g)';
+
+  @override
+  String get pfFullWeightPlaceholder => 'Weigh a sealed bottle, e.g. 1150';
+
+  @override
+  String get pfEmptyWeight => 'Weight of an empty bottle (g)';
+
+  @override
+  String pfEmptyWeightEstimated(String grams) {
+    return 'Estimated $grams';
+  }
+
+  @override
+  String get pfEmptyWeightPlaceholder => 'e.g. 400';
+
+  @override
+  String get pfEmptyWeightHelp =>
+      'Leave the empty weight blank and it is estimated from the bottle size.';
+
+  @override
+  String pfContent(String grams) {
+    return 'Content of one full bottle: $grams g';
+  }
+
+  @override
+  String pfContentEstimated(String grams) {
+    return 'Content of one full bottle: $grams g (empty bottle estimated)';
+  }
+
+  @override
+  String pfContentPortion(String portion, String grams) {
+    return '$portion ≈ $grams g';
+  }
+
+  @override
+  String get pfAddFullWeight => 'Add the weight of a full bottle too.';
+
+  @override
+  String get pfEmptyHeavier =>
+      'The empty bottle must weigh less than the full bottle.';
+
+  @override
+  String get pfPromotionPriceMin => 'Enter a price of at least RWF 1.';
+
+  @override
+  String get pfPromotionItems => 'Promotion items';
+
+  @override
+  String get pfPromotionItemsHint => 'Pick products from any category.';
+
+  @override
+  String pfItemStockSub(String category, String quantity) {
+    return '$category · stock: $quantity';
+  }
+
+  @override
+  String pfItemMadeToOrderSub(String category) {
+    return '$category · made to order';
+  }
+
+  @override
+  String get pfAddOneProduct => 'Add at least one product.';
+
+  @override
+  String get pfAvailableForSale => 'Available for sale';
+
+  @override
+  String get pfDescriptionOptional => 'Description · optional';
+
+  @override
+  String get pfDescriptionPlaceholder => 'Enter product description';
+
+  @override
+  String get pfSave => 'Save product';
+
+  @override
+  String pfSavedToast(String name) {
+    return 'Saved $name.';
+  }
+
+  @override
+  String get pfLoadingA11y => 'Loading the product form';
+
+  @override
+  String get pickerAddProductTitle => 'Add a product';
+
+  @override
+  String get pickerSearchProducts => 'Search products';
+
+  @override
+  String get pickerNoProductsToAdd => 'No products to add';
+
+  @override
+  String get pickerAdded => 'Added';
+
+  @override
+  String get openingPromptTitle => 'Set opening stock for this product?';
+
+  @override
+  String get openingPromptA11y => 'Set its opening stock now?';
+
+  @override
+  String openingPromptBody(String name) {
+    return '$name is saved. Until it has opening stock, it can’t be bought or counted.';
+  }
+
+  @override
+  String get openingPromptLater => 'Do it later';
+
+  @override
+  String openingPromptLaterToast(String name) {
+    return 'Saved $name. Set its opening stock from Products.';
+  }
+
+  @override
+  String get openingPromptVariantsTitle =>
+      'Set opening stock for the new variants?';
+
+  @override
+  String get openingPromptVariantsBody =>
+      'You added variants. Until they have opening stock, they can’t be bought or counted.';
+
+  @override
+  String get openingTitle => 'Opening stock';
+
+  @override
+  String get openingSubtitle => 'Set the initial stock quantity and unit cost.';
+
+  @override
+  String get openingPortions => 'Portions';
+
+  @override
+  String get openingFullWeight => 'Full bottle weight';
+
+  @override
+  String get openingEmptyWeight => 'Empty bottle weight';
+
+  @override
+  String openingEstimatedGrams(String grams) {
+    return '$grams g · Estimated';
+  }
+
+  @override
+  String get openingVariants => 'Variants';
+
+  @override
+  String openingMeta(String category, String pricing) {
+    return '$category · Stock item · $pricing';
+  }
+
+  @override
+  String openingFullSealed(String unit) {
+    return 'Full $unit (sealed)';
+  }
+
+  @override
+  String get openingFullSealedHint => 'Bottles nobody has opened.';
+
+  @override
+  String get openingFewerSealed => 'One fewer sealed';
+
+  @override
+  String get openingMoreSealed => 'One more sealed';
+
+  @override
+  String openingOpenUnit(String unit) {
+    return 'Open $unit';
+  }
+
+  @override
+  String get openingOpenHint => 'Ones that have already been poured from.';
+
+  @override
+  String openingOpenN(int n) {
+    return 'Open $n';
+  }
+
+  @override
+  String openingRemoveOpenN(int n) {
+    return 'Remove open $n';
+  }
+
+  @override
+  String openingHowToCount(int n) {
+    return 'How to count open $n';
+  }
+
+  @override
+  String get weighIt => 'Weigh it';
+
+  @override
+  String get countPortionsLeft => 'Count portions left';
+
+  @override
+  String openingWeightLabel(int n) {
+    return 'Open $n: weight on the scale (g)';
+  }
+
+  @override
+  String get openingWeightPlaceholder => 'e.g. 700';
+
+  @override
+  String openingCountedIn(int n) {
+    return 'Open $n: counted in';
+  }
+
+  @override
+  String get openingPortion => 'Portion';
+
+  @override
+  String get openingHowManyLeft => 'How many are left';
+
+  @override
+  String get openingFewerLeft => 'One fewer left';
+
+  @override
+  String get openingMoreLeft => 'One more left';
+
+  @override
+  String get openingWeighWithCap => 'Weigh the open bottle with its cap.';
+
+  @override
+  String bottlePercent(int percent, String grams) {
+    return '$percent% of a full one · $grams g of content';
+  }
+
+  @override
+  String bottleTooHeavy(String grams) {
+    return 'Heavier than a full one ($grams g). Check the number.';
+  }
+
+  @override
+  String bottleTooLight(String grams) {
+    return 'Lighter than an empty one ($grams g). Check the number.';
+  }
+
+  @override
+  String get bottleTooManyPortions =>
+      'That is more than a full one. Check the number.';
+
+  @override
+  String bottlePortionsLeft(int count, String portion) {
+    return '$count $portion left';
+  }
+
+  @override
+  String bottlePortionLeftLabel(String portion) {
+    return '$portion left';
+  }
+
+  @override
+  String get fillOrRemove => 'Fill this in, or remove the row.';
+
+  @override
+  String get openingNoFullWeight =>
+      'To count open ones on a scale, add what a full one weighs on the product.';
+
+  @override
+  String addOpenUnit(String unit) {
+    return 'Add an open $unit';
+  }
+
+  @override
+  String addAnotherOpenUnit(String unit) {
+    return 'Add another open $unit';
+  }
+
+  @override
+  String get openingCounted => 'Counted';
+
+  @override
+  String openingCountedSummary(
+    String total,
+    String unit,
+    String sealed,
+    String open,
+  ) {
+    return '$total $unit · $sealed sealed + $open open';
+  }
+
+  @override
+  String openingPortionsInAll(int count, String portion) {
+    return '$count $portion in all';
+  }
+
+  @override
+  String openingQuantity(String unit) {
+    return 'Opening quantity ($unit)';
+  }
+
+  @override
+  String get openingEnterQuantity => 'Enter quantity';
+
+  @override
+  String get openingQuantityRequired => 'Enter the opening quantity.';
+
+  @override
+  String get openingEveryVariant =>
+      'Enter the opening quantity of every variant.';
+
+  @override
+  String get openingVariantsWithout => 'Variants without opening stock';
+
+  @override
+  String get openingVariantsHint => 'Each one has its own quantity and cost.';
+
+  @override
+  String get openingCostInfo => 'Cost information';
+
+  @override
+  String get openingCostHintBottle =>
+      'What you paid for a recent purchase of this bottle.';
+
+  @override
+  String get openingCostHint => 'What you paid for a recent purchase.';
+
+  @override
+  String get openingCostForQuantity => 'Cost for purchase quantity';
+
+  @override
+  String get openingCostForQuantityA11y => 'Cost for purchase quantity in RWF';
+
+  @override
+  String get openingPurchaseQuantity => 'Purchase quantity';
+
+  @override
+  String get openingCostHelp =>
+      'Enter what you paid and for how many to work out the unit cost.';
+
+  @override
+  String openingUnitCost(String money) {
+    return 'Unit cost: $money per unit';
+  }
+
+  @override
+  String get openingDoneTitle => 'Opening stock set successfully';
+
+  @override
+  String get openingAlreadyTitle => 'This product already has opening stock';
+
+  @override
+  String get openingAlreadyBody =>
+      'Opening stock is set once. Later changes come from purchases and stock adjustments.';
+
+  @override
+  String get openingBackToProducts => 'Back to products';
+
+  @override
+  String openingSetToast(String name) {
+    return 'Opening stock set for $name.';
+  }
+
+  @override
+  String get openingOnlyStockItems => 'Opening stock is only for stock items.';
+
+  @override
+  String get openingLoadingA11y => 'Loading opening stock';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesSubtitle =>
+      'Products are added by category. Each product takes the type of its category.';
+
+  @override
+  String get categoriesSearch => 'Search categories';
+
+  @override
+  String get categoryAdd => 'Add category';
+
+  @override
+  String get categoryUpdate => 'Update category';
+
+  @override
+  String categoryRowA11y(String name, String label, String title) {
+    return '$name, $label, $title';
+  }
+
+  @override
+  String get categoryTypeStandard => 'Standard';
+
+  @override
+  String get categoryTypeService => 'Service';
+
+  @override
+  String get categoryTypeOtherIncome => 'Other Income';
+
+  @override
+  String get categoryTitleNotASale => 'Not a sale';
+
+  @override
+  String get categoryHintStandard => 'Counted in stock. Bottles, cans, packs.';
+
+  @override
+  String get categoryHintService =>
+      'Prepared when ordered, no stock count. Food, coffee.';
+
+  @override
+  String get categoryHintOtherIncome =>
+      'Money received that is not a sale. Holds no product.';
+
+  @override
+  String categoryTypeLine(String label, String title) {
+    return '$label · $title';
+  }
+
+  @override
+  String get categoriesEmptyTitle => 'No categories yet';
+
+  @override
+  String get categoriesEmptyBody =>
+      'Every product goes in a category. Create your first category to start adding products.';
+
+  @override
+  String categoriesNoMatch(String query) {
+    return 'No categories match “$query”';
+  }
+
+  @override
+  String get categoriesOfflineBody =>
+      'Categories need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get categoriesErrorTitle => 'Couldn’t load categories';
+
+  @override
+  String get categoryName => 'Name';
+
+  @override
+  String get categoryNamePlaceholder => 'e.g. Bar, Kitchen, Cafe';
+
+  @override
+  String get categoryNameRequired => 'Give the category a name.';
+
+  @override
+  String get categoryNameTaken => 'Another category already has this name.';
+
+  @override
+  String get categoryType => 'Type';
+
+  @override
+  String get categoryTypeHint => 'Choose the type of this category’s products.';
+
+  @override
+  String get categoryOtherIncomeLocked =>
+      'An other income category can’t become a product category.';
+
+  @override
+  String get categoryProductLocked =>
+      'A product category can’t become an other income category. Switching between Standard and Service works only while it holds no products of the other type.';
+
+  @override
+  String get categoryDelete => 'Delete category';
+
+  @override
+  String categoryAddedToast(String name) {
+    return 'Added $name.';
+  }
+
+  @override
+  String get categoryUpdatedToast => 'Category updated.';
+
+  @override
+  String get categoryDeleteBody =>
+      'Products can’t be added to it any more. Enter your passcode to delete.';
+
+  @override
+  String categoryCantDeleteTitle(String name) {
+    return 'Can’t delete $name';
+  }
+
+  @override
+  String get categoryCantDeleteA11y => 'Can’t delete this category';
+
+  @override
+  String categoryCantDeleteBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '‘$name’ still holds $_temp0. Move them to another category or delete them first. Nothing was deleted.';
+  }
+
+  @override
+  String get categorySeeProducts => 'See products';
+
+  @override
+  String get portionSizesTitle => 'Portion sizes';
+
+  @override
+  String get portionSizesSubtitle =>
+      'Set these once for your bar. Every bottle you add uses them.';
+
+  @override
+  String get portionYourPortions => 'Your portions';
+
+  @override
+  String get portionYourPortionsHint =>
+      'Say how each portion is measured. You never need to count how many fit in a bottle.';
+
+  @override
+  String get portionNew => 'New portion';
+
+  @override
+  String get portionNotSaved => 'Not saved';
+
+  @override
+  String portionUsedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'Used by $_temp0';
+  }
+
+  @override
+  String get portionAdd => 'Add portion size';
+
+  @override
+  String get portionFullBottleHint =>
+      'The whole bottle. Always 1 per bottle, and always added.';
+
+  @override
+  String get portionFixedNoSize => 'Fixed amount · add a size';
+
+  @override
+  String get portionHalf => 'Half of the bottle';
+
+  @override
+  String get portionThird => 'A third of the bottle';
+
+  @override
+  String get portionQuarter => 'A quarter of the bottle';
+
+  @override
+  String get portionShare => 'A share of the bottle';
+
+  @override
+  String get portionAddedToNew => 'added to new bottles';
+
+  @override
+  String get portionGivesTitle => 'What this gives you';
+
+  @override
+  String get portionGivesHint =>
+      'Worked out from the sizes above. Pick a bottle to see it.';
+
+  @override
+  String get portionOnePerBottle => '1 per bottle';
+
+  @override
+  String portionMlEach(String ml) {
+    return '$ml ml each';
+  }
+
+  @override
+  String get portionAddSize => 'Add a size';
+
+  @override
+  String get portionSetMlAbove => 'Set its ml above';
+
+  @override
+  String portionUsedConfirm(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'This changes $_temp0 that use $names. Press Save changes again to confirm.';
+  }
+
+  @override
+  String get portionCheckHighlighted =>
+      'Check the highlighted portions before saving.';
+
+  @override
+  String get portionSavedToast =>
+      'Portion sizes saved. New bottles will use them.';
+
+  @override
+  String get portionName => 'Portion name';
+
+  @override
+  String get portionNamePlaceholder => 'e.g. Glass';
+
+  @override
+  String get portionNameRequired => 'Portion name is required.';
+
+  @override
+  String get portionNameTaken => 'Another portion already has this name.';
+
+  @override
+  String get portionHowMeasured => 'How it is measured';
+
+  @override
+  String get portionFixedAmount => 'A fixed amount, the same for every bottle';
+
+  @override
+  String get portionSizeMl => 'Size (ml)';
+
+  @override
+  String get portionSizePlaceholder => 'e.g. 30';
+
+  @override
+  String get portionNotSure => 'Not sure?';
+
+  @override
+  String get portionSizeAboveZero => 'Portion size must be greater than 0.';
+
+  @override
+  String get portionSizeNeeded =>
+      'Products use this portion, so it needs a size.';
+
+  @override
+  String get portionShareOfBottle => 'Share of the bottle';
+
+  @override
+  String get portionShareHalf => 'Half';
+
+  @override
+  String get portionShareThird => 'Third';
+
+  @override
+  String get portionShareQuarter => 'Quarter';
+
+  @override
+  String get portionShareRequired => 'Choose how it divides the bottle.';
+
+  @override
+  String get portionAddToNew => 'Add to every new bottle';
+
+  @override
+  String get portionAddToNewHint => 'New bottles start with this portion.';
+
+  @override
+  String portionUsedByHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'Used by $_temp0. Changes apply to them when you save.';
+  }
+
+  @override
+  String get portionRemove => 'Remove portion';
+
+  @override
+  String portionWillBeRemoved(String name) {
+    return '$name will be removed when you save.';
+  }
+
+  @override
+  String portionWillBeRemovedUsed(String name) {
+    return '$name will be removed when you save. Products that use it keep their portion.';
+  }
+
+  @override
+  String get portionSizesOfflineBody =>
+      'Portion sizes need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get portionSizesErrorTitle => 'Couldn’t load portion sizes';
+
+  @override
+  String helperTitle(String name) {
+    return 'Find the size of your $name';
+  }
+
+  @override
+  String get helperPortionWord => 'portion';
+
+  @override
+  String get helperHowTo => 'How to find it';
+
+  @override
+  String get helperWeigh => 'Weigh it with water';
+
+  @override
+  String get helperCount => 'Count from one bottle';
+
+  @override
+  String get helperStep1 =>
+      'Put an empty glass on the scale and set the scale to zero.';
+
+  @override
+  String helperStep2(String portion) {
+    return 'Pour one $portion of water, as you would serve it.';
+  }
+
+  @override
+  String get helperStep3 => 'Type the number the scale shows.';
+
+  @override
+  String get helperScale => 'What the scale shows (g)';
+
+  @override
+  String get helperScalePlaceholder => 'e.g. 25';
+
+  @override
+  String get helperBottle => 'Bottle you counted from';
+
+  @override
+  String get helperHowMany => 'How many you get from one full bottle';
+
+  @override
+  String helperResult(String size) {
+    return 'It is $size ml';
+  }
+
+  @override
+  String helperWaterNote(String grams) {
+    return 'Water weighs 1 g for every ml, so $grams g on the scale is $grams ml.';
+  }
+
+  @override
+  String helperShareNote(String bottle, int count, String size) {
+    return '$bottle ml shared between $count is $size ml each.';
+  }
+
+  @override
+  String get helperOutOfRange =>
+      'Most portions are between 15 and 100 ml. Check the number.';
+
+  @override
+  String helperUse(String size) {
+    return 'Use $size ml';
+  }
+
+  @override
+  String get helperUseThis => 'Use this size';
+
+  @override
+  String get purchasesTitle => 'Purchases';
+
+  @override
+  String get purchasesTabPurchases => 'Purchases';
+
+  @override
+  String get purchasesTabPending => 'Pending from app';
+
+  @override
+  String purchasesPendingCountA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesExportTitle => 'Export purchases';
+
+  @override
+  String get purchasesSearch => 'Search purchases';
+
+  @override
+  String purchasesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count purchases',
+      one: '1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesExportFiltered => 'filtered';
+
+  @override
+  String get purchasesExportFile => 'Purchases';
+
+  @override
+  String get exportColSupplier => 'Supplier';
+
+  @override
+  String get exportColItemsPurchased => 'Items purchased';
+
+  @override
+  String get exportReturnedTag => 'Returned';
+
+  @override
+  String get exportPartiallyReturnedTag => 'Partially Returned';
+
+  @override
+  String get purchasesEmptyTitle => 'No purchases here';
+
+  @override
+  String get purchasesEmptyBody =>
+      'Nothing was bought in this period with these filters.';
+
+  @override
+  String purchasesNoMatch(String query) {
+    return 'No purchases match “$query”';
+  }
+
+  @override
+  String get purchasesOfflineBody =>
+      'Purchases need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get purchasesErrorTitle => 'Couldn’t load purchases';
+
+  @override
+  String get purchasesLoadingA11y => 'Loading purchases';
+
+  @override
+  String get purchasesFilterTitle => 'Filter purchases';
+
+  @override
+  String get purchasesFilterSupplier => 'Supplier';
+
+  @override
+  String purchasesFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count purchases',
+      one: 'Show 1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesFilterShowNoCount => 'Show purchases';
+
+  @override
+  String get purchasesFilterNoMatch => 'No purchases match';
+
+  @override
+  String pendingPeriodLabel(String period) {
+    return 'Received $period';
+  }
+
+  @override
+  String get pendingPeriodAll => 'Received · Any day';
+
+  @override
+  String get pendingPeriodSheetTitle => 'Received between';
+
+  @override
+  String pendingPeriodA11y(String period) {
+    return 'Received between, $period. Change';
+  }
+
+  @override
+  String get pendingSearch => 'Search pending';
+
+  @override
+  String pendingRowMeta(String when, String name) {
+    return '$when · recorded by $name';
+  }
+
+  @override
+  String get pendingEmptyTitle => 'No pending purchases';
+
+  @override
+  String get pendingEmptyBody =>
+      'Purchases recorded in the bar app appear here.';
+
+  @override
+  String get pendingPeriodEmptyTitle => 'Nothing received in this period';
+
+  @override
+  String get pendingShowAnyDay => 'Show any day';
+
+  @override
+  String pendingNoMatch(String query) {
+    return 'No pending purchases match “$query”';
+  }
+
+  @override
+  String get draftSheetNote =>
+      'Stock was added when it was recorded in the bar app. Complete it to add the supplier and how it was paid.';
+
+  @override
+  String get draftComplete => 'Complete purchase';
+
+  @override
+  String get draftDiscard => 'Discard';
+
+  @override
+  String quantityTimesPrice(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String draftDiscardTitle(String reference) {
+    return 'Discard $reference?';
+  }
+
+  @override
+  String get draftDiscardedToast => 'Purchase discarded and stock reversed.';
+
+  @override
+  String draftRefusedTitle(String reference) {
+    return 'Can’t discard $reference';
+  }
+
+  @override
+  String get draftRefusedA11y => 'Can’t discard this delivery';
+
+  @override
+  String draftRefusedBody(String message) {
+    return '$message Complete it instead. Nothing was changed.';
+  }
+
+  @override
+  String get draftGoneToast =>
+      'This pending purchase was already completed or removed.';
+
+  @override
+  String get purchaseBackToPurchases => 'Back to Purchases';
+
+  @override
+  String get purchaseDetails => 'Details';
+
+  @override
+  String get purchaseDate => 'Date';
+
+  @override
+  String get purchaseSupplier => 'Supplier';
+
+  @override
+  String get purchasePaidFrom => 'Paid from';
+
+  @override
+  String get purchaseAmount => 'Amount';
+
+  @override
+  String get purchaseDescription => 'Description';
+
+  @override
+  String purchaseItems(int count) {
+    return 'Items ($count)';
+  }
+
+  @override
+  String purchaseItemsReturned(int count, int returned) {
+    return 'Items ($count) · $returned returned';
+  }
+
+  @override
+  String get purchaseAttachments => 'Attachments';
+
+  @override
+  String get attachmentView => 'View';
+
+  @override
+  String get attachmentsNone => 'No attachments.';
+
+  @override
+  String get purchasePreview => 'Preview';
+
+  @override
+  String get purchaseReturnToSupplier => 'Return to supplier';
+
+  @override
+  String get purchaseDelete => 'Delete purchase';
+
+  @override
+  String get purchaseDeletedToast =>
+      'Purchase deleted. Its stock came back out.';
+
+  @override
+  String get purchaseNotFound => 'This purchase is no longer available.';
+
+  @override
+  String get purchaseLoadingA11y => 'Loading purchase';
+
+  @override
+  String get purchaseRefreshStaleBody => 'This purchase may be out of date.';
+
+  @override
+  String get purchaseDocumentTitle => 'Purchase document';
+
+  @override
+  String purchaseDocumentA11y(String no, String supplier, String total) {
+    return 'Purchase $no from $supplier, $total';
+  }
+
+  @override
+  String get purchaseDocumentNone => 'This purchase has no document yet.';
+
+  @override
+  String get documentLoadFailed => 'Couldn’t load the document.';
+
+  @override
+  String get documentLoadingA11y => 'Loading the document';
+
+  @override
+  String get attachmentOpenFailed => 'Couldn’t open this file.';
+
+  @override
+  String get purchaseFormCompleteTitle => 'Complete purchase';
+
+  @override
+  String get purchaseFormEditTitle => 'Edit purchase';
+
+  @override
+  String draftNotice(String reference, String name) {
+    return 'Completing purchase $reference, recorded in the bar app by $name. Stock was already added; only changes you make here will adjust stock.';
+  }
+
+  @override
+  String draftNoticePlain(String reference) {
+    return 'Completing purchase $reference, recorded in the bar app. Stock was already added; only changes you make here will adjust stock.';
+  }
+
+  @override
+  String get voucherDate => 'Voucher date';
+
+  @override
+  String get supplierField => 'Supplier';
+
+  @override
+  String get selectSupplier => 'Select supplier';
+
+  @override
+  String get paidFrom => 'Paid from';
+
+  @override
+  String get selectAccount => 'Select account';
+
+  @override
+  String currentBalance(String money) {
+    return 'Current balance $money';
+  }
+
+  @override
+  String get purchaseItemsSection => 'Items';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get overallAmountPaid => 'Overall amount paid';
+
+  @override
+  String quantityUnit(String unit) {
+    return 'Quantity ($unit)';
+  }
+
+  @override
+  String get totalAmountPaid => 'Total amount paid';
+
+  @override
+  String totalPaidForA11y(String name) {
+    return 'Total amount paid for $name';
+  }
+
+  @override
+  String currentUnitCost(String money) {
+    return 'Current unit cost $money';
+  }
+
+  @override
+  String get countedInFullBottles => 'Counted in full bottles';
+
+  @override
+  String unitCostSame(String money) {
+    return 'Unit cost $money, same as now';
+  }
+
+  @override
+  String unitCostNew(String money, String was) {
+    return 'New unit cost $money · was $was';
+  }
+
+  @override
+  String get updateUnitCost => 'Update unit cost';
+
+  @override
+  String updateUnitCostA11y(String name) {
+    return 'Update unit cost of $name';
+  }
+
+  @override
+  String get narrationOptional => 'Narration · optional';
+
+  @override
+  String get narration => 'Narration';
+
+  @override
+  String get narrationPlaceholder => 'Enter narration';
+
+  @override
+  String get attachmentsOptional => 'Attachments · optional';
+
+  @override
+  String get attachmentsHint => 'Invoices or delivery notes. Up to 2 MB each.';
+
+  @override
+  String get attachCamera => 'Camera';
+
+  @override
+  String get attachPhotos => 'Photos';
+
+  @override
+  String get attachFiles => 'Files';
+
+  @override
+  String get attachUploadFailed => 'Couldn’t upload this file.';
+
+  @override
+  String get attachUploadFailedNotice =>
+      'A file couldn’t be uploaded. Nothing was saved.';
+
+  @override
+  String purchaseCtaAdd(String amount) {
+    return 'Add purchase · $amount';
+  }
+
+  @override
+  String get purchaseCtaAddPlain => 'Add purchase';
+
+  @override
+  String purchaseCtaComplete(String amount) {
+    return 'Complete purchase · $amount';
+  }
+
+  @override
+  String purchaseCtaUpdate(String amount) {
+    return 'Update purchase · $amount';
+  }
+
+  @override
+  String get purchaseCtaUpdatePlain => 'Update purchase';
+
+  @override
+  String get purchaseCreatedToast => 'Purchase created successfully.';
+
+  @override
+  String get purchaseCompletedToast => 'Purchase completed successfully.';
+
+  @override
+  String get purchaseUpdatedToast => 'Purchase updated successfully.';
+
+  @override
+  String get supplierRequired => 'Supplier is required.';
+
+  @override
+  String get accountRequired => 'Account is required.';
+
+  @override
+  String get amountPaidRequired => 'Enter the amount paid.';
+
+  @override
+  String get draftNotFoundTitle => 'Purchase not found';
+
+  @override
+  String draftAlreadyCompleted(String voucherNo) {
+    return 'This purchase was already completed as $voucherNo';
+  }
+
+  @override
+  String get viewPurchase => 'View purchase';
+
+  @override
+  String get backToPendingPurchases => 'Back to pending purchases';
+
+  @override
+  String get purchaseFormLoadingA11y => 'Loading the purchase';
+
+  @override
+  String get searchSuppliers => 'Search suppliers';
+
+  @override
+  String get newSupplier => 'New supplier';
+
+  @override
+  String get searchAccounts => 'Search accounts';
+
+  @override
+  String get newAccount => 'New account';
+
+  @override
+  String accountRowSub(String group, String money) {
+    return '$group · balance $money';
+  }
+
+  @override
+  String productRowUnitCost(String category, String money) {
+    return '$category · unit cost $money';
+  }
+
+  @override
+  String productRowVariants(String category, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variants',
+      one: '1 variant',
+    );
+    return '$category · $_temp0';
+  }
+
+  @override
+  String productRowInStock(String category, String stock) {
+    return '$category · In stock $stock';
+  }
+
+  @override
+  String variantsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variants',
+      one: '1 variant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchVariants => 'Search variants';
+
+  @override
+  String variantRowSub(String money) {
+    return 'Unit cost $money · has opening stock';
+  }
+
+  @override
+  String variantLineName(String product, String variant) {
+    return '$product · $variant';
+  }
+
+  @override
+  String inStockValue(String stock) {
+    return 'In stock $stock';
+  }
+
+  @override
+  String get pickerAllAdded => 'Every product is already in this list.';
+
+  @override
+  String get pickerNoStock => 'No product has stock to take off.';
+
+  @override
+  String get pickerNoStockedProducts => 'No products with stock';
+
+  @override
+  String get scannerTitle => 'Scan a barcode';
+
+  @override
+  String get scannerHint => 'Point the camera at the barcode.';
+
+  @override
+  String get scannerTorchOn => 'Turn on the torch';
+
+  @override
+  String get scannerTorchOff => 'Turn off the torch';
+
+  @override
+  String get scannerCameraDenied =>
+      'Allow camera access in Settings to scan barcodes.';
+
+  @override
+  String scanAlreadyOnPurchase(String name) {
+    return '$name is already on this purchase.';
+  }
+
+  @override
+  String scanNoMatch(String code) {
+    return 'No product with code “$code”.';
+  }
+
+  @override
+  String get suppliersTitle => 'Suppliers';
+
+  @override
+  String get suppliersSearch => 'Search name, phone, TIN or email';
+
+  @override
+  String supplierRowTin(String phone, String tin) {
+    return '$phone · TIN $tin';
+  }
+
+  @override
+  String suppliersNoMatch(String query) {
+    return 'No suppliers match “$query”';
+  }
+
+  @override
+  String get suppliersEmptyTitle => 'No suppliers yet';
+
+  @override
+  String get suppliersEmptyBody => 'Add the suppliers you buy from.';
+
+  @override
+  String get suppliersOfflineBody =>
+      'Suppliers need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get suppliersErrorTitle => 'Couldn’t load suppliers';
+
+  @override
+  String get suppliersLoadingA11y => 'Loading suppliers';
+
+  @override
+  String get supplierPhone => 'Phone';
+
+  @override
+  String get supplierTin => 'TIN number';
+
+  @override
+  String get supplierEmail => 'Email';
+
+  @override
+  String get supplierAddress => 'Address';
+
+  @override
+  String get supplierEdit => 'Edit supplier';
+
+  @override
+  String get supplierDelete => 'Delete supplier';
+
+  @override
+  String get supplierFormAdd => 'Add supplier';
+
+  @override
+  String get supplierFormUpdate => 'Update supplier';
+
+  @override
+  String get supplierName => 'Name';
+
+  @override
+  String get supplierNamePlaceholder => 'Enter supplier name';
+
+  @override
+  String get supplierPhonePlaceholder => 'e.g. 0788 123 456';
+
+  @override
+  String get supplierTinOptional => 'TIN number · optional';
+
+  @override
+  String get supplierTinPlaceholder => 'Enter TIN number';
+
+  @override
+  String get supplierEmailOptional => 'Email · optional';
+
+  @override
+  String get supplierEmailPlaceholder => 'Enter email address';
+
+  @override
+  String get supplierAddressOptional => 'Address · optional';
+
+  @override
+  String get supplierAddressPlaceholder => 'Enter address';
+
+  @override
+  String get supplierNameRequired => 'Name is required.';
+
+  @override
+  String get supplierPhoneRequired => 'Phone is required.';
+
+  @override
+  String get supplierPhoneInvalid =>
+      'Enter a phone number with digits only, like 0788 123 456.';
+
+  @override
+  String get supplierEmailInvalid => 'Check the email, like name@example.com.';
+
+  @override
+  String get supplierCreatedToast => 'Supplier created successfully.';
+
+  @override
+  String get supplierUpdatedToast => 'Supplier updated successfully.';
+
+  @override
+  String get supplierDeleteBody =>
+      'It can’t be picked on new purchases any more. Enter your passcode to delete.';
+
+  @override
+  String get activityLoadingA11y => 'Loading activity';
+
+  @override
+  String get activityEmptyTitle => 'No activity logs found';
+
+  @override
+  String get activityEmptyBody => 'Changes to this record show here.';
+
+  @override
+  String get activityErrorTitle => 'Couldn’t load activity logs';
+
+  @override
+  String get activityErrorBody =>
+      'Something went wrong while loading the activity logs.';
+
+  @override
+  String get activityOfflineBody =>
+      'Activity needs a connection. Nothing is kept on this phone.';
+
+  @override
+  String get activityEnd => 'You’ve reached the end of the activity logs';
+
+  @override
+  String get activityOperationType => 'Operation type';
+
+  @override
+  String get activityUser => 'User';
+
+  @override
+  String get activityRequestTime => 'Request time';
+
+  @override
+  String get activityIpAddress => 'IP address';
+
+  @override
+  String get activityUserAgent => 'User agent';
+
+  @override
+  String get activityStatus => 'Status';
+
+  @override
+  String get activityPrevious => 'Previous';
+
+  @override
+  String get activityNew => 'New';
+
+  @override
+  String get activityCreate => 'Create';
+
+  @override
+  String get activityUpdate => 'Update';
+
+  @override
+  String get activityDelete => 'Delete';
+
+  @override
+  String get activitySystem => 'System';
+
+  @override
+  String activityAllChanges(int count) {
+    return 'All changes ($count)';
+  }
+
+  @override
+  String get activityViewMore => 'View more';
+
+  @override
+  String get movTitleCount => 'Stock adjustments';
+
+  @override
+  String get movTitleDamage => 'Damages';
+
+  @override
+  String get movTitleLoss => 'Thefts and losses';
+
+  @override
+  String get movTitleSample => 'Samples and gifts';
+
+  @override
+  String get movNewCount => 'New stock adjustment';
+
+  @override
+  String get movNewDamage => 'Record a damage';
+
+  @override
+  String get movNewLoss => 'Record a theft or loss';
+
+  @override
+  String get movNewSample => 'Record a sample or gift';
+
+  @override
+  String get movSearch => 'Search product or reason';
+
+  @override
+  String get movFilterByDate => 'Filter by date';
+
+  @override
+  String movEmptyCount(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'No stock adjustments today',
+      'yesterday': 'No stock adjustments yesterday',
+      'other': 'No stock adjustments in this period',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String movEmptyDamage(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'No damages today',
+      'yesterday': 'No damages yesterday',
+      'other': 'No damages in this period',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String movEmptyLoss(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'No thefts and losses today',
+      'yesterday': 'No thefts and losses yesterday',
+      'other': 'No thefts and losses in this period',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String movEmptySample(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'No samples and gifts today',
+      'yesterday': 'No samples and gifts yesterday',
+      'other': 'No samples and gifts in this period',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get movEmptyBodyCanAdd => 'Try another period, or record one with +.';
+
+  @override
+  String get movEmptyBody => 'Try another period.';
+
+  @override
+  String get movSearchHint => 'Entries are found by product or reason.';
+
+  @override
+  String get movOfflineBody =>
+      'Stock movements need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get movErrorTitle => 'Couldn’t load stock movements';
+
+  @override
+  String get movLoadingA11y => 'Loading stock movements';
+
+  @override
+  String get movDetailDate => 'Date';
+
+  @override
+  String get movDetailProduct => 'Product';
+
+  @override
+  String get movDetailChange => 'Change';
+
+  @override
+  String get movDetailCounted => 'Counted';
+
+  @override
+  String get movDetailChangeValue => 'Change value';
+
+  @override
+  String get movDetailQuantity => 'Quantity';
+
+  @override
+  String get movDetailQuantityValue => 'Quantity value';
+
+  @override
+  String get movDetailReason => 'Reason';
+
+  @override
+  String movCountedFull(int count) {
+    return '$count full';
+  }
+
+  @override
+  String movCountedWeighed(String grams, int percent) {
+    return '$grams g ($percent%)';
+  }
+
+  @override
+  String movCountedPortions(int count, String portion, int percent) {
+    return '$count $portion ($percent%)';
+  }
+
+  @override
+  String get movDeleteAdjustment => 'Delete this adjustment';
+
+  @override
+  String get movDeleteEntry => 'Delete this entry';
+
+  @override
+  String get movDeleteAdjustmentTitle => 'Delete this adjustment?';
+
+  @override
+  String get movDeleteEntryTitle => 'Delete this entry?';
+
+  @override
+  String get movDeleteBody => 'Enter your passcode to delete it.';
+
+  @override
+  String get movSavedCount => 'Stock adjustment recorded successfully.';
+
+  @override
+  String get movSavedDamage => 'Damage recorded successfully.';
+
+  @override
+  String get movSavedLoss => 'Theft or loss recorded successfully.';
+
+  @override
+  String get movSavedSample => 'Sample or gift recorded successfully.';
+
+  @override
+  String get movDeletedCount => 'Stock adjustment deleted successfully.';
+
+  @override
+  String get movDeletedDamage => 'Damage deleted successfully.';
+
+  @override
+  String get movDeletedLoss => 'Theft or loss deleted successfully.';
+
+  @override
+  String get movDeletedSample => 'Sample or gift deleted successfully.';
+
+  @override
+  String get movPendingToast =>
+      'Recorded. Stock changes once a manager approves it.';
+
+  @override
+  String get movFormSubCount =>
+      'Enter what is on the shelf. The difference is saved as the adjustment.';
+
+  @override
+  String get movFormSubDamage =>
+      'Broken or spoiled stock. It comes off the stock and is booked as a damage expense.';
+
+  @override
+  String get movFormSubLoss =>
+      'Stock that went missing. It comes off the stock and is booked as a loss.';
+
+  @override
+  String get movFormSubSample =>
+      'Stock given away for free. It comes off the stock and is booked as a gift expense.';
+
+  @override
+  String get movFormDate => 'Date';
+
+  @override
+  String get movAddEntry => 'Add entry';
+
+  @override
+  String movTotalEntries(int count) {
+    return 'Total entries: $count';
+  }
+
+  @override
+  String countSystemQuantity(String quantity) {
+    return 'System quantity $quantity';
+  }
+
+  @override
+  String get countPhysicalQuantity => 'Physical quantity';
+
+  @override
+  String countWhatYouCounted(String unit) {
+    return 'What you counted, in $unit';
+  }
+
+  @override
+  String countCounted(String quantity) {
+    return 'Counted $quantity';
+  }
+
+  @override
+  String countChange(String change) {
+    return 'Change $change';
+  }
+
+  @override
+  String get countReason => 'Reason';
+
+  @override
+  String get countReasonPlaceholder => 'e.g. Broken, not recorded';
+
+  @override
+  String get countReasonRequired => 'Reason is required.';
+
+  @override
+  String countMissingOpen(String remainder) {
+    return 'The system expects an open one with $remainder left. Add it, or leave it out if it is finished: it will then be taken off the stock.';
+  }
+
+  @override
+  String get countFinishCounting =>
+      'Finish counting the full and open units before saving.';
+
+  @override
+  String get countPickerHint =>
+      'Opens the product picker. Each product can be counted once per count.';
+
+  @override
+  String countFullOpen(String full) {
+    return '$full full + 1 open';
+  }
+
+  @override
+  String countFullOpenWith(String full, String remainder) {
+    return '$full full + 1 open ($remainder)';
+  }
+
+  @override
+  String countCta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adjust stock · $count products',
+      one: 'Adjust stock · 1 product',
+      zero: 'Adjust stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removalQuantity => 'Quantity';
+
+  @override
+  String removalInUnit(String unit) {
+    return 'In $unit';
+  }
+
+  @override
+  String get removalWholeBottles => 'Whole bottles only';
+
+  @override
+  String get removalReasonOptional => 'Reason · optional';
+
+  @override
+  String get removalReasonPlaceholderDamage => 'e.g. Dropped crate';
+
+  @override
+  String get removalReasonPlaceholderLoss => 'e.g. Missing after the event';
+
+  @override
+  String get removalReasonPlaceholderSample => 'e.g. For the DJ';
+
+  @override
+  String removalCtaDamage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Record damage · $count entries',
+      one: 'Record damage · 1 entry',
+      zero: 'Record damage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removalCtaLoss(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Record loss · $count entries',
+      one: 'Record loss · 1 entry',
+      zero: 'Record loss',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removalCtaSample(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Record gift · $count entries',
+      one: 'Record gift · 1 entry',
+      zero: 'Record gift',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removalPickerHint =>
+      'Opens the product picker with in-stock products.';
+
+  @override
+  String get removalQuantityRequired => 'Enter a quantity of at least 1.';
+
+  @override
+  String get returnsTitle => 'Supplier returns';
+
+  @override
+  String get returnsSearch => 'Search notes';
+
+  @override
+  String returnsWindowButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Return window, $count days',
+      one: 'Return window, 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnsNew => 'New supplier return';
+
+  @override
+  String returnsRowTitle(String no) {
+    return 'Return for $no';
+  }
+
+  @override
+  String get returnsRowTitleFallback => 'Supplier return';
+
+  @override
+  String returnsRowMeta(String date, String name) {
+    return '$date · by $name';
+  }
+
+  @override
+  String get returnsEmptyTitle => 'No returns in this period';
+
+  @override
+  String get returnsEmptyBody => 'Goods sent back to a supplier show here.';
+
+  @override
+  String get returnsSearchHint => 'Returns are found by their notes.';
+
+  @override
+  String get returnsOfflineBody =>
+      'Supplier returns need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get returnsErrorTitle => 'Couldn’t load supplier returns';
+
+  @override
+  String get returnsLoadingA11y => 'Loading supplier returns';
+
+  @override
+  String get returnDetailsA11y => 'Supplier return details';
+
+  @override
+  String get returnDetailDate => 'Date';
+
+  @override
+  String get returnDetailReference => 'Reference purchase no.';
+
+  @override
+  String get returnDetailTotal => 'Total return amount';
+
+  @override
+  String get returnDetailNotes => 'Notes';
+
+  @override
+  String get returnDetailCreator => 'Creator';
+
+  @override
+  String get returnDetailItems => 'Return items';
+
+  @override
+  String get returnDelete => 'Delete return';
+
+  @override
+  String get returnDeleteTitle => 'Delete this return?';
+
+  @override
+  String returnDeleteBody(String items) {
+    return 'The $items go back into stock. Enter your passcode to delete.';
+  }
+
+  @override
+  String get returnDeletedToast =>
+      'Supplier return deleted. Its items are back in stock.';
+
+  @override
+  String get returnWindowTitle => 'Return window';
+
+  @override
+  String get returnWindowDays => 'Return window days';
+
+  @override
+  String get returnWindowRule => 'Whole days, at least 1.';
+
+  @override
+  String get returnWindowHelp =>
+      'How long after a purchase its goods can go back to the supplier. The same setting covers client returns.';
+
+  @override
+  String get returnWindowFewer => 'One day fewer';
+
+  @override
+  String get returnWindowMore => 'One day more';
+
+  @override
+  String get returnWindowSave => 'Update return window';
+
+  @override
+  String returnWindowSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Return window set to $count days.',
+      one: 'Return window set to 1 day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnNewTitle => 'New return';
+
+  @override
+  String get returnFindReceipt => 'Find the purchase receipt';
+
+  @override
+  String get returnPurchaseNumber => 'Purchase number';
+
+  @override
+  String get returnPurchasePlaceholder => 'e.g. PUV-43';
+
+  @override
+  String get returnSearch => 'Search';
+
+  @override
+  String get returnEnterNumber => 'Enter a purchase number.';
+
+  @override
+  String get returnNotFound =>
+      'Purchase not found. Check the number and try again.';
+
+  @override
+  String returnNotAPurchase(String no) {
+    return 'No purchase with number $no.';
+  }
+
+  @override
+  String get returnLookupOffline =>
+      'No internet connection. Check Wi-Fi or mobile data, then search again.';
+
+  @override
+  String get returnEmptyHint =>
+      'Enter the purchase number from the receipt, like PUV-43, to see what can go back.';
+
+  @override
+  String get returnPurchaseNo => 'Purchase no.';
+
+  @override
+  String get returnPurchaseDate => 'Purchase date';
+
+  @override
+  String get returnSupplier => 'Supplier';
+
+  @override
+  String get returnTotalAmount => 'Total amount';
+
+  @override
+  String get returnIneligible => 'Ineligible for return';
+
+  @override
+  String returnWindowEnded(int days, String day) {
+    return 'The $days-day return window for this purchase ended on $day.';
+  }
+
+  @override
+  String get returnWindowEndedUnknown =>
+      'The return window for this purchase has ended.';
+
+  @override
+  String get returnAllReturned =>
+      'Everything on this purchase was already returned.';
+
+  @override
+  String get returnProductsPurchased => 'Products purchased';
+
+  @override
+  String get returnSelectToReturn => 'Select the ones to return.';
+
+  @override
+  String returnCounts(String purchased, String returned, String available) {
+    return 'Purchased $purchased · Returned $returned · Available $available';
+  }
+
+  @override
+  String returnUnitPrice(String money) {
+    return 'Unit price $money';
+  }
+
+  @override
+  String get returnQuantity => 'Return quantity';
+
+  @override
+  String get returnSelectItem => 'Select at least one item to return.';
+
+  @override
+  String get returnPaymentMode => 'Payment mode';
+
+  @override
+  String get returnPaymentHelp => 'Where the supplier’s refund goes.';
+
+  @override
+  String get returnSelectPayment => 'Select a payment method.';
+
+  @override
+  String get returnNotesOptional => 'Notes · optional';
+
+  @override
+  String get returnNotesPlaceholder => 'Why it is going back';
+
+  @override
+  String returnCtaTo(String amount, String supplier) {
+    return 'Return $amount to $supplier';
+  }
+
+  @override
+  String returnCtaAmount(String amount) {
+    return 'Return $amount';
+  }
+
+  @override
+  String get returnSubmit => 'Submit supplier return';
+
+  @override
+  String returnSubmittedToast(String quantity) {
+    return 'Supplier return submitted. Stock went down by $quantity.';
+  }
+
+  @override
+  String get returnLookupA11y => 'Looking up the purchase';
+
+  @override
+  String get activityJustNow => 'Just now';
+
+  @override
+  String activityMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityMoreChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more changes',
+      one: 'and 1 more change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityRelated(int count) {
+    return 'Related activities ($count)';
+  }
+
+  @override
+  String get activityUserName => 'Name';
+
+  @override
+  String get activityUserEmail => 'Email';
+
+  @override
+  String activityChangeA11y(String field, String from, String to) {
+    return '$field, from $from to $to';
+  }
+
+  @override
+  String get scannerCameraFailed => 'Couldn’t start the camera.';
+
+  @override
+  String get productDeleteOffline =>
+      'No internet connection. The product isn’t deleted.';
+
+  @override
+  String get productsChipGroupA11y => 'Show';
+
+  @override
+  String pfMl(String ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String pfSetSizeBeforeUse(String size) {
+    return 'Set the size of $size in Portion sizes before using it on a product.';
+  }
+
+  @override
+  String pfSizeBiggerThanBottle(String size, String ml, String bottle) {
+    return '$size ($ml ml) is bigger than this bottle ($bottle ml).';
+  }
+
+  @override
+  String get openingCtaHint => 'Fill in the missing fields first.';
+
+  @override
+  String get categoryDeleteOffline =>
+      'No internet connection. The category isn’t deleted.';
+
+  @override
+  String get portionSavePartialLead => 'Not every change was saved.';
+
+  @override
+  String purchaseReceivedAt(String time) {
+    return 'received $time';
+  }
+
+  @override
+  String purchaseLineReturned(String line, String returned) {
+    return '$line · $returned returned';
+  }
+
+  @override
+  String get draftDiscarding => 'Discarding';
+
+  @override
+  String get supplierGone => 'This supplier was deleted on another device.';
+
+  @override
+  String get supplierDeleteOffline =>
+      'No internet connection. The supplier isn’t deleted.';
+
+  @override
+  String pfItemNoPrice(String name) {
+    return '$name has no price or cost yet, so it can’t go in a promotion.';
+  }
+
+  @override
+  String get returnLookupFailed =>
+      'Couldn’t look up this purchase. Search again.';
+
+  @override
+  String purchaseRecordedQuantity(String quantity) {
+    return 'Saved as $quantity';
+  }
 }

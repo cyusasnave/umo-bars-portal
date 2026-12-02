@@ -10,6 +10,9 @@ String? _text(Object? value) {
 
 String _id(Object? value) => value == null ? '' : '$value';
 
+num _num(Object? value) =>
+    value is num ? value : num.tryParse('${value ?? ''}'.trim()) ?? 0;
+
 List<T> _dedupe<T>(Iterable<T> items, String Function(T item) keyOf) {
   final seen = <String>{};
   return items.where((i) => seen.add(keyOf(i))).toList(growable: false);
@@ -231,4 +234,122 @@ class ProductsRequest extends ApiRequest<Paged<ProductOption>> {
          },
          decoder: (body) => Paged.fromJson(body, ProductOption.fromJson),
        );
+}
+
+/// A supplier (GET /core/supplier): what the Suppliers screen, its sheets,
+/// the purchase form's picker and the Purchases filter read. The server
+/// omits empty optional fields; an empty string reads as missing.
+@immutable
+class Supplier {
+  const Supplier({
+    required this.id,
+    required this.name,
+    required this.phone,
+    this.tin,
+    this.email,
+    this.address,
+  });
+
+  factory Supplier.fromJson(JsonMap json) => Supplier(
+    id: _id(json['id']),
+    name: _text(json['name']) ?? '',
+    phone: _text(json['phone']) ?? '',
+    tin: _text(json['tin']),
+    email: _text(json['email']),
+    address: _text(json['address']),
+  );
+
+  final String id;
+  final String name;
+
+  /// As stored (spaces and hyphens removed on save).
+  final String phone;
+  final String? tin;
+  final String? email;
+  final String? address;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Supplier &&
+      other.id == id &&
+      other.name == name &&
+      other.phone == phone &&
+      other.tin == tin &&
+      other.email == email &&
+      other.address == address;
+
+  @override
+  int get hashCode => Object.hash(id, name, phone, tin, email, address);
+}
+
+/// An account money can be paid from or refunded to (GET
+/// /core/ledger/accounts): cash, bank, MoMo and the BOTH groups such as
+/// Sundry Creditors. The balance is the server's, worked out on each call.
+@immutable
+class LedgerAccount {
+  const LedgerAccount({
+    required this.id,
+    required this.name,
+    this.code,
+    this.groupName,
+    this.balance = 0,
+  });
+
+  factory LedgerAccount.fromJson(JsonMap json) {
+    final group = asJsonMap(json['ledgerGroup']);
+    return LedgerAccount(
+      id: _id(json['id']),
+      name: _text(json['ledgerName']) ?? '',
+      code: _text(json['ledgerCode']),
+      groupName: _text(group['name']),
+      balance: _num(json['balance']),
+    );
+  }
+
+  final String id;
+
+  /// `ledgerName`: what a purchase's "Paid from" shows on its details.
+  final String name;
+  final String? code;
+  final String? groupName;
+  final num balance;
+
+  /// "1001 - Cash", as the portal's picker names it; the name alone without
+  /// a code.
+  String get label => code == null ? name : '$code - $name';
+}
+
+/// GET /core/supplier with no page or size: every supplier of the business
+/// (name, phone and TIN searchable on the phone), sorted A–Z here because
+/// the server gives no order.
+class SuppliersRequest extends ApiRequest<List<Supplier>> {
+  SuppliersRequest({super.cancelToken})
+    : super(
+        path: '/core/supplier',
+        method: HttpMethod.get,
+        decoder: (body) {
+          final list = decodeList(
+            body,
+            Supplier.fromJson,
+          ).where((s) => s.id.isNotEmpty && s.name.isNotEmpty).toList();
+          list.sort(
+            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+          );
+          return List.unmodifiable(list);
+        },
+      );
+}
+
+/// GET /core/ledger/accounts: not paged, server order; computes every
+/// balance, so load it once per picker opening.
+class LedgerAccountsRequest extends ApiRequest<List<LedgerAccount>> {
+  LedgerAccountsRequest({super.cancelToken})
+    : super(
+        path: '/core/ledger/accounts',
+        method: HttpMethod.get,
+        decoder: (body) => decodeList(
+          body,
+          LedgerAccount.fromJson,
+        ).where((a) => a.id.isNotEmpty && a.name.isNotEmpty).toList(),
+      );
 }

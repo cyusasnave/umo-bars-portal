@@ -25,6 +25,9 @@ dependencies:
   material_symbols_icons: ^4.2960.0
   mobile_scanner: ^7.1.3
   image_picker: ^1.2.4
+  # Purchase attachments' Files (PDF invoices, delivery notes): the system
+  # document picker, no new permissions.
+  file_picker: 13.3.3
   webview_flutter: ^4.14.1
   share_plus: ^13.3.1
   pdf: ^3.12.0

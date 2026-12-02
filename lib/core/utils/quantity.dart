@@ -12,8 +12,32 @@ bool isPieceUnit(String? unit) {
 
 /// A quantity with up to 3 decimals and no trailing zeros, plus its unit
 /// unless it is a piece: "6", "0.5 kg", "1,250 g".
-String formatQuantity(num? quantity, {String? unit}) {
-  final figure = _quantity.format(parseAmount(quantity));
+///
+/// Inventory passes [alwaysUnit] so the unit is always printed, "pc"
+/// included and standing in for a missing one, with the U+2212 minus:
+/// "86 pc", "0.5 pc", "−2 pc", "12 Bottle". With [signed] (stock count
+/// changes) a rise also carries its sign: "+2 pc", "−2 pc", "0 pc".
+String formatQuantity(
+  num? quantity, {
+  String? unit,
+  bool alwaysUnit = false,
+  bool signed = false,
+}) {
+  final value = parseAmount(quantity);
+  if (alwaysUnit) {
+    final u = unit?.trim() ?? '';
+    final figure = _quantity.format(value.abs());
+    // "-0.0001" rounds to "0": no sign then.
+    final sign = figure == '0'
+        ? ''
+        : value < 0
+        ? '−'
+        : signed
+        ? '+'
+        : '';
+    return '$sign$figure ${u.isEmpty ? 'pc' : u}';
+  }
+  final figure = _quantity.format(value);
   return isPieceUnit(unit) ? figure : '$figure ${unit!.trim()}';
 }
 

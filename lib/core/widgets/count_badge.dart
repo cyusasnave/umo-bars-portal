@@ -9,12 +9,17 @@ enum CountBadgeTone {
 
   /// Open tabs on a quick action (#2563EB).
   blue,
+
+  /// "3 pending" inside Purchases' Pending tab (".cbadge"): #FEF3C7 with
+  /// #92400E 12/20 700, padding 0 6, no ring.
+  amber,
 }
 
 /// A 20 pt count pill with a 2 pt ring in the page colour. Pops (1 → 1.15 → 1)
 /// and cross-fades the number when [count] changes; Reduce Motion swaps it in
 /// place. Hidden from screen readers: the control's label carries the count.
-/// Place it at top −3 / right −3 of its circle.
+/// Place it at top −3 / right −3 of its circle; the [CountBadgeTone.amber]
+/// one sits inline, 6 pt after a tab's label, and has no ring.
 class CountBadge extends StatefulWidget {
   const CountBadge({
     super.key,
@@ -72,19 +77,26 @@ class _CountBadgeState extends State<CountBadge>
   Widget build(BuildContext context) {
     final reduced = UmoMotion.reduced(context);
     final text = widget.count > 99 ? '99+' : '${widget.count}';
+    final amber = widget.tone == CountBadgeTone.amber;
+    final (Color fill, Color fg) = switch (widget.tone) {
+      CountBadgeTone.red => (UmoColors.badgeRed, UmoColors.onPrimary),
+      CountBadgeTone.blue => (UmoColors.primary, UmoColors.onPrimary),
+      CountBadgeTone.amber => (UmoColors.badgeAmber, UmoColors.onBadgeAmber),
+    };
+    final fontSize = amber ? 12.0 : 11.0;
     return ExcludeSemantics(
       child: ScaleTransition(
         scale: _scale,
         child: Container(
           constraints: const BoxConstraints(minWidth: 20),
           height: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 5),
+          padding: EdgeInsets.symmetric(horizontal: amber ? 6 : 5),
           decoration: BoxDecoration(
-            color: widget.tone == CountBadgeTone.red
-                ? UmoColors.badgeRed
-                : UmoColors.primary,
+            color: fill,
             borderRadius: BorderRadius.circular(10),
-            boxShadow: [BoxShadow(color: widget.ringColor, spreadRadius: 2)],
+            boxShadow: amber
+                ? null
+                : [BoxShadow(color: widget.ringColor, spreadRadius: 2)],
           ),
           alignment: Alignment.center,
           child: AnimatedSwitcher(
@@ -94,10 +106,10 @@ class _CountBadgeState extends State<CountBadge>
               key: ValueKey(text),
               textScaler: TextScaler.noScaling,
               style: UmoType.caption.copyWith(
-                fontSize: 11,
-                height: 20 / 11,
+                fontSize: fontSize,
+                height: 20 / fontSize,
                 fontWeight: FontWeight.w700,
-                color: UmoColors.onPrimary,
+                color: fg,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

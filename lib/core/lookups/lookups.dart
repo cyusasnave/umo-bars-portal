@@ -17,7 +17,9 @@ export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
         Seller,
         ProductOption,
         ProductVariantOption,
-        ProductPick;
+        ProductPick,
+        Supplier,
+        LedgerAccount;
 
 final lookupRepositoryProvider = Provider<LookupRepository>(
   (ref) => LookupRepository(ref.watch(apiClientProvider)),
@@ -40,6 +42,12 @@ class LookupRepository {
 
   Future<List<Seller>> sellers({CancelToken? cancelToken}) =>
       _api.runRetrying(() => SellersRequest(cancelToken: cancelToken));
+
+  Future<List<Supplier>> suppliers({CancelToken? cancelToken}) =>
+      _api.runRetrying(() => SuppliersRequest(cancelToken: cancelToken));
+
+  Future<List<LedgerAccount>> ledgerAccounts({CancelToken? cancelToken}) =>
+      _api.runRetrying(() => LedgerAccountsRequest(cancelToken: cancelToken));
 
   Future<Paged<ProductOption>> products({
     String? search,
@@ -101,4 +109,17 @@ final productCategoriesProvider = _lookup<ProductCategory>(
 /// The Server filter's options: every user assigned to the business.
 final sellersProvider = _lookup<Seller>(
   (repo, cancel) => repo.sellers(cancelToken: cancel),
+);
+
+/// Every supplier of the business, A–Z: the purchase form's Supplier picker
+/// (filtered on the phone, matched by name on Edit) and the Purchases
+/// filter. Invalidate it after a supplier is added, edited or deleted.
+final suppliersProvider = _lookup<Supplier>(
+  (repo, cancel) => repo.suppliers(cancelToken: cancel),
+);
+
+/// The accounts a purchase is paid from and a supplier return is refunded
+/// to, with their current balance. Watched once per picker opening.
+final ledgerAccountsProvider = _lookup<LedgerAccount>(
+  (repo, cancel) => repo.ledgerAccounts(cancelToken: cancel),
 );

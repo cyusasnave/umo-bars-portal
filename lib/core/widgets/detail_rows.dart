@@ -93,6 +93,13 @@ class DetailSection extends StatelessWidget {
 /// text sizes the value stacks under the label. One node for screen readers:
 /// "label, value, hint" (or [semanticLabel], e.g. for an unlabelled
 /// continuation row).
+///
+/// Canvas 4 additions:
+/// - [labelHint]: a 13/18 #52525B line under the label, 2 pt lower (product
+///   prices: "Shot" over "25 ml · 40 per bottle"), read after the value;
+/// - [strongValue]: the value 600 #09090B (product prices);
+/// - [dense]: 11 pt above and below instead of 13 (Returns' purchase card,
+///   Opening stock's product card), with [small] 15/20 text (Opening stock).
 class KeyValueRow extends StatelessWidget implements DetailCardRow {
   const KeyValueRow({
     super.key,
@@ -102,6 +109,10 @@ class KeyValueRow extends StatelessWidget implements DetailCardRow {
     this.valueColor,
     this.dividerAbove = true,
     this.semanticLabel,
+    this.labelHint,
+    this.strongValue = false,
+    this.dense = false,
+    this.small = false,
   });
 
   final String label;
@@ -114,16 +125,33 @@ class KeyValueRow extends StatelessWidget implements DetailCardRow {
   @override
   final bool dividerAbove;
   final String? semanticLabel;
+  final String? labelHint;
+  final bool strongValue;
+  final bool dense;
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
     final stacked = umoLargeText(context);
     final align = stacked ? TextAlign.start : TextAlign.end;
-    final body = UmoType.body.copyWith(fontFeatures: _tabular);
-    final labelText = Text(
-      label,
-      style: body.copyWith(color: UmoColors.textSecondary),
-    );
+    final body = small
+        ? UmoType.body.copyWith(
+            fontSize: 15,
+            height: 20 / 15,
+            fontFeatures: _tabular,
+          )
+        : UmoType.body.copyWith(fontFeatures: _tabular);
+    final labelHint = this.labelHint;
+    final Widget labelText = labelHint == null
+        ? Text(label, style: body.copyWith(color: UmoColors.textSecondary))
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(label, style: body.copyWith(color: UmoColors.textSecondary)),
+              Text(labelHint, style: UmoType.footnote),
+            ],
+          );
     final values = Column(
       crossAxisAlignment: stacked
           ? CrossAxisAlignment.start
@@ -133,7 +161,10 @@ class KeyValueRow extends StatelessWidget implements DetailCardRow {
         Text(
           value,
           textAlign: align,
-          style: body.copyWith(color: valueColor ?? UmoColors.text),
+          style: body.copyWith(
+            color: valueColor ?? UmoColors.text,
+            fontWeight: strongValue ? FontWeight.w600 : null,
+          ),
         ),
         if (hint case final hint?)
           Text(hint, textAlign: align, style: UmoType.footnote),
@@ -143,10 +174,18 @@ class KeyValueRow extends StatelessWidget implements DetailCardRow {
       container: true,
       label:
           semanticLabel ??
-          [label, value, ?hint].where((t) => t.isNotEmpty).join(', '),
+          [
+            label,
+            value,
+            ?hint,
+            ?labelHint,
+          ].where((t) => t.isNotEmpty).join(', '),
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        padding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: dense ? 11 : 13,
+        ),
         child: stacked
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

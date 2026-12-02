@@ -2509,4 +2509,2909 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get saleRefreshStaleBody =>
       'Iri gurisha rishobora kuba ritari iry’ubu.';
+
+  @override
+  String backTo(String name) {
+    return 'Subira kuri $name';
+  }
+
+  @override
+  String get moreActionsA11y => 'Ibindi bikorwa';
+
+  @override
+  String get edit => 'Hindura';
+
+  @override
+  String get saveChanges => 'Bika impinduka';
+
+  @override
+  String get saving => 'Turimo kubika…';
+
+  @override
+  String get deleting => 'Turimo gusiba';
+
+  @override
+  String get deletingEllipsis => 'Turimo gusiba…';
+
+  @override
+  String get done => 'Byarangiye';
+
+  @override
+  String get valueNone => 'Nta na kimwe';
+
+  @override
+  String get total => 'Igiteranyo';
+
+  @override
+  String get filterAny => 'Icyo ari cyo cyose';
+
+  @override
+  String get optionalTag => 'si ngombwa';
+
+  @override
+  String deleteNameTitle(String name) {
+    return 'Gusiba $name?';
+  }
+
+  @override
+  String deletedNameToast(String name) {
+    return '$name yasibwe.';
+  }
+
+  @override
+  String removeNameA11y(String name) {
+    return 'Kuramo $name';
+  }
+
+  @override
+  String fewerNameA11y(String name) {
+    return '$name: kimwe gikuweho';
+  }
+
+  @override
+  String moreNameA11y(String name) {
+    return '$name: kimwe cyongeweho';
+  }
+
+  @override
+  String get stepperFewer => 'Kimwe gikuweho';
+
+  @override
+  String get stepperMore => 'Kimwe cyongeweho';
+
+  @override
+  String get tryAnotherName => 'Gerageza irindi zina.';
+
+  @override
+  String get addProduct => 'Ongeraho igicuruzwa';
+
+  @override
+  String get searchNameOrCode => 'Shakisha izina cyangwa kode';
+
+  @override
+  String get atLeastOneItem => 'Hakenewe nibura ikintu kimwe.';
+
+  @override
+  String get formUnknownOutcome =>
+      'Ntitwabashije kwemeza ko byabitswe. Reba urutonde mbere yo kongera kugerageza.';
+
+  @override
+  String get formCouldntSave =>
+      'Ntibyabitswe. Reba ibyo wanditse wongere ugerageze.';
+
+  @override
+  String formNothingSaved(String message) {
+    return '$message Nta cyabitswe.';
+  }
+
+  @override
+  String get formOfflineNotSaved => 'Nta murandasi. Nta cyabitswe.';
+
+  @override
+  String get activityTitle => 'Ibikorwa';
+
+  @override
+  String stockComesBackOut(String items) {
+    return 'Ububiko bwabyo burakurwamo: $items. Andika umubare w’ibanga.';
+  }
+
+  @override
+  String itemsMore(int count) {
+    return '+$count ibindi';
+  }
+
+  @override
+  String itemsLine(String quantity, String name) {
+    return '$quantity × $name';
+  }
+
+  @override
+  String get fileTooBig => 'Ingano ya dosiye igomba kuba munsi ya MB 2.';
+
+  @override
+  String get openSettings => 'Fungura Igenamiterere';
+
+  @override
+  String get noneSelected => 'nta na kimwe cyatoranyijwe';
+
+  @override
+  String fieldA11y(String label, String value) {
+    return '$label, $value. Hindura';
+  }
+
+  @override
+  String pageOf(int page, int count) {
+    return 'Urupapuro $page kuri $count';
+  }
+
+  @override
+  String get invNewProductFirst => 'Igicuruzwa';
+
+  @override
+  String get invNewProductSecond => 'gishya';
+
+  @override
+  String get invNewProductA11y => 'Igicuruzwa gishya';
+
+  @override
+  String get invNewAdjustmentFirst => 'Ihindura';
+
+  @override
+  String get invNewAdjustmentSecond => 'rishya';
+
+  @override
+  String get invNewAdjustmentA11y => 'Ihindura rishya ry’ububiko';
+
+  @override
+  String get invRecordDamageFirst => 'Andika';
+
+  @override
+  String get invRecordDamageSecond => 'ibyangiritse';
+
+  @override
+  String get invRecordDamageA11y => 'Andika ibyangiritse';
+
+  @override
+  String get invNoAccessTitle => 'Nta burenganzira ku bubiko';
+
+  @override
+  String get invNoAccessBody =>
+      'Saba nyir’ubucuruzi guha uruhare rwawe uburenganzira ku bubiko.';
+
+  @override
+  String get productsTitle => 'Ibicuruzwa';
+
+  @override
+  String get productsSetupTitle => 'Igenamiterere ry’ibicuruzwa';
+
+  @override
+  String get productsSetupCategoriesHint =>
+      'Aho ibicuruzwa bigaragara kuri POS';
+
+  @override
+  String get productsSetupPortionsHint => 'Ibipimo n’ibice bigurishwa ku icupa';
+
+  @override
+  String get productsChipAll => 'Byose';
+
+  @override
+  String get productsChipLow => 'Ububiko buke';
+
+  @override
+  String get productsChipOut => 'Byashize mu bubiko';
+
+  @override
+  String get productsChipNotForSale => 'Ntibigurishwa';
+
+  @override
+  String get productsChipNoOpening => 'Nta bubiko bwo gutangira';
+
+  @override
+  String productsChipCountA11y(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ibicuruzwa $count',
+      one: 'igicuruzwa 1',
+    );
+    return '$label, $_temp0';
+  }
+
+  @override
+  String productsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibicuruzwa $count',
+      one: 'Igicuruzwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productsForSale => 'Bigurishwa';
+
+  @override
+  String get productsFilterTitle => 'Shungura ibicuruzwa';
+
+  @override
+  String get productsFilterCategory => 'Icyiciro';
+
+  @override
+  String get productsFilterForSale => 'Biraboneka ngo bigurishwe';
+
+  @override
+  String productsFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana ibicuruzwa $count',
+      one: 'Erekana igicuruzwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productsFilterShowNoCount => 'Erekana ibicuruzwa';
+
+  @override
+  String get productsFilterNoMatch => 'Nta gicuruzwa gihuye';
+
+  @override
+  String get productsEmptyTitle => 'Nta bicuruzwa birahari';
+
+  @override
+  String get productsEmptyBody =>
+      'Ongeraho ibyo ucuruza. Ibiri mu bubiko birabarurwa; ibiryo n’ikawa bitegurwa iyo byatumijwe ntibibarurwa.';
+
+  @override
+  String get productsAddProduct => 'Ongeraho igicuruzwa';
+
+  @override
+  String productsNoMatchTitle(String query) {
+    return 'Nta gihuye na “$query”';
+  }
+
+  @override
+  String get productsSearchHint =>
+      'Gushakisha bireba amazina na kode by’ibicuruzwa.';
+
+  @override
+  String get productsViewEmptyTitle => 'Nta bicuruzwa biri hano';
+
+  @override
+  String get productsViewEmptyBody =>
+      'Nta gihuye n’iri hitamo n’ibyo wayunguruje.';
+
+  @override
+  String get productsNothingInView => 'Nta kiri muri iri hitamo';
+
+  @override
+  String get productsShowAll => 'Erekana ibicuruzwa byose';
+
+  @override
+  String get productsOfflineBody =>
+      'Ibicuruzwa bikeneye murandasi, bityo ububiko ntibwerekanwa buvuye ku kopi ishaje.';
+
+  @override
+  String get productsErrorTitle => 'Ntibyashobotse kuzana ibicuruzwa';
+
+  @override
+  String get productsLoadingA11y => 'Turimo kuzana ibicuruzwa';
+
+  @override
+  String productPriceFrom(String price) {
+    return 'Guhera kuri $price';
+  }
+
+  @override
+  String productPromotionOn(String category) {
+    return 'Poromosiyo · kuri $category';
+  }
+
+  @override
+  String get productNoOpeningYet => 'Nta bubiko bwo gutangira buraboneka';
+
+  @override
+  String get productKindStock => 'Ikibarurwa mu bubiko';
+
+  @override
+  String get productKindMadeToOrder => 'Gitegurwa iyo cyatumijwe';
+
+  @override
+  String get productKindPromotion => 'Poromosiyo';
+
+  @override
+  String get productPricingFixed => 'Igiciro kidahinduka';
+
+  @override
+  String get productPricingVariable => 'Ibiciro bitandukanye';
+
+  @override
+  String get productPricingPortion => 'Igiciro ku gipimo';
+
+  @override
+  String get productInStock => 'Biri mu bubiko';
+
+  @override
+  String get productInStockByVariant => 'Biri mu bubiko, ku bwoko';
+
+  @override
+  String productOpenBottleHint(String grams) {
+    return 'Icupa rifunguye rikwiye gupima g $grams ku munzani.';
+  }
+
+  @override
+  String get productCanStillSell => 'Biracyagurishwa nka';
+
+  @override
+  String get productSetOpeningFirst =>
+      'Shyiraho ububiko bwacyo bwo gutangira mbere yo kukirangura cyangwa kukibarura.';
+
+  @override
+  String get productMadeToOrderNote =>
+      'Gitegurwa iyo cyatumijwe, bityo ntikibarurwa mu bubiko.';
+
+  @override
+  String get productPrice => 'Igiciro';
+
+  @override
+  String get productPortionsAndPrices => 'Ibipimo n’ibiciro';
+
+  @override
+  String get productVariantsAndPrices => 'Ubwoko n’ibiciro';
+
+  @override
+  String get productUnitPrice => 'Igiciro cy’ikintu kimwe';
+
+  @override
+  String get productUnitCost => 'Ikiguzi cy’ikintu kimwe';
+
+  @override
+  String productUnitCostHint(String unit) {
+    return 'Kuri $unit, bivuye ku marangura';
+  }
+
+  @override
+  String get productBottleCostHint => 'Ku icupa, bivuye ku marangura';
+
+  @override
+  String productVariantCostHint(String cost) {
+    return 'Ikiguzi $cost';
+  }
+
+  @override
+  String productPortionPerBottle(String count) {
+    return '$count ku icupa';
+  }
+
+  @override
+  String productPortionMlPerBottle(String ml, String count) {
+    return 'ml $ml · $count ku icupa';
+  }
+
+  @override
+  String get productWholeBottle => 'icupa ryose';
+
+  @override
+  String get productPromotionPrice => 'Igiciro cya poromosiyo';
+
+  @override
+  String get productInThisPromotion => 'Muri iyi poromosiyo';
+
+  @override
+  String productItemInStock(String quantity) {
+    return '$quantity mu bubiko';
+  }
+
+  @override
+  String productItemTimes(String quantity) {
+    return '× $quantity';
+  }
+
+  @override
+  String get productBottle => 'Icupa';
+
+  @override
+  String get productBottleSize => 'Ingano y’icupa';
+
+  @override
+  String get productFullBottle => 'Icupa ryuzuye';
+
+  @override
+  String get productEmptyBottle => 'Icupa ririmo ubusa';
+
+  @override
+  String get productEstimated => 'byagereranyijwe';
+
+  @override
+  String get productDetails => 'Ibisobanuro';
+
+  @override
+  String get productCategory => 'Icyiciro';
+
+  @override
+  String get productShowsOnPosUnder => 'Kigaragara kuri POS muri';
+
+  @override
+  String get productCode => 'Kode';
+
+  @override
+  String get productUnit => 'Igipimo';
+
+  @override
+  String get productDescription => 'Ibisobanuro';
+
+  @override
+  String get productSetOpening => 'Shyiraho ububiko bwo gutangira';
+
+  @override
+  String get productBackToProducts => 'Subira ku bicuruzwa';
+
+  @override
+  String get productMarkNotForSale => 'Shyira mu bitagurishwa';
+
+  @override
+  String get productMakeForSale => 'Garura mu bigurishwa';
+
+  @override
+  String get productDelete => 'Siba igicuruzwa';
+
+  @override
+  String productStopSellingTitle(String name) {
+    return 'Guhagarika kugurisha $name?';
+  }
+
+  @override
+  String get productStopSellingBody =>
+      'Kirahita kivanwa kuri POS. Ububiko bwacyo n’amateka yacyo biguma, kandi ushobora kongera kukigurisha igihe cyose.';
+
+  @override
+  String productSellAgainTitle(String name) {
+    return 'Kongera kugurisha $name?';
+  }
+
+  @override
+  String productSellAgainBody(String category) {
+    return 'Kirahita kigaragara kuri POS muri $category.';
+  }
+
+  @override
+  String get productSellAgainBodyPlain => 'Kirahita kigaragara kuri POS.';
+
+  @override
+  String productNoLongerForSaleToast(String name) {
+    return '$name ntikigurishwa.';
+  }
+
+  @override
+  String productOnPosAgainToast(String name) {
+    return '$name cyongeye kugaragara kuri POS.';
+  }
+
+  @override
+  String productForSaleFailed(String name) {
+    return 'Ntibyashobotse guhindura $name. Nta cyahindutse.';
+  }
+
+  @override
+  String get productDeleteBody =>
+      'Kivanwa kuri POS no ku rutonde rw’ibicuruzwa byawe. Andika umubare w’ibanga kugira ngo usibe.';
+
+  @override
+  String get productDeleteBodyPortions =>
+      'Kivanwa kuri POS no ku rutonde rw’ibicuruzwa byawe, hamwe n’ibipimo byacyo byose. Andika umubare w’ibanga kugira ngo usibe.';
+
+  @override
+  String get productDeleteBodySizes =>
+      'Kivanwa kuri POS no ku rutonde rw’ibicuruzwa byawe, hamwe n’ingano zacyo zose. Andika umubare w’ibanga kugira ngo usibe.';
+
+  @override
+  String get productNotFound => 'Iki gicuruzwa ntikikiboneka.';
+
+  @override
+  String get productLoadingA11y => 'Turimo kuzana igicuruzwa';
+
+  @override
+  String get productRefreshStaleBody =>
+      'Iki gicuruzwa gishobora kuba kitavuguruye.';
+
+  @override
+  String get productFormNewTitle => 'Igicuruzwa gishya';
+
+  @override
+  String get productFormEditTitle => 'Hindura igicuruzwa';
+
+  @override
+  String get pfCategory => 'Icyiciro';
+
+  @override
+  String get pfChooseCategoryTitle => 'Hitamo icyiciro';
+
+  @override
+  String pfChangeCategoryA11y(String name) {
+    return 'Hindura icyiciro, ubu ni $name';
+  }
+
+  @override
+  String get pfCategoryStepStart =>
+      'Tangirira hano. Buri gicuruzwa gifata ubwoko bw’icyiciro cyacyo.';
+
+  @override
+  String pfCategoryStepKeep(String name) {
+    return 'Hitamo ikindi, cyangwa ugumane $name. Buri gicuruzwa gifata ubwoko bw’icyiciro cyacyo.';
+  }
+
+  @override
+  String get pfTypeStockHint =>
+      'Bibarurwa mu bubiko: amacupa, amakanike, amapaki.';
+
+  @override
+  String get pfTypeServiceHint =>
+      'Ntibibarurwa: ibiryo, ikawa n’ibindi nk’ibyo.';
+
+  @override
+  String get pfTypePromotionHint =>
+      'Ibicuruzwa byinshi bigurishirizwa hamwe ku giciro kimwe.';
+
+  @override
+  String get pfManage => 'Genzura';
+
+  @override
+  String get pfPromotions => 'Poromosiyo';
+
+  @override
+  String get pfPromotionsHint => 'Poromosiyo nazo zifite agace kazo kuri POS.';
+
+  @override
+  String get pfSameTypeOnly => 'Ibyiciro by’ubwoko bumwe gusa.';
+
+  @override
+  String get pfChooseCategory => 'Hitamo icyiciro.';
+
+  @override
+  String get pfTypeLocked =>
+      'Ubwoko ntibushobora guhinduka igicuruzwa kimaze kubikwa.';
+
+  @override
+  String pfTypePricing(String type, String pricing) {
+    return '$type · $pricing';
+  }
+
+  @override
+  String get pfName => 'Izina';
+
+  @override
+  String get pfNamePlaceholder => 'Andika izina';
+
+  @override
+  String get pfNameRequired => 'Ha igicuruzwa izina.';
+
+  @override
+  String get pfChooseShowsUnder => 'Hitamo aho kigaragara kuri POS.';
+
+  @override
+  String get pfPricing => 'Uburyo bw’ibiciro';
+
+  @override
+  String get pfPricingRequired => 'Hitamo uburyo bw’ibiciro.';
+
+  @override
+  String pfTileA11y(String label, String hint) {
+    return '$label. $hint';
+  }
+
+  @override
+  String get pfFixedHint =>
+      'Igiciro kimwe ku kintu cyose, nk’inzoga cyangwa fanta bigurishwa icupa ku rindi.';
+
+  @override
+  String get pfVariableHint =>
+      'Ikinyobwa kimwe, ingano cyangwa amapaki atandukanye, buri kimwe n’igiciro cyacyo: icupa rimwe, paki y’atandatu, ikesi.';
+
+  @override
+  String get pfPortionHint =>
+      'Icupa rimwe rigurishwa mu bipimo bito, nk’udupimo twa wisiki. Ububiko buguma ku icupa bukagabanuka uko hagurishijwe.';
+
+  @override
+  String get pfFixedHintService => 'Igiciro kimwe kuri iki gicuruzwa.';
+
+  @override
+  String get pfVariableHintService =>
+      'Amahitamo atandukanye, buri rimwe n’igiciro cyaryo, nk’agato n’akanini.';
+
+  @override
+  String get pfPrice => 'Igiciro';
+
+  @override
+  String pfInRwfA11y(String label) {
+    return '$label mu RWF';
+  }
+
+  @override
+  String get pfPriceAboveZero => 'Andika igiciro kiri hejuru ya 0.';
+
+  @override
+  String get pfVariants => 'Ubwoko';
+
+  @override
+  String get pfVariantsHintStock =>
+      'Buri bwoko bufite igiciro cyabwo, ikiguzi n’ububiko.';
+
+  @override
+  String get pfVariantsHintService => 'Buri bwoko bufite igiciro cyabwo.';
+
+  @override
+  String get pfVariantName => 'Izina ry’ubwoko';
+
+  @override
+  String pfPriceOf(String name) {
+    return 'Igiciro cya $name';
+  }
+
+  @override
+  String get pfPriceOfVariant => 'Igiciro cy’ubu bwoko';
+
+  @override
+  String get pfRemoveVariant => 'Kuramo ubu bwoko';
+
+  @override
+  String get pfAddVariant => 'Ongeraho ubwoko';
+
+  @override
+  String get pfAddOneVariant => 'Ongeraho nibura ubwoko bumwe.';
+
+  @override
+  String get pfVariantsIncomplete =>
+      'Ha buri bwoko izina n’igiciro kiri hejuru ya 0.';
+
+  @override
+  String get pfBottleSizeOther => 'Ikindi';
+
+  @override
+  String get pfBottleSizeOtherLabel => 'Ingano yanditse ku icupa (ml)';
+
+  @override
+  String get pfBottleSizePlaceholder => 'urugero: 375';
+
+  @override
+  String get pfPortions => 'Ibipimo';
+
+  @override
+  String get pfPortionName => 'Izina ry’igipimo';
+
+  @override
+  String get pfPriceOfPortion => 'Igiciro cy’iki gipimo';
+
+  @override
+  String get pfRemovePortion => 'Kuramo iki gipimo';
+
+  @override
+  String get pfFullBottleHint => '1 ku icupa · icupa ryose';
+
+  @override
+  String pfPortionCountHint(String count) {
+    return '$count ku icupa · bivuye ku ngano z’ibipimo byawe';
+  }
+
+  @override
+  String pfPortionCountMlHint(String count, String ml) {
+    return '$count ku icupa · ml $ml, bivuye ku ngano z’ibipimo byawe';
+  }
+
+  @override
+  String get pfPickBottleSize => 'Hitamo ingano y’icupa haruguru';
+
+  @override
+  String get pfBiggerThanBottle => 'Kiruta iri cupa';
+
+  @override
+  String get pfSetSizeFirst =>
+      'Banza ushyireho ingano yacyo muri Ingano z’ibipimo.';
+
+  @override
+  String get pfFewerPerBottle => 'Kimwe gikuweho ku icupa';
+
+  @override
+  String get pfMorePerBottle => 'Kimwe cyongeweho ku icupa';
+
+  @override
+  String pfInOne(String name) {
+    return 'muri $name imwe';
+  }
+
+  @override
+  String get pfBottleWord => 'icupa';
+
+  @override
+  String get pfPortionsIncomplete =>
+      'Ha buri gipimo izina n’igiciro kiri hejuru ya 0.';
+
+  @override
+  String get pfAddFromSizes => 'Ongeraho uvuye ku ngano z’ibipimo byawe:';
+
+  @override
+  String get pfAddPortion => 'Ongeraho igipimo';
+
+  @override
+  String get pfBottleWeight => 'Uburemere bw’icupa';
+
+  @override
+  String get pfBottleWeightHint =>
+      'Bigufasha kubarura icupa rifunguye ku munzani.';
+
+  @override
+  String get pfFullWeight => 'Uburemere bw’icupa ryuzuye (g)';
+
+  @override
+  String get pfFullWeightPlaceholder =>
+      'Pima icupa ritarafungurwa, urugero: 1150';
+
+  @override
+  String get pfEmptyWeight => 'Uburemere bw’icupa ririmo ubusa (g)';
+
+  @override
+  String pfEmptyWeightEstimated(String grams) {
+    return 'Bigereranyijwe $grams';
+  }
+
+  @override
+  String get pfEmptyWeightPlaceholder => 'urugero: 400';
+
+  @override
+  String get pfEmptyWeightHelp =>
+      'Usize uburemere bw’icupa ririmo ubusa, buragereranywa hakurikijwe ingano y’icupa.';
+
+  @override
+  String pfContent(String grams) {
+    return 'Ibiri mu icupa ryuzuye: g $grams';
+  }
+
+  @override
+  String pfContentEstimated(String grams) {
+    return 'Ibiri mu icupa ryuzuye: g $grams (icupa ririmo ubusa ryagereranyijwe)';
+  }
+
+  @override
+  String pfContentPortion(String portion, String grams) {
+    return '$portion ≈ g $grams';
+  }
+
+  @override
+  String get pfAddFullWeight => 'Ongeraho n’uburemere bw’icupa ryuzuye.';
+
+  @override
+  String get pfEmptyHeavier =>
+      'Icupa ririmo ubusa rigomba kuba ripima munsi y’icupa ryuzuye.';
+
+  @override
+  String get pfPromotionPriceMin => 'Andika igiciro kiri nibura RWF 1.';
+
+  @override
+  String get pfPromotionItems => 'Ibiri muri poromosiyo';
+
+  @override
+  String get pfPromotionItemsHint =>
+      'Hitamo ibicuruzwa mu cyiciro icyo ari cyo cyose.';
+
+  @override
+  String pfItemStockSub(String category, String quantity) {
+    return '$category · ububiko: $quantity';
+  }
+
+  @override
+  String pfItemMadeToOrderSub(String category) {
+    return '$category · gitegurwa iyo cyatumijwe';
+  }
+
+  @override
+  String get pfAddOneProduct => 'Ongeraho nibura igicuruzwa kimwe.';
+
+  @override
+  String get pfAvailableForSale => 'Biraboneka ngo bigurishwe';
+
+  @override
+  String get pfDescriptionOptional => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get pfDescriptionPlaceholder => 'Andika ibisobanuro by’igicuruzwa';
+
+  @override
+  String get pfSave => 'Bika igicuruzwa';
+
+  @override
+  String pfSavedToast(String name) {
+    return '$name cyabitswe.';
+  }
+
+  @override
+  String get pfLoadingA11y => 'Turimo kuzana ifishi y’igicuruzwa';
+
+  @override
+  String get pickerAddProductTitle => 'Ongeraho igicuruzwa';
+
+  @override
+  String get pickerSearchProducts => 'Shakisha ibicuruzwa';
+
+  @override
+  String get pickerNoProductsToAdd => 'Nta bicuruzwa byo kongeraho';
+
+  @override
+  String get pickerAdded => 'Byongewemo';
+
+  @override
+  String get openingPromptTitle =>
+      'Gushyiraho ububiko bwo gutangira bw’iki gicuruzwa?';
+
+  @override
+  String get openingPromptA11y =>
+      'Gushyiraho ububiko bwacyo bwo gutangira ubu?';
+
+  @override
+  String openingPromptBody(String name) {
+    return '$name cyabitswe. Kugeza gifite ububiko bwo gutangira, ntigishobora kuranguzwa cyangwa kubarurwa.';
+  }
+
+  @override
+  String get openingPromptLater => 'Nzabikora nyuma';
+
+  @override
+  String openingPromptLaterToast(String name) {
+    return '$name cyabitswe. Shyiraho ububiko bwacyo bwo gutangira uvuye ku Bicuruzwa.';
+  }
+
+  @override
+  String get openingPromptVariantsTitle =>
+      'Gushyiraho ububiko bwo gutangira bw’ubwoko bushya?';
+
+  @override
+  String get openingPromptVariantsBody =>
+      'Wongeyeho ubwoko. Kugeza bufite ububiko bwo gutangira, ntibushobora kuranguzwa cyangwa kubarurwa.';
+
+  @override
+  String get openingTitle => 'Ububiko bwo gutangira';
+
+  @override
+  String get openingSubtitle =>
+      'Shyiraho ingano y’ububiko bwo gutangira n’ikiguzi cy’ikintu kimwe.';
+
+  @override
+  String get openingPortions => 'Ibipimo';
+
+  @override
+  String get openingFullWeight => 'Uburemere bw’icupa ryuzuye';
+
+  @override
+  String get openingEmptyWeight => 'Uburemere bw’icupa ririmo ubusa';
+
+  @override
+  String openingEstimatedGrams(String grams) {
+    return 'g $grams · Bigereranyijwe';
+  }
+
+  @override
+  String get openingVariants => 'Ubwoko';
+
+  @override
+  String openingMeta(String category, String pricing) {
+    return '$category · Ikibarurwa mu bubiko · $pricing';
+  }
+
+  @override
+  String openingFullSealed(String unit) {
+    return '$unit byuzuye (bidafunguye)';
+  }
+
+  @override
+  String get openingFullSealedHint => 'Amacupa ataragira uyafungura.';
+
+  @override
+  String get openingFewerSealed => 'Kimwe kidafunguye gikuweho';
+
+  @override
+  String get openingMoreSealed => 'Kimwe kidafunguye cyongeweho';
+
+  @override
+  String openingOpenUnit(String unit) {
+    return '$unit bifunguye';
+  }
+
+  @override
+  String get openingOpenHint => 'Ayo bamaze kuvomamo.';
+
+  @override
+  String openingOpenN(int n) {
+    return 'Rifunguye $n';
+  }
+
+  @override
+  String openingRemoveOpenN(int n) {
+    return 'Kuramo irifunguye $n';
+  }
+
+  @override
+  String openingHowToCount(int n) {
+    return 'Uko ubarura irifunguye $n';
+  }
+
+  @override
+  String get weighIt => 'Gupima';
+
+  @override
+  String get countPortionsLeft => 'Kubara ibipimo bisigaye';
+
+  @override
+  String openingWeightLabel(int n) {
+    return 'Rifunguye $n: uburemere ku munzani (g)';
+  }
+
+  @override
+  String get openingWeightPlaceholder => 'urugero: 700';
+
+  @override
+  String openingCountedIn(int n) {
+    return 'Rifunguye $n: ribaruwe mu';
+  }
+
+  @override
+  String get openingPortion => 'Igipimo';
+
+  @override
+  String get openingHowManyLeft => 'Hasigaye bingahe';
+
+  @override
+  String get openingFewerLeft => 'Kimwe gisigaye gikuweho';
+
+  @override
+  String get openingMoreLeft => 'Kimwe gisigaye cyongeweho';
+
+  @override
+  String get openingWeighWithCap =>
+      'Pima icupa rifunguye hamwe n’umupfundikizo waryo.';
+
+  @override
+  String bottlePercent(int percent, String grams) {
+    return '$percent% by’iryuzuye · g $grams by’ibirimo';
+  }
+
+  @override
+  String bottleTooHeavy(String grams) {
+    return 'Riremereye kurusha iryuzuye (g $grams). Reba umubare.';
+  }
+
+  @override
+  String bottleTooLight(String grams) {
+    return 'Riroroshye kurusha ririmo ubusa (g $grams). Reba umubare.';
+  }
+
+  @override
+  String get bottleTooManyPortions => 'Ibyo birenze iryuzuye. Reba umubare.';
+
+  @override
+  String bottlePortionsLeft(int count, String portion) {
+    return '$portion $count bisigaye';
+  }
+
+  @override
+  String bottlePortionLeftLabel(String portion) {
+    return '$portion bisigaye';
+  }
+
+  @override
+  String get fillOrRemove => 'Uzuza aha, cyangwa ukureho uyu murongo.';
+
+  @override
+  String get openingNoFullWeight =>
+      'Kugira ngo ubarure amafunguye ku munzani, ongera ku gicuruzwa uburemere bw’iryuzuye.';
+
+  @override
+  String addOpenUnit(String unit) {
+    return 'Ongeraho $unit ifunguye';
+  }
+
+  @override
+  String addAnotherOpenUnit(String unit) {
+    return 'Ongeraho indi $unit ifunguye';
+  }
+
+  @override
+  String get openingCounted => 'Byabaruwe';
+
+  @override
+  String openingCountedSummary(
+    String total,
+    String unit,
+    String sealed,
+    String open,
+  ) {
+    return '$total $unit · $sealed bidafunguye + $open bifunguye';
+  }
+
+  @override
+  String openingPortionsInAll(int count, String portion) {
+    return '$portion $count byose hamwe';
+  }
+
+  @override
+  String openingQuantity(String unit) {
+    return 'Ingano yo gutangira ($unit)';
+  }
+
+  @override
+  String get openingEnterQuantity => 'Andika ingano';
+
+  @override
+  String get openingQuantityRequired => 'Andika ingano yo gutangira.';
+
+  @override
+  String get openingEveryVariant => 'Andika ingano yo gutangira ya buri bwoko.';
+
+  @override
+  String get openingVariantsWithout => 'Ubwoko butagira ububiko bwo gutangira';
+
+  @override
+  String get openingVariantsHint =>
+      'Buri bumwe bufite ingano yabwo n’ikiguzi cyabwo.';
+
+  @override
+  String get openingCostInfo => 'Amakuru ku kiguzi';
+
+  @override
+  String get openingCostHintBottle =>
+      'Ibyo wishyuye ku irangura rya vuba ry’iri cupa.';
+
+  @override
+  String get openingCostHint => 'Ibyo wishyuye ku irangura rya vuba.';
+
+  @override
+  String get openingCostForQuantity => 'Ikiguzi cy’ingano yaranguwe';
+
+  @override
+  String get openingCostForQuantityA11y => 'Ikiguzi cy’ingano yaranguwe mu RWF';
+
+  @override
+  String get openingPurchaseQuantity => 'Ingano yaranguwe';
+
+  @override
+  String get openingCostHelp =>
+      'Andika ibyo wishyuye n’umubare wabyo kugira ngo tubare ikiguzi cy’ikintu kimwe.';
+
+  @override
+  String openingUnitCost(String money) {
+    return 'Ikiguzi cy’ikintu kimwe: $money kuri kimwe';
+  }
+
+  @override
+  String get openingDoneTitle => 'Ububiko bwo gutangira bwashyizweho neza';
+
+  @override
+  String get openingAlreadyTitle =>
+      'Iki gicuruzwa gisanganywe ububiko bwo gutangira';
+
+  @override
+  String get openingAlreadyBody =>
+      'Ububiko bwo gutangira bushyirwaho rimwe. Impinduka zikurikiraho ziva ku marangura no ku mahindura y’ububiko.';
+
+  @override
+  String get openingBackToProducts => 'Subira ku bicuruzwa';
+
+  @override
+  String openingSetToast(String name) {
+    return 'Ububiko bwo gutangira bwa $name bwashyizweho.';
+  }
+
+  @override
+  String get openingOnlyStockItems =>
+      'Ububiko bwo gutangira ni ubw’ibibarurwa mu bubiko gusa.';
+
+  @override
+  String get openingLoadingA11y => 'Turimo kuzana ububiko bwo gutangira';
+
+  @override
+  String get categoriesTitle => 'Ibyiciro';
+
+  @override
+  String get categoriesSubtitle =>
+      'Ibicuruzwa byongerwamo hakurikijwe icyiciro. Buri gicuruzwa gifata ubwoko bw’icyiciro cyacyo.';
+
+  @override
+  String get categoriesSearch => 'Shakisha ibyiciro';
+
+  @override
+  String get categoryAdd => 'Ongeraho icyiciro';
+
+  @override
+  String get categoryUpdate => 'Vugurura icyiciro';
+
+  @override
+  String categoryRowA11y(String name, String label, String title) {
+    return '$name, $label, $title';
+  }
+
+  @override
+  String get categoryTypeStandard => 'Bisanzwe';
+
+  @override
+  String get categoryTypeService => 'Serivisi';
+
+  @override
+  String get categoryTypeOtherIncome => 'Andi mafaranga yinjira';
+
+  @override
+  String get categoryTitleNotASale => 'Si igurisha';
+
+  @override
+  String get categoryHintStandard =>
+      'Bibarurwa mu bubiko. Amacupa, amakanike, amapaki.';
+
+  @override
+  String get categoryHintService =>
+      'Bitegurwa iyo byatumijwe, nta kubarura ububiko. Ibiryo, ikawa.';
+
+  @override
+  String get categoryHintOtherIncome =>
+      'Amafaranga yakiriwe atari ay’igurisha. Ntirigira igicuruzwa.';
+
+  @override
+  String categoryTypeLine(String label, String title) {
+    return '$label · $title';
+  }
+
+  @override
+  String get categoriesEmptyTitle => 'Nta byiciro birahari';
+
+  @override
+  String get categoriesEmptyBody =>
+      'Buri gicuruzwa kijya mu cyiciro. Kora icyiciro cyawe cya mbere kugira ngo utangire kongeramo ibicuruzwa.';
+
+  @override
+  String categoriesNoMatch(String query) {
+    return 'Nta cyiciro gihuye na “$query”';
+  }
+
+  @override
+  String get categoriesOfflineBody =>
+      'Ibyiciro bikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get categoriesErrorTitle => 'Ntibyashobotse kuzana ibyiciro';
+
+  @override
+  String get categoryName => 'Izina';
+
+  @override
+  String get categoryNamePlaceholder => 'urugero: Akabari, Igikoni, Kafe';
+
+  @override
+  String get categoryNameRequired => 'Ha icyiciro izina.';
+
+  @override
+  String get categoryNameTaken => 'Hari ikindi cyiciro gifite iri zina.';
+
+  @override
+  String get categoryType => 'Ubwoko';
+
+  @override
+  String get categoryTypeHint => 'Hitamo ubwoko bw’ibicuruzwa by’iki cyiciro.';
+
+  @override
+  String get categoryOtherIncomeLocked =>
+      'Icyiciro cy’andi mafaranga yinjira ntigishobora guhinduka icyiciro cy’ibicuruzwa.';
+
+  @override
+  String get categoryProductLocked =>
+      'Icyiciro cy’ibicuruzwa ntigishobora guhinduka icyiciro cy’andi mafaranga yinjira. Guhinduranya Bisanzwe na Serivisi bishoboka gusa iyo kidafite ibicuruzwa by’ubundi bwoko.';
+
+  @override
+  String get categoryDelete => 'Siba icyiciro';
+
+  @override
+  String categoryAddedToast(String name) {
+    return '$name cyongewemo.';
+  }
+
+  @override
+  String get categoryUpdatedToast => 'Icyiciro cyavuguruwe.';
+
+  @override
+  String get categoryDeleteBody =>
+      'Ntihazongera kongerwamo ibicuruzwa. Andika umubare w’ibanga kugira ngo usibe.';
+
+  @override
+  String categoryCantDeleteTitle(String name) {
+    return 'Ntibishoboka gusiba $name';
+  }
+
+  @override
+  String get categoryCantDeleteA11y => 'Ntibishoboka gusiba iki cyiciro';
+
+  @override
+  String categoryCantDeleteBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ibicuruzwa $count',
+      one: 'igicuruzwa 1',
+    );
+    return '‘$name’ iracyafite $_temp0. Banza ubyimurire mu kindi cyiciro cyangwa ubisibe. Nta cyasibwe.';
+  }
+
+  @override
+  String get categorySeeProducts => 'Reba ibicuruzwa';
+
+  @override
+  String get portionSizesTitle => 'Ingano z’ibipimo';
+
+  @override
+  String get portionSizesSubtitle =>
+      'Bishyireho rimwe ku kabari kawe. Buri cupa wongeyeho rirabikoresha.';
+
+  @override
+  String get portionYourPortions => 'Ibipimo byawe';
+
+  @override
+  String get portionYourPortionsHint =>
+      'Vuga uko buri gipimo gipimwa. Ntukeneye kubara ingahe zijya mu icupa.';
+
+  @override
+  String get portionNew => 'Igipimo gishya';
+
+  @override
+  String get portionNotSaved => 'Ntibyabitswe';
+
+  @override
+  String portionUsedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ibicuruzwa $count',
+      one: 'igicuruzwa 1',
+    );
+    return 'Gikoreshwa na $_temp0';
+  }
+
+  @override
+  String get portionAdd => 'Ongeraho ingano y’igipimo';
+
+  @override
+  String get portionFullBottleHint =>
+      'Icupa ryose. Buri gihe ni 1 ku icupa, kandi buri gihe kirongerwamo.';
+
+  @override
+  String get portionFixedNoSize => 'Ingano idahinduka · ongeraho ingano';
+
+  @override
+  String get portionHalf => 'Igice cya kabiri cy’icupa';
+
+  @override
+  String get portionThird => 'Igice cya gatatu cy’icupa';
+
+  @override
+  String get portionQuarter => 'Igice cya kane cy’icupa';
+
+  @override
+  String get portionShare => 'Igice cy’icupa';
+
+  @override
+  String get portionAddedToNew => 'cyongerwa ku macupa mashya';
+
+  @override
+  String get portionGivesTitle => 'Ibyo bikugezaho';
+
+  @override
+  String get portionGivesHint =>
+      'Byabazwe hakurikijwe ingano ziri haruguru. Hitamo icupa ubirebe.';
+
+  @override
+  String get portionOnePerBottle => '1 ku icupa';
+
+  @override
+  String portionMlEach(String ml) {
+    return 'ml $ml buri kimwe';
+  }
+
+  @override
+  String get portionAddSize => 'Ongeraho ingano';
+
+  @override
+  String get portionSetMlAbove => 'Shyiraho ml zacyo haruguru';
+
+  @override
+  String portionUsedConfirm(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ibicuruzwa $count',
+      one: 'igicuruzwa 1',
+    );
+    return 'Ibi bihindura $_temp0 bikoresha $names. Ongera ukande Bika impinduka kugira ngo wemeze.';
+  }
+
+  @override
+  String get portionCheckHighlighted =>
+      'Reba ibipimo byagaragajwe mbere yo kubika.';
+
+  @override
+  String get portionSavedToast =>
+      'Ingano z’ibipimo zabitswe. Amacupa mashya azazikoresha.';
+
+  @override
+  String get portionName => 'Izina ry’igipimo';
+
+  @override
+  String get portionNamePlaceholder => 'urugero: Ikirahure';
+
+  @override
+  String get portionNameRequired => 'Izina ry’igipimo rirakenewe.';
+
+  @override
+  String get portionNameTaken => 'Hari ikindi gipimo gifite iri zina.';
+
+  @override
+  String get portionHowMeasured => 'Uko gipimwa';
+
+  @override
+  String get portionFixedAmount => 'Ingano idahinduka, imwe kuri buri cupa';
+
+  @override
+  String get portionSizeMl => 'Ingano (ml)';
+
+  @override
+  String get portionSizePlaceholder => 'urugero: 30';
+
+  @override
+  String get portionNotSure => 'Ntubizi neza?';
+
+  @override
+  String get portionSizeAboveZero => 'Ingano y’igipimo igomba kurenga 0.';
+
+  @override
+  String get portionSizeNeeded =>
+      'Hari ibicuruzwa bikoresha iki gipimo, bityo gikeneye ingano.';
+
+  @override
+  String get portionShareOfBottle => 'Igice cy’icupa';
+
+  @override
+  String get portionShareHalf => 'Kimwe cya kabiri';
+
+  @override
+  String get portionShareThird => 'Kimwe cya gatatu';
+
+  @override
+  String get portionShareQuarter => 'Kimwe cya kane';
+
+  @override
+  String get portionShareRequired => 'Hitamo uko kigabanya icupa.';
+
+  @override
+  String get portionAddToNew => 'Ongera kuri buri cupa rishya';
+
+  @override
+  String get portionAddToNewHint => 'Amacupa mashya atangirana n’iki gipimo.';
+
+  @override
+  String portionUsedByHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ibicuruzwa $count',
+      one: 'igicuruzwa 1',
+    );
+    return 'Gikoreshwa na $_temp0. Impinduka zibigeraho iyo ubitse.';
+  }
+
+  @override
+  String get portionRemove => 'Kuramo igipimo';
+
+  @override
+  String portionWillBeRemoved(String name) {
+    return '$name kizakurwamo nubika.';
+  }
+
+  @override
+  String portionWillBeRemovedUsed(String name) {
+    return '$name kizakurwamo nubika. Ibicuruzwa bigikoresha bigumana igipimo cyabyo.';
+  }
+
+  @override
+  String get portionSizesOfflineBody =>
+      'Ingano z’ibipimo zikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get portionSizesErrorTitle => 'Ntibyashobotse kuzana ingano z’ibipimo';
+
+  @override
+  String helperTitle(String name) {
+    return 'Menya ingano ya $name yawe';
+  }
+
+  @override
+  String get helperPortionWord => 'igipimo';
+
+  @override
+  String get helperHowTo => 'Uko wayimenya';
+
+  @override
+  String get helperWeigh => 'Kuyipima n’amazi';
+
+  @override
+  String get helperCount => 'Kubara uvuye ku icupa rimwe';
+
+  @override
+  String get helperStep1 =>
+      'Shyira ikirahure kirimo ubusa ku munzani, maze ushyire umunzani kuri zeru.';
+
+  @override
+  String helperStep2(String portion) {
+    return 'Suka $portion imwe y’amazi, nk’uko wayitanga.';
+  }
+
+  @override
+  String get helperStep3 => 'Andika umubare umunzani werekana.';
+
+  @override
+  String get helperScale => 'Ibyo umunzani werekana (g)';
+
+  @override
+  String get helperScalePlaceholder => 'urugero: 25';
+
+  @override
+  String get helperBottle => 'Icupa wabariyeho';
+
+  @override
+  String get helperHowMany => 'Ingahe ubona mu icupa ryuzuye rimwe';
+
+  @override
+  String helperResult(String size) {
+    return 'Ni ml $size';
+  }
+
+  @override
+  String helperWaterNote(String grams) {
+    return 'Amazi apima g 1 kuri buri ml, bityo g $grams ku munzani ni ml $grams.';
+  }
+
+  @override
+  String helperShareNote(String bottle, int count, String size) {
+    return 'ml $bottle zigabanyijwe kuri $count ni ml $size kuri buri kimwe.';
+  }
+
+  @override
+  String get helperOutOfRange =>
+      'Ibipimo byinshi biri hagati ya ml 15 na 100. Reba umubare.';
+
+  @override
+  String helperUse(String size) {
+    return 'Koresha ml $size';
+  }
+
+  @override
+  String get helperUseThis => 'Koresha iyi ngano';
+
+  @override
+  String get purchasesTitle => 'Amarangura';
+
+  @override
+  String get purchasesTabPurchases => 'Amarangura';
+
+  @override
+  String get purchasesTabPending => 'Bitegereje biva kuri apu';
+
+  @override
+  String purchasesPendingCountA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bitegereje',
+      one: '1 itegereje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesExportTitle => 'Sohora amarangura';
+
+  @override
+  String get purchasesSearch => 'Shakisha amarangura';
+
+  @override
+  String purchasesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amarangura $count',
+      one: 'Irangura 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesExportFiltered => 'byayunguruwe';
+
+  @override
+  String get purchasesExportFile => 'Amarangura';
+
+  @override
+  String get exportColSupplier => 'Utanga ibicuruzwa';
+
+  @override
+  String get exportColItemsPurchased => 'Ibyaranguwe';
+
+  @override
+  String get exportReturnedTag => 'Byasubijwe';
+
+  @override
+  String get exportPartiallyReturnedTag => 'Byasubijwe igice';
+
+  @override
+  String get purchasesEmptyTitle => 'Nta marangura ari hano';
+
+  @override
+  String get purchasesEmptyBody =>
+      'Nta cyaranguwe muri iki gihe hakurikijwe ibi wayunguruje.';
+
+  @override
+  String purchasesNoMatch(String query) {
+    return 'Nta rangura rihuye na “$query”';
+  }
+
+  @override
+  String get purchasesOfflineBody =>
+      'Amarangura akeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get purchasesErrorTitle => 'Ntibyashobotse kuzana amarangura';
+
+  @override
+  String get purchasesLoadingA11y => 'Turimo kuzana amarangura';
+
+  @override
+  String get purchasesFilterTitle => 'Shungura amarangura';
+
+  @override
+  String get purchasesFilterSupplier => 'Utanga ibicuruzwa';
+
+  @override
+  String purchasesFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana amarangura $count',
+      one: 'Erekana irangura 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesFilterShowNoCount => 'Erekana amarangura';
+
+  @override
+  String get purchasesFilterNoMatch => 'Nta rangura rihuye';
+
+  @override
+  String pendingPeriodLabel(String period) {
+    return 'Byakiriwe $period';
+  }
+
+  @override
+  String get pendingPeriodAll => 'Byakiriwe · Umunsi uwo ari wo wose';
+
+  @override
+  String get pendingPeriodSheetTitle => 'Byakiriwe hagati ya';
+
+  @override
+  String pendingPeriodA11y(String period) {
+    return 'Byakiriwe hagati ya, $period. Hindura';
+  }
+
+  @override
+  String get pendingSearch => 'Shakisha ibitegereje';
+
+  @override
+  String pendingRowMeta(String when, String name) {
+    return '$when · byanditswe na $name';
+  }
+
+  @override
+  String get pendingEmptyTitle => 'Nta marangura ategereje';
+
+  @override
+  String get pendingEmptyBody =>
+      'Amarangura yanditswe muri apu y’akabari agaragara hano.';
+
+  @override
+  String get pendingPeriodEmptyTitle => 'Nta byakiriwe muri iki gihe';
+
+  @override
+  String get pendingShowAnyDay => 'Erekana iminsi yose';
+
+  @override
+  String pendingNoMatch(String query) {
+    return 'Nta rangura ritegereje rihuye na “$query”';
+  }
+
+  @override
+  String get draftSheetNote =>
+      'Ububiko bwongewemo igihe byandikwaga muri apu y’akabari. Byuzuze wongeremo utanga ibicuruzwa n’uko byishyuwe.';
+
+  @override
+  String get draftComplete => 'Uzuza irangura';
+
+  @override
+  String get draftDiscard => 'Reka';
+
+  @override
+  String quantityTimesPrice(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String draftDiscardTitle(String reference) {
+    return 'Kureka $reference?';
+  }
+
+  @override
+  String get draftDiscardedToast =>
+      'Irangura ryarekwe kandi ububiko bwasubijwe uko bwari.';
+
+  @override
+  String draftRefusedTitle(String reference) {
+    return 'Ntibishoboka kureka $reference';
+  }
+
+  @override
+  String get draftRefusedA11y => 'Ntibishoboka kureka uku kwakira';
+
+  @override
+  String draftRefusedBody(String message) {
+    return '$message Ahubwo ryuzuze. Nta cyahindutse.';
+  }
+
+  @override
+  String get draftGoneToast =>
+      'Iri rangura ritegereje ryamaze kuzuzwa cyangwa gukurwaho.';
+
+  @override
+  String get purchaseBackToPurchases => 'Subira ku marangura';
+
+  @override
+  String get purchaseDetails => 'Ibisobanuro';
+
+  @override
+  String get purchaseDate => 'Itariki';
+
+  @override
+  String get purchaseSupplier => 'Utanga ibicuruzwa';
+
+  @override
+  String get purchasePaidFrom => 'Byishyuwe bivuye kuri';
+
+  @override
+  String get purchaseAmount => 'Amafaranga';
+
+  @override
+  String get purchaseDescription => 'Ibisobanuro';
+
+  @override
+  String purchaseItems(int count) {
+    return 'Ibintu ($count)';
+  }
+
+  @override
+  String purchaseItemsReturned(int count, int returned) {
+    return 'Ibintu ($count) · $returned byasubijwe';
+  }
+
+  @override
+  String get purchaseAttachments => 'Imigereka';
+
+  @override
+  String get attachmentView => 'Reba';
+
+  @override
+  String get attachmentsNone => 'Nta migereka.';
+
+  @override
+  String get purchasePreview => 'Igaragazwa';
+
+  @override
+  String get purchaseReturnToSupplier => 'Subiza utanga ibicuruzwa';
+
+  @override
+  String get purchaseDelete => 'Siba irangura';
+
+  @override
+  String get purchaseDeletedToast =>
+      'Irangura ryasibwe. Ububiko bwaryo bwakuwemo.';
+
+  @override
+  String get purchaseNotFound => 'Iri rangura ntirikiboneka.';
+
+  @override
+  String get purchaseLoadingA11y => 'Turimo kuzana irangura';
+
+  @override
+  String get purchaseRefreshStaleBody =>
+      'Iri rangura rishobora kuba ritavuguruye.';
+
+  @override
+  String get purchaseDocumentTitle => 'Inyandiko y’irangura';
+
+  @override
+  String purchaseDocumentA11y(String no, String supplier, String total) {
+    return 'Irangura $no rivuye kuri $supplier, $total';
+  }
+
+  @override
+  String get purchaseDocumentNone => 'Iri rangura ntiriragira inyandiko.';
+
+  @override
+  String get documentLoadFailed => 'Ntibyashobotse kuzana inyandiko.';
+
+  @override
+  String get documentLoadingA11y => 'Turimo kuzana inyandiko';
+
+  @override
+  String get attachmentOpenFailed => 'Ntibyashobotse gufungura iyi dosiye.';
+
+  @override
+  String get purchaseFormCompleteTitle => 'Uzuza irangura';
+
+  @override
+  String get purchaseFormEditTitle => 'Hindura irangura';
+
+  @override
+  String draftNotice(String reference, String name) {
+    return 'Urimo kuzuza irangura $reference, ryanditswe muri apu y’akabari na $name. Ububiko bwamaze kongerwamo; impinduka ukora hano ni zo zonyine zizahindura ububiko.';
+  }
+
+  @override
+  String draftNoticePlain(String reference) {
+    return 'Urimo kuzuza irangura $reference, ryanditswe muri apu y’akabari. Ububiko bwamaze kongerwamo; impinduka ukora hano ni zo zonyine zizahindura ububiko.';
+  }
+
+  @override
+  String get voucherDate => 'Itariki y’inyandiko';
+
+  @override
+  String get supplierField => 'Utanga ibicuruzwa';
+
+  @override
+  String get selectSupplier => 'Hitamo utanga ibicuruzwa';
+
+  @override
+  String get paidFrom => 'Byishyuwe bivuye kuri';
+
+  @override
+  String get selectAccount => 'Hitamo konti';
+
+  @override
+  String currentBalance(String money) {
+    return 'Asigaye ubu $money';
+  }
+
+  @override
+  String get purchaseItemsSection => 'Ibintu';
+
+  @override
+  String get scan => 'Sikana';
+
+  @override
+  String get overallAmountPaid => 'Amafaranga yose yishyuwe';
+
+  @override
+  String quantityUnit(String unit) {
+    return 'Ingano ($unit)';
+  }
+
+  @override
+  String get totalAmountPaid => 'Amafaranga yose yishyuwe';
+
+  @override
+  String totalPaidForA11y(String name) {
+    return 'Amafaranga yose yishyuwe kuri $name';
+  }
+
+  @override
+  String currentUnitCost(String money) {
+    return 'Ikiguzi cy’ikintu kimwe ubu $money';
+  }
+
+  @override
+  String get countedInFullBottles => 'Bibarurwa mu macupa yuzuye';
+
+  @override
+  String unitCostSame(String money) {
+    return 'Ikiguzi cy’ikintu kimwe $money, kimwe n’icy’ubu';
+  }
+
+  @override
+  String unitCostNew(String money, String was) {
+    return 'Ikiguzi gishya cy’ikintu kimwe $money · cyari $was';
+  }
+
+  @override
+  String get updateUnitCost => 'Vugurura ikiguzi cy’ikintu kimwe';
+
+  @override
+  String updateUnitCostA11y(String name) {
+    return 'Vugurura ikiguzi cy’ikintu kimwe cya $name';
+  }
+
+  @override
+  String get narrationOptional => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get narration => 'Ibisobanuro';
+
+  @override
+  String get narrationPlaceholder => 'Andika ibisobanuro';
+
+  @override
+  String get attachmentsOptional => 'Imigereka · si ngombwa';
+
+  @override
+  String get attachmentsHint =>
+      'Inyemezabuguzi cyangwa inyandiko zo kwakira. Buri imwe kugeza kuri MB 2.';
+
+  @override
+  String get attachCamera => 'Kamera';
+
+  @override
+  String get attachPhotos => 'Amafoto';
+
+  @override
+  String get attachFiles => 'Amadosiye';
+
+  @override
+  String get attachUploadFailed => 'Ntibyashobotse kohereza iyi dosiye.';
+
+  @override
+  String get attachUploadFailedNotice =>
+      'Hari dosiye itashoboye koherezwa. Nta cyabitswe.';
+
+  @override
+  String purchaseCtaAdd(String amount) {
+    return 'Ongeraho irangura · $amount';
+  }
+
+  @override
+  String get purchaseCtaAddPlain => 'Ongeraho irangura';
+
+  @override
+  String purchaseCtaComplete(String amount) {
+    return 'Uzuza irangura · $amount';
+  }
+
+  @override
+  String purchaseCtaUpdate(String amount) {
+    return 'Vugurura irangura · $amount';
+  }
+
+  @override
+  String get purchaseCtaUpdatePlain => 'Vugurura irangura';
+
+  @override
+  String get purchaseCreatedToast => 'Irangura ryakozwe neza.';
+
+  @override
+  String get purchaseCompletedToast => 'Irangura ryuzujwe neza.';
+
+  @override
+  String get purchaseUpdatedToast => 'Irangura ryavuguruwe neza.';
+
+  @override
+  String get supplierRequired => 'Utanga ibicuruzwa arakenewe.';
+
+  @override
+  String get accountRequired => 'Konti irakenewe.';
+
+  @override
+  String get amountPaidRequired => 'Andika amafaranga yishyuwe.';
+
+  @override
+  String get draftNotFoundTitle => 'Irangura ntiryabonetse';
+
+  @override
+  String draftAlreadyCompleted(String voucherNo) {
+    return 'Iri rangura ryamaze kuzuzwa nka $voucherNo';
+  }
+
+  @override
+  String get viewPurchase => 'Reba irangura';
+
+  @override
+  String get backToPendingPurchases => 'Subira ku marangura ategereje';
+
+  @override
+  String get purchaseFormLoadingA11y => 'Turimo kuzana irangura';
+
+  @override
+  String get searchSuppliers => 'Shakisha abatanga ibicuruzwa';
+
+  @override
+  String get newSupplier => 'Utanga ibicuruzwa mushya';
+
+  @override
+  String get searchAccounts => 'Shakisha konti';
+
+  @override
+  String get newAccount => 'Konti nshya';
+
+  @override
+  String accountRowSub(String group, String money) {
+    return '$group · asigaye $money';
+  }
+
+  @override
+  String productRowUnitCost(String category, String money) {
+    return '$category · ikiguzi cy’ikintu kimwe $money';
+  }
+
+  @override
+  String productRowVariants(String category, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ubwoko $count',
+      one: 'ubwoko 1',
+    );
+    return '$category · $_temp0';
+  }
+
+  @override
+  String productRowInStock(String category, String stock) {
+    return '$category · Mu bubiko $stock';
+  }
+
+  @override
+  String variantsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ubwoko $count',
+      one: 'Ubwoko 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchVariants => 'Shakisha ubwoko';
+
+  @override
+  String variantRowSub(String money) {
+    return 'Ikiguzi cy’ikintu kimwe $money · gifite ububiko bwo gutangira';
+  }
+
+  @override
+  String variantLineName(String product, String variant) {
+    return '$product · $variant';
+  }
+
+  @override
+  String inStockValue(String stock) {
+    return 'Mu bubiko $stock';
+  }
+
+  @override
+  String get pickerAllAdded =>
+      'Ibicuruzwa byose bisanzwe biri kuri uru rutonde.';
+
+  @override
+  String get pickerNoStock => 'Nta gicuruzwa gifite ububiko bwo gukuraho.';
+
+  @override
+  String get pickerNoStockedProducts => 'Nta bicuruzwa bifite ububiko';
+
+  @override
+  String get scannerTitle => 'Sikana kode y’imirongo';
+
+  @override
+  String get scannerHint => 'Erekeza kamera kuri kode y’imirongo.';
+
+  @override
+  String get scannerTorchOn => 'Fungura itara';
+
+  @override
+  String get scannerTorchOff => 'Zimya itara';
+
+  @override
+  String get scannerCameraDenied =>
+      'Emera kamera mu Igenamiterere kugira ngo usikane kode z’imirongo.';
+
+  @override
+  String scanAlreadyOnPurchase(String name) {
+    return '$name gisanzwe kiri kuri iri rangura.';
+  }
+
+  @override
+  String scanNoMatch(String code) {
+    return 'Nta gicuruzwa gifite kode “$code”.';
+  }
+
+  @override
+  String get suppliersTitle => 'Abatanga ibicuruzwa';
+
+  @override
+  String get suppliersSearch => 'Shakisha izina, telefoni, TIN cyangwa imeyili';
+
+  @override
+  String supplierRowTin(String phone, String tin) {
+    return '$phone · TIN $tin';
+  }
+
+  @override
+  String suppliersNoMatch(String query) {
+    return 'Nta utanga ibicuruzwa uhuye na “$query”';
+  }
+
+  @override
+  String get suppliersEmptyTitle => 'Nta batanga ibicuruzwa barahari';
+
+  @override
+  String get suppliersEmptyBody => 'Ongeraho abo uranguraho.';
+
+  @override
+  String get suppliersOfflineBody =>
+      'Abatanga ibicuruzwa bakeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get suppliersErrorTitle => 'Ntibyashobotse kuzana abatanga ibicuruzwa';
+
+  @override
+  String get suppliersLoadingA11y => 'Turimo kuzana abatanga ibicuruzwa';
+
+  @override
+  String get supplierPhone => 'Telefoni';
+
+  @override
+  String get supplierTin => 'Nimero ya TIN';
+
+  @override
+  String get supplierEmail => 'Imeyili';
+
+  @override
+  String get supplierAddress => 'Aderesi';
+
+  @override
+  String get supplierEdit => 'Hindura utanga ibicuruzwa';
+
+  @override
+  String get supplierDelete => 'Siba utanga ibicuruzwa';
+
+  @override
+  String get supplierFormAdd => 'Ongeraho utanga ibicuruzwa';
+
+  @override
+  String get supplierFormUpdate => 'Vugurura utanga ibicuruzwa';
+
+  @override
+  String get supplierName => 'Izina';
+
+  @override
+  String get supplierNamePlaceholder => 'Andika izina ry’utanga ibicuruzwa';
+
+  @override
+  String get supplierPhonePlaceholder => 'urugero: 0788 123 456';
+
+  @override
+  String get supplierTinOptional => 'Nimero ya TIN · si ngombwa';
+
+  @override
+  String get supplierTinPlaceholder => 'Andika nimero ya TIN';
+
+  @override
+  String get supplierEmailOptional => 'Imeyili · si ngombwa';
+
+  @override
+  String get supplierEmailPlaceholder => 'Andika aderesi ya imeyili';
+
+  @override
+  String get supplierAddressOptional => 'Aderesi · si ngombwa';
+
+  @override
+  String get supplierAddressPlaceholder => 'Andika aderesi';
+
+  @override
+  String get supplierNameRequired => 'Izina rirakenewe.';
+
+  @override
+  String get supplierPhoneRequired => 'Telefoni irakenewe.';
+
+  @override
+  String get supplierPhoneInvalid =>
+      'Andika nimero ya telefoni igizwe n’imibare gusa, nka 0788 123 456.';
+
+  @override
+  String get supplierEmailInvalid => 'Reba imeyili, nka izina@urugero.com.';
+
+  @override
+  String get supplierCreatedToast => 'Utanga ibicuruzwa yongewemo neza.';
+
+  @override
+  String get supplierUpdatedToast => 'Utanga ibicuruzwa yavuguruwe neza.';
+
+  @override
+  String get supplierDeleteBody =>
+      'Ntazongera gutoranywa ku marangura mashya. Andika umubare w’ibanga kugira ngo usibe.';
+
+  @override
+  String get activityLoadingA11y => 'Turimo kuzana ibikorwa';
+
+  @override
+  String get activityEmptyTitle => 'Nta bikorwa byabonetse';
+
+  @override
+  String get activityEmptyBody => 'Impinduka kuri iki kintu zigaragara hano.';
+
+  @override
+  String get activityErrorTitle => 'Ntibyashobotse kuzana ibikorwa';
+
+  @override
+  String get activityErrorBody => 'Habayeho ikibazo mu kuzana ibikorwa.';
+
+  @override
+  String get activityOfflineBody =>
+      'Ibikorwa bikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get activityEnd => 'Wageze ku iherezo ry’ibikorwa';
+
+  @override
+  String get activityOperationType => 'Ubwoko bw’igikorwa';
+
+  @override
+  String get activityUser => 'Ukoresha';
+
+  @override
+  String get activityRequestTime => 'Igihe cy’isaba';
+
+  @override
+  String get activityIpAddress => 'Aderesi ya IP';
+
+  @override
+  String get activityUserAgent => 'Porogaramu yakoreshejwe';
+
+  @override
+  String get activityStatus => 'Imiterere';
+
+  @override
+  String get activityPrevious => 'Mbere';
+
+  @override
+  String get activityNew => 'Bishya';
+
+  @override
+  String get activityCreate => 'Gukora';
+
+  @override
+  String get activityUpdate => 'Kuvugurura';
+
+  @override
+  String get activityDelete => 'Gusiba';
+
+  @override
+  String get activitySystem => 'Sisitemu';
+
+  @override
+  String activityAllChanges(int count) {
+    return 'Impinduka zose ($count)';
+  }
+
+  @override
+  String get activityViewMore => 'Reba ibindi';
+
+  @override
+  String get movTitleCount => 'Amahindura y’ububiko';
+
+  @override
+  String get movTitleDamage => 'Ibyangiritse';
+
+  @override
+  String get movTitleLoss => 'Ibyibwe n’ibyabuze';
+
+  @override
+  String get movTitleSample => 'Ingero n’impano';
+
+  @override
+  String get movNewCount => 'Ihindura rishya ry’ububiko';
+
+  @override
+  String get movNewDamage => 'Andika ibyangiritse';
+
+  @override
+  String get movNewLoss => 'Andika ibyibwe cyangwa ibyabuze';
+
+  @override
+  String get movNewSample => 'Andika icyitegererezo cyangwa impano';
+
+  @override
+  String get movSearch => 'Shakisha igicuruzwa cyangwa impamvu';
+
+  @override
+  String get movFilterByDate => 'Shungura ukurikije itariki';
+
+  @override
+  String movEmptyCount(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'Nta mahindura y’ububiko uyu munsi',
+      'yesterday': 'Nta mahindura y’ububiko ejo',
+      'other': 'Nta mahindura y’ububiko muri iki gihe',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String movEmptyDamage(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'Nta byangiritse uyu munsi',
+      'yesterday': 'Nta byangiritse ejo',
+      'other': 'Nta byangiritse muri iki gihe',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String movEmptyLoss(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'Nta byibwe cyangwa ibyabuze uyu munsi',
+      'yesterday': 'Nta byibwe cyangwa ibyabuze ejo',
+      'other': 'Nta byibwe cyangwa ibyabuze muri iki gihe',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String movEmptySample(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'today': 'Nta ngero cyangwa impano uyu munsi',
+      'yesterday': 'Nta ngero cyangwa impano ejo',
+      'other': 'Nta ngero cyangwa impano muri iki gihe',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get movEmptyBodyCanAdd =>
+      'Gerageza ikindi gihe, cyangwa wandike kimwe ukoresheje +.';
+
+  @override
+  String get movEmptyBody => 'Gerageza ikindi gihe.';
+
+  @override
+  String get movSearchHint =>
+      'Ibyanditswe bishakishwa hakoreshejwe igicuruzwa cyangwa impamvu.';
+
+  @override
+  String get movOfflineBody =>
+      'Imihindagurikire y’ububiko ikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get movErrorTitle =>
+      'Ntibyashobotse kuzana imihindagurikire y’ububiko';
+
+  @override
+  String get movLoadingA11y => 'Turimo kuzana imihindagurikire y’ububiko';
+
+  @override
+  String get movDetailDate => 'Itariki';
+
+  @override
+  String get movDetailProduct => 'Igicuruzwa';
+
+  @override
+  String get movDetailChange => 'Impinduka';
+
+  @override
+  String get movDetailCounted => 'Byabaruwe';
+
+  @override
+  String get movDetailChangeValue => 'Agaciro k’impinduka';
+
+  @override
+  String get movDetailQuantity => 'Ingano';
+
+  @override
+  String get movDetailQuantityValue => 'Agaciro k’ingano';
+
+  @override
+  String get movDetailReason => 'Impamvu';
+
+  @override
+  String movCountedFull(int count) {
+    return '$count byuzuye';
+  }
+
+  @override
+  String movCountedWeighed(String grams, int percent) {
+    return 'g $grams ($percent%)';
+  }
+
+  @override
+  String movCountedPortions(int count, String portion, int percent) {
+    return '$portion $count ($percent%)';
+  }
+
+  @override
+  String get movDeleteAdjustment => 'Siba iri hindura';
+
+  @override
+  String get movDeleteEntry => 'Siba ibi byanditswe';
+
+  @override
+  String get movDeleteAdjustmentTitle => 'Gusiba iri hindura?';
+
+  @override
+  String get movDeleteEntryTitle => 'Gusiba ibi byanditswe?';
+
+  @override
+  String get movDeleteBody => 'Andika umubare w’ibanga kugira ngo ubisibe.';
+
+  @override
+  String get movSavedCount => 'Ihindura ry’ububiko ryanditswe neza.';
+
+  @override
+  String get movSavedDamage => 'Ibyangiritse byanditswe neza.';
+
+  @override
+  String get movSavedLoss => 'Ibyibwe cyangwa ibyabuze byanditswe neza.';
+
+  @override
+  String get movSavedSample => 'Icyitegererezo cyangwa impano byanditswe neza.';
+
+  @override
+  String get movDeletedCount => 'Ihindura ry’ububiko ryasibwe neza.';
+
+  @override
+  String get movDeletedDamage => 'Ibyangiritse byasibwe neza.';
+
+  @override
+  String get movDeletedLoss => 'Ibyibwe cyangwa ibyabuze byasibwe neza.';
+
+  @override
+  String get movDeletedSample => 'Icyitegererezo cyangwa impano byasibwe neza.';
+
+  @override
+  String get movPendingToast =>
+      'Byanditswe. Ububiko burahinduka umuyobozi amaze kubyemeza.';
+
+  @override
+  String get movFormSubCount =>
+      'Andika ibiri ku gipangu. Itandukaniro ribikwa nk’ihindura.';
+
+  @override
+  String get movFormSubDamage =>
+      'Ububiko bwamenetse cyangwa bwangiritse. Bukurwa mu bubiko bukandikwa nk’igihombo cy’ibyangiritse.';
+
+  @override
+  String get movFormSubLoss =>
+      'Ububiko bwabuze. Bukurwa mu bubiko bukandikwa nk’igihombo.';
+
+  @override
+  String get movFormSubSample =>
+      'Ububiko bwatanzwe ku buntu. Bukurwa mu bubiko bukandikwa nk’igihombo cy’impano.';
+
+  @override
+  String get movFormDate => 'Itariki';
+
+  @override
+  String get movAddEntry => 'Ongeraho icyanditswe';
+
+  @override
+  String movTotalEntries(int count) {
+    return 'Ibyanditswe byose: $count';
+  }
+
+  @override
+  String countSystemQuantity(String quantity) {
+    return 'Ingano iri muri sisitemu $quantity';
+  }
+
+  @override
+  String get countPhysicalQuantity => 'Ingano ibaruwe';
+
+  @override
+  String countWhatYouCounted(String unit) {
+    return 'Ibyo wabaruye, muri $unit';
+  }
+
+  @override
+  String countCounted(String quantity) {
+    return 'Byabaruwe $quantity';
+  }
+
+  @override
+  String countChange(String change) {
+    return 'Impinduka $change';
+  }
+
+  @override
+  String get countReason => 'Impamvu';
+
+  @override
+  String get countReasonPlaceholder => 'urugero: Byamenetse, ntibyanditswe';
+
+  @override
+  String get countReasonRequired => 'Impamvu irakenewe.';
+
+  @override
+  String countMissingOpen(String remainder) {
+    return 'Sisitemu itegereje irifunguye risigayemo $remainder. Ryongeremo, cyangwa urireke niba ryarashize: rizahita rikurwa mu bubiko.';
+  }
+
+  @override
+  String get countFinishCounting =>
+      'Banza urangize kubarura ibyuzuye n’ibifunguye mbere yo kubika.';
+
+  @override
+  String get countPickerHint =>
+      'Ifungura urutonde rw’ibicuruzwa. Buri gicuruzwa kibarurwa rimwe kuri buri ibarura.';
+
+  @override
+  String countFullOpen(String full) {
+    return '$full byuzuye + 1 rifunguye';
+  }
+
+  @override
+  String countFullOpenWith(String full, String remainder) {
+    return '$full byuzuye + 1 rifunguye ($remainder)';
+  }
+
+  @override
+  String countCta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hindura ububiko · ibicuruzwa $count',
+      one: 'Hindura ububiko · igicuruzwa 1',
+      zero: 'Hindura ububiko',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removalQuantity => 'Ingano';
+
+  @override
+  String removalInUnit(String unit) {
+    return 'Muri $unit';
+  }
+
+  @override
+  String get removalWholeBottles => 'Amacupa yuzuye gusa';
+
+  @override
+  String get removalReasonOptional => 'Impamvu · si ngombwa';
+
+  @override
+  String get removalReasonPlaceholderDamage => 'urugero: Ikesi ryaguye';
+
+  @override
+  String get removalReasonPlaceholderLoss => 'urugero: Byabuze nyuma y’ibirori';
+
+  @override
+  String get removalReasonPlaceholderSample => 'urugero: Ibya DJ';
+
+  @override
+  String removalCtaDamage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Andika ibyangiritse · ibyanditswe $count',
+      one: 'Andika ibyangiritse · icyanditswe 1',
+      zero: 'Andika ibyangiritse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removalCtaLoss(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Andika ibyabuze · ibyanditswe $count',
+      one: 'Andika ibyabuze · icyanditswe 1',
+      zero: 'Andika ibyabuze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removalCtaSample(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Andika impano · ibyanditswe $count',
+      one: 'Andika impano · icyanditswe 1',
+      zero: 'Andika impano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removalPickerHint =>
+      'Ifungura urutonde rw’ibicuruzwa biri mu bubiko.';
+
+  @override
+  String get removalQuantityRequired => 'Andika ingano nibura 1.';
+
+  @override
+  String get returnsTitle => 'Ibisubijwe ku batanga ibicuruzwa';
+
+  @override
+  String get returnsSearch => 'Shakisha mu nyandiko';
+
+  @override
+  String returnsWindowButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Igihe cyo gusubiza, iminsi $count',
+      one: 'Igihe cyo gusubiza, umunsi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnsNew => 'Igisubizwa gishya ku utanga ibicuruzwa';
+
+  @override
+  String returnsRowTitle(String no) {
+    return 'Igisubizwa cya $no';
+  }
+
+  @override
+  String get returnsRowTitleFallback => 'Igisubizwa ku utanga ibicuruzwa';
+
+  @override
+  String returnsRowMeta(String date, String name) {
+    return '$date · na $name';
+  }
+
+  @override
+  String get returnsEmptyTitle => 'Nta bisubijwe muri iki gihe';
+
+  @override
+  String get returnsEmptyBody =>
+      'Ibicuruzwa byasubijwe ku utanga ibicuruzwa bigaragara hano.';
+
+  @override
+  String get returnsSearchHint =>
+      'Ibisubijwe bishakishwa hakoreshejwe inyandiko zabyo.';
+
+  @override
+  String get returnsOfflineBody =>
+      'Ibisubijwe ku batanga ibicuruzwa bikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get returnsErrorTitle =>
+      'Ntibyashobotse kuzana ibisubijwe ku batanga ibicuruzwa';
+
+  @override
+  String get returnsLoadingA11y =>
+      'Turimo kuzana ibisubijwe ku batanga ibicuruzwa';
+
+  @override
+  String get returnDetailsA11y => 'Ibisobanuro by’igisubizwa';
+
+  @override
+  String get returnDetailDate => 'Itariki';
+
+  @override
+  String get returnDetailReference => 'Nimero y’irangura rishingiye';
+
+  @override
+  String get returnDetailTotal => 'Amafaranga yose y’igisubizwa';
+
+  @override
+  String get returnDetailNotes => 'Inyandiko';
+
+  @override
+  String get returnDetailCreator => 'Uwabikoze';
+
+  @override
+  String get returnDetailItems => 'Ibisubijwe';
+
+  @override
+  String get returnDelete => 'Siba igisubizwa';
+
+  @override
+  String get returnDeleteTitle => 'Gusiba iki gisubizwa?';
+
+  @override
+  String returnDeleteBody(String items) {
+    return '$items birasubira mu bubiko. Andika umubare w’ibanga kugira ngo usibe.';
+  }
+
+  @override
+  String get returnDeletedToast =>
+      'Igisubizwa cyasibwe. Ibyari birimo byasubiye mu bubiko.';
+
+  @override
+  String get returnWindowTitle => 'Igihe cyo gusubiza';
+
+  @override
+  String get returnWindowDays => 'Iminsi yo gusubiza';
+
+  @override
+  String get returnWindowRule => 'Iminsi yuzuye, nibura 1.';
+
+  @override
+  String get returnWindowHelp =>
+      'Igihe nyuma y’irangura ibicuruzwa byaryo bishobora gusubizwa ku utanga ibicuruzwa. Iri genamiterere rireba n’ibisubizwa n’abakiriya.';
+
+  @override
+  String get returnWindowFewer => 'Umunsi umwe ukuweho';
+
+  @override
+  String get returnWindowMore => 'Umunsi umwe wongeweho';
+
+  @override
+  String get returnWindowSave => 'Vugurura igihe cyo gusubiza';
+
+  @override
+  String returnWindowSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Igihe cyo gusubiza cyashyizwe ku minsi $count.',
+      one: 'Igihe cyo gusubiza cyashyizwe ku munsi 1.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnNewTitle => 'Igisubizwa gishya';
+
+  @override
+  String get returnFindReceipt => 'Shaka inyemezabuguzi y’irangura';
+
+  @override
+  String get returnPurchaseNumber => 'Nimero y’irangura';
+
+  @override
+  String get returnPurchasePlaceholder => 'urugero: PUV-43';
+
+  @override
+  String get returnSearch => 'Shakisha';
+
+  @override
+  String get returnEnterNumber => 'Andika nimero y’irangura.';
+
+  @override
+  String get returnNotFound =>
+      'Irangura ntiryabonetse. Reba nimero wongere ugerageze.';
+
+  @override
+  String returnNotAPurchase(String no) {
+    return 'Nta rangura rifite nimero $no.';
+  }
+
+  @override
+  String get returnLookupOffline =>
+      'Nta murandasi. Reba Wi-Fi cyangwa interineti ya telefoni, hanyuma wongere ushakishe.';
+
+  @override
+  String get returnEmptyHint =>
+      'Andika nimero y’irangura iri ku nyemezabuguzi, nka PUV-43, urebe ibishobora gusubizwa.';
+
+  @override
+  String get returnPurchaseNo => 'Nimero y’irangura';
+
+  @override
+  String get returnPurchaseDate => 'Itariki y’irangura';
+
+  @override
+  String get returnSupplier => 'Utanga ibicuruzwa';
+
+  @override
+  String get returnTotalAmount => 'Amafaranga yose';
+
+  @override
+  String get returnIneligible => 'Ntibyemerewe gusubizwa';
+
+  @override
+  String returnWindowEnded(int days, String day) {
+    return 'Igihe cy’iminsi $days cyo gusubiza iri rangura cyarangiye ku wa $day.';
+  }
+
+  @override
+  String get returnWindowEndedUnknown =>
+      'Igihe cyo gusubiza iri rangura cyarangiye.';
+
+  @override
+  String get returnAllReturned =>
+      'Ibiri kuri iri rangura byose byamaze gusubizwa.';
+
+  @override
+  String get returnProductsPurchased => 'Ibicuruzwa byaranguwe';
+
+  @override
+  String get returnSelectToReturn => 'Hitamo ibyo gusubiza.';
+
+  @override
+  String returnCounts(String purchased, String returned, String available) {
+    return 'Byaranguwe $purchased · Byasubijwe $returned · Biboneka $available';
+  }
+
+  @override
+  String returnUnitPrice(String money) {
+    return 'Igiciro cy’ikintu kimwe $money';
+  }
+
+  @override
+  String get returnQuantity => 'Ingano yo gusubiza';
+
+  @override
+  String get returnSelectItem => 'Hitamo nibura ikintu kimwe cyo gusubiza.';
+
+  @override
+  String get returnPaymentMode => 'Uburyo bwo kwishyura';
+
+  @override
+  String get returnPaymentHelp =>
+      'Aho amafaranga asubizwa n’utanga ibicuruzwa ajya.';
+
+  @override
+  String get returnSelectPayment => 'Hitamo uburyo bwo kwishyura.';
+
+  @override
+  String get returnNotesOptional => 'Inyandiko · si ngombwa';
+
+  @override
+  String get returnNotesPlaceholder => 'Impamvu bisubizwa';
+
+  @override
+  String returnCtaTo(String amount, String supplier) {
+    return 'Subiza $amount kuri $supplier';
+  }
+
+  @override
+  String returnCtaAmount(String amount) {
+    return 'Subiza $amount';
+  }
+
+  @override
+  String get returnSubmit => 'Ohereza igisubizwa';
+
+  @override
+  String returnSubmittedToast(String quantity) {
+    return 'Igisubizwa cyoherejwe. Ububiko bwagabanutseho $quantity.';
+  }
+
+  @override
+  String get returnLookupA11y => 'Turimo gushaka irangura';
+
+  @override
+  String get activityJustNow => 'Ubu nyine';
+
+  @override
+  String activityMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hashize iminota $count',
+      one: 'Hashize umunota 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hashize amasaha $count',
+      one: 'Hashize isaha 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hashize iminsi $count',
+      one: 'Hashize umunsi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityMoreChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'n’ibindi $count byahindutse',
+      one: 'n’ikindi kintu 1 cyahindutse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityRelated(int count) {
+    return 'Ibikorwa bifitanye isano ($count)';
+  }
+
+  @override
+  String get activityUserName => 'Izina';
+
+  @override
+  String get activityUserEmail => 'Imeyili';
+
+  @override
+  String activityChangeA11y(String field, String from, String to) {
+    return '$field, kuva kuri $from kugera kuri $to';
+  }
+
+  @override
+  String get scannerCameraFailed => 'Kamera ntiyashoboye gufunguka.';
+
+  @override
+  String get productDeleteOffline => 'Nta murandasi. Igicuruzwa ntikirasibwa.';
+
+  @override
+  String get productsChipGroupA11y => 'Erekana';
+
+  @override
+  String pfMl(String ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String pfSetSizeBeforeUse(String size) {
+    return 'Banza ushyireho ingano ya $size muri Ingano z’ibipimo mbere yo kuyikoresha ku gicuruzwa.';
+  }
+
+  @override
+  String pfSizeBiggerThanBottle(String size, String ml, String bottle) {
+    return '$size ($ml ml) kiruta iri cupa ($bottle ml).';
+  }
+
+  @override
+  String get openingCtaHint => 'Banza wuzuze ibisabwa bibura.';
+
+  @override
+  String get categoryDeleteOffline =>
+      'Nta interineti ihari. Icyiciro ntikirasibwa.';
+
+  @override
+  String get portionSavePartialLead => 'Si impinduka zose zabitswe.';
+
+  @override
+  String purchaseReceivedAt(String time) {
+    return 'yakiriwe saa $time';
+  }
+
+  @override
+  String purchaseLineReturned(String line, String returned) {
+    return '$line · $returned byasubijwe';
+  }
+
+  @override
+  String get draftDiscarding => 'Birimo gusibwa';
+
+  @override
+  String get supplierGone =>
+      'Uyu utanga ibicuruzwa yasibiwe ku kindi gikoresho.';
+
+  @override
+  String get supplierDeleteOffline =>
+      'Nta murandasi. Utanga ibicuruzwa ntiyasibwe.';
+
+  @override
+  String pfItemNoPrice(String name) {
+    return '$name nta giciro cyangwa ikiguzi biragira, ntigishobora rero gushyirwa muri poromosiyo.';
+  }
+
+  @override
+  String get returnLookupFailed =>
+      'Ntibyashobotse gushakisha iri rangura. Ongera ushakishe.';
+
+  @override
+  String purchaseRecordedQuantity(String quantity) {
+    return 'Byanditswe: $quantity';
+  }
 }

@@ -209,7 +209,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               : l10n.homeQuickOpenTabsCountA11y(openTabs),
           onTap: () => context.go(Routes.orders),
         ),
-      if (allows(HomeGates.purchase))
+      if (ref.watch(allowsCreateProvider(HomeGates.purchase)) == true)
         QuickAction(
           icon: Symbols.shopping_cart_rounded,
           first: l10n.homeQuickNewPurchaseFirst,

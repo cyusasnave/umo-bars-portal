@@ -6,6 +6,9 @@ import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 import 'package:umo_bars_portal/core/widgets/rows.dart';
 
+/// The compact warning's text (StockCount's open-bottle notice).
+const _compactWarningText = Color(0xFF78350F);
+
 enum InlineNoticeTone {
   /// #FEF2F2 with the #B91C1C `error` glyph.
   danger,
@@ -27,7 +30,19 @@ class InlineNotice extends StatelessWidget {
     this.onAction,
     this.icon,
     this.tone = InlineNoticeTone.danger,
-  });
+  }) : _compact = false;
+
+  /// The smaller warning panel inside a card (Canvas 4 stock count: "The
+  /// system expects an open one …"): #FFFBEB, radius 14, padding 10 12, an
+  /// 18 pt #B45309 `warning` glyph 8 pt before 14/19 #78350F text, top
+  /// aligned. Read as one block.
+  const InlineNotice.compact({super.key, required String text, this.icon})
+    : body = text,
+      lead = null,
+      actionLabel = null,
+      onAction = null,
+      tone = InlineNoticeTone.warning,
+      _compact = true;
 
   final String? lead;
   final String? body;
@@ -37,9 +52,11 @@ class InlineNotice extends StatelessWidget {
   /// Defaults to `error` for danger and `info` for warning.
   final IconData? icon;
   final InlineNoticeTone tone;
+  final bool _compact;
 
   @override
   Widget build(BuildContext context) {
+    if (_compact) return _compactPanel();
     final danger = tone == InlineNoticeTone.danger;
     final hasAction = actionLabel != null && onAction != null;
     final text = Text.rich(
@@ -117,6 +134,38 @@ class InlineNotice extends StatelessWidget {
                   : text,
             ),
             if (inline) action!,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _compactPanel() {
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: UmoColors.warningSubtle,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                icon ?? Symbols.warning_rounded,
+                size: 18,
+                color: UmoColors.glyphAmber,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                body ?? '',
+                style: UmoType.hint.copyWith(color: _compactWarningText),
+              ),
+            ),
           ],
         ),
       ),

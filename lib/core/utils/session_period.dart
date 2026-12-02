@@ -83,3 +83,31 @@ class ScreenPeriodNotifier extends Notifier<Period?> {
     state = period;
   }
 }
+
+/// Canvas 4's list periods: each kept for the session per (user, business),
+/// separate from Home's, Orders' and each other's. Every list starts on This
+/// week (Sunday to Saturday around T), except Pending, which starts on All.
+abstract final class InventoryPeriods {
+  static const purchases = PeriodScope(
+    'inventory.purchases',
+    defaultPreset: PeriodPreset.thisWeek,
+  );
+
+  /// Purchases' Pending from app tab ("Received · Any day").
+  static const pending = PeriodScope(
+    'inventory.purchases.pending',
+    defaultPreset: PeriodPreset.all,
+  );
+
+  static const supplierReturns = PeriodScope(
+    'inventory.supplier-returns',
+    defaultPreset: PeriodPreset.thisWeek,
+  );
+
+  /// One per movement list, keyed by its route
+  /// (`InventoryPeriods.movement(kind.route)`).
+  static PeriodScope movement(String route) => PeriodScope(
+    'inventory.movement:$route',
+    defaultPreset: PeriodPreset.thisWeek,
+  );
+}

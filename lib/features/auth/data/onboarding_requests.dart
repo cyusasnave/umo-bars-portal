@@ -1,8 +1,10 @@
-import 'package:dio/dio.dart';
 import 'package:umo_bars_portal/core/api/api.dart';
 import 'package:umo_bars_portal/core/api/envelope.dart';
 import 'package:umo_bars_portal/core/api/list_query.dart';
 import 'package:umo_bars_portal/features/auth/data/auth_models.dart';
+
+export 'package:umo_bars_portal/core/api/storage_requests.dart'
+    show UploadFileRequest;
 
 /// GET /process filtered by the user id in the `query` header.
 class FindProcessesRequest extends ApiRequest<List<OnboardingProcess>> {
@@ -26,10 +28,7 @@ class CreateProcessWithStepRequest extends ApiRequest<String?> {
          path: '/process/with-step',
          method: HttpMethod.post,
          body: {
-           'process': {
-             'identifier': userId,
-             'name': OnboardingNames.process,
-           },
+           'process': {'identifier': userId, 'name': OnboardingNames.process},
            'step': {
              'position': 1,
              'name': OnboardingNames.businessStep,
@@ -118,23 +117,4 @@ class CompleteProcessRequest extends ApiRequest<String?> {
         body: const <String, dynamic>{},
         decoder: decodeAck,
       );
-}
-
-/// POST /storage/upload (multipart `file`) → `data.fileUrl`.
-class UploadFileRequest extends MultipartRequest<String> {
-  UploadFileRequest({
-    required this.file,
-    super.cancelToken,
-    super.onSendProgress,
-  }) : super(
-         path: '/storage/upload',
-         method: HttpMethod.post,
-         decoder: (body) =>
-             decodeObject(body, (json) => json['fileUrl']?.toString() ?? ''),
-       );
-
-  final MultipartFile file;
-
-  @override
-  Future<FormData> buildFormData() async => FormData.fromMap({'file': file});
 }

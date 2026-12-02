@@ -19,6 +19,10 @@ abstract final class UmoColors {
   static const chevron = Color(0xFFA1A1AA);
   static const hairline = Color(0xFFE4E4E7);
   static const fieldBorder = Color(0xFFA1A1AA);
+
+  /// The solid in-app field's border (Canvas 4 forms): 4.8:1 on white, where
+  /// the boards' #A1A1AA [fieldBorder] fails 3:1.
+  static const controlBorder = Color(0xFF71717A);
   static const placeholder = Color(0xFF5E6E84);
   static const skeleton = Color(0xFFE4E4E7);
 
@@ -49,6 +53,19 @@ abstract final class UmoColors {
   static const successSubtle = Color(0xFFECFDF3);
   static const warning = Color(0xFF92400E);
   static const warningSubtle = Color(0xFFFFFBEB);
+
+  /// The amber count badge ("3 pending" on Purchases' Pending tab).
+  static const badgeAmber = Color(0xFFFEF3C7);
+  static const onBadgeAmber = warning;
+
+  /// A card flagged by the server (insufficient stock): its 1.5 pt ring and
+  /// its text.
+  static const errorCardRing = Color(0xFFFCA5A5);
+  static const errorCardText = Color(0xFF7F1D1D);
+
+  /// The neutral status chip ("Not for sale").
+  static const chipMuted = tile;
+  static const onChipMuted = tileIcon;
 
   /// Alert action word ("Sign out" on the Sign out? alert).
   static const destructive = Color(0xFFDC2626);
@@ -85,6 +102,9 @@ abstract final class UmoRadius {
   static const field = 16.0;
   static const search = 12.0;
   static const tile = 10.0;
+
+  /// Remove buttons, steppers, inline fields and 48 pt tinted buttons.
+  static const control = 12.0;
   static const chip = 11.0;
 
   /// Compact (48 pt) button.
@@ -165,6 +185,13 @@ abstract final class UmoShadow {
   static const toast = [
     BoxShadow(color: Color(0x2909090B), offset: Offset(0, 8), blurRadius: 24),
   ];
+
+  /// The raised remove button (.rmbtn: 40 pt r12 #FEF2F2).
+  static const removeButton = [
+    BoxShadow(color: Color(0x0F101828), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x1A101828), offset: Offset(0, 4), blurRadius: 12),
+  ];
+
   static const alert = [
     BoxShadow(color: Color(0xFFE4E4E7), spreadRadius: 1),
     BoxShadow(color: Color(0x3309090B), offset: Offset(0, 16), blurRadius: 40),

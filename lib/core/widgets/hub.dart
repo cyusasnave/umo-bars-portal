@@ -7,6 +7,8 @@ import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/count_badge.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
+import 'package:umo_bars_portal/core/widgets/rows.dart';
+import 'package:umo_bars_portal/core/widgets/whole_words_text.dart';
 
 /// White 20 pt card with the layered soft shadow; no hairline edge.
 class UmoCard extends StatelessWidget {
@@ -92,6 +94,8 @@ class _HubRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final large = umoLargeText(context);
+    final note = item.note;
     return Pressable(
       onTap: item.onTap,
       scale: 1,
@@ -116,16 +120,26 @@ class _HubRow extends StatelessWidget {
                 ),
                 child: Icon(item.icon, size: 20, color: UmoColors.tileIcon),
               ),
-              // The row's label already reads the title and note.
+              // The row's label already reads the title and note; at large
+              // text the note moves under the title so the title keeps room.
               Expanded(
                 child: ExcludeSemantics(
-                  child: Text(item.title, style: UmoType.bodyStrong),
+                  child: large && note != null
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            WholeWordsText(
+                              item.title,
+                              style: UmoType.bodyStrong,
+                            ),
+                            Text(note, style: UmoType.metaTabular),
+                          ],
+                        )
+                      : WholeWordsText(item.title, style: UmoType.bodyStrong),
                 ),
               ),
-              if (item.note != null)
-                ExcludeSemantics(
-                  child: Text(item.note!, style: UmoType.metaTabular),
-                ),
+              if (note != null && !large)
+                ExcludeSemantics(child: Text(note, style: UmoType.metaTabular)),
               const Icon(
                 Symbols.chevron_right_rounded,
                 size: 20,

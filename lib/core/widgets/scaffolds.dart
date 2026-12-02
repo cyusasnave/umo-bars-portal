@@ -224,6 +224,19 @@ class _TabRootScaffoldState extends State<TabRootScaffold>
 /// indicator when [tabBar] is false), and rides up with the keyboard; the
 /// scroll then ends 24 pt above it. [onRefresh] adds pull to refresh with the
 /// light haptic at the threshold.
+///
+/// Canvas 4 additions:
+/// - [titleStyle]: a details screen's 30/36 700 title ([UmoType.detailTitle]);
+/// - [titleFooter]: a block 2 pt under the subtitle (the product's chip row,
+///   a Wrap 6/6), part of the title block;
+/// - [actions] sit 4 pt apart (Products' ⋯ and +);
+/// - [bottomBarBacking]: the ".stickybar" backing, page colour fading in over
+///   the bar's top 22%, so the page shapes stay out from under a form's
+///   button;
+/// - [animateBottomBar]: the bar slides in and out (size 200 ms + fade
+///   150 ms; Reduce Motion: fade only) as [bottomBar] turns non-null and
+///   null (Portion sizes' bar appears once something changed). The scroll
+///   then always ends 24 pt above the bar's place.
 class PushedScaffold extends StatefulWidget {
   const PushedScaffold({
     super.key,
@@ -239,6 +252,10 @@ class PushedScaffold extends StatefulWidget {
     this.bottomBar,
     this.subtitleGap = 6,
     this.onRefresh,
+    this.titleStyle,
+    this.titleFooter,
+    this.bottomBarBacking = false,
+    this.animateBottomBar = false,
     this.collapsingTitle = false,
   }) : slivers = const [],
        _slivers = false;
@@ -264,6 +281,10 @@ class PushedScaffold extends StatefulWidget {
     this.bottomBar,
     this.subtitleGap = 6,
     this.onRefresh,
+    this.titleStyle,
+    this.titleFooter,
+    this.bottomBarBacking = false,
+    this.animateBottomBar = false,
     this.collapsingTitle = true,
   }) : children = const [],
        _slivers = true;
@@ -289,6 +310,12 @@ class PushedScaffold extends StatefulWidget {
   final double subtitleGap;
   final Future<void> Function()? onRefresh;
   final bool collapsingTitle;
+
+  /// Defaults to [UmoType.largeTitle] (34/41 700).
+  final TextStyle? titleStyle;
+  final Widget? titleFooter;
+  final bool bottomBarBacking;
+  final bool animateBottomBar;
   final bool _slivers;
 
   @override
@@ -319,7 +346,9 @@ class _PushedScaffoldState extends State<PushedScaffold> {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final bar = widget.bottomBar;
-    final scrollBottom = bar != null ? 24.0 : (widget.tabBar ? 124.0 : 48.0);
+    final hasBarArea = bar != null || widget.animateBottomBar;
+    final scrollBottom = hasBarArea ? 24.0 : (widget.tabBar ? 124.0 : 48.0);
+    final titleStyle = widget.titleStyle ?? UmoType.largeTitle;
     final padding = EdgeInsets.fromLTRB(
       UmoSpace.gutter,
       top + 60,
@@ -343,14 +372,16 @@ class _PushedScaffoldState extends State<PushedScaffold> {
               child: WholeWordsText(
                 widget.title,
                 key: _titleKey,
-                style: UmoType.largeTitle,
+                style: titleStyle,
                 textScaler: MediaQuery.textScalerOf(context)
-                    .clamp(maxScaleFactor: 60 / 34),
+                    .clamp(maxScaleFactor: 60 / (titleStyle.fontSize ?? 34)),
               ),
             ),
           ),
           if (widget.subtitle != null)
             Text(widget.subtitle!, style: UmoType.meta),
+          if (widget.titleFooter case final footer?)
+            Padding(padding: const EdgeInsets.only(top: 2), child: footer),
         ],
       ),
     );
@@ -427,7 +458,10 @@ class _PushedScaffoldState extends State<PushedScaffold> {
                 ),
               ),
               const Spacer(),
-              ...widget.actions,
+              for (var i = 0; i < widget.actions.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                widget.actions[i],
+              ],
             ],
           ),
         ),
@@ -442,7 +476,7 @@ class _PushedScaffoldState extends State<PushedScaffold> {
       ],
     );
 
-    if (bar != null) {
+    if (hasBarArea) {
       final double barBottom;
       if (widget.tabBar) {
         barBottom = 12;
@@ -456,14 +490,31 @@ class _PushedScaffoldState extends State<PushedScaffold> {
                 MediaQuery.viewPaddingOf(context).bottom,
               );
       }
+      Widget? barBox;
+      if (bar != null) {
+        barBox = Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, barBottom),
+          child: bar,
+        );
+        if (widget.bottomBarBacking) {
+          barBox = DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.22],
+                colors: [Color(0x00EEF1F9), UmoColors.page],
+              ),
+            ),
+            child: barBox,
+          );
+        }
+      }
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: body),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 16, barBottom),
-            child: bar,
-          ),
+          if (widget.animateBottomBar) _BarPresence(child: barBox) else barBox!,
           // Inside a tab, the shell's bar height (0 while the keyboard is up).
           if (widget.tabBar)
             Builder(
@@ -479,6 +530,37 @@ class _PushedScaffoldState extends State<PushedScaffold> {
       child: Scaffold(
         backgroundColor: UmoColors.page,
         body: UmoPage(child: body),
+      ),
+    );
+  }
+}
+
+/// A bottom bar that comes and goes: its room opens and closes in 200 ms
+/// while it fades in 150 ms (out in 90); Reduce Motion only fades.
+class _BarPresence extends StatelessWidget {
+  const _BarPresence({required this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = UmoMotion.reduced(context);
+    final shown = child;
+    return AnimatedSize(
+      duration: reduced ? Duration.zero : UmoMotion.expand,
+      curve: UmoMotion.ease,
+      // Anchored at the bottom, so the bar rises into view.
+      alignment: Alignment.bottomCenter,
+      child: AnimatedSwitcher(
+        duration: UmoMotion.select,
+        reverseDuration: UmoMotion.fadeOut,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.bottomCenter,
+          children: [...previous, ?current],
+        ),
+        child: shown == null
+            ? const SizedBox(key: ValueKey(false), width: double.infinity)
+            : KeyedSubtree(key: const ValueKey(true), child: shown),
       ),
     );
   }

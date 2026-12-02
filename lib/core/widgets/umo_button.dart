@@ -6,6 +6,7 @@ import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
+import 'package:umo_bars_portal/core/widgets/rows.dart';
 
 enum UmoButtonKind {
   /// #2563EB / white, pressed #1D4ED8.
@@ -47,7 +48,7 @@ class UmoButton extends StatelessWidget {
     this.expand,
     this.radius,
     this.semanticLabel,
-  });
+  }) : _bigIcon = false;
 
   /// The action on a list's empty or no-results card ("Clear search", "Try
   /// last 7 days"): tinted, 48 pt, radius 12, hugging its label. The boards
@@ -64,7 +65,45 @@ class UmoButton extends StatelessWidget {
        icon = null,
        trailingIcon = null,
        expand = false,
-       radius = UmoRadius.emptyButton;
+       radius = UmoRadius.emptyButton,
+       _bigIcon = false;
+
+  /// The 48 pt tinted button with radius 12 that replaces the boards' drawn
+  /// capsules (critic 40): empty and no-results cards, Suppliers' "Clear
+  /// search", Opening stock's "Back to products". Hugs its label; an
+  /// optional [icon] 20 pt, 4 pt before it.
+  const UmoButton.compactTinted({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.semanticLabel,
+  }) : kind = UmoButtonKind.tinted,
+       size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       trailingIcon = null,
+       expand = false,
+       radius = UmoRadius.control,
+       _bigIcon = false;
+
+  /// The board's ".btn pri" shortened to 48 pt on an empty card (Products'
+  /// "Add a product"): radius 16, padding 0 20, 15 pt, the 22 pt [icon]
+  /// 8 pt before the label. Hugs its label.
+  const UmoButton.compactPrimary({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.semanticLabel,
+  }) : kind = UmoButtonKind.primary,
+       size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       trailingIcon = null,
+       expand = false,
+       radius = UmoRadius.button,
+       _bigIcon = true;
 
   final String label;
   final VoidCallback? onPressed;
@@ -83,6 +122,10 @@ class UmoButton extends StatelessWidget {
   /// Overrides the size's radius (the empty-state card draws 12).
   final double? radius;
   final String? semanticLabel;
+
+  /// [UmoButton.compactPrimary]: the regular button's 22 pt icon and 8 pt gap
+  /// at the compact size.
+  final bool _bigIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +153,7 @@ class UmoButton extends StatelessWidget {
         UmoColors.primaryPressed,
       ),
     };
-    final (
+    var (
       double height,
       double r,
       EdgeInsets padding,
@@ -143,6 +186,16 @@ class UmoButton extends StatelessWidget {
         4.0,
       ),
     };
+    if (_bigIcon) {
+      iconSize = 22;
+      gap = 8;
+    }
+    // The board's paired ".btn"s have no side padding; 8 keeps a wrapped
+    // label off the corners while "New purchase" still fits on one line.
+    if (size == UmoButtonSize.regular &&
+        context.dependOnInheritedWidgetOfExactType<_PairScope>() != null) {
+      padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 8);
+    }
     final fills = expand ?? size == UmoButtonSize.regular;
     final borderRadius = BorderRadius.circular(radius ?? r);
     final textStyle = style.copyWith(color: fg);
@@ -305,6 +358,55 @@ class UmoTextButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Two buttons side by side in a bottom bar (Canvas 4 details: Edit + New
+/// purchase, Preview + Edit; the preview sheet's Share + Print): equal
+/// columns 10 pt apart. At the accessibility sizes they stack 10 pt apart
+/// with [trailing] (the primary, drawn at the right) on top, so long labels
+/// wrap by words instead of squeezing. Side by side, regular [UmoButton]s
+/// inside pad 8 at the sides instead of 16 (the board's buttons have none).
+/// For a bar with one button, use that button alone.
+class ButtonPair extends StatelessWidget {
+  const ButtonPair({super.key, required this.leading, required this.trailing});
+
+  final Widget leading;
+  final Widget trailing;
+
+  static const gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (umoLargeText(context)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [trailing, leading],
+      );
+    }
+    // Equal heights when one label takes two lines (the board's grid).
+    return _PairScope(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: [
+            Expanded(child: leading),
+            Expanded(child: trailing),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Side by side in a [ButtonPair]: regular [UmoButton]s pad 8 at the sides.
+class _PairScope extends InheritedWidget {
+  const _PairScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_PairScope oldWidget) => false;
 }
 
 /// The red text action for destructive steps, kept away from frequent ones
