@@ -55,6 +55,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   AccountsQuery? _shown;
 
   ProviderSubscription<bool?>? _openNewWatch;
+  bool _openNewDone = false;
   ProviderContainer? _container;
 
   @override
@@ -67,6 +68,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         (_, allowed) => _openNewOnce(allowed),
         fireImmediately: true,
       );
+      // fireImmediately may have consumed the flag before the assignment.
+      if (_openNewDone) {
+        _openNewWatch?.close();
+        _openNewWatch = null;
+      }
     }
   }
 
@@ -90,7 +96,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   }
 
   void _openNewOnce(bool? allowed) {
-    if (allowed == null) return;
+    if (allowed == null || _openNewDone) return;
+    _openNewDone = true;
     _openNewWatch?.close();
     _openNewWatch = null;
     if (!allowed) return;

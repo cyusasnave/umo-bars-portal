@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,6 +204,7 @@ class VoucherFormState {
 
   VoucherFormState copyWith({
     DateTime? date,
+    bool clearDate = false,
     LedgerAccount? ledger,
     LedgerAccount? account,
     int? amount,
@@ -220,7 +223,7 @@ class VoucherFormState {
     kind: kind,
     voucher: voucher,
     saved: saved ?? this.saved,
-    date: date ?? this.date,
+    date: clearDate ? null : (date ?? this.date),
     ledger: ledger ?? this.ledger,
     account: account ?? this.account,
     amount: amountEdited ? amount : this.amount,
@@ -288,9 +291,12 @@ final class VoucherGone extends VoucherSaveOutcome {
   const VoucherGone();
 }
 
-/// 403: no longer allowed here; the form closes.
+/// 403: no longer allowed here; the form closes with the server's
+/// [message] (null when it had none).
 final class VoucherForbidden extends VoucherSaveOutcome {
-  const VoucherForbidden();
+  const VoucherForbidden(this.message);
+
+  final String? message;
 }
 
 /// Sent, but no answer came back: it may be saved.
@@ -314,33 +320,71 @@ final voucherFormProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
+typedef _Snapshot = ({String? ledger, String? account, String rest});
+
 class VoucherFormController extends AsyncNotifier<VoucherFormState> {
   VoucherFormController(this.args);
 
   final VoucherFormArgs args;
   int _nextId = 0;
 
+  /// What the form held once loaded (after matching names): Back asks only
+  /// when the form differs from it.
+  _Snapshot? _baseline;
+  DateTime? _newDay;
+
   VoucherKind get _kind => args.kind;
 
   @override
   Future<VoucherFormState> build() async {
     _nextId = 0;
+    _newDay = null;
     // The lookups load with the form (critic 43: once on open); the pickers
     // read them again on each opening.
     ref.listen(ledgerAccountsProvider, (_, _) {});
     if (!_kind.ledgerIsMoneyAccount) ref.listen(ledgersProvider, (_, _) {});
     final id = args.voucherId;
+    final VoucherFormState loaded;
     if (id == null) {
-      return VoucherFormState(
+      loaded = VoucherFormState(
         kind: _kind,
         particulars: _kind.hasParticulars
             ? [ParticularDraft(id: _nextId++)]
             : const [],
       );
+    } else {
+      final voucher = await _voucher(id);
+      loaded = await _match(_prefill(voucher));
     }
-    final voucher = await _voucher(id);
-    final base = _prefill(voucher);
-    return _match(base);
+    _baseline = _snapshotOf(loaded);
+    return loaded;
+  }
+
+  _Snapshot _snapshotOf(VoucherFormState s) {
+    final picked = s.date;
+    final newDay = _newDay;
+    // On a new voucher, picking the business date again isn't a change.
+    final date =
+        picked != null &&
+            newDay != null &&
+            picked.year == newDay.year &&
+            picked.month == newDay.month &&
+            picked.day == newDay.day
+        ? null
+        : picked;
+    return (
+      ledger: s.ledger?.id,
+      account: s.account?.id,
+      rest: jsonEncode([
+        date == null ? null : [date.year, date.month, date.day],
+        s.heroAmount,
+        [
+          for (final p in s.particulars) [p.name, p.sentAmount, p.description],
+        ],
+        s.narration,
+        [for (final f in s.files) f.url ?? f.file?.path ?? f.name],
+      ]),
+    );
   }
 
   Future<Voucher> _voucher(String id) async {
@@ -438,7 +482,8 @@ class VoucherFormController extends AsyncNotifier<VoucherFormState> {
   void _edit(VoucherFormState Function(VoucherFormState s) change) {
     final current = state.value;
     if (current == null || current.saving) return;
-    state = AsyncData(change(current).copyWith(dirty: true));
+    final next = change(current);
+    state = AsyncData(next.copyWith(dirty: _snapshotOf(next) != _baseline));
   }
 
   void _patch(VoucherFormState Function(VoucherFormState s) change) {
@@ -467,15 +512,30 @@ class VoucherFormController extends AsyncNotifier<VoucherFormState> {
     final matched = await _match(current);
     _patch((s) {
       if (matched.lookupsFailed) return s.copyWith(lookupsFailed: true);
-      return s.copyWith(
+      // The matched names join the baseline: matching isn't a change.
+      if (_baseline case final base?) {
+        _baseline = (
+          ledger: matched.ledger?.id,
+          account: matched.account?.id,
+          rest: base.rest,
+        );
+      }
+      final next = s.copyWith(
         ledger: matched.ledger,
         account: matched.account,
         saved: matched.saved,
       );
+      return next.copyWith(dirty: _snapshotOf(next) != _baseline);
     });
   }
 
-  void setDate(DateTime date) => _edit((s) => s.copyWith(date: date));
+  /// Null means the business date T.
+  /// [today] is the business date when the user picked: a new voucher
+  /// keeps the picked day even if the business day rolls over.
+  void setDate(DateTime date, {required DateTime today}) {
+    if (args.voucherId == null) _newDay ??= today;
+    _edit((s) => s.copyWith(date: date));
+  }
 
   void setLedger(LedgerAccount ledger) => _edit(
     (s) => s.copyWith(
@@ -608,7 +668,6 @@ class VoucherFormController extends AsyncNotifier<VoucherFormState> {
       _changed();
       return VoucherSaved(id);
     } catch (error) {
-      _patch((x) => x.copyWith(saving: false));
       return _failed(error);
     }
   }
@@ -657,7 +716,19 @@ class VoucherFormController extends AsyncNotifier<VoucherFormState> {
     ref.invalidate(ledgerAccountsProvider);
   }
 
+  /// Saving stays on until the outcome is settled, so Save can't be sent
+  /// again meanwhile (critic 36).
   Future<VoucherSaveOutcome> _failed(Object error) async {
+    final message = error is ApiException
+        ? optionalText(error.message ?? '')
+        : null;
+    if (error is BadRequestException && isInsufficientBalanceMessage(message)) {
+      final shown = withFullStop(message!);
+      await _refreshBalances();
+      _patch((x) => x.copyWith(saving: false, sourceRefusal: shown));
+      return VoucherBalanceRefused(shown);
+    }
+    _patch((x) => x.copyWith(saving: false));
     if (isOfflineError(error)) {
       if (_mayHaveLanded(error)) {
         // Whatever is behind the form reloads and shows it if it landed.
@@ -665,15 +736,6 @@ class VoucherFormController extends AsyncNotifier<VoucherFormState> {
         return const VoucherUnknownOutcome();
       }
       return const VoucherOffline();
-    }
-    final message = error is ApiException
-        ? optionalText(error.message ?? '')
-        : null;
-    if (error is BadRequestException && isInsufficientBalanceMessage(message)) {
-      final shown = withFullStop(message!);
-      await _refreshBalances();
-      _patch((x) => x.copyWith(sourceRefusal: shown));
-      return VoucherBalanceRefused(shown);
     }
     if (error is NotFoundException) {
       final text = (message ?? '').toLowerCase();
@@ -689,7 +751,12 @@ class VoucherFormController extends AsyncNotifier<VoucherFormState> {
       return VoucherRefused(message);
     }
     if (error is ConflictException) return VoucherConflict(message);
-    if (error is ForbiddenException) return const VoucherForbidden();
+    if (error is ForbiddenException) {
+      // Whatever is behind the form reads its record again and, refused
+      // too, leaves for the list.
+      ref.financeChanged({_kind.topic});
+      return VoucherForbidden(message);
+    }
     if (error is ServerException) return const VoucherRefused(null);
     return VoucherRefused(message);
   }

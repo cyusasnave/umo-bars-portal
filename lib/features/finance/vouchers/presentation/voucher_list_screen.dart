@@ -74,6 +74,10 @@ class _VoucherListScreenState extends ConsumerState<VoucherListScreen> {
   Set<String>? _before;
   bool _beforeSawLoading = false;
 
+  /// This screen's own delete bump: page 1 then brings up rows from page 2,
+  /// which aren't new.
+  bool _deleting = false;
+
   /// The query of the rows on screen: the empty card follows the rows while
   /// a new query loads.
   VoucherQuery? _shown;
@@ -239,7 +243,13 @@ class _VoucherListScreenState extends ConsumerState<VoucherListScreen> {
         _gone.add(id);
       });
     }
-    voucherDeletedIn(container, result.kind);
+    _deleting = true;
+    try {
+      voucherDeletedIn(container, result.kind);
+    } finally {
+      _deleting = false;
+    }
+    _before = null;
   }
 
   /// A write was announced: remember what is on screen, so the rows the
@@ -288,7 +298,7 @@ class _VoucherListScreenState extends ConsumerState<VoucherListScreen> {
       });
     });
     ref.listen(financeChangedProvider(kind.topic), (previous, next) {
-      if (previous != next) _armFresh();
+      if (previous != next && !_deleting) _armFresh();
     });
     ref.listen(voucherListProvider(kind), _onList);
     // The filter's chips load while the list shows, so the sheet opens at

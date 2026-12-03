@@ -308,6 +308,10 @@ class _AccountSheetState extends State<_AccountSheet> {
   late String? _taken = widget.draft.taken;
   bool _saving = false;
 
+  /// A save that finished while another route was on top; closes the sheet
+  /// once it is current again.
+  _Saved? _pendingSaved;
+
   bool get _isNew => widget.account == null;
   bool get _editable => widget.canUpdate;
 
@@ -315,6 +319,17 @@ class _AccountSheetState extends State<_AccountSheet> {
   void initState() {
     super.initState();
     _errors.tried = widget.draft.tried;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? false) {
+      final pending = _pendingSaved;
+      if (pending == null) return;
+      _pendingSaved = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _close(pending));
+    }
   }
 
   @override
@@ -397,20 +412,20 @@ class _AccountSheetState extends State<_AccountSheet> {
           : await writes.update(account.id, name: name, groupId: group.id);
       accountsChanged(container);
       if (!mounted) return;
-      if (!_isCurrent) {
-        setState(() => _saving = false);
-        return;
-      }
-      _close(
-        _Saved(
-          FinancialAccount.saved(
-            saved,
-            name: name,
-            group: group,
-            editing: account,
-          ),
+      final outcome = _Saved(
+        FinancialAccount.saved(
+          saved,
+          name: name,
+          group: group,
+          editing: account,
         ),
       );
+      if (!_isCurrent) {
+        // Keep the spinner on; the sheet closes with it once on top again.
+        _pendingSaved = outcome;
+        return;
+      }
+      _close(outcome);
     } catch (error) {
       _failed(error, l10n);
     }
@@ -521,7 +536,9 @@ class _AccountSheetState extends State<_AccountSheet> {
             icon: Symbols.info_rounded,
             fontSize: 15,
             padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 8, 0),
-            onPressed: () => unawaited(showLedgerGroupsGuide(context)),
+            onPressed: _saving
+                ? null
+                : () => unawaited(showLedgerGroupsGuide(context)),
           ),
         ),
       ],

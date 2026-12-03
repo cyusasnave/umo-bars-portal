@@ -62,7 +62,8 @@ Future<Supplier?> showSupplierPicker(
 /// the form; rows "1001 - Cash" over "Cash and bank · balance RWF 420,000".
 /// With [canCreate] (CREATE on Financial accounts) the pinned "New account"
 /// button closes it and opens the New account sheet with the money groups;
-/// the account created there (balance 0) comes back as the pick.
+/// the account created there (balance 0) comes back as the pick, and closing
+/// that sheet brings the picker back.
 Future<LedgerAccount?> showAccountPicker(
   BuildContext context, {
   LedgerAccount? selected,
@@ -71,35 +72,33 @@ Future<LedgerAccount?> showAccountPicker(
   final l10n = context.l10n;
   final container = ProviderScope.containerOf(context, listen: false);
   final currency = container.read(currencyCodeProvider);
-  return showPickerSheet<LedgerAccount>(
+  return pickWithNewAccount(
     context,
-    title: l10n.purchasePaidFrom,
-    searchPlaceholder: l10n.searchAccounts,
-    loadAll: (_) async {
-      if (container.read(ledgerAccountsProvider).hasError) {
-        container.invalidate(ledgerAccountsProvider);
-      }
-      return container.read(ledgerAccountsProvider.future);
-    },
-    matches: (a, query) => matchesSearch(query, [a.code, a.name]),
-    titleOf: (a) => a.label,
-    subtitleOf: (a) {
-      final money = formatMoney(a.balance, currency: currency);
-      final group = a.groupName;
-      return group == null
-          ? l10n.currentBalance(money)
-          : l10n.accountRowSub(group, money);
-    },
-    isSelected: (a) => a.id == selected?.id,
-    idOf: (a) => a.id,
-    rowSize: PickerRowSize.tall,
-    footerAction: canCreate
-        ? (
-            label: l10n.newAccount,
-            icon: Symbols.add_rounded,
-            onTap: () =>
-                showNewAccountSheet(context, scope: LedgerGroupScope.account),
-          )
-        : null,
+    scope: LedgerGroupScope.account,
+    canCreate: canCreate,
+    picker: (footer) => showPickerSheet<LedgerAccount>(
+      context,
+      title: l10n.purchasePaidFrom,
+      searchPlaceholder: l10n.searchAccounts,
+      loadAll: (_) async {
+        if (container.read(ledgerAccountsProvider).hasError) {
+          container.invalidate(ledgerAccountsProvider);
+        }
+        return container.read(ledgerAccountsProvider.future);
+      },
+      matches: (a, query) => matchesSearch(query, [a.code, a.name]),
+      titleOf: (a) => a.label,
+      subtitleOf: (a) {
+        final money = formatMoney(a.balance, currency: currency);
+        final group = a.groupName;
+        return group == null
+            ? l10n.currentBalance(money)
+            : l10n.accountRowSub(group, money);
+      },
+      isSelected: (a) => a.id == selected?.id,
+      idOf: (a) => a.id,
+      rowSize: PickerRowSize.tall,
+      footerAction: footer,
+    ),
   );
 }

@@ -9,11 +9,11 @@ final _saleNo = RegExp(r'^Payment for credit sale (\S+)');
 
 String _key(String? text) => (text ?? '').trim().toLowerCase();
 
-/// True when the party differs from the ledger (trimmed, case-insensitive):
-/// a credit-sale payment's client or an other-income category. Never for a
-/// transfer, whose party is the "From -> To" snapshot.
+/// True for a receipt whose party differs from the ledger (trimmed,
+/// case-insensitive): a credit-sale payment's client or an other-income
+/// category. Receipts only: never for a payment made or a transfer.
 bool showsParty(Voucher voucher, VoucherKind kind) {
-  if (kind == VoucherKind.contra) return false;
+  if (kind != VoucherKind.receipt) return false;
   final party = _key(voucher.partyName);
   return party.isNotEmpty && party != _key(voucher.ledger);
 }

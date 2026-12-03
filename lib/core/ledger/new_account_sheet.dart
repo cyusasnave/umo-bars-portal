@@ -8,6 +8,8 @@ import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/ledger/ledger_groups_guide.dart';
 import 'package:umo_bars_portal/core/ledger/ledger_writes.dart';
 import 'package:umo_bars_portal/core/lookups/lookups.dart';
+import 'package:umo_bars_portal/core/permissions/gates.dart';
+import 'package:umo_bars_portal/core/session/active_business.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/widgets/chips.dart';
 import 'package:umo_bars_portal/core/widgets/fields/big_input_field.dart';
@@ -15,6 +17,7 @@ import 'package:umo_bars_portal/core/widgets/form/form_errors.dart';
 import 'package:umo_bars_portal/core/widgets/form/form_section_header.dart';
 import 'package:umo_bars_portal/core/widgets/form/inline_error.dart';
 import 'package:umo_bars_portal/core/widgets/inline_notice.dart';
+import 'package:umo_bars_portal/core/widgets/picker_sheet.dart';
 import 'package:umo_bars_portal/core/widgets/rows.dart';
 import 'package:umo_bars_portal/core/widgets/sheet_guards.dart';
 import 'package:umo_bars_portal/core/widgets/toast.dart';
@@ -61,6 +64,63 @@ Future<LedgerAccount?> showNewAccountSheet(
   return created;
 }
 
+/// Opens [picker] with the "New account" footer when the user may create
+/// accounts ([canCreate], by default CREATE on Financial accounts). The
+/// footer closes the picker and opens the New account sheet of [scope]; the
+/// account created there is the result, and closing that sheet opens the
+/// picker again (never a sheet over a sheet). Null when dismissed or when
+/// the business changes.
+Future<LedgerAccount?> pickWithNewAccount(
+  BuildContext context, {
+  required LedgerGroupScope scope,
+  List<String> preferredGroups = const [],
+  bool? canCreate,
+  required Future<LedgerAccount?> Function(
+    PickerFooterAction<LedgerAccount>? footer,
+  )
+  picker,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final businessId = container.read(activeBusinessIdProvider);
+  final allowed =
+      canCreate ??
+      container.read(allowsCreateProvider(FinanceGates.newAccount)) == true;
+  final l10n = context.l10n;
+  while (true) {
+    var wantsNew = false;
+    final picked = await showWhileSameBusiness(
+      context,
+      () => picker(
+        allowed
+            ? (
+                label: l10n.newAccount,
+                icon: Symbols.add_rounded,
+                onTap: () async {
+                  wantsNew = true;
+                  return null;
+                },
+              )
+            : null,
+      ),
+    );
+    if (!wantsNew) return picked;
+    if (!context.mounted ||
+        container.read(activeBusinessIdProvider) != businessId) {
+      return null;
+    }
+    final created = await showNewAccountSheet(
+      context,
+      scope: scope,
+      preferredGroups: preferredGroups,
+    );
+    if (created != null) return created;
+    if (!context.mounted ||
+        container.read(activeBusinessIdProvider) != businessId) {
+      return null;
+    }
+  }
+}
+
 enum _Field { name, group }
 
 typedef _Notice = ({String? lead, String body});
@@ -96,6 +156,10 @@ class _NewAccountSheetState extends ConsumerState<NewAccountSheet> {
   String? _takenName;
   _Notice? _notice;
   bool _saving = false;
+
+  /// Created while another route was on top: the sheet closes with it once
+  /// it is current again.
+  LedgerAccount? _created;
   Animation<double>? _openAnimation;
   bool _focusArranged = false;
 
@@ -108,6 +172,11 @@ class _NewAccountSheetState extends ConsumerState<NewAccountSheet> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Depends on isCurrent, so this runs again when a route above closes.
+    final current = ModalRoute.isCurrentOf(context) ?? false;
+    if (_created != null && current) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _popCreated());
+    }
     if (_focusArranged) return;
     _focusArranged = true;
     // The keyboard opens on Name once the sheet has risen.
@@ -182,6 +251,14 @@ class _NewAccountSheetState extends ConsumerState<NewAccountSheet> {
     return route != null && route.isActive ? route : null;
   }
 
+  void _popCreated() {
+    final created = _created;
+    final route = _openRoute;
+    if (created == null || route == null || !route.isCurrent) return;
+    _created = null;
+    route.navigator?.pop<LedgerAccount>(created);
+  }
+
   void _lookupsChanged() {
     _container
       ..invalidate(ledgerAccountsProvider)
@@ -223,7 +300,7 @@ class _NewAccountSheetState extends ConsumerState<NewAccountSheet> {
       final route = _openRoute;
       if (route == null) return;
       if (!route.isCurrent) {
-        setState(() => _saving = false);
+        _created = created;
         return;
       }
       route.navigator?.pop<LedgerAccount>(created);
@@ -301,28 +378,48 @@ class _NewAccountSheetState extends ConsumerState<NewAccountSheet> {
       ],
     );
 
+    final groupHeader = UmoSectionHeader(
+      l10n.finGroup,
+      caps: true,
+      padding: const EdgeInsets.only(left: 4),
+    );
+    // Saving keeps the guide shut so the created account can't land under it.
+    final VoidCallback? openGuide = _saving
+        ? null
+        : () => showLedgerGroupsGuide(context);
+    final large = umoLargeText(context);
     final groups = KeyedSubtree(
       key: _errors.fieldKey(_Field.group),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: UmoSectionHeader(
-                  l10n.finGroup,
-                  caps: true,
+          // At the largest sizes the link goes under GROUP, lined up with it.
+          if (large)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                groupHeader,
+                UmoTextButton(
+                  label: l10n.finLedgerGroupsLink,
+                  icon: Symbols.info_rounded,
+                  fontSize: 15,
                   padding: const EdgeInsets.only(left: 4),
+                  onPressed: openGuide,
                 ),
-              ),
-              FormSectionHeader.link(
-                label: l10n.finLedgerGroupsLink,
-                icon: Symbols.info_rounded,
-                onPressed: () => showLedgerGroupsGuide(context),
-              ),
-            ],
-          ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(child: groupHeader),
+                FormSectionHeader.link(
+                  label: l10n.finLedgerGroupsLink,
+                  icon: Symbols.info_rounded,
+                  onPressed: openGuide,
+                ),
+              ],
+            ),
           _groupChips(l10n),
           ?_errors.shown(_Field.group, errors[_Field.group]),
         ],

@@ -171,8 +171,31 @@ class _VoucherDetailScreenState extends ConsumerState<VoucherDetailScreen> {
     }),
   );
 
-  void _edit(Voucher v) =>
-      unawaited(context.push(Routes.voucherEdit(widget.kind, v.id), extra: v));
+  /// The shown voucher seeds the form only once the details are fresh: a
+  /// row seed, a reload after a save or a failed reload would prefill old
+  /// values that Save (a full replacement) writes back. Otherwise the form
+  /// reads the record itself; an incomplete seed still names it for the
+  /// back label.
+  void _edit(Voucher v) {
+    final state = ref.read(voucherDetailProvider(_ref));
+    final fresh = state.hasValue && !state.isLoading && !state.hasError;
+    unawaited(
+      context.push(
+        Routes.voucherEdit(widget.kind, v.id),
+        extra: fresh
+            ? v
+            : Voucher(
+                id: v.id,
+                no: v.no,
+                type: v.type,
+                ledger: v.ledger,
+                account: v.account,
+                amount: v.amount,
+                isComplete: false,
+              ),
+      ),
+    );
+  }
 
   void _actions(Voucher v, VoucherActionGates gates, String currency) =>
       unawaited(

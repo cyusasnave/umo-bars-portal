@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/ledger/ledger_models.dart';
 import 'package:umo_bars_portal/core/ledger/new_account_sheet.dart';
 import 'package:umo_bars_portal/core/lookups/lookups.dart';
-import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/utils/money.dart';
@@ -37,7 +35,7 @@ Future<LedgerAccount?> showMoneyAccountPicker(
   final container = ProviderScope.containerOf(context, listen: false);
   final currency = container.read(currencyCodeProvider);
   String money(LedgerAccount a) => formatMoney(a.balance, currency: currency);
-  return _withNewAccount(
+  return pickWithNewAccount(
     context,
     scope: LedgerGroupScope.account,
     picker: (footer) => showPickerSheet<LedgerAccount>(
@@ -83,7 +81,7 @@ Future<LedgerAccount?> showLedgerPicker(
   final l10n = context.l10n;
   final container = ProviderScope.containerOf(context, listen: false);
   final order = ledgerGroupOrderOf(kind);
-  return _withNewAccount(
+  return pickWithNewAccount(
     context,
     scope: LedgerGroupScope.nonAccount,
     preferredGroups: order,
@@ -135,7 +133,9 @@ Future<LedgerFilterPick?> showLedgerFilterPicker(
     () => showPickerSheet<({LedgerAccount? ledger})>(
       context,
       title: kind.ledgerLabel(l10n),
+      backLabel: l10n.finBackToFilters,
       searchPlaceholder: l10n.finSearchLedgers,
+      rowSize: PickerRowSize.compact,
       loadAll: (cancel) async {
         final ledgers = await container
             .read(lookupRepositoryProvider)
@@ -180,59 +180,6 @@ List<String> ledgerGroupOrderOf(VoucherKind kind) => switch (kind) {
   ],
   VoucherKind.contra => const [],
 };
-
-/// Opens [picker] with the "New account" footer when the user may create
-/// accounts. The footer closes the picker and opens the New account sheet;
-/// the account created there is the result, and closing that sheet opens
-/// the picker again (never a sheet over a sheet).
-Future<LedgerAccount?> _withNewAccount(
-  BuildContext context, {
-  required LedgerGroupScope scope,
-  List<String> preferredGroups = const [],
-  required Future<LedgerAccount?> Function(
-    PickerFooterAction<LedgerAccount>? footer,
-  )
-  picker,
-}) async {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final businessId = container.read(activeBusinessIdProvider);
-  final canCreate =
-      container.read(allowsCreateProvider(FinanceGates.newAccount)) == true;
-  final l10n = context.l10n;
-  while (true) {
-    var wantsNew = false;
-    final picked = await showWhileSameBusiness(
-      context,
-      () => picker(
-        canCreate
-            ? (
-                label: l10n.newAccount,
-                icon: Symbols.add_rounded,
-                onTap: () async {
-                  wantsNew = true;
-                  return null;
-                },
-              )
-            : null,
-      ),
-    );
-    if (!wantsNew) return picked;
-    if (!context.mounted ||
-        container.read(activeBusinessIdProvider) != businessId) {
-      return null;
-    }
-    final created = await showNewAccountSheet(
-      context,
-      scope: scope,
-      preferredGroups: preferredGroups,
-    );
-    if (created != null) return created;
-    if (!context.mounted ||
-        container.read(activeBusinessIdProvider) != businessId) {
-      return null;
-    }
-  }
-}
 
 /// Rows within a section by code (numeric codes as numbers), then name.
 List<LedgerAccount> _byCode(List<LedgerAccount> accounts) {

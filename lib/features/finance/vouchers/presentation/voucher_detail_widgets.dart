@@ -28,7 +28,11 @@ String voucherDay(BuildContext context, DateTime? date, DateTime? today) {
 /// for transfers.
 String voucherSubtitle(Voucher voucher, VoucherKind kind, String day) {
   if (kind == VoucherKind.contra) return day;
-  return [if (day.isNotEmpty) day, voucherTitle(voucher, kind)].join(' · ');
+  // Made always names the ledger (Payment for), never a party snapshot.
+  final who = kind == VoucherKind.receipt
+      ? voucherTitle(voucher, kind)
+      : voucher.ledger;
+  return [if (day.isNotEmpty) day, who].join(' · ');
 }
 
 /// "Back to Payments made".
@@ -77,7 +81,7 @@ List<Widget> voucherDetailBlocks(
         children: [
           kv(l10n.finDate, day.isEmpty ? null : day),
           kv(kind.ledgerLabel(l10n), text(voucher.ledger)),
-          if (showsParty(voucher, kind))
+          if (kind == VoucherKind.receipt && showsParty(voucher, kind))
             kv(l10n.finPartyName, voucher.partyName),
           kv(kind.accountLabel(l10n), text(voucher.account)),
           kv(l10n.finDescription, text(voucher.description)),

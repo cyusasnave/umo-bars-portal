@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
@@ -197,7 +199,8 @@ class _VoucherFormScreenState extends ConsumerState<VoucherFormScreen> {
       date: s.date ?? today,
       today: today,
     );
-    if (picked != null && mounted) _form.setDate(picked);
+    if (picked == null || !mounted) return;
+    _form.setDate(picked, today: today);
   }
 
   void _addParticular() {
@@ -212,7 +215,20 @@ class _VoucherFormScreenState extends ConsumerState<VoucherFormScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _errors.tried = true);
     if (s.lookupsFailed) {
-      unawaited(UmoHaptic.error.play());
+      // The notice is the message: it scrolls into view and is spoken, as no
+      // error line is drawn to take the screen reader's focus.
+      _errors.fail(context, {VoucherField.ledger: l10n.finLookupsFailed});
+      if (SemanticsBinding.instance.semanticsEnabled &&
+          (defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.android)) {
+        unawaited(
+          SemanticsService.sendAnnouncement(
+            View.of(context),
+            l10n.finLookupsFailed,
+            Directionality.of(context),
+          ),
+        );
+      }
       return;
     }
     final invalid = _messages(s, currency, refusal: false);
@@ -277,12 +293,30 @@ class _VoucherFormScreenState extends ConsumerState<VoucherFormScreen> {
         }
       case VoucherRefused(:final message):
         unawaited(UmoHaptic.error.play());
-        toast(message ?? l10n.errorBody, error: true);
+        if (mounted && open) {
+          // The form stays filled behind the sheet.
+          await showUmoMessageSheet<bool>(
+            context,
+            tone: MessageTone.blocked,
+            title: l10n.formCouldntSave,
+            body: message ?? l10n.errorBody,
+            primary: (label: l10n.close, value: true),
+          );
+        } else {
+          toast(message ?? l10n.errorBody, error: true);
+        }
       case VoucherGone():
         unawaited(UmoHaptic.error.play());
-      case VoucherForbidden():
+      case VoucherForbidden(:final message):
         unawaited(UmoHaptic.error.play());
         if (open) _close();
+        if (rootNavigator.mounted) {
+          showUmoToast(
+            rootNavigator.context,
+            message ?? l10n.errorBody,
+            error: true,
+          );
+        }
       case VoucherUnknownOutcome():
         unawaited(UmoHaptic.error.play());
         toast(
@@ -434,7 +468,10 @@ class _VoucherFormScreenState extends ConsumerState<VoucherFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              VoucherLookupsFailed(onRetry: _form.retryLookups),
+              KeyedSubtree(
+                key: _errors.fieldKey(VoucherField.ledger),
+                child: VoucherLookupsFailed(onRetry: _form.retryLookups),
+              ),
               dateField,
             ],
           )

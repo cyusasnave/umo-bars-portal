@@ -37,6 +37,15 @@ enum PickerRowSize {
 
   /// Canvas 4 pickers (".row"): rows from 60 pt, lines 3 pt apart.
   tall,
+
+  /// Canvas 5 filter lists (ListFilterLedger): rows from 52 pt.
+  compact;
+
+  double get minHeight => switch (this) {
+    regular => 56,
+    tall => 60,
+    compact => 52,
+  };
 }
 
 /// A tall searchable picker (Canvas 0 SheetPicker, Canvas 5 look): the white
@@ -67,6 +76,10 @@ enum PickerRowSize {
 /// - [opensMore]: a trailing chevron on rows that lead to another picker (a
 ///   product with variants), opened by the caller after this one closes;
 /// - [rowSize] [PickerRowSize.tall] for the Canvas 4 row height.
+///
+/// With [backLabel] (a list one step into another sheet, Canvas 5
+/// ListFilterLedger) the header leads with a back chevron so named instead
+/// of Close; Back closes the picker with null.
 ///
 /// Canvas 5 additions (with [loadAll] only):
 /// - [groupOf]: rows in sections under a caps header (the group's name,
@@ -100,6 +113,7 @@ Future<T?> showPickerSheet<T>(
   Comparator<String>? groupOrder,
   Color? Function(T item)? subtitleColorOf,
   String? Function(T item)? subtitleSemanticsOf,
+  String? backLabel,
 }) async {
   assert(
     (fetch == null) != (loadAll == null),
@@ -107,9 +121,17 @@ Future<T?> showPickerSheet<T>(
   );
   assert(groupOf == null || loadAll != null, 'Groups need loadAll.');
   var footerTapped = false;
+  BuildContext? sheetContext;
   final picked = await showUmoSheet<T>(
     context,
     title: title,
+    backLabel: backLabel,
+    onBack: backLabel == null
+        ? null
+        : () {
+            final c = sheetContext;
+            if (c != null && c.mounted) Navigator.pop(c);
+          },
     footer: footerAction == null
         ? null
         : Builder(
@@ -124,31 +146,34 @@ Future<T?> showPickerSheet<T>(
             ),
           ),
     footerPadding: const EdgeInsets.fromLTRB(16, 4, 16, 34),
-    builder: (context, controller) => _PickerBody<T>(
-      controller: controller,
-      searchPlaceholder: searchPlaceholder,
-      fetch: fetch,
-      loadAll: loadAll,
-      matches:
-          matches ??
-          (item, query) =>
-              matchesSearch(query, [titleOf(item), subtitleOf?.call(item)]),
-      titleOf: titleOf,
-      subtitleOf: subtitleOf,
-      isSelected: isSelected,
-      idOf: idOf,
-      noResults: noResults,
-      emptyTitle: emptyTitle,
-      loadingLabel: loadingLabel,
-      hasFooter: footerAction != null,
-      disabledChipOf: disabledChipOf,
-      opensMore: opensMore,
-      rowSize: rowSize,
-      groupOf: groupOf,
-      groupOrder: groupOrder,
-      subtitleColorOf: subtitleColorOf,
-      subtitleSemanticsOf: subtitleSemanticsOf,
-    ),
+    builder: (context, controller) {
+      sheetContext = context;
+      return _PickerBody<T>(
+        controller: controller,
+        searchPlaceholder: searchPlaceholder,
+        fetch: fetch,
+        loadAll: loadAll,
+        matches:
+            matches ??
+            (item, query) =>
+                matchesSearch(query, [titleOf(item), subtitleOf?.call(item)]),
+        titleOf: titleOf,
+        subtitleOf: subtitleOf,
+        isSelected: isSelected,
+        idOf: idOf,
+        noResults: noResults,
+        emptyTitle: emptyTitle,
+        loadingLabel: loadingLabel,
+        hasFooter: footerAction != null,
+        disabledChipOf: disabledChipOf,
+        opensMore: opensMore,
+        rowSize: rowSize,
+        groupOf: groupOf,
+        groupOrder: groupOrder,
+        subtitleColorOf: subtitleColorOf,
+        subtitleSemanticsOf: subtitleSemanticsOf,
+      );
+    },
   );
   if (!footerTapped || footerAction == null) return picked;
   await umoSheetsClosed();
@@ -398,11 +423,11 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
       );
     }
 
-    final tall = widget.rowSize == PickerRowSize.tall;
+    final size = widget.rowSize;
     if (widget.groupOf != null) {
       return DimWhileLoading(
         loading: _loading,
-        child: _grouped(page.items, shownQuery, notice, bottom, tall),
+        child: _grouped(page.items, shownQuery, notice, bottom, size),
       );
     }
     return DimWhileLoading(
@@ -419,7 +444,7 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
         padding: EdgeInsets.only(top: 4, bottom: bottom),
         header: notice,
         itemBuilder: (context, item, index) =>
-            _row(context, item, divider: index > 0, tall: tall),
+            _row(context, item, divider: index > 0, size: size),
       ),
     );
   }
@@ -428,7 +453,7 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
     BuildContext context,
     T item, {
     required bool divider,
-    required bool tall,
+    required PickerRowSize size,
   }) {
     final chip = widget.disabledChipOf?.call(item);
     return _PickerRow(
@@ -440,7 +465,7 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
       divider: divider,
       chip: chip,
       chevron: widget.opensMore?.call(item) ?? false,
-      tall: tall,
+      size: size,
       onTap: chip != null ? null : () => Navigator.pop(context, item),
     );
   }
@@ -453,7 +478,7 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
     String query,
     Widget? notice,
     double bottom,
-    bool tall,
+    PickerRowSize size,
   ) {
     final groupOf = widget.groupOf!;
     final sections = <String?, List<T>>{};
@@ -513,7 +538,7 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
           context,
           entry.item as T,
           divider: entry.divider,
-          tall: tall,
+          size: size,
         );
         return entry.gap == 0
             ? row
@@ -554,7 +579,7 @@ class _PickerRow extends StatelessWidget {
     this.subtitleSemantics,
     this.chip,
     this.chevron = false,
-    this.tall = false,
+    this.size = PickerRowSize.regular,
   });
 
   final String title;
@@ -570,7 +595,7 @@ class _PickerRow extends StatelessWidget {
   final VoidCallback? onTap;
   final PickerRowChip? chip;
   final bool chevron;
-  final bool tall;
+  final PickerRowSize size;
 
   @override
   Widget build(BuildContext context) {
@@ -578,7 +603,7 @@ class _PickerRow extends StatelessWidget {
     final large = umoLargeText(context);
     final texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: tall ? 3 : 2,
+      spacing: size == PickerRowSize.tall ? 3 : 2,
       children: [
         Text(title, style: UmoType.bodyStrong),
         if (subtitle != null)
@@ -619,7 +644,7 @@ class _PickerRow extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: tall ? 60 : 56),
+        constraints: BoxConstraints(minHeight: size.minHeight),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 10, 10),
           child: content,
