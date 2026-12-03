@@ -353,11 +353,9 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
     final lead = viewport.getOffsetToReveal(box, 0).offset - _edge;
     final trail = viewport.getOffsetToReveal(box, 1).offset + _edge;
     var target = position.pixels;
-    if (target > lead) {
-      target = lead;
-    } else if (target < trail) {
-      target = trail;
-    }
+    // The leading edge wins when the chip is wider than the viewport.
+    if (target < trail) target = trail;
+    if (target > lead) target = lead;
     target = target.clamp(position.minScrollExtent, position.maxScrollExtent);
     if ((target - position.pixels).abs() < 0.5) return;
     if (animate && !UmoMotion.reduced(context)) {

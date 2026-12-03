@@ -52,19 +52,42 @@ ApiClient<ApiException> apiClient(Ref ref) {
     accessTokenProvider: StoreAccessTokenProvider(store: store),
     interceptors: [
       AppHeadersInterceptor(
-        languageCode: () =>
-            ref.read(localeControllerProvider).languageCode,
+        languageCode: () => ref.read(localeControllerProvider).languageCode,
       ),
       RefreshTokenInterceptor(
         refresher: ref.watch(tokenRefresherProvider),
         onSessionExpired: events.expired,
       ),
-      if (kDebugMode && config.enableNetworkLogs)
-        LogInterceptor(
-          requestBody: true,
-          responseBody: true,
-          logPrint: (line) => debugPrint('$line'),
-        ),
+      if (kDebugMode && config.enableNetworkLogs) _BodyLogInterceptor(),
     ],
   );
+}
+
+/// The debug log, except response bodies under `/auth/user/`: they can carry
+/// the user's two-factor secret (critic 66).
+class _BodyLogInterceptor extends Interceptor {
+  final _full = LogInterceptor(
+    requestBody: true,
+    responseBody: true,
+    logPrint: (line) => debugPrint('$line'),
+  );
+  final _redacted = LogInterceptor(
+    requestBody: true,
+    logPrint: (line) => debugPrint('$line'),
+  );
+
+  LogInterceptor _for(RequestOptions options) =>
+      options.uri.path.contains('/auth/user/') ? _redacted : _full;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) =>
+      _for(options).onRequest(options, handler);
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) =>
+      _for(response.requestOptions).onResponse(response, handler);
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) =>
+      _for(err.requestOptions).onError(err, handler);
 }

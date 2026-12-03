@@ -1,0 +1,645 @@
+{
+ "meta": {
+  "milestone": "M7 Administration (Canvas 7 'Umo Bars Portal · 7 Administration', approved 29/11; Admin became its own tab root on 29/11 after the Live app)",
+  "scope": "ROLES and PERMISSIONS: the Role permissions list (opened from the Employees list's 'Role permissions' row), the role details screen (the role's permissions tree, view only), its More actions sheet (Edit role, Change permissions, Delete role), the New role / Update role sheet and the Delete role passcode sheet; the Permissions screen (Menu structure tree), the 'who has a menu' resource screen with the Assign role sheet, and the 'a role's scopes' subject screen with its switches. Also what Canvas 8 adds to the subject screen for Umo staff (permission types). The Admin hub, Employees and Activity logs are specified elsewhere; this file only says how they open these screens.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas7/project/Roles.dc.html: the one Roles prototype. Props screen list|details, openSheet none|new|edit|actions|delete. Details sample 'cashier' (Cashier · 'Takes payments at the bar and closes tabs'). Its renderVals holds the sample roles (Accountant, Business Owner, Cashier, Manager, Waiter: alphabetical) and the sample tree (Dashboard, Orders, Inventory, Finance, Reports, Administration with children).",
+   "Wrappers (page 'Screens and states' unless noted): RoleDetails {screen: details} (canvas.json marks it interactive on page Prototype, but it is only a dc-import), RoleNew {openSheet: new}, RoleDelete {screen: details, openSheet: delete} (passcode sheet 'Delete the Cashier role?', 2 of 4 dots).",
+   "design/umo-canvas7/project/Permissions.dc.html: the one Permissions prototype. Props screen menu|resource|subject, openSheet none|assign. Samples: Finance expanded, resource 'Payments made' granted to Business Owner (6 scopes), Manager (4), Cashier (2); subject 'Cashier'.",
+   "Wrappers: PermResource {screen: resource}, PermSubject {screen: subject}, PermAssign {screen: resource, openSheet: assign} (Accountant picked: 'Assign Accountant').",
+   "design/umo-canvas7/project/adm.css (shared stylesheet; later rules win: '.a-shake{animation:none}' and '.a-sheet,.a-push{animation:uFade}' are static-preview overrides, not motion), Specs.dc.html (sections 'The Administration screen' row Roles, 'Roles', 'Permissions', 'Who sees what', 'Portal behaviours not copied'), Main.dc.html (hub row Permissions), Employees.dc.html (Role permissions row -> Roles.dc.html).",
+   "design/umo-live/project/admin/{Roles,Permissions,RoleDetails,PermSubject}.dc.html: identical to the canvas except 'Forgot passcode?' on the role delete sheet is a link to /auth/Unlock.dc.html. umo-live/project/staff/PermissionTypes.dc.html: Canvas 8's staff view of the subject screen; its back chevron links to /admin/PermSubject.dc.html.",
+   "design/umo-canvas8/project/PermissionTypes.dc.html (+ PermTypeNew {openSheet: new}, PermTypeDelete {openSheet: delete}) and Specs.dc.html section 'Permission types'.",
+   "design/umo-canvas0 (sheet shell, SheetPasscode), design/umo-canvas9/project/Spec.dc.html rows 'Expand and collapse' (names 'resources tree' and 'permission tree'), 'Chips, toggles and switches' (names 'permissions'), 'Inline errors', 'Saving', 'Passcode confirm'.",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 7 paragraph: Roles opens from the Employees list's Role permissions row; hub rows Business profile, Employees, Permissions, Activity logs; Canvas 8 paragraph: 'permission types (scopes) shown on Canvas 7's role-permissions screen for staff'), umo-bars-portal-api-only.md (show only what the portal shows), design/m4/DESIGN.md (owner chose PORTAL PARITY on every question; settled: drill-downs keep the tab bar, one solid field style with a #71717A border, creates the server doesn't dedupe are never retried).",
+   "design/m7/canvas-employees.json (Routes.adminRoles = '/admin/employees/roles', AdminGates on '/administration/employees', open question 3 on 'Forgot passcode?') and design/m7/canvas-hub-business-activity.json (Routes '/admin/permissions', hub row gates, string key adminPermissions).",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/administration/employees/roles/page.tsx, app/(dashboard)/administration/employees/roles/details/[roleId]/page.tsx, components/forms/AddRoleForm.tsx, app/(dashboard)/administration/permissions/page.tsx, components/ui-element/PermissionPage.tsx, components/ui-element/NestedMenuRenderer.tsx, components/table/data-table.tsx (no page/size/search unless enablePagination/enableSearch), components/global/Authorizer.tsx, provider/permission.provider.tsx, proxy.ts (READ gate on every route), lib/permissions/{path-translations,policy-type,resolve-permission-path}.ts, app/dictionaries/en.json.",
+   "umo-pos-administration origin/main e2f724e: UserIntegrationController GET /user/role, UserIntegrationService.getRoles (Sort.by name, ROLES_TO_REMOVE filter for non super admins), common/authentication/Role (read-only view of authentication.role), ApiResponse {message, data, count, pagination, metadata}.",
+   "MANERA-CONNECT/authentication-service main (gh api): role/RoleController (/role POST, GET, GET /{id}, PUT /{id}, DELETE /{id}), role/Role (name VARCHAR 45 unique, description VARCHAR 255), V1 migration (role_user FK to role without cascade), common/exception/GlobalExceptionHandler (every unknown exception -> 500 with ex.getMessage()).",
+   "MANERA-CONNECT/authorization-service main (gh api; it serves /access/**, not the authentication service): resource/ResourceController + ResourceService (GET /resource tree of the WHOLE catalog with the caller's grantedScopes, GET /resource/role/{roleId} tree of role-policy resources with the role's grantedScopes, names translated from Accept-Language), permission/PermissionController + PermissionService + dto/{PermissionRequest,PermissionResponse}, scope/ScopeController + ScopeService + Scope, common/authentication/SubjectDirectory, lookup/entity/PolicyType ('role' | 'user'), V1 migration (scopes seeded CREATE 'Create a record', READ 'Read a record', UPDATE 'Edit a record', DELETE 'Delete a record'; permission UNIQUE (resource, scope, policy type, subject); resource types MENU, BUTTON, LINK, ... CARD).",
+   "umo-bars-portal feature/admin = main d629f22 (M0-M4): lib/core/permissions/{menu_resource,permissions_requests,permissions_providers,gates}.dart (Scope constants incl. ADD_PERMISSION, REMOVE_PERMISSION; GetMenuRequest uses /access/resource/type/MENU), lib/core/widgets/{rows,expandable_row,chips,umo_sheet,picker_sheet,umo_button,top_bar,scaffolds,state_views,toast}.dart, controls/switch_row.dart, fields/{big_input_field,text_area}.dart, passcode/passcode_sheet.dart, lib/features/clients/presentation/{delete_client,client_form_sheet}.dart (passcode delete and sheet form patterns), lib/features/inventory/purchases/presentation/purchase_actions.dart (grey actions sheet), lib/core/router/app_router.dart, lib/core/l10n/arb/app_en.arb."
+  ],
+  "rule": "Where the canvas, Specs and portal disagree, the LATEST statement wins (decisions memory after 29/11, then the approved boards, then the Specs board, then the portal). Each departure is listed in conflictsResolved. Anything not drawn and not in the portal is marked Inferred."
+ },
+ "obsolete": [
+  {
+   "item": "Boards drawing no tab bar on Roles, role details and Permissions, and toasts at bottom 34.",
+   "reason": "Drill-downs keep the tab bar with Admin selected (M3 owner decision 4, M4 settled rule). Toasts use showUmoToast(aboveTabBar: true) (the .toast.tab class, bottom 104)."
+  },
+  {
+   "item": "Role details, the resource screen and the subject screen drawn as in-board overlays (.a-push regions with z-index 4/5).",
+   "reason": "In the app they are real pushed routes in the Admin branch (edge swipe back, tab bar kept). The overlay is only how a single board shows a push."
+  },
+  {
+   "item": "Specs 'Who sees what': 'READ on … /administration/roles …'.",
+   "reason": "Wrong alias. The portal's path-translations map /administration/employees/roles and /roles/details/:id to '/administration/employees'; the role list's Authorizer and its add/edit/delete buttons check scopes on that alias. Gate Roles on '/administration/employees' (same as canvas-employees.json)."
+  },
+  {
+   "item": "Permissions board back link 'Back to Administration' -> Main.dc.html as the ONLY way back.",
+   "reason": "Kept for the hub entry, but Permissions is also opened from a role's 'Change permissions' row; the back label then names the role (backTo). See routesAndGates."
+  },
+  {
+   "item": "Sample scope descriptions on the subject screen ('Open the page and see its data', 'Add new records', 'Delete records, with the passcode', 'Export the list as PDF, Excel or CSV', 'See who changed a record and when').",
+   "reason": "Invented sample copy. The real line is scope.description from GET /access/scope/resource/{id} (seeded 'Read a record', 'Create a record', 'Edit a record', 'Delete a record'; later scopes carry whatever staff typed, or nothing). Portal parity: show the API text, or no second line when it is empty."
+  },
+  {
+   "item": "Sample menu list on Permissions (6 roots, Administration with only 4 children) and the 6-item sample tree on role details.",
+   "reason": "Samples. The app draws exactly what GET /access/resource (Permissions) and GET /access/resource/role/{id} (role details) return, in their order."
+  },
+  {
+   "item": "Sample assign list (Business Owner, Manager, Cashier, Waiter, Accountant) built from a fixed ROLES array.",
+   "reason": "The portal lists GET /auth/role (every role) minus the subjects already on the resource. See openQuestions 2 about hidden roles."
+  },
+  {
+   "item": "Board toast 'Opens Forgot passcode.' on the role delete sheet.",
+   "reason": "Live opens Canvas 1 Unlock; the shipped M3/M4 passcode sheets pass no onForgot. Follow canvas-employees.json open question 3 so every passcode confirm looks the same."
+  }
+ ],
+ "liveVsCanvas": {
+  "summary": "design/umo-live/project/admin/Roles.dc.html differs from the canvas only on line 95 ('Forgot passcode?' is <a href='/auth/Unlock.dc.html'> instead of a toast button). admin/Permissions.dc.html is identical. Live keeps RoleDetails and PermSubject wrappers (same props) and adds staff/PermissionTypes.dc.html (Canvas 8) whose back chevron links to /admin/PermSubject.dc.html.",
+  "navigation": [
+   "Admin hub (Live admin/Main renderVals R): Permissions row (admin_panel_settings) -> Permissions.dc.html. No Roles row.",
+   "Employees: 'Role permissions' row -> Roles.dc.html.",
+   "Roles: back 'Back to Employees' -> Employees.dc.html; row -> details (in board); details back 'Back to Role permissions' -> list; More actions › 'Change permissions' -> Permissions.dc.html.",
+   "Permissions: back 'Back to Administration' -> Main.dc.html; menu row / 'All of …' / child row -> resource (in board); resource back 'Back to Permissions'; role row -> subject (in board); subject back 'Back to {resource}'.",
+   "Staff (Canvas 8 PermissionTypes) is the same subject screen with the extra 'Only on {resource}' section; it returns to PermSubject."
+  ]
+ },
+ "portalVsCanvas": [
+  {
+   "topic": "Role list layout",
+   "canvas": "One card of two-line rows: name (17/22 500) and the full description (15/20 #52525B, wraps), chevron; tap opens the role details. '+' New role in the top bar. Count line '5 roles' under the card.",
+   "portal": "DataTable 'Role Permissions' (no paging, no search): Name, Description (cut at 200 characters), then per row a pencil (update), a trash (delete) and a '{name} Permissions' button that opens the details page. 'New Role' add button (create).",
+   "proposal": "Canvas (approved). Description shown in full (DB max 255; names and text are never cut in the app). Edit and Delete move into the details' More actions sheet, as drawn."
+  },
+  {
+   "topic": "Role list order and source",
+   "canvas": "Alphabetical sample.",
+   "portal": "GET /administration/user/role: authentication.role sorted by name; non super admins never see the roles in ROLES_TO_REMOVE.",
+   "proposal": "Same call, API order. Count = data length (the response also carries count; the list is not paged)."
+  },
+  {
+   "topic": "List refresh after a change",
+   "canvas": "The list updates after add, edit and delete.",
+   "portal": "Mutations revalidate '/auth/role', not '/administration/user/role', so the table keeps stale rows until reload (Specs 'Portal behaviours not copied').",
+   "proposal": "Canvas/Specs: reload the list after every create, update and delete."
+  },
+  {
+   "topic": "Role details",
+   "canvas": "Large title = role name with its description under it; one card per top-level menu: check_circle (green #15803D) or cancel (grey #A1A1AA) for READ, name, other scopes as grey chips ('Create', 'Update'); children indented in the same card. View only. ⋯ More actions.",
+   "portal": "Breadcrumb + title '{name} Permissions' (GET /auth/role/{id}); DataTable on GET /access/resource/role/{id}: check (green) / close (red) circle, iconify icon, name, other scopes as blue badges in raw form ('CREATE'); a 'Child Menu' column renders children recursively with '├─' indents. No actions.",
+   "proposal": "Canvas. Data from GET /access/resource/role/{id}; header from the row passed in (GET /auth/role/{id} only on a deep link). Chip text in sentence case from the code (CREATE -> 'Create', VIEW_ACTIVITY_LOGS -> 'View activity logs'), as the board's title() helper. No resource icons (the board draws none)."
+  },
+  {
+   "topic": "Role form",
+   "canvas": "Bottom sheet 'New role' / 'Update role': Role name field, Description text area, both required ('Role name is required.', 'Description is required.' after the first try); button 'Add role' / 'Update role'; toast 'Role added successfully.' / 'Role updated successfully.'.",
+   "portal": "Modal 'Add New Role' / 'Update Role' with the subtitle 'Fill the form below to add a new role.' / 'Update the details of the role.'; same two fields and messages (zod min 1, no trim); button 'Add Role' / 'Update Role' ('Loading' while busy); edit refetches GET /auth/role/{id}; toasts end with '!'; server errors shown as raw text under the form.",
+   "proposal": "Canvas (no subtitle, sentence-case labels, toasts end with '.'). Values trimmed before the check and the send (the board checks trim()). Edit seeds from the role already on screen (same fields)."
+  },
+  {
+   "topic": "Role delete",
+   "canvas": "From More actions: passcode sheet 'Delete the {name} role?' / 'Enter your passcode.'; Cancel returns to the actions sheet; success closes the details, the row leaves, toast 'Role deleted successfully.'.",
+   "portal": "Trash button -> the shared password modal -> DELETE /auth/role/{id}; toast 'Role deleted successfully' or the raw error message.",
+   "proposal": "Canvas, with verifyPasscodeThen (M3 delete_client pattern)."
+  },
+  {
+   "topic": "Permissions layout",
+   "canvas": "Phone drill-down: Menu structure card -> resource screen ('Roles' card with 'N permissions' per role, Assign role button) -> subject screen (each scope with its description and a switch).",
+   "portal": "Three panels side by side (one at a time on a phone): Menu structure accordion, Roles (or Users) with 'N Permissions' badges and an 'Assign role to menu' select + plus button, then Permissions checkboxes with the scope name in Title Case and its description. The first menu is preselected.",
+   "proposal": "Canvas. Same calls; nothing preselected (the phone starts on the menu)."
+  },
+  {
+   "topic": "Parent menus",
+   "canvas": "A parent row only expands (expand_more turns 180°); the first row inside, 'All of {name}' in blue, opens the parent resource itself; then its children.",
+   "portal": "Clicking a parent's name selects the parent; a separate chevron toggles the accordion. Leaf rows also show the alias under the name (e.g. '/finance/payments-made').",
+   "proposal": "Canvas. No alias line (the board has none)."
+  },
+  {
+   "topic": "Scope names",
+   "canvas": "Sentence case from the code: 'Read', 'View activity logs' (title(): first word capitalised).",
+   "portal": "Title Case Each Word ('View Activity Logs').",
+   "proposal": "Canvas (approved display rule; same text otherwise)."
+  },
+  {
+   "topic": "Switch behaviour",
+   "canvas": "Flips at once and shows the toast.",
+   "portal": "Checkbox disabled with a spinner while POST/DELETE runs, flipped after success, then the resource's permissions are refetched; error toast with the server message or 'Failed to update permission'.",
+   "proposal": "Flip at once, keep the switch inactive while the call runs, then refetch; on failure flip back and toast (Inferred blend: the board's immediacy plus the portal's single call at a time)."
+  },
+  {
+   "topic": "Assign",
+   "canvas": "'Assign role' button -> sheet 'Assign role to {resource}' listing roles not yet assigned as radio rows, CTA 'Pick a role' (off) then 'Assign {role}'; empty 'All roles have been assigned.'; toast 'Role assigned to menu successfully.'.",
+   "portal": "'Assign Role to Menu' select of GET /auth/role minus assigned subjects + plus button; grants the first scope whose name contains 'read' (else the first scope); 'All Roles have been assigned' when none left; toasts 'Role assigned to menu successfully' / 'Failed to assign to menu' / 'No scopes available for this resource'.",
+   "proposal": "Canvas layout, portal rules (subject source, default scope, messages)."
+  },
+  {
+   "topic": "User-policy resources",
+   "canvas": "Not drawn (only roles). Specs: 'each role or user with “4 permissions”'.",
+   "portal": "When the resource's policy type is 'user': the middle panel is 'Users' (person icon, name + username), the select lists GET /administration/user?size=1000000 as 'Full name (username)', toast 'User assigned to menu successfully'.",
+   "proposal": "Inferred: same screens with 'Users' / 'Assign user' / 'Pick a person' wording and the person icon; the assign list uses the searchable picker (could be long). See openQuestions 4."
+  },
+  {
+   "topic": "Creating and removing scopes (permission types)",
+   "canvas": "Not on Canvas 7 (Specs: 'Staff only … go to Canvas 8').",
+   "portal": "Second tab under the assign box (needs ADD_PERMISSION): 'Create new scope' input (name upper-cased, spaces -> _) + chips of the resource's scopes, resource-specific ones with a delete icon (REMOVE_PERMISSION), deleted on the first tap.",
+   "proposal": "M8 (Canvas 8 PermissionTypes): an 'Only on {resource}' section under the switches. M7 leaves a slot for it. See canvas8PermissionTypes."
+  },
+  {
+   "topic": "Who may switch and assign",
+   "canvas": "Specs 'Who sees what': UPDATE for '… switching scopes'.",
+   "portal": "No gate at all: anyone who can open /administration/permissions (READ) can tick, untick and assign. The authorization service checks nothing either.",
+   "proposal": "Open question 1. Recommendation: the approved Specs (UPDATE on '/administration/permissions')."
+  }
+ ],
+ "dataContract": {
+  "envelope": "Every response: {message, data, count?, pagination?, metadata?}. Lists here are NOT paged by the app (decodeList on data). Errors: {status, error, message}. Both services turn unknown exceptions into 500 with the raw exception text (SQL included), so never show a 5xx message verbatim (Inferred; the portal does).",
+  "roles": {
+   "list": "GET /administration/user/role -> data [{id (uuid), name, description (nullable)}], count. Sorted by name. Non super admins never get the roles named in ROLES_TO_REMOVE (env). Not paged, no search, no dates. Roles are global: every business sees and edits the same roles.",
+   "one": "GET /auth/role/{id} -> data {id, name, description}. 404 'Role with id … not found'. Only for a deep link to role details without the row.",
+   "create": "POST /auth/role {name, description} -> data Role. No server validation: a null name or a duplicate name (uk_role_name) or a name over 45 characters ends in a 500 with SQL text. Not deduped: never retried automatically.",
+   "update": "PUT /auth/role/{id} {name, description} -> data Role. Same failures; 404 when gone.",
+   "delete": "DELETE /auth/role/{id} -> {message 'Role deleted successfully'}. Hard delete. Fails with a 500 (FK fk_role_user_role) while any user still has the role. When it succeeds, the role's permission rows in the authorization service stay behind (no FK across services); see openQuestions 5.",
+   "permissionsTree": "GET /access/resource/role/{roleId} (Accept-Language) -> data [Resource] roots: only resources whose policy type is 'role', sorted by ordering at every level, each {id, name (translated), alias, description, iconUri, ordering, type {id, name}, policyType {id: 'role', name}, grantedScopes [scope names the ROLE holds, e.g. 'READ','CREATE'], children [same]}. A child whose parent is not role-guarded becomes a root. 404 'Role with id … doesn't exist' when the role is gone. Up to 10 levels deep."
+  },
+  "permissions": {
+   "menu": "GET /access/resource (Accept-Language; no page/size -> everything) -> data [Resource] roots, same shape as above but grantedScopes are the CALLER's, and policyType may be 'role' or 'user'. It is the WHOLE catalog of every resource type (MENU, BUTTON, LABEL…) and every menu, staff ones included, whatever the caller may open. Sorted by ordering (the portal sorts again; harmless).",
+   "subjects": "GET /access/resource/{resourceId}/permission -> data [{policyTypeId 'role'|'user', subjectId, subjectName (role name | user fullName), subjectDetail (role description | user email), scopes [{permissionId, scope {id, name, description, resource (object or null)}}]}], count. One entry per subject that holds at least one scope. 404 when the resource is gone, and also 404 'Role with id … doesn't exist' when any granted role was deleted (the whole call fails).",
+   "scopes": "GET /access/scope/resource/{resourceId} -> data [Scope {id, name (e.g. 'READ', 'VIEW_ACTIVITY_LOGS', max 45), description (nullable, max 255), resource (null = global, else this resource)}], count. No ORDER BY: keep API order. Global scopes come with the resource's own.",
+   "grant": "POST /access/resource/{resourceId}/permission body [{subjectId, scopeId}] (a LIST) -> {message 'Permissions granted successfully'}. Duplicates are skipped silently (safe to retry). 404 when the subject or scope doesn't exist.",
+   "revoke": "DELETE /access/resource/{resourceId}/permission/{permissionId} -> {message 'Permission revoked successfully'}. 404 'Permission with id … doesn't exist on resource …' when already gone.",
+   "assignSources": "Role policy: GET /auth/role -> data [Role] (every role, unsorted, NOT filtered by ROLES_TO_REMOVE). User policy (Inferred): GET /administration/user?page=1&size=1000000 as the portal (employees of the viewer's businesses).",
+   "defaultScopeOnAssign": "The first scope whose name contains 'read' (case-insensitive), else the first scope; none -> nothing is sent and the sheet says so.",
+   "authorization": "The authorization service checks no caller scope on grant, revoke or the catalog; the auth service checks none on role CRUD. Hiding the actions is the only guard (as the portal)."
+  },
+  "models": [
+   "Role {id, name, description?} (share with the Employees unit, which reads the same list for its role chips).",
+   "RoleMenuNode {id, name, readable (grantedScopes has READ), otherScopes [codes except READ, API order], children [RoleMenuNode]}.",
+   "PermissionResource {id, name, alias, iconUri?, policy (role|user|unknown from policyType.id/name containing ROLE / USER, as the portal's policy-type.ts), children [PermissionResource]}.",
+   "ResourceSubject {subjectId, name (subjectName), detail (subjectDetail), grants [{permissionId, scopeId, scopeName}]} with count = grants.length.",
+   "PermissionScope {id, code (name), description?, resourceOnly (resource != null)}.",
+   "scopeLabel(code): lower-case, '_' -> ' ', first letter upper ('VIEW_ACTIVITY_LOGS' -> 'View activity logs'). Used for chips and switch titles."
+  ],
+  "requests": [
+   "GetRolesRequest GET /administration/user/role (reuse if the Employees unit already adds it).",
+   "GetRoleRequest GET /auth/role/{id}; CreateRoleRequest POST /auth/role; UpdateRoleRequest PUT /auth/role/{id}; DeleteRoleRequest DELETE /auth/role/{id}.",
+   "GetRolePermissionTreeRequest GET /access/resource/role/{id}.",
+   "GetPermissionResourcesRequest GET /access/resource.",
+   "GetResourceSubjectsRequest GET /access/resource/{id}/permission; GetResourceScopesRequest GET /access/scope/resource/{id}.",
+   "GrantPermissionsRequest POST /access/resource/{id}/permission [{subjectId, scopeId}]; RevokePermissionRequest DELETE /access/resource/{id}/permission/{permissionId}.",
+   "GetAllRolesRequest GET /auth/role (assign sheet, role policy)."
+  ],
+  "language": "Resource names come translated from the Accept-Language header the API core already sends; role and scope names are not translated."
+ },
+ "routesAndGates": {
+  "routes": [
+   "Routes.adminRoles = '/admin/employees/roles' (Admin branch, pushed, tab bar kept; owned here, pushed by the Employees list's Role permissions row).",
+   "Inferred: Routes.adminRole(id) = '/admin/employees/roles/{id}' with the Role as `extra`; without extra (deep link, restore) the header loads from GET /auth/role/{id} while the tree loads.",
+   "Routes.adminPermissions = '/admin/permissions' (Admin branch; the hub row's route, from canvas-hub-business-activity.json).",
+   "Inferred: Routes.adminPermissionResource(id) = '/admin/permissions/{resourceId}' with the PermissionResource as `extra`; Routes.adminPermissionSubject(resourceId, subjectId) = '/admin/permissions/{resourceId}/{subjectId}' with the subject (and resource) as `extra`. Without extra they pop back to /admin/permissions (names can't be rebuilt cheaply).",
+   "'Change permissions' on a role: context.push(Routes.adminPermissions) on top of the role details, so back returns to the role (label backTo(role name)). From the hub the label is 'Back to Administration'.",
+   "Sheets (actions, role form, passcode, assign) are never routes."
+  ],
+  "gates": [
+   "AdminGates (core/permissions/gates.dart, from canvas-employees.json) gains: roles = employees READ ('/administration/employees'), roleCreate = CREATE, roleUpdate = UPDATE, roleDelete = DELETE on the same alias (the portal checks the employees scopes on the roles pages). CreateGates newRole = (read: roles, create: roleCreate).",
+   "Role permissions row (Employees) and the roles routes: READ on '/administration/employees' (allowsProvider); without it the router sends /admin/employees/** to /admin (adminRedirect).",
+   "'+' New role: allowsCreateProvider(newRole) == true. Edit role row: roleUpdate. Delete role link: roleDelete. Change permissions row: READ on '/administration/permissions' (Inferred: the target screen needs it). The ⋯ button shows only when at least one of the three rows would. Hidden while null (fail closed), never dimmed.",
+   "Permissions routes: READ on '/administration/permissions' (hub row from the MENU tree; route from allowsProvider; redirect to /admin without it).",
+   "Assign role/user button and the scope switches: AdminGates.permissionsUpdate = UPDATE on '/administration/permissions' per the approved Specs (portal: no gate). Without it (Inferred): no Assign button, and each switch is replaced by the read-only glyph the role details use (check_circle #15803D / cancel #A1A1AA) with the same screen-reader text 'On' / 'Off'. See openQuestions 1.",
+   "Canvas 8 'Only on {resource}' section: ADD_PERMISSION (New permission type) and REMOVE_PERMISSION (remove) on '/administration/permissions' (Scope.addPermission / Scope.removePermission already exist). M8 builds it."
+  ],
+  "afterChanges": [
+   "Any role create/update/delete: invalidate the roles list (and the Employees role chips source if shared).",
+   "Any grant/revoke/assign: refetch the resource's subjects; mark a permissionsChanged signal so a role details screen under the stack reloads its tree when it shows again; invalidate routeScopesProvider and menuTreeProvider for the current owner (Inferred: the viewer may have changed their own role; the portal re-reads scopes on every navigation). If the viewer loses READ on '/administration/permissions', the redirect sends them to /admin as for any route."
+  ]
+ },
+ "entryPoints": [
+  "Employees list 'Role permissions' row (shield_person tile, owned by canvas-employees.json) -> context.push(Routes.adminRoles).",
+  "Admin hub row 'Permissions' (admin_panel_settings, owned by the hub spec) -> context.push(Routes.adminPermissions).",
+  "Role details › More actions › 'Change permissions' -> context.push(Routes.adminPermissions).",
+  "Not entry points: no hub row or quick action for Roles (decisions 29/11: New role cut from quick actions; Roles opens only from Employees)."
+ ],
+ "sharedTokens": {
+  "page": "#EEF1F9 with .shape1/.shape2 (UmoPage), content under the top bar with the .edge mask (transparent 40 -> opaque 112). Scroll padding 114 16 48 16, column gap 14; with the tab bar PushedScaffold's bottom room (124) + .botfade.",
+  "topBar": ".pushbar (top 54, h 56, padding 0 8): left .navback = UmoBackButton (44 frosted circle, chevron_left 30, 48 target); right .tbtn = UmoCircleButton.compact (44 white circle, shadow 0 3 10 rgba(16,24,40,.12), glyph 22 #09090B).",
+  "largeTitle": ".bigtitle 34/41 700, -0.022em, padding 0 4; on role details and the subject screen the title is followed (gap 4) by a 15/20 #52525B line (description / resource name). Titles wrap; never truncated.",
+  "sectionHeader": ".sech.caps: padding 0 4, min 22, 12/18 600 #52525B, uppercase, 0.06em ('MENU STRUCTURE', 'ROLES'); source text mixed case for screen readers (as Home).",
+  "card": ".card white, radius 20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07) (UmoCard), clip.",
+  "rows": ".orow: padding 12 10 12 16, gap 10, pressed #F4F4F5; .ogrid column gap 3; .ot 17/22 500 #09090B; .om 15/20 #52525B; .chev chevron_right 20 #A1A1AA. .row: min 60, padding 10 10 10 16, gap 12, 17/22. Separators: 1 px #E4E4E7 drawn full width (border-top of every row but the first). The board's .ot/.om nowrap+ellipsis is overridden by the product rule: names and descriptions wrap.",
+  "menuTile": ".mtile 36 x 36, radius 10, glyph 20: menus #F4F4F5 / #3F3F46 (RowIcon.tile); subjects #EFF6FF / #1D4ED8 with shield_person.",
+  "treeRow": ".tr: flex, align top, gap 10, padding 12 16; status glyph filled 22 (top level) / 20 (children); name 17/22 (#09090B, or #71717A when it can't open; 600 on top-level rows); children padding-left 28.",
+  "scopeChip": ".sc: h 22, radius 11, padding 0 8, 12/22 600, #F4F4F5 / #3F3F46, nowrap; chips wrap in a row with gap 6 (StatusChip tone neutral #F4F4F5/#3F3F46, the Canvas 4 'Not for sale' tone).",
+  "scopeRow": ".scrow: min 64, padding 12 12 12 16, gap 12; title 17/22 #09090B; description 13/18 #52525B (gap 2); .tgl 51 x 31 switch (#E4E4E7 off, #2563EB on, knob 27 white sliding 20 in 200 ms).",
+  "sheets": ".sheet white, radius 28 28 0 0, max height 100% - 64, shadow 0 -8 32 rgba(9,9,11,.10); .grey variant #EEF1F9 (actions). .grab 20 high with a 36 x 5 #D4D4D8 bar; .shead min 52, padding 0 8 0 20, title 20/25 600; .xbtn 48 target with a 32 #E4E4E7 circle and close 20. .sbody padding 4 16 8 16; .sfoot padding 12 16 34 16. Sheets hug their content. Scrim rgba(9,9,11,.4).",
+  "buttons": ".btn h 56, radius 16, 17/600, icon 22 gap 8: .pri #2563EB/white; .sec white/#1D4ED8 with a 1 px #E4E4E7 inner ring; .off #E4E4E7/#52525B (disabled look). .dlink h 48, #B91C1C 17/500, delete 22 (UmoDestructiveLink).",
+  "fields": ".fld (BigInputField solid): min 56, radius 16, white, 1 px border — use the M4-settled #71717A, not the board's #A1A1AA; focus 2 px #2563EB; error 2 px #B91C1C with a red label; floating label 17/22 #52525B -> 12/16 600 at top 8; value 17/24 500. .area (UmoTextArea): min 88, radius 16, padding 12 16, label 13/18 600 #52525B inside on top, textarea 17/24, 3 rows; same border rules (board uses box-shadow inset 2px #B91C1C on error). .help.err 13/18 500 #B91C1C with error 16, padding 0 4, 6 pt under the field (InlineError).",
+  "passcode": "Passcode sheet (showPasscodeSheet): title 22/28 700 centred, subtitle 15/20 #52525B, 4 dots 14 (filled #09090B / ring #A1A1AA), error line 15/20 #B91C1C (aria-live), keypad 76 keys #F4F4F5 28/600 in 3 columns gap 12 x 28, backspace; 'Forgot passcode?' 17/500 and 'Cancel' 17/600 #2563EB, 48 high.",
+  "toast": ".toast: #09090B, radius 16, min 52, padding 12 16, check_circle filled 22 #4ADE80, 15/20 500 white; 2.6-2.8 s. In the app above the tab bar."
+ },
+ "screens": [
+  {
+   "name": "Role permissions (role list)",
+   "boards": "Roles.dc.html (screen list, openSheet none); Live admin/Roles.",
+   "purpose": "Every role the viewer may give, with its description; the way to each role's permissions and to New role. A drill-down under Employees in the Admin tab.",
+   "layout": [
+    "PushedScaffold.slivers(title 'Role permissions', tabBar: true, collapsingTitle: true, onRefresh).",
+    "Top bar: left UmoBackButton, label 'Back to Employees' (backTo); right UmoCircleButton.compact add 22, label 'New role' (only with newRole).",
+    "1. Large title 'Role permissions'.",
+    "2. 14 pt below: one card, one row per role (DividedRows): .orow with .ogrid — name 17/22 500 #09090B (wraps), description 15/20 #52525B (wraps fully; white-space normal on the board) — and chevron_right 20 #A1A1AA. Row is one button: semantic label '{name}, {description}. Permissions' (board aria). A role without a description shows only its name (Inferred).",
+    "3. Under the card: count line, centred, 13/18 #71717A tabular, padding 2 0 8: '1 role' / '{n} roles' from the number of rows."
+   ],
+   "bindings": {
+    "rows": "GET /administration/user/role data, API order (by name)",
+    "tap": "push Routes.adminRole(id) with the Role",
+    "plus": "opens the role form sheet in New mode",
+    "count": "rows.length (plural)"
+   },
+   "states": [
+    "Loading (first load): ListSkeleton of 5 two-line rows inside the card (hint-placeholder-count 5); count hidden.",
+    "Refreshing (pull, or after a change): rows stay; they update in place (rows in/out 200 ms).",
+    "Error: ErrorStateView 'Couldn’t load roles' (Inferred) + Try again; offline: StateCard offline (noConnectionTitle) + Try again. Nothing cached.",
+    "Empty (no roles returned): StateCard 'No roles yet' (Inferred; not drawn). The + stays when allowed.",
+    "Owner change (sign-in, business switch): reload (gates may change; the role list itself is global)."
+   ],
+   "a11y": "Large title is a header; rows are buttons with the label above; + reads 'New role'. At the largest text sizes rows grow; nothing is cut. 48 pt targets."
+  },
+  {
+   "name": "Role details (permissions tree)",
+   "boards": "Roles.dc.html screen details (RoleDetails wrapper); Live admin/RoleDetails.",
+   "purpose": "What one role can open and do, per menu: view only, as the portal. Changes are made in Permissions.",
+   "layout": [
+    "PushedScaffold.slivers(title: role name, tabBar: true, collapsingTitle: true, onRefresh). Top bar: left back 'Back to Role permissions'; right UmoCircleButton.compact more_horiz 22, label 'More actions' (moreActionsA11y), only when the actions sheet would have a row.",
+    "1. Header (padding 0 4, gap 4): role name 34/41 700 -0.022em (wraps); description 15/20 #52525B (omitted when empty).",
+    "2. One card per root of the tree (14 pt apart), each a section labelled with the menu name:",
+    "   - Top row (.tr, padding 12 16, gap 10, align top): filled glyph 22 — check_circle #15803D when grantedScopes has READ, else cancel #A1A1AA; then a column (gap 6): name 17/22 600 (#09090B, or #71717A without READ) and, when the node has other scopes, a wrap of chips (gap 6) with each scope except READ in sentence case ('Create', 'Update', 'Export', 'View activity logs'), API order.",
+    "   - Each child (and deeper descendant, Inferred) as its own row in the same card: border-top 1 px #E4E4E7, padding-left 28 (+12 per further level, Inferred), glyph 20, name 17/22 400, chips the same.",
+    "3. No buttons in the content; no switches (view only)."
+   ],
+   "bindings": {
+    "header": "Role from the route extra (or GET /auth/role/{id})",
+    "tree": "GET /access/resource/role/{id} data, API order (ordering)",
+    "check": "grantedScopes contains 'READ'",
+    "chips": "grantedScopes minus 'READ' -> scopeLabel"
+   },
+   "states": [
+    "Loading: 4 skeleton cards (top row + 2 child rows) under the header; the header shows at once from the row.",
+    "Error / offline: ErrorStateView / StateCard offline with Try again under the header.",
+    "Role gone (404 'Role with id … doesn't exist', deleted elsewhere): StateCard 'This role no longer exists' (Inferred) and the list reloads when you go back.",
+    "Empty tree (no role-guarded menus): StateCard 'No menus to show' (Inferred; unlikely).",
+    "Reloads by itself when it shows again after a permission change (permissionsChanged) and after Edit role (header from the saved role)."
+   ],
+   "a11y": "Each row is one element: '{name}, can open' or '{name}, can’t open', then ', also {scope labels joined by commas}' when chips exist (Inferred wording from the board's sr-only 'Can open' / 'Can’t open'; the board gives it to top rows only — give it to every row). Glyphs are decorative. Chips wrap at large sizes."
+  },
+  {
+   "name": "More actions sheet (role)",
+   "boards": "Roles.dc.html openSheet actions.",
+   "purpose": "The role's actions, as the portal's pencil and trash plus a way to Permissions.",
+   "layout": [
+    "Grey sheet (showUmoSheet grey, #EEF1F9), grabber, header: title = role name (20/25 600; wraps, never cut) + X 'Close'.",
+    "Body (padding 0 16): one white card: 'Edit role' row (.row, leading edit 22 #52525B, chevron) and 'Change permissions' row (admin_panel_settings 22 #52525B, chevron), separated by 1 px #E4E4E7.",
+    "Footer (padding 8 16 34 16): UmoDestructiveLink 'Delete role' (delete 22, #B91C1C), full width."
+   ],
+   "bindings": {
+    "Edit role": "roleUpdate -> this sheet closes, then the role form opens in Update mode (runSheetFlow, one sheet at a time)",
+    "Change permissions": "READ on '/administration/permissions' -> sheet closes, push Routes.adminPermissions",
+    "Delete role": "roleDelete -> this sheet closes, the passcode sheet opens"
+   },
+   "states": [
+    "Rows the viewer may not use are left out; the card disappears when both rows are out; the ⋯ button is hidden when nothing is left."
+   ],
+   "a11y": "Rows are buttons; the delete link reads 'Delete role'. Swipe down, scrim or X closes."
+  },
+  {
+   "name": "New role / Update role sheet",
+   "boards": "Roles.dc.html openSheet new (RoleNew wrapper: empty form) and edit (filled 'Cashier' / 'Takes payments at the bar and closes tabs').",
+   "purpose": "Create a role or change its name and description.",
+   "layout": [
+    "White sheet (showUmoSheet), grabber, header title 'New role' / 'Update role' + X 'Close'.",
+    "Body (.sbody, gap 14): 1. BigInputField solid, label 'Role name', placeholder 'Enter role name' (only while focused), words capitalisation, keyboard action next (moves to Description); InlineError 'Role name is required.' 6 pt under it.",
+    "2. UmoTextArea: label 'Description' (13/18 600 #52525B inside, on top), 3 rows, placeholder 'Enter role description', sentence capitalisation; InlineError 'Description is required.'.",
+    "Footer: UmoButton primary full width 'Add role' / 'Update role'; spinner in place while saving (the label fades, 150 ms); the sheet can't be dismissed while saving."
+   ],
+   "validation": [
+    "Checked on Save only, then live (after the first try an error clears as soon as its field has text) — the board's 'tried' flag.",
+    "Both trimmed; empty -> its error; nothing is sent. Focus moves to the first field in error.",
+    "Inferred limits from the auth service DB: name max 45 characters, description max 255 (maxLength on the fields, so the server never answers with SQL text)."
+   ],
+   "save": [
+    "New: POST /auth/role {name, description} (trimmed). Update: PUT /auth/role/{id} {name, description}.",
+    "Success: the sheet closes, toast 'Role added successfully.' / 'Role updated successfully.', the list reloads; after an update the details header shows the saved name and description.",
+    "Offline: the sheet stays with everything typed; error line 'No internet connection. Nothing was saved.' (formOfflineNotSaved) above the button.",
+    "500 whose message mentions uk_role_name (duplicate name): InlineError under Role name 'A role with this name already exists.' (Inferred; the portal shows the raw text). Other failures: 'Couldn’t save. Check the entries and try again.' (formCouldntSave). 404 on update: 'This role no longer exists' (Inferred) and the list reloads.",
+    "Never retried automatically (create isn't deduped)."
+   ],
+   "dismiss": "With nothing changed, X / swipe / scrim close at once. With changes, showUmoDiscardPrompt first (Inferred; as the M3 client and M4 supplier form sheets). Closing an edit returns to the details, not to the actions sheet (board closeSheet).",
+   "a11y": "Field labels are the field names; errors announced when they appear. Keyboard rises with the sheet; the button stays above it."
+  },
+  {
+   "name": "Delete role passcode sheet",
+   "boards": "Roles.dc.html openSheet delete (RoleDelete wrapper: 'Delete the Cashier role?', 2 of 4 dots); Live 'Forgot passcode?' -> Unlock.",
+   "purpose": "Confirm a hard delete with the passcode (the portal's password modal).",
+   "layout": [
+    "showPasscodeSheet(title 'Delete the {name} role?', subtitle 'Enter your passcode.'), keypad, 'Forgot passcode?' + 'Cancel'."
+   ],
+   "flow": [
+    "verifyPasscodeThen(busyLabel 'Deleting') -> DELETE /auth/role/{id}.",
+    "Accepted: the sheet closes, the role details pop, the row leaves the list (fade + collapse 250 ms), count updates, toast 'Role deleted successfully.' above the tab bar.",
+    "Wrong passcode: dots clear, shake (none with Reduce Motion), 'Wrong passcode. Please try again.'.",
+    "Cancel: back to the More actions sheet (board cancelPasscode -> sheet 'actions').",
+    "Offline: error line in the sheet, nothing deleted.",
+    "Role still given to employees (500 with fk_role_user_role in the message): error line 'Employees still have this role. Change their roles first.' (Inferred; the portal shows the raw text).",
+    "404 (already deleted): close, pop the details, reload the list (as clientGone).",
+    "Forgot passcode?: as canvas-employees.json open question 3 (same choice for every passcode confirm)."
+   ],
+   "a11y": "Title read first; dots read '{n} of 4 digits entered'; error line live."
+  },
+  {
+   "name": "Permissions (menu structure)",
+   "boards": "Permissions.dc.html screen menu (Finance expanded in the sample); Live admin/Permissions.",
+   "purpose": "Pick a menu (resource) to see who holds it. Same tree as the portal's Menu Structure panel.",
+   "layout": [
+    "PushedScaffold.slivers(title 'Permissions', tabBar: true, collapsingTitle: true, onRefresh). Top bar: back only — 'Back to Administration' from the hub, 'Back to {role name}' from a role (backTo of the previous screen). No right button.",
+    "1. Large title 'Permissions'. 2. Section header 'Menu structure' (caps, margin-top 4). 3. One card:",
+    "   - Leaf root: UmoListRow min 56, leading RowIcon.tile (36, #F4F4F5, glyph 20 #3F3F46), title name 17/22 500 (wraps), chevron -> push the resource screen.",
+    "   - Root with children: ExpandableRow-like header min 56 with the same tile and name, trailing expand_more 22 #71717A that turns 180° when open; the row toggles only (aria-expanded). When open, a #FAFAFA block under it: first 'All of {name}' (17/22 500 #1D4ED8, padding-left 64, min 52, border-top #E4E4E7, chevron) -> push the resource screen for the PARENT itself; then each child (17/22 500 #09090B, padding-left 64, min 52, border-top, chevron) -> push the child's resource screen.",
+    "   - A child that has children of its own (Inferred; the board's children are leaves): it expands the same way inside the block, its rows indented 16 more, with its own 'All of {name}' row.",
+    "Rows between roots: 1 px #E4E4E7 full width."
+   ],
+   "icons": "Inferred map from the root's alias, or its first child's alias prefix when the alias is '#': /dashboard dashboard · /orders receipt_long · /inventory inventory_2 · /finance account_balance_wallet · /reports bar_chart · /administration settings (the board's six); anything else folder_open (Inferred). The API's iconUri values are iconify names the app can't draw.",
+   "bindings": {
+    "tree": "GET /access/resource data, API order",
+    "expanded": "kept on the screen while it lives; all collapsed when it opens (the board opens Finance only to show the pattern; Inferred)"
+   },
+   "states": [
+    "Loading: ListSkeleton of 6 rows with tiles in the card.",
+    "Error / offline: ErrorStateView / StateCard offline + Try again.",
+    "Empty catalog: StateCard 'No menus to show' (Inferred; can't happen in practice)."
+   ],
+   "a11y": "Parent rows read '{name}, collapsed/expanded' and toggle on double tap; 'All of Finance' reads as written; leaves are buttons. Expand/collapse 200 ms (Reduce Motion: opens without moving)."
+  },
+  {
+   "name": "Resource screen (who has a menu)",
+   "boards": "Permissions.dc.html screen resource (PermResource wrapper: 'Payments made' with Business Owner 6, Manager 4, Cashier 2).",
+   "purpose": "The roles (or users) that hold anything on this menu, with how many permissions each, and Assign.",
+   "layout": [
+    "PushedScaffold.slivers(title: resource name, tabBar: true, collapsingTitle: true, onRefresh). Back 'Back to Permissions'.",
+    "1. Large title = resource name (wraps). 2. Section header 'Roles' (caps; 'Users' for a user-policy resource, Inferred).",
+    "3. One card, one .orow per subject: tile 36 r10 #EFF6FF with shield_person 20 #1D4ED8 (person for users, Inferred); .ogrid name 17/22 500 (wraps) and '{n} permissions' / '1 permission' 15/20 #52525B tabular; chevron. Semantic label '{name}, {n} permissions' -> push the subject screen.",
+    "4. 14 pt below: UmoButton secondary full width, add 22 + 'Assign role' ('Assign user' for users, Inferred) -> Assign sheet. Only with permissionsUpdate (open question 1)."
+   ],
+   "bindings": {
+    "subjects": "GET /access/resource/{id}/permission data, API order",
+    "count": "scopes.length of each subject",
+    "scopes": "GET /access/scope/resource/{id} loaded in parallel (needed by the subject screen and the assign default)"
+   },
+   "states": [
+    "Loading: skeleton of 3 rows in the card; the Assign button waits for both calls.",
+    "No subject yet (empty data): the card is replaced by a plain line 'No roles have this menu yet.' (15/20 #52525B, padding 0 4; Inferred — the portal shows only the assign box); Assign stays.",
+    "Error (incl. the 404 caused by a deleted role, openQuestions 5) / offline: ErrorStateView / StateCard offline + Try again.",
+    "After an assign, a switch on the subject screen, or a pull: refetch; rows in/out 200 ms; a subject whose last scope was switched off disappears."
+   ],
+   "a11y": "Rows are buttons with the label above; the button reads 'Assign role'."
+  },
+  {
+   "name": "Assign role sheet",
+   "boards": "Permissions.dc.html openSheet assign (PermAssign wrapper: 'Assign role to Payments made', Accountant picked, CTA 'Assign Accountant').",
+   "purpose": "Give a role (or user) this menu: the portal grants its READ scope.",
+   "layout": [
+    "White sheet, grabber, header title 'Assign role to {resource}' (wraps; never cut) + X 'Close'.",
+    "Body (gap 0, padding-bottom 8): radio rows (role=radio, aria-checked) min 52, padding-left 4: name 17/22 500 (wraps) and a check 22 #2563EB on the picked one; 1 px #E4E4E7 between rows. A tap picks (selection haptic); nothing preselected.",
+    "None left: 'All roles have been assigned.' 15/20 #52525B, padding 12 4.",
+    "Footer: full-width button — disabled look (.btn off #E4E4E7/#52525B) 'Pick a role' until a pick, then primary 'Assign {role}'; spinner while sending."
+   ],
+   "bindings": {
+    "list": "GET /auth/role (role policy) minus subjectIds already on the resource, API order (portal). User policy (Inferred): the searchable picker sheet (showPickerSheet loadAll) over the employees list, rows 'Full name' with the phone as subtitle, 'Pick a person' / 'Assign {name}'.",
+    "send": "POST /access/resource/{id}/permission [{subjectId, scopeId: default scope}]"
+   },
+   "flow": [
+    "No scope to grant (no READ-like scope and no scope at all): nothing sent; error line 'No permissions available for this menu.' (portal 'No scopes available for this resource', reworded; Inferred).",
+    "Success: sheet closes, toast 'Role assigned to menu successfully.' ('User assigned to menu successfully.' for users), the resource screen refetches (new row '1 permission').",
+    "Offline / failure: the sheet stays with the pick; error line above the button: 'No internet connection. Nothing was saved.' / 'Couldn’t assign. Try again.' (Inferred; portal 'Failed to assign to menu'). Safe to retry (duplicates skipped).",
+    "Loading the roles: 3 skeleton rows; failure: error line with Try again inside the sheet."
+   ],
+   "a11y": "Rows form a radio group; the button's label says what it will do."
+  },
+  {
+   "name": "Subject screen (a role's scopes on a menu)",
+   "boards": "Permissions.dc.html screen subject (PermSubject wrapper: Cashier on Payments made, READ and CREATE on).",
+   "purpose": "Switch each scope of this menu on or off for this role (or user).",
+   "layout": [
+    "PushedScaffold.slivers(title: subject name, tabBar: true, collapsingTitle: true). Back label 'Back to {resource name}'.",
+    "1. Header (padding 0 4, gap 4): subject name 34/41 700 (wraps); resource name 15/20 #52525B.",
+    "2. One card, one row per scope (.scrow: min 64, padding 12 12 12 16, gap 12): title = scopeLabel(code) 17/22; description 13/18 #52525B when the API has one; UmoSwitch on the right. The whole row toggles and reads as one switch (SwitchRow with card: false; its subtitle is 14/19 — use 13/18 here or add a compact variant).",
+    "3. Slot under the card for Canvas 8's 'Only on {resource}' section (M8; see canvas8PermissionTypes)."
+   ],
+   "bindings": {
+    "rows": "GET /access/scope/resource/{resourceId}, API order",
+    "on": "the subject's grants contain the scope id",
+    "toggleOn": "POST /access/resource/{rid}/permission [{subjectId, scopeId}] -> toast 'Permission assigned successfully.'",
+    "toggleOff": "DELETE /access/resource/{rid}/permission/{permissionId of that grant} -> toast 'Permission unassigned successfully.'"
+   },
+   "flow": [
+    "Tap: the switch flips at once (200 ms knob, selection haptic) and stays inactive while its call runs; other rows stay usable (Inferred: one call per scope at a time, like the portal's per-row loading key).",
+    "Success: toast, then refetch the subjects so the permissionId and counts are fresh.",
+    "Failure: the switch flips back; error toast 'Couldn’t update the permission.' (Inferred; portal 'Failed to update permission' or the server text); offline 'No internet connection. Nothing was saved.'. A revoke answered 404 (already gone): refetch and show the real state, no error.",
+    "Switching off the last scope: allowed (as the portal); back on the resource screen the subject is gone.",
+    "Without permissionsUpdate (open question 1): read-only glyphs instead of switches."
+   ],
+   "states": [
+    "The screen opens with the data the resource screen already holds (subject grants + scopes); a refetch error shows an inline notice above the card with Try again (Inferred)."
+   ],
+   "a11y": "Each row: switch named by the scope, value on/off, hint from the description. Reduce Motion: the colour changes, the knob jumps."
+  }
+ ],
+ "canvas8PermissionTypes": {
+  "statement": "Decisions memory (Canvas 8, approved 29/11): 'permission types (scopes) shown on Canvas 7's role-permissions screen for staff'. Canvas 8 Specs 'Permission types': 'On the role’s permissions screen from Canvas 7 (Permissions › a menu › a role), staff also see “Only on Purchases”: the permission types that belong to that resource alone.'",
+  "screen": "It is the SUBJECT screen above (not the Roles list or role details). Canvas 8 PermissionTypes.dc.html draws: the same header (role name, resource name) and the same switch card — which already includes the resource-only scopes among the switches — then, 10 pt lower, a section labelled 'Permission types only on {resource}': header 'ONLY ON {RESOURCE}' with a neutral chip 'Umo staff' (#F4F4F5/#3F3F46, no caps), a card listing each resource-only scope (title scopeLabel, the raw code under it 13/18 tabular, a raised light-red remove button 'Remove {label}'), 'None yet.' when empty, and a blue text link '+ New permission type'.",
+  "actions": [
+   "New permission type (ADD_PERMISSION): sheet 'New permission type' / 'On {resource}', one Name field, live 'Saved as {CODE}' (upper-case, non-alphanumerics -> '_', trimmed '_'), 'Name is required.', CTA 'Add permission type' -> POST /access/scope {name: CODE, resourceId}; toast 'Permission type created successfully.'.",
+   "Remove (REMOVE_PERMISSION): passcode sheet 'Remove {label}?' / 'Every role and user loses it on {resource}. Enter your passcode.' -> DELETE /access/scope/{id} (also revokes every grant of it); toast 'Permission type deleted successfully.'."
+  ],
+  "forM7": [
+   "M7 builds the subject screen with the merged scope list (global + resource-only, API order) and exposes a slot (e.g. a `below` builder) right under the switch card; M8 fills it. Nothing of that section ships in M7.",
+   "Gate it on the scopes, as the portal's Authorizer does (ADD_PERMISSION / REMOVE_PERMISSION on '/administration/permissions'); the 'Umo staff' chip only labels it. M8 decides whether a business owner who holds those scopes also sees it (portal: yes)."
+  ]
+ },
+ "conflictsResolved": [
+  {
+   "topic": "Roles alias",
+   "sources": "Specs '/administration/roles' vs portal path-translations '/administration/employees'.",
+   "resolution": "'/administration/employees' (the portal's real check)."
+  },
+  {
+   "topic": "Tab bar and transitions",
+   "sources": "Boards draw no tab bar and in-board overlays vs decisions 29/11 + M3/M4 'drill-downs keep the tab bar'.",
+   "resolution": "Real pushed routes in the Admin branch with the tab bar; sheets as drawn."
+  },
+  {
+   "topic": "Scope descriptions and order",
+   "sources": "Board sample text and READ-first order vs API (seeded descriptions, no ORDER BY).",
+   "resolution": "API text and API order (portal parity; the board's values are samples)."
+  },
+  {
+   "topic": "Scope label case",
+   "sources": "Board sentence case vs portal Title Case.",
+   "resolution": "Board (approved display)."
+  },
+  {
+   "topic": "Assign source",
+   "sources": "Board fixed list vs portal GET /auth/role (all roles) vs /administration/user/role (filtered by ROLES_TO_REMOVE).",
+   "resolution": "Portal GET /auth/role, flagged in openQuestions 2."
+  },
+  {
+   "topic": "Switch gate",
+   "sources": "Specs UPDATE vs portal none.",
+   "resolution": "Specs UPDATE recommended, openQuestions 1."
+  },
+  {
+   "topic": "Edit seed",
+   "sources": "Board seeds from the row vs portal refetch GET /auth/role/{id}.",
+   "resolution": "Seed from the row (same fields; one call fewer). GET /auth/role/{id} only for deep links."
+  },
+  {
+   "topic": "Cancel on delete",
+   "sources": "Board cancelPasscode returns to the actions sheet; the employee passcode sheets return to the employee sheet.",
+   "resolution": "Same pattern: back to the More actions sheet."
+  },
+  {
+   "topic": "Toast punctuation",
+   "sources": "Portal 'Role added successfully!' vs board 'Role added successfully.'.",
+   "resolution": "Board."
+  }
+ ],
+ "specsOpenQuestions": "None of the Canvas 7 Specs open questions (business access removal, Locked chip, activity userId) concern Roles or Permissions.",
+ "reuse": {
+  "fromM2toM4": [
+   "PushedScaffold.slivers (tabBar, collapsingTitle, onRefresh, actions), UmoBackButton (backTo label), UmoCircleButton.compact (add, more_horiz).",
+   "UmoCard, DividedRows, UmoListRow + RowIcon.tile + UmoChevron, ExpandableRow (or its AnimatedSize/AnimatedRotation pieces) for parent menus, WholeWordsText for names.",
+   "StatusChip (neutral #F4F4F5/#3F3F46) for scope chips; SwitchRow / UmoSwitch for scopes.",
+   "showUmoSheet (grey and white), UmoSheetFrame/Header/Body/Footer, runSheetFlow + umoSheetsClosed, UmoDestructiveLink, UmoButton (primary/secondary, loading, disabled), showUmoToast(aboveTabBar), showUmoDiscardPrompt.",
+   "BigInputField (solid) + UmoTextArea + InlineError/InlineErrorReveal + FormErrors.",
+   "showPasscodeSheet + verifyPasscodeThen + PasscodeCheck (features/clients/presentation/delete_client.dart pattern).",
+   "showPickerSheet(loadAll) for the user-policy assign list (Inferred).",
+   "ListSkeleton, StateCard, ErrorStateView, InlineNotice; isOfflineError, NotFoundException.",
+   "allowsProvider / allowsCreateProvider / menuCanReadProvider, routeScopesProvider, menuTreeProvider, Scope constants (incl. addPermission, removePermission)."
+  ],
+  "fromM7siblings": [
+   "AdminGates and Routes.adminEmployees / adminRoles from the Employees unit; Routes.adminPermissions and adminRedirect from the hub unit.",
+   "GetRolesRequest (GET /administration/user/role) shared with the employee form's role chips: one request, one provider, invalidated after role changes."
+  ],
+  "new": [
+   "scopeLabel(code) helper (sentence case) in core or the admin feature.",
+   "menuIconFor(resource) map (Inferred icons).",
+   "A permissionsChanged signal (like M4's inventoryChanged) so role details and resource screens refetch."
+  ],
+  "notReused": "lib/core/widgets/record_activity is for Activity logs, not used here."
+ },
+ "stringsNeeded": {
+  "note": "en verbatim from the boards; fr and rw drafts for the owner. Keys are proposals; reuse existing keys where listed. 'Inferred' strings are not drawn anywhere.",
+  "reuse": [
+   "backTo ('Back to {name}')",
+   "moreActionsA11y ('More actions')",
+   "cancel",
+   "close",
+   "tryAgain",
+   "noConnectionTitle",
+   "passcodeWrong",
+   "unlockForgotPasscode",
+   "deleting",
+   "saving",
+   "formCouldntSave",
+   "formOfflineNotSaved",
+   "discardPrompt",
+   "discardChanges",
+   "adminPermissions ('Permissions', hub unit)",
+   "employeesRolePermissions ('Role permissions', Employees unit)"
+  ],
+  "roles_en": {
+   "rolesNew": "New role",
+   "rolesRowA11y": "{name}, {description}. Permissions",
+   "rolesCount": "{count, plural, =1{1 role} other{{count} roles}}",
+   "rolesLoadError": "Couldn’t load roles (Inferred)",
+   "rolesEmpty": "No roles yet (Inferred)",
+   "roleCanOpenA11y": "{name}, can open",
+   "roleCantOpenA11y": "{name}, can’t open",
+   "roleAlsoA11y": "also {scopes}",
+   "roleGone": "This role no longer exists (Inferred)",
+   "roleTreeEmpty": "No menus to show (Inferred)",
+   "roleEdit": "Edit role",
+   "roleChangePermissions": "Change permissions",
+   "roleDelete": "Delete role",
+   "roleFormNewTitle": "New role",
+   "roleFormEditTitle": "Update role",
+   "roleNameLabel": "Role name",
+   "roleNamePlaceholder": "Enter role name",
+   "roleNameRequired": "Role name is required.",
+   "roleNameTaken": "A role with this name already exists. (Inferred)",
+   "roleDescriptionLabel": "Description",
+   "roleDescriptionPlaceholder": "Enter role description",
+   "roleDescriptionRequired": "Description is required.",
+   "roleAdd": "Add role",
+   "roleUpdate": "Update role",
+   "roleAdded": "Role added successfully.",
+   "roleUpdated": "Role updated successfully.",
+   "roleDeleteTitle": "Delete the {name} role?",
+   "roleDeleteBody": "Enter your passcode.",
+   "roleDeleted": "Role deleted successfully.",
+   "roleInUse": "Employees still have this role. Change their roles first. (Inferred)"
+  },
+  "permissions_en": {
+   "permMenuStructure": "Menu structure",
+   "permAllOf": "All of {name}",
+   "permBackToPermissions": "Back to Permissions (or backTo('Permissions'))",
+   "permRoles": "Roles",
+   "permUsers": "Users (Inferred)",
+   "permCount": "{count, plural, =1{1 permission} other{{count} permissions}}",
+   "permSubjectRowA11y": "{name}, {count, plural, =1{1 permission} other{{count} permissions}}",
+   "permNoSubjects": "No roles have this menu yet. (Inferred)",
+   "permNoUsers": "No one has this menu yet. (Inferred)",
+   "permAssignRole": "Assign role",
+   "permAssignUser": "Assign user (Inferred)",
+   "permAssignRoleTitle": "Assign role to {name}",
+   "permAssignUserTitle": "Assign user to {name} (Inferred)",
+   "permPickRole": "Pick a role",
+   "permPickUser": "Pick a person (Inferred)",
+   "permAssignNamed": "Assign {name}",
+   "permAllRolesAssigned": "All roles have been assigned.",
+   "permAllUsersAssigned": "Everyone has been assigned. (Inferred)",
+   "permRoleAssigned": "Role assigned to menu successfully.",
+   "permUserAssigned": "User assigned to menu successfully.",
+   "permAssignFailed": "Couldn’t assign. Try again. (Inferred)",
+   "permNoScopes": "No permissions available for this menu. (Inferred, from the portal's 'No scopes available for this resource')",
+   "permAssigned": "Permission assigned successfully.",
+   "permUnassigned": "Permission unassigned successfully.",
+   "permUpdateFailed": "Couldn’t update the permission. (Inferred)",
+   "permOn": "On (Inferred, read-only glyph label)",
+   "permOff": "Off (Inferred)",
+   "permLoadError": "Couldn’t load permissions (Inferred)",
+   "permMenusEmpty": "No menus to show (Inferred)"
+  }
+ },
+ "motionSummary": {
+  "tokens": "M2 motion.dart (Canvas 9): push 300 ms, back/sheet close 250, sheet open 350, colour 150, insert 200, switch 200, expand 200, toast 200 in / 2.6-2.8 s / 200 out; ease cubic(0.2,0.8,0.2,1).",
+  "moments": [
+   "Role list -> details -> Permissions -> resource -> subject: platform pushes with the tab bar kept; large titles collapse into the bar.",
+   "More actions -> form / passcode: the actions sheet closes (250) before the next opens (350); Cancel on the passcode reopens the actions sheet the same way.",
+   "Role saved: sheet closes, toast rises, the list row updates in place or a new row fades in (200).",
+   "Role deleted: details pop, the row fades and collapses (250 ease-in), count changes, toast.",
+   "Menu parent: expand_more turns 180° and the block opens with AnimatedSize (200); nothing else jumps.",
+   "Scope switch: knob slides 200 ms, track turns blue; toast; on failure it slides back.",
+   "Assign: radio check fades in (150); CTA changes from off to primary (150); on success the new subject row fades in on the resource screen."
+  ],
+  "haptics": "Selection: radio rows, switches, expand. Light impact: primary buttons. Success after a passcode delete and after saves; error once per failed save, wrong passcode or failed switch.",
+  "reduceMotion": "Pushes and sheets become 150 ms fades; rows appear without size animation; switches change colour without sliding; no passcode shake."
+ },
+ "openQuestions": [
+  "1. Who may switch scopes and assign: the approved Specs say UPDATE on '/administration/permissions'; the portal gates nothing (anyone who can open Permissions can change any role's access, and the authorization service checks nothing). Recommendation: Specs (UPDATE), read-only glyphs without it. Strict parity: always show switches and Assign.",
+  "2. Assign list source: the portal reads GET /auth/role, which includes the roles hidden from non super admins by ROLES_TO_REMOVE (the role list and the employee form use the filtered /administration/user/role). Portal parity shows them in the Assign sheet. Recommendation: parity and report; alternative: use the filtered list so owners never grant hidden (staff) roles.",
+  "3. The Menu structure is the WHOLE catalog (GET /access/resource returns every resource of every type, staff-only menus such as Plans and billing or System settings included), and roles are global, so an owner can give their role, for every business on the platform, access to staff pages. The canvas sample shows only business menus. Recommendation: parity (show what the API returns) and report to backend; alternative: limit the tree to the menus the viewer can read (MENU tree) — a departure from the portal.",
+  "4. User-policy resources: the portal supports resources guarded per user (Users panel, 'Assign user to menu'); none are drawn. Recommendation: build the Inferred wording/picker so such a resource doesn't break; confirm whether any exist in production.",
+  "5. Deleting a role that still holds grants (but no employees) leaves its permission rows behind; afterwards GET /access/resource/{id}/permission answers 404 'Role with id … doesn't exist' for every menu it held, so those menus' resource screens fail (the portal silently shows an empty list). Recommendation: show the error state and report to backend (cascade the grants on role delete); the app adds no clean-up of its own.",
+  "6. Friendly messages for the auth service's raw 500s (duplicate role name, role still given to employees): recommendation as specified (detect 'uk_role_name' / 'fk_role_user_role' in the message), else the generic save/delete failure. Strict parity would show the raw SQL text.",
+  "7. Roles are shared by every business (Specs): editing or deleting a role, or switching its scopes, changes it for every business that uses it. Nothing on screen says so (none of the boards or the portal do). Keep it unstated?",
+  "8. 'Forgot passcode?' on the role delete sheet: same decision as canvas-employees.json open question 3."
+ ]
+}

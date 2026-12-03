@@ -1,0 +1,899 @@
+{
+ "meta": {
+  "milestone": "M7 Administration (Canvas 7 'Umo Bars Portal · 7 Administration', approved 29/11; Admin became its own tab root on 29/11 after the Live app)",
+  "scope": "EMPLOYEES: the Employees list (Role permissions row, period button + reusable date picker, search, rows with Active/Inactive and Locked chips, count, no-results card), the grey employee sheet (details + Edit, Manage business access, Lock/Unlock account, Delete employee), the Manage business access sheet (add-only, assigned businesses fixed as 'Has access'), the Lock / Unlock / Delete passcode sheets, and the full-screen New employee / Update employee form (names, phone, role chips, validation, server errors). Roles (opened from the Role permissions row), the Admin hub (its New employee quick action) and Activity logs are specified elsewhere; this file only says how they reach or leave these screens.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample date on the boards: Sunday 29/11/2026 (Today 'Sun 29/11', This week '29/11 – 5/12').",
+  "sources": [
+   "design/umo-canvas7/project/Employees.dc.html: the one Employees prototype. Props screen list|form|edit, variant live|errors|noResults, openSheet none|detail|manage|lock|delete|period. Every employee board is a dc-import of it.",
+   "Wrappers (page 'Screens and states' unless noted): EmployeeForm (screen=form, page Prototype, title 'New employee': a FILLED new form Grace Ingabire / 0789 551 002 / Waiter, not tried), EmpDetail (openSheet=detail: Jean Niyonzima's sheet), EmpManage (openSheet=manage: Jean, Kigali Heights Lounge + Rooftop fixed 'Has access', Nyamirambo 'Tap to give access', Save changes off), EmpLock (openSheet=lock: passcode sheet 'Lock Diane Uwera’s account?', 2 of 4 dots), EmpDelete (openSheet=delete: 'Delete Olivier Habimana?', 2 of 4 dots), EmpErrors (variant=errors: empty names, phone '0788 12a', no role, all four errors shown), EmpEdit (screen=edit: 'Update employee' for Jean Niyonzima, 0722 615 908, Cashier + Waiter), EmpPeriod (openSheet=period: All time selected, custom card 1 Nov 2026 – 29 Nov 2026, no CTA), EmpNoResults (variant=noResults: search 'Kamanzi', 'No results for “Kamanzi”', 'Clear search and period').",
+   "design/umo-canvas7/project/adm.css (every class below; later rules win, e.g. '.a-sheet,.a-push{animation:uFade}' and '.a-shake{animation:none}' are the canvas's static-preview overrides, not motion), Main.dc.html (hub: Employees row 'group', quick action 'New employee' -> EmployeeForm.dc.html), Roles.dc.html (target of the Role permissions row), Specs.dc.html ('Employees', 'New and edit employee', 'Lock, unlock and delete', 'Manage business access', 'Who sees what', 'Portal behaviours not copied', 'Open questions').",
+   "design/umo-live/project/admin/Employees.dc.html: identical to the canvas except 'Forgot passcode?' is a link to /auth/Unlock.dc.html (the canvas shows a toast 'Opens Forgot passcode.'). admin/EmployeeForm.dc.html byte-identical. Live admin/Main: tab bar Home · Inventory · Finance · Admin · Reports with Admin (shield_person, filled) current.",
+   "design/umo-canvas0 (sheet shell, SheetPasscode, DatePicker range mode), design/umo-canvas9/project/Spec.dc.html (push, back, sheet, full-screen form, keyboard, inline errors, saving, row leaves a list, toast, passcode confirm), as already built in M2-M4.",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 7 paragraph: Roles from the Employees list's Role permissions row; business access add-only with fixed 'Has access'; navigation bullets: Admin is its own tab root, Settings lost its Administration row, quick actions New employee (+ badge) and Edit business only), design/memory/umo-bars-portal-api-only.md (show only what the portal shows), design/m4/DESIGN.md (owner answers, always PORTAL PARITY; settled rules: full-screen forms slide up over the tab bar and close back to what opened them, drill-downs keep the tab bar, one solid field style with a #71717A border).",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/administration/employees/page.tsx (columns, actions and their scopes, lock/unlock/delete wiring, toasts), components/forms/AddUserForm.tsx (fields, zod rules, role multi-select, create/update calls, email = phone@gmail.com), components/forms/ManageUserBusinessesForm.tsx (business access), utils/phone.ts (phoneValidation, sanitizePhone, defaultCountryCode ''), components/table/data-table.tsx (page/size/search/startDate/endDate, 10 a page, search not encoded), lib/permissions/path-translations.ts (roles pages map to /administration/employees), components/ui/button.tsx (permission prop hides the button), app/dictionaries/en.json.",
+   "umo-pos-administration origin/main e2f724e: common/integration/user/{UserIntegrationController,UserIntegrationService,User,dto/UserCreationRequest}.java (GET /user pages in memory after fetching every auth user, filtered to users assigned to the active business; POST /user creates through the auth service then assigns and activates the creator's ACTIVE business; GET /user/role sorted by name, ROLES_TO_REMOVE hidden from non-super-admins), business/BusinessController.java + assignment/BusinessAssignmentService.java (GET /business/user, GET /business/user/{userId}, POST /business/user/{userId} add-only, existing ones skipped, unknown ids silently ignored), common/utils/PaginationUtils.java (1-based page in, pageNumber 1-based out, size default 10).",
+   "MANERA-CONNECT/authentication-service (gh api, default branch): user/{UserController,UserService,UserRepository,User}.java (GET /user: search REPLACES the date filter; LIKE on firstName, lastName, email, username, case-sensitive; createdOn desc; deleted users excluded by @SQLRestriction; lock DELETE /user/lock-account/{id}, unlock PATCH /user/unlock-account/{id}, soft delete DELETE /user/{id} renaming email and username with '_deleted_{ms}'), user/dto/UpdateUserBasicInformationRequest.java (email required; tfaEnabled defaults false; roleId empty keeps roles), auth/dto/register/AdminRegistrationRequest.java + common/annotation/ValidUsername.java (names <= 150, username <= 45 and env USERNAME_REGEX, timezone <= 64).",
+   "umo-bars-portal (this worktree, main d629f22): lib/core/router/app_router.dart (Routes.admin '/admin' placeholder tab root, showAdminTab), core/permissions/{gates,menu_resource}.dart (Scope.lockAndUnlock exists), core/session/{user_config,active_business}.dart (assignedToMultipleBusinesses, superAdministrator, supportStaff, myBusinessesProvider = GET /administration/business/user), core/lookups/lookup_requests.dart (SellersRequest = GET /administration/user?size=10000), core/utils/{period,phone,initials}.dart, core/widgets/{scaffolds,paged_list,search_field,state_views,chips,avatar,umo_sheet,detail_rows,rows,toast,umo_button,umo_alert,sheet_guards}.dart, core/widgets/{date_picker,passcode,form,fields,controls}/*, features/clients/presentation/{clients_screen,delete_client}.dart (list + passcode-delete pattern)."
+  ],
+  "howToRead": [
+   "Same keys and depth as design/m4/canvas-movements.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, periodRules, routesAndGates, entryPoints, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, fields, dataBindings, interactions, states, motion, accessibility, endpoints), conflictsResolved, specsOpenQuestions, reuse, stringsNeeded, motionSummary, openQuestions.",
+   "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+   "Where sources disagree the LATEST statement wins, and where the owner has ruled (M4: portal parity every time) the portal's behaviour wins over our additions unless the approved board draws something else; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead.",
+   "Canvas sample text is quoted for side-by-side checks ('Jean Niyonzima', '0722 615 908', 'Kigali Heights Rooftop'); the build shows API data."
+  ],
+  "render": "Board PNG rendering is broken on this Mac: everything here was read from markup, adm.css and renderVals. Compare in the Live app (https://claude.ai/artifact/SEDeNzV17Z8eaiJjJpsvgj, admin folder) instead."
+ },
+ "obsolete": [
+  {
+   "item": "Settings › Administration row (Canvas 2) as the way into Employees.",
+   "reason": "Superseded 29/11: Administration is its own tab root (Admin tab, shield_person). Employees is pushed from the Admin hub's 'Employees' row (icon group). Nothing in Settings opens it."
+  },
+  {
+   "item": "Board back link 'Back to Administration' -> Main.dc.html and the boards drawing no tab bar.",
+   "reason": "Keep the label, but Employees is a drill-down inside the Admin branch: the tab bar stays with Admin selected (M3 owner decision 4, M4 settled rule 'drill-downs keep the tab bar'). Only the employee form covers it."
+  },
+  {
+   "item": "Board 'a-push' slide-in of the employee form from the right with a chevron back 'Back to Employees'.",
+   "reason": "M4 settled rule (owner, 1/12-2/12): full-screen forms slide UP and cover the tab bar; their back chevron acts as Cancel; they close back to whatever opened them. Keep the drawn chevron and its label, use FullScreenFormScaffold."
+  },
+  {
+   "item": "Live: hub quick action 'New employee' -> EmployeeForm whose back returns to the Employees LIST.",
+   "reason": "Superseded by the same M4 rule: the form closes back to what opened it. From the hub it closes to the hub (the toast shows there); from the list's person_add button it closes to the list."
+  },
+  {
+   "item": "Specs 'No results: “No employees found” keeps the query and offers Clear search.'",
+   "reason": "The drawn state (EmpNoResults) reads 'No results for “Kamanzi”' / 'No employees in this period' with one 'Clear search and period' action. Build the drawn copy (see conflictsResolved)."
+  },
+  {
+   "item": "Specs 'Employee sheet … Edit employee'.",
+   "reason": "The drawn action row reads 'Edit'. Build 'Edit'."
+  },
+  {
+   "item": "Board's 'forgotPasscode' toast 'Opens Forgot passcode.'.",
+   "reason": "A prototype stand-in. See openQuestions 3 for what the link does in the app."
+  },
+  {
+   "item": "Board renderVals 'yearVals' and rangeVals 'single' mode.",
+   "reason": "Shared prototype helpers unused here: Employees only uses the range mode of the period sheet."
+  },
+  {
+   "item": "Board's client-side search over roles ('… + roles.join(' ')').",
+   "reason": "The server searches first name, last name, email and username (phone) only. Searching a role name finds nothing; don't fake it on the phone (online only, server results)."
+  },
+  {
+   "item": "Board 'Kigali Heights …' sample businesses and the hard-coded 'had' list; the passcode '2580'.",
+   "reason": "Samples. The build reads GET /administration/business/user and /business/user/{userId}, and verifies the passcode on the server."
+  }
+ ],
+ "liveVsCanvas": {
+  "summary": "design/umo-live/project/admin/Employees.dc.html differs from the canvas in one place (line 128): 'Forgot passcode?' is an <a href='/auth/Unlock.dc.html'> instead of a button showing a toast. EmployeeForm.dc.html is byte-identical. The Live app has none of the Emp* state boards; they only preset props of the same prototype.",
+  "navigation": [
+   "Admin hub (Live admin/Main): rows Business profile, Employees, Permissions, Activity logs; 'Employees' -> Employees.dc.html. Quick action 'New employee' (+ badge) -> EmployeeForm.dc.html.",
+   "Employees: back chevron 'Back to Administration' -> Main; 'Role permissions' row -> Roles.dc.html; person_add 'New employee' -> the form inside the prototype (screen=form).",
+   "Form back 'Back to Employees' -> the list (closeForm). In the app the form closes to what opened it (obsolete list).",
+   "Passcode 'Forgot passcode?' -> /auth/Unlock.dc.html (Canvas 1 unlock screen with its reset)."
+  ]
+ },
+ "portalVsCanvas": [
+  {
+   "topic": "List layout",
+   "canvas": "One card of two-line rows (initials avatar, full name, 'phone · roles', Active/Inactive chip + Locked chip), tap opens a grey sheet with the details and the actions. Count line '6 employees' under the card.",
+   "portal": "DataTable columns First name, Last name, Phone (username), Role (one name, or a bulleted list, or 'No roles'), Status (Active/Inactive from accountEnabled), Actions (building icon = manage businesses, lock icon = lock/unlock, pencil = edit, trash = delete). 10 a page with numbered pages.",
+   "proposal": "Canvas (approved). Same fields. Count from pagination.totalElements (the canvas draws it; the portal's pager shows the total too)."
+  },
+  {
+   "topic": "Locked state",
+   "canvas": "Red 'Locked' chip with a lock icon on the row; detail Status 'Active · Locked'; the action reads 'Unlock account' (lock_open) when locked, 'Lock account' (lock) otherwise.",
+   "portal": "Only Active/Inactive is shown; the lock button's icon and tooltip ('Locked'/'Unlocked') hint the state.",
+   "proposal": "Canvas, flagged by its own Specs open question 'Keep it?' (specsOpenQuestions 2). The field accountLocked is in the response, so nothing is invented."
+  },
+  {
+   "topic": "Paging",
+   "canvas": "Infinite scroll.",
+   "portal": "Pages of 10.",
+   "proposal": "M3/M4 pattern: 20 a page, next page when the last 5 rows show, 'Loading more'. Note the admin service builds every page in memory after fetching ALL auth users 100 at a time, so each page costs the same; 20 keeps calls few."
+  },
+  {
+   "topic": "Search",
+   "canvas": "'Search employees' field under the period button.",
+   "portal": "DataTable search box; the value goes out unencoded and undebounced.",
+   "proposal": "UmoSearchField, 300 ms debounce, trimmed, encoded by Dio, omitted when blank (Specs 'Portal behaviours not copied': search encoded and debounced)."
+  },
+  {
+   "topic": "Date filter",
+   "canvas": "Blue period button 'All time' by default; the reusable sheet with All time, Today, Yesterday, This week, This month tiles and a custom range.",
+   "portal": "A 'Filter by date' dateRange filter (startDate/endDate yyyy-MM-dd) inside its filter modal, nothing applied by default.",
+   "proposal": "Canvas. Same params. 'All time' sends no dates (= portal default)."
+  },
+  {
+   "topic": "Search + dates together",
+   "canvas": "The prototype applies both.",
+   "portal": "Sends both; the auth service then IGNORES the dates whenever search is non-empty (UserService.getAllUsers replaces the date-filtered page with the search page).",
+   "proposal": "Portal parity: send both, show what the server returns. The no-results copy still reads the query. Flagged (openQuestions 5)."
+  },
+  {
+   "topic": "Actions and scopes",
+   "canvas": "Employee sheet rows Edit, Manage business access, Lock/Unlock account, then 'Delete employee' (red).",
+   "portal": "Pencil needs UPDATE; building needs UPDATE + viewer not super admin / support staff + userConfig.assignedToMultipleBusinesses; lock needs LOCK_AND_UNLOCK_ACCOUNTS; trash needs DELETE. Buttons without their scope are not rendered.",
+   "proposal": "Same gates, hidden (not dimmed). 'New employee' needs CREATE. 'Role permissions' needs nothing beyond READ on the page (the portal's button has no permission prop)."
+  },
+  {
+   "topic": "Passcode",
+   "canvas": "Own passcode sheet per action, titled with the full name and a consequence line.",
+   "portal": "One shared 'check password' modal (POST /auth/passcode/verify/{viewerId}) and one shared flag, so a delete can fire as a lock (Specs 'One passcode per action').",
+   "proposal": "Canvas: one sheet per action through showPasscodeSheet + verifyPasscodeThen."
+  },
+  {
+   "topic": "Form",
+   "canvas": "Full-screen 'New employee' / 'Update employee': First and Last name side by side, Phone number, 'Employee role' multi-select chips, 'Add employee' / 'Update employee'. No password, no email, no business picker, no country code.",
+   "portal": "Modal: First name, Last name, Phone, 'Select Employee Role' multi-select; email built as '{phone}@gmail.com' on create AND update; country code state '' (never shown).",
+   "proposal": "Canvas fields and portal rules. Create keeps the built email (the API requires one). Edit sends the employee's CURRENT email from GET /auth/user/{id} (Specs: 'an edit doesn't replace the employee's email with a made-up one'; the auth service also refuses an email change on a verified account)."
+  },
+  {
+   "topic": "Business access",
+   "canvas": "Sheet of business cards; assigned ones are fixed 'Has access', new picks read 'Will get access', the rest 'Tap to give access'; 'Save changes' enabled only after a new pick.",
+   "portal": "Checkbox cards that can be unticked ('Click to remove business') although the API never removes; Save always enabled.",
+   "proposal": "Canvas (add-only, decisions 29/11). Removing access is Specs open question 1 (backend change)."
+  },
+  {
+   "topic": "Messages",
+   "canvas": "'Employee saved successfully.', 'Employee updated successfully.', 'Account locked successfully.', 'Account unlocked successfully.', 'Employee deleted successfully.', 'Business assignments updated successfully.'; validation 'First name is required.', 'Last name is required.', 'Phone number is required.', 'Phone number can only contain digits, +, spaces and hyphens.', 'Pick at least one role.'",
+   "portal": "'Employee data saved successfully!', 'Employee updated successfully!', 'Account locked successfully!', 'Account unlocked successfully!', 'Employee deleted successfully!', 'Business assignments updated successfully!'; 'At least one role ID is required.'",
+   "proposal": "Canvas wording (full stops, plain role message)."
+  },
+  {
+   "topic": "Inactive",
+   "canvas": "'Inactive' amber chip.",
+   "portal": "Inactive = accountEnabled false: the employee has not set a password yet (new accounts start disabled until the first sign-in sets one; Canvas 1).",
+   "proposal": "Same chip, same meaning. A new employee appears as Inactive."
+  }
+ ],
+ "dataContract": {
+  "list": {
+   "call": "GET /administration/user?page={n}&size=20[&search={q}][&startDate=YYYY-MM-DD&endDate=YYYY-MM-DD]  (page 1-based; response {data, pagination{pageNumber 1-based, totalElements, last…}, metadata})",
+   "server": "The admin service fetches EVERY auth user (GET {auth}/user?page&size=100[&search][&startDate][&endDate] until last), keeps those assigned to the viewer's active business(es) (super admins see all), then slices the page in memory. totalElements is the filtered count.",
+   "search": "Auth LIKE '%q%' on firstName, lastName, email, username (the phone as stored, e.g. '0788300120'). Case-sensitive (Postgres LIKE). Not on roles. When search is non-empty the dates are ignored by the server.",
+   "dates": "LocalDate on the user's createdOn (when the account was created), converted with the request timezone: startDate at 00:00, endDate at 23:59:59.999. Only applied when BOTH are sent (the app always sends both or neither).",
+   "sort": "createdOn desc (newest employee first). Keep API order.",
+   "excluded": "Soft-deleted users (is_deleted) never come back.",
+   "fields": "User: id, firstName, lastName, fullName, email, username (phone), role[{id, name, description}], accountEnabled (false = never set a password = 'Inactive'), accountLocked, tfaEnabled, timezone, createdOn, accountType… The app reads id, firstName, lastName, username, role, accountEnabled, accountLocked (and keeps email for nothing: the edit re-reads it).",
+   "model": "Employee {id, firstName, lastName, phone (username), roles [Role{id, name}], enabled, locked}; name = '$firstName $lastName' trimmed (fall back to fullName, then username)."
+  },
+  "roles": {
+   "call": "GET /administration/user/role (not paged): data [{id, name, description}], sorted by name. For non-super-admins the env ROLES_TO_REMOVE names are filtered out.",
+   "use": "Role chips on the form, in API order. Names shown as returned (roles are user-made on the Roles screen; never translate them).",
+   "lifetime": "Fetched when the form opens; not cached (online only). Inferred: reuse one autoDispose provider per open form."
+  },
+  "create": {
+   "call": "POST /administration/user {firstName, lastName, username, email, roleId: [uuid…]}",
+   "values": "firstName/lastName trimmed; username = sanitizePhone(phone) = phone.trim() with every space and hyphen removed (portal: countryCode '' + phone, so no prefix is added); email = '{username}@gmail.com' (portal; the API requires a valid, unused email); timezone omitted (the admin service copies the creator's from the token).",
+   "server": "Auth AdminRegistrationRequest: names <= 150, username <= 45 and must match env USERNAME_REGEX (message env INVALID_USERNAME_MESSAGE) and not be taken ('UsernameNotTaken'), email not taken by another user/account type, each roleId valid. Then the employee is assigned to, and activated on, the creator's ACTIVE business. The account starts disabled (Inactive) until the employee sets a password on first sign-in (Canvas 1). Response 'User registered successfully'.",
+   "errors": "400 with the validation or 'taken' message; 500 'User created but business assignment failed: …' (the user exists but is in no business: see openQuestions 7)."
+  },
+  "editRead": {
+   "call": "GET /auth/user/{id}",
+   "use": "Fresh firstName, lastName, username, role[] and the CURRENT email (needed for the PATCH). 404 'User not found' -> the employee is gone."
+  },
+  "update": {
+   "call": "PATCH /auth/user/update-basic-information/{id} {firstName, lastName, email, username, roleId}",
+   "values": "email = the value from GET /auth/user/{id} unchanged; username = sanitizePhone(phone); roleId = picked role ids (see openQuestions 6 about roles the picker can't show); tfaEnabled and timezone omitted (as the portal).",
+   "server": "Refuses 'Username already taken' (another user has it), 'You can't change an email address for a verified account' (cannot happen when the current email is sent), names <= 150, username <= 45 + USERNAME_REGEX. tfaEnabled defaults to false, so every edit turns two-factor off for that employee (portal does the same: openQuestions 8). Response 'User updated successfully' with the user."
+  },
+  "lock": {
+   "call": "DELETE /auth/user/lock-account/{id} (no body)",
+   "server": "Sets accountLocked; 400 'Account is already locked'; 404 'User not found'. Returns the user."
+  },
+  "unlock": {
+   "call": "PATCH /auth/user/unlock-account/{id} with body {}",
+   "server": "Clears accountLocked; 400 'Account is already unlocked'. Returns the user."
+  },
+  "delete": {
+   "call": "DELETE /auth/user/{id}",
+   "server": "Soft delete: email and username get '_deleted_{epochMs}' (so the phone can be used again), is_deleted true, fingerprints removed. Business assignments stay but the user no longer lists. 404 'User not found'."
+  },
+  "passcode": {
+   "call": "POST /auth/passcode/verify/{viewerUserId} (verifyPasscodeThen), then the action's own call in the same sheet.",
+   "note": "Same as every M3/M4 passcode action."
+  },
+  "businessAccess": {
+   "viewerBusinesses": "GET /administration/business/user (the signed-in user's businesses, server order) = existing myBusinessesProvider (BusinessSummary: id, name, …).",
+   "employeeBusinesses": "GET /administration/business/user/{userId} (the employee's businesses: Business list; only ids are used).",
+   "save": "POST /administration/business/user/{userId} {businessIds: [uuid…]} (@NotEmpty). Add-only: existing assignments are skipped, unknown or failing ids are silently skipped. Send ONLY the newly picked ids (the button is enabled only when there is at least one); the server result is identical to the portal's 'send everything ticked'.",
+   "response": "'Businesses assigned to user successfully' with the created assignments (may be fewer than sent)."
+  },
+  "staffNote": "The portal creates through /auth/register/admin when the viewer is super admin or support staff, and hides Manage businesses for them. Staff use their own shell (Canvas 8) and never reach this screen in the business shell; if the lead routes staff here later, mirror both rules."
+ },
+ "periodRules": {
+  "summary": "Employees has its own period, separate from Home's and the other lists'.",
+  "rules": [
+   "Presets in this order, 2 x 2 tiles plus one: 'All time · Any day', 'Today · Sun 29/11', 'Yesterday · Sat 28/11', 'This week · 29/11 – 5/12', 'This month · November'; the fifth tile sits alone in the last row. Then the 'CUSTOM RANGE' card (From / To pills, day-month-year wheels). Default All time.",
+   "This order (All time FIRST) is the Canvas 6-7 order (ActivityLogs, ClientLoans, ReportList, ChargedLoans draw the same); PeriodPreset.lists has allTime LAST. Add a shared list, e.g. PeriodPreset.allFirst = [allTime, today, yesterday, thisWeek, thisMonth], once in core (coordinate with Activity logs and M6, which need the same).",
+   "Sheet: showDatePickerSheet(mode: range, presets: allFirst, title: 'Period' (periodSheetTitle)). Tiles apply on tap and close; the CTA 'Show 1/11 – 29/11 · 29 days' (periodShowRange) appears only after a wheel moves. Min 1 Jan 2024, max T; later dates greyed.",
+   "Anchor: business date T (businessDateProvider), as every list (PeriodPreset doc: 'Ranges are anchored on the business date T'). Sunday-start week ('29/11 – 5/12' on Sunday 29/11).",
+   "Query: Period.dateQuery (startDate/endDate yyyy-MM-dd); All time sends none.",
+   "Button text: 'All time' alone; a preset 'Today · Sun 29/11' (periodLabel); custom '1/11 – 29/11'. Spoken 'Period, All time. Change' on the board; use the existing periodButtonA11y ('Period: {name}, {span}. Change period') for consistency.",
+   "Lifetime (Inferred): screen state; reopening Employees starts on All time with an empty search. Kept while a sheet, the passcode or the form is on top; a business switch keeps the period and reloads."
+  ]
+ },
+ "routesAndGates": {
+  "routes": [
+   "Routes.adminEmployees = '/admin/employees': pushed in the Admin branch (StatefulShellRoute branch of Routes.admin) with _pushed (platform slide, edge swipe); tab bar stays, Admin selected.",
+   "Routes.adminEmployeeNew = '/admin/employees/new': ROOT navigator (parentNavigatorKey: root), slides up over the tab bar. context.push from the list's person_add button AND from the hub's 'New employee' quick action (closes back to what opened it).",
+   "Routes.adminEmployeeEdit(id) = '/admin/employees/{id}/edit' (root navigator) with the Employee row as `extra` (the seed); without extra (deep link, restore) it loads from GET /auth/user/{id} alone.",
+   "Routes.adminRoles = '/admin/employees/roles' (Admin branch, tab bar stays): owned by the Roles spec; this screen only pushes it.",
+   "Sheets (employee, manage access, passcode, period) are never routes."
+  ],
+  "gates": [
+   "AdminGates.employees* (new, core/permissions/gates.dart, built with _aliasGates('/administration/employees')): read, create, update, delete, plus lockAndUnlock = (route: '/administration/employees', scope: Scope.lockAndUnlock).",
+   "Hub row 'Employees' and the route: READ (menuCanReadProvider for the row, allowsProvider for the route); without it the router sends /admin/employees/** to /admin.",
+   "'New employee' (list person_add and hub quick action): allowsCreateProvider((read, create)). The new route redirects to /admin/employees without CREATE.",
+   "'Role permissions' row: shown whenever the list is (the portal button has no scope; the Roles pages translate to /administration/employees).",
+   "Employee sheet: Edit = UPDATE; Manage business access = UPDATE && !(config.superAdministrator || config.supportStaff) && config.assignedToMultipleBusinesses (the VIEWER's config, as the portal); Lock/Unlock = LOCK_AND_UNLOCK_ACCOUNTS; Delete employee = DELETE. Each hidden, never dimmed, failing closed while scopes load (null).",
+   "The edit route redirects to /admin/employees without UPDATE.",
+   "The backend checks no scopes on these calls (the portal's hiding is the only guard), so the gates are the protection."
+  ]
+ },
+ "entryPoints": [
+  "Admin hub row 'Employees' (icon group, owned by the hub spec) -> context.push(Routes.adminEmployees).",
+  "Admin hub quick action 'New employee' (person_add + blue + badge, label 'New' / 'employee', aria 'New employee', owned by the hub spec) -> context.push(Routes.adminEmployeeNew). Needs READ + CREATE on /administration/employees. On save the form pops back to the hub and the toast shows there.",
+  "Inferred: Canvas 1's account-locked card says 'Ask the owner or a manager to unlock you from Administration › Employees.' (accountLockedCardBody): the words already match this screen; no link."
+ ],
+ "sharedTokens": {
+  "page": "#EEF1F9 with the two rotated shapes (.shape1 #F4F6FC 420 at -120/-60 rot 32°, .shape2 #E8ECF7 360 at right -170/top 220 rot 28°, radius 48): M2 UmoPage, on the list and the form.",
+  "text": "#09090B; secondary #52525B; meta/placeholder/icons #71717A; chevrons and empty icon #A1A1AA; separators #E4E4E7. Tabular figures on phones, counts and dates.",
+  "accent": "#2563EB (period text, primary buttons, checkbox on, selected chips/cards edge); #1D4ED8 text on #EFF6FF tints.",
+  "card": ".card: white, radius 20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07) (UmoCard).",
+  "row": ".row: min 60 (56 on the Role permissions row), padding 10 10 10 16, gap 12, 17/22 #09090B, pressed #F4F4F5. .orow: padding 12 10 12 16, pressed #F4F4F5.",
+  "chips": ".chip: h 22, radius 11, padding 0 8, 12/22 600, icon 14, gap 4. Active #ECFDF3/#166534 (ChipTone.success); Inactive #FFFBEB/#92400E (ChipTone.pending); Locked #FEF2F2/#B91C1C + lock (ChipTone.danger, icon).",
+  "avatar": ".av: 40 circle #EFF6FF with #1D4ED8 15 pt 600 initials. Not an existing AvatarTone (client is #DBEAFE 700): add AvatarTone.employee.",
+  "field": ".fld: min 56, radius 16, white; border inset 1px — use the M4-settled #71717A (the board's #A1A1AA fails 3:1); focus inset 2px #2563EB; error inset 2px #B91C1C with a red label; floating label 17/22 #52525B -> 12/16 600 at top 8 when focused or filled; value 17/24 500 at bottom 8; placeholder #71717A only while focused; leading icon 20 #71717A (phone only). = BigInputField / SolidFieldFrame.",
+  "help": ".help.err: 13/18 500 #B91C1C, error icon 16, gap 6, padding 0 4; 6 pt under its field. = InlineError.",
+  "sectionHeader": ".sech.caps: 12 pt 600 #52525B, 0.06 em, uppercase on screen; source text 'Employee role' (mixed case for screen readers).",
+  "optChip": ".opt: h 40, radius 20, white, ring 1px #E4E4E7, padding 0 14, 15/20 500, gap 6, icon 18; .opt.on #EFF6FF, #1D4ED8 600, inset 1.5px #2563EB, leading 'check'. = OptionChip (page tone). Radius 20 kept (M3 critic 34: selection chips keep radius 20).",
+  "bizCard": ".bizc: radius 16, white, inset 1px #E4E4E7, padding 12 14, gap 12; .bizc.on #EFF6FF + inset 1.5px #2563EB. .ck: 24, radius 7, white + inset 1.5px #A1A1AA; .ck.on #2563EB with a white 'check' 18 wght 600. Name 17/22 500, sub 13/18 #52525B. = CheckCard (checked, title, lines, enabled).",
+  "sheet": ".sheet: white (grey variant #EEF1F9), radius 28 28 0 0, shadow 0 -8px 32px rgba(9,9,11,.10), max height = screen − 64; grabber 36 x 5 #D4D4D8 in a 20 band; header min 52, padding 0 8 0 20, title 20/25 600; close = 48 hit with a 32 #E4E4E7 disc and 'close' 20; body padding 4 16 8 16; footer padding 12 16 34 16. Scrim rgba(9,9,11,.4). = showUmoSheet (grey: true for the employee sheet).",
+  "kv": ".kv: padding 13 16, 17/22, label #52525B left (no shrink), value right-aligned, gap 16, hairline between rows. = DetailCard + KeyValueRow.",
+  "buttons": ".btn.pri: h 56, radius 16, #2563EB, white 17/600. .btn.off: #E4E4E7 / #52525B (disabled look). .dlink: h 48, #B91C1C 17/500, 'delete' 22, centred (UmoDestructiveLink). .tlink: h 44, #2563EB 15/20 600 (build 48 pt, radius 12 tinted, per M3 critic 34).",
+  "stickybar": ".stickybar: padding 12 16 34 16, background fades from transparent to #EEF1F9 at 22%; no divider line above (decisions 28/11). = FullScreenFormScaffold bottomBar.",
+  "topBar": ".pushbar: absolute top 54, h 56, padding 0 8, space-between, z 3. Back: 48 hit, margin-left 6, 44 frosted circle (50% white + blur 20, inset rims, 0 4px 14px 8%), chevron_left 30 wght 500 (UmoBackButton). Right: .tbtn 48 hit with a 44 white circle, shadow 0 3px 10px rgba(16,24,40,.12), icon 22 (UmoCircleButton.compact).",
+  "search": ".search: h 44, radius 12, white, shadow 0 0 0 1px 4% + 0 4px 14px 7%, padding 0 6 0 12, gap 8, 'search' 22 #71717A, input 17 #09090B, placeholder #71717A. = UmoSearchField (page tone).",
+  "toast": ".toast: #09090B, radius 16, min 52, padding 12 16, check_circle filled 22 #4ADE80, text 15/20 500 white; above the tab bar on the list (showUmoToast aboveTabBar: true, bottom 104).",
+  "passcodeKeys": ".key 76 circle #F4F4F5 28/600; dots 14 with 2 px ring #A1A1AA, filled #09090B; gap 18; grid 3 x 76 with 12 row / 28 column gaps. = PasscodeSheetContent (shared)."
+ },
+ "screens": [
+  {
+   "name": "Employees list",
+   "boards": "Employees.dc.html (screen list, variant live), EmpNoResults (variant noResults), EmpPeriod (openSheet period); Live admin/Employees.",
+   "purpose": "Everyone who can use the active business, newest first, with search and a joined-date period. The way to Roles, New employee and each employee's sheet. A drill-down in the Admin tab: the tab bar stays with Admin selected.",
+   "layout": [
+    "PushedScaffold.slivers(title 'Employees', tabBar: true, collapsingTitle: true, onRefresh). Root #EEF1F9 + shapes; content scrolls under the top bar with the .edge mask (transparent at 40 pt, opaque at 112 pt).",
+    "Board scroll padding 114 16 48 16, column gap 14. With the tab bar the bottom room is PushedScaffold's 124 pt (84 bar + 40) plus the .botfade.",
+    "Top bar (.pushbar): left UmoBackButton 'Back to Administration'; right UmoCircleButton.compact with person_add 22 #09090B, label 'New employee' (only with READ + CREATE).",
+    "1. Large title 'Employees' (.bigtitle 34/41 700, -0.022 em, padding 0 4). Collapses into the bar's small title on scroll.",
+    "2. 14 pt below: one card (radius 20, clip) holding a single row, min height 56: icon tile 36 r10 #F4F4F5 with shield_person 20 #3F3F46, 'Role permissions' (17/22 500, flex), chevron_right 20 #A1A1AA. (UmoListRow with RowIcon.)",
+    "3. Period row: margin -2 0 -6 inside the 14 gap, so it sits 12 pt under the card and 8 pt above search. PeriodButton(placement: leading): text button h 44, padding 0 8 0 0, #2563EB 17/22 600 + expand_more 20 #71717A, gap 4. Alone on its row (no Export: the portal has none).",
+    "4. Search field 'Search employees' (h 44).",
+    "5. 14 pt below: the rows card or the no-results card (states).",
+    "6. Under the rows card: count line centred, padding 2 0 8, 13/18 #71717A tabular: '6 employees' / '1 employee' (pagination.totalElements of the current query). Below it 'Loading more' while the next page loads (LoadingMoreRow).",
+    "Bottom fade (.botfade 130) and the M2 tab bar with Admin current (shield_person filled #2563EB, label 600)."
+   ],
+   "colours": [
+    "Row tile #F4F4F5 / #3F3F46; period text #2563EB, its chevron #71717A; count #71717A."
+   ],
+   "icons": [
+    "chevron_left (back)",
+    "person_add (new employee)",
+    "shield_person (Role permissions tile)",
+    "chevron_right",
+    "expand_more (period)",
+    "search",
+    "lock (Locked chip, 14)",
+    "search_off (no results, 44)"
+   ],
+   "copy": [
+    "Employees",
+    "Back to Administration",
+    "New employee",
+    "Role permissions",
+    "All time",
+    "Search employees",
+    "{count, plural, =1{1 employee} other{{count} employees}}"
+   ],
+   "dataBindings": [
+    "Screen exists only with READ on /administration/employees.",
+    "EmployeesController extends PagedController<Employee, EmployeeQuery(period, search)>: GET /administration/user with ListParams(page, size 20, search, startDate/endDate via Period.applyTo); idOf = id; isReady waits for T (businessDateProvider); reloads on activeBusinessIdProvider change.",
+    "Count: PagedState.total (pagination.totalElements) — not rows.length (the board's stand-in).",
+    "After any create, edit, lock/unlock, delete or business-access save: reload page 1 (rows kept at full strength until it lands) and invalidate the Sellers lookup (core/lookups SellersRequest) so pickers elsewhere see the change."
+   ],
+   "interactions": [
+    "Entry: Admin hub 'Employees' row -> context.push(Routes.adminEmployees).",
+    "Back, iOS edge swipe, Android back -> the hub. Tapping the Admin tab: first tap scrolls to top, second pops to the hub (Canvas 9).",
+    "'Role permissions' row -> context.push(Routes.adminRoles) (tab bar stays).",
+    "person_add -> context.push(Routes.adminEmployeeNew). On save the form pops here, page 1 reloads, toast 'Employee saved successfully.' above the tab bar.",
+    "Period button -> the period sheet (periodRules). A tile applies and closes; the custom CTA applies and closes; the list reloads page 1.",
+    "Search: 300 ms after typing stops, page 1 reloads with the trimmed query; clear button empties it at once.",
+    "Row tap -> the employee sheet for that row (selection haptic not needed; rows only darken).",
+    "Pull to refresh: RefreshIndicator.adaptive, light haptic at the threshold; reloads page 1.",
+    "Scroll: next page when the last 5 rows show."
+   ],
+   "states": [
+    "Loading (first page): rows card with ListSkeleton(5) — 40 pt circle + two text bars + a chip bar per row; period button and search usable; count line hidden.",
+    "Live: the rows card and the count.",
+    "Reloading after a period/search change: rows dimmed to 70% until page 1 lands, then 150 ms cross-fade.",
+    "No results with a search: no-results card, title 'No results for “{query}”' (query as typed, curly quotes), action 'Clear search and period'.",
+    "No results without a search (a period with no new employees): same card, title 'No employees in this period', same action.",
+    "Clear search and period: empties the search field and resets the period to All time in one reload.",
+    "Error (Inferred, M3 pattern): ErrorStateView in the card place, 'Couldn't load employees' + 'Try again'; offline variant body 'Employees need a connection. Nothing is kept on this phone.' (adminEmployeesOfflineBody).",
+    "Refresh failed with rows shown (Inferred, M3): rows stay, InlineNotice 'No internet connection.' (listRefreshOfflineLead) above the card.",
+    "Next page failed: LoadingMoreRow turns into an inline 'Try again' (PagedCardSliver default).",
+    "Business switch: sheets close, the period and search stay, the list reloads for the new business."
+   ],
+   "motion": [
+    "Push 300 ms ease cubic(0.2,0.8,0.2,1), hub slides left 30% and dims; back 250 ms or finger-driven; Reduce Motion 150 ms cross-fade. Large title -> small title 150 ms.",
+    "Rows fade in (FadeInRise) on first load; a deleted row fades and closes 250 ms ease-in."
+   ],
+   "accessibility": [
+    "Large title is a header. Back 'Back to Administration', person_add 'New employee', both 48 pt.",
+    "Period button: 'Period: All time, Any day. Change period' (periodButtonA11y). Search: 'Search employees' with a clear button 'Clear search'.",
+    "Count line is a live region read after each reload ('6 employees').",
+    "Tab bar region 'Main', Admin selected."
+   ],
+   "endpoints": [
+    "GET /administration/user?page&size=20[&search][&startDate&endDate]"
+   ]
+  },
+  {
+   "name": "Employee row",
+   "boards": "Employees.dc.html rows (sample: Eric Mugisha 0788 300 120 · Business Owner Active; Claudine Mukamana · Cashier; Jean Niyonzima 0722 615 908 · Cashier, Waiter; Diane Uwera · Cashier; Olivier Habimana · Waiter Inactive; Patrick Nshuti · Waiter Active + Locked).",
+   "purpose": "Who the employee is, how to reach them, what they do, whether they can sign in.",
+   "layout": [
+    ".orow button: padding 12 10 12 16, gap 12, align centre; hairline #E4E4E7 above every row but the first (DividedRows).",
+    "Leading: avatar 40 circle #EFF6FF, initials #1D4ED8 15/600 = first letter of first name + first letter of last name, upper-case (InitialsAvatar.forName(name, tone: AvatarTone.employee, size: 40)).",
+    "Middle column (.ogrid, gap 3): name 17/22 500 #09090B — WRAPS, never truncated (the board's ellipsis is overridden by the product rule; WholeWordsText); meta 15/20 #52525B, wraps: '{phone} · {roles}'; chips row margin-top 2, gap 6, wrap: status chip then the Locked chip.",
+    "Trailing: chevron_right 20 #A1A1AA."
+   ],
+   "fields": [
+    "name: firstName + ' ' + lastName.",
+    "phone: username as returned; Inferred: shown grouped 4-3-3 ('0788 300 120', formatPhoneDigits) when it is 10 digits starting with 0, else as stored ('+250788…').",
+    "roles: role names joined ', ' in API order; none -> 'No roles' (portal).",
+    "status: accountEnabled ? 'Active' (#ECFDF3/#166534) : 'Inactive' (#FFFBEB/#92400E).",
+    "locked: accountLocked -> chip 'Locked' with lock 14, #FEF2F2/#B91C1C (specsOpenQuestions 2)."
+   ],
+   "interactions": [
+    "Tap -> employee sheet. Pressed: background #F4F4F5 (100 ms)."
+   ],
+   "accessibility": [
+    "One button per row, label '{name}, {roles}, active|inactive[, locked]' (board aria, e.g. 'Jean Niyonzima, Cashier, Waiter, active'); hint 'Opens details'. Avatar decorative.",
+    "At the largest text size the chips wrap under the meta; the row grows, nothing clips."
+   ]
+  },
+  {
+   "name": "Employee sheet (details and actions)",
+   "boards": "EmpDetail (openSheet detail: Jean Niyonzima), Employees.dc.html isDetail block.",
+   "purpose": "Read the employee's record and act on it.",
+   "layout": [
+    "showUmoSheet(grey: true, title: full name). Hugs its content (+34 home-indicator margin); taller content stops 64 pt from the top and scrolls.",
+    "Header: title = '{first} {last}' 20/25 600 — wraps to two lines rather than truncating (names never cut); close button 'Close'.",
+    "Body gap 12: (1) details card; (2) actions card (only when at least one of its rows is allowed).",
+    "Details card rows (KeyValueRow, hairlines between): 'First name' | first; 'Last name' | last; 'Phone number' | phone (same formatting as the row); 'Role' or 'Roles' (plural when 2+) | names joined ', ' ('No roles' when none); 'Status' | 'Active' / 'Inactive', plus ' · Locked' when locked ('Active · Locked').",
+    "Actions card rows (.row min 60, icon 22 #52525B, label 17/22 flex, chevron): 'Edit' (edit) [UPDATE]; 'Manage business access' (domain) [UPDATE + viewer not staff + viewer has several businesses]; 'Lock account' (lock) or 'Unlock account' (lock_open) when locked [LOCK_AND_UNLOCK_ACCOUNTS]. Hairline above each row but the first.",
+    "Under the body, padding 0 16 34: 'Delete employee' UmoDestructiveLink full width, delete 22 + text #B91C1C 17/500 [DELETE]. Without DELETE the sheet ends on the last card (+34)."
+   ],
+   "colours": [
+    "Sheet #EEF1F9 (grey), cards white, action icons #52525B, delete #B91C1C."
+   ],
+   "icons": [
+    "close",
+    "edit",
+    "domain",
+    "lock / lock_open",
+    "chevron_right",
+    "delete"
+   ],
+   "copy": [
+    "First name",
+    "Last name",
+    "Phone number",
+    "Role",
+    "Roles",
+    "Status",
+    "Active",
+    "Inactive",
+    "Active · Locked",
+    "Inactive · Locked",
+    "No roles",
+    "Edit",
+    "Manage business access",
+    "Lock account",
+    "Unlock account",
+    "Delete employee",
+    "Close"
+   ],
+   "dataBindings": [
+    "Seeded from the list row (no extra GET). After a lock/unlock the sheet reopens with the user returned by the call (accountLocked flipped) and the list row updates in place before page 1 reloads.",
+    "Gates read once per opening; the sheet closes on a business switch (CloseOnBusinessSwitch)."
+   ],
+   "interactions": [
+    "The sheet closes with an action result; the screen runs the next step in a runSheetFlow (never a sheet on a sheet):",
+    "Edit -> sheet closes, then context.push(Routes.adminEmployeeEdit(id), extra: employee). The sheet does NOT come back after the form (board: list).",
+    "Manage business access -> Manage business access sheet; its close (X) or a successful save reopens this sheet (board backToDetail / saveManage -> 'detail').",
+    "Lock / Unlock account -> passcode sheet; Cancel reopens this sheet; success reopens it updated with the toast.",
+    "Delete employee -> passcode sheet; Cancel reopens this sheet; success ends the flow on the list with the toast and the row leaving.",
+    "Close, scrim tap or swipe down -> back to the list."
+   ],
+   "states": [
+    "Only the live state is drawn. Inferred: an employee deleted elsewhere is discovered on an action (404) -> the action's sheet shows 'This employee no longer exists.' and the list reloads."
+   ],
+   "motion": [
+    "Sheet opens 350 ms (scrim 250), closes 250; one closes before the next opens. Reduce Motion: 150 ms fades."
+   ],
+   "accessibility": [
+    "Dialog labelled with the full name; title is a header.",
+    "Details rows read 'First name, Jean'. Action rows are buttons with their label; 'Delete employee' hint 'Asks for your passcode'.",
+    "48 pt targets; at the largest text size labels and values stack (KeyValueRow does this)."
+   ],
+   "endpoints": []
+  },
+  {
+   "name": "Manage business access sheet",
+   "boards": "EmpManage (openSheet manage: Jean Niyonzima; Kigali Heights Lounge and Kigali Heights Rooftop 'Has access', Kigali Heights Nyamirambo 'Tap to give access'; 'Save changes' off).",
+   "purpose": "Give the employee access to more of the viewer's businesses. Add-only: nothing here removes access.",
+   "layout": [
+    "showUmoSheet (white), title 'Manage business access', close X (returns to the employee sheet).",
+    "Body gap 10: first a line with the employee's full name, 15/20 #52525B, padding 0 4.",
+    "Then one card per business of the VIEWER (GET /administration/business/user order): CheckCard — checkbox 24 left, name 17/22 500 (wraps, never truncated), sub-line 13/18 #52525B.",
+    "Card states: already assigned = on look (#EFF6FF, 1.5 blue edge, filled check), sub 'Has access', not tappable (fixed); newly picked = on look, sub 'Will get access'; not picked = white, 1px #E4E4E7 edge, empty box, sub 'Tap to give access'.",
+    "Footer (padding 12 16 34): 'Save changes' full width: primary #2563EB when at least one new pick, else the off look #E4E4E7 / #52525B (disabled, does nothing)."
+   ],
+   "copy": [
+    "Manage business access",
+    "Has access",
+    "Will get access",
+    "Tap to give access",
+    "Save changes",
+    "Close"
+   ],
+   "dataBindings": [
+    "Viewer's businesses: myBusinessesProvider (GET /administration/business/user).",
+    "Employee's businesses: GET /administration/business/user/{userId} -> set of ids; 'Has access' = viewer business whose id is in it. Businesses the employee has outside the viewer's list are not shown.",
+    "Picks: local set of new ids, starts empty each opening (board: manage = had).",
+    "Save: POST /administration/business/user/{userId} {businessIds: newIds}."
+   ],
+   "interactions": [
+    "Tap a not-assigned card: toggles 'Will get access' on/off (selection haptic, box fills 150 ms). Tap a 'Has access' card: nothing (no haptic).",
+    "Save changes (enabled): button shows its spinner, cards disabled; success -> sheet closes, the employee sheet reopens, toast 'Business assignments updated successfully.'.",
+    "Save fails (Inferred, portal keeps the modal open and toasts the server text): picks kept, InlineNotice above the button with the server message, or 'Couldn't save business access. Try again.' when there is none; offline 'No internet connection. Nothing was saved.' (formOfflineNotSaved).",
+    "X, scrim or swipe -> back to the employee sheet; unsaved picks are dropped (Inferred: no discard prompt for a sheet this small)."
+   ],
+   "states": [
+    "Loading (Inferred): name line, then 3 placeholder cards (Skeleton) until BOTH GETs return; Save off.",
+    "Load failed (Inferred): ErrorStateView compact 'Couldn't load businesses' + 'Try again'.",
+    "No businesses (portal): 'No businesses available' / 'There are no businesses to assign to this employee.' (only reachable if the list came back empty).",
+    "All businesses already assigned: every card fixed 'Has access', Save stays off (that is the add-only answer; nothing more to do)."
+   ],
+   "motion": [
+    "Opens after the employee sheet has closed (250) in 350 ms; Reduce Motion fades."
+   ],
+   "accessibility": [
+    "Each card is a checkbox with its name and sub-line: 'Kigali Heights Rooftop, has access, checked, dimmed' for fixed ones (aria-disabled true on the board) and 'Kigali Heights Nyamirambo, not checked, tap to give access' for others.",
+    "Save button announces 'dimmed' when off."
+   ],
+   "endpoints": [
+    "GET /administration/business/user",
+    "GET /administration/business/user/{userId}",
+    "POST /administration/business/user/{userId}"
+   ]
+  },
+  {
+   "name": "Lock / Unlock / Delete passcode sheets",
+   "boards": "EmpLock (openSheet lock: 'Lock Diane Uwera’s account?', 2 of 4 dots), EmpDelete (openSheet delete: 'Delete Olivier Habimana?', 2 of 4 dots); Employees.dc.html isPasscode block and pressPc.",
+   "purpose": "Confirm a lock, an unlock or a delete with the viewer's POS passcode; one sheet per action.",
+   "layout": [
+    "Shared keypad sheet (showPasscodeSheet): grabber, centred title 22/28 700 -0.02 em, subtitle 15/20 #52525B, four 14 pt dots (gap 18), the red/busy line (15/20, min 20), 3 x 4 keypad (blank bottom-left, 0, backspace 'Delete last digit'), then the links row.",
+    "Links row: 'Forgot passcode?' 17/500 + 'Cancel' 17/600, #2563EB, 48 tall, gap 8 (see openQuestions 3 for Forgot)."
+   ],
+   "copy": [
+    "Lock: title 'Lock {name}’s account?', subtitle 'They can’t sign in until you unlock it. Enter your passcode.'",
+    "Unlock: title 'Unlock {name}’s account?', subtitle 'They can sign in again. Enter your passcode.'",
+    "Delete: title 'Delete {name}?', subtitle 'They lose access to the app and the POS. Enter your passcode.'",
+    "Wrong passcode: 'Wrong passcode. Please try again.' (passcodeWrong; dots shake and clear).",
+    "Busy lines: 'Checking your passcode' then 'Locking' / 'Unlocking' / 'Deleting'.",
+    "Toasts: 'Account locked successfully.' / 'Account unlocked successfully.' / 'Employee deleted successfully.'"
+   ],
+   "dataBindings": [
+    "{name} = full name (first + last). Typographic apostrophe ’ in the copy.",
+    "onSubmit: verifyPasscodeThen(ref, passcode, busyLabel, action) where action = DELETE /auth/user/lock-account/{id} | PATCH /auth/user/unlock-account/{id} {} | DELETE /auth/user/{id}.",
+    "Which call is fixed by the action that opened the sheet (no shared flag: Specs 'One passcode per action')."
+   ],
+   "interactions": [
+    "4th digit -> 220 ms -> verify; keys off while busy; the sheet can't be dismissed while busy.",
+    "Wrong passcode: shake 380 ms + error haptic, dots clear, red line; stays open.",
+    "Lock/unlock success: sheet closes, the employee sheet reopens with the new state ('Unlock account' / 'Active · Locked'), the row's Locked chip updates, toast. Success haptic.",
+    "Delete success: sheet closes, the flow ends on the list, the row fades and closes 250 ms, count drops, toast. Success haptic.",
+    "Server refusal (400 'Account is already locked' / 'already unlocked', 404 'User not found'): PasscodeCheck.failed(server text) in the red line; on 404 or 'already…' the list reloads page 1 behind (Inferred).",
+    "Offline: 'No internet connection. Nothing was changed.' (Inferred; delete: 'No internet connection. The employee isn’t deleted.').",
+    "Cancel -> back to the employee sheet (board backToDetail)."
+   ],
+   "motion": [
+    "Shake 380 ms cubic(.36,.07,.19,.97); Reduce Motion: no shake, the dots clear with the red line."
+   ],
+   "accessibility": [
+    "Dialog 'Confirm with your passcode' (passcodeConfirmA11y); dots read '{n} of 4 digits entered'; error line is a live region; 76 pt keys."
+   ],
+   "endpoints": [
+    "POST /auth/passcode/verify/{viewerId}",
+    "DELETE /auth/user/lock-account/{id}",
+    "PATCH /auth/user/unlock-account/{id}",
+    "DELETE /auth/user/{id}"
+   ]
+  },
+  {
+   "name": "New employee / Update employee form",
+   "boards": "EmployeeForm (screen form: filled sample Grace Ingabire / 0789 551 002 / Waiter), EmpEdit (screen edit: Jean Niyonzima / 0722 615 908 / Cashier + Waiter), EmpErrors (variant errors: all four errors); Employees.dc.html isForm block and fm.",
+   "purpose": "Add an employee to the active business, or correct one's names, phone and roles. No password field (Specs: 'The employee signs in with the default password and sets their own', Canvas 1; the account lists as Inactive until then), no email field, no business picker (the new employee joins the creator's ACTIVE business; more businesses come from Manage business access).",
+   "layout": [
+    "FullScreenFormScaffold on the root navigator: slides up over the tab bar; back chevron (48/44 frosted) top-left labelled 'Back to Employees' acts as Cancel (discard prompt when dirty).",
+    "Scroll padding 114 16 24 16, gap 18.",
+    "1. Large title 'New employee' | 'Update employee'.",
+    "2. Two columns, gap 10 (grid 1fr 1fr): 'First name' field | 'Last name' field (no icons), each with its error 6 pt below. Inferred: at accessibility text sizes (textScaler > 1.3) they stack, First above Last.",
+    "3. 'Phone number' field full width with leading call 20 #71717A; placeholder '0788 123 456' (only while focused); its error below.",
+    "4. Section 'Employee role' (gap 10): caps header 'EMPLOYEE ROLE'; a horizontally scrolling row of role chips (bleeds to the screen edges, 16 pt inset, gap 8, role=checkbox, 'check' leading icon when on); its error below.",
+    "Sticky bar: primary button full width 56: 'Add employee' | 'Update employee'. Always enabled (errors show on tap, board 'tried')."
+   ],
+   "colours": [
+    "Fields white with #71717A 1 px edge (M4 rule), focus 2 px #2563EB, error 2 px #B91C1C; chips per sharedTokens.optChip."
+   ],
+   "icons": [
+    "chevron_left",
+    "call",
+    "check (selected chip)",
+    "error (inline errors)"
+   ],
+   "copy": [
+    "New employee",
+    "Update employee",
+    "Back to Employees",
+    "First name",
+    "Last name",
+    "Phone number",
+    "0788 123 456",
+    "Employee role",
+    "Add employee",
+    "Update employee",
+    "First name is required.",
+    "Last name is required.",
+    "Phone number is required.",
+    "Phone number can only contain digits, +, spaces and hyphens.",
+    "Pick at least one role.",
+    "Employee saved successfully.",
+    "Employee updated successfully."
+   ],
+   "fields": [
+    "First name: text, autocapitalize words, autocomplete given-name, keyboard action Next. Required: trim empty -> 'First name is required.'. Inferred: max 150 characters (server limit) by input limit, no counter.",
+    "Last name: text, words, family-name, Next. Required -> 'Last name is required.'. Max 150 (Inferred).",
+    "Phone number: tel keyboard (iOS phonePad; Android phone), autocomplete tel, action Done + KeyboardBar Done on iOS. Rules exactly as the portal/board: after stripping spaces and hyphens empty -> 'Phone number is required.'; else the trimmed text must match ^[+]?[\\d\\s-]+$ -> otherwise 'Phone number can only contain digits, +, spaces and hyphens.'. NOT the sign-in Rwandan 07x rule (portal parity; see openQuestions 4). Kept as typed in the field; sanitised only when sent. Inferred: max 45 characters after stripping (server limit) by input limit.",
+    "Employee role: multi-select chips from GET /administration/user/role; at least one -> 'Pick at least one role.'. Order = API (name order).",
+    "Validation timing (board 'tried'): nothing shows until the first Save tap; from then each error updates live as the user types or picks; the first invalid field gets focus (Inferred) and one error haptic per failed Save."
+   ],
+   "dataBindings": [
+    "New: empty fields, no role picked (board openNew).",
+    "Edit: seeded from the row (names, phone, role ids) at once; GET /auth/user/{id} runs on open and replaces the seed with fresh values (unless the user has already typed) and supplies the current email. Save stays in its loading look until that GET has returned (the PATCH needs the email).",
+    "Roles: GET /administration/user/role on open. Edit preselects the employee's role ids that are in the list.",
+    "Save new: POST /administration/user {firstName.trim, lastName.trim, username: sanitizePhone(phone), email: '{username}@gmail.com', roleId}.",
+    "Save edit: PATCH /auth/user/update-basic-information/{id} {firstName.trim, lastName.trim, email: current, username: sanitizePhone(phone), roleId}.",
+    "Creates are never retried automatically (M4 settled rule)."
+   ],
+   "interactions": [
+    "Chip tap toggles its role (selection haptic).",
+    "Save valid: button shows the spinner + 'Saving…', fields and chips disabled, back disabled; success -> form pops to what opened it (list or hub) and the toast shows there; the list reloads page 1.",
+    "Server 400 about the phone/username or email ('Username already taken', the env invalid-username message, email taken): shown under Phone number as the server text (red field). Other 400s: InlineNotice above the button with the server text. 5xx with no text: 'Couldn’t save. Check the entries and try again.' (formCouldntSave). Offline: 'No internet connection. Nothing was saved.' (formOfflineNotSaved). Everything typed is kept (Specs 'A failure keeps everything typed').",
+    "Create 500 'User created but business assignment failed…': show the server text in the notice and reload the list behind (Inferred; openQuestions 7).",
+    "Edit GET 404: the form shows 'This employee no longer exists.' with 'Back to Employees' and the list reloads (Inferred).",
+    "Back with changes -> showUmoDiscardPrompt ('You have changes that aren't saved.' / Discard changes); without changes it just closes. A business switch closes the form at once."
+   ],
+   "states": [
+    "Roles loading: OptionChipPlaceholders (5 grey 40 pt pills) in the chip row.",
+    "Roles failed (Inferred): InlineRetry 'Couldn't load roles' + 'Try again' in the section; Save then shows 'Pick at least one role.' if tapped.",
+    "Edit loading: fields show the seed; a thin progress isn't drawn — keep the fields editable and Save in loading state (Inferred).",
+    "Errors (EmpErrors): First/Last empty with red edges and labels, phone '0788 12a' -> 'Phone number can only contain digits, +, spaces and hyphens.', no role -> 'Pick at least one role.'."
+   ],
+   "motion": [
+    "Form rises from the bottom 300 ms (M4 rule), closes downward 250; Reduce Motion fades 150.",
+    "Inline errors fade in moving 4 pt (150 ms); fields never shake. Floating label 150 ms.",
+    "Save label fades to the spinner (150 ms)."
+   ],
+   "accessibility": [
+    "Title is a header. Each field's label is its accessible name; errors are announced (role alert) and attached to the field.",
+    "Role chips: group 'Employee role', each a checkbox 'Cashier, checked'.",
+    "Chips 40 tall inside a 48 pt hit area; buttons 56.",
+    "Largest text: names stack, chips keep one scrolling row, the sticky bar rides above the keyboard."
+   ],
+   "endpoints": [
+    "GET /administration/user/role",
+    "GET /auth/user/{id} (edit)",
+    "POST /administration/user (new)",
+    "PATCH /auth/user/update-basic-information/{id} (edit)"
+   ]
+  },
+  {
+   "name": "Period sheet (Employees)",
+   "boards": "EmpPeriod (openSheet period: 'All time · Any day' selected, custom card From '1 Nov 2026', To '29 Nov 2026', no CTA).",
+   "purpose": "Filter employees by when their account was created.",
+   "layout": [
+    "The shared range picker (Canvas 0 / M2): white sheet titled 'Period' with close; body gap 24; preset tiles grid 2 columns gap 8 (tile 60 min, radius 14, #F4F4F5; selected #EFF6FF + 1.5 #2563EB edge + check_circle 20 top-right; name 16/21 600, span 13/18 #52525B); then 'CUSTOM RANGE' caps header and the range card (radius 16, inset 1 #E4E4E7): From row and To row (min 52, label 17/22 + date pill 34 r8 #F4F4F5 '1 Nov 2026', active pill text #2563EB), a 180 pt day/month/year wheel opens under the row being edited.",
+    "CTA (only after a wheel moved) padding 12 16 34: primary 'Show 1/11 – 29/11 · 29 days'."
+   ],
+   "copy": [
+    "Period",
+    "All time",
+    "Any day",
+    "Today",
+    "Yesterday",
+    "This week",
+    "This month",
+    "Custom range",
+    "From",
+    "To",
+    "Show {span} · {count} days"
+   ],
+   "dataBindings": [
+    "showDatePickerSheet(mode: range, presets: PeriodPreset.allFirst, current, today: T, min 2024-01-01, max T, title: periodSheetTitle). Custom range default = the 1st of T's month to T (board 1/11 – 29/11)."
+   ],
+   "interactions": [
+    "Tile tap applies and closes (selection haptic). Wheel scroll edits; From after To moves To along, To before From moves From along. CTA applies and closes. Close/scrim keep the old period."
+   ],
+   "accessibility": [
+    "Tiles are radios in 'Quick periods'; pills read 'From, 1 Nov 2026'; future cells read '{value}, unavailable'."
+   ],
+   "endpoints": []
+  }
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Tab bar on Employees",
+   "sources": "Boards draw none and the back link goes to Main vs decisions 29/11 + M3 owner decision 4 + M4 'drill-downs keep the tab bar'.",
+   "resolution": "Employees and its sheets keep the tab bar (Admin selected); only the employee form covers it."
+  },
+  {
+   "topic": "Form transition and where it closes to",
+   "sources": "Board a-push from the right, back -> list; Live: hub quick action -> form -> back to the list; M4 owner-settled rule (latest): forms slide up, chevron = Cancel, close back to what opened them.",
+   "resolution": "M4 rule. Root-navigator context.push from both the list and the hub; save and back return to the opener."
+  },
+  {
+   "topic": "No-results copy",
+   "sources": "Specs 'No employees found … offers Clear search' vs the drawn EmpNoResults state 'No results for “Kamanzi”' / 'No employees in this period' + 'Clear search and period'.",
+   "resolution": "The drawn state (it is the approved screen and handles the period too)."
+  },
+  {
+   "topic": "Edit action label",
+   "sources": "Specs 'Edit employee' vs board 'Edit'.",
+   "resolution": "Board 'Edit'."
+  },
+  {
+   "topic": "Period preset order",
+   "sources": "Canvas 6-7 boards put All time first; PeriodPreset.lists (core) has allTime last; M4 'one preset set for Purchases and Supplier returns' (Canvas 4 only).",
+   "resolution": "Board order, via a new shared PeriodPreset.allFirst. The lead decides whether every Canvas 6-7 list uses it (likely)."
+  },
+  {
+   "topic": "Phone rule",
+   "sources": "Board/portal: digits, +, spaces, hyphens, stripped before sending; app sign-in/clients: Rwandan 07x 10-digit rules and +250 -> 0 normalisation.",
+   "resolution": "Portal/board rule on this form (owner picks portal parity). The sign-in mismatch risk is openQuestions 4."
+  },
+  {
+   "topic": "Email on edit",
+   "sources": "Portal rebuilds '{phone}@gmail.com' on every edit vs Specs 'an edit doesn't replace the employee's email with a made-up one' vs auth refusing an email change on verified accounts.",
+   "resolution": "Send the current email from GET /auth/user/{id} (Specs; also the only value the server accepts for enabled accounts)."
+  },
+  {
+   "topic": "Business access payload",
+   "sources": "Portal sends every ticked id (existing + new); board add-only.",
+   "resolution": "Send only the new ids: same server effect (existing ones are skipped), and @NotEmpty is guaranteed because Save is off without a new pick."
+  },
+  {
+   "topic": "Field border",
+   "sources": "adm.css .fld inset 1px #A1A1AA vs M4 settled 'one solid field style with a #71717A border' (contrast).",
+   "resolution": "#71717A (BigInputField as built)."
+  },
+  {
+   "topic": "Empty-state action shape",
+   "sources": "Board .tlink 44 pt text link vs M3 critic 34 (48 pt tinted, radius 12, no full rounding).",
+   "resolution": "48 pt tinted button, radius 12, label 'Clear search and period'."
+  },
+  {
+   "topic": "Name truncation",
+   "sources": ".ot / .stitle nowrap + ellipsis vs product rule 'names are never truncated'.",
+   "resolution": "Rows and sheet titles wrap."
+  },
+  {
+   "topic": "Count line",
+   "sources": "Board counts the rows on screen vs paged API.",
+   "resolution": "pagination.totalElements of the current query."
+  },
+  {
+   "topic": "Gate on the Role permissions row",
+   "sources": "Specs 'Who sees what' lists READ on /administration/roles as a page vs portal origin/main lib/permissions/path-translations.ts mapping /administration/employees/roles and /roles/details/:id to /administration/employees (no separate roles resource) and the portal's Role Permissions button carrying no permission prop.",
+   "resolution": "Portal: the row shows whenever the Employees list shows; Roles pages check READ on /administration/employees. The Roles spec owns the screen's own gates."
+  },
+  {
+   "topic": "Passcode verify delay",
+   "sources": "Board pressPc waits 150 ms after the 4th digit vs the shared M3/M4 PasscodeSheetContent (220 ms).",
+   "resolution": "Shared widget as built (220 ms); every passcode confirm feels the same."
+  }
+ ],
+ "specsOpenQuestions": [
+  {
+   "question": "Removing business access (Specs): 'The API only adds businesses. Should someone be able to take access away? That needs a backend change, so it is reported, not built.'",
+   "facts": [
+    "POST /administration/business/user/{userId} only creates missing assignments; there is no delete endpoint for an assignment in BusinessController.",
+    "The portal shows 'Click to remove business' and unticks locally, but nothing is removed on the server (silently misleading).",
+    "Deleting the employee is the only way to cut access, and it cuts access to every business."
+   ],
+   "recommendation": "Build add-only as drawn; report the missing endpoint to backend."
+  },
+  {
+   "question": "Locked chip (Specs): 'The portal shows only Active or Inactive. The app adds Locked so Lock and Unlock make sense. Keep it?'",
+   "facts": [
+    "accountLocked is in every list row (no extra call).",
+    "Without it a locked employee looks 'Active' and the only hint is the sheet's 'Unlock account' row; the portal hints with the lock button's icon/tooltip.",
+    "The owner chose portal parity on every M4 question."
+   ],
+   "recommendation": "Keep the chip (approved board; data the portal already has, shown on its lock button). If the owner wants strict parity, drop the chip and the ' · Locked' suffix; the Lock/Unlock row wording stays."
+  }
+ ],
+ "reuse": {
+  "fromM2toM4": [
+   "PushedScaffold.slivers (tabBar true, collapsingTitle, onRefresh, actions) for the list; FullScreenFormScaffold (title, bottomBar, dirty, saving, backLabel, keyboardBars) for the form; UmoBackButton; UmoCircleButton.compact (person_add).",
+   "PeriodButton(placement leading) + showDatePickerSheet(range) + Period / PeriodPreset (allTime) + Period.applyTo / dateQuery; businessDateProvider; activeBusinessIdProvider (reload on switch).",
+   "PagedController + PagedState + PagedCardSliver + ListSkeleton + StateCard + ErrorStateView + InlineNotice + LoadingMoreRow; ListParams (size 20).",
+   "UmoSearchField (300 ms debounce, clear). DividedRows / UmoListRow + RowIcon + UmoChevron (Role permissions row). WholeWordsText for names.",
+   "StatusChip (success, pending, danger + icon). OptionChip + OptionChipPlaceholders (role chips). CheckCard (business access cards). InitialsAvatar (+ new tone).",
+   "showUmoSheet (grey), UmoSheetFrame/Header/Body/Footer, runSheetFlow + umoSheetsClosed (sheet hand-offs), DetailCard + KeyValueRow, UmoDestructiveLink, UmoButton (primary, loading, disabled), showUmoToast (aboveTabBar), showUmoDiscardPrompt.",
+   "showPasscodeSheet + verifyPasscodeThen + PasscodeCheck (pattern: features/clients/presentation/delete_client.dart).",
+   "BigInputField / SolidFieldFrame + KeyboardBar + InlineError / InlineErrorReveal + FormErrors.",
+   "allowsProvider / allowsCreateProvider / menuCanReadProvider (add AdminGates); sessionControllerProvider.config (assignedToMultipleBusinesses, superAdministrator, supportStaff); myBusinessesProvider (viewer's businesses).",
+   "CloseOnBusinessSwitch / PopFormOnBusinessSwitch (FullScreenFormScaffold already closes on a switch).",
+   "formatPhoneDigits (display only), initialsOf."
+  ],
+  "toAdd": [
+   "AdminGates (employees read/create/update/delete/lockAndUnlock on '/administration/employees') in core/permissions/gates.dart, and the /admin/employees redirects.",
+   "Routes.adminEmployees, adminEmployeeNew, adminEmployeeEdit(id) (+ adminRoles from the Roles spec) under the Admin branch; replace the PlaceholderTabRoot when the hub lands.",
+   "AvatarTone.employee (#EFF6FF / #1D4ED8, 15 pt 600 at 40).",
+   "PeriodPreset.allFirst = [allTime, today, yesterday, thisWeek, thisMonth] (shared with Activity logs / Canvas 6).",
+   "Employee feature: data (Employee, EmployeeRole models; requests: EmployeesRequest, EmployeeRolesRequest, EmployeeByIdRequest, CreateEmployeeRequest, UpdateEmployeeRequest, LockEmployeeRequest, UnlockEmployeeRequest, DeleteEmployeeRequest, EmployeeBusinessesRequest, AssignBusinessesRequest; repository), application (EmployeesController paged, form controller), presentation (employees_screen, employee_rows, employee_sheet, business_access_sheet, employee_actions (passcode flows), employee_form_screen).",
+   "employeePhoneRule: ^[+]?[\\d\\s-]+$ + sanitizePhone (strip spaces and hyphens) in core/utils/phone.dart, separate from the sign-in rules.",
+   "Invalidate SellersRequest's provider after employee changes."
+  ]
+ },
+ "stringsNeeded": {
+  "note": "en verbatim from the board; fr and rw drafts for the owner. Keys are proposals; existing keys reused where listed.",
+  "reuse": [
+   "periodSheetTitle (Period)",
+   "periodAllTime",
+   "periodAnyDay",
+   "periodToday",
+   "periodYesterday",
+   "periodThisWeek",
+   "periodThisMonth",
+   "periodCustomRange",
+   "periodFrom",
+   "periodTo",
+   "periodShowRange",
+   "periodLabel",
+   "periodButtonA11y",
+   "passcodeWrong",
+   "passcodeConfirmA11y",
+   "unlockForgotPasscode",
+   "cancel",
+   "close",
+   "tryAgain",
+   "listLoadingMore",
+   "listRefreshOfflineLead",
+   "discardPrompt",
+   "discardChanges",
+   "saving",
+   "deleting",
+   "formCouldntSave",
+   "formOfflineNotSaved",
+   "titleAdministration"
+  ],
+  "employees": [
+   "employeesTitle: Employees",
+   "employeesBackToAdministration: Back to Administration",
+   "employeesNew: New employee",
+   "employeesRolePermissions: Role permissions",
+   "employeesSearchPlaceholder: Search employees",
+   "employeesCount: {count, plural, =1{1 employee} other{{count} employees}}",
+   "employeesNoResults: No results for “{query}”",
+   "employeesEmptyPeriod: No employees in this period",
+   "employeesClearSearchAndPeriod: Clear search and period",
+   "employeesLoadError: Couldn't load employees (Inferred)",
+   "employeesOfflineBody: Employees need a connection. Nothing is kept on this phone. (Inferred)",
+   "employeeRowA11y: {name}, {roles}, {status} (status words lower-case: active / inactive / 'active, locked')",
+   "employeeStatusActive: Active",
+   "employeeStatusInactive: Inactive",
+   "employeeLocked: Locked",
+   "employeeStatusWithLocked: {status} · Locked",
+   "employeeNoRoles: No roles",
+   "employeeFirstName: First name",
+   "employeeLastName: Last name",
+   "employeePhone: Phone number",
+   "employeeRole: Role",
+   "employeeRoles: Roles",
+   "employeeStatus: Status",
+   "employeeEdit: Edit",
+   "employeeManageAccess: Manage business access",
+   "employeeLockAccount: Lock account",
+   "employeeUnlockAccount: Unlock account",
+   "employeeDelete: Delete employee",
+   "employeeGone: This employee no longer exists. (Inferred)"
+  ],
+  "access": [
+   "accessHasAccess: Has access",
+   "accessWillGetAccess: Will get access",
+   "accessTapToGive: Tap to give access",
+   "accessSave: Save changes",
+   "accessSaved: Business assignments updated successfully.",
+   "accessSaveFailed: Couldn't save business access. Try again. (Inferred)",
+   "accessLoadError: Couldn't load businesses (Inferred)",
+   "accessNoneTitle: No businesses available (portal)",
+   "accessNoneBody: There are no businesses to assign to this employee. (portal)"
+  ],
+  "passcode": [
+   "employeeLockTitle: Lock {name}’s account?",
+   "employeeLockBody: They can’t sign in until you unlock it. Enter your passcode.",
+   "employeeUnlockTitle: Unlock {name}’s account?",
+   "employeeUnlockBody: They can sign in again. Enter your passcode.",
+   "employeeDeleteTitle: Delete {name}?",
+   "employeeDeleteBody: They lose access to the app and the POS. Enter your passcode.",
+   "employeeLocking: Locking (Inferred)",
+   "employeeUnlocking: Unlocking (Inferred)",
+   "employeeLocked toast -> employeeLockedToast: Account locked successfully.",
+   "employeeUnlockedToast: Account unlocked successfully.",
+   "employeeDeletedToast: Employee deleted successfully.",
+   "employeeChangeOffline: No internet connection. Nothing was changed. (Inferred)",
+   "employeeDeleteOffline: No internet connection. The employee isn’t deleted. (Inferred)"
+  ],
+  "form": [
+   "employeeFormNewTitle: New employee",
+   "employeeFormEditTitle: Update employee",
+   "employeeBackToEmployees: Back to Employees",
+   "employeePhonePlaceholder: 0788 123 456",
+   "employeeRoleSection: Employee role",
+   "employeeAdd: Add employee",
+   "employeeUpdate: Update employee",
+   "employeeErrFirstName: First name is required.",
+   "employeeErrLastName: Last name is required.",
+   "employeeErrPhoneEmpty: Phone number is required.",
+   "employeeErrPhoneChars: Phone number can only contain digits, +, spaces and hyphens.",
+   "employeeErrRoles: Pick at least one role.",
+   "employeeRolesLoadError: Couldn't load roles (Inferred)",
+   "employeeSavedToast: Employee saved successfully.",
+   "employeeUpdatedToast: Employee updated successfully."
+  ]
+ },
+ "motionSummary": {
+  "tokens": "M2 motion.dart (Canvas 9): ease cubic(0.2,0.8,0.2,1), ease-in cubic(0.4,0,1,1). Press 100 ms (scale 0.97 on buttons; rows only darken); colour 150; insert 200; sheet close/back 250; push 300; sheet open 350; toast 200 in / 2.8 s / 200 out.",
+  "moments": [
+   "Employees push / back with the tab bar kept; large title collapses.",
+   "Period or search change: rows dimmed to 70% until page 1 lands, then 150 ms cross-fade.",
+   "Employee sheet -> manage / passcode sheet: one closes (250) before the next opens (350); never stacked; Cancel/X reopens the employee sheet the same way.",
+   "Lock/unlock success: Locked chip fades in/out 150 ms on the row; employee sheet reopens with the new state; toast rises.",
+   "Delete success: row fades and closes 250 ms ease-in, count updates, toast rises.",
+   "Form: rises 300 ms over the tab bar, closes down 250; inline errors fade in moving 4 pt (150 ms); Save label -> spinner 150 ms.",
+   "Business card tick: box fills 150 ms with a selection haptic; sub-line cross-fades."
+  ],
+  "haptics": "Selection: period tiles, wheels, role chips, business cards. Light impact: primary buttons, pull threshold. Success after a passcode lock/unlock/delete and a save; error once per failed save or wrong passcode.",
+  "reduceMotion": "Pushes, form and sheets become 150 ms fades; rows appear/disappear without size animation; no passcode shake (dots clear with the red line)."
+ },
+ "openQuestions": [
+  "1. Removing business access (Specs): build add-only and report the missing endpoint to backend? (specsOpenQuestions 1).",
+  "2. Keep the Locked chip and ' · Locked' status, or strict portal parity (Active/Inactive only)? (specsOpenQuestions 2).",
+  "3. 'Forgot passcode?' on these sheets: the board and Live draw it (Live opens Canvas 1 Unlock), M3 critic 33 adopted it, but the shipped M3/M4 passcode deletes pass no onForgot (the reset lives only inside the Unlock screen, no in-app route). Recommendation: do what the other M3/M4 passcode actions do now, so all confirms look the same; if the lead wires a reset entry, add onForgot everywhere at once.",
+  "4. Phone rule: portal parity accepts '+250 788 …' and stores '+250788…' as the username, but the app's sign-in turns '+250…' into '0…' before sending, so such an employee could never sign in on the app (and the auth USERNAME_REGEX may refuse it anyway). Keep parity, or normalise +250 -> 0 like sign-in? Recommendation: parity plus report; the owner has chosen parity each time.",
+  "5. Search and period together: the auth service ignores the dates whenever a search is sent, so 'Today' + 'Jean' lists every Jean. Portal parity sends both (recommended); alternative: clear the period while searching. Also the search is case-sensitive ('kamanzi' finds nothing): report to backend.",
+  "6. Edit with a role the picker can't show (ROLES_TO_REMOVE hides some roles from non-super-admins): the portal silently drops it on save. Recommendation: send it back unchanged (keep hidden role ids in roleId) so an edit never strips a role the viewer can't see; owner to confirm since it departs from the portal.",
+  "7. Create can fail with 500 'User created but business assignment failed…' after the account exists: the employee then lists nowhere and their phone is taken. Show the server text; report to backend.",
+  "8. Every edit sends no tfaEnabled, so the server turns two-factor OFF for that employee (portal does the same; sending true would regenerate their secret). Parity now; report to backend.",
+  "9. The viewer appears in the list and can lock or delete their own account (the portal allows it). Parity, or hide Lock/Delete on the viewer's own row? Recommendation: parity unless the owner says otherwise; if the viewer edits themselves, refresh the session profile after the save (Inferred)."
+ ]
+}

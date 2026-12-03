@@ -3,11 +3,15 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
+import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/utils/dates.dart';
+import 'package:umo_bars_portal/core/widgets/attachments.dart';
 import 'package:umo_bars_portal/core/widgets/chips.dart';
 import 'package:umo_bars_portal/core/widgets/detail_rows.dart';
+import 'package:umo_bars_portal/core/widgets/pdf_preview/pdf_download.dart';
 import 'package:umo_bars_portal/core/widgets/pressable.dart';
 import 'package:umo_bars_portal/core/widgets/record_activity/activity_requests.dart';
+import 'package:umo_bars_portal/core/widgets/rows.dart';
 import 'package:umo_bars_portal/core/widgets/sheet_guards.dart';
 import 'package:umo_bars_portal/core/widgets/umo_sheet.dart';
 
@@ -79,12 +83,6 @@ String activityWhen(BuildContext context, DateTime at, {DateTime? now}) {
   return '$relative · ${format.day(at)} ${format.time(at)}';
 }
 
-/// "Sun 29/11 10:31" (the details sheet's times).
-String activityMoment(BuildContext context, DateTime at) {
-  final format = UmoDateFormat.of(context);
-  return '${format.day(at)} ${format.time(at)}';
-}
-
 String _yesNo(AppLocalizations l10n, bool value) => value ? l10n.yes : l10n.no;
 
 /// Server descriptions start with a capital ("Updated product …"); after
@@ -119,16 +117,39 @@ class ActivityRow extends StatelessWidget {
     final shown = log.changes.take(_rowChanges).toList();
     final more = log.changes.length - shown.length;
     final description = _inSentence(log.description);
+    final title = log.userName.isEmpty && description.isEmpty
+        ? opLabel
+        : description;
+    final large = umoLargeText(context);
     String yesNo(bool v) => _yesNo(l10n, v);
 
     final semantics = [
-      [log.userName, description].where((t) => t.isNotEmpty).join(', '),
-      if (opLabel.isNotEmpty) opLabel,
+      [log.userName, title].where((t) => t.isNotEmpty).join(', '),
+      if (opLabel.isNotEmpty && title != opLabel) opLabel,
       ?when,
       for (final change in shown) _changeA11y(l10n, change, yesNo),
       if (more > 0) l10n.activityMoreChanges(more),
       l10n.activityViewMore,
-    ].join('. ');
+    ].where((t) => t.isNotEmpty).join('. ');
+
+    final headline = Text.rich(
+      TextSpan(
+        children: [
+          if (log.userName.isNotEmpty) ...[
+            TextSpan(
+              text: log.userName,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (title.isNotEmpty) const TextSpan(text: ' · '),
+          ],
+          TextSpan(text: title),
+        ],
+      ),
+      style: UmoType.quickActionTitle.copyWith(fontWeight: FontWeight.w400),
+    );
+    final chip = opLabel.isEmpty
+        ? null
+        : StatusChip(label: opLabel, tone: log.operation.tone);
 
     return Pressable(
       onTap: onTap,
@@ -153,36 +174,23 @@ class ActivityRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 6,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 8,
-                    children: [
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              if (log.userName.isNotEmpty) ...[
-                                TextSpan(
-                                  text: log.userName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                if (description.isNotEmpty)
-                                  const TextSpan(text: ' · '),
-                              ],
-                              TextSpan(text: description),
-                            ],
-                          ),
-                          style: UmoType.quickActionTitle.copyWith(
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                      if (opLabel.isNotEmpty)
-                        StatusChip(label: opLabel, tone: log.operation.tone),
-                    ],
-                  ),
+                  // At accessibility sizes the chip would leave the
+                  // headline too narrow, so it moves under it.
+                  if (large && chip != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 6,
+                      children: [headline, chip],
+                    )
+                  else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        Expanded(child: headline),
+                        ?chip,
+                      ],
+                    ),
                   if (when != null)
                     Text(
                       when,
@@ -197,10 +205,11 @@ class ActivityRow extends StatelessWidget {
                       l10n.activityMoreChanges(more),
                       style: UmoType.footnote,
                     ),
-                  SizedBox(
-                    height: 32,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 32),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
+                      heightFactor: 1,
                       child: Text(l10n.activityViewMore, style: UmoType.link),
                     ),
                   ),
@@ -220,14 +229,17 @@ String _changeA11y(
   String Function(bool) yesNo,
 ) {
   final field = activityFieldLabel(change.field);
-  final to = change.hasTo ? activityValueText(change.to, yesNo) : '';
+  String text(Object? v) =>
+      activityLink(v) != null ? l10n.actPreview : activityValueText(v, yesNo);
+  final to = change.hasTo ? text(change.to) : '';
   if (!change.hasFrom) return [field, to].where((t) => t.isNotEmpty).join(', ');
-  return l10n.activityChangeA11y(
-    field,
-    activityValueText(change.from, yesNo),
-    to,
-  );
+  return l10n.activityChangeA11y(field, text(change.from), to);
 }
+
+/// A change value that is a whole http(s) address (a new logo, an
+/// attachment): the pill offers "Preview" instead of the address.
+Uri? activityLink(Object? value) =>
+    value is String ? absoluteHttpUri(value) : null;
 
 /// A change on one wrapping line (14/19 tabular): the field in #52525B, the
 /// old value struck on #FEF2F2, an arrow, the new value on #ECFDF3.
@@ -240,21 +252,23 @@ class ActivityChangeLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     String text(Object? v) => activityValueText(v, (b) => _yesNo(l10n, b));
+    final field = activityFieldLabel(change.field);
     return Wrap(
       spacing: 6,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(activityFieldLabel(change.field), style: _changeStyle),
+        Text(field, style: _changeStyle),
         if (change.hasFrom) ...[
-          ActivityValuePill(text: text(change.from), from: true),
+          ActivityValuePill(text: text(change.from), from: true, field: field),
           const Icon(
             Symbols.arrow_forward_rounded,
             size: 16,
             color: UmoColors.chevron,
           ),
         ],
-        if (change.hasTo) ActivityValuePill(text: text(change.to)),
+        if (change.hasTo)
+          ActivityValuePill(text: text(change.to), field: field),
       ],
     );
   }
@@ -264,14 +278,27 @@ final _changeStyle = UmoType.hint.copyWith(fontFeatures: _tabular);
 
 /// An old (struck, #991B1B on #FEF2F2) or new (#166534 on #ECFDF3) value:
 /// radius 6, padding 1 6. Long values wrap anywhere.
+///
+/// An http(s) address shows "Preview" (600, not struck) in a 48 pt target
+/// that opens it in the in-app browser (the portal's "Preview" link);
+/// screen readers hear "Preview {field}".
 class ActivityValuePill extends StatelessWidget {
-  const ActivityValuePill({super.key, required this.text, this.from = false});
+  const ActivityValuePill({
+    super.key,
+    required this.text,
+    this.from = false,
+    this.field,
+  });
 
   final String text;
   final bool from;
 
+  /// The changed field's label, naming the Preview button.
+  final String? field;
+
   @override
   Widget build(BuildContext context) {
+    if (activityLink(text) != null) return _preview(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
@@ -284,6 +311,37 @@ class ActivityValuePill extends StatelessWidget {
           color: from ? _fromText : UmoColors.success,
           decoration: from ? TextDecoration.lineThrough : null,
           decorationColor: _fromText,
+        ),
+      ),
+    );
+  }
+
+  Widget _preview(BuildContext context) {
+    final l10n = context.l10n;
+    final name = field;
+    return Pressable(
+      onTap: () => openAttachment(context, text),
+      haptic: UmoHaptic.light,
+      semanticLabel: name == null ? l10n.actPreview : l10n.actPreviewA11y(name),
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        child: Center(
+          widthFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: from ? UmoColors.dangerSubtle : UmoColors.successSubtle,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              l10n.actPreview,
+              style: _changeStyle.copyWith(
+                color: from ? _fromText : UmoColors.success,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -316,7 +374,6 @@ class _ActivityDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final requestAt = log.requestAt ?? log.at;
     final user = [
       if (log.userName.isNotEmpty)
         KeyValueRow(label: l10n.activityUserName, value: log.userName),
@@ -324,11 +381,8 @@ class _ActivityDetail extends StatelessWidget {
         KeyValueRow(label: l10n.activityUserEmail, value: email),
     ];
     final system = [
-      if (requestAt != null)
-        KeyValueRow(
-          label: l10n.activityRequestTime,
-          value: activityMoment(context, requestAt),
-        ),
+      if (log.requestTime case final took?)
+        KeyValueRow(label: l10n.activityRequestTime, value: took),
       if (log.ipAddress case final ip?)
         KeyValueRow(label: l10n.activityIpAddress, value: ip),
       if (log.userAgent case final agent?)
@@ -385,23 +439,38 @@ class _ChangeRow extends StatelessWidget {
     final field = activityFieldLabel(change.field);
     final from = change.hasFrom ? text(change.from) : null;
     final to = change.hasTo ? text(change.to) : null;
+    String spoken(String value) =>
+        activityLink(value) != null ? l10n.actPreview : value;
+    // One node "Field. Previous, x. New, y."; a Preview button stays its own
+    // node after it.
+    final links = activityLink(from) != null || activityLink(to) != null;
+    Widget pill(String value, {bool from = false}) {
+      final widget = ActivityValuePill(text: value, from: from, field: field);
+      return activityLink(value) != null
+          ? widget
+          : ExcludeSemantics(child: widget);
+    }
+
     return Semantics(
       container: true,
       label: [
         field,
-        if (from != null) '${l10n.activityPrevious}, $from',
-        if (to != null) '${l10n.activityNew}, $to',
+        if (from != null) '${l10n.activityPrevious}, ${spoken(from)}',
+        if (to != null) '${l10n.activityNew}, ${spoken(to)}',
       ].join('. '),
-      excludeSemantics: true,
+      excludeSemantics: !links,
+      explicitChildNodes: links,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 6,
           children: [
-            Text(
-              field,
-              style: UmoType.notice.copyWith(fontWeight: FontWeight.w600),
+            ExcludeSemantics(
+              child: Text(
+                field,
+                style: UmoType.notice.copyWith(fontWeight: FontWeight.w600),
+              ),
             ),
             Wrap(
               spacing: 6,
@@ -409,12 +478,16 @@ class _ChangeRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (from != null) ...[
-                  Text(l10n.activityPrevious, style: _changeStyle),
-                  ActivityValuePill(text: from, from: true),
+                  ExcludeSemantics(
+                    child: Text(l10n.activityPrevious, style: _changeStyle),
+                  ),
+                  pill(from, from: true),
                 ],
                 if (to != null) ...[
-                  Text(l10n.activityNew, style: _changeStyle),
-                  ActivityValuePill(text: to),
+                  ExcludeSemantics(
+                    child: Text(l10n.activityNew, style: _changeStyle),
+                  ),
+                  pill(to),
                 ],
               ],
             ),

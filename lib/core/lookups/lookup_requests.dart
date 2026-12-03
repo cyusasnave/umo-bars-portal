@@ -353,3 +353,35 @@ class LedgerAccountsRequest extends ApiRequest<List<LedgerAccount>> {
         ).where((a) => a.id.isNotEmpty && a.name.isNotEmpty).toList(),
       );
 }
+
+// ---- Currencies (moved from features/auth in M7) ----
+
+/// GET /core/lookup/currency: global, not per business. Setup and the
+/// business form both offer it.
+@immutable
+class CurrencyOption {
+  const CurrencyOption({
+    required this.id,
+    required this.name,
+    required this.code,
+  });
+
+  factory CurrencyOption.fromJson(JsonMap json) => CurrencyOption(
+    id: _id(json['id']),
+    name: _id(json['name']),
+    code: _id(json['code']),
+  );
+
+  final String id;
+  final String name;
+  final String code;
+}
+
+class CurrenciesRequest extends ApiRequest<List<CurrencyOption>> {
+  CurrenciesRequest({super.cancelToken})
+    : super(
+        path: '/core/lookup/currency',
+        method: HttpMethod.get,
+        decoder: (body) => decodeList(body, CurrencyOption.fromJson),
+      );
+}

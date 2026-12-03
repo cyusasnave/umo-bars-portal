@@ -19,7 +19,9 @@ export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
         ProductVariantOption,
         ProductPick,
         Supplier,
-        LedgerAccount;
+        LedgerAccount,
+        CurrencyOption,
+        CurrenciesRequest;
 
 final lookupRepositoryProvider = Provider<LookupRepository>(
   (ref) => LookupRepository(ref.watch(apiClientProvider)),
@@ -123,3 +125,16 @@ final suppliersProvider = _lookup<Supplier>(
 final ledgerAccountsProvider = _lookup<LedgerAccount>(
   (repo, cancel) => repo.ledgerAccounts(cancelToken: cancel),
 );
+
+/// Every currency (GET /core/lookup/currency), in server order. Global, so
+/// not keyed by the active business; dropped when nobody watches it. The
+/// business form's Operation currency chips.
+final currenciesProvider = FutureProvider.autoDispose<List<CurrencyOption>>((
+  ref,
+) {
+  final cancel = CancelToken();
+  ref.onDispose(cancel.cancel);
+  return ref
+      .read(apiClientProvider)
+      .runRetrying(() => CurrenciesRequest(cancelToken: cancel));
+}, retry: noProviderRetry);

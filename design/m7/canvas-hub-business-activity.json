@@ -1,0 +1,714 @@
+{
+  "meta": {
+    "milestone": "M7 Administration (Canvas 7 'Umo Bars Portal · 7 Administration', approved 29/11; navigation changed 29/11 after the Live app: Admin became its own tab)",
+    "scope": "The ADMIN HUB (Admin tab root), BUSINESS PROFILE (view, update form, logo, Day ends at hour wheel, no-business state) and ACTIVITY LOGS (list, period, search, operation filter, details sheet, paging, empty and error). Also: what M4's record Activity widgets already give Activity logs and what is extra, and whether Settings still has an Administration row. Employees, Roles, Permissions and business access are specified elsewhere; this file only says how the hub opens them.",
+    "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date: Sunday 29/11/2026 (Canvas 7 samples; Canvas 4 used Sat 28/11).",
+    "sources": [
+      "design/umo-canvas7/project/Main.dc.html: the hub. No props. renderVals R = 4 rows.",
+      "design/umo-canvas7/project/BusinessProfile.dc.html: profile + update form + Day ends at sheet in ONE prototype. Props screen view|edit (default view), variant live|errors|empty (default live), openSheet none|dayEnd. variant errors and openSheet dayEnd both force screen edit.",
+      "dc-import wrappers (read their props): BusinessForm (screen=edit, page Prototype), BizErrors (variant=errors), BizDayEnd (open-sheet=dayEnd, hourDraft starts at 5 while the saved value is 4), BizEmpty (variant=empty).",
+      "design/umo-canvas7/project/ActivityLogs.dc.html: Props variant live|empty|error, openSheet none|detail|filter|period. Wrappers ActDetail (open-sheet=detail, log a1), ActEmpty (variant=empty: q starts as 'generator', so the list is filtered to nothing), ActError (variant=error), ActFilter (open-sheet=filter, draftOp starts as UPDATE). No wrapper draws the period sheet.",
+      "design/umo-canvas7/project/adm.css (later rules win: .nav, .btab, .rmbtn, .tlink are redefined near the end), Specs.dc.html (sections 'The Administration screen', 'Business profile', 'Activity logs', 'Who sees what', 'Portal behaviours not copied', 'Open questions'), canvas.json (board titles).",
+      "design/umo-live/project/admin/*: BusinessProfile, BusinessForm, ActivityLogs and adm.css byte-identical to Canvas 7 (cmp). admin/Main differs only in the Umo mark blob id and tab bar links. Live home/Main.dc.html Settings has no Administration row. Live has no Biz*/Act* state boards.",
+      "design/umo-canvas0/project/DatePicker.dc.html (range tiles with All time LAST), design/umo-canvas9/project/Spec.dc.html (push, back, sheet, full-screen form 'business profile', keyboard, date and time wheels 'hour wheel', inline errors, saving, toast, badges, search results, 'New items arrive' naming Activity logs), design/umo-canvas2/project/Specs.dc.html ('Admin tab: READ on any /administration route… No Administration row in Settings any more').",
+      "design/memory/umo-bars-portal-decisions.md (Canvas 7 paragraph; 29/11 navigation bullets: Admin tab shield_person/'Admin'/'Administration', Settings lost its Administration row, Administration quick actions only New employee (+) and Edit business, centred, no Add business), design/memory/umo-bars-portal-api-only.md (show only what the portal shows), design/m4/DESIGN.md (owner answers 1/12 and 2/12 picked PORTAL PARITY; answer 4 built record Activity in the Canvas 7 style; drill-downs keep the tab bar; full-screen forms slide up and cover it; solid #71717A field ring; read the record again after a write).",
+      "umo-pos-bars-portal origin/main e6a6044 (git diff a583312..e6a6044 over app/(dashboard)/administration, components/activity-logs, components/forms/shop/{BusinessProfile,AddBusinessForm}.tsx, lib/permissions, app/dictionaries/en.json is EMPTY: the canvas was built on the same admin code): app/(dashboard)/administration/business-profile/page.tsx, components/forms/shop/BusinessProfile.tsx, components/forms/shop/AddBusinessForm.tsx, lib/business-day.ts (normalizeCutoffTime, DEFAULT_CUTOFF_TIME 00:00), api/elements/businessDay.ts (refetchBusinessDay), app/(dashboard)/administration/activity-logs/page.tsx, components/activity-logs/ActivityLogsComponent.tsx (showService false branch), lib/permissions/path-translations.ts, app/dictionaries/en.json.",
+      "umo-pos-administration origin/main e2f724e: business/{BusinessController,BusinessService.update,Business,dto/BusinessRequest}.java, common/utils/TimezoneUtils.java (CutoffTimeSerializer, toCutoff), common/integration/user/{UserIntegrationController GET /activity-logs, activity/ActivityLogService, activity/OperationType}.java, common/utils/PaginationUtils.java.",
+      "MANERA-CONNECT/activity-manager (read with gh api, default branch): activity_log/ActivityLogController.kt, ActivityLogRepository.kt (search = user name, user email, service name, description; ORDER BY operation_time DESC), model/ActivityLog.kt (operationTime 'yyyy-MM-dd HH:mm:ss').",
+      "umo-bars-portal feature/admin = main d629f22 (M0–M4): lib/core/router/app_router.dart (Routes.admin '/admin' is still PlaceholderTabRoot; showAdminTab), lib/core/permissions/{gates,menu_resource,permissions_providers}.dart, lib/core/widgets/{hub,scaffolds,search_field,filter_bar,filter_sheet,chips,state_views,paged_list,detail_rows,umo_sheet,toast,umo_alert,attachments}.dart, lib/core/widgets/record_activity/*, lib/core/widgets/date_picker/*, lib/core/widgets/fields/{big_input_field,picker_field}.dart, lib/core/widgets/form/*, lib/core/api/storage_requests.dart, lib/core/session/{user_config,active_business,session_controller}.dart, lib/core/business_day/*, lib/core/lookups/*, lib/features/auth/data/auth_models.dart (CurrencyOption), lib/features/auth/presentation/setup/setup_business_step.dart (SetupLogoTile, _LogoSheet), lib/features/inventory/hub/inventory_hub_screen.dart (pattern), lib/features/settings/presentation/settings_screen.dart."
+    ],
+    "howToRead": [
+      "Same keys and depth as design/m4/canvas-*.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, routesAndGates, entryPoints, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, fields, dataBindings, interactions, states, motion, accessibility, endpoints), plus activityReuse (M4 vs M7) and settingsCheck, then conflictsResolved, specsOpenQuestions, reuse, stringsNeeded, motionSummary, openQuestions.",
+      "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+      "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. The owner picked portal parity on every M4 conflict, so where the canvas adds or changes portal behaviour it is called out and, if not settled, put in openQuestions. Lines marked 'Inferred' are not drawn on any board: recommendations for the lead.",
+      "Canvas sample text is quoted for side-by-side checks ('Kigali Heights Lounge', 'Eric Mugisha'); the build shows API data."
+    ],
+    "render": "Board PNG rendering with headless Chrome is broken on this Mac. Values below come from the markup, adm.css and renderVals, not from renders."
+  },
+
+  "obsolete": [
+    {
+      "item": "Decisions (Canvas 2 paragraph and line 15): 'Administration and account … open from the avatar'; Settings rows '…, Administration, Language, …'; Live app paragraph 'Settings links to Administration'.",
+      "reason": "Superseded by the 29/11 navigation change: 'Administration is its own tab root … Settings lost its Administration row.' Canvas 2 Specs says the same. The code already matches (see settingsCheck): build no Settings row."
+    },
+    {
+      "item": "Specs 'Business profile › Left out': 'Switching business stays in the Account sheet.'",
+      "reason": "The Account sheet became the Settings screen (decisions 28/11); switching business is Settings › Business row › Switch business sheet (M2 showSwitchBusinessSheet). Nothing to build here."
+    },
+    {
+      "item": "Specs 'Who sees what': READ on '/administration/business' and '/administration/roles'.",
+      "reason": "Wrong aliases. The portal page and its Authorizer use '/administration/business-profile' (path-translations maps /business-profile/new and /:id to it), and roles live under '/administration/employees' (path-translations maps /employees/roles and /roles/details/:id to /administration/employees). Gate on those."
+    },
+    {
+      "item": "Specs header and 'Business profile' rows citing portal 'a583312'.",
+      "reason": "Portal origin/main is now e6a6044; the admin files are unchanged between the two (diff empty), so every rule still holds. Cite e6a6044."
+    },
+    {
+      "item": "BusinessProfile board: the update form is an overlay of the profile that slides in from the RIGHT (.a-push, uPush translateX) and its Save returns to the profile view.",
+      "reason": "Superseded by Canvas 9 'Full-screen form' (which names 'business profile'): it rises from the bottom over the tab bar on the root navigator, and (M4 settled rule) closes back to whatever opened it: the profile when opened from the pencil, the hub when opened from the Edit business quick action."
+    },
+    {
+      "item": "No tab bar drawn on BusinessProfile and ActivityLogs (scroll padding-bottom 48).",
+      "reason": "Superseded by M3 owner decision 4 / M4 DESIGN: drill-downs keep the tab bar with Admin selected; bottom room is PushedScaffold's 124 pt. Only the update form covers it."
+    },
+    {
+      "item": "Prototype stand-ins: BusinessProfile pickLogo toast 'Opens Camera, Photos or Files for the logo.'",
+      "reason": "Not copy. Build the logo source sheet (Camera, Photos, Files) from Specs 'Edit'."
+    },
+    {
+      "item": "ActivityLogs renderVals dead code: yearVals(), rangeVals opt.single/ctaPrefix/patch, the toast state (never set), rg.cardCls 'rcard on' styling.",
+      "reason": "Leftovers of the shared board template. The period sheet is the reusable range picker (showDatePickerSheet); there is no toast on this screen."
+    },
+    {
+      "item": "Canvas 9 'New items arrive' lists Activity logs ('2 new' pill sliding down, rows glowing).",
+      "reason": "Neither Canvas 7 nor the portal polls the activity logs (the portal only revalidates on focus) and the app is online-only with no background refresh here. Leave it out; pull to refresh reloads page 1."
+    },
+    {
+      "item": "BUILD_PLAN M7 'plus per-record /audit/activity-log/...'.",
+      "reason": "Already built in M4 (owner answer 4): lib/core/widgets/record_activity (product and purchase Activity). M7 builds only the global list and reuses those pieces (activityReuse)."
+    },
+    {
+      "item": "Decisions Canvas 7 paragraph 'Roles opens from the Employees list's Role permissions row' and Specs 'Roles' rows.",
+      "reason": "Not obsolete, but not a hub row: the hub has exactly 4 rows. Listed so nobody adds a Roles row here."
+    }
+  ],
+
+  "liveVsCanvas": {
+    "identical": "admin/BusinessProfile.dc.html, admin/BusinessForm.dc.html, admin/ActivityLogs.dc.html and admin/adm.css are byte-identical to Canvas 7 (cmp).",
+    "differences": [
+      "admin/Main.dc.html: the Umo mark is blob 5c22452e5187d7d3649af6f7766c2c96 (Live's remapped copy) instead of 9ce110b7600edfeab72a4762c7b55c63 — same image, remapped by live_build.py; the tab bar items are <a> links to /home, /inventory, /finance, /admin, /reports Main boards instead of <button>s. Same look.",
+      "home/Main.dc.html Settings screen: Business (Switch), Settings (Language, App version), Security (Change password, Change passcode, Lock now), Sign out. NO Administration row, NO Umo staff rows. Matches the code.",
+      "Live has no Biz*/Act* state boards; the states exist only in Canvas 7.",
+      "Live tab bar on the Admin hub: Admin current (shield_person FILL 1, #2563EB, label 600). Same as the canvas."
+    ]
+  },
+
+  "portalVsCanvas": [
+    {"what": "Add business", "portal": "Button commented out ('Adding extra businesses is on hold'); AddBusinessForm mode create unreachable.", "canvas": "No Add business anywhere (Specs, decisions 29/11).", "build": "Leave out."},
+    {"what": "Profile header", "portal": "Gradient banner, 96 pt logo with border, name (truncate), TIN badge 'TIN: 108…' with an identification icon, shown only when registrationNumber exists; Edit Business Profile button (permission update).", "canvas": "One white card: 64 pt logo tile (initial fallback), name 20/25 600 (wraps), grey chip 'TIN 108456732'; Edit is the top-right pencil.", "build": "Canvas look. Show the TIN chip only when registrationNumber is non-empty (portal rule, Inferred for the app). Name wraps (never truncated)."},
+    {"what": "Profile fields", "portal": "Address, Contact Email, Contact Phone, Currency '{name} ({code})', Momo Code, Momo Name, Day Ends At (normalizeCutoffTime, '-' when null), Credit Category (creditCategoryName ?? 'None'); empty values '-'.", "canvas": "Same 8 rows, same order, '-' for empty, 'None' for no credit category.", "build": "Identical data rules; sentence-case labels."},
+    {"what": "Update form layout", "portal": "Two-column grid; logo circle 90 pt with Upload icon; Name, TIN Number, Address, Contact Email Address, Contact Phone Number, Operation Currency (select), Momo Code, Momo Name, Day Ends At (select of 24 hours + a saved odd value), Credit Category (select: None + product categories); Cancel + 'Update Business Info'.", "canvas": "Full-screen form: 96 pt logo tile with camera badge; 7 floating-label fields; Operation currency and Credit category as one-row chip toggles; Day ends at as a picker row opening an hour wheel sheet; sticky 'Update business info'; the back chevron is Cancel.", "build": "Canvas. Keep the portal's odd saved cutoff selectable on the wheel."},
+    {"what": "Phone rule", "portal": "zod min(3) CHARACTERS with the message 'Phone number must be at least 7 characters long'.", "canvas": "Specs: 'the phone message says 7, so the app checks 7': at least 7 DIGITS, message 'Phone number must be at least 7 digits long.'", "build": "Open question 1 (portal parity would accept 3 characters under a message that says 7)."},
+    {"what": "Validation messages", "portal": "'Name must be at least 3 characters long', 'Registration number must be 3 characters long', 'Address must be at least 3 characters long', 'Invalid email address', 'Currency is required', 'Momo Code is required', 'Momo Name is required'. No trim.", "canvas": "Sentence case, trimmed: 'Name must be at least 3 characters long.', 'TIN number must be at least 3 characters long.', 'Address must be at least 3 characters long.', 'Enter a valid email address.', 'Momo code is required.', 'Momo name is required.'", "build": "Canvas wording (same rules, clearer words; the field is labelled TIN number). Currency always has a value (prefilled), so its message never shows."},
+    {"what": "Logo upload failure", "portal": "toast 'File upload failed' and the PUT is STILL sent with the previous logo.", "canvas": "Specs: 'The logo uploads first (POST /storage/upload), then PUT … A failure keeps everything typed.'", "build": "Open question 2."},
+    {"what": "Logo source", "portal": "A hidden <input type=file> with no accept filter (any file).", "canvas": "Specs: 'logo from Camera, Photos or Files'.", "build": "Camera, Photos, Files (Files limited to images, Inferred). 2 MB limit (maxUploadBytes, 'File size must be less than 2 MB.')."},
+    {"what": "After saving", "portal": "toast 'Business Info updated successfully', refetchBusinessDay(), back to the profile which refetches /active.", "canvas": "toast 'Business info updated successfully.', back to the profile with the new values.", "build": "Toast; re-read GET /administration/business/active; invalidate businessDayProvider (the cutoff moves T); re-read the session configuration so Home, Settings and the currency prefix follow (Inferred, see dataContract)."},
+    {"what": "Form re-sent on focus", "portal": "useEffect on [requestData, businessData] can re-send the PUT when SWR revalidates on focus.", "canvas": "Specs 'Portal behaviours not copied': not copied.", "build": "One PUT per Save tap; the button shows the saving spinner and can't be tapped twice."},
+    {"what": "Activity list", "portal": "Timeline: dot by operation, left column 'N minutes ago' over the raw operationTime, card with '{user} - {description}', raw 'UPDATE' badge, the IP address under the title, up to 3 changes ('Field:' red box → green box), 'and N more changes...', View more/Show less expanding inline.", "canvas": "One card of rows: dot, '**Eric Mugisha** · updated product Primus 72 cl', chip 'Update', '12 minutes ago · Sun 29/11 10:31', up to 3 changes as struck red → green pills, 'and 1 more change', 'View more' opening a details SHEET. IP only in the sheet.", "build": "Canvas (M4 ActivityRow is exactly this)."},
+    {"what": "Activity details", "portal": "Inline: User Information (Email only), System Information (Request Time, User Agent), All Changes (N), Related activities.", "canvas": "Grey sheet: USER (Name, Email), ALL CHANGES (N) with Previous/New, SYSTEM (Request time, IP address, User agent), RELATED ACTIVITIES (N).", "build": "Canvas (M4 showActivityDetailSheet)."},
+    {"what": "URL values", "portal": "A change value that is a URL (logo, attachments) shows a 'Preview {Field}' link opening an attachment viewer.", "canvas": "Not drawn; M4 shows the URL as plain wrapping text.", "build": "Open question 4."},
+    {"what": "Activity filters", "portal": "Search (not debounced); Filters dropdown: operation type (Create/Update/Delete, clearable), User (GET /administration/user, sent as userId), Date range; 'Active filters:' badges 'label: value ×' + Clear all; 'Apply filters'.", "canvas": "Search (debounced), the blue period button with presets + custom range, filter sheet with Operation type only (Any, Create, Update, Delete) and 'Apply filters'; one removable chip 'Update ×'.", "build": "Canvas. No user filter: administration's GET /activity-logs has no userId parameter, so the portal's choice is dropped (Specs)."},
+    {"what": "Date range dates", "portal": "value.startDate.toISOString().split('T')[0]: a local-midnight date in Kigali (UTC+2) is sent as the PREVIOUS day.", "canvas": "Period presets and custom dates.", "build": "Send local calendar dates yyyy-MM-dd (ListParams does). Do not copy the shift."},
+    {"what": "Empty / error copy", "portal": "'No activity logs found' / 'Try adjusting your filters or search terms.'; 'Error loading activity logs' / error.message or 'Something went wrong while loading the activity logs.' + Try again.", "canvas": "'No activity logs found' / 'Try another word, filter or period.' + 'Clear search and filters'; 'Couldn’t load activity logs' / 'Something went wrong while loading the activity logs.' + Try again.", "build": "Canvas."},
+    {"what": "Paging", "portal": "page 1-based, size 10, infinite scroll on window bottom, 'Loading more activities...', 'You've reached the end of the activity logs' when pagination.last.", "canvas": "Same; 'You’ve reached the end of the activity logs'.", "build": "PagedController, size 10 (the server clamps size to 1–10)."}
+  ],
+
+  "dataContract": {
+    "businessActive": {
+      "request": "GET /administration/business/active → ApiResponse{data: Business|null}. Business-scoped through the session (no header).",
+      "fields": "id, name, businessType, registrationNumber (TIN), address, contactEmail, contactPhone, logo (URL|null), momoCode|null, momoName|null, currency{id, name, code}, cutoffTime 'HH:mm' (TimezoneUtils.CutoffTimeSerializer writes the stored timetz in the CALLER's token timezone), creditCategoryId|null, creditCategoryName|null (@Formula: name of a non-deleted category), createdOn, createdBy, deleted.",
+      "model": "lib/core/session/user_config.dart Business already has every field (cutoffTime, creditCategoryId, creditCategoryName included). Reuse it (Business.fromJson) rather than a second model.",
+      "empty": "data null → the 'No active business found' card (BizEmpty)."
+    },
+    "businessUpdate": {
+      "request": "PUT /administration/business/{id} with the WHOLE record (BusinessService.update sets every field, logo included: leaving logo out would erase it).",
+      "body": "{name, registrationNumber, address, contactEmail, contactPhone, logo, currencyId, momoCode, momoName, businessType: 'BAR', cutoffTime: 'HH:mm', creditCategoryId: uuid|null}. Trim text fields (Inferred; the portal sends them untrimmed). contactPhone as typed (the portal's update does not strip it; only Setup strips to digits). creditCategoryId '' → null ('null goes back to splitting each bill by its items').",
+      "serverRules": "BusinessRequest: @NotBlank name 'Business name is required', registrationNumber 'Registration number is required', address 'Address is required', contactEmail (@Email 'Contact email should be valid', @NotBlank), contactPhone 'Contact phone is required'; @NotNull currencyId; cutoffTime @JsonFormat HH:mm; momo fields optional on the server. DB unique: registrationNumber and contactEmail (another business with the same TIN or email fails; show the server message). creditCategoryId must belong to this business (400 'Product category … does not belong to this business'). cutoffTime null keeps the old one; it is stored as the given time with the token timezone's CURRENT offset.",
+      "response": "ApiResponse{data: Business}. Inferred, as M4's 'incomplete responses' rule: read GET /active again after a 2xx instead of trusting the echo (creditCategoryName is a @Formula and may be stale in the save response).",
+      "retry": "Not retried automatically (ApiRun.run). A timeout leaves the form open with an error toast; Save again re-sends the same full record (PUT is idempotent here)."
+    },
+    "logoUpload": "POST /storage/upload (multipart 'file') → data.fileUrl, UploadFileRequest in lib/core/api/storage_requests.dart; max 2,000,000 bytes (maxUploadBytes). Upload only when a new logo was picked, on Save, before the PUT; the uploaded URL is kept so Save again does not upload twice.",
+    "currencies": "GET /core/lookup/currency → [{id, name, code}] (CurrencyOption in lib/features/auth/data/auth_models.dart, request in onboarding_requests.dart). Unpaged. Labels '{name} ({code})' (board 'Rwandan Franc (RWF)'). Inferred: move the request to core/lookups so a feature doesn't import auth/setup.",
+    "creditCategories": "GET /core/product-category with no page/size (productCategoriesProvider in lib/core/lookups/lookups.dart, unpaged, every category). Options: None first, then category names in server order (portal order).",
+    "afterSave": [
+      "ref.invalidate(businessDayProvider): the cutoff defines T (portal refetchBusinessDay).",
+      "sessionController.recheckConfig() (best effort, errors ignored): config.activeBusiness carries name, logo and currency, which Home's title, Settings' business row and currencyCodeProvider read (Inferred; the portal reloads its own business fetches).",
+      "ref.invalidate(myBusinessesProvider): the Switch business sheet lists names.",
+      "Re-read the profile (GET /active)."
+    ],
+    "activityLogs": {
+      "request": "GET /administration/user/activity-logs?page={1-based}&size=10[&search][&operationType=CREATE|UPDATE|DELETE][&startDate=yyyy-MM-dd][&endDate=yyyy-MM-dd]. Never userId (not a parameter of UserIntegrationController) or serviceName/recordId (the portal sends neither here).",
+      "server": "page = max(1, page); size clamped to 1–10. Not super admin: the logs of every user ASSIGNED to the active business (by user id, not by business), fetched from the audit service. A non-2xx answer from the audit service comes back as an EMPTY page with 200, so a backend failure looks like 'No activity logs found' (the app can't tell). No active business, or an assignment lookup failure, also returns an empty page.",
+      "auditService": "MANERA-CONNECT/activity-manager: search matches user name, user email, service name or description (case-insensitive contains); startDate.atStartOfDay() … endDate.atTime(MAX) on operation_time (calendar dates, not business days); newest first (ORDER BY operation_time DESC).",
+      "response": "{data: [ActivityLog], pagination{pageNumber, pageSize, totalPages, totalElements, last, first}}. Item: id, serviceName, recordId, operationTime 'yyyy-MM-dd HH:mm:ss' (no zone), operationType, userName, userEmail, changes {field: {from, to}}, ipAddress, userAgent, requestMethod, requestUrl, description, requestTime, relatedActivities[{id, recordId, operationType, operationTime, changes, description, createdAt}]. ActivityLog.fromJson (M4) already reads exactly these.",
+      "decode": "Paged.fromJson(body, ActivityLog.fromJson), same as RecordActivityRequest."
+    }
+  },
+
+  "routesAndGates": {
+    "routes": [
+      "Routes.admin '/admin' = branch 3 of the business StatefulShellRoute (exists; replace PlaceholderTabRoot(title: titleAdministration) with AdminHubScreen).",
+      "Inferred paths (pushed in the Admin branch, tab bar kept): '/admin/business-profile' (Business profile), '/admin/employees', '/admin/permissions', '/admin/activity-logs'. The last segment mirrors the portal alias so redirects read the same string as the gates.",
+      "Inferred full-screen routes on the ROOT navigator (_fullScreen): '/admin/business-profile/edit' (Update business profile; opened by the profile pencil AND the hub's Edit business, so it closes back to whichever opened it) and '/admin/employees/new' (spec'd with Employees)."
+    ],
+    "gates": [
+      "Aliases: '/administration/business-profile', '/administration/employees' (roles too), '/administration/permissions', '/administration/activity-logs'. Add AdminGates in core/permissions/gates.dart like InventoryGates: businessProfile READ, businessProfileUpdate UPDATE, employees READ, employeeCreate CREATE, permissions READ, activityLogs READ; CreateGates newEmployee (read: employees, create: employeeCreate) and editBusiness (read: businessProfile, create: businessProfileUpdate).",
+      "Hub rows: READ from the MENU tree (menuCanReadProvider(alias)), as the Inventory hub, so rows never pop in one by one; route redirects use allowsProvider (route scopes), as M3/M4 do.",
+      "Quick actions: allowsCreateProvider(newEmployee) and allowsCreateProvider(editBusiness); hidden while null (fail closed).",
+      "Profile pencil: allowsProvider(businessProfileUpdate) == true and a business was loaded.",
+      "Activity logs: READ only (portal Authorizer permission='read'); it does NOT need VIEW_ACTIVITY_LOGS (that scope gates the per-record Activity in M4).",
+      "adminRedirect (Inferred, like inventoryRedirect): a pushed /admin/* route without READ on its alias → /admin; /edit without UPDATE → the profile (or /admin)."
+    ],
+    "adminTab": "showAdminTab = menu.canReadUnder('/administration') (M2). That prefix also matches staff-only aliases (/administration/plans-billing, /administration/system-settings…). Inferred: narrow it to the four hub aliases, so a role that can read only a staff page gets no empty Admin tab. Until then the hub's no-access card covers it."
+  },
+
+  "entryPoints": [
+    "Tab bar: Admin (shield_person, 'Admin'), between Finance and Reports; hidden without READ (showAdminTab).",
+    "Nothing else opens Administration: Settings has no row (settingsCheck), Home has no admin quick action.",
+    "Edit business is reachable twice: the hub quick action and the profile's pencil. Both open the same full-screen form."
+  ],
+
+  "sharedTokens": {
+    "page": "#EEF1F9 with .shape1 (−120/−60, 420 pt, rot 32°, #F4F6FC, r48) and .shape2 (right −170, top 220, 360 pt, rot 28°, #E8ECF7, r48) behind the content.",
+    "topbar": ".topbar top 54, h 56, padding 0 16, grid 100 | 1fr | 100 (Canvas 4 used 104; same TabRootScaffold), z 3.",
+    "pushbar": ".pushbar top 54, h 56, padding 0 8, space-between. .navback 48 hit, margin-left 6, 44 frosted circle (50% white, blur 20 saturate 1.8, inner highlights, 0.5 pt rim, 0 4 14 8% shadow), chevron_left 30 wght 500. .tbtn 48 hit, 44 white circle, shadow 0 3 10 rgba(16,24,40,.12), glyph 22 #09090B.",
+    "bigtitle": "34/41 700, −0.022em, padding 0 4.",
+    "card": "white, r20, shadow 0 0 0 1 rgba(16,24,40,.04), 0 2 4 .04, 0 8 24 .07.",
+    "row": ".row min-height 56 on the hub (60 default), padding 10 10 10 16, gap 12; .mtile 36 r10 #F4F4F5 / #3F3F46 glyph 20; title .ot 17/22 500 (board ellipsis → WRAP); chevron_right 20 #A1A1AA; 1 pt #E4E4E7 above every row but the first. = M2 HubList.",
+    "quickAction": ".qa: 68 pt white circle, shadow 0 6 14 rgba(16,24,40,.13), glyph 28 #2563EB; .qplus 24 pt #2563EB disc at right −3 / bottom −3, white 'add' 18 wght 600, 2.5 pt #EEF1F9 ring; labels 16/21 500 #09090B over 15/20 400 #2563EB, gap 8. = M2 QuickAction / QuickActionsRow.",
+    "sheet": ".sheet white (grey #EEF1F9 for details), r28 top, shadow 0 −8 32 10%, max height 100% − 64, hugs content; .grab 20 pt with a 36 × 5 #D4D4D8 bar; .shead min 52, padding 0 8 0 20, title 20/25 600; .xbtn 48 with a 32 #E4E4E7 circle + close 20; .sbody padding 4 16 8 16; .sfoot padding 12 16 34 16. Scrim rgba(9,9,11,.4). = showUmoSheet.",
+    "field": ".fld min 56, r16, white, inset 1 pt ring (board #A1A1AA; build #71717A per M4 'one solid field style'), focus 2 pt #2563EB, error 2 pt #B91C1C + red label; floating label 17/22 #52525B → 12/16 600 at top 8; value 17/24 500. = BigInputField(style: FieldStyle.solid).",
+    "help": ".help.err 13/18 500 #B91C1C, 'error' 16, padding 0 4, 6 pt under the field (role alert). = InlineError.",
+    "pick": ".pick min 60, r16, white, ring, padding 8 12 8 16, gap 12; icon 22 #71717A; label 12/16 600 #52525B over value 17/22 500; chevron. = PickerField.",
+    "opt": ".opt 40 drawn (48 target), r20, white with 1 pt #E4E4E7 ring, padding 0 14, 15/20 500; selected #EFF6FF, 1.5 pt #2563EB inset, #1D4ED8 600. In a sheet: #F4F4F5 fill, no ring. .qchips: one sideways-scrolling row, gap 8, bleeds 16 pt each side. = OptionChip in ChipScroller.",
+    "sech": ".sech.caps 12 pt 600 #52525B, 0.06em, uppercase, padding 0 4, min 22 (source text mixed case for screen readers).",
+    "btn": ".btn 56, r16, 17 600; pri #2563EB/white; sec white/#1D4ED8 with 1 pt #E4E4E7 inset. .stickybar padding 12 16 34 16 over a page-colour fade.",
+    "toast": ".toast #09090B, r16, min 52, padding 12 16, check_circle FILL 22 #4ADE80 (error #F87171), 15/20 500; 34 pt from the bottom, .tab 104 (above the tab bar). = showUmoToast.",
+    "tabBar": ".nav 84 pt, white 92% + blur 20, hairline top + soft shadow, 5 tabs, 26 pt icon over 12/14 label; inactive #64748B, current #2563EB FILL 1 + 600. .botfade 130 pt (0 → .6 → .85). = UmoTabShell.",
+    "wheel": ".wheel 180 (five 36 pt rows), padding 0 12, hairline top; .wband 36 pt #F4F4F5 r8 at top 72, 12 in; centre row 21 #09090B, ±1 19 #71717A scaleY .9, ±2 17 #A1A1AA scaleY .78, tabular. = date_wheels.dart _WheelFrame/_WheelColumn.",
+    "edgeMask": ".edge: content fades from transparent at 40 pt to opaque at 112 pt under the push bar (PushedScaffold)."
+  },
+
+  "screens": [
+    {
+      "name": "Administration hub (Admin tab root)",
+      "boards": "Main.dc.html; Live admin/Main.dc.html (same, linked tab bar).",
+      "purpose": "The Admin tab root. NAVIGATION ONLY: two quick actions and one flat menu card of four rows in the portal's Administration menu order. It loads nothing of its own (Specs 'Navigation only'): no figures, no period, no loading, error or offline state.",
+      "layout": [
+        "Route Routes.admin '/admin' (branch 3). TabRootScaffold(title: titleAdministration, children form), as InventoryHubScreen.",
+        "Board scroll: inset 0, padding 132 16 124 16, column gap 20. Content starts y 132 (54 status + 56 bar + 22).",
+        "Top bar (.topbar): left the Umo mark, 40 pt tall, auto width (decorative, alt 'Umo'); centre h1 'Administration' 19/24 600, −0.01em, one line (nowrap; at the largest sizes it may wrap, Inferred); right empty. Top fade (.topfade 132 pt, 82% solid) fades in after 24 pt of scroll (TabRootScaffold).",
+        "Quick actions (nav 'Quick actions'): y 132, a centred flex row, gap 4, each item flex 0 0 calc(25% − 3px) → two 4-column-wide cells centred (QuickActionsRow centres fewer than four at the same size). 1 New employee (person, + badge); 2 Edit business (storefront, NO badge). Block height 117 (y 132–249).",
+        "Menu card (nav 'Administration'): margin-top 12 + gap 20 = 32 pt under the actions → y 281; one UmoCard, no section title, no groups, overflow hidden. 4 rows of min 56 → 224 pt (y 281–505).",
+        "Row order and icons (renderVals R): 1 Business profile (storefront) · 2 Employees (group) · 3 Permissions (admin_panel_settings) · 4 Activity logs (history). No notes on any row. No Roles row (Roles opens from Employees).",
+        "Without any quick action (no CREATE on employees and no UPDATE on the business profile): the card starts at y 132 (no 32 pt gap) (Inferred, as Inventory).",
+        "Bottom fade (.botfade) and the tab bar with Admin current. The page doesn't scroll at default text (content ends at 505)."
+      ],
+      "colours": [
+        "Quick-action circles white, glyphs and second label line #2563EB, + badge #2563EB with white glyph and #EEF1F9 ring.",
+        "Menu tiles #F4F4F5 / #3F3F46 (neutral; no per-row colours)."
+      ],
+      "icons": [
+        "Quick actions: person, storefront (28, outline wght 400); 'add' 18 wght 600 in the badge (New employee only).",
+        "Rows: storefront, group, admin_panel_settings, history (20, outline); chevron_right 20 #A1A1AA.",
+        "Tab bar: home, inventory_2, account_balance_wallet, shield_person (FILL 1, current), bar_chart."
+      ],
+      "copy": [
+        "Administration (title; existing titleAdministration)",
+        "New / employee (two lines) · Edit / business (two lines)",
+        "a11y quick actions (board aria-labels): 'New employee' · 'Edit business profile'",
+        "Business profile · Employees · Permissions · Activity logs",
+        "Inferred, nothing readable: StateCard 'No administration access' / 'Ask the business owner to give your role access to administration.'"
+      ],
+      "fields": [],
+      "dataBindings": [
+        "Row gates (READ, hidden without it, order kept): Business profile /administration/business-profile · Employees /administration/employees · Permissions /administration/permissions · Activity logs /administration/activity-logs, from menuCanReadProvider(alias) (the menu tree loaded at sign-in, the portal sidebar's source).",
+        "Quick-action gates: New employee = allowsCreateProvider(AdminGates.newEmployee) (READ + CREATE on /administration/employees); Edit business = allowsCreateProvider(AdminGates.editBusiness) (READ + UPDATE on /administration/business-profile). Hidden while null.",
+        "Nothing is fetched. Pull to refresh (Inferred): only re-asks failed route scopes (as Inventory's _retryFailedScopes); no spinner content changes.",
+        "Business switch: gates re-answer for the new business (allowsProvider keeps its last answer while reloading)."
+      ],
+      "interactions": [
+        "Business profile → push '/admin/business-profile' (tab bar kept). Employees → '/admin/employees'. Permissions → '/admin/permissions'. Activity logs → '/admin/activity-logs'. Each opens once the router's scopes grant it (InventoryHub._open pattern: a tap while scopes load waits; a failure toasts 'Couldn’t load this.' / 'No internet connection.').",
+        "New employee → push '/admin/employees/new' on the root navigator (full-screen form over the tab bar; spec'd with Employees). Edit business → push '/admin/business-profile/edit' (root, full screen); it closes back to the hub, and its success toast shows above the tab bar here. Light haptic on press.",
+        "Tap the Admin tab on the hub: scroll to top; on a drill-down: first tap scrolls it to top, second pops to the hub (Canvas 9)."
+      ],
+      "states": [
+        "Only the menu. No skeleton, error or offline card. Rows appear with the menu tree (already loaded at sign-in).",
+        "Inferred: if the menu has answered false for all four rows and no action shows, the StateCard above instead of an empty card (the tab normally isn't shown then)."
+      ],
+      "motion": [
+        "Tab switch into Admin: content fades in 150 ms with a 6 pt rise (old out 75 ms); selection haptic; Reduce Motion instant.",
+        "Quick action press: circle scale 0.94, 100 ms in / 150 out, light haptic. Row press: fill #F4F4F5, no scale.",
+        "Push to a drill-down 300 ms cubic(0.2,0.8,0.2,1), hub moves left 30% and dims; back 250 ms or finger-driven. Edit business rises from the bottom 350 ms over the tab bar. Reduce Motion: 150 ms cross-fades."
+      ],
+      "accessibility": [
+        "'Administration' is a header; the mark is decorative.",
+        "Quick actions: one button each, labelled 'New employee' and 'Edit business profile'; the + badge is decorative. The group is labelled 'Quick actions'; the card 'Administration'.",
+        "Rows: buttons labelled by their title; tiles and chevrons hidden.",
+        "Largest text: QuickActionsRow drops to 2 columns, then 1; row titles wrap; all targets ≥ 48 pt (rows 56, circles 68)."
+      ],
+      "endpoints": "None."
+    },
+    {
+      "name": "Business profile (view)",
+      "boards": "BusinessProfile.dc.html (screen view, variant live), BizEmpty (variant empty); Live admin/BusinessProfile.",
+      "purpose": "Read-only profile of the ACTIVE business, as the portal's Business Profile page. A drill-down: the tab bar stays with Admin selected.",
+      "layout": [
+        "PushedScaffold.slivers(title: 'Business profile', tabBar: true, spacing 16, onRefresh). Board scroll: padding 114 16 48 16 (build: 124 bottom for the tab bar), gap 16, .edge mask.",
+        "Push bar: left UmoBackButton 'Back to Administration'; right the pencil .tbtn (edit 22) 'Edit business profile', only with UPDATE and a loaded business.",
+        "Large title 'Business profile' (.bigtitle); collapses into the bar's small title on scroll.",
+        "Header card (.card, padding 16, row, gap 14, align centre): logo tile 64 × 64, r18 — the logo image (cover, clipped) when business.logo loads, else #EFF6FF with the name's first letter upper-cased ('B' when the name is empty) 28/700 #1D4ED8; then a column (gap 6): name 20/25 600 (wraps, never truncated) and the TIN chip (.chip tnum, 22 pt, r11, padding 0 8, 12/22 600, #F4F4F5 / #3F3F46, align start) 'TIN 108456732'.",
+        "Info card (.card, overflow hidden): 8 rows (.info: row, gap 12, padding 12 16, min 64, align centre; hairline #E4E4E7 above all but the first): tile 36 r10 #F4F4F5 / #3F3F46 glyph 20; column gap 1: label 13/18 #52525B over value 17/22 #09090B, tabular, wraps anywhere.",
+        "Rows (renderVals info): location_on Address · mail Contact email · call Contact phone · payments Currency ('Rwandan Franc (RWF)') · tag Momo code · badge Momo name · schedule Day ends at ('04:00') · credit_card Credit category ('None' when none). An empty value shows '-'."
+      ],
+      "colours": [
+        "Initial tile #EFF6FF / #1D4ED8; TIN chip and info tiles neutral #F4F4F5 / #3F3F46; labels #52525B; values #09090B."
+      ],
+      "icons": [
+        "Push bar: chevron_left (back), edit (pencil).",
+        "Info: location_on, mail, call, payments, tag, badge, schedule, credit_card (20, outline). Empty card: storefront 44 #A1A1AA."
+      ],
+      "copy": [
+        "Business profile · Back to Administration · Edit business profile (a11y)",
+        "TIN {number}",
+        "Address · Contact email · Contact phone · Currency · Momo code · Momo name · Day ends at · Credit category",
+        "None · -",
+        "{name} ({code}) for Currency",
+        "No active business found · There is no active business to display."
+      ],
+      "fields": [],
+      "dataBindings": [
+        "businessProfileProvider (autoDispose, keyed by activeBusinessIdProvider): GET /administration/business/active → Business? (user_config Business.fromJson). Refetched on business switch and pull to refresh; nothing cached for display.",
+        "Logo: Image.network(business.logo) with the initial tile as placeholder and error fallback (portal RemoteImage fallback).",
+        "TIN chip only when registrationNumber.trim() is not empty (portal). Currency: '${currency.name} (${currency.code})', '-' when missing. Day ends at: normalised 'HH:mm' (two-digit hour, as normalizeCutoffTime; '-' when null). Credit category: creditCategoryName ?? 'None' (a deleted category reads None, as the portal).",
+        "Gate: READ on /administration/business-profile (route redirect); the pencil needs UPDATE."
+      ],
+      "interactions": [
+        "Pencil → context.push('/admin/business-profile/edit', extra: the loaded Business as the seed) (full-screen form over the tab bar). On save it pops back here; this screen re-reads GET /active and shows the toast 'Business info updated successfully.' above the tab bar.",
+        "Back / edge swipe / Android back → the hub. Pull to refresh → reload (light haptic at the threshold).",
+        "Long-press on a value (Inferred): nothing; values are plain text (selectable text is not on the board)."
+      ],
+      "states": [
+        "Loaded (board live).",
+        "Empty (BizEmpty): data null → one card (padding 32 24, centred, gap 10): storefront 44 #A1A1AA, 'No active business found' 20/25 600, 'There is no active business to display.' 15/20 #52525B. No pencil. No action (the portal has none).",
+        "Loading (Inferred, the portal shows a skeleton): the header card with a 64 pt grey tile and two bars, then the info card with 8 skeleton rows (36 tile + two bars), .sk #E4E4E7 pulsing (Canvas 9 'First load').",
+        "Error / offline (Inferred): StateCard list variant via ErrorStateView ('No internet connection' / connection body, or 'Couldn’t load the business profile' + Try again) in place of both cards; the pencil hidden.",
+        "Refresh failed with data shown (Inferred, as M4 lists): InlineNotice above the cards ('Couldn’t load this.' / 'This list may be out of date.' + Try again); the cards stay."
+      ],
+      "motion": [
+        "Push in 300 ms; large title → small title 150 ms; values change after a save by cross-fade (no count-up, Canvas 9 'Figures change'); Reduce Motion cross-fades."
+      ],
+      "accessibility": [
+        "Title is a header. Header card read as '{name}, TIN {number}'; logo image decorative (the name follows).",
+        "Each info row one node: '{label}, {value}' (and 'Credit category, None').",
+        "Pencil 48 pt 'Edit business profile'; back 'Back to Administration'.",
+        "Largest text: values wrap; rows grow; nothing truncated."
+      ],
+      "endpoints": "GET /administration/business/active."
+    },
+    {
+      "name": "Update business profile (full-screen form)",
+      "boards": "BusinessForm (BusinessProfile screen edit), BizErrors (variant errors: name 'KH', email 'info@kigaliheights', phone '0788', momoCode '' after a tried save); Live admin/BusinessForm.",
+      "purpose": "Edit the active business: logo, name, TIN, address, contact email and phone, Momo code and name, operation currency, day end (cutoffTime) and credit category. The portal's AddBusinessForm in edit mode.",
+      "layout": [
+        "FullScreenFormScaffold(title: 'Update business profile', spacing 18, dirty, saving, bottomBar: UmoButton 'Update business info') on the root navigator over the tab bar. Board: region over the screen, scroll padding 114 16 24 16, gap 18; .stickybar 12 16 34 16.",
+        "Push bar: only the back chevron, labelled 'Cancel and go back' (board aria); it is Cancel: closes at once when nothing changed, otherwise showUmoDiscardPrompt ('You have changes that aren't saved.' / Discard changes).",
+        "Large title 'Update business profile' (.bigtitle). No subtitle (the portal's 'Fill the form below…' line is not drawn).",
+        "Logo tile: centred button 96 × 96, r24, #EFF6FF, the initial 40/700 #1D4ED8 (or the logo image / the picked photo, cover, clipped), card shadow (0 0 0 1 .04, 0 8 24 .07); camera badge 34 pt #2563EB disc at right −6 / bottom −6 with a 3 pt #EEF1F9 ring and white photo_camera 18. Tap → logo source sheet.",
+        "Seven fields in order, each a column (gap 6) of BigInputField(style: solid, no leading icon) + its error line: Name · TIN number · Address · Contact email address · Contact phone number · Momo code · Momo name. Labels float; placeholders show only while focused and empty: 'Enter business name', 'Enter TIN number', 'Enter business address', 'Enter contact email address', 'Enter contact phone number', 'Enter Momo code', 'Enter Momo name'.",
+        "OPERATION CURRENCY section (gap 10): .sech caps header, then one sideways-scrolling radio row of .opt chips, one per currency: 'Rwandan Franc (RWF)', 'US Dollar (USD)', 'Euro (EUR)' (samples).",
+        "Day ends at: PickerField (.pick) — schedule 22 #71717A, label 'Day ends at' over value '04:00' (tabular), chevron; a11y 'Day ends at 04:00. Change'. Opens the hour wheel sheet.",
+        "CREDIT CATEGORY section (gap 10): .sech caps header, then one sideways-scrolling radio row: 'None' first, then product category names ('Bar', 'Soft drinks', 'Kitchen', 'Services' samples).",
+        "Sticky bar: 'Update business info' (btn pri, full width). Rides up with the keyboard (12 pt over it)."
+      ],
+      "colours": [
+        "Fields white with the solid #71717A ring; focus 2 pt #2563EB; error 2 pt #B91C1C with a red label and the red help line.",
+        "Logo tile #EFF6FF / #1D4ED8, badge #2563EB.",
+        "Chips: white with #E4E4E7 ring; selected #EFF6FF, 1.5 pt #2563EB, #1D4ED8 600."
+      ],
+      "icons": [
+        "chevron_left (back), photo_camera (badge), schedule (Day ends at), chevron_right, error (16, help lines)."
+      ],
+      "copy": [
+        "Update business profile · Cancel and go back (a11y) · Business logo. Change (a11y)",
+        "Name · TIN number · Address · Contact email address · Contact phone number · Momo code · Momo name",
+        "Enter business name · Enter TIN number · Enter business address · Enter contact email address · Enter contact phone number · Enter Momo code · Enter Momo name",
+        "Operation currency · Day ends at · Credit category · None",
+        "Update business info",
+        "Errors: Name must be at least 3 characters long. · TIN number must be at least 3 characters long. · Address must be at least 3 characters long. · Enter a valid email address. · Phone number must be at least 7 digits long. · Momo code is required. · Momo name is required.",
+        "Toast: Business info updated successfully.",
+        "Inferred error toasts: the server message (e.g. a TIN or email used by another business), else 'Couldn’t update the business profile.'; offline 'No internet connection.'; logo upload 'Couldn’t upload the logo.' (see openQuestions 2)."
+      ],
+      "fields": [
+        {"key": "logo", "control": "logo tile + source sheet", "value": "business.logo (URL) or a picked file", "rule": "optional; image ≤ 2 MB ('File size must be less than 2 MB.' toast and nothing picked)", "send": "logo: uploaded fileUrl, else the current URL unchanged (never omitted)"},
+        {"key": "name", "label": "Name", "keyboard": "text, words capitalised, next", "rule": "trim ≥ 3 → 'Name must be at least 3 characters long.'", "send": "name"},
+        {"key": "registrationNumber", "label": "TIN number", "keyboard": "board: type text, inputmode numeric, autocapitalize off. Build (Inferred): TextInputType.number on Android / numbersAndPunctuation on iOS (a TIN is digits but stays a string), autocapitalize off, autocorrect off, next; KeyboardBar for the missing return key", "rule": "trim ≥ 3 → 'TIN number must be at least 3 characters long.'", "send": "registrationNumber"},
+        {"key": "address", "label": "Address", "keyboard": "text, sentences, next", "rule": "trim ≥ 3 → 'Address must be at least 3 characters long.'", "send": "address"},
+        {"key": "contactEmail", "label": "Contact email address", "keyboard": "email, no autocapitalise/autocorrect, next", "rule": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$ on the trimmed value → 'Enter a valid email address.'", "send": "contactEmail"},
+        {"key": "contactPhone", "label": "Contact phone number", "keyboard": "phone pad + KeyboardBar (Done / next)", "rule": "digits ≥ 7 → 'Phone number must be at least 7 digits long.' (openQuestions 1)", "send": "contactPhone as typed, trimmed"},
+        {"key": "momoCode", "label": "Momo code", "keyboard": "number-ish (board inputmode numeric) → text with digits keyboard (TextInputType.number on Android, numbersAndPunctuation on iOS, Inferred) + KeyboardBar", "rule": "required (trim non-empty) → 'Momo code is required.'", "send": "momoCode"},
+        {"key": "momoName", "label": "Momo name", "keyboard": "text, words, done", "rule": "required → 'Momo name is required.'", "send": "momoName"},
+        {"key": "currencyId", "control": "chip row", "value": "business.currency.id", "rule": "always one selected (prefilled); the server requires it", "send": "currencyId"},
+        {"key": "cutoffTime", "control": "PickerField → hour wheel", "value": "normalised business.cutoffTime, default '00:00' when null (portal DEFAULT_CUTOFF_TIME)", "rule": "HH:mm", "send": "cutoffTime 'HH:mm'"},
+        {"key": "creditCategoryId", "control": "chip row", "value": "business.creditCategoryId ?? '' (None)", "rule": "None or a category of this business", "send": "creditCategoryId: id or null"}
+      ],
+      "dataBindings": [
+        "Seed: the Business passed as extra from the profile; from the hub (no extra) GET /administration/business/active first (portal: the form fetches /active itself). While it loads: skeleton fields (Inferred). data null → the BizEmpty card in the form body and no Save bar (Inferred).",
+        "Currencies: GET /core/lookup/currency (once per open). Credit categories: productCategoriesProvider (GET /core/product-category, unpaged). While a list loads its chip row shows 3 skeleton chips; if it fails, the row shows 'Couldn’t load these options.' + Try again (existing filterOptionsLoadFailed) and Save still works with the seeded ids (Inferred).",
+        "A saved creditCategoryId whose category no longer comes back (deleted): no chip is selected; saving sends it unchanged… Inferred: treat it as None in the draft (the profile already reads None) so the server doesn't reject it.",
+        "Dirty = any field, chip, hour or logo differs from the seed.",
+        "Errors follow FormErrors: hidden until the first Save, then live; a failed Save plays the error haptic, scrolls to the first failing field and moves the screen reader to its message (BizErrors shows name, email, phone and Momo code at once).",
+        "Save: validate → if a new logo was picked, POST /storage/upload (button spinner) → PUT /administration/business/{id} with the whole record → on 2xx: pop with true; the opener re-reads and toasts. Invalidate businessDayProvider, myBusinessesProvider; recheckConfig() in the background.",
+        "Business switch while open: the form closes at once without the prompt (FullScreenFormScaffold)."
+      ],
+      "interactions": [
+        "Logo tile → logo source sheet → picked image shows in the tile at once (Image.memory), the badge stays photo_camera.",
+        "Field → keyboard; return moves to the next field; the phone and Momo code pads get the KeyboardBar.",
+        "Currency / credit chip → selects (selection haptic); the row keeps its scroll.",
+        "Day ends at → hour wheel sheet on the current draft hour; 'Use HH:00' writes it back.",
+        "Update business info → saving: the label fades to a spinner, inputs ignore touches, back is ignored until the request ends (FullScreenFormScaffold.saving).",
+        "Failure (server 4xx/5xx, offline): error toast above the sticky bar (bottom 104 on the board), everything typed kept, the uploaded logo URL kept so Save again doesn't re-upload."
+      ],
+      "states": [
+        "Default (BusinessForm): all fields filled from the business, no errors.",
+        "Errors (BizErrors): after a tried save, red rings and lines under Name ('Name must be at least 3 characters long.'), Contact email address ('Enter a valid email address.'), Contact phone number ('Phone number must be at least 7 digits long.') and Momo code ('Momo code is required.').",
+        "Saving, failed (above). Loading seed / no business (Inferred, above)."
+      ],
+      "motion": [
+        "Rises from the bottom over the tab bar 350 ms; Cancel or a save slides it down (Canvas 9 'Full-screen form'); Reduce Motion cross-fade.",
+        "Focused field scrolls clear of the chevron band and the bar; the sticky bar rides the keyboard.",
+        "Inline errors slide down 4 pt while fading in (150 ms), fade away when fixed; fields never shake.",
+        "Chip select 150 ms colour change; button saving spinner."
+      ],
+      "accessibility": [
+        "Title header; back 'Cancel and go back'.",
+        "Logo button 'Business logo. Change' (board); after a pick the same label.",
+        "Fields: the label is the field name; error lines are announced when they appear (role alert) except after Save, where focus moves to the first.",
+        "Chip rows are radio groups 'Operation currency' / 'Credit category' with checked state.",
+        "Day ends at: one button 'Day ends at 04:00. Change'.",
+        "Largest text: chips wrap their labels; the sticky bar stays reachable; 48 pt targets."
+      ],
+      "endpoints": "GET /administration/business/active (seed when opened from the hub), GET /core/lookup/currency, GET /core/product-category, POST /storage/upload (only with a new logo), PUT /administration/business/{id}."
+    },
+    {
+      "name": "Logo source sheet (Inferred from Specs)",
+      "boards": "None (BusinessProfile pickLogo is a toast stand-in). Specs 'Edit': 'logo from Camera, Photos or Files'.",
+      "purpose": "Choose where the new logo comes from.",
+      "layout": [
+        "Inferred: the same action sheet as Setup's logo (setup_business_step _LogoSheet: grouped white rows, then a separate Cancel) but in the app palette, rows 'Camera', 'Photos', 'Files' (existing attachCamera / attachPhotos / attachFiles). No 'Remove' row: the portal can't remove a logo (show only what the portal shows).",
+        "Camera / Photos: image_picker with maxWidth/Height 2048, quality 85 (as pickAttachments). Files: file_picker limited to images (FileType.image) so a PDF can't become the logo (the portal input accepts any file).",
+        "Over 2 MB: toast 'File size must be less than 2 MB.' (existing fileTooBig) and the tile stays as it was. Cancelled or refused permission: nothing changes."
+      ],
+      "copy": ["Camera · Photos · Files · Cancel"],
+      "accessibility": ["Each row a button; Cancel last; sheet labelled 'Business logo'."],
+      "endpoints": "None (upload happens on Save)."
+    },
+    {
+      "name": "Day ends at · hour wheel sheet",
+      "boards": "BizDayEnd (open-sheet dayEnd: the wheel sits on 05:00 while the saved value is 04:00, so the button reads 'Use 05:00').",
+      "purpose": "Pick the business day's end hour (cutoffTime). The portal's select of 00:00–23:00.",
+      "layout": [
+        "showUmoSheet (white, hugs content), title 'Day ends at', Close.",
+        "Body padding 0 16 8 16: one .rcard (r16, white, 1 pt #E4E4E7 inset, clipped) holding a single centred wheel column (.wheel, border-top 0): 24 rows '00:00' … '23:00', not looping (blank cells past 00:00 and 23:00).",
+        "Footer (.sfoot 12 16 34 16): 'Use 05:00' (btn pri, tabular), always shown (the board shows it even before a change).",
+        "Inferred: if the saved cutoff is not on the hour (e.g. '04:30'), it is inserted in order as an extra row, as the portal keeps it selectable."
+      ],
+      "copy": ["Day ends at · Use {time} · Close (a11y) · Hour (wheel a11y)"],
+      "dataBindings": [
+        "Opens on the form's draft hour; scrolling only moves the sheet's own draft; 'Use HH:MM' writes it to the form (marks it dirty) and closes; Close/scrim/swipe drops the change."
+      ],
+      "interactions": [
+        "Wheel: follows the finger, snaps to the band, selection haptic per row, settles; tapping a visible row rolls to it (200 ms)."
+      ],
+      "motion": ["Sheet rises 350 ms over a 40% scrim; Reduce Motion fades. Wheel snap per Canvas 9 'Date and time wheels'."],
+      "accessibility": ["The wheel is one adjustable control 'Hour', value '05:00', increment/decrement by one hour; the button label includes the time."],
+      "endpoints": "None.",
+      "reuseNote": "Needs a public HourWheel (or a generic single ValueWheel) in lib/core/widgets/date_picker/date_wheels.dart built from the private _WheelFrame/_WheelColumn, like YearWheel. Today only DateWheels and YearWheel are public."
+    },
+    {
+      "name": "Activity logs (list)",
+      "boards": "ActivityLogs.dc.html (variant live), ActEmpty (variant empty, search 'generator'), ActError (variant error); Live admin/ActivityLogs.",
+      "purpose": "Every recorded create/update/delete by the people of the active business, newest first, as the portal's Activity Logs page. A drill-down: the tab bar stays with Admin selected.",
+      "layout": [
+        "PushedScaffold.slivers(title: 'Activity logs', tabBar: true, spacing 14, onRefresh). Board scroll: padding 114 16 48 16 (build 124 bottom), gap 14, .edge mask.",
+        "Push bar: back only, 'Back to Administration'. No actions.",
+        "Large title 'Activity logs'.",
+        "Period row (margin −6 0 −6 0 → 8 pt under the title, 8 pt above the search): PeriodButton (list placement) — 'All time' by default; 'Today · Sun 29/11', 'Yesterday · Sat 28/11', 'This week · 29/11 – 5/12', 'This month · November'; a custom range shows only its span '1/11 – 29/11'.",
+        "Search row (gap 8): UmoSearchField (flex 1) placeholder 'Search activities'; FilterButton (tune, count badge '1' at −5/−5 while an operation is chosen).",
+        "Applied chip row (only with an operation): one .gchip (40 pt, r10, #EFF6FF, #1D4ED8 600 15/20, 1 pt #BFDBFE inset, padding 0 8 0 12, close 18) reading the operation 'Update'; tap removes it.",
+        "Rows card (.card, overflow hidden): ActivityRow per log (M4, identical to the board: padding 14 16, gap 12; 32 pt dot in the operation colours with add/edit/delete 18; column gap 6: '**{userName}** · {description in sentence}' 16/21 with the operation StatusChip at the right; the time 13/18 #71717A '12 minutes ago · Sun 29/11 10:31'; up to 3 ActivityChangeLines; 'and N more changes' 13/18 #52525B; 'View more' link 32 pt). Hairline above all but the first.",
+        "End footer (when the last page is in): 'You’ve reached the end of the activity logs' 13/18 #71717A, centred, padding 2 0 8 (M4 uses 16 0 8 above it).",
+        "No grouping: one flat card, no date headers or sections (board and portal both flat). The day is in each row's time line."
+      ],
+      "colours": [
+        "Operation looks (board OPS = M4 ActivityOperationLook): Create #ECFDF3 / #166534, add; Update #FFFBEB / #92400E, edit; Delete #FEF2F2 / #B91C1C, delete; anything else #F4F4F5 / #52525B, description, chip = the raw type.",
+        "Change pills: old #FEF2F2 / #991B1B struck; new #ECFDF3 / #166534; field 14/19 #52525B; arrow 16 #A1A1AA."
+      ],
+      "icons": [
+        "expand_more (period), search, tune (filter), close (chip), add / edit / delete (dots), arrow_forward (changes), cloud_off 44 #B91C1C (error), history 44 #A1A1AA (empty), refresh (Try again)."
+      ],
+      "copy": [
+        "Activity logs · Back to Administration",
+        "Search activities",
+        "All time · Today · Yesterday · This week · This month (period labels, existing)",
+        "Create · Update · Delete (existing activityCreate/Update/Delete)",
+        "{n} minutes ago / {n} hours ago / Yesterday / {n} days ago · Just now (existing)",
+        "and 1 more change / and {n} more changes · View more (existing)",
+        "You’ve reached the end of the activity logs (existing activityEnd)",
+        "No activity logs found · Try another word, filter or period. · Clear search and filters",
+        "Couldn’t load activity logs · Something went wrong while loading the activity logs. · Try again (existing)"
+      ],
+      "fields": [],
+      "dataBindings": [
+        "activityLogsProvider: NotifierProvider.autoDispose.family<ActivityLogsController, PagedState<ActivityLog, ActivityLogsQuery>, …> or a single controller whose query is (search, operation, period); fetch = ActivityLogsRequest(page, size 10, search, operationType, startDate, endDate) through apiClient.runRetrying (a GET); idOf = id; reloads when activeBusinessIdProvider changes (the list belongs to the active business). size 10 = the portal and the server's cap.",
+        "Search: UmoSearchField default 300 ms debounce, trimmed, sent as 'search' (ListParams encodes); page 1 again; older answers cancelled; rows dimmed while the new page loads (PagedState.dimmed).",
+        "Operation: null = Any (no parameter) | CREATE | UPDATE | DELETE.",
+        "Period: Period from showDatePickerSheet; All time sends no dates; presets send their inclusive startDate/endDate (yyyy-MM-dd). Inferred: anchor the presets on the PHONE's calendar date, not the business date T: the audit service filters operation_time by calendar day (startDate 00:00 … endDate 23:59:59.999), so 'Today' at 02:00 with a 04:00 cutoff must still mean today's calendar date. Custom range: max = today, min as the shared picker (the board uses 1/1/2024).",
+        "Default query: All time, no search, Any.",
+        "Gate: READ on /administration/activity-logs (route redirect)."
+      ],
+      "interactions": [
+        "Period button → period sheet. Filter button → filter sheet. Chip × → operation back to Any (page 1).",
+        "A row (whole row, as M4) or its 'View more' → showActivityDetailSheet(context, log).",
+        "Scroll near the end → next page (PagedCardSliver: 'Loading more' with the ring spinner; a failed page shows 'Couldn’t load more · Retry').",
+        "Pull to refresh → page 1 with the same query (light haptic).",
+        "Empty card 'Clear search and filters' → empties the search field (its controller), operation Any, period All time; page 1.",
+        "Error card 'Try again' → refresh."
+      ],
+      "states": [
+        "Loaded (board live: 4 rows a1–a4, a1 with 4 changes → 3 lines + 'and 1 more change').",
+        "First load: ListSkeleton(rows 4, avatar: true) (M4), label 'Loading activity'.",
+        "Empty (ActEmpty): card padding 32 24, centred, gap 10: history 44 #A1A1AA, 'No activity logs found' 20/25 600, 'Try another word, filter or period.' 15/20 #52525B, .tlink 'Clear search and filters' (44 pt, #2563EB 15/20 600). Inferred: with nothing applied (no search, Any, All time) show the title alone, without the body and link (they would offer nothing).",
+        "Error (ActError): card padding 28 24, centred, gap 10: cloud_off 44 #B91C1C, 'Couldn’t load activity logs', 'Something went wrong while loading the activity logs.', btn sec 48 pt padding 0 20 margin-top 6 'refresh  Try again'. Offline (Inferred, M4): wifi_off #52525B, 'No internet connection', 'Activity needs a connection. Nothing is kept on this phone.' + Try again.",
+        "Refresh failed with rows shown: InlineNotice above the card (M4 pattern).",
+        "Note: a backend failure behind administration can arrive as an empty 200 page, so it shows as Empty, not Error (dataContract)."
+      ],
+      "motion": [
+        "Push in 300 ms; large title collapse 150 ms.",
+        "First rows fade in 30 ms apart (six at most); search results cross-fade after the debounce; a 'No results' card fades in with the query kept (Canvas 9 'Search results').",
+        "Filter badge pops 1 → 1.15 → 1 when the count changes; Reduce Motion changes it in place.",
+        "No 'new items' pill (obsolete list)."
+      ],
+      "accessibility": [
+        "Title header; back 'Back to Administration'.",
+        "Period button: 'Period: All time. Change period' style labels (existing periodButtonA11y / Custom).",
+        "Search field labelled by its placeholder 'Search activities'; Filter 'Filter' / 'Filter, 1 applied'; chip 'Remove filter Update'.",
+        "Each row one button read as '{user}, {description}. {Operation}. {time}. {changes…}. and N more changes. View more' (M4 ActivityRow semantics).",
+        "Empty and error cards are their own nodes; the error card is a live region.",
+        "Largest text: rows wrap; the chip wraps under the text; filter and period controls stay 48 pt."
+      ],
+      "endpoints": "GET /administration/user/activity-logs?page&size=10&search&operationType&startDate&endDate."
+    },
+    {
+      "name": "Activity logs · filter sheet",
+      "boards": "ActFilter (open-sheet filter, draft Update selected).",
+      "purpose": "Pick the operation type, as the portal's Filters dropdown without the ignored User filter and with the date range moved to the period button.",
+      "layout": [
+        "showUmoSheet (white, hugs content), title 'Filter activity logs', Close.",
+        "Body gap 10: .sech caps 'OPERATION TYPE', then one radio chip row (in-sheet .opt: #F4F4F5, no ring; selected #EFF6FF + 1.5 pt blue): Any · Create · Update · Delete.",
+        "Footer .sfoot: 'Apply filters' (btn pri, full width). No 'Clear all' and no 'Show N' count (board and portal)."
+      ],
+      "copy": ["Filter activity logs · Operation type · Any · Create · Update · Delete · Apply filters"],
+      "dataBindings": [
+        "Draft starts at the applied operation (null = Any). Apply → the list's operation = draft, page 1, sheet closes. Close / scrim / swipe → draft dropped.",
+        "Inferred: build it as a plain showUmoSheet with an OptionChipGroup and a pinned UmoButton (existing strings filterAny, periodApplyFilters). The shared showFilterSheet needs a size=1 count and a 'Show N' label, which the board doesn't draw; a count would also be unreliable here (errors behind administration come back as empty pages)."
+      ],
+      "interactions": ["Chip tap selects (selection haptic). Apply closes and reloads."],
+      "motion": ["Sheet rise 350 ms; chip colour 150 ms; Reduce Motion fades."],
+      "accessibility": ["Sheet labelled 'Filter activity logs'; chip row a radio group 'Operation type'; Apply a button."],
+      "endpoints": "None (the list reloads after Apply)."
+    },
+    {
+      "name": "Activity logs · period sheet",
+      "boards": "ActivityLogs openSheet 'period' (no wrapper board). Canvas 0 DatePicker range mode.",
+      "purpose": "The one reusable date picker in range mode.",
+      "layout": [
+        "showDatePickerSheet(mode range, title 'Period'): 2-column preset tiles (60 pt, #F4F4F5, selected #EFF6FF + 1.5 pt blue + check_circle) — All time 'Any day' · Today 'Sun 29/11' / Yesterday 'Sat 28/11' · This week '29/11 – 5/12' / This month 'November' (board order, All time FIRST; see conflictsResolved), then CUSTOM RANGE card with From / To date pills opening day/month/year wheels inline; future dates greyed; the 'Show 1/11 – 29/11 · 29 days' button only after a change.",
+        "A preset tile applies on tap and closes."
+      ],
+      "copy": ["Period · All time · Any day · Today · Yesterday · This week · This month · Custom range · From · To · Show {span} · {n} days (all existing)"],
+      "dataBindings": ["Result → the list's period; page 1. Week = Sunday–Saturday (PeriodPreset.thisWeek)."],
+      "motion": ["Sheet rise; wheels per Canvas 9."],
+      "accessibility": ["Existing picker semantics (tiles radio 'Quick periods', wheels adjustable)."],
+      "endpoints": "None."
+    },
+    {
+      "name": "Activity logs · details sheet",
+      "boards": "ActDetail (open-sheet detail, log a1 'Updated product Primus 72 cl').",
+      "purpose": "Everything recorded about one activity (the portal's 'View more' expansion).",
+      "layout": [
+        "showActivityDetailSheet (M4, unchanged): grey sheet (#EEF1F9), title = the description as stored ('Updated product Primus 72 cl'), Close; body gap 16; bottom spacer 26 (no footer button).",
+        "USER card: Name 'Eric Mugisha', Email 'eric@kigaliheights.rw' (.kv rows, value wraps anywhere).",
+        "ALL CHANGES (4): one row per field (padding 12 16, gap 6): field 15/20 600, then 'Previous' + struck red pill (only when there was a value) and 'New' + green pill.",
+        "SYSTEM card: Request time 'Sun 29/11 10:31', IP address '102.22.140.17', User agent 'Mozilla/5.0 (iPhone; …)'.",
+        "RELATED ACTIVITIES (1) (only when there are any): description 15/20 over its time 13/18 #71717A.",
+        "Sections with nothing to show are left out (M4)."
+      ],
+      "copy": ["User · Name · Email · All changes ({n}) · Previous · New · System · Request time · IP address · User agent · Related activities ({n}) (all existing)"],
+      "dataBindings": ["From the row's ActivityLog; no extra request. Closes when the business changes (CloseOnBusinessSwitch)."],
+      "motion": ["Sheet rise 350 ms; tall content stops 64 pt from the top and scrolls."],
+      "accessibility": ["Sheet labelled by its title; section titles are headers; each change one node 'Field. Previous, x. New, y.'"],
+      "endpoints": "None."
+    }
+  ],
+
+  "activityReuse": {
+    "summary": "M4's lib/core/widgets/record_activity already holds the Canvas 7 row, change line, value pill, operation look, time formats, model, decoder and details sheet. M7 adds the global request and query, the period/search/filter header, the filter sheet and its chip, a different empty card, the screen title and its route. The rows and the sheet must be used as they are, not copied.",
+    "shared": [
+      "ActivityLog / ActivityChange / RelatedActivity / ActivityOperation + parseActivityTime (activity_requests.dart): same JSON from the same audit service; ActivityLog.fromJson reads every field the global list returns.",
+      "ActivityOperationLook (label, icon, tone, colours) = board OPS exactly (#ECFDF3/#166534 add, #FFFBEB/#92400E edit, #FEF2F2/#B91C1C delete).",
+      "ActivityRow: the board's row 1:1 (dot, bold user · sentence description, chip, time, 3 changes, 'and N more', View more). Whole row tappable.",
+      "ActivityChangeLine, ActivityValuePill, activityFieldLabel ('unitPrice' → 'Unit price'), activityValueText (Yes/No, grouped whole numbers, JSON for lists).",
+      "activityWhen ('12 minutes ago · Sun 29/11 10:31') and activityMoment ('Sun 29/11 10:31').",
+      "showActivityDetailSheet + _ActivityDetail (USER, ALL CHANGES, SYSTEM, RELATED; CloseOnBusinessSwitch).",
+      "PagedController / PagedState / PagedCardSliver, ListSkeleton(avatar), StateCard error/offline with activityErrorTitle/Body/activityOfflineBody, InlineNotice for a failed refresh, the end footer activityEnd.",
+      "Strings: activityCreate/Update/Delete, activityViewMore, activityMoreChanges, activityJustNow/MinutesAgo/HoursAgo/DaysAgo, activityUser/UserName/UserEmail, activityAllChanges, activityPrevious/New, activitySystem/RequestTime/IpAddress/UserAgent, activityRelated, activityEmptyTitle ('No activity logs found'), activityErrorTitle/Body, activityEnd, activityLoadingA11y, activityChangeA11y."
+    ],
+    "extraForM7": [
+      "ActivityLogsRequest: GET /administration/user/activity-logs with ListParams(page, size 10, search, startDate, endDate) + filters {operationType}. Put it next to RecordActivityRequest in activity_requests.dart, or in lib/features/admin/activity_logs/data (then import the core model).",
+      "ActivityLogsQuery (search, ActivityOperation? operation, Period period) and ActivityLogsController: query-driven page 1 reloads, dimmed rows while a new query loads, cancel older answers; keyed by the active business. RecordActivityController has a fixed query and no search.",
+      "Header slivers: PeriodButton + showDatePickerSheet (presets, see conflicts), UmoSearchField (300 ms), FilterButton(count), the applied .gchip (removable) — none of these are on the record screen ('Built plainly: no search, period or filter').",
+      "The filter sheet (Operation type: Any/Create/Update/Delete, 'Apply filters'); a new title string 'Filter activity logs' and 'Operation type' (activityOperationType already exists: 'Operation type').",
+      "Empty card body 'Try another word, filter or period.' + action 'Clear search and filters' (M4's activityEmptyBody is 'Changes to this record show here.' with no action).",
+      "Screen title 'Activity logs' (M4's activityTitle is 'Activity'), back label 'Back to Administration', no subtitle.",
+      "Business switch behaviour: the record screen POPS on a switch (its record belongs to the old business); the global list instead RELOADS for the new business and stays.",
+      "Route '/admin/activity-logs' and READ on /administration/activity-logs (not VIEW_ACTIVITY_LOGS)."
+    ],
+    "refactorHints": [
+      "Extract the record screen's _body (error/skeleton/empty/rows/end) into a shared ActivityLogSlivers(state, notifier, empty: …) so both screens render identically; keep the record screen's pop-on-switch.",
+      "Don't fork ActivityRow for the global list; if the 'View more' text must be its own button, change it in one place for both (it isn't needed: the whole row opens the sheet)."
+    ]
+  },
+
+  "settingsCheck": {
+    "result": "No Administration row exists. lib/features/settings/presentation/settings_screen.dart (last changed in 519d6d5 'Build M2') builds: SettingsProfileHeader; BUSINESS group (Switch business row when assignedToMultipleBusinesses, else the business with 'Your business'); SETTINGS group (Language → language sheet, App version); SECURITY group (Change password → Routes.changePassword, Change passcode → keypad sheet, Lock now); Sign out button. No Umo staff rows either. No l10n key for a Settings Administration row exists (only tabAdmin 'Admin' and titleAdministration 'Administration').",
+    "matches": "Live home/Main Settings and Canvas 2 Specs ('No Administration row in Settings any more'). Nothing to change in M7."
+  },
+
+  "conflictsResolved": [
+    {"conflict": "Form transition: board slides the update form in from the right over the profile (.a-push).", "resolution": "Canvas 9 (later, names 'business profile'): full-screen form rising from the bottom over the tab bar; closes back to its opener."},
+    {"conflict": "Tab bar on Business profile and Activity logs: boards draw none.", "resolution": "Drill-downs keep the tab bar (M3 decision 4 / M4 DESIGN)."},
+    {"conflict": "Field ring: board .fld #A1A1AA.", "resolution": "#71717A (M4 settled: #A1A1AA fails 3:1)."},
+    {"conflict": "Board row titles and the sheet title use ellipsis (.ot, .stitle).", "resolution": "Names are never truncated: wrap."},
+    {"conflict": "Specs aliases /administration/business and /administration/roles.", "resolution": "Portal: /administration/business-profile; roles under /administration/employees."},
+    {"conflict": "Period tiles order: Canvas 7 (and Canvas 6) put All time FIRST; Canvas 0's reusable picker and PeriodPreset.lists put it LAST.", "resolution": "Canvas 7 is the later, screen-specific board: use [allTime, today, yesterday, thisWeek, thisMonth] here (a new preset list). Flagged in openQuestions 3 so M5/M6/M8 agree."},
+    {"conflict": "Period anchor: the app's presets follow the business date T; the audit service filters by calendar date.", "resolution": "Inferred: anchor Activity logs presets on the phone's calendar date (openQuestions 5 if the lead prefers T for consistency)."},
+    {"conflict": "Activity user filter: portal shows it.", "resolution": "Left out (Specs, decisions): GET /administration/user/activity-logs has no userId parameter."},
+    {"conflict": "Logo picker: Specs Camera/Photos/Files vs the portal's any-file input and Setup's sheet with Remove.", "resolution": "Camera, Photos, Files (images only); no Remove (the portal can't remove)."},
+    {"conflict": "Currency chip label: portal select shows currency.name only; board shows 'Rwandan Franc (RWF)'.", "resolution": "Board '{name} ({code})', the same text the profile (and the portal profile) shows; no new data."},
+    {"conflict": "Activity row: board makes only 'View more' a button; M4 made the whole row open the sheet.", "resolution": "M4 (built, owner-approved); 'View more' stays as text inside the row."},
+    {"conflict": "Activity empty card with nothing applied offers 'Clear search and filters'.", "resolution": "Inferred: title only when nothing is applied."},
+    {"conflict": "BizEmpty while the app always has an active business.", "resolution": "Keep it for data null (the portal has it); no pencil; the hub's Edit business form shows the same card."}
+  ],
+
+  "specsOpenQuestions": [
+    {"question": "Removing business access (Employees).", "here": "Not in this file's scope."},
+    {"question": "Locked chip (Employees).", "here": "Not in this file's scope."},
+    {"question": "Activity by employee: filtering logs by user needs the backend to honour userId. Report it?", "here": "Confirmed in code: UserIntegrationController.getActivityLogs takes search, startDate, endDate, serviceName, recordId, operationType, page, size — no userId — and the audit call adds the business's user ids itself. Build without a user filter; report to backend (unchanged, approved as left open)."}
+  ],
+
+  "reuse": {
+    "existing": [
+      "TabRootScaffold, QuickActionsRow, QuickAction(adds: true), HubList/HubItem, UmoCard (hub.dart, scaffolds.dart); the InventoryHubScreen pattern (menuCanReadProvider rows, allowsCreateProvider actions, _open waiting for scopes, no-access StateCard).",
+      "PushedScaffold.slivers (back label, actions, tabBar, onRefresh), UmoBackButton, UmoCircleButton.compact (the pencil).",
+      "FullScreenFormScaffold (dirty → showUmoDiscardPrompt, saving, KeyboardBar, closes on business switch), BigInputField(style: FieldStyle.solid), PickerField, OptionChip/OptionChipGroup/ChipScroller, FormErrors + InlineError, UmoButton saving state, showUmoToast.",
+      "UploadFileRequest + maxUploadBytes (storage_requests.dart); the image_picker/file_picker calls in attachments.dart (pickAttachments) and Setup's SetupLogoTile/_LogoSheet as the look to follow.",
+      "user_config Business model; CurrencyOption; productCategoriesProvider; businessDayProvider; sessionController.recheckConfig; myBusinessesProvider.",
+      "record_activity/* (activityReuse), PagedController/PagedCardSliver, UmoSearchField, FilterButton, StatusChip, showUmoSheet, showDatePickerSheet + PeriodButton + Period, StateCard/ErrorStateView/ListSkeleton, InlineNotice, DetailSection/DetailCard/KeyValueRow, CloseOnBusinessSwitch."
+    ],
+    "toAdd": [
+      "AdminGates (core/permissions/gates.dart) and an adminAccessProvider + adminRedirect in the router (like inventoryAccessProvider/inventoryRedirect).",
+      "Routes: adminBusinessProfile, adminBusinessEdit (root full screen), adminEmployees, adminEmployeeNew, adminPermissions, adminActivityLogs.",
+      "lib/features/admin/hub/admin_hub_screen.dart; lib/features/admin/business/{data/business_requests.dart (GET active, PUT), application/business_profile.dart, presentation/business_profile_screen.dart, business_form_screen.dart, logo_sheet.dart, day_end_sheet.dart}; lib/features/admin/activity_logs/{application/activity_logs.dart, presentation/activity_logs_screen.dart, activity_filter_sheet.dart}.",
+      "HourWheel (public) in core/widgets/date_picker/date_wheels.dart.",
+      "PeriodPreset list with All time first (or the lead's choice), e.g. PeriodPreset.listsAllFirst.",
+      "A business logo tile for the app palette (64 view / 96 form with badge) — could generalise SetupLogoTile, which uses the auth palette and gold initials.",
+      "Move the currency lookup request out of features/auth into core/lookups (shared by Setup and the business form)."
+    ]
+  },
+
+  "stringsNeeded": {
+    "existing": [
+      "titleAdministration, tabAdmin, backTo('{name}'), cancel, tryAgain, discardPrompt, discardChanges, none? (not present — see new), yes, no, attachCamera, attachPhotos, attachFiles, fileTooBig, filterOptionsLoadFailed, homeQuickActionsA11y, filterAny ('Any'), periodApplyFilters ('Apply filters'), periodSheetTitle ('Period'), period* labels and a11y, filterButtonA11y, filterButtonCountA11y, removeFilterA11y, listRefreshOfflineLead, listRefreshFailedLead, listRefreshStaleBody, noConnectionTitle, all activity* keys listed in activityReuse.shared, activityOperationType ('Operation type')."
+    ],
+    "new_en": {
+      "adminNewEmployeeFirst": "New",
+      "adminNewEmployeeSecond": "employee",
+      "adminNewEmployeeA11y": "New employee",
+      "adminEditBusinessFirst": "Edit",
+      "adminEditBusinessSecond": "business",
+      "adminEditBusinessA11y": "Edit business profile",
+      "adminBusinessProfile": "Business profile",
+      "adminEmployees": "Employees",
+      "adminPermissions": "Permissions",
+      "adminActivityLogs": "Activity logs",
+      "adminNoAccessTitle": "No administration access (Inferred)",
+      "adminNoAccessBody": "Ask the business owner to give your role access to administration. (Inferred)",
+      "bizTin": "TIN {number}",
+      "bizAddress": "Address",
+      "bizContactEmail": "Contact email",
+      "bizContactPhone": "Contact phone",
+      "bizCurrency": "Currency",
+      "bizCurrencyValue": "{name} ({code})",
+      "bizMomoCode": "Momo code",
+      "bizMomoName": "Momo name",
+      "bizDayEndsAt": "Day ends at",
+      "bizCreditCategory": "Credit category",
+      "bizNone": "None",
+      "bizEmptyValue": "-",
+      "bizNoBusinessTitle": "No active business found",
+      "bizNoBusinessBody": "There is no active business to display.",
+      "bizLoadError": "Couldn’t load the business profile (Inferred)",
+      "bizFormTitle": "Update business profile",
+      "bizCancelA11y": "Cancel and go back",
+      "bizLogoA11y": "Business logo. Change",
+      "bizNameLabel": "Name",
+      "bizNamePlaceholder": "Enter business name",
+      "bizTinLabel": "TIN number",
+      "bizTinPlaceholder": "Enter TIN number",
+      "bizAddressLabel": "Address",
+      "bizAddressPlaceholder": "Enter business address",
+      "bizEmailLabel": "Contact email address",
+      "bizEmailPlaceholder": "Enter contact email address",
+      "bizPhoneLabel": "Contact phone number",
+      "bizPhonePlaceholder": "Enter contact phone number",
+      "bizMomoCodeLabel": "Momo code",
+      "bizMomoCodePlaceholder": "Enter Momo code",
+      "bizMomoNameLabel": "Momo name",
+      "bizMomoNamePlaceholder": "Enter Momo name",
+      "bizOperationCurrency": "Operation currency",
+      "bizDayEndA11y": "Day ends at {time}. Change",
+      "bizHourA11y": "Hour",
+      "bizUseHour": "Use {time}",
+      "bizSave": "Update business info",
+      "bizSaved": "Business info updated successfully.",
+      "bizSaveFailed": "Couldn’t update the business profile. (Inferred)",
+      "bizLogoUploadFailed": "Couldn’t upload the logo. (Inferred; wording depends on openQuestions 2)",
+      "bizErrName": "Name must be at least 3 characters long.",
+      "bizErrTin": "TIN number must be at least 3 characters long.",
+      "bizErrAddress": "Address must be at least 3 characters long.",
+      "bizErrEmail": "Enter a valid email address.",
+      "bizErrPhone": "Phone number must be at least 7 digits long.",
+      "bizErrMomoCode": "Momo code is required.",
+      "bizErrMomoName": "Momo name is required.",
+      "activityLogsTitle": "Activity logs",
+      "activitySearch": "Search activities",
+      "activityFilterTitle": "Filter activity logs",
+      "activityLogsEmptyBody": "Try another word, filter or period.",
+      "activityClearAll": "Clear search and filters"
+    },
+    "notes": [
+      "fr and rw as drafts for the owner (CLAUDE.md). 'TIN' and 'Momo' stay as written.",
+      "If Business profile / Employees / Permissions / Activity logs titles are shared with other M7 files, add each key once (core-plumbing unit owns the ARBs, as in M4)."
+    ]
+  },
+
+  "motionSummary": {
+    "push": "300 ms cubic(0.2,0.8,0.2,1), the screen below moves left 30% and dims; back 250 ms or finger-driven; Android predictive back. Reduce Motion: 150 ms cross-fade.",
+    "fullScreenForm": "Update business profile rises 350 ms from the bottom over the tab bar; Cancel/save slides it down; keyboard and sticky bar per Canvas 9.",
+    "sheets": "Day ends at, logo source, filter, period, details: scrim to 40%, rise 350 ms, drag to close; hug content; Reduce Motion fades.",
+    "feedback": "Press 0.94/0.97 with darkening; selection haptic on chips and wheel rows; light haptic on quick actions and pull to refresh; error haptic on a failed save; toast rises 12 pt and fades (above the tab bar or the sticky bar); badge pop on the filter count.",
+    "lists": "Skeleton pulse then rows fade in 30 ms apart; search cross-fade after 300 ms; no new-items pill; no count-up."
+  },
+
+  "openQuestions": [
+    {"id": 1, "question": "Business phone rule: the portal accepts 3 characters under the message 'Phone number must be at least 7 characters long'; the approved Specs make the app check 7 digits. Portal parity or the canvas?", "recommendation": "The canvas (7 digits, 'Phone number must be at least 7 digits long.'): it is what the portal's own message promises, and the server only needs it non-blank. If the owner wants strict parity: min 3 characters with the portal message 'Phone number must be at least 7 characters long.'"},
+    {"id": 2, "question": "Logo upload failure on Save: the portal toasts 'File upload failed' and still saves everything else with the OLD logo; the canvas says a failure keeps everything typed.", "recommendation": "Stop, save nothing, keep the form and the picked photo, toast 'Couldn’t upload the logo. Nothing was saved.' (matches M4's attachment rule 'A file couldn’t be uploaded. Nothing was saved.'). Portal parity would be: toast, then PUT with the old logo and close."},
+    {"id": 3, "question": "Period tile order for Canvas 6–8 lists: All time first (Canvas 6/7 boards) or last (Canvas 0 picker, current PeriodPreset.lists)?", "recommendation": "All time first, as the screen boards draw it; settle it once for M5–M8 so the same list doesn't change order between screens."},
+    {"id": 4, "question": "Change values that are URLs (a new logo, attachments): the portal shows a 'Preview {Field}' link opening the file; Canvas 7 and M4 show the URL as text.", "recommendation": "Portal parity in both Activity screens: a 'Preview' text button inside the green/red pill that opens the URL with the M4 attachment viewer (openAttachment). Otherwise long URLs fill rows."},
+    {"id": 5, "question": "Activity logs presets: business date T (as every other list) or the phone's calendar date (what the audit service filters by)?", "recommendation": "Calendar date for this screen; between midnight and the cutoff 'Today' would otherwise show yesterday's logs."},
+    {"id": 6, "question": "Admin tab visibility uses canReadUnder('/administration'), which also matches staff-only aliases.", "recommendation": "Show the tab only with READ on one of the four hub aliases."},
+    {"id": 7, "question": "Backend (report, don't build): administration turns any non-2xx from the audit service into an empty 200 page, so the app shows 'No activity logs found' instead of the error card; the audit 'user' endpoints declare userId as Int while administration sends UUIDs — verify on dev that a non-super-admin actually gets rows.", "recommendation": "Test with a business owner account on the dev API during M7; report to backend if the list is always empty."},
+    {"id": 8, "question": "Credit category options: every product category (the portal) or only categories that can carry credit?", "recommendation": "Every category, as the portal (GET /core/product-category unpaged); the server checks it belongs to the business."}
+  ]
+}

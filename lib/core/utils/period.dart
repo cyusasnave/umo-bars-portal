@@ -68,6 +68,10 @@ enum PeriodPreset {
   /// The four movement lists (Canvas 4): no All.
   static const movements = [today, yesterday, thisWeek, thisMonth];
 
+  // Administration (M7): Canvas 6 and 7 put All time first (critic 41). M6
+  // needs the same list; whichever merges second reuses this one.
+  static const allFirst = [allTime, today, yesterday, thisWeek, thisMonth];
+
   bool get isOpenEnded => this == allTime || this == all;
 
   /// The inclusive dates for business date [today]; null for open-ended

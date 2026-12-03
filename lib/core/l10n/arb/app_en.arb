@@ -4052,5 +4052,607 @@
         "type": "String"
       }
     }
+  },
+  "admNewEmployeeFirst": "New",
+  "@admNewEmployeeFirst": {
+    "description": "Hub quick action, first line of \"New employee\"."
+  },
+  "admNewEmployeeSecond": "employee",
+  "@admNewEmployeeSecond": {
+    "description": "Hub quick action, second line."
+  },
+  "admNewEmployeeA11y": "New employee",
+  "@admNewEmployeeA11y": {
+    "description": "Hub quick action and the Employees + button, screen-reader label."
+  },
+  "admEditBusinessFirst": "Edit",
+  "@admEditBusinessFirst": {
+    "description": "Hub quick action, first line of \"Edit business\"."
+  },
+  "admEditBusinessSecond": "business",
+  "@admEditBusinessSecond": {
+    "description": "Hub quick action, second line."
+  },
+  "admEditBusinessA11y": "Edit business profile",
+  "@admEditBusinessA11y": {
+    "description": "Hub quick action and the profile pencil, screen-reader label."
+  },
+  "admBusinessProfile": "Business profile",
+  "@admBusinessProfile": {
+    "description": "Hub row and the Business profile title."
+  },
+  "admEmployees": "Employees",
+  "@admEmployees": {
+    "description": "Hub row and the Employees title."
+  },
+  "admPermissions": "Permissions",
+  "@admPermissions": {
+    "description": "Hub row and the Permissions title."
+  },
+  "admActivityLogs": "Activity logs",
+  "@admActivityLogs": {
+    "description": "Hub row and the Activity logs title."
+  },
+  "admNoAccessTitle": "You don’t have access to Administration",
+  "@admNoAccessTitle": {
+    "description": "Hub card when no row is readable (critic 45)."
+  },
+  "admNoAccessBody": "Ask the business owner to give your role access to administration.",
+  "admAccessLost": "You no longer have access to this screen.",
+  "@admAccessLost": {
+    "description": "Toast when a permission change sends the viewer back to Administration (critic 55)."
+  },
+  "admBizTin": "TIN {number}",
+  "@admBizTin": {
+    "description": "Business profile header chip.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "admBizAddress": "Address",
+  "@admBizAddress": {
+    "description": "Business profile info row label."
+  },
+  "admBizContactEmail": "Contact email",
+  "admBizContactPhone": "Contact phone",
+  "admBizCurrency": "Currency",
+  "admBizCurrencyValue": "{name} ({code})",
+  "@admBizCurrencyValue": {
+    "description": "Currency row value, e.g. \"Rwandan Franc (RWF)\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "admBizMomoCode": "Momo code",
+  "admBizMomoName": "Momo name",
+  "admBizDayEndsAt": "Day ends at",
+  "@admBizDayEndsAt": {
+    "description": "Profile row, form field and hour sheet title."
+  },
+  "admBizCreditCategory": "Credit category",
+  "@admBizCreditCategory": {
+    "description": "Profile row and form chip section."
+  },
+  "admBizNone": "None",
+  "@admBizNone": {
+    "description": "Credit category when none is set, and the first chip."
+  },
+  "admBizEmptyValue": "-",
+  "@admBizEmptyValue": {
+    "description": "Profile row value when empty."
+  },
+  "admBizNoBusinessTitle": "No active business found",
+  "admBizNoBusinessBody": "There is no active business to display.",
+  "admBizLoadError": "Couldn’t load the business profile",
+  "admBizOfflineBody": "The business profile needs a connection. Nothing is kept on this phone.",
+  "admBizFormTitle": "Update business profile",
+  "admBizCancelA11y": "Cancel and go back",
+  "@admBizCancelA11y": {
+    "description": "Business form chevron, screen-reader label."
+  },
+  "admBizLogoA11y": "Business logo. Change",
+  "admBizFormName": "Name",
+  "@admBizFormName": {
+    "description": "Business form field label."
+  },
+  "admBizFormNameHint": "Enter business name",
+  "admBizFormTin": "TIN number",
+  "admBizFormTinHint": "Enter TIN number",
+  "admBizFormAddress": "Address",
+  "admBizFormAddressHint": "Enter business address",
+  "admBizFormEmail": "Contact email address",
+  "admBizFormEmailHint": "Enter contact email address",
+  "admBizFormPhone": "Contact phone number",
+  "admBizFormPhoneHint": "Enter contact phone number",
+  "admBizFormMomoCode": "Momo code",
+  "admBizFormMomoCodeHint": "Enter Momo code",
+  "admBizFormMomoName": "Momo name",
+  "admBizFormMomoNameHint": "Enter Momo name",
+  "admBizOperationCurrency": "Operation currency",
+  "admBizDayEndA11y": "Day ends at {time}. Change",
+  "@admBizDayEndA11y": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "admBizHourA11y": "Hour",
+  "@admBizHourA11y": {
+    "description": "Hour wheel, screen-reader label."
+  },
+  "admBizUseHour": "Use {time}",
+  "@admBizUseHour": {
+    "description": "Hour sheet button, e.g. \"Use 05:00\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "admBizSave": "Update business info",
+  "@admBizSave": {
+    "description": "Business form sticky button."
+  },
+  "admBizSaved": "Business info updated successfully.",
+  "admBizSaveFailed": "Couldn’t update the business profile.",
+  "admLogoUploadFailed": "Couldn’t upload the logo. Nothing was saved.",
+  "@admLogoUploadFailed": {
+    "description": "Business form toast when the logo upload fails (critic 17)."
+  },
+  "admBizDuplicate": "This TIN or email is already used by another business.",
+  "@admBizDuplicate": {
+    "description": "Business form, 5xx with \"duplicate key\" (critic 14)."
+  },
+  "admBizErrName": "Name must be at least 3 characters long.",
+  "admBizErrTin": "TIN number must be at least 3 characters long.",
+  "admBizErrAddress": "Address must be at least 3 characters long.",
+  "admBizErrEmail": "Enter a valid email address.",
+  "admBizErrPhone": "Phone number must be at least 7 digits long.",
+  "admBizErrMomoCode": "Momo code is required.",
+  "admBizErrMomoName": "Momo name is required.",
+  "empRolePermissions": "Role permissions",
+  "@empRolePermissions": {
+    "description": "Employees row and the Role permissions title."
+  },
+  "empSearch": "Search employees",
+  "empCount": "{count, plural, =1{1 employee} other{{count} employees}}",
+  "@empCount": {
+    "description": "Employees footer, from totalElements.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "empEmptyPeriod": "No employees in this period",
+  "empEmptyTitle": "No employees yet",
+  "@empEmptyTitle": {
+    "description": "Employees with no search and All time (critic 39)."
+  },
+  "empClearSearchAndPeriod": "Clear search and period",
+  "empLoadError": "Couldn’t load employees",
+  "empOfflineBody": "Employees need a connection. Nothing is kept on this phone.",
+  "empRowA11y": "{name}, {roles}, {status}",
+  "@empRowA11y": {
+    "description": "Employee row, screen reader; status is empA11yActive / empA11yInactive.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "roles": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "empRowLockedA11y": "{name}, {roles}, {status}, locked",
+  "@empRowLockedA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "roles": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "empA11yActive": "active",
+  "empA11yInactive": "inactive",
+  "empStatusActive": "Active",
+  "empStatusInactive": "Inactive",
+  "empLocked": "Locked",
+  "@empLocked": {
+    "description": "Red chip on employee rows (owner, 2/12, answer 4)."
+  },
+  "empStatusWithLocked": "{status} · Locked",
+  "@empStatusWithLocked": {
+    "description": "Employee sheet Status value when locked.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "empRowNoRoles": "No roles",
+  "@empRowNoRoles": {
+    "description": "Employee row meta and sheet value with no roles."
+  },
+  "empRowMeta": "{phone} · {roles}",
+  "@empRowMeta": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "empFirstName": "First name",
+  "empLastName": "Last name",
+  "empPhone": "Phone number",
+  "empRole": "Role",
+  "empRoles": "Roles",
+  "empStatus": "Status",
+  "empEdit": "Edit",
+  "empEditA11y": "Edit {name}",
+  "@empEditA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "empManageAccess": "Manage business access",
+  "@empManageAccess": {
+    "description": "Employee sheet row and the access sheet title."
+  },
+  "empLockAccount": "Lock account",
+  "empUnlockAccount": "Unlock account",
+  "empLockA11y": "Lock {name}’s account",
+  "@empLockA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "empUnlockA11y": "Unlock {name}’s account",
+  "@empUnlockA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "empDelete": "Delete employee",
+  "empGone": "This employee was removed.",
+  "@empGone": {
+    "description": "404 on edit, lock, unlock or delete (critic 47)."
+  },
+  "empLockTitle": "Lock {name}’s account?",
+  "@empLockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "empLockBody": "They can’t sign in until you unlock it. Enter your passcode.",
+  "empUnlockTitle": "Unlock {name}’s account?",
+  "@empUnlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "empUnlockBody": "They can sign in again. Enter your passcode.",
+  "empDeleteBody": "They lose access to the app and the POS. Enter your passcode.",
+  "@empDeleteBody": {
+    "description": "Under deleteNameTitle on the delete employee passcode sheet."
+  },
+  "empLocking": "Locking",
+  "empUnlocking": "Unlocking",
+  "empLockedToast": "Account locked successfully.",
+  "empUnlockedToast": "Account unlocked successfully.",
+  "empDeletedToast": "Employee deleted successfully.",
+  "empChangeOffline": "No internet connection. Nothing was changed.",
+  "empDeleteOffline": "No internet connection. The employee isn’t deleted.",
+  "empFormNewTitle": "New employee",
+  "empFormEditTitle": "Update employee",
+  "empPhonePlaceholder": "0788 123 456",
+  "empRoleSection": "Employee role",
+  "@empRoleSection": {
+    "description": "Employee form caps section header."
+  },
+  "empAdd": "Add employee",
+  "empUpdate": "Update employee",
+  "empErrFirstName": "First name is required.",
+  "empErrLastName": "Last name is required.",
+  "empErrPhoneEmpty": "Phone number is required.",
+  "empErrPhoneChars": "Phone number can only contain digits, +, spaces and hyphens.",
+  "empErrRoles": "Pick at least one role.",
+  "empRolesLoadError": "Couldn’t load roles",
+  "empNoRoles": "No roles yet. Add one in Role permissions.",
+  "@empNoRoles": {
+    "description": "Employee form when the role list is empty (critic 47)."
+  },
+  "empSavedToast": "Employee saved successfully.",
+  "empUpdatedToast": "Employee updated successfully.",
+  "empCreatePartial": "The account was created but couldn’t be added to this business. Contact Umo support.",
+  "@empCreatePartial": {
+    "description": "500 \"User created but business assignment failed\" (critic 21)."
+  },
+  "empHasAccess": "Has access",
+  "empWillGetAccess": "Will get access",
+  "empTapToGive": "Tap to give access",
+  "empAccessSave": "Save changes",
+  "empAccessSaved": "Business assignments updated successfully.",
+  "empAccessSaveFailed": "Couldn’t save business access. Try again.",
+  "empAccessLoadError": "Couldn’t load businesses",
+  "empAccessNoneTitle": "No businesses available",
+  "empAccessNoneBody": "There are no businesses to assign to this employee.",
+  "roleNew": "New role",
+  "@roleNew": {
+    "description": "Role permissions + button, screen-reader label."
+  },
+  "roleRowA11y": "{name}, {description}. Permissions",
+  "@roleRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "roleCount": "{count, plural, =1{1 role} other{{count} roles}}",
+  "@roleCount": {
+    "description": "Role permissions footer, from the list length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roleLoadError": "Couldn’t load roles",
+  "roleEmpty": "No roles yet",
+  "roleCanOpenA11y": "{name}, can open",
+  "@roleCanOpenA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleCantOpenA11y": "{name}, can’t open",
+  "@roleCantOpenA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleAlsoA11y": "also {scopes}",
+  "@roleAlsoA11y": {
+    "placeholders": {
+      "scopes": {
+        "type": "String"
+      }
+    }
+  },
+  "roleGone": "This role no longer exists.",
+  "@roleGone": {
+    "description": "404 on role details (critic 48)."
+  },
+  "roleTreeEmpty": "No permissions yet.",
+  "roleEdit": "Edit role",
+  "roleChangePermissions": "Change permissions",
+  "roleDelete": "Delete role",
+  "roleFormNewTitle": "New role",
+  "roleFormEditTitle": "Update role",
+  "roleNameLabel": "Role name",
+  "roleNamePlaceholder": "Enter role name",
+  "roleNameRequired": "Role name is required.",
+  "roleNameTaken": "A role with this name already exists.",
+  "@roleNameTaken": {
+    "description": "500 with uk_role_name (critic 22)."
+  },
+  "roleDescriptionLabel": "Description",
+  "roleDescriptionPlaceholder": "Enter role description",
+  "roleDescriptionRequired": "Description is required.",
+  "roleAdd": "Add role",
+  "roleUpdate": "Update role",
+  "roleAdded": "Role added successfully.",
+  "roleUpdated": "Role updated successfully.",
+  "roleDeleteTitle": "Delete the {name} role?",
+  "@roleDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleDeleteBody": "Enter your passcode.",
+  "roleDeleted": "Role deleted successfully.",
+  "roleInUse": "This role is given to employees, so it can’t be deleted. Remove it from them first.",
+  "@roleInUse": {
+    "description": "500 with fk_role_user_role (critic 22)."
+  },
+  "permMenuStructure": "Menu structure",
+  "@permMenuStructure": {
+    "description": "Permissions caps section header."
+  },
+  "permAllOf": "All of {name}",
+  "@permAllOf": {
+    "description": "First child row of an expanded parent menu.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permRoles": "Roles",
+  "@permRoles": {
+    "description": "Resource screen caps header for a role-policy menu."
+  },
+  "permUsers": "Users",
+  "@permUsers": {
+    "description": "Resource screen caps header for a user-policy menu."
+  },
+  "permCount": "{count, plural, =1{1 permission} other{{count} permissions}}",
+  "@permCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permSubjectRowA11y": "{name}, {count, plural, =1{1 permission} other{{count} permissions}}",
+  "@permSubjectRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permNoSubjects": "No roles have this menu yet.",
+  "permNoUsers": "No one has this menu yet.",
+  "permNoPolicy": "This menu has no role or user policy yet.",
+  "@permNoPolicy": {
+    "description": "Resource screen when the policy is neither role nor user (critic 49)."
+  },
+  "permAssignRole": "Assign role",
+  "permAssignUser": "Assign user",
+  "permAssignRoleTitle": "Assign role to {name}",
+  "@permAssignRoleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permAssignUserTitle": "Assign user to {name}",
+  "@permAssignUserTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permPickRole": "Pick a role",
+  "permPickUser": "Pick a person",
+  "permAssignNamed": "Assign {name}",
+  "@permAssignNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permAllRolesAssigned": "All roles have been assigned.",
+  "permAllUsersAssigned": "Everyone has been assigned.",
+  "permRoleAssigned": "Role assigned to menu successfully.",
+  "permUserAssigned": "User assigned to menu successfully.",
+  "permAssignFailed": "Couldn’t assign. Try again.",
+  "permNoScopes": "No permissions available for this menu.",
+  "@permNoScopes": {
+    "description": "Subject screen when the menu has no scopes."
+  },
+  "permNoScopesAssign": "No scopes available for this menu.",
+  "@permNoScopesAssign": {
+    "description": "Assign on a menu with no scopes; nothing is sent (critic 49)."
+  },
+  "permAssigned": "Permission assigned successfully.",
+  "permUnassigned": "Permission unassigned successfully.",
+  "permUpdateFailed": "Couldn’t update the permission.",
+  "permOn": "On",
+  "@permOn": {
+    "description": "Read-only scope glyph, screen reader."
+  },
+  "permOff": "Off",
+  "permLoadError": "Couldn’t load permissions",
+  "permMenusEmpty": "No menus to show",
+  "permScopeRead": "Read",
+  "@permScopeRead": {
+    "description": "Scope names in words (critic 10, 24)."
+  },
+  "permScopeCreate": "Create",
+  "permScopeUpdate": "Update",
+  "permScopeDelete": "Delete",
+  "permScopeExport": "Export",
+  "permScopeViewActivityLogs": "View activity logs",
+  "permScopeLockAndUnlock": "Lock and unlock accounts",
+  "permScopeAddPermission": "Add permission",
+  "permScopeRemovePermission": "Remove permission",
+  "permScopeManageUiElements": "Manage UI elements",
+  "actSearch": "Search activities",
+  "actFilterTitle": "Filter activity logs",
+  "actEmptyBody": "Try another word, filter or period.",
+  "@actEmptyBody": {
+    "description": "Under activityEmptyTitle when a search, filter or period is applied."
+  },
+  "actClearAll": "Clear search and filters",
+  "actPreview": "Preview",
+  "@actPreview": {
+    "description": "Text button on an http(s) change value (critic 27)."
+  },
+  "actPreviewA11y": "Preview {field}",
+  "@actPreviewA11y": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "admLogoSheetTitle": "Business logo",
+  "@admLogoSheetTitle": {
+    "description": "Title of the sheet that picks where the new business logo comes from (Camera, Photos, Files)."
+  },
+  "admBizStaleBody": "This profile may be out of date.",
+  "@admBizStaleBody": {
+    "description": "Business profile: body of the notice shown when a refresh failed and the last loaded values stay on screen."
+  },
+  "admBizLoadingA11y": "Loading the business profile",
+  "@admBizLoadingA11y": {
+    "description": "Screen-reader label of the business profile and form skeletons."
+  },
+  "empFormLoadingA11y": "Loading the employee",
+  "@empFormLoadingA11y": {
+    "description": "Screen-reader label of the Update employee form's skeleton while the employee is read (opened without the list row)."
+  },
+  "empRolesLoadingA11y": "Loading roles",
+  "@empRolesLoadingA11y": {
+    "description": "Screen-reader label of the grey pills in the employee form's role row while the roles load."
+  },
+  "empAccessLoadingA11y": "Loading businesses",
+  "@empAccessLoadingA11y": {
+    "description": "Screen-reader label of the placeholder cards in the Manage business access sheet while the businesses load."
+  },
+  "empLoadingA11y": "Loading employees",
+  "@empLoadingA11y": {
+    "description": "Screen-reader label of the Employees list skeleton while page 1 loads."
+  },
+  "roleDeleteOffline": "No internet connection. The role isn’t deleted.",
+  "@roleDeleteOffline": {
+    "description": "Passcode sheet error when DELETE /auth/role fails for lack of a connection after the passcode was accepted."
   }
 }
