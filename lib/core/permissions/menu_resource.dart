@@ -72,4 +72,21 @@ class MenuTree {
   /// True when any readable route starts with [prefix] (e.g. `/administration`).
   bool canReadUnder(String prefix) =>
       all.any((r) => r.alias.startsWith(prefix) && r.canRead);
+
+  // ---- Administration (M7) ----
+
+  /// True when [alias] is readable and so is every menu above it, `#`
+  /// parents included, as the portal sidebar decides (critic 33).
+  bool canReadPath(String alias) {
+    bool walk(MenuResource node) {
+      if (!node.canRead) return false;
+      if (node.alias == alias) return true;
+      return node.children.any(walk);
+    }
+
+    return roots.any(walk);
+  }
+
+  /// True when [canReadPath] holds for any of [aliases].
+  bool canReadAnyPath(Iterable<String> aliases) => aliases.any(canReadPath);
 }

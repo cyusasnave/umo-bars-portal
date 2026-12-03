@@ -1,0 +1,842 @@
+{
+ "meta": {
+  "milestone": "M5 Finance (Canvas 5 'Umo Bars Portal · 5 Finance', approved 29/11; Balances tab and journal vouchers removed 29/11; Finance hub flat list 29/11)",
+  "scope": "FINANCIAL ACCOUNTS: the Financial accounts list (rows name / group / code, search, Filter by group, Export, + New account), the New / Edit account sheet, the Group picker, the Filter by group sheet, the Export sheet, Delete (passcode), the duplicate-name error, Activity from the edit sheet, and the 'Accounting ledger groups' guide. Also: the Finance hub's 'New account' quick action entry, the whole Specs board (specsBoard), and how the purchase form's hidden 'New account' picker row (M4) relates to the canvases (purchaseFormNewAccount). Voucher lists, details and forms (incl. the voucher pickers' quick-add 'New account' sheet, FormNewAccount) are specified elsewhere; this file only cross-references them.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date Saturday 28/11/2026. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas5/project/Accounts.dc.html: the prototype. Props variant live|filtered|duplicate, openSheet none|new|edit|groups|filter|export|passcode. Seed: 16 accounts, codes 015–031; filtered sample group 'Indirect Expenses'; edit sample 'Generator fuel' (Indirect Expenses, 021); duplicate sample 'Electricity' (Indirect Expenses).",
+   "State boards (one-line dc-import wrappers of Accounts): AccExport {openSheet: export}, AccNew {openSheet: new}, AccGroups {openSheet: groups; name prefilled 'Generator repairs', no group yet}, AccEdit {openSheet: edit}, AccDelete {openSheet: passcode; 2 of 4 digits entered}, AccDuplicate {variant: duplicate → New sheet, name 'Electricity', group Indirect Expenses, tried + dup}, AccFilter {openSheet: filter; draft 'Indirect Expenses'}.",
+   "design/umo-canvas5/project/fin.css (Canvas 4's inv.css + .pick/.hfld/.flowdot; Reduce Motion block at line 194).",
+   "design/umo-canvas5/project/Main.dc.html (hub row 'Financial accounts' → Accounts.dc.html; quick action 'New account' → AccNew.dc.html) and Specs.dc.html (all sections, see specsBoard).",
+   "design/umo-canvas5/project/VoucherForm.dc.html (FormNewAccount: the voucher pickers' quick-add sheet, cross-reference only).",
+   "design/umo-live/project/finance/Accounts.dc.html: identical to Canvas 5 except 'Forgot passcode?' links to /auth/Unlock.dc.html.",
+   "design/umo-canvas4/project/PurchaseForm.dc.html (Paid from picker footer 'New account' → prototype toast only) and lib/features/inventory/purchase_form/presentation/purchase_pickers.dart:113-145 (row hidden until M5).",
+   "Portal origin/main e6a6044: app/(dashboard)/finance/financial-accounts/page.tsx; components/forms/shop/AddLedgerForm.tsx; components/table/data-table.tsx (query params, per-row activity button); components/global/Export.tsx; app/dictionaries/en.json; public/files/ledger-groups.pdf (95,848 bytes). Nothing under finance/ or AddLedgerForm changed since a583312 (the Specs board's base).",
+   "Backend origin/main a31d158: ledger/LedgerController.java, LedgerService.java, LedgerRepository.java, LedgerRequest.java, Ledger.java; ledger/group/LedgerGroup*.java; db/migration/V1 (ledger table, 29 seeded ledger groups, generate_unique_ledger_code), V10 (system ledgers per business); common/utils/PaginationUtils.java."
+  ],
+  "howToRead": [
+   "Every measurement is in pt from the board's CSS (px = pt at 1x). Colours are the board's hex values.",
+   "'Inferred' marks behaviour the boards don't show and that is derived from the portal, the API, Specs or M2–M4 patterns.",
+   "Copy in quotes is verbatim from the board unless marked otherwise; en strings go into the ARB as-is.",
+   "Board PNG rendering is broken on this Mac: this spec was read from markup, fin.css and renderVals, never from renders."
+  ],
+  "render": "Not rendered (broken on this Mac). Compare in the app against the markup and fin.css values below."
+ },
+ "liveVsCanvas": {
+  "result": "Live app finance/Accounts.dc.html = Canvas 5 Accounts.dc.html except one line: 'Forgot passcode?' is a link to /auth/Unlock.dc.html (Canvas 5: toast 'Opens Forgot passcode.'). Live finance/Main.dc.html links the 'Financial accounts' row to Accounts.dc.html and the 'New account' quick action (with + badge) to AccNew.dc.html.",
+  "use": "Use Canvas 5 for the design; use Live for where Forgot passcode goes (the app's existing Forgot passcode flow, as on every other passcode sheet)."
+ },
+ "portalVsCanvas": [
+  {
+   "portal": "Table columns Code, Name, Group, Actions (pencil = UPDATE, trash = DELETE), plus an Activity column (VIEW_ACTIVITY_LOGS, per record).",
+   "canvas": "One card of rows: name over '{group} · Code {code}', chevron; tap = edit sheet; Delete inside the edit sheet; Activity in the edit sheet header.",
+   "build": "Canvas. Same data, same actions, different placement."
+  },
+  {
+   "portal": "Rows with systemGenerated show '-' instead of actions.",
+   "canvas": "No such state.",
+   "build": "Not needed: GET /core/ledger passes excludeSystemGenerated=true, so system ledgers (Cash, Mobile Money, Inventory, Credit Sales, Accounts Payable, Opening Capital, Sales, Sales Return…) never reach the list. Still guard: if a row has systemGenerated true, don't open the edit sheet (Inferred)."
+  },
+  {
+   "portal": "Filters: 'Filter by Ledger Group' (select of every /core/ledger-group name → ledgerGroupName) AND 'Filter by date' (dateRange on createdOn → startDate/endDate).",
+   "canvas": "Filter by group only (radio list grouped by type, 'Any group', 'Show N accounts').",
+   "build": "Canvas (approved): group only. The date filter is left out; see openQuestions 1."
+  },
+  {
+   "portal": "Group filter offers every group incl. Stock In Hand.",
+   "canvas": "28 groups, Stock In Hand left out (Specs: its accounts never show in any picker).",
+   "build": "Canvas: drop groups with isInventoryGroup true everywhere on this screen."
+  },
+  {
+   "portal": "Form: Name (placeholder 'Enter account name'), Group select (placeholder 'Select account group') with 'Accounting Ledger Groups' document link; button 'New Account' / 'Edit Account'; errors 'Ledger name is required.' / 'Ledger group is required.'; server errors in one FormError block.",
+   "canvas": "Sheet 'New account' / 'Edit account'; Name floating field; Group picker row; 'Accounting ledger groups' text link under it; CTA 'Add account' / 'Update account'; errors 'Name is required.' / 'Group is required.'; 409 under Name as '{name} already exists. Use another name.'",
+   "build": "Canvas copy (sentence case rule)."
+  },
+  {
+   "portal": "Edit fetches GET /core/ledger/{id} before filling.",
+   "canvas": "Edit fills from the tapped row.",
+   "build": "Fill from the row (it carries id, ledgerName, ledgerCode, ledgerGroup{id,name}); no extra GET."
+  },
+  {
+   "portal": "Toasts 'Financial account created successfully!' / 'Financial account updated successfully!' / 'Financial account deleted successfully'.",
+   "canvas": "'Financial account created successfully.' / 'Financial account updated successfully.' / 'Financial account deleted successfully.'",
+   "build": "Canvas (full stop, no exclamation)."
+  },
+  {
+   "portal": "Delete: passcode modal, then DELETE; on success toast; the edit modal state is not reset cleanly (Specs: 'Edit never opens blank after a cancelled delete').",
+   "canvas": "Delete account (red link) in the edit sheet → passcode sheet titled 'Delete {name}?'; Cancel returns to the edit sheet.",
+   "build": "Canvas."
+  },
+  {
+   "portal": "Export button in the toolbar (EXPORT), shown only when the table has rows.",
+   "canvas": "ios_share circle in the push bar → 'Export financial accounts' sheet (PDF / Excel / CSV).",
+   "build": "Canvas placement; hide when the list is empty or failed (portal parity, Specs 'Export… Hidden when the list is empty')."
+  },
+  {
+   "portal": "Search box: search param (unencoded, every keystroke).",
+   "canvas": "'Search name or code'.",
+   "build": "300 ms debounce, URL-encoded (Specs 'Portal behaviours not copied')."
+  },
+  {
+   "portal": "Page size 10 with page numbers.",
+   "canvas": "One card, infinite scroll, count line at the end.",
+   "build": "Infinite scroll, 20 a page (as M3/M4 lists)."
+  },
+  {
+   "portal": "After a create from a voucher picker, the new ledger isn't selected in some forms (Specs).",
+   "canvas": "Quick add selects the new account.",
+   "build": "Voucher form spec; for this screen, list reloads after every change."
+  },
+  {
+   "portal": "Ledger-groups guide opens /files/ledger-groups.pdf in a modal viewer.",
+   "canvas": "'Accounting ledger groups' → toast 'Opens the ledger groups guide (PDF).'",
+   "build": "Bundle public/files/ledger-groups.pdf as an app asset and show it in the app's PDF preview sheet with Share (see reuse.extend and openQuestions 3)."
+  }
+ ],
+ "dataContract": {
+  "list": {
+   "call": "GET /core/ledger?page={1-based}&size=20&search={q}&ledgerGroupName={group name}",
+   "params": {
+    "page/size": "Both required for paging (without them the server returns every row unpaged).",
+    "search": "Trimmed, URL-encoded, sent 300 ms after typing stops; omitted when empty. Server: LOWER(ledgerName) LIKE %q% OR LOWER(ledgerCode) LIKE %q%.",
+    "ledgerGroupName": "The applied group's name, URL-encoded; omitted for Any group. Server: LOWER(ledgerGroup.name) LIKE %value% (contains) — so 'Secured Loans' also returns 'Unsecured Loans' accounts (see gaps).",
+    "startDate/endDate": "Exist (createdOn range, portal's date filter) but are NOT sent: the canvas has no date filter.",
+    "businessName": "Never sent."
+   },
+   "order": "createdOn DESC (PaginationUtils default) — newest first; the server's only order.",
+   "envelope": "{data: Ledger[], pagination{pageNumber 1-based, totalElements, last…}, metadata}. Count line = pagination.totalElements.",
+   "row": "Ledger: id (uuid), ledgerName, ledgerCode ('001'… 3-digit zero-padded string, server-assigned), ledgerGroup {id, name, type ASSET|LIABILITY|EQUITY|INCOME|EXPENSE, category, accountType ACCOUNT_GROUP|NOT_ACCOUNT_GROUP|BOTH, isInventoryGroup}, systemGenerated (always false here), balance (always 0 on this endpoint — never shown), business (embedded entity — ignore), createdOn/createdBy… (BaseEntity — not shown).",
+   "excludes": "System-generated ledgers (excludeSystemGenerated=true) and soft-deleted ledgers."
+  },
+  "count": {
+   "call": "GET /core/ledger?page=1&size=1&search={q}&ledgerGroupName={draft} → pagination.totalElements (CountRequest).",
+   "use": "Filter sheet's 'Show N accounts' for the draft group (Inferred: include the current search, so the number matches what Show will list; the board counts the group only)."
+  },
+  "groups": {
+   "call": "GET /core/ledger-group (no page/size → every group, no server order). Load once per Accounts screen visit, on first need (group picker or filter sheet).",
+   "row": "LedgerGroup {id, name, type, category, accountType, isInventoryGroup}.",
+   "seed": "29 groups seeded in V1 (ids ...0001–...0030, ...0027 missing). Stock In Hand (...0010) is the only isInventoryGroup=true.",
+   "appRules": [
+    "Drop isInventoryGroup == true (Stock In Hand).",
+    "Section by type in this order: EXPENSE 'Expenses', INCOME 'Income', EQUITY 'Equity', LIABILITY 'Liabilities', ASSET 'Assets'.",
+    "Within a section use the board's order (likeliest first): Expenses: Indirect Expenses, Direct Expenses, Purchase Accounts. Income: Indirect Incomes, Direct Incomes, Sales Accounts. Equity: Capital Account, Reserves & Surplus, Retained Earnings. Liabilities: Current Liabilities, Duties & Taxes, Provisions, Sundry Creditors, Loans (Liability), Secured Loans, Unsecured Loans, Bank OD A/c, Bank OCC A/c, Branch / Divisions. Assets: Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset), Sundry Debtors, Fixed Assets, Current Assets, Investments, Misc. Expenses (ASSET). Match by seeded id (names are display only); any group not in the table goes at the end of its section A–Z (Inferred).",
+    "Group names are shown exactly as the server spells them (e.g. 'Misc. Expenses (ASSET)', 'Bank OD A/c')."
+   ]
+  },
+  "create": {
+   "call": "POST /core/ledger {ledgerName: trimmed name, ledgerGroupId: uuid}",
+   "success": "200 ApiResponse{message 'Ledger created successfully', data: Ledger (with ledgerCode and ledgerGroup)}. App: close the sheet, toast, reload the list from page 1 (the new account appears at the top).",
+   "errors": [
+    "409 'Ledger with name '{name}' already exists' — exact, case-sensitive match against every non-deleted ledger of the business INCLUDING the hidden system ledgers (typing 'Cash' fails though no 'Cash' row is listed). Show under Name: '{trimmed name} already exists. Use another name.' (the board's copy), name field red.",
+    "404 'Ledger group with identifier … does not exist' — the group list is stale: error toast with the server message and reload the groups (Inferred).",
+    "400 validation ('Ledger name is required' / 'Ledger group ID is required') can't happen after the app's own checks; if it does, error toast with the message."
+   ],
+   "retry": "No client id; never retry the POST automatically (M4 rule)."
+  },
+  "update": {
+   "call": "PUT /core/ledger/{id} {ledgerName: trimmed, ledgerGroupId}",
+   "success": "'Ledger updated successfully' + Ledger. App: close, toast, reload the list (keep scroll position is not required; page 1 reload, Inferred as M4).",
+   "errors": [
+    "409 same name check excluding itself → same inline message as create.",
+    "403 'This record is system-generated and cannot be modified' or 'You don't have access to this ledger' (the ledger belongs to another active business) → error toast with the server message.",
+    "404 (deleted elsewhere) → error toast, close the sheet, reload the list (Inferred)."
+   ],
+   "noChange": "Saving with nothing changed still sends the PUT (portal parity; harmless) — Inferred."
+  },
+  "delete": {
+   "call": "Passcode first: POST /auth/passcode/verify/{userId} (the app's PasscodeSheet verify), then DELETE /core/ledger/{id}.",
+   "server": "Soft delete (is_deleted = true). No check for vouchers or transactions that use the ledger; 403 for system-generated. Response 'Ledger deleted successfully'.",
+   "success": "Close, toast 'Financial account deleted successfully.', the row fades out and the list reloads.",
+   "errors": "Wrong passcode → the sheet's own wrong-passcode state. DELETE failure → close the passcode sheet, back to the edit sheet, error toast with the server message (Inferred, M4 pattern)."
+  },
+  "activity": {
+   "call": "GET /audit/activity-log/table/ledger/record/{id} (portal activityLogsTableName 'ledger', per record).",
+   "app": "RecordActivityScreen(table: 'ledger', id) pushed over the Accounts screen (the sheet closes first)."
+  },
+  "export": {
+   "portal": "Export.tsx over the table's accessor columns: Code (ledgerCode), Name (ledgerName), Group (ledgerGroup.name via its cell); actions excluded; PDF adds a '#' column and prints the title; file name = DataTable title 'Financial Accounts'.",
+   "app": "fetchAllPages over the list request with the current search and group (page 1…, size 200), never one huge page. Columns: Code, Name, Group (en headers; PDF numbered rows). File name 'Financial accounts.{pdf|xlsx|csv}' (sentence case, Inferred). Code stays text in CSV/Excel (keeps '015')."
+  },
+  "guidePdf": {
+   "portal": "public/files/ledger-groups.pdf (95,848 bytes), opened by ViewDocument titled 'Accounting Ledger Groups'.",
+   "app": "Ship it as an asset (assets/docs/ledger-groups.pdf); open in the PDF preview sheet titled 'Accounting ledger groups' with Share. Online-only rule is about data, not this static guide (Inferred; openQuestions 3)."
+  },
+  "permissions": {
+   "route": "Portal alias '/finance/financial-accounts' (menu row and screen need READ).",
+   "gates": {
+    "screen + hub row": "READ",
+    "+ (push bar), hub quick action 'New account'": "CREATE",
+    "Row → edit sheet / Update account": "UPDATE (see openQuestions 2 for DELETE-without-UPDATE)",
+    "Delete account": "DELETE + passcode",
+    "Export": "EXPORT",
+    "Activity (history icon)": "VIEW_ACTIVITY_LOGS",
+    "New account inside voucher / purchase pickers": "CREATE on /finance/financial-accounts"
+   },
+   "rule": "Missing scopes hide the action; nothing is shown disabled (Specs 'Who sees what')."
+  },
+  "business": "Lists and writes act on the active business (no X-Business-Id). A business switch while a sheet is open closes it (showWhileSameBusiness / sheet_guards, as M4)."
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 with .shape1 (left −120, top −60, 420², rotate 32°, #F4F6FC, r48) and .shape2 (right −170, top 220, 360², rotate 28°, #E8ECF7, r48) behind content (UmoPage).",
+  "pushbar": "Absolute top 54, height 56, padding 0 8, space-between. Left: .navback (48 target, margin-left 6, 44 glass circle rgba(255,255,255,0.5) + blur 20, chevron_left 30 wght 500) 'Back to Finance'. Right, 4 apart: .tbtn ios_share 'Export financial accounts' and .tbtn add 'New account' (48 target, 44 white circle, shadow 0 3 10 rgba(16,24,40,0.12), icon 22 #09090B, pressed scale 0.94).",
+  "scrollBody": "Padding 114 16 48 16 on the board (no tab bar drawn); flex column gap 14; .edge mask (transparent 40 → opaque 112). App: PushedScaffold with the tab bar (drill-down keeps it, Canvas 9), so the bottom padding is tab-bar clearance.",
+  "bigTitle": "'Financial accounts' 34/41 700, −0.022 em, padding 0 4.",
+  "search": ".search: flex 1, 44 tall, r12, white, shadow 0 0 0 1 rgba(16,24,40,0.04), 0 4 14 rgba(16,24,40,0.07), padding 0 6 0 12, gap 8; search icon 22 #71717A; input 17 #09090B; placeholder #71717A; type search, enterkeyhint search (UmoSearchField).",
+  "filterButton": ".gbtn 44 × 44 r12 white (same shadow), tune 22 #2563EB, pressed 0.95; badge '1' (.badge min 20 × 20 r10 #2563EB, white 12/20 700 tabular) at top −5 right −5 with a 2 pt #EEF1F9 ring when a group is applied (FilterButton).",
+  "appliedChip": ".gchip 40 tall, r10, #EFF6FF, #1D4ED8 15/20 600, inset 1 #BFDBFE, padding 0 8 0 12, gap 4, close 18; one chip = the group name; row wraps, gap 8 (AppliedFilterChips, no 'Clear all' here).",
+  "card": "White, r20, shadow 0 0 0 1 rgba(16,24,40,0.04), 0 2 4 rgba(16,24,40,0.04), 0 8 24 rgba(16,24,40,0.07), overflow hidden.",
+  "row": ".orow: padding 12 10 12 16, gap 10; .ogrid column gap 3: name .ot 17/22 500 #09090B, meta .om 15/20 #52525B tabular; chevron_right 20 #A1A1AA; 1 pt #E4E4E7 top hairline from the second row; pressed #F4F4F5 (RecordRow). The board's .ot/.om use nowrap + ellipsis: the app wraps instead (names are never truncated).",
+  "countLine": "13/18 #71717A tabular, centred, padding 2 0 8 0.",
+  "noMatch": "Card, padding 32 24, centred column gap 10: search_off 44 #A1A1AA; 'No accounts match' 20/25 600; .tlink 'Clear search and filter' (44 tall, #2563EB 15/20 600).",
+  "sheet": "White, top corners 28, shadow 0 −8 32 rgba(9,9,11,0.10), max height screen − 64, hugs content + 34 home-indicator margin; grabber 36 × 5 #D4D4D8 in a 20 strip; header .shead min 52, padding 0 8 0 20, gap 8, title .stitle 20/25 600; Close .xbtn 48 target with a 32 #E4E4E7 circle and close 20; body .sbody padding 4 16 8 16; footer .sfoot padding 12 16 34 16; scrim rgba(9,9,11,0.4) (showUmoSheet). One sheet at a time: Group picker and passcode replace the sheet that opened them.",
+  "fld": ".fld: min 56, r16, white, inset 1 #A1A1AA (focus 2 #2563EB; error 2 #B91C1C), padding 0 16; floating label 17/22 #52525B at top 17 → 12/16 600 at top 8 when focused or filled (red when error); value 17/24 500 at bottom 8; placeholder only while focused #71717A 400. (M4: one solid field style with a #71717A border — the board's #A1A1AA fails 3:1; reuse the M4 core field.)",
+  "pick": ".pick: min 60, r16, white, inset 1 #A1A1AA (error 2 #B91C1C; app: M4 #71717A), padding 8 12 8 16, gap 12; leading account_tree 22 #71717A; label 'Group' 12/16 600 #52525B over value 17/22 500 #09090B or placeholder 17/22 400 #71717A; chevron_right 20 #A1A1AA; pressed #F4F4F5.",
+  "help": ".help: padding 0 4, gap 6, 13/18; .err #B91C1C 500 with 'error' 16 (role alert).",
+  "tlink": ".tlink: 44 tall, padding 0 8, gap 6, #2563EB 15/20 600, icon 20, no wrap.",
+  "buttons": ".btn 56 tall, r16, 17 600, gap 8, icon 22: .pri #2563EB/white; .off #E4E4E7/#52525B (not tappable). .dlink 48 tall, padding 0 16, #B91C1C 17 500 with delete 22.",
+  "radioRows": ".row inside sheets: min 52 (board inline), padding 10 10 10 4, gap 12, 17/22; name .ot flex 1; check 22 #2563EB when selected; role radio + aria-checked; 1 pt #E4E4E7 hairline between rows of one section; pressed #F4F4F5.",
+  "sectionHeader": ".sech.caps: padding 0 4, min 22, 12/18 600 #52525B, 0.06 em, uppercase (source text mixed case for screen readers); sections 14 apart, header 4 above its rows.",
+  "sheetSearch": "Group sheets: .search on #F4F4F5 with no shadow, inside padding 0 16 4 16; placeholder 'Search groups'.",
+  "rcard": ".rcard r16 white inset 1 #E4E4E7; .rrow min 52, padding 0 12 0 16, gap 12, 17/22; format icon 22 #52525B; check 22 #2563EB (opacity 1/0).",
+  "passcode": "Canvas 0/4 passcode sheet (confirmWithPasscode): padding 0 24 30 24, gap 14, centred; title 22/28 700 −0.02 em; sub 15/20 #52525B; 4 dots 14 (filled #09090B, empty inset ring 2 #A1A1AA), gap 18; error line min 20, 15/20 #B91C1C, aria-live polite; keys 76 r38 #F4F4F5 28 600 in 3 columns of 76 with 12/28 gaps; backspace 28 on transparent; footer 'Forgot passcode?' 17 500 and 'Cancel' 17 600, both #2563EB, 48 tall.",
+  "toast": "#09090B, r16, min 52, padding 12 16, gap 12, white 15/20 500 tabular, check_circle FILL 22 #4ADE80 (error: 'error' #F87171); 2.8 s; board bottom 34 — app 104 above the tab bar (pushed screen) (showUmoToast)."
+ },
+ "screens": [
+  {
+   "id": "accountsScreen",
+   "name": "Financial accounts",
+   "boards": "Accounts.dc.html (variant live, openSheet none); Accounts {variant: filtered} for the applied filter.",
+   "purpose": "Find, add, change and delete the business's financial accounts (ledgers), as the portal's Financial accounts table.",
+   "entry": [
+    "Finance hub row 'Financial accounts' (account_balance icon, 4th row) → push (tab bar stays, Finance selected).",
+    "Finance hub quick action 'New account' (+ badge) → push this screen and open the New account sheet (accountForm, new) once it is shown (board AccNew); closing the sheet leaves the user on this list (Inferred)."
+   ],
+   "layout": [
+    "UmoPage background with the two shapes; push bar (sharedTokens.pushbar): Back 'Back to Finance'; right: Export (ios_share), New account (add).",
+    "Scroll body (gap 14): large title 'Financial accounts'; search row (flex, gap 8, centred): search field (flex 1) + filter button; applied chip row (only with a group); list card of rows; count line under the card.",
+    "Row: name (17/22 500, wraps) over '{group name} · Code {ledgerCode}' (15/20 #52525B, tabular, wraps); chevron.",
+    "Infinite scroll, 20 a page; the count line comes after the last loaded page (shown once the list has ended, Inferred as M3/M4)."
+   ],
+   "copy": [
+    "Financial accounts",
+    "Back to Finance · Export financial accounts · New account (push-bar labels)",
+    "Search placeholder and label: 'Search name or code'",
+    "Filter button label: 'Filter' / 'Filter, 1 applied'",
+    "Chip: '{group}' with label 'Remove filter {group}'",
+    "Row meta: '{group} · Code {code}'; row label '{name}, {group}, code {code}. Edit'",
+    "Count: '1 account' / '{n} accounts' (n = totalElements)",
+    "No match: 'No accounts match' + 'Clear search and filter'",
+    "Empty business (Inferred, no board): 'No financial accounts yet' / 'Add the bank, mobile money and expense accounts you use.' + 'New account' when CREATE. (Rare: system ledgers are hidden, so a new business shows this.)"
+   ],
+   "dataBindings": [
+    "dataContract.list with q (search) and the applied group name.",
+    "hasFilter = applied group != null → badge '1', chip, and ledgerGroupName param.",
+    "countText from pagination.totalElements of the current query."
+   ],
+   "interactions": [
+    "Typing in search → 300 ms → page 1 with the new search (rows dim, then cross-fade). Clearing the field reloads without search.",
+    "Filter button → filterSheet with the applied group as draft.",
+    "Chip tap → removes the group filter, reloads page 1.",
+    "'Clear search and filter' → empties search and group, reloads.",
+    "Row tap → accountForm (edit) prefilled from that row (needs UPDATE; openQuestions 2).",
+    "+ → accountForm (new): empty name, no group, no errors.",
+    "Export → exportSheet.",
+    "Pull to refresh → page 1 (M2 pattern).",
+    "After any create, update or delete (from here or from a voucher/purchase picker quick add), the list reloads from page 1 (Specs: 'the Financial accounts list refreshes after every change, on any page'; a finance-changed signal like M4's inventoryChanged, Inferred)."
+   ],
+   "states": [
+    "Loading: skeleton rows in the card (ListLoading pattern from the voucher lists / M3).",
+    "No rows with search or group: noMatch card (count line hidden).",
+    "No rows at all: empty card (Inferred, above); Export hidden.",
+    "Error / offline: the app's error card with Retry; Export hidden.",
+    "Loading more: spinner row at the end; failure of a later page: inline retry row.",
+    "Refresh failure with rows on screen: inline refresh notice (M3)."
+   ],
+   "motion": [
+    "Push 300 ms from the right, back 250 ms + edge swipe; Reduce Motion cross-fade 150 ms. Rows fade in 30 ms apart (max 6); a deleted row fades and closes 250 ms; filter badge pops 1 → 1.15 → 1."
+   ],
+   "accessibility": [
+    "Search field labelled 'Search name or code'; filter button announces 'Filter' or 'Filter, 1 applied'; chip 'Remove filter {group}'; each row is one button with the row label; count line is plain text; 48 pt targets; names and groups wrap at the largest text size."
+   ],
+   "gates": [
+    "Screen: READ /finance/financial-accounts. +: CREATE. Export: EXPORT (and rows). Row → edit: UPDATE."
+   ]
+  },
+  {
+   "id": "filterSheet",
+   "name": "Filter by group sheet",
+   "boards": "AccFilter.dc.html (Accounts {openSheet: filter}, draft 'Indirect Expenses').",
+   "purpose": "Show only the accounts of one ledger group (the portal's 'Filter by Ledger Group').",
+   "layout": [
+    "White sheet (max height screen − 64, scrolls): grabber; header 'Filter by group' + Close; search field 'Search groups' (padding 0 16 4 16, #F4F4F5, no shadow); body (gap 14, padding-top 8, bottom 8): 'Any group' radio row (min 52, padding-left 4, check when no draft) then the five type sections (EXPENSES, INCOME, EQUITY, LIABILITIES, ASSETS), each a header and radio rows (min 52) with hairlines; footer (.sfoot): full-width button.",
+    "Button: 'Show {n} accounts' / 'Show 1 account' (.btn pri, tabular) when n > 0, else 'No accounts in this group' (.btn off, not tappable)."
+   ],
+   "copy": [
+    "Filter by group",
+    "Search groups",
+    "Any group",
+    "EXPENSES · INCOME · EQUITY · LIABILITIES · ASSETS (section headers; source 'Expenses', 'Income', 'Equity', 'Liabilities', 'Assets')",
+    "Show 1 account / Show {n} accounts",
+    "No accounts in this group",
+    "Group search no match (Inferred): 'No groups match “{q}”'"
+   ],
+   "dataBindings": [
+    "Rows: dataContract.groups (sorted per appRules).",
+    "Count: dataContract.count with the draft group (Any group → no group) on every draft change; cancel the previous count; while counting the button keeps its last label (Inferred, M4)."
+   ],
+   "interactions": [
+    "Tap a group → becomes the draft (check moves), sheet stays open. 'Any group' clears the draft.",
+    "Show → applies the draft, closes, reloads page 1. Close / scrim / swipe down → drops the draft without asking.",
+    "Group search filters the rows on the phone (contains, case-insensitive); sections with no match hide; 'Any group' stays visible (Inferred; the board's search input is unbound)."
+   ],
+   "states": [
+    "Groups loading: placeholder rows; failure: inline retry inside the sheet (M3 filter sheet pattern).",
+    "Count failing: button 'Show accounts' (fallback label, M4 showFilterSheet fallbackLabel), still applies (Inferred)."
+   ],
+   "motion": [
+    "Sheet up 350 ms, down 250 ms ease-in; check mark 150 ms; button label cross-fades when the count changes."
+   ],
+   "accessibility": [
+    "'Any group' and every group row are radios with aria-checked; each section is named by its type; selection haptic on pick."
+   ],
+   "gates": [
+    "None beyond the screen."
+   ]
+  },
+  {
+   "id": "accountForm",
+   "name": "New account / Edit account sheet",
+   "boards": "AccNew.dc.html (new, empty); AccEdit.dc.html (edit, 'Generator fuel' / Indirect Expenses); AccDuplicate.dc.html (new, 'Electricity' / Indirect Expenses, duplicate error).",
+   "purpose": "Add an account, or rename / regroup one (the portal's AddLedgerForm).",
+   "layout": [
+    "White sheet, hugs content: grabber; header: title 'New account' / 'Edit account'; in edit, a 48 'Activity' button (history 24 #2563EB on a transparent circle) before Close.",
+    "Body (.sbody, gap 16): Name block (gap 8): .fld with no leading icon, floating label 'Name', placeholder 'Enter account name', text, autocapitalize words, enterkeyhint next; error line under it. Group block (gap 8): .pick row (account_tree icon, label 'Group', value = group name or placeholder 'Select account group', chevron); error line 'Group is required.'; then .tlink 'Accounting ledger groups' with info 20 (left aligned, padding-left 4).",
+    "Footer (.sfoot, column gap 4): primary 'Add account' / 'Update account' (full width, 56); in edit, below it the red .dlink 'Delete account' with delete 22.",
+    "No code field: the code is assigned by the server and is not editable (Inferred; the portal shows none)."
+   ],
+   "rules": [
+    "Name: trimmed; required → 'Name is required.' (shown after the first Save, clears as soon as the field has text). Max 255 characters (DB column; Inferred: cap input at 255).",
+    "Group: required → 'Group is required.' (after the first Save; clears when a group is picked).",
+    "Duplicate name: only from the server's 409 (the app cannot check locally: the list is paged and system ledgers are hidden). Message under Name: '{trimmed name} already exists. Use another name.'; the field turns red; typing clears it (board: onName sets dup false). Note the server match is case-sensitive and exact: 'electricity' vs 'Electricity' is allowed by the server (the board's case-insensitive check is prototype-only).",
+    "Both errors can show at once; one error haptic per failed Save.",
+    "Edit prefill: name = row.ledgerName, group = row.ledgerGroup (id + name); Save sends both even if unchanged."
+   ],
+   "copy": [
+    "New account / Edit account",
+    "Activity (history button label) · Close",
+    "Name · Enter account name",
+    "Group · Select account group · group label 'Group, {group|none selected}'",
+    "Accounting ledger groups",
+    "Add account / Update account",
+    "Delete account",
+    "Name is required. · Group is required. · {name} already exists. Use another name.",
+    "Toasts: 'Financial account created successfully.' / 'Financial account updated successfully.'"
+   ],
+   "dataBindings": [
+    "Group values: dataContract.groups (the picker).",
+    "Save → dataContract.create (new) or dataContract.update (edit)."
+   ],
+   "interactions": [
+    "Group row → groupPicker (replaces this sheet; draft name kept).",
+    "'Accounting ledger groups' → the ledger groups guide PDF (dataContract.guidePdf) over this sheet; closing it returns to the sheet with the draft kept (Inferred).",
+    "Activity → closes the sheet and pushes the record's activity (dataContract.activity). (Board: toast 'Opens who changed {name} and when.')",
+    "Save → validate; if valid, button shows a spinner (label → spinner 150 ms), sheet not dismissible while saving; success closes, toast, list reloads (new account at the top).",
+    "Delete account → deletePasscode (replaces this sheet).",
+    "Close / scrim / swipe down: with typed changes → 'Discard changes / Keep editing' (Canvas 0 sheet rule, M4); otherwise closes. Closing an edit clears the edit target (board closeSheet resets editId)."
+   ],
+   "states": [
+    "Saving: button spinner, fields read-only.",
+    "409: inline duplicate error, sheet stays.",
+    "Other failure: error toast with the server's message, sheet stays (Inferred)."
+   ],
+   "motion": [
+    "Sheet 350 ms up; inline errors fade in 150 ms; toast after the sheet leaves."
+   ],
+   "accessibility": [
+    "Sheet is a dialog named by its title; errors are role alert and announced; the Group row reads 'Group, {value}' as a button; the Activity button is labelled 'Activity'; Return on Name moves to the Group row (enterkeyhint next — Inferred: opens nothing, just focuses)."
+   ],
+   "gates": [
+    "New: CREATE. Edit/Update: UPDATE. Delete account link: DELETE. Activity button: VIEW_ACTIVITY_LOGS."
+   ]
+  },
+  {
+   "id": "groupPicker",
+   "name": "Pick a group sheet",
+   "boards": "AccGroups.dc.html (Accounts {openSheet: groups}; name 'Generator repairs' typed, no group yet).",
+   "purpose": "Choose the account's ledger group.",
+   "layout": [
+    "White sheet (max height screen − 64, scrolls): grabber; header (padding-left 4): back button (48, chevron_left 26 on transparent) 'Back to the account form' + title 'Group'; no Close.",
+    "Search field 'Search groups' (as filterSheet); body (gap 14, padding-top 8, padding-bottom 34): five type sections with radio rows (min 52, padding-left 4); the current group shows a check 22 #2563EB. No 'Any group' row, no footer."
+   ],
+   "copy": [
+    "Group",
+    "Back to the account form",
+    "Search groups",
+    "EXPENSES · INCOME · EQUITY · LIABILITIES · ASSETS",
+    "No groups match “{q}” (Inferred)"
+   ],
+   "dataBindings": [
+    "dataContract.groups (28 groups, Stock In Hand dropped), sorted per appRules."
+   ],
+   "interactions": [
+    "Tap a group → sets the form's group, returns to accountForm (selection haptic).",
+    "Back → returns to accountForm unchanged. Swipe down / scrim → returns to accountForm too (Inferred: never loses the draft).",
+    "Search filters on the phone, as filterSheet."
+   ],
+   "states": [
+    "Loading: placeholder rows; failure: inline retry."
+   ],
+   "motion": [
+    "Replaces the form sheet (one sheet at a time): cross-fade/slide 250 ms, Reduce Motion fade."
+   ],
+   "accessibility": [
+    "Rows are radios with aria-checked; sections named by type."
+   ],
+   "gates": [
+    "Same as accountForm."
+   ]
+  },
+  {
+   "id": "exportSheet",
+   "name": "Export financial accounts sheet",
+   "boards": "AccExport.dc.html (Accounts {openSheet: export}).",
+   "purpose": "Share the list (current search and group) as a file.",
+   "layout": [
+    "The M3 export sheet (showExportSheet): header 'Export financial accounts' + Close; subtitle 15/20 #52525B tabular (padding 0 4); radiogroup 'Format' card (.rcard): PDF (picture_as_pdf), Excel (table_view), CSV (description), blue check on the chosen one (PDF default); full-width primary button with ios_share (padding 20 16 34 16)."
+   ],
+   "copy": [
+    "Export financial accounts",
+    "Subtitle: '{n} accounts' / '1 account' + ' · {group}' when filtered + ' · “{search}”' when searching (n = totalElements)",
+    "Format · PDF · Excel · CSV",
+    "Button: board 'Export PDF' / 'Export Excel' / 'Export CSV'; the kit's existing 'Export as PDF/Excel/CSV' (M3/M4 already chose the kit label)"
+   ],
+   "dataBindings": [
+    "dataContract.export (fetchAllPages with the list's query; columns Code, Name, Group)."
+   ],
+   "interactions": [
+    "Pick a format (selection haptic). Export → 'Preparing', builds the file, closes the sheet and opens the system share sheet (board toast 'Opens the share sheet with the {format} file.' is prototype-only). Failure keeps the sheet with the kit's notice 'Couldn’t prepare the export. Nothing was shared.'"
+   ],
+   "gates": [
+    "EXPORT /finance/financial-accounts; the push-bar button is hidden while the list is empty, loading for the first time or failed."
+   ]
+  },
+  {
+   "id": "deletePasscode",
+   "name": "Delete account · passcode",
+   "boards": "AccDelete.dc.html (Accounts {openSheet: passcode}, editing 'Generator fuel', 2 of 4 digits).",
+   "purpose": "Confirm deleting an account.",
+   "layout": [
+    "The app's PasscodeSheet (sharedTokens.passcode), replacing the edit sheet."
+   ],
+   "copy": [
+    "Title: 'Delete {name}?'",
+    "Message: 'Enter your 4-digit passcode to confirm.'",
+    "Dots label: '{n} of 4 digits entered'",
+    "Wrong: 'Wrong passcode. Please try again.'",
+    "Forgot passcode? · Cancel · Delete last digit",
+    "Toast: 'Financial account deleted successfully.'"
+   ],
+   "interactions": [
+    "4th digit → verify (150 ms after the last dot): wrong → clear, error line, shake (Reduce Motion: none), error haptic. Right → DELETE (dataContract.delete): sheet closes, toast, success haptic, row removed, list reloads.",
+    "Cancel → back to the edit sheet with the same account and draft (Specs: 'Edit never opens blank after a cancelled delete').",
+    "Forgot passcode? → the app's Forgot passcode flow (Live: Unlock).",
+    "DELETE failure → back to the edit sheet with an error toast (server message)."
+   ],
+   "notes": [
+    "No consequence line on the board (unlike voucher deletes): the server doesn't check whether vouchers use the account; see gaps."
+   ],
+   "gates": [
+    "DELETE /finance/financial-accounts."
+   ]
+  },
+  {
+   "id": "duplicateName",
+   "name": "Name already used",
+   "boards": "AccDuplicate.dc.html (Accounts {variant: duplicate} → New account sheet, 'Electricity', Indirect Expenses, tried, dup).",
+   "purpose": "Show the server's refusal of a name that is already taken.",
+   "layout": [
+    "accountForm with the Name field in the error style (2 pt #B91C1C ring, red floating label) and under it the error line 'Electricity already exists. Use another name.'; the group row normal."
+   ],
+   "rules": [
+    "Triggered by a 409 on POST or PUT (dataContract.create/update). Message uses the trimmed name the user sent. Typing in Name clears it; Save resends."
+   ],
+   "accessibility": [
+    "The error is role alert and announced; focus returns to Name (Inferred)."
+   ]
+  },
+  {
+   "id": "guidePdf",
+   "name": "Accounting ledger groups guide",
+   "boards": "Accounts 'Accounting ledger groups' link (toast 'Opens the ledger groups guide (PDF).'); same link 'Ledger groups' in the voucher quick-add sheet.",
+   "purpose": "Explain the ledger groups, as the portal's document link.",
+   "layout": [
+    "The app's PDF preview sheet titled 'Accounting ledger groups', with Share; content = the portal's ledger-groups.pdf shipped as an asset (needs a bytes/asset source on the preview sheet, see reuse.extend)."
+   ],
+   "gates": [
+    "None beyond the form that shows the link."
+   ]
+  },
+  {
+   "id": "accountActivity",
+   "name": "Account activity",
+   "boards": "Accounts edit sheet header history button (toast 'Opens who changed {name} and when.').",
+   "purpose": "Who changed the account and when (portal per-row Activity logs, table 'ledger').",
+   "layout": [
+    "RecordActivityScreen (M4, Canvas 7 ActivityLogs style) with table 'ledger' and the account id; pushed over Accounts; title as the M4 activity screen."
+   ],
+   "gates": [
+    "VIEW_ACTIVITY_LOGS /finance/financial-accounts."
+   ]
+  }
+ ],
+ "routes": {
+  "accounts": "/finance/accounts (push from the Finance hub branch; tab bar stays). Name it in the Finance branch of the StatefulShellRoute.",
+  "newFromHub": "/finance/accounts?new=1 (hub quick action): pushes the list and opens accountForm(new) after the first frame; the query flag is consumed so Back/refresh don't reopen it (Inferred).",
+  "activity": "/finance/accounts/:id/activity (or the shared record-activity route M4 uses).",
+  "guard": "READ /finance/financial-accounts, else the app's no-access state (as M4 routes); the hub row and quick action are hidden without READ / CREATE."
+ },
+ "conflictsResolved": [
+  {
+   "topic": "Duplicate-name message",
+   "sources": "Specs 'A taken name shows the server’s 409 under Name' vs board copy '{name} already exists. Use another name.' vs server 'Ledger with name '{name}' already exists'",
+   "decision": "Board copy, triggered only by the server's 409."
+  },
+  {
+   "topic": "Local duplicate check",
+   "sources": "Board checks the loaded list case-insensitively; server checks exactly (case-sensitive) against all ledgers incl. hidden system ones",
+   "decision": "No local check; rely on the 409."
+  },
+  {
+   "topic": "Tab bar on Accounts",
+   "sources": "Board draws none (bottom padding 48); Canvas 9 'tab bar stays on drill-downs'; M4 Suppliers kept it",
+   "decision": "Keep the tab bar (Finance selected); toast above it at 104."
+  },
+  {
+   "topic": "Date filter",
+   "sources": "Portal has 'Filter by date' (createdOn); canvas has group only; api-only memo says show what the portal shows",
+   "decision": "Canvas (approved) — group only; raised as openQuestions 1."
+  },
+  {
+   "topic": "Export visibility",
+   "sources": "Board always shows the Export button; portal hides export when the table is empty; Specs says so for voucher lists",
+   "decision": "Hide when empty/failed and without EXPORT."
+  },
+  {
+   "topic": "Export button label",
+   "sources": "Board 'Export PDF'; M3 kit 'Export as PDF'",
+   "decision": "Kit label (M3/M4 precedent)."
+  },
+  {
+   "topic": "Field border",
+   "sources": "fin.css #A1A1AA; M4 settled #71717A for 3:1",
+   "decision": "M4 core field (#71717A)."
+  },
+  {
+   "topic": "Truncation",
+   "sources": "fin.css .ot/.om ellipsis; product rule names never truncated",
+   "decision": "Wrap."
+  },
+  {
+   "topic": "Group order",
+   "sources": "Server returns groups in no order; board hand-orders them by type",
+   "decision": "Fixed order table by seeded id; unknown groups last A–Z within their type."
+  },
+  {
+   "topic": "Stock In Hand",
+   "sources": "Portal lists it in the filter and form; Specs leaves it out",
+   "decision": "Leave out (isInventoryGroup)."
+  },
+  {
+   "topic": "Edit prefill",
+   "sources": "Portal GET /core/ledger/{id}; board uses the row",
+   "decision": "Row (has all fields)."
+  },
+  {
+   "topic": "Forgot passcode",
+   "sources": "Canvas 5 toast; Live link to Unlock",
+   "decision": "The app's Forgot passcode flow (Live)."
+  },
+  {
+   "topic": "Success copy",
+   "sources": "Portal 'created successfully!'; board 'created successfully.'",
+   "decision": "Board."
+  }
+ ],
+ "reuse": {
+  "asIs": [
+   "PushedScaffold .slivers + UmoPage, UmoBackButton, UmoCircleButton (push bar).",
+   "UmoSearchField, FilterButton (count badge), AppliedFilterChips, PagedController / PagedCardSliver, RecordRow, state views (skeleton, error, inline refresh notice, loading more), WholeWordsText.",
+   "CountRequest (size=1 → totalElements).",
+   "showUmoSheet + sheet_guards (Discard changes / Keep editing; showWhileSameBusiness).",
+   "Core floating field (.fld) and picker row (.pick) from M4 forms; inline error line.",
+   "core/export: showExportSheet, fetchAllPages, csv/xlsx/pdf writers, share_file.",
+   "PasscodeSheet / confirmWithPasscode + verifyPasscodeThen.",
+   "RecordActivityScreen (table 'ledger').",
+   "showUmoToast; Gate/alias gates from lib/core/permissions/gates.dart (add FinanceGates.accounts* on '/finance/financial-accounts')."
+  ],
+  "extend": [
+   "PDF preview sheet: accept an asset/bytes source (today it takes a url) for the bundled ledger-groups.pdf.",
+   "Group list sheet (new shared finance widget): searchable radio list sectioned by type, used three ways — Group picker (back button header, no footer), Filter by group (Close header, 'Any group', count footer), and possibly the voucher pickers. The M3 showFilterSheet (chips + Clear all) does not fit this layout; reuse its count/draft logic.",
+   "LedgerAccount (lib/core/lookups/lookup_requests.dart) is for /core/ledger/accounts; add a FinancialAccount (Ledger) model with group {id, name, type, isInventoryGroup} and a LedgerGroup model, or extend LedgerAccount with groupId/groupType — decide in units."
+  ],
+  "new": [
+   "lib/features/finance/accounts/: data (LedgersPageRequest, LedgerGroupsRequest, Create/Update/DeleteLedgerRequest), domain (group ordering table, query), presentation (accounts_screen, account_form_sheet, group_sheet, export builder).",
+   "A finance-changed signal (like M4's inventoryChanged) so voucher/purchase quick adds refresh this list.",
+   "Asset assets/docs/ledger-groups.pdf (copied from the portal's public/files) + pubspec asset entry (core-plumbing)."
+  ],
+  "dependencies": [
+   "Purchase form (M4 file lib/features/inventory/purchase_form/presentation/purchase_pickers.dart) gets the 'New account' footer once the quick-add sheet exists — owned by the inventory unit; see purchaseFormNewAccount."
+  ]
+ },
+ "motionSummary": {
+  "push": "Accounts slides in 300 ms from the right, back 250 ms with edge swipe; Reduce Motion cross-fade 150 ms.",
+  "sheets": "Up 350 ms cubic-bezier(0.2,0.8,0.2,1), scrim to 40% in 250 ms, down 250 ms ease-in; Group picker and passcode replace the form sheet; Reduce Motion: 200 ms fade (fin.css line 194).",
+  "lists": "Skeleton then rows fade in 30 ms apart (max 6); search/filter keep rows dimmed then cross-fade; a deleted row fades and closes 250 ms; a new account appears at the top after the reload.",
+  "badges": "Filter badge pops 1 → 1.15 → 1 (250 ms spring).",
+  "form": "Inline errors 150 ms; one error haptic per failed Save; Save label → spinner 150 ms.",
+  "passcode": "Dot pop 250 ms; wrong code shake 380 ms (Reduce Motion: no shake).",
+  "toast": "Rises 12 pt + fades in 200 ms, stays 2.8 s, fades 200 ms, above the tab bar.",
+  "haptics": "Selection on group rows and format rows; light impact on primary buttons; success on create/update/delete; error on failed Save or wrong passcode."
+ },
+ "gaps": [
+  "ledgerGroupName is a contains match: filtering 'Secured Loans' also lists 'Unsecured Loans' accounts (and any future group whose name contains another's). Portal parity; the app sends the name as the portal does. Report to backend (or filter the page on the phone — not recommended, breaks counts).",
+  "Delete doesn't check whether vouchers, purchases or transactions use the account (soft delete only). Deleted accounts may still appear by name on old vouchers. Portal parity.",
+  "The duplicate check is case-sensitive and untrimmed on the server; the app trims before sending, so ' Rent' and 'Rent' collide but 'rent' and 'Rent' don't.",
+  "System ledgers are hidden from the list but still block their names (409 for 'Cash', 'Mobile Money', 'Sales'…). The inline message explains it well enough.",
+  "GET /core/ledger embeds the whole Business entity in each row (heavy payload); ignore it when decoding.",
+  "Ledger codes come from generate_unique_ledger_code (count + 1, 3-digit, skipping taken codes); never shown before the save."
+ ],
+ "openQuestions": [
+  "1. The portal's Financial accounts table also has 'Filter by date' (created date range → startDate/endDate). Canvas 5 (approved) has only the group filter. Keep it out? Recommended: keep it out (approved canvas; nobody filters chart-of-accounts by creation date).",
+  "2. A user with DELETE (or VIEW_ACTIVITY_LOGS) but not UPDATE can't reach Delete or Activity, because both live in the edit sheet. Recommended: with DELETE or VIEW_ACTIVITY_LOGS but no UPDATE, the row still opens the sheet with Name and Group read-only and no Update button; with none of the three, rows have no chevron and aren't tappable.",
+  "3. The 'Accounting ledger groups' guide is a static portal file (public/files/ledger-groups.pdf, 96 KB) that the API gateway doesn't serve. Recommended: bundle it as an app asset (English only, like printed slips).",
+  "4. Should the Accounts list and the voucher-picker quick add exclude 'Sales Accounts' and 'Purchase Accounts' groups from the group picker? The canvas lists them under Income / Expenses (portal parity: the portal offers every group). Recommended: keep them, as the portal and the board do."
+ ],
+ "specsBoard": {
+  "source": "design/umo-canvas5/project/Specs.dc.html (1440 × 4200, page 'specs'). Built from portal a583312 (no Finance change up to e6a6044).",
+  "intro": "Built from the portal’s latest main (a583312) and its Finance menu: Payments made, Payments received, Money transfers, Financial accounts. The three voucher types share one set of endpoints, so the app shows them with one list, one details screen and one form. Journal vouchers are left out because the portal’s menu doesn’t offer them. Nothing needs a backend change, and none of these lists returns totals, so no amounts are added up.",
+  "sections": [
+   {
+    "title": "The Finance tab",
+    "rules": [
+     {
+      "what": "Navigation only",
+      "how": "Like Inventory, the Finance tab loads nothing: no figures, no period, no counts. Each screen fetches its own data when opened."
+     },
+     {
+      "what": "Quick actions",
+      "how": "Payment made, Payment received, Money transfer, New account: the portal’s New Payment, New Transfer and New Account buttons. Each circle carries a blue + badge so it reads as “add”."
+     },
+     {
+      "what": "Menu",
+      "how": "One list, no groups (user’s call 29/11), in the portal’s order: Payments made, Payments received, Money transfers, Financial accounts. Rows show only an icon, the title and a chevron. The portal builds its menu from /access/resource/type/MENU, so a row is hidden when the user has no READ scope for it."
+     }
+    ]
+   },
+   {
+    "title": "Voucher lists",
+    "rules": [
+     {
+      "what": "Data",
+      "how": "GET /core/voucher/{payment | receipt | contra}?page&size&search&startDate&endDate&ledger&account. Infinite scroll, newest first (the server’s only order). The count at the end comes from pagination.totalElements."
+     },
+     {
+      "what": "Period",
+      "how": "Today, Yesterday, This week, This month, All: the portal’s buttons on the business date, sent as startDate and endDate (voucher date). This month is the default."
+     },
+     {
+      "what": "Search",
+      "how": "One field, like the portal’s. The server matches voucher no., narration, party name, ledger and account names or codes. Sent 300 ms after typing stops, URL-encoded."
+     },
+     {
+      "what": "Filters",
+      "how": "The portal’s two per list. Payment mode, From account and To account are toggle rows of the money accounts. Payment from and Payment for open a searchable list. “Show 4 payments” counts with a size=1 request. The server matches names with “contains”, so a filter for Cash also returns Petty Cash."
+     },
+     {
+      "what": "Rows",
+      "how": "Line 1: who (the party name for a credit-sale payment, otherwise the ledger; “Cash → Bank of Kigali” for transfers) and the amount. Line 2: no., date and payment mode. Line 3: particulars for payments made, the narration for the others."
+     },
+     {
+      "what": "Export",
+      "how": "PDF, Excel or CSV of what the list shows (period, search, filters), handed to the share sheet. Hidden when the list is empty, as on the portal."
+     }
+    ]
+   },
+   {
+    "title": "Voucher details",
+    "rules": [
+     {
+      "what": "Data",
+      "how": "The list row already has every field (GET /core/voucher/{id} on a cold open). Shown: amount, date, the two accounts with the portal’s labels, party name when it differs, description, particulars with their total, attachments."
+     },
+     {
+      "what": "Slip",
+      "how": "The server’s PDF (preview): Payment receipt, Receipt or Internal transfer slip, with Share and Print. When preview is missing, the app says the slip isn’t ready instead of a blank screen."
+     },
+     {
+      "what": "Actions",
+      "how": "Edit (UPDATE). ⋯ Activity (VIEW_ACTIVITY_LOGS, GET /audit/activity-log/table/voucher/record/{id}) and Delete (DELETE): passcode via POST /auth/passcode/verify/{userId}, then DELETE /core/voucher/{id}. The sheet says what happens: “RWF 32,000 goes back into Cash.”"
+     },
+     {
+      "what": "Credit-sale payments",
+      "how": "Payments made against a credit sale (POS or Orders) land in Payments received with the Credit Sales ledger. Deleting or editing one here doesn’t change what the client still owes, so the passcode sheet says so."
+     }
+    ]
+   },
+   {
+    "title": "Money flow on every form",
+    "rules": [
+     {
+      "what": "Amount first",
+      "how": "The amount is the first field, 36 pt, with the number pad up. A payment made has no amount field: its total is the sum of its particulars, as the server works it out."
+     },
+     {
+      "what": "Balance before and after",
+      "how": "Each money account shows the portal’s Current balance from GET /core/ledger/accounts and, once an amount is typed, what it will be after: received + amount; made and the From account − amount; the To account + amount. On edit, only the difference from the saved amount moves it. Negative results are red with a minus sign."
+     },
+     {
+      "what": "Shortfalls",
+      "how": "When the account the server checks would go below zero, Save shows the server’s message under it: “Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000.”"
+     },
+     {
+      "what": "The button",
+      "how": "Carries the figure: “Add payment · RWF 20,000”, “Add transfer · RWF 200,000”, “Update payment · RWF 180,000”. No passcode on save, as the portal: a voucher can still be edited or deleted. The toast names the result: “Transfer added · RWF 200,000 to Bank of Kigali”."
+     }
+    ]
+   },
+   {
+    "title": "Payment made and payment received",
+    "rules": [
+     {
+      "what": "Made",
+      "how": "Payment for, Payment mode, Voucher date, Particulars (Name; Amount across the card; Description · optional as a text area below; Add particular; remove on every card but the last), Total amount, Narration, Attachments. POST /core/voucher/payment with paymentParticulars; PUT /core/voucher/{id}/payment."
+     },
+     {
+      "what": "Received",
+      "how": "Amount, Payment from (GET /core/ledger/list), Payment mode (GET /core/ledger/accounts), Voucher date, Narration, Attachments. POST /core/voucher/receipt {voucherDate, description, amount, accountId, ledgerId, attachments}; PUT /core/voucher/{id}/receipt."
+     },
+     {
+      "what": "Pickers",
+      "how": "Grouped by ledger group, the likeliest groups first (expenses for made, incomes for received), each row with its code. Payment modes show their current balance, as the portal does under the field. New account at the bottom (CREATE on Financial accounts) adds one and selects it, like the portal’s + button."
+     }
+    ]
+   },
+   {
+    "title": "Money transfer",
+    "rules": [
+     {
+      "what": "Fields",
+      "how": "Amount, From account, To account (both money accounts, each with before → after), Voucher date, Narration, Attachments."
+     },
+     {
+      "what": "Save",
+      "how": "POST /core/voucher/contra {totalAmount, creditAccountId: From, debitAccountId: To}; PUT /core/voucher/{id}/contra. From and To must differ: the app blocks it, though the portal and API allow it. No fee field, as the portal."
+     },
+     {
+      "what": "Dates",
+      "how": "Voucher date defaults to the business date on every form: Today, Yesterday, Friday, or any earlier day on the reusable date picker’s day, month and year wheel (“Use Thu 19/11”). Future dates can’t be picked. List periods add a custom range on the same picker."
+     }
+    ]
+   },
+   {
+    "title": "Validation",
+    "rules": [
+     {
+      "what": "Messages",
+      "how": "Shown under the field after Save, never by clearing input: Amount is required. / Enter an amount above 0. / Payment for is required. / Payment from is required. / Payment mode is required. / From account is required. / To account is required. / Name is required. (particulars) / From and To must be different accounts."
+     },
+     {
+      "what": "Fixed from the portal",
+      "how": "Amounts must be whole numbers above 0 (the portal let “0”, negatives and text through). Empty dates can’t be sent. A blank extra particular is caught on its own card, not by a silent block."
+     },
+     {
+      "what": "Attachments",
+      "how": "Camera, Photos or Files, 2 MB each (“File size must be less than 2 MB.”). Uploaded with POST /storage/upload when saving; a failed upload stops the save instead of dropping the file silently."
+     }
+    ]
+   },
+   {
+    "title": "Financial accounts",
+    "rules": [
+     {
+      "what": "List",
+      "how": "What the portal shows: GET /core/ledger?page&size&search&ledgerGroupName, newest first. Each row has the name, group and code; tap it to edit. Search name or code, Filter by group, Export (PDF, Excel, CSV) and + New account at the top. No balances, as on the portal."
+     },
+     {
+      "what": "New and edit",
+      "how": "Sheet with Name and Group. Group opens the groups from GET /core/ledger-group, sorted under Expenses, Income, Equity, Liabilities and Assets; Stock In Hand is left out because its accounts never show in any picker. “Accounting ledger groups” opens the portal’s ledger-groups PDF. POST /core/ledger {ledgerName, ledgerGroupId}; PUT /core/ledger/{id}. A taken name shows the server’s 409 under Name."
+     },
+     {
+      "what": "Delete",
+      "how": "From the edit sheet, with the passcode: DELETE /core/ledger/{id}. Activity sits in the sheet header (table ledger)."
+     },
+     {
+      "what": "Quick add",
+      "how": "New account from a voucher picker offers only the groups that picker lists: the four money groups for payment modes and transfers, the common ledger groups for Payment for and Payment from."
+     }
+    ]
+   },
+   {
+    "title": "Who sees what",
+    "rules": [
+     {
+      "what": "Pages",
+      "how": "Each list needs READ on its own route: /finance/payments-made, /finance/payments-received, /finance/money-transfers, /finance/financial-accounts (GET /access/resource/alias/scopes)."
+     },
+     {
+      "what": "Actions",
+      "how": "New and quick actions need CREATE; Edit needs UPDATE; Delete needs DELETE plus the passcode; Export needs EXPORT; Activity needs VIEW_ACTIVITY_LOGS; New account inside a picker needs CREATE on Financial accounts. Missing scopes hide the action; nothing is shown disabled."
+     }
+    ]
+   },
+   {
+    "title": "Portal behaviours not copied",
+    "rules": [
+     {
+      "what": "Data",
+      "how": "Edit forms keep ledger and account ids instead of finding them again by name. Balances always show the business currency."
+     },
+     {
+      "what": "Forms",
+      "how": "No “NaN-NaN-NaN” dates; no zero or negative amounts; the new account is selected after it is added; no “undefined” option after adding a Stock In Hand ledger; uploads don’t repeat on retry."
+     },
+     {
+      "what": "Lists",
+      "how": "Search is encoded and debounced; filter chips use the filter’s own name; empty lists explain the period; the Financial accounts list refreshes after every change, on any page; Edit never opens blank after a cancelled delete."
+     },
+     {
+      "what": "Copy",
+      "how": "Sentence case everywhere; success messages say what happened instead of the portal’s lowercase “receipt created successfully!”."
+     },
+     {
+      "what": "Left out",
+      "how": "Journal vouchers (/transaction/journal): the routes exist but the portal’s menu doesn’t offer them."
+     }
+    ]
+   }
+  ],
+  "openQuestions": [
+   {
+    "topic": "Credit-sale payments",
+    "text": "They can be edited or deleted here without updating the credit sale, as on the portal. Lock Edit and Delete for them and send people to the sale in Orders instead? Needs your call.",
+    "status": "Open on the board; not answered in design/memory (decisions note 'Open question on its Specs: lock edit/delete of credit-sale receipts'). Must go to the owner before the voucher details unit."
+   }
+  ],
+  "checkedAgainstSource": [
+   "Financial accounts List: confirmed (LedgerController GET /ledger params search, startDate, endDate, ledgerGroupName, businessName, page, size; createdOn DESC). Additionally the server hides system ledgers (not stated on the board).",
+   "New and edit: confirmed (LedgerRequest ledgerName @NotBlank, ledgerGroupId @NotNull; 409 CONFLICT on duplicate name). /core/ledger-group has no order, so the sorting is the app's.",
+   "Delete: confirmed (soft delete; 403 for system ledgers; no usage check).",
+   "Quick add: portal passes ledgerGroupUrl '/core/ledger-group/account' (ACCOUNT_GROUP + BOTH = 6 groups incl. Sundry Debtors/Creditors) for money pickers and '/core/ledger-group/non-account' (NOT_ACCOUNT_GROUP + BOTH) for ledger pickers; the canvas narrows the money list to 4 groups (Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset)) and the ledger list to a common set — a canvas choice, not portal parity (voucher-form spec owns it).",
+   "Who sees what: alias '/finance/financial-accounts' matches the portal page path app/(dashboard)/finance/financial-accounts."
+  ]
+ },
+ "purchaseFormNewAccount": {
+  "today": "M4 hides the 'New account' footer of the purchase form's Paid from picker (lib/features/inventory/purchase_form/presentation/purchase_pickers.dart:113-145, showAccountPicker has no footerAction; comment '\"New account\" stays hidden until Finance (M5).').",
+  "canvases": [
+   "Canvas 4 PurchaseForm.dc.html Paid from picker: secondary footer button 'New account' (add icon) whose onNew only closes the picker and toasts 'Opens the new account form.' — a stub, no sheet designed there.",
+   "Live app inventory/PurchaseForm.dc.html: the same stub (not linked to any Finance board).",
+   "Canvas 5 never mentions the purchase form. Its only quick-add design is VoucherForm's 'New account' sheet (board FormNewAccount = VoucherForm {kind: made, openSheet: newAccount}): header 'New account' + Close; Name .fld ('Enter account name', enterkeyhint done, 'Name is required.'); GROUP section (caps header + 'Ledger groups' info link at the right) with a sideways-scrolling row of option chips limited to the picker's groups (money pickers: Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset)); 'Group is required.'; footer primary 'Add account'. On save: toast 'Financial account created successfully.', the new account is selected in the field that opened it, and Close returns to that picker."
+  ],
+  "recommendation": "Wire the purchase form's Paid from footer to that same quick-add sheet in its money-account mode (the four money groups, since Paid from lists /core/ledger/accounts): footer 'New account' (secondary 56, add) shown only with CREATE on /finance/financial-accounts; on success select the new account as Paid from (portal AddPurchaseVoucherForm passes ledgerGroupUrl '/core/ledger-group/account' and onSuccess), invalidate ledgerAccountsProvider (new balance RWF 0), fire the finance-changed signal. The quick-add sheet should be one shared widget (finance unit) that the inventory unit calls; the inventory unit owns the purchase_pickers.dart change. Not shown on any canvas as wired — record as Inferred."
+ }
+}

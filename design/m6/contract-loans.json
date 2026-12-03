@@ -1,0 +1,730 @@
+{
+  "meta": {
+    "milestone": "M6 Reports (Canvas 6): hub gating, Inventory report, Business loans, Client loans, Charged loans (list, details, revert), Charge to employee",
+    "written": "2026-12-02",
+    "sources": [
+      "portal = umo-pos-bars-portal origin/main e6a6044 (read with git show; the local checkout is on another branch). Every 'portal:' file:line is relative to its root.",
+      "core = umo-pos-service origin/main a31d158. 'core:' paths are relative to src/main/java/com/umopos/ unless they start with src/.",
+      "app = umo-bars-portal feature/reports (cut from main d629f22, M0-M4 merged). 'app:' paths are relative to lib/.",
+      "Canvas 6 = design/umo-canvas6/project (Main, ReportList kind inventory/business, BusinessLoans, ClientLoans, ChargedLoans, ChargeForm, Specs). Decisions = design/memory/umo-bars-portal-decisions.md line 33 (hub = the portal's Reports SIDEBAR order; Sales and Business overview left out; totals only from metadata; one period button, All time default, -> startDate/endDate).",
+      "Shared calls already documented are referenced, not repeated: design/m2/contract.json (routeScopes, verifyPasscode, pagination object, error body, MENU tree), design/m3/contract.json (sellers = GET /administration/user, products = GET /core/product, export kit, ApiException mapping, search encoding), design/m4/contract-purchases.json (Instant vs LocalDate serialisation).",
+      "authz (the authorization service that stores resources, scopes and the MENU tree) is not in a local repo: the scope NAMES on /reports and the MENU aliases below are what the portal code asks for, not verified against seed data."
+    ],
+    "scope": "Every call the Reports hub, the Inventory report, Business loans, Client loans, Charged loans (Active/Reverted, details, revert) and Charge to employee make, as the portal makes them on e6a6044, with the server's real rules, messages and quirks, plus the portal's client-side exports of these four lists. Statements, trial balance and the general ledger are in the other M6 contract.",
+    "verified": "Re-verified 2026-12-02 against portal e6a6044 and core a31d158: LoanChargeService/Controller/Repository/DTOs, AccountsReceivable, AccountsPayable, InventoryRepository/Response/Service, ReportingController, ChargeLoansForm, charged/page.tsx, data.ts, listFilters.buildSellerOptions, data-table-toolbar boolean filter, config/menus.ts, path-translations.ts."
+  },
+  "conventions": [
+    "Gateway, headers (Authorization, Accept-Language), success envelope {message, data, count?, pagination?, metadata?}, error body {status, error, message} and the pagination object {pageNumber 1-based, pageSize, totalElements, totalPages, last, ...} as in design/m2/contract.json. Every list here is paged with page (1-based, default 1) and size (default 10); page < 1 or size < 1 is a 500 ('Page index must not be less than zero' / 'Page size must not be less than one'); a malformed date or UUID is a 500 carrying Spring's conversion message (core: common/exception/GlobalExceptionHandler.java:34-67). @Valid failures are 400 with the first field message.",
+    "METADATA: accounts-payable, accounts-receivable and loan-charge send metadata (one number each: totalLoanBalance / totalLoanBalance / totalCharged). The inventory report sends NONE: no inventory totals (api-only rule). app: Paged.metadata is Map<String, num> already (core/api/paged.dart:36-56).",
+    "core serialises POJOs with default-property-inclusion NON_NULL (core: src/main/resources/application.yml:34-35): a null field of ClientLoansResponse / LoanChargeResponse / InventoryResponse is OMITTED. accounts-payable rows are a HashMap built per row (core: reporting/service/AccountsPayable.java:195-211): treat a missing key and a JSON null alike (supplier_phone/email/address/tin are often null). Primitive booleans (LoanChargeResponse.reverted) are always present.",
+    "Dates: business days (LocalDate) are 'yyyy-MM-dd' (voucher_date, businessDate, voucherDate, transactionDate). Instants with TimezoneUtils.DateTimeSerializer come as 'yyyy-MM-dd HH:mm:ss' wall-clock in the caller's JWT timezone (ClientLoansResponse.latest/oldest/loans[].created_on, LoanChargeResponse.chargedOn/revertedOn; core: common/utils/TimezoneUtils.java:30, 95-106). InventoryResponse.date has NO serializer: ISO-8601 UTC ('2026-11-28T15:40:12.345Z') (core: inventory/dto/InventoryResponse.java:23; application.yml:36-39).",
+    "Every period filter here is startDate / endDate ('yyyy-MM-dd', inclusive, @DateTimeFormat ISO.DATE), never businessDateFrom/To. None of these four portal pages has a day-book toggle, so the portal's default is no dates = All time (portal: components/table/data-table.tsx:200-216 only adds dates for a 'daybook' filter; the 'dateRange' filter writes startDate/endDate at 247-281). app: ListParams.startDate/endDate (core/api/list_params.dart:4-52), PeriodPreset.lists ending allTime (core/utils/period.dart:41, 59).",
+    "What each date filters: inventory = transactionDate (the movement's business day); accounts-payable = transaction.transaction_date of the creditor-ledger postings; accounts-receivable = the credit sale's voucher_date; loan-charge = the business day the charge was MADE (businessDate), not the sale's date.",
+    "Money is BigDecimal written as JSON numbers (parse as num). loan_charge amounts are NUMERIC(18,2) (core: src/main/resources/db/migration/V10__loan_charge.sql:124-126); inventory quantity/remainingStockQuantity are NUMERIC(18,6) and can be fractional (core: inventory/Inventory.java:53-62).",
+    "Every list is limited to the user's active business (core: common/service/BusinessService.java getActiveBusinessIds); no active business -> 200 with an empty page and 0 totals. After a business switch every result changes: watch activeBusinessIdProvider (app: core/session/active_business.dart).",
+    "No server-side permission checks anywhere (no @PreAuthorize in core). READ / EXPORT and the three report scopes are enforced only by the portal client; the app hides what scopes deny (fail closed), which is the only protection.",
+    "Search: the portal puts search into the URL unencoded and refetches per keystroke (data-table.tsx:188-190). None of these endpoints trims search; ':search = ''' only treats the exact empty string as 'no search'. app: ListParams trims and Dio encodes; 300 ms debounce (Canvas 6 Specs 'Lists')."
+  ],
+  "gating": {
+    "layers": [
+      "1. Hub cards on the portal's /reports page: ReportCard wraps each card in <Authorizer permission=...> (portal: app/(dashboard)/reports/ReportCard.tsx:18-44). The legacy branch checks the scopes of the CURRENT page's alias, i.e. GET /access/resource/alias/scopes?alias=/reports, with an exact upper-cased includes: permissions.includes('INVENTORY_REPORT') (portal: components/global/Authorizer.tsx:63-73; provider/permission.provider.tsx:22-53). Card permissions: Inventory report 'inventory_report', Sales 'sales_report' (left out), Client loans 'client_loans_report', Business loans 'shop_loans_report'; the five Financial reports have NO permission and always render (portal: app/(dashboard)/reports/data.ts:14-65). While the scopes load or after they fail the portal renders the card anyway (Authorizer.tsx:64-66).",
+      "2. The portal sidebar (what the user's screenshot shows): GET /access/resource/type/MENU, items kept when alias == '/dashboard' or grantedScopes includes 'READ'; LABEL nodes become headers ('Financial reports'); the READ filter runs BEFORE the LABEL mapping, so a header node itself needs READ to show (portal: provider/uiElements.provider.tsx:25-27; config/menus.ts:65-85). app already loads it: menuCanReadProvider(alias) (core/permissions/gates.dart, MenuTree.canRead in core/permissions/menu_resource.dart).",
+      "3. Every page: the Next proxy asks GET /access/resource/alias/scopes?alias=<translated path> and redirects to /unauthorized unless a scope contains 'READ' (portal: proxy.ts:30-47; lib/permissions/has-read-permission.ts:1-8 uses substring includes). Translations: /reports/client-loans/charged and /reports/client-loans/charged/new -> /reports/client-loans; /reports/financial-reports/general-ledger/transactions/:id -> /reports/financial-reports/general-ledger (portal: lib/permissions/path-translations.ts:50-61). Each page also wraps itself in <Authorizer permission='read'> with the same alias (inventory-report/page.tsx:111, business-loans/page.tsx:81, client-loans/page.tsx:155, charged/page.tsx:244, charged/new/page.tsx:15).",
+      "4. Buttons: Button permission='x' shows only when the current page's (translated) scopes include 'X' exactly (portal: components/ui/button.tsx:180-195). Export = permission 'export' (components/global/Export.tsx:980), and only when the list has rows (components/table/elements/data-table-toolbar.tsx:328-337). Charged loans' 'Charge to employee' add button = addPermission 'read' -> READ on /reports/client-loans (charged/page.tsx:256-258; data-table.tsx:653-661). The client loans 'Charged loans' header button and the Revert row button have NO permission at all (client-loans/page.tsx:167-174; charged/page.tsx:198-215)."
+    ],
+    "aliases": {
+      "/reports": "scopes INVENTORY_REPORT, CLIENT_LOANS_REPORT, SHOP_LOANS_REPORT (hub cards); READ (the portal hub page itself).",
+      "/reports/inventory-report": "READ (page), EXPORT.",
+      "/reports/business-loans": "READ, EXPORT.",
+      "/reports/client-loans": "READ (client loans, charged loans, charge form, and the portal's Charge button), EXPORT (both lists).",
+      "/reports/financial-reports/{balance-sheet|income-statement|cash-flow-statement|general-ledger|trial-balance}": "READ (see the statements contract)."
+    },
+    "app": {
+      "hubRow": "Canvas 6 Specs 'Who sees which row': Inventory report / Client loans / Business loans need INVENTORY_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT in routeScopesProvider('/reports'); Financial reports need READ on their own route (the portal shows them to everyone and then bounces; the app hides them). Recommended: also require READ on the row's own route (menuCanReadProvider(alias), the sidebar truth, loaded at sign-in so rows don't pop in), because the router bounces a route without READ anyway; see openQuestions[0]. Fail closed: hide while loading or after a failure. Exact membership on upper-cased scopes (app: core/permissions/permissions_providers.dart routeScopes), not the portal's substring.",
+      "gates": "Add ReportsGates in core/permissions/gates.dart: hub ('/reports', 'INVENTORY_REPORT' | 'CLIENT_LOANS_REPORT' | 'SHOP_LOANS_REPORT'), inventoryReport/businessLoans/clientLoans READ + EXPORT on their aliases, chargedLoans = clientLoans READ (route alias /reports/client-loans, like the portal translation), charge = READ on /reports/client-loans, revert = READ on /reports/client-loans (portal parity; openQuestions[1]). Scope constants: add the three report scope names next to Scope (core/permissions/menu_resource.dart:3-13).",
+      "home": "Home's Credits sheet 'All client loans' link already gates READ /reports/client-loans and routes to Routes.clientLoans (design/m2/contract.json routeScopes; app: core/router/app_router.dart:209-211, 900-906 placeholders)."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "reportsScopes",
+      "use": "Reports hub: which of Inventory report, Client loans, Business loans to list.",
+      "method": "GET",
+      "path": "/access/resource/alias/scopes",
+      "query": {
+        "alias": "/reports"
+      },
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Granted scopes retrieved successfully', data: string[]}",
+        "fields": {
+          "data": "scope names on /reports, e.g. ['READ','INVENTORY_REPORT','CLIENT_LOANS_REPORT','SHOP_LOANS_REPORT']. An unknown alias -> []."
+        }
+      },
+      "errors": [
+        "401: expired token (refresh-and-replay). Portal renders the cards anyway on failure; the app hides the three rows."
+      ],
+      "portalCalls": [
+        "portal: provider/permission.provider.tsx:32-36 (PermissionProvider for pathname /reports) read by ReportCard -> Authorizer legacy branch (Authorizer.tsx:63-73)."
+      ],
+      "server": [
+        "authz (not local); see design/m2/contract.json routeScopes."
+      ],
+      "permission": "None.",
+      "app": "EXISTS: routeScopesProvider('/reports') (core/permissions/permissions_providers.dart), invalidated on business switch. The hub fetches nothing else (navigation only)."
+    },
+    {
+      "id": "inventoryReport",
+      "use": "Inventory report: rows, search, period, Product filter, infinite scroll, count at the end, Export.",
+      "method": "GET",
+      "path": "/core/report/inventory",
+      "query": {
+        "search": "optional, not trimmed. Case-insensitive contains on the PRODUCT's name and code, and on operation; plus a CASE-SENSITIVE contains on the type name ('IN'/'OUT'), so 'out' matches only through operation (core: inventory/InventoryRepository.java:61-64). Variant names and codes are NOT searched although rows of variants show the variant's name (see gotchas). Canvas placeholder 'Search products'.",
+        "startDate / endDate": "optional 'yyyy-MM-dd', inclusive, on transactionDate (the business day of the movement) (InventoryRepository.java:65-66; core: reporting/ReportingController.java:262-283 comment 'Dates are business days').",
+        "productName": "optional; case-INSENSITIVE EXACT equality on the PRODUCT name (not the variant): LOWER(it.product.name) = LOWER(:productName) (InventoryRepository.java:67). One value. A product with variants returns the rows of all its variants. Two products with the same name both match.",
+        "page": "1-based, default 1 (primitive int).",
+        "size": "default 10. Portal sends 10; Canvas loads 20 per page like M3/M4."
+      },
+      "rules": [
+        "Order: transactionDate DESC, then createdOn DESC (core: inventory/InventoryService.java:94-105). Keep API order; de-duplicate by id when appending pages.",
+        "Only the active business's non-deleted movements (InventoryRepository.java:69-70). Deleting a sale/purchase soft-deletes its movements, so they vanish from the report (core: voucher/VoucherService.java:849-853).",
+        "No year param (unlike business loans)."
+      ],
+      "headers": "Authorization, Accept-Language (ignored: operation strings are stored in English)",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Inventory report retrieved successfully', data: InventoryMovement[], count, pagination}. NO metadata (ReportingController.java:280-282).",
+        "fields": {
+          "id": "uuid of the movement.",
+          "date": "ISO-8601 UTC instant (createdOn: when it was recorded). Portal shows the raw string. Canvas row meta 'Sat 28/11 17:40': parse as UTC, show in local time.",
+          "transactionDate": "'yyyy-MM-dd' business day; what the period filters. Not shown by the portal or Canvas.",
+          "name": "string: the VARIANT's name when the movement has a variant, else the product's name (InventoryResponse.java:45-46). Row title; never truncated.",
+          "code": "string, omitted when null: the variant's code when it has a variant (may be null even if the product has one), else the product's code (InventoryResponse.java:47-48). Canvas sub line '<code> · Remaining ...'.",
+          "type": "'IN' | 'OUT' (Inventory.TransactionType, core: inventory/Inventory.java:73-75). Never null in practice (column NOT NULL). Portal shows 'In'/'Out' (capitalizeFirstLetter, portal: utils/formatText.ts:11-13). Canvas: In chip #ECFDF3/#166534, Out chip #FFF7ED/#9A3412, and the sign on the quantity.",
+          "operation": "string, free text set by the code that moved stock (see operations). Portal shows it as-is ('Operation').",
+          "quantity": "number > 0, ALWAYS positive (callers pass abs values, e.g. core: voucher/sale_draft/SaleDraftService.java:478); the direction is type. Signed display: '+' for IN, '−' for OUT (Canvas).",
+          "unit": "string, omitted when null: the unit's short name ('pc'). Portal shows '<qty> <unit>'.",
+          "remainingStockQuantity": "number: the PRODUCT's stock right after the movement (product.getStockQuantity() even on a variant row: core: voucher/item/VoucherItemService.java:606; stock/adjustment/StockAdjustmentService.java:386). Canvas 'Remaining 74 pc'. Can be negative if stock went below zero.",
+          "productId": "uuid.",
+          "productVariantId": "uuid, omitted when the movement has no variant.",
+          "transactionReferenceId": "uuid of the document (sale, purchase, draft, adjustment, return, opening stock). Not shown; no detail screen (rows don't react to taps).",
+          "businessName": "string. Not shown."
+        },
+        "operations": {
+          "Sold": "OUT, a sale / credit sale voucher item (core: voucher/item/VoucherItemService.java:118-121, 539-549).",
+          "Purchased": "IN, a purchase voucher item (VoucherItemService.java:539-549) or a completed purchase draft adding stock (core: voucher/purchase_draft/PurchaseDraftService.java:488-491).",
+          "Correction": "IN when an open tab's quantity is reduced (SaleDraftService.java:473-476); OUT when a purchase draft is corrected down (PurchaseDraftService.java:492-495).",
+          "Consumption": "OUT, items poured on an open tab (SaleDraftService.java:470-472).",
+          "Damaged": "OUT, damage adjustment (core: stock/adjustment/StockAdjustmentService.java:372-377, 395-402).",
+          "Sample": "OUT, sample or gift.",
+          "Lost": "OUT, theft or loss.",
+          "Stock Count (In)": "IN, stock count found more.",
+          "Stock Count (Out)": "OUT, stock count found less.",
+          "Stock Return": "IN for a return that adds stock (client return), OUT for a supplier return; combos write one row per component (core: stock/returns/StockReturnService.java:805-842).",
+          "Opening Stock": "IN, dated on the business day it was set (core: product/core/opening_stock/OpeningStockService.java:336-348).",
+          "note": "Canvas 6 sample rows use 'Sale', 'Purchase', 'Damage': placeholders. Show the server's string (portal parity); a translated label per known value with the raw string as fallback is fine (fr/rw drafts)."
+        }
+      },
+      "errors": [
+        "401.",
+        "500 for page/size < 1 or a malformed date.",
+        "No active business: 200 with an empty page."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/reports/inventory-report/page.tsx:110-123 (DataTable baseUrl '/core/report/inventory', enablePagination, enableSearch, enableExport).",
+        "Filter 'Filter by product' (accessor productName) with options from GET /core/product with NO params = the 10 newest products, value = label = product.name (page.tsx:22, 91-102). Filter 'Filter by date' dateRange -> startDate/endDate."
+      ],
+      "server": [
+        "core: reporting/ReportingController.java:262-283",
+        "core: inventory/InventoryService.java:94-105",
+        "core: inventory/InventoryRepository.java:61-78",
+        "core: inventory/dto/InventoryResponse.java:21-58"
+      ],
+      "permission": "READ on /reports/inventory-report (page), EXPORT for Export. Hub row: INVENTORY_REPORT on /reports.",
+      "app": "MISSING: features/reports/data InventoryMovementsRequest (GET, ListParams startDate/endDate + filters {productName}), InventoryMovement model, a PagedController keyed by (businessId, period, search, productName). Count at the end = pagination.totalElements."
+    },
+    {
+      "id": "productLookup",
+      "use": "Inventory report 'Filter by product' picker (Canvas InvProduct: every product, searchable; the portal offers only the first 10).",
+      "method": "GET",
+      "path": "/core/product",
+      "query": {
+        "page": "1-based",
+        "size": "20",
+        "search": "contains on product name or code only (see design/m3/contract.json products)."
+      },
+      "response": {
+        "fields": "id, name, code, hasVariants, variants[]. The filter sends the PRODUCT name in productName, never a variant name (the server compares product names exactly; a variant name matches nothing)."
+      },
+      "errors": [
+        "401.",
+        "500 for page/size < 1."
+      ],
+      "portalCalls": [
+        "portal: inventory-report/page.tsx:22 (useFetchData('/core/product'), 10 newest)."
+      ],
+      "server": [
+        "core: product/core/ProductController.java:76-106 (see design/m3/contract.json products)."
+      ],
+      "permission": "None.",
+      "app": "EXISTS: ProductsRequest / ProductPick paged picker (core/lookups/lookup_requests.dart:221-240). Pick a product row, not a variant; live 'Show N movements' via size=1 totalElements with productName set."
+    },
+    {
+      "id": "businessLoans",
+      "use": "Business loans (supplier credit): rows, search, period, Year filter, Total loan balance, infinite scroll, Export.",
+      "method": "GET",
+      "path": "/core/report/accounts-payable",
+      "query": {
+        "search": "optional; ILIKE contains on ledger_name, supplier_name, supplier_phone, supplier_email, supplier_address, supplier_tin (core: reporting/service/AccountsPayable.java:159-165). Canvas placeholder 'Search ledgers' undersells it: supplier names match too.",
+        "startDate / endDate": "optional; on transaction.transaction_date of the creditor-ledger postings (AccountsPayable.java:138). The figures are the credits/debits POSTED IN the window, not a balance as of endDate.",
+        "year": "optional Integer; EXTRACT(YEAR FROM transaction_date) = year (AccountsPayable.java:139). ANDed with the dates. Portal options: every year from the current one down to 1570 (portal: app/(dashboard)/reports/data.ts:82-89); Canvas: a year wheel 'Any year', current year back.",
+        "page": "1-based, default 1; the server pages IN MEMORY after loading every row (AccountsPayable.java:177-193). page 0 -> PageRequest.of(-1) -> 500.",
+        "size": "default 10."
+      },
+      "rules": [
+        "Rows are ledger x supplier pairs: postings to a ledger of the ledger group named 'Sundry Creditors' of type LIABILITY, joined to the supplier of the voucher (AccountsPayable.java:95-143). Every business has one such ledger by default, 'Accounts Payable' (core: src/main/resources/db/migration/V10__loan_charge.sql:39-40), so most rows share ledger_name 'Accounts Payable' and differ only by supplier (see gotchas, openQuestions).",
+        "Rows with a zero net balance are left out (HAVING ... <> 0, AccountsPayable.java:142).",
+        "Order: ABS(balance) DESC (AccountsPayable.java:166). Ties have no tie-breaker: de-duplicate by ledger_id + supplier_id when appending pages."
+      ],
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Accounts payable report retrieved successfully', data: PayableRow[], count, pagination, metadata: {totalLoanBalance}} (core: reporting/ReportingController.java:239-260).",
+        "fields": {
+          "ledger_id": "uuid of the creditor ledger.",
+          "ledger_name": "string. Portal column 'Ledger' (the only identity the portal shows). Canvas row title.",
+          "supplier_id": "uuid.",
+          "supplier_name": "string. NOT shown on the portal.",
+          "supplier_phone / supplier_email / supplier_address / supplier_tin": "string or null. Not shown; searchable.",
+          "currency_code": "the business currency code ('RWF'); the portal prefixes every amount with it.",
+          "business": "business name. Not shown.",
+          "total_credits": "number: what was bought on credit in the window. Portal 'Total loan'. Canvas meta 'Total RWF 1,250,000'.",
+          "total_debits": "number: what was paid back in the window. Portal 'Paid loan'. Canvas meta 'Paid RWF 800,000'.",
+          "balance": "number, ABS(credits - debits) (AccountsPayable.java:157): ALWAYS positive, even when more was paid than owed. Portal 'Remaining loan'. Canvas row amount. Show the API value; never compute credits - debits on the phone."
+        },
+        "metadata": {
+          "totalLoanBalance": "number: sum of balance over ALL matching rows, not just the page (AccountsPayable.java:180-185; ReportingController.java:255-256). Canvas summary 'Total loan balance'. Portal label 'Total Loan Balance' via MetadataDisplay (portal: components/table/elements/metadata-display.tsx:19-48)."
+        }
+      },
+      "errors": [
+        "401.",
+        "500 for page < 1 / size < 1 or a malformed date/year.",
+        "No active business: empty page, totalLoanBalance 0 (AccountsPayable.java:87-93)."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/reports/business-loans/page.tsx:80-95 (DataTable baseUrl '/core/report/accounts-payable', metaDataValueCurrency, search, pagination, export). Filters: 'Filter by year' select accessor year (63-72), 'Filter by date' dateRange (73-77)."
+      ],
+      "server": [
+        "core: reporting/ReportingController.java:239-260",
+        "core: reporting/service/AccountsPayable.java:82-220"
+      ],
+      "permission": "READ on /reports/business-loans, EXPORT for Export. Hub row: SHOP_LOANS_REPORT on /reports.",
+      "app": "MISSING: BusinessLoansRequest (GET, ListParams startDate/endDate + filters {year}), PayableRow model, metadata totalLoanBalance read from Paged.metadata. Live 'Show N ledgers' in the year sheet via size=1 totalElements."
+    },
+    {
+      "id": "clientLoans",
+      "use": "Client loans: one row per client with its open loans, search, period, Server filter, Total loan balance, Charged loans row, infinite scroll, Export.",
+      "method": "GET",
+      "path": "/core/report/accounts-receivable",
+      "query": {
+        "search": "optional; ILIKE contains on the client's name and phone, the sale's STAMPED creator_name, tab_name and voucher_no (core: reporting/service/AccountsReceivable.java:70-75). A search keeps only the matching LOANS, so a client row can show fewer loans and a smaller total.",
+        "startDate / endDate": "optional; on the credit sale's voucher_date (AccountsReceivable.java:66-67).",
+        "seller": "optional; trimmed, blank -> none; ILIKE CONTAINS on v.creator_name, the name STAMPED on the sale when it was made (AccountsReceivable.java:68-69, 122). 'Jean' also matches 'Jean-Paul' and 'Jeanne'. The row shows server_name = the employee's CURRENT full name, so after a rename the filter (current name) can miss older loans. Portal value = '<firstName> <lastName>' trimmed, else username, from GET /administration/user?size=10000 (portal: utils/listFilters.ts:98-114).",
+        "page": "1-based, default 1; the server loads every open loan, groups by client and pages the GROUPS in memory (AccountsReceivable.java:79-103). page 0 -> 500.",
+        "size": "default 10; counts CLIENTS, not loans."
+      },
+      "rules": [
+        "A loan = a CREDIT_SALES voucher with a client, not deleted, client not deleted, status 'Unpaid' or 'Partially Paid' (AccountsReceivable.java:54-76). A charged loan becomes 'Paid' and leaves this list; a reverted charge brings it back (core: voucher/VoucherService.java:673-706).",
+        "Balances count confirmed payments only: paid_amount = total_amount - unpaid_amount, clamped to [0, total]; a declared but unconfirmed terminal payment does not reduce it (AccountsReceivable.java:211-215; class doc 35-40).",
+        "Order: clients by their NEWEST loan's created_on DESC; loans inside a client newest first (AccountsReceivable.java:192-196, 76).",
+        "pagination.totalElements = number of CLIENTS matching (AccountsReceivable.java:97-102). Canvas 'N clients' at the end and the filter's 'Show N clients' use it."
+      ],
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Client loans report retrieved successfully', data: ClientLoans[], count, pagination, metadata: {totalLoanBalance}} (core: reporting/ReportingController.java:216-237).",
+        "fields": {
+          "client_id": "uuid.",
+          "client_name": "string. Row title (never truncated).",
+          "client_phone": "string, omitted when blank. Row sub line.",
+          "outstanding": "number: sum of the loans' outstanding_amount (AccountsReceivable.java:200-209). Portal 'Total loan'; Canvas row total.",
+          "latest": "'yyyy-MM-dd HH:mm:ss' (JWT timezone): created_on of the newest loan. Not shown.",
+          "oldest": "same, oldest loan. Not shown.",
+          "loans": "array, never empty, newest first: ClientLoan[]."
+        },
+        "loanFields": {
+          "id": "uuid of the CREDIT SALE voucher (this is what POST /core/loan-charge takes as voucherIds).",
+          "voucher_no": "string, omitted when blank ('CSV-<n>').",
+          "voucher_date": "'yyyy-MM-dd': the sale's business date. Portal chip date; Canvas 'Sun 29/11'.",
+          "created_on": "'yyyy-MM-dd HH:mm:ss' (JWT timezone). Not shown.",
+          "status": "'Unpaid' | 'Partially Paid'. Not shown.",
+          "created_by": "uuid of the employee who made the sale, omitted when null. Use it to match the charge form's employee exactly (clientRules).",
+          "server_name": "string, omitted when null: that employee's CURRENT full name, falling back to the name stamped on the sale when the user is not found (AccountsReceivable.java:126-148, 169). Portal chip server; Canvas 'amount · date · server'.",
+          "tab_name": "string, omitted when null ('TAB-G02', 'Table 4').",
+          "bill_label": "string, omitted when all null: tab_name, else a legacy 'TAB-xxx' description, else voucher_no (AccountsReceivable.java:217-226). The charge form's Sale column (portal: bill_label ?? voucher_no).",
+          "comment": "string, omitted when null: the sale's description unless it is a legacy tab label. Not shown.",
+          "total_amount": "number: the sale's total.",
+          "paid_amount": "number: confirmed payments. Charge form 'Paid'.",
+          "outstanding_amount": "number = total_amount - paid_amount. Portal chip amount and the charge form's 'Loan balance'."
+        },
+        "metadata": {
+          "totalLoanBalance": "number: sum of every matching client's outstanding, all pages (AccountsReceivable.java:92-95; ReportingController.java:232-233). Canvas summary 'Total loan balance'."
+        }
+      },
+      "errors": [
+        "401.",
+        "500 for page/size < 1 or a malformed date.",
+        "No active business: empty page, totalLoanBalance 0 (AccountsReceivable.java:85-87, 105-111)."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/reports/client-loans/page.tsx:154-177 (DataTable baseUrl '/core/report/accounts-receivable', metaDataValueCurrency, search, pagination, export, header button 'Charged loans' -> /reports/client-loans/charged with no permission).",
+        "Columns: Client (client_name + client_phone), Loans (chips: money(outstanding_amount) · voucher_date · server_name, stacked), Total loan (outstanding) (page.tsx:80-135). Filters: Server select accessor seller (options buildSellerOptions(GET /administration/user?size=10000)), Filter by date (137-152).",
+        "Home's daily report summary links here: components/dashboard/daily-report-summary.tsx:94."
+      ],
+      "server": [
+        "core: reporting/ReportingController.java:216-237",
+        "core: reporting/service/AccountsReceivable.java:54-285",
+        "core: reporting/dto/ClientLoansResponse.java:28-100"
+      ],
+      "permission": "READ on /reports/client-loans, EXPORT for Export. Hub row: CLIENT_LOANS_REPORT on /reports. The Charged loans row: READ on /reports/client-loans (the portal button has no gate; the route translates to this alias).",
+      "app": "MISSING: ClientLoansRequest (GET, ListParams startDate/endDate + filters {seller}), ClientLoans + ClientLoan models, metadata totalLoanBalance. Canvas shows two loans, then '+N more' / 'Show less' (UI only)."
+    },
+    {
+      "id": "sellers",
+      "use": "Server filter on Client loans and Charged loans; Employee picker on Charge to employee.",
+      "method": "GET",
+      "path": "/administration/user",
+      "query": {
+        "size": "10000 (portal)."
+      },
+      "response": {
+        "fields": "id, firstName, lastName, username, ... (see design/m3/contract.json sellers). Every user assigned to the active business, not only servers. Option label = value = '<firstName> <lastName>' trimmed, else username (portal: utils/listFilters.ts:98-114)."
+      },
+      "errors": [
+        "401; auth-service failures surface as admin errors; the portal shows an empty option list."
+      ],
+      "portalCalls": [
+        "portal: client-loans/page.tsx:70, 137-152; charged/page.tsx:39, 69-76 (also maps chargedBy / revertedBy ids to names: '<first> <last>' trimmed, else username, else '-'), 221-241; components/forms/shop/ChargeLoansForm.tsx:77-87 (employee options: value = label = the display NAME, not the id)."
+      ],
+      "server": [
+        "admin: common/integration/user/UserIntegrationController.java:55-70 (see design/m3/contract.json)."
+      ],
+      "permission": "None checked.",
+      "app": "EXISTS: SellersRequest + sellersProvider (core/lookups/lookup_requests.dart:204-219; lookups.dart:110-115). It DEDUPES BY NAME (keeps the first id), fine for the name-based filters; the charge form needs ids (exact created_by match) and a userId -> name map for chargedBy / revertedBy, so give it an id-keyed, non-deduped list (two employees with the same name must both be pickable)."
+    },
+    {
+      "id": "chargeFormLoans",
+      "use": "Charge to employee: the open loans of the picked employee in the picked period, all ticked.",
+      "method": "GET",
+      "path": "/core/report/accounts-receivable",
+      "query": {
+        "portal": "page=1&size=10000&startDate=<YYYY-MM-DD>&endDate=<YYYY-MM-DD>&seller=<encoded display name>, only once employee, start and end are all set (portal: components/forms/shop/ChargeLoansForm.tsx:89-96). Last month / This month = the DEVICE calendar month (dayjs().subtract(n,'month').startOf/endOf('month'), ChargeLoansForm.tsx:53-59), not the business date.",
+        "app": "Same params; fetch every page (size counts clients) with fetchAllPages or size = totalElements, never trusting one 10000 page silently. Flatten groups to loans carrying client_name / client_phone (ChargeLoansForm.tsx:106-116)."
+      },
+      "response": {
+        "fields": "As clientLoans. Per loan the form shows: client_name, client_phone, bill_label ?? voucher_no, voucher_date, paid_amount ('Paid'), outstanding_amount ('Loan balance') (ChargeLoansForm.tsx:338-366). Canvas: client + balance, '<sale> · <date>', '<phone> · Paid RWF x'."
+      },
+      "errors": [
+        "As clientLoans."
+      ],
+      "portalCalls": [
+        "portal: ChargeLoansForm.tsx:89-96"
+      ],
+      "server": [
+        "As clientLoans."
+      ],
+      "permission": "READ on /reports/client-loans (the form page; portal: charged/new/page.tsx:15 + translation).",
+      "app": "MISSING. Keep only loans whose created_by == picked user's id (clientRules 'Exact employee'); the total to charge = sum of ticked outstanding_amount (ChargeLoansForm.tsx:122-125)."
+    },
+    {
+      "id": "loanChargesList",
+      "use": "Charged loans: Active and Reverted tabs, search, Date charged period, Server filter, Total charged, rows + details sheet, Export.",
+      "method": "GET",
+      "path": "/core/loan-charge",
+      "query": {
+        "search": "optional; case-insensitive contains on clientName, clientPhone, employeeName (stamped), the sale's tabName and voucherNo (core: voucher/loan_charge/LoanChargeRepository.java:26-31). Empty string = none.",
+        "startDate / endDate": "optional; on businessDate = the business day the charge was MADE (LoanChargeRepository.java:22-23). Canvas period aria 'Date charged'.",
+        "seller": "optional; trimmed, blank -> none; case-insensitive CONTAINS on employeeName, the sale's creator name stamped when the sale was made (LoanChargeRepository.java:24; core: voucher/loan_charge/LoanChargeService.java:94, 211-222).",
+        "reverted": "optional Boolean. true -> only reverted charges; false OR ABSENT -> only charges in force (Boolean.TRUE.equals(reverted), LoanChargeService.java:220; LoanChargeRepository.java:25). There is no 'all' view. Canvas Active tab sends reverted=false, Reverted tab reverted=true.",
+        "page": "1-based, default 1 (primitive int).",
+        "size": "default 10."
+      },
+      "rules": [
+        "Order: createdOn DESC (= chargedOn) (LoanChargeService.java:218; core: common/utils/PaginationUtils.java:13-15). One charge per sale per charge action; a sale has at most one charge in force (unique index, V10__loan_charge.sql:145-147) but can have several reverted ones.",
+        "Charges made together share groupId; nothing in the portal or Canvas groups by it."
+      ],
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Loan charges retrieved successfully', data: LoanCharge[], count, pagination, metadata: {totalCharged}} (core: voucher/loan_charge/LoanChargeController.java:46-63).",
+        "fields": {
+          "id": "uuid of the charge (what revert takes in ids).",
+          "groupId": "uuid shared by the charges of one POST.",
+          "voucherId": "uuid of the credit sale.",
+          "voucherNo": "string 'CSV-<n>'. Details 'Sale' (portal shows voucherNo there).",
+          "voucherDate": "'yyyy-MM-dd' the sale's business date. Row meta and details 'Sale date'.",
+          "tabName": "string, omitted when null. Sale label = tabName || voucherNo || '-' (portal: charged/page.tsx:33).",
+          "journalVoucherId": "uuid of the JOURNAL voucher that moved the amount to the 'Employee Loan Charges' ledger. Not shown.",
+          "businessDate": "'yyyy-MM-dd' the business day it was charged. Portal column 'Date charged'.",
+          "clientId": "uuid.",
+          "clientName": "string (copied at charge time). Row title.",
+          "clientPhone": "string, omitted when null. Details 'Phone'.",
+          "employeeId": "uuid = the sale's createdBy (LoanChargeService.java:93).",
+          "employeeName": "string, omitted when null: the sale's stamped creatorName (LoanChargeService.java:94). Details 'Employee'.",
+          "saleAmount": "number: the sale's total. Details 'Sale amount'.",
+          "paidAmount": "number: what had been paid before the charge (LoanChargeService.java:96). Details 'Paid before charge'; row sub 'Paid RWF x' only when > 0 (portal charged/page.tsx:176-180).",
+          "amount": "number > 0: what was charged = the sale's remaining balance at that moment. Row amount, details 'Amount charged'.",
+          "note": "string, omitted when null (trimmed; blank -> null). Details 'Note', '-' when absent.",
+          "chargedBy": "uuid of the user who charged, omitted when null. Shown as a NAME via the users list ('-' when unknown) (charged/page.tsx:69-96).",
+          "chargedOn": "'yyyy-MM-dd HH:mm:ss' (JWT timezone). Details 'Charged on'; Canvas row sub 'Charged Sun 29/11'.",
+          "reverted": "boolean, always present.",
+          "revertedBy": "uuid, omitted unless reverted. Details 'Reverted by' (name via users list).",
+          "revertedOn": "'yyyy-MM-dd HH:mm:ss', omitted unless reverted. Details 'Reverted on'.",
+          "revertReason": "string, omitted when null. Details 'Reason', '-' when absent."
+        },
+        "metadata": {
+          "totalCharged": "number: SUM(amount) over every charge matching the same filters INCLUDING the reverted flag (COALESCE 0), all pages (LoanChargeController.java:59-60; LoanChargeRepository.java:21-31, 42-48). So it follows the tab: Active = charged and in force, Reverted = charged then reverted. Canvas summary 'Total charged'; portal 'Total Charged'."
+        }
+      },
+      "errors": [
+        "401.",
+        "500 for page/size < 1 or a malformed date/boolean.",
+        "No active business: an unpaged empty page (LoanChargeService.java:214-217) and totalCharged 0."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/reports/client-loans/charged/page.tsx:245-259 (DataTable baseUrl LOAN_CHARGES_PATH '/core/loan-charge' (api/elements/loanCharges.ts:3), search, pagination, export, add button 'Charge to employee' with addPermission 'read').",
+        "Columns: Date charged (businessDate), Client (clientName + clientPhone), Employee (employeeName), Sale (tabName || voucherNo, voucherDate under it), Amount charged (amount, 'Paid: x' under it when paidAmount > 0), actions (eye -> details modal; revert when !reverted) (charged/page.tsx:119-219).",
+        "Filters: Server (seller), Filter by date (dateRange), Reverted (boolean filter rendered as a Yes/No select: Yes -> reverted=true, No -> reverted=false, cleared -> param absent = in force) (charged/page.tsx:221-241; components/table/elements/data-table-toolbar.tsx:231-260). Default view = in-force charges only.",
+        "Details modal fields in this order: client, phone, employee, sale (voucherNo), sale date, sale amount, paid before charge, amount charged, note, charged by, charged on, and when reverted: reverted by, reverted on, reason (charged/page.tsx:78-108)."
+      ],
+      "server": [
+        "core: voucher/loan_charge/LoanChargeController.java:46-63",
+        "core: voucher/loan_charge/LoanChargeService.java:211-233",
+        "core: voucher/loan_charge/LoanChargeRepository.java:21-48",
+        "core: voucher/loan_charge/dto/LoanChargeResponse.java:21-75"
+      ],
+      "permission": "READ on /reports/client-loans (the charged route translates to it), EXPORT on /reports/client-loans for Export.",
+      "app": "MISSING: LoanChargesRequest (GET, ListParams startDate/endDate + filters {seller, reverted: true|false}), LoanCharge model, metadata totalCharged. Two PagedControllers (one per tab) keyed by (businessId, reverted, period, search, seller)."
+    },
+    {
+      "id": "loanChargeCreate",
+      "use": "Charge to employee: Save, after the passcode.",
+      "method": "POST",
+      "path": "/core/loan-charge",
+      "query": "none",
+      "headers": "Authorization, Content-Type: application/json",
+      "body": {
+        "voucherIds": "uuid[] (required in practice): the ticked loans' id (the credit sale ids). Duplicates are collapsed (LinkedHashSet, LoanChargeService.java:113).",
+        "note": "string or null; the portal sends notes.trim() || null (ChargeLoansForm.tsx:173-178). @Size max 255 -> 400 'Note cannot be longer than 255 characters' (core: voucher/loan_charge/dto/LoanChargeRequest.java:22-23).",
+        "startDate / endDate / seller": "ALSO accepted: with no voucherIds the server charges every open credit sale of the business between the dates, optionally of one seller (LoanChargeService.java:111-138). The portal never sends them; the app must not either (see notUsed)."
+      },
+      "serverRules": [
+        "One transaction (@Transactional, LoanChargeService.java:54): any ApiException below rolls back the WHOLE request; nothing is charged.",
+        "Each id must be a non-deleted voucher of the ACTIVE business, of type CREDIT_SALES, with a client, owing > 0 (unpaidAmount ?? totalAmount) (LoanChargeService.java:140-156; VoucherService.java:629-631).",
+        "Charged to whoever MADE the sale: employeeId = sale.createdBy, employeeName = sale.creatorName. The employee picked on the form only chooses which loans are listed; it is not sent (LoanChargeService.java:93-94).",
+        "A sale with a pending loan-payment claim, or whose client has a pending claim without items, is SKIPPED with a reason; the others are charged (LoanChargeService.java:70-79, 158-161).",
+        "Each charged sale: a JOURNAL voucher on today's business date moves the remaining amount from the sale's account to the 'Employee Loan Charges' ledger, description 'Loan <no> of <client> charged to <employee>' ; the sale's unpaidAmount drops to 0 and its status becomes 'Paid', so it leaves Client loans (LoanChargeService.java:81-82, 163-180; VoucherService.java:673-690).",
+        "amount charged = the remaining balance read at save time, which may be lower than the phone's figure if a payment landed meanwhile: show the response's figures, not the form's.",
+        "Nothing is validated on voucherIds itself (no @NotEmpty): [] or absent falls to the date path and fails 400 without dates (LoanChargeRequest.java:14; LoanChargeService.java:112, 121-124). Never send an empty list: Save is disabled with 0 ticked.",
+        "While a charge is in force the credit sale cannot be deleted or edited, nor returned against: 409 'Voucher <no> belongs to a loan charged to an employee. Revert the charge first.' (core: voucher/VoucherService.java:708-713, called at 834 and 1281; stock/returns/StockReturnService.java:105, 152, 188-191). Orders (M3) surface this message as-is."
+      ],
+      "response": {
+        "envelope": "{message: 'Loans charged successfully', data: LoanChargeResult} (LoanChargeController.java:32-37). 200 even when every loan was skipped.",
+        "fields": {
+          "groupId": "uuid.",
+          "totalCharged": "number: sum of charges[].amount (0 when none). Result sheet 'Total charged'.",
+          "charges": "LoanCharge[] (same shape as loanChargesList rows), possibly [].",
+          "skipped": "Skipped[], possibly []: {voucherId uuid, voucherNo string, clientName string, amount number (what it still owes), reason string}. The only reason today: 'A payment declared for this client is awaiting confirmation' (LoanChargeService.java:71-77; dto/LoanChargeResultResponse.java:16-33). Show the server's reason as-is."
+        }
+      },
+      "errors": [
+        "404 'Bill <uuid> not found in <business name>': unknown id, deleted, or another business (LoanChargeService.java:141-144).",
+        "400 'Bill <no> is not a credit sale' (145-147).",
+        "400 'Bill <no> has no client to claim it from' (148-151).",
+        "409 'Bill <no> owes nothing': already charged or paid since the list loaded (152-154). Refetch the loans.",
+        "400 'Note cannot be longer than 255 characters' (@Valid, LoanChargeRequest.java:22).",
+        "400 'Name the credit sales to charge, or the dates they were made between' (empty voucherIds and no dates, 121-124).",
+        "400 'End date cannot be before start date' and 404 'No open credit sale was made between <start> and <end>': only on the date-range path without voucherIds (LoanChargeService.java:125-136), which the app never uses.",
+        "500 'Employee Loan Charges ledger not found' (business without the V10 ledger, 182-186).",
+        "500 generic: two charges of the same sale racing hit the unique index uq_loan_charge_active_voucher (V10__loan_charge.sql:145-147), not mapped to 409.",
+        "Portal: the error message under the form (FormError, ChargeLoansForm.tsx:392)."
+      ],
+      "portalCalls": [
+        "portal: components/forms/shop/ChargeLoansForm.tsx:98-104 (useAddData(LOAN_CHARGES_PATH, CLIENT_LOANS_PATH, false, true): revalidates every client-loans key), 173-185 (submit only when employee, dates and >= 1 ticked loan; passcode first), 130-142 (on success: refetchLoanCharges(); if charges > 0 and no skipped -> toast 'Loans charged: <n>' and go to /reports/client-loans/charged; else open the outcome modal and re-tick all), 411-466 (outcome modal: title 'Loans charged: <n>' or 'No loans charged'; 'Total charged: <money>' when > 0; 'Loans not charged: <n>' with '<clientName> · <voucherNo> · <money(amount)>' and the reason; action 'View charged loans' only when something was charged)."
+      ],
+      "server": [
+        "core: voucher/loan_charge/LoanChargeController.java:32-37",
+        "core: voucher/loan_charge/LoanChargeService.java:54-186",
+        "core: voucher/loan_charge/dto/LoanChargeRequest.java:13-24",
+        "core: voucher/loan_charge/dto/LoanChargeResultResponse.java:16-33"
+      ],
+      "permission": "Portal: READ on /reports/client-loans (the add button and the form page). Canvas: same until the owner decides (openQuestions[1]).",
+      "app": "MISSING: ChargeLoansRequest (POST, decodeObject -> LoanChargeResult). No automatic retry (not idempotent: a replay after a lost response returns 409 'owes nothing' for every bill). Run it inside the passcode sheet with verifyPasscodeThen; afterwards invalidate client loans, both charged-loan tabs and Home's daily report (credits change)."
+    },
+    {
+      "id": "loanChargeRevert",
+      "use": "Charged loans details: Revert charge (reason optional), after the passcode.",
+      "method": "POST",
+      "path": "/core/loan-charge/revert",
+      "query": "none",
+      "headers": "Authorization, Content-Type: application/json",
+      "body": {
+        "ids": "uuid[] @NotEmpty: the charge ids (portal sends one: [revertTarget.id]) (core: voucher/loan_charge/dto/LoanChargeRevertRequest.java:14-15).",
+        "reason": "string or null; portal sends reason.trim() || null (charged/page.tsx:51-54); @Size max 255; stored trimmed, blank -> null."
+      },
+      "serverRules": [
+        "One transaction: all ids or none (LoanChargeService.java:188-209).",
+        "Each charge is locked, must be of the active business and in force; it is marked reverted (revertedBy = caller, revertedOn = now, revertReason), its journal voucher is deleted and the sale owes the charged amount again: status 'Unpaid' when it owes its full total, else 'Partially Paid', so the loan is back on Client loans (LoanChargeService.java:193-208; VoucherService.java:692-706, 831-861).",
+        "The record is kept and appears under Reverted (reverted=true).",
+        "Duplicate ids are collapsed (LinkedHashSet, LoanChargeService.java:193). Each charge row is locked PESSIMISTIC_WRITE (LoanChargeRepository.java:54-56), so two simultaneous reverts serialise: the second gets 409."
+      ],
+      "response": {
+        "envelope": "{message: 'Loan charges reverted successfully'} with no data (LoanChargeController.java:39-44)."
+      },
+      "errors": [
+        "400 'At least one loan charge is required' (@NotEmpty).",
+        "400 'Reason cannot be longer than 255 characters' (@Size, LoanChargeRevertRequest.java:17-18).",
+        "404 'Loan charge <uuid> not found, or not yours to see' (unknown, deleted, or another business; LoanChargeService.java:243-252).",
+        "409 'The charge of bill <no> was already reverted' (another user reverted it first; 195-198). Refetch both tabs.",
+        "Portal: toast.error(message) and the revert modal shows again (charged/page.tsx:58-67)."
+      ],
+      "portalCalls": [
+        "portal: charged/page.tsx:44-56 (useAddData('/core/loan-charge/revert', LOAN_CHARGES_PATH, false, true): revalidates every charged list), 58-67 (success: toast 'Charge reverted successfully', close, refetchClientLoans()), 270-313 (modal 'Revert this charge?' with the text 'The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept and can be found with the Reverted filter.', a '<clientName>' / '<employeeName> · <sale label> · <money(amount)>' card, Reason textarea maxLength 255, 'Revert charge' -> passcode; the modal hides while the passcode dialog is up)."
+      ],
+      "server": [
+        "core: voucher/loan_charge/LoanChargeController.java:39-44",
+        "core: voucher/loan_charge/LoanChargeService.java:188-209, 243-252"
+      ],
+      "permission": "Portal: none on the button; the page needs READ on /reports/client-loans. Canvas: same until decided (openQuestions[1]).",
+      "app": "MISSING: RevertLoanChargeRequest (POST, decodeAck). No automatic retry (a replay gets 409 'already reverted'). Afterwards invalidate both charged tabs, client loans and Home's daily report."
+    },
+    {
+      "id": "verifyPasscode",
+      "use": "Before Charge to employee and before Revert charge (portal usePasscodeConfirmation).",
+      "method": "POST",
+      "path": "/auth/passcode/verify/{userId}",
+      "body": {
+        "passcode": "4 digits as a string"
+      },
+      "response": {
+        "envelope": "{message: 'Passcode verified successfully'}"
+      },
+      "errors": [
+        "401 'Invalid passcode'",
+        "401 'Passcode login not available for this user'",
+        "400 'Passcode field is required'",
+        "500 'User not found' (see design/m2/contract.json verifyPasscode)."
+      ],
+      "portalCalls": [
+        "portal: hooks/usePasscodeConfirmation.ts:9-34 (ask() opens the shared dialog; the action runs once the dialog closes with a verified passcode; closing it runs nothing).",
+        "portal: components/authentication/check-password/index.tsx:30-91 ('Confirm your passcode' / 'Enter your 4-digit passcode to confirm this action'; auto-submits 300 ms after the 4th digit; on failure shows the server message or 'Wrong passcode. Please try again.' and clears; 'Forgot passcode?' stores the return URL and opens /auth/forgot-passcode). The verify is separate from the action: the POST is sent only after the dialog closed."
+      ],
+      "server": [
+        "auth: auth/AuthenticationController.java:218-225 (see design/m2/contract.json)."
+      ],
+      "permission": "None.",
+      "app": "EXISTS: VerifyPasscodeRequest (features/auth/data/auth_requests.dart:165); confirmWithPasscode / verifyPasscodeThen / PasscodeCheck (core/widgets/passcode/passcode_sheet.dart). Canvas subtitles: 'Charge RWF 34,000 to <employee>. Enter your 4-digit passcode.' and 'Revert RWF 31,500 charged to <employee>. Enter your 4-digit passcode.'; 'Forgot passcode?' closes the sheet then opens the reset flow."
+    }
+  ],
+  "notUsed": [
+    {
+      "call": "GET /core/loan-charge/{id}",
+      "why": "The details sheet uses the list row, as the portal does (charged/page.tsx:190, 268). It exists: 404 'Loan charge <id> not found, or not yours to see' (LoanChargeController.java:65-69)."
+    },
+    {
+      "call": "POST /core/loan-charge with startDate/endDate/seller and no voucherIds",
+      "why": "Charges every open sale in a date range by name 'contains' without showing them; the portal and Canvas always send the ticked voucherIds (LoanChargeService.java:121-137)."
+    },
+    {
+      "call": "GET /core/report/sales, GET /core/report/business-overview",
+      "why": "Sales and Business overview are left out (not in the portal sidebar; decisions line 33)."
+    },
+    {
+      "call": "GET /access/resource/alias/scopes?alias=/reports/client-loans/charged",
+      "why": "The portal translates it to /reports/client-loans (path-translations.ts:50-57); asking for the untranslated alias returns []."
+    }
+  ],
+  "exports": {
+    "canvas": "Export icon on Inventory report, Business loans, Client loans and Charged loans -> sheet with PDF, Excel, CSV for the current period, search and filter (subtitle '<n> movements|ledgers|clients · <period>' + ' · <filter>'), hidden when the list is empty, then the share sheet (ReportList.dc.html exportSub/formats; ClientLoans.dc.html exportSub; ChargedLoans.dc.html).",
+    "portal": {
+      "trigger": "Export button: EXPORT on the page's translated alias and only when the list has rows (Export.tsx:980; data-table-toolbar.tsx:328-337).",
+      "data": "One GET of the list URL with size=1000000000 keeping search, dates and filters (and the current page: the portal's page>1 bug, design/m3/contract.json exports).",
+      "values": "Columns = those with an accessorKey. meta.exportValue wins; else the cell's rendered text joined with spaces; else the raw value (portal: components/global/Export.tsx:267-485).",
+      "fileNames": {
+        "inventory": "'Inventory Report'",
+        "business": "'Business Loans'",
+        "client": "'Client Loans'",
+        "charged": "'Charged Loans'"
+      },
+      "columns": {
+        "inventory": [
+          "Date: date (raw ISO instant)",
+          "Product Name: name",
+          "Product Code: code",
+          "Action: 'In' / 'Out'",
+          "Operation: operation",
+          "Quantity: '<qty, up to 3 decimals> <unit>'",
+          "Remaining Stock Quantity: '<qty> <unit>'"
+        ],
+        "business": [
+          "Ledger: ledger_name",
+          "Total Loan: '<currency_code> <total_credits toLocaleString>'",
+          "Paid Loan: '<currency_code> <total_debits>'",
+          "Remaining Loan: '<currency_code> <balance>'"
+        ],
+        "client": [
+          "Client: '<client_name> <client_phone>'",
+          "Loans: '<money(outstanding_amount)> · <voucher_date> · <server_name>' joined ', ' (exportValue, client-loans/page.tsx:96-112)",
+          "Total Loan: money(outstanding)"
+        ],
+        "charged": [
+          "Date Charged: businessDate",
+          "Client: '<clientName> <clientPhone>'",
+          "Employee: employeeName",
+          "Sale: '<tabName || voucherNo> · <voucherDate>' (exportValue, charged/page.tsx:147-153)",
+          "Amount Charged: money(amount) (exportValue, 166-170)"
+        ]
+      },
+      "notExported": "Metadata totals are not in the files; the charge form has no export."
+    },
+    "app": "Reuse core/export: fetchAllPages (core/export/export_fetch.dart:36) with the list's ListParams, csvBytes / the hand-built xlsx_writer (no 'excel' package: it clashes with flutter_native_splash, CLAUDE.md) / pdf_table_writer, showExportSheet. Columns as above but with the app's display rules: Date as local date-time (inventory) or business date, the client name and phone in separate columns, signed quantities with the unit, money in full in the PDF and numbers kept numeric in CSV/Excel, the sale label tab-else-voucher-no. Business loans and client loans are paged in memory on the server, so each page fetch re-runs the whole query: fetch with size 200, 3 in parallel (the default) is fine; de-duplicate (ledger_id+supplier_id / client_id). Show Export only with EXPORT and rows > 0."
+  },
+  "clientRules": [
+    {
+      "rule": "Exact employee on Charge to employee",
+      "source": "Canvas 6 Specs 'Matching'; core: AccountsReceivable.java:68-69 (contains on creator_name); LoanChargeService.java:93",
+      "logic": "Send seller=<picked name> (narrows the server query), then keep only loans with created_by == picked user's id; when a loan has no created_by, fall back to server_name == picked name (case-sensitive, trimmed). Using the id (not server_name, which is the CURRENT name) also survives renames and homonyms. The server charges each sale to its own maker anyway, so this keeps the screen honest."
+    },
+    {
+      "rule": "Sale label",
+      "source": "portal: charged/page.tsx:33; ChargeLoansForm.tsx:356; core: AccountsReceivable.java:217-226",
+      "logic": "Charged loans: tabName, else voucherNo, else '-'. Charge form: bill_label, else voucher_no, else '-'. Details 'Sale' row: voucherNo (portal parity)."
+    },
+    {
+      "rule": "Charge form readiness",
+      "source": "portal: ChargeLoansForm.tsx:89, 126-128, 144-162",
+      "logic": "Loans load only when employee AND start AND end are set; dates are disabled until an employee is picked; changing employee or dates re-ticks every loan (excluded cleared); Select all toggles all / none (indeterminate when mixed); Save enabled when >= 1 ticked and not submitting. Canvas CTA 'Charge to employee · RWF 34,000'. End before start: the app's picker prevents it (the GET would just return nothing)."
+    },
+    {
+      "rule": "Charge outcome",
+      "source": "portal: ChargeLoansForm.tsx:130-142, 411-466; Canvas ChargeForm rs",
+      "logic": "charges.length > 0 && skipped.length == 0 -> toast 'Loans charged: <n>' and open Charged loans (Active). Otherwise the result sheet: 'Loans charged: <n>' or 'No loans charged', 'Total charged' (totalCharged) when n > 0, 'Loans not charged: <k>' with '<clientName> · <voucherNo> · <amount>' + reason; 'View charged loans' only when n > 0; the form re-ticks the remaining loans after a refetch (charged ones are gone)."
+    },
+    {
+      "rule": "Revert availability",
+      "source": "portal: charged/page.tsx:198-215",
+      "logic": "Revert only on rows with reverted == false (Active tab). Reverted rows show the three reverted rows in details."
+    },
+    {
+      "rule": "User names for chargedBy / revertedBy",
+      "source": "portal: charged/page.tsx:69-81",
+      "logic": "Map the uuid through the users list: '<firstName> <lastName>' trimmed, else username; '-' when not found (user removed from the business)."
+    },
+    {
+      "rule": "Quantity sign and chip",
+      "source": "Canvas ReportList rows; core: Inventory.java:73-75",
+      "logic": "IN -> '+<qty> <unit>' and the In chip; OUT -> '−<qty> <unit>' and the Out chip. Quantities up to 3 decimals, grouping (portal: utils/container-count.ts:69-74 formatQuantity)."
+    }
+  ],
+  "flows": [
+    {
+      "name": "Reports hub",
+      "steps": [
+        "Tab root, navigation only: no list call. Rows in sidebar order: Inventory report, Client loans, Business loans; header 'Financial reports'; Balance sheet, Income statement, Cash flow statement, General ledger, Trial balance.",
+        "Row visibility per gating.app.hubRow; hide while scopes load or after failure; a header with no visible rows is hidden."
+      ]
+    },
+    {
+      "name": "Inventory report",
+      "steps": [
+        "GET /core/report/inventory?page=1&size=20[&startDate&endDate][&search][&productName].",
+        "Period button (All time default) -> startDate/endDate; Product filter -> picker over GET /core/product (paged, searchable) -> productName = product name; live count size=1.",
+        "Infinite scroll; count at the end from totalElements; rows not tappable; Export when EXPORT and rows."
+      ]
+    },
+    {
+      "name": "Business loans",
+      "steps": [
+        "GET /core/report/accounts-payable?page=1&size=20[&startDate&endDate][&year][&search].",
+        "Summary 'Total loan balance' = metadata.totalLoanBalance (shown while rows exist; hidden while loading).",
+        "Year sheet: year wheel, live count size=1; Export as above."
+      ]
+    },
+    {
+      "name": "Client loans",
+      "steps": [
+        "GET /core/report/accounts-receivable?page=1&size=20[&startDate&endDate][&seller][&search].",
+        "Summary 'Total loan balance' = metadata.totalLoanBalance; then the 'Charged loans' row (READ /reports/client-loans) -> Charged loans.",
+        "Server filter options from sellers (names); live 'Show N clients' via size=1 totalElements; Export."
+      ]
+    },
+    {
+      "name": "Charged loans",
+      "steps": [
+        "Tabs Active / Reverted: GET /core/loan-charge?page=1&size=20&reverted=false|true[&startDate&endDate][&seller][&search]. Users list loaded for chargedBy/revertedBy names.",
+        "Summary 'Total charged' = metadata.totalCharged for the current tab.",
+        "Row tap -> details sheet. Active: 'Revert charge' -> 'Revert this charge?' sheet (reason optional, 255) -> passcode -> POST /core/loan-charge/revert {ids:[id], reason} -> toast 'Charge reverted successfully', refresh both tabs + client loans; failure: stay with the server message.",
+        "Top bar '+' Charge to employee (READ /reports/client-loans) -> form; Export (EXPORT)."
+      ]
+    },
+    {
+      "name": "Charge to employee",
+      "steps": [
+        "Employee picker (sellers, id-keyed) -> Start / End date (wheels; Last month / This month shortcuts) -> GET /core/report/accounts-receivable with seller + dates, all pages -> keep exact employee -> loans ticked.",
+        "Notes optional (255). Save -> passcode (verify) -> POST /core/loan-charge {voucherIds, note} -> outcome per clientRules 'Charge outcome'.",
+        "On 409 'Bill <no> owes nothing' / 404: show the message, refetch the loans (nothing was charged)."
+      ]
+    }
+  ],
+  "formatting": [
+    "Money in full with the business currency ('RWF 1,284,500'; app: core/utils/money.dart), including metadata totals; never the API's currency_code concatenation or MetadataDisplay's 2-decimal trimming.",
+    "Business dates 'Sat 28/11' (year when not the current one); date-times 'Sat 28/11 17:40': ClientLoans/LoanCharge instants are already in the JWT timezone (parse as local, no zone); InventoryResponse.date is UTC (convert).",
+    "Names (clients, employees, products, ledgers) never truncated.",
+    "Metadata labels translated: totalLoanBalance -> 'Total loan balance', totalCharged -> 'Total charged'.",
+    "Operations: known English values may be translated, raw value as fallback."
+  ],
+  "appStatus": {
+    "exists": [
+      "core/api: ApiRequest, ListParams (page, size, trimmed search, startDate/endDate 'yyyy-MM-dd', filters), Paged<T> with metadata Map<String, num>, CountRequest (size=1 totalElements), PagedController + paged list widgets, decodeObject / decodeAck, ApiException family (BadRequest 400, NotFound 404, Conflict 409).",
+      "core/permissions: routeScopesProvider(alias), allowsProvider(Gate), menuCanReadProvider(alias) over the MENU tree, Scope constants incl. EXPORT (no report scope names yet).",
+      "core/lookups: SellersRequest / sellersProvider (deduped by name), ProductsRequest / ProductPick.",
+      "core/export: fetchAllPages, csv / xlsx / pdf writers, showExportSheet, share.",
+      "core/widgets: passcode sheet (confirmWithPasscode, verifyPasscodeThen, PasscodeCheck incl. handOff), date picker (wheels, preset tiles, range card, period button), filter sheet + chips, picker sheet, text tabs, record rows, detail rows, toast, state views, hub.",
+      "core/utils/period.dart: PeriodPreset.lists with allTime ('All time'); Period.applyTo(params) writes startDate/endDate.",
+      "core/router/app_router.dart: Routes.reports (97) and Routes.clientLoans (209-211) with placeholders (900-906)."
+    ],
+    "missing": [
+      "features/reports/data: models InventoryMovement, PayableRow, ClientLoans + ClientLoan, LoanCharge, LoanChargeResult + SkippedLoan.",
+      "Requests: InventoryMovementsRequest, BusinessLoansRequest, ClientLoansRequest, LoanChargesRequest, ChargeLoansRequest, RevertLoanChargeRequest; an id-keyed users list for the charge form and name mapping.",
+      "A ReportsRepository with the HomeRepository retry rule for GETs (connection errors only) and NO retry on the two POSTs.",
+      "ReportsGates and the three /reports scope constants; routes for inventory report, business loans, client loans, charged loans, charge form."
+    ]
+  },
+  "gotchas": [
+    "NO SERVER PERMISSIONS: charging and reverting need nothing but a token. The portal shows Revert to anyone who can open the page and gates Charge with READ only.",
+    "Charges go to the sale's MAKER (createdBy), not to the employee picked on the form; the form's employee only filters the list. The seller filter is a name CONTAINS on the stamped creator name, so without the exact-id rule 'Jean' lists (and would charge) Jean-Paul's loans to Jean-Paul while the screen says Jean.",
+    "server_name on client loans is the CURRENT name; the seller filter and LoanCharge.employeeName use the name STAMPED on the sale. A renamed employee can show under the new name but be missed by the filter.",
+    "SellersRequest dedupes by name: two employees with the same full name collapse into one option. Fine for name filters; wrong for the charge form (needs ids).",
+    "POST /core/loan-charge is all-or-nothing on errors (one stale loan -> 409 and nothing charged) but partial on pending claims (skipped, 200). Handle both.",
+    "reverted absent == reverted=false: the server never returns active and reverted charges together; metadata.totalCharged follows the tab.",
+    "Business loans rows are ledger x supplier pairs but the portal shows only ledger_name, so with the default single 'Accounts Payable' ledger every row reads 'Accounts Payable'. Canvas sample rows look like supplier names. See openQuestions[2].",
+    "Business loans balance is ABS(credits - debits): an overpaid supplier shows as a positive 'Remaining loan'. Never recompute it.",
+    "Business loans dates filter postings (a window total), not an 'as of' balance; with a period set, a long-standing debt shows only that period's movements.",
+    "Accounts-payable and accounts-receivable load EVERYTHING then page in memory: each page request costs the whole query; size counts rows/clients, totalElements is exact.",
+    "Client loans size counts CLIENTS; a client's loans array is unbounded. A search or seller filter narrows the loans inside a client and its outstanding.",
+    "Inventory productName is an exact (case-insensitive) PRODUCT-name match; sending a variant name returns nothing. search does not look at variant names/codes although variant rows show the variant's name as title.",
+    "Inventory remainingStockQuantity is the product's total stock even on a variant row; quantity is always positive (sign from type); date is a UTC ISO instant while the period filters transactionDate (a 00:40 movement belongs to the previous business day).",
+    "Inventory operation strings are free text in English ('Sold', 'Consumption', 'Stock Count (In)', ...), not an enum; Canvas sample values ('Sale', 'Purchase', 'Damage') do not exist.",
+    "The portal shows metadata with MetadataDisplay: snake/camel key split to words and Intl formatting with 2 decimals trimmed ('RWF 1,250,000'); the app shows money in full with its own label.",
+    "page < 1 is a 500 on every endpoint here; accounts-payable/receivable compute page-1 themselves, so page=0 means index -1.",
+    "search and seller go into LIKE/ILIKE unescaped on every endpoint here: '%' and '_' typed by the user act as wildcards (e.g. seller '_' matches everyone). Harmless; don't escape client-side (portal parity).",
+    "A charged sale is locked: deleting/editing it or returning stock against it is refused with 409 until the charge is reverted (see loanChargeCreate.serverRules)."
+  ],
+  "openQuestions": [
+    "Hub row gate: Canvas Specs says INVENTORY_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT on /reports (the portal's /reports cards) while the sidebar the hub copies is filtered by READ on each route (MENU). Recommended: require both (the scope for the card, READ for the route the row opens, which the router enforces anyway). If the owner wants pure sidebar parity, use READ only.",
+    "Charge and revert rights (Canvas Specs open question): portal = READ on /reports/client-loans for Charge and nothing for Revert. Options: keep portal parity (READ), or ask CREATE on /reports/client-loans to charge and UPDATE to revert. No server check either way.",
+    "Business loans identity: rows are per supplier but the portal shows only the ledger name ('Accounts Payable' for most rows). The API returns supplier_name. Options: (a) portal parity, ledger_name only (rows can look identical), (b) ledger_name title + supplier_name sub line (data is in the API, but the portal doesn't show it; the api-only rule says follow what the portal shows). Recommended: ask the owner; default (a).",
+    "Inventory operation labels: show the server's English strings (portal parity) or map the known values to translated labels with a raw fallback? Recommended: map with fallback (fr/rw drafts)."
+  ]
+}

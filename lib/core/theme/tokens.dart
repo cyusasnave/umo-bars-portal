@@ -202,4 +202,10 @@ abstract final class UmoShadow {
     BoxShadow(color: Color(0x2409090B), spreadRadius: 0.5),
     BoxShadow(color: Color(0x1409090B), offset: Offset(0, 4), blurRadius: 14),
   ];
+
+  /// The transfer form's flow dot between From and To (.flowdot).
+  static const flowDot = [
+    BoxShadow(color: Color(0xFFE4E4E7), spreadRadius: 1),
+    BoxShadow(color: Color(0x14101828), offset: Offset(0, 2), blurRadius: 6),
+  ];
 }

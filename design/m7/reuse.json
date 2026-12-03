@@ -1,0 +1,519 @@
+{
+ "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal/.claude/worktrees/admin-541669",
+ "readFrom": "feature/admin at d629f22 ('M4: Inventory (#4)', = main; M0-M4 merged). Paths below are relative to root. Nothing exists yet under lib/features/admin. The Admin branch root is `PlaceholderTabRoot(title: l10n.titleAdministration)` (lib/core/router/app_router.dart, branch index 3) with NO child routes. The tab item already exists: `UmoTab(icon: Symbols.shield_person_rounded, label: l10n.tabAdmin, visible: showAdminTab)`; `showAdminTabProvider` = MENU tree `canReadUnder('/administration')`, and `sessionRedirect(adminAllowed:)` sends /admin/** to Home without it. Settings (lib/features/settings/presentation/settings_screen.dart) ALREADY has no Administration row (profile, Business/Switch, Language, App version, Security, Sign out), so the 29/11 'Settings lost its Administration row' needs no code change. Scope constants LOCK_AND_UNLOCK_ACCOUNTS, ADD_PERMISSION and REMOVE_PERMISSION already exist in lib/core/permissions/menu_resource.dart (`Scope.lockAndUnlock`, `Scope.addPermission`, `Scope.removePermission`) but no gate uses them. M4 left everything Canvas 7 shares with Canvas 4 (adm.css repeats every inv.css rule unchanged; it only ADDS .ck/.ck.mix, .pick, .hfld, .tarea, .acc, .lrow, .hlrow, .lchip, .flowdot, .sum, .neg), so the field, chip, switch, sheet, passcode, period and form kits are all in place. record_activity (M4 owner answer 4) already draws the Canvas 7 Activity logs row, change line and details sheet.",
+ "designSources": [
+  "design/umo-canvas7/project/*.dc.html: 9 interactive prototypes (Main, BusinessProfile, BusinessForm = BusinessProfile screen=edit, Employees, EmployeeForm = Employees screen=form, Roles, RoleDetails = Roles screen=details, Permissions, ActivityLogs) sharing adm.css; dc-import wrappers only set props: BizErrors (variant errors), BizDayEnd (openSheet dayEnd, hourDraft 5 vs saved 4), BizEmpty (variant empty), EmpDetail/EmpManage/EmpLock/EmpDelete/EmpPeriod (openSheet), EmpErrors (variant errors), EmpEdit (screen edit), EmpNoResults (variant noResults, q 'Kamanzi'), RoleNew (openSheet new), RoleDelete (screen details + openSheet delete), PermResource/PermSubject (screen), PermAssign (screen resource + openSheet assign), ActFilter/ActDetail (openSheet), ActEmpty/ActError (variant).",
+  "Per-board <helmet> styles: .info (BusinessProfile info rows), .av / .bizc / .bizc.on / .btn.red (Employees), .tr / .tn.off / .sc (Roles details tree, scope chips), .scrow (Permissions scope rows), .dot / .chg (ActivityLogs; already built in record_activity).",
+  "design/umo-canvas7/project/Specs.dc.html: data, rules, gates, 'Portal behaviours not copied' and three open questions (removing business access, Locked chip, activity userId filter), all left as they are by the owner on approval.",
+  "design/memory/umo-bars-portal-decisions.md: Canvas 7 paragraph (29/11) + 'Navigation change' and 'Later on 29/11' bullets (Admin tab root with shield_person / 'Admin' / title 'Administration', Umo mark, centred title; quick actions only New employee (+ badge) and Edit business, centred; no Add business; Settings lost its Administration row). design/memory/umo-bars-portal-api-only.md (portal parity: show only what the portal shows).",
+  "design/m4/DESIGN.md owner answers (portal parity every time; record Activity built plainly in the Canvas 7 style) and design/m3 owner decision 1/12 (drill-downs keep the tab bar; only full-screen forms cover it).",
+  "design/m7/canvas-employees.json and design/m7/canvas-hub-business-activity.json (sibling M7 specs written in parallel): their reuse/toAdd lists agree with this file; this file is the code-side inventory.",
+  "umo-pos-bars-portal origin/main: lib/permissions/path-translations.ts (/administration/business-profile/*, /administration/employees/roles(/details/:id) -> /administration/employees), app/(dashboard)/administration/{business-profile,employees,employees/roles,employees/roles/details/[roleId],permissions,activity-logs}/page.tsx Authorizer permissions, components/ui-element/PermissionPage.tsx (Assign behind add_permission; scope checkboxes not wrapped in any Authorizer), components/ui/tree.tsx (a tri-state checkbox tree that NOTHING imports).",
+  "MANERA-CONNECT/authentication-service UserController (gh api): DELETE /user/lock-account/{userId}, PATCH /user/unlock-account/{userId}, PATCH /user/update-basic-information/{userId}, PATCH /user/enable-account/{userId}, GET /user/{userId}, DELETE /user/{userId} (behind the gateway's /auth prefix).",
+  "Board PNG rendering is broken on this Mac; everything here comes from markup, adm.css and renderVals."
+ ],
+ "widgets": [
+  {
+   "name": "Design tokens and text styles: UmoColors, UmoRadius, UmoSpace, UmoShadow, UmoType",
+   "file": "lib/core/theme/tokens.dart, lib/core/theme/type.dart",
+   "publicApi": "UmoColors page #EEF1F9, surface, tile #F4F4F5, tileIcon #3F3F46, text, textSecondary #52525B, textTertiary #71717A, chevron #A1A1AA, hairline #E4E4E7, controlBorder #71717A, primary #2563EB, primarySubtle #EFF6FF, profileAvatar #DBEAFE, profileInitials #1D4ED8, danger/dangerSubtle, success/successSubtle, warning/warningSubtle. UmoType largeTitle 34/41, detailTitle 30/36, cardTitle 20/25 600, keypadTitle 22/28 700, screenTitle 19/24 600, body/bodyStrong/bodySemibold 17/22, meta 15/20, hint 14/19, footnote 13/18 #52525B tabular, sectionHeader 13/18 600, sectionHeaderCaps 12/18, chip 12/16 600, link, period, wheelCentre/wheelNear/wheelFar.",
+   "implements": "Every Canvas 7 surface: page shapes, .card, .row, .mtile, .ot/.om, .bigtitle, .sech caps, .stitle, .kv, chips, .opt, .fld, .pick, wheels, toast.",
+   "fidelity": "adm.css repeats inv.css rule for rule (no rule changed), so the M4 mapping holds. .info label 13/18 400 #52525B = footnote; .info value 17/22 = body; business name 20/25 600 = cardTitle; passcode title 22/28 700 = keypadTitle.",
+   "gaps": [
+    "No token for the form logo's shadow (0 0 0 1px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07)); compare with UmoShadow.card before adding one.",
+    "Canvas 7 .ck (24 pt, radius 7, 1.5 pt #A1A1AA inset ring) differs from M4's UmoCheckbox ring (2 pt controlBorder #71717A, chosen for contrast); keep M4's unless the owner wants the lighter ring."
+   ],
+   "reuseAdvice": "Keep. Add nothing unless the logo shadow cannot reuse UmoShadow.card."
+  },
+  {
+   "name": "Motion, haptics, full-screen form route",
+   "file": "lib/core/theme/motion.dart, lib/core/theme/haptics.dart, lib/core/router/app_router.dart `_fullScreen` / `_pushed`",
+   "publicApi": "UmoMotion press 100, select 150, expand 200, close 250, push 300, sheetOpen 350, formOpen 350, formClose 250, reducedFade 150, shake 380, badgePop 250, stagger 30, rowRise 6, reduced(context). `_fullScreen(root, path, build)` = CustomTransitionPage sliding up over the tab bar (Reduce Motion fade). `_pushed(path, build, {parentNavigatorKey})` = MaterialPage with edge swipe.",
+   "implements": "Canvas 9 moments M7 uses: drill-down push (.a-push), full-screen form (business form, employee form), sheets (.a-sheet), row leaves a list (employee/role delete), switch 200 ms (scope switches), inline errors, passcode shake, toast.",
+   "fidelity": "All durations exist. The boards draw forms as .a-push regions with a back chevron; M4 settled this as a slide-up FullScreenFormScaffold whose chevron acts as Cancel.",
+   "gaps": [],
+   "reuseAdvice": "Use `_fullScreen` for /admin/business-profile/edit, /admin/employees/new and /admin/employees/:id/edit; `_pushed` for every drill-down. Role form, assign role, manage access, day end, period and filter are sheets, never routes."
+  },
+  {
+   "name": "TabRootScaffold + UmoTopBar + UmoMark",
+   "file": "lib/core/widgets/scaffolds.dart, lib/core/widgets/top_bar.dart",
+   "publicApi": "TabRootScaffold({title, children, leading, trailing, onRefresh, controller}): fixed UmoTopBar (Umo mark 40 pt left, centred 19/24 600 title, nothing right), ListView from top + 78 with 16 pt gutters and 124 pt bottom, top fade, primary controller for tab re-tap.",
+   "implements": "Admin hub (Main.dc.html): .scroll padding 132 16 124 16, Umo mark, centred 'Administration', empty right slot; tab bar with Admin selected (filled shield_person).",
+   "fidelity": "Exact, as on the Inventory hub.",
+   "gaps": [],
+   "reuseAdvice": "AdminHubScreen = TabRootScaffold(title: l10n.titleAdministration, children: [QuickActionsRow, SizedBox(32), HubList]). No onRefresh (the hub loads nothing)."
+  },
+  {
+   "name": "Hub kit: UmoCard, HubList/HubItem, QuickAction, QuickActionsRow (+ badge)",
+   "file": "lib/core/widgets/hub.dart",
+   "publicApi": "HubItem({icon, title, onTap, note}); HubList({items}) = one white card of 56 pt rows (tile #F4F4F5/#3F3F46, title, chevron, hairlines). QuickAction({icon, first, second, onTap, adds, count, semanticLabel}): 68 pt white disc, 28 pt blue glyph, `adds` draws the 24 pt blue + badge with a 2.5 pt page ring. QuickActionsRow({actions}): four columns, fewer actions centred at the same size and spacing, 2 or 1 columns when a label word would not fit.",
+   "implements": "Main.dc.html: the two quick actions (.qa flex 0 0 calc(25% - 3px), justify-content center): 'New employee' (person + .qplus) and 'Edit business' (storefront, no badge); the hub card with Business profile (storefront), Employees (group), Permissions (admin_panel_settings), Activity logs (history).",
+   "fidelity": "Exact: two actions sit centred at quarter width, as the board. Gap 20 + card margin-top 12 = the 32 pt the Inventory hub uses.",
+   "gaps": [],
+   "reuseAdvice": "Reuse as is. Copy the Inventory hub's structure (menuCanReadProvider rows so they never pop in one by one, `_open` that waits for the route scopes before going, retry of failed scopes, no-access card), not its rows."
+  },
+  {
+   "name": "InventoryHubScreen (pattern to copy for the Admin hub)",
+   "file": "lib/features/inventory/hub/inventory_hub_screen.dart",
+   "publicApi": "ConsumerStatefulWidget: `_aliases` set; `_retryFailedScopes()` invalidates failed routeScopesProvider entries after the first frame; `_granted(gate)` reads the router's access provider; `_open(gate, location, {push})` waits for the route scopes, toasts listRefreshOfflineLead / listRefreshFailedLead on failure, then go/push; quick actions shown with `allowsCreateProvider(...) == true`; rows with `menuCanReadProvider(alias) == true`; `noAccess` StateCard.compact only once every row answered false.",
+   "implements": "Specs 'The Administration screen' (navigation only, hidden without READ, quick actions behind their scopes).",
+   "fidelity": "Same behaviour the Admin hub needs.",
+   "gaps": [
+    "The Inventory hub pushes create forms with `context.push(Routes.productNew, extra: l10n.tabInventory)` (the form's back label); the Admin forms need the same extra ('Administration')."
+   ],
+   "reuseAdvice": "Copy the shape into lib/features/admin/hub/admin_hub_screen.dart with AdminGates. Rows use context.go for drill-downs (hub stays the branch root) or push, as Inventory does."
+  },
+  {
+   "name": "PushedScaffold (+ .slivers) + UmoBackButton + UmoCircleButton(.compact)",
+   "file": "lib/core/widgets/scaffolds.dart, lib/core/widgets/top_bar.dart",
+   "publicApi": "PushedScaffold({title, children, actions, subtitle, tabBar = true, backLabel, onBack, spacing, controller, bottomBar, subtitleGap = 6, onRefresh, titleStyle, titleFooter, bottomBarBacking, animateBottomBar, collapsingTitle}); .slivers({..., slivers, collapsingTitle = true}). UmoCircleButton({icon, label, onTap, count}) / .compact (44 pt .tbtn).",
+   "implements": "Every Canvas 7 drill-down: Business profile (pencil 'edit' action), Employees (person_add action), Role permissions (add action), Role details (title + description subtitle, more_horiz action), Permissions, resource screen, subject screen (role name over resource name), Activity logs. .scroll padding 114 16 48 16 with gap 14 (16 on the profile).",
+   "fidelity": "Title/subtitle: Role details and Subject screens use 34/41 title with a 15/20 #52525B line 4 pt under (subtitleGap: 4). Boards draw a 48 pt bottom with no tab bar; the 1/12 rule keeps the bar (124 pt).",
+   "gaps": [],
+   "reuseAdvice": "Reuse. backLabel 'Back to Administration' / 'Back to Employees' / 'Back to Role permissions' / 'Back to {resource}' (l10n.backTo exists)."
+  },
+  {
+   "name": "Rows: UmoListRow, RowIcon, UmoChevron, DividedRows, UmoGroupedCard, UmoChoiceRow, UmoSectionHeader",
+   "file": "lib/core/widgets/rows.dart",
+   "publicApi": "UmoListRow({title, leading, subtitle, value, actionWord, amount, trailing, chevron, onTap, minHeight, padding, titleWeight, semanticLabel}); RowIcon.plain/.circle/.tile(icon, size 36); UmoGroupedCard({children}); UmoChoiceRow({title, selected, onTap, leading, subtitle, minHeight, gap, titleWeight}) with the blue check; UmoSectionHeader(text, caps, trailing, padding).",
+   "implements": "Employees' 'Role permissions' row (tile shield_person, min 56); the employee sheet's action rows (plain 22 #52525B glyph: edit, domain, lock / lock_open + chevron); the role ⋯ sheet's rows (edit, admin_panel_settings); Permissions leaf rows (tile + title + chevron, min 56) and child rows (padding-left 64, min 52, #FAFAFA band); the Assign role sheet's radio rows (padding-left 4, min 52, blue check); 'MENU STRUCTURE' / 'ROLES' caps headers.",
+   "fidelity": "Exact for the hub-style rows and choice rows. RowIcon.tile is 36 pt; .mtile is 36 pt too.",
+   "gaps": [
+    "Permissions child rows sit on a #FAFAFA band with 64 pt left padding; no grouped-child row style exists (pass padding + a ColoredBox; #FAFAFA is not a token)."
+   ],
+   "reuseAdvice": "Reuse. 'All of Finance' is a child row whose title is #1D4ED8 (profileInitials)."
+  },
+  {
+   "name": "RecordRow",
+   "file": "lib/core/widgets/record_row.dart",
+   "publicApi": "RecordRow({title, amount, meta, chip, chipLabel, earlier, leading, onTap, semanticLabel, lineGap, minHeight, amountColor, metaTrailing, detail}): .orow, title 17/22 500 (wraps), meta 15/20 tabular with one chip beside it, leading slot (Clients' 40 pt initials), chevron when it opens something.",
+   "implements": "Employees rows (initials avatar, full name, 'phone · roles', chips, chevron); Role permissions rows (name over description, chevron); resource screen rows (blue tile shield_person, role name over '4 permissions').",
+   "fidelity": "Roles and resource rows fit (title + meta + chevron; leading for the tile).",
+   "gaps": [
+    "Employee rows put the chips on a THIRD line under the meta (`display:flex; gap 6; flex-wrap; margin-top 2`): Active/Inactive, then Locked (lock glyph). RecordRow only places ONE chip beside the meta. Add `chips: List<Widget>` (a Wrap 6/6, 2 pt under the meta) or build the row in the feature.",
+    "Row gap is 12 on Employees (style gap 12) vs RecordRow's 10."
+   ],
+   "reuseAdvice": "Extend RecordRow with a `chips` line rather than forking it; Clients' leading avatar pattern (lineGap 2, minHeight 64) is the closest."
+  },
+  {
+   "name": "InitialsAvatar",
+   "file": "lib/core/widgets/avatar.dart, lib/core/utils/initials.dart",
+   "publicApi": "InitialsAvatar({initials, size, tone}) / .forName(name, {size, tone}); AvatarTone neutral, profile, business, businessIdle, client. initialsOf(name, {lastWord}).",
+   "implements": "Employee rows' .av (40 pt circle).",
+   "fidelity": "Closest tone is `client` (#DBEAFE / #1D4ED8 15 pt 700); the board's .av is #EFF6FF / #1D4ED8 15 pt 600, initials first + last name (board: 'JN').",
+   "gaps": [
+    "No `employee` tone (#EFF6FF bg, 600 weight). Business tiles (navy, gold initials) are the Settings look, not the Business profile's #EFF6FF 64 pt r18 tile."
+   ],
+   "reuseAdvice": "Add AvatarTone.employee (primarySubtle / profileInitials, 15*size/40, w600, initialsOf(lastWord: true)). The business profile tile is a new widget (see missing BusinessLogoTile)."
+  },
+  {
+   "name": "StatusChip + ChipTone",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "StatusChip({label, icon, tone, fontSize}); ChipTone neutral, danger, warning, info, success, caution, successSoft, muted, pending.",
+   "implements": "Active (success #ECFDF3/#166534), Inactive (caution #FFFBEB/#92400E), Locked (danger + lock), the profile's 'TIN 108456732' (muted #F4F4F5/#3F3F46, tabular), role details scope chips .sc (muted), activity operation chips (already in ActivityOperationLook).",
+   "fidelity": "Exact colours and size (22 pt, radius 11, 12 pt 600).",
+   "gaps": [],
+   "reuseAdvice": "Reuse."
+  },
+  {
+   "name": "OptionChip, ChipScroller, OptionChipGroup/Section/Wrap, OptionChipPlaceholders",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "OptionChip({label, selected, onTap, icon, semanticLabel, tone, count, singleLine}); ChipScroller<T>({options, value, onChanged, counts, semanticLabel, semanticLabelOf, tone}) = one sideways .qchips row, exactly one chosen, radio group; ChipOption<T> = ({value, label, icon}); OptionChipPlaceholders(widths).",
+   "implements": "Business form 'Operation currency' (RWF / USD / EUR named in full, radio) and 'Credit category' (None + product categories, radio); the activity filter's Operation type (Any, Create, Update, Delete, radio); loading pills while currencies or categories load.",
+   "fidelity": "Exact .opt look (40 pt, radius 20, 15/20 500, selected #EFF6FF + 1.5 pt blue ring, 600 #1D4ED8) and .qchips scrolling row (padding 2 16, gap 8).",
+   "gaps": [
+    "Employee role chips are MULTI-select (role=checkbox, a 'check' glyph before the label when on, at least one required). ChipScroller is single-choice with radio semantics; there is no multi variant.",
+    "ChipScroller requires a non-null value for its scroll-into-view; the form starts with no role picked."
+   ],
+   "reuseAdvice": "Add a multi-select scroller (see missing MultiChipScroller) built from OptionChip(icon: selected ? Symbols.check_rounded : null) with checkbox semantics. Use ChipScroller for currency, credit category and operation type."
+  },
+  {
+   "name": "CheckCard + UmoCheckbox",
+   "file": "lib/core/widgets/controls/checkbox.dart",
+   "publicApi": "UmoCheckbox({value}) 24 pt, radius 7, 2 pt #71717A ring or blue with white check, 150 ms, decorative. CheckCard({checked, title, onChanged, lines, enabled, expanded}): white UmoCard (shadow), padding 14 12 12 12, checkbox + 17/22 600 title + 14/19 lines, one checkbox for screen readers.",
+   "implements": "Manage business access rows (.bizc + .ck): business name 17/22 500 over a 13/18 #52525B sub ('Has access' / 'Will get access' / 'Tap to give access').",
+   "fidelity": "Close, not exact: .bizc is a RING card (white, 1 pt #E4E4E7 inset ring, no shadow, radius 16, padding 12 14, gap 12, centred) that turns #EFF6FF with a 1.5 pt blue ring when on; CheckCard is a shadow card with no selected tint, a 600 title and 14/19 lines.",
+   "gaps": [
+    "No 'fixed' state: already-assigned businesses are checked, aria-disabled and NOT dimmed (CheckCard's `enabled: false` halves the opacity and reads 'dimmed').",
+    "No selected tint / ring card variant; title weight 500 vs 600; sub-line 13/18 vs 14/19.",
+    "UmoCheckbox has no mixed (tri-state) value; adm.css defines .ck.mix but no Canvas 7 board uses it (Canvas 6 ChargeForm does, so M6 may add it in parallel)."
+   ],
+   "reuseAdvice": "Add a ring variant with a fixed state rather than a second widget (see missing BusinessAccessSheet / CheckCard.ring). Coordinate any `bool? value` (mixed) change to UmoCheckbox with the M6 worktree."
+  },
+  {
+   "name": "UmoSwitch + SwitchRow",
+   "file": "lib/core/widgets/controls/switch_row.dart",
+   "publicApi": "UmoSwitch({value, onChanged, semanticLabel}) 51 x 31, #E4E4E7 / #2563EB, knob 200 ms; SwitchRow({title, subtitle, value, onChanged, card}) .trow min 60, padding 8 12 8 16, gap 12; null onChanged disables.",
+   "implements": "Permissions subject screen (.scrow): each scope in words ('Read', 'View activity logs') over its 13/18 #52525B description, switch at the right; on sends POST, off DELETE, toast after each.",
+   "fidelity": ".scrow is min 64, padding 12 12 12 16 vs .trow min 60, 8 12 8 16; subtitle 13/18 vs SwitchRow's 14/19.",
+   "gaps": [
+    "No in-flight state: a scope switch needs to ignore taps (or show progress) while its POST/DELETE runs and spring back on failure; SwitchRow only takes a value."
+   ],
+   "reuseAdvice": "Reuse SwitchRow(card: false) inside one DetailCard/UmoCard; pass onChanged null while the request runs and roll the value back on error. Accept the 4 pt height difference or add a `dense: false` padding option."
+  },
+  {
+   "name": "Fields: BigInputField (FieldStyle.solid), SolidFieldFrame, PickerField, UmoTextArea, KeyboardBar(Host), GuidanceLine",
+   "file": "lib/core/widgets/fields/*.dart",
+   "publicApi": "BigInputField({label, controller, focusNode, icon, placeholder, keyboardType, textInputAction, autofillHints, inputFormatters, textCapitalization, hasError, trailing, tabularFigures, maxLength, autofocus, enabled, onChanged, onSubmitted, style: FieldStyle.solid, suffix}): 56 pt floating-label field, white with the solid ring, 2 pt blue focus, 2 pt red error. PickerField({icon, label, value, placeholder, detail, hasError, onTap, semanticLabel}) = .pick. UmoTextArea({label, controller, placeholder, maxLength, hasError, ...}) = .area. KeyboardBarHost / KeyboardBar for phone and number pads.",
+   "implements": "Business form: Name, TIN number (numeric), Address, Contact email address (email), Contact phone number (tel), Momo code (numeric), Momo name, each .fld with a floating label; 'Day ends at' (.pick: schedule icon, 12/16 600 label over '04:00' tabular, chevron). Employee form: First name / Last name side by side, Phone number with the call icon. Role sheet: Role name (.fld) and Description (.area, 13/18 600 label, 3 rows).",
+   "fidelity": "Exact: Canvas 7 .fld is the same floating-label solid field (fld-body / fld-in / fld-lbl), and M4 built it as FieldStyle.solid (used by the supplier and category sheets).",
+   "gaps": [
+    "First and last name sit in a 2-column grid (gap 10); at the largest text sizes they should stack. No helper for that (a Row of Expanded fields that becomes a Column)."
+   ],
+   "reuseAdvice": "Reuse. Phone field: keyboardType phone, inputFormatters allowing digits, +, spaces and hyphens (employee rule, not the sign-in rwandaPhonePattern)."
+  },
+  {
+   "name": "Form kit: FullScreenFormScaffold, FormReveal, FormErrors, InlineError(Reveal), FormSectionHeader, ButtonPair, UmoButton",
+   "file": "lib/core/widgets/form/*.dart, lib/core/widgets/umo_button.dart",
+   "publicApi": "FullScreenFormScaffold({title, subtitle, children, bottomBar, dirty, saving, keyboardBars, backLabel, spacing, actions, controller}): frosted chevron = Cancel (discard prompt when dirty), sticky bar over a page fade, closes on a business switch, Done bar on number/phone pads. FormErrors<F>(order): `tried`, `fail(context, errors)` (haptic, scroll, focus the first error), `shown(f, message)`, `fieldKey(f)`. InlineError(message) = .help.err. UmoButton(kind, size, loading, onPressed null = disabled).",
+   "implements": "Update business profile (spacing 18, 'Update business info' sticky button, errors after the first try, logo button centred at the top), New employee / Update employee (spacing 18, 'Add employee' / 'Update employee', four inline errors incl. 'Pick at least one role.').",
+   "fidelity": "Exact .stickybar and .help.err.",
+   "gaps": [
+    "Section headers on these forms are the CAPS .sech ('OPERATION CURRENCY', 'CREDIT CATEGORY', 'EMPLOYEE ROLE'), not the 17/22 .fhd FormSectionHeader; use UmoSectionHeader(caps: true, padding 0 4) or OptionChipSection's caps header."
+   ],
+   "reuseAdvice": "Reuse as is. The forms keep everything typed on failure (Specs) and toast the server message."
+  },
+  {
+   "name": "Sheets: showUmoSheet, UmoSheetFrame/Header/Body/Footer, runSheetFlow, umoSheetsClosed, showWhileSameBusiness, CloseOnBusinessSwitch, PopFormOnBusinessSwitch, showUmoMessageSheet",
+   "file": "lib/core/widgets/umo_sheet.dart, lib/core/widgets/sheet_guards.dart, lib/core/widgets/message_sheet.dart",
+   "publicApi": "showUmoSheet<T>(context, {title, grey, child | builder, footer, headerAction, padding}); runSheetFlow<S, R>(context, initial, step) with SheetStep.next / .done; showWhileSameBusiness(context, open); CloseOnBusinessSwitch(child).",
+   "implements": "Employee sheet (grey: name title, KV card, actions card, red 'Delete employee' link 0 16 34 16), Manage business access (white: name line, cards, 'Save changes' footer disabled until a new business is ticked), Day ends at (white: wheel card, 'Use 05:00' footer), Role ⋯ actions (grey), Role form (white: fields + 'Add role' / 'Update role'), Assign role (white: radio rows or 'All roles have been assigned.', footer 'Pick a role' disabled -> 'Assign Accountant'), Activity filter (white: Operation type chips, 'Apply filters'), Activity details (grey, already built).",
+   "fidelity": "Exact: .sheet / .grey / .shead / .sbody / .sfoot. Never a sheet on a sheet: the board goes detail -> manage -> back to detail, detail -> passcode -> back to detail (lock) or closed (delete).",
+   "gaps": [],
+   "reuseAdvice": "Model the employee flow on runSupplierFlow / runClientFlow (sealed steps: details, edit (route push, not a sheet), manage, lock, delete). Employees are business-scoped lists: wrap each sheet with showWhileSameBusiness."
+  },
+  {
+   "name": "Passcode: showPasscodeSheet, verifyPasscodeThen, PasscodeCheck, confirmWithPasscode",
+   "file": "lib/core/widgets/passcode/passcode_sheet.dart",
+   "publicApi": "showPasscodeSheet<T>(context, {title, subtitle, onSubmit, busyLabel, onForgot}) -> T?; verifyPasscodeThen<T>(ref, passcode, action, {busyLabel}) checks POST /auth/passcode/verify/{userId} then runs the action in the same sheet; PasscodeCheck.accepted / wrong / offline / failed / handOff.",
+   "implements": "Lock '{name}’s account?' ('They can’t sign in until you unlock it. Enter your passcode.'), Unlock ('They can sign in again. …'), 'Delete {name}?' ('They lose access to the app and the POS. …'), 'Delete {role}?' ('Enter your passcode.'), 'Forgot passcode?' + Cancel, wrong passcode shake.",
+   "fidelity": "Exact keypad sheet (Canvas 5 confirm look).",
+   "gaps": [],
+   "reuseAdvice": "Copy delete_supplier.dart's shape for delete employee, delete role, lock and unlock (one function per action, so a delete can never be sent as a lock: Specs 'One passcode per action'). Keep the 'pending' check so a business switch mid-request still reports the outcome."
+  },
+  {
+   "name": "Date picker: showDatePickerSheet, PeriodButton, Period / PeriodPreset, DateWheels / YearWheel",
+   "file": "lib/core/widgets/date_picker/*.dart, lib/core/utils/period.dart",
+   "publicApi": "showDatePickerSheet(context, {current, today, mode: range|single, presets, title, min, max, allowFuture, singleCta}) -> Period?; PeriodButton({period, onTap, placement: leading, ...}); PeriodPreset lists home, lists [today, yesterday, thisWeek, thisMonth, allTime], oneDate, purchases, movements; Period.preset / custom / day, .label / .span / .semanticLabel, rangeFor(T). DateWheels({value, onChanged, semanticLabel, min, max}); YearWheel({value, onChanged, maxYear, minYear, allowAny}); private _WheelFrame (180 pt, #F4F4F5 band) and _WheelColumn (snap, haptic, looping, isUnavailable, descending).",
+   "implements": "Employees and Activity logs period button ('All time' by default; 'Today · Sun 29/11') and their Period sheet (preset tiles + CUSTOM RANGE From/To wheels + 'Show 1/11 – 29/11 · 29 days'); the Day ends at hour wheel (same .wheel/.wband/.wcell look).",
+   "fidelity": "Range sheet exact. Preset ORDER differs: both Canvas 7 boards list All time FIRST (all, today, yesterday, week, month); PeriodPreset.lists has allTime last.",
+   "gaps": [
+    "No preset list with All time first.",
+    "No hour wheel: _WheelColumn and _WheelFrame are private to date_wheels.dart. The day-end wheel is ONE centred column 00:00…23:00 that does NOT loop (blank cells above 00:00 and below 23:00), inside an .rcard with border-top 0, sheet padding 0 16 8 16, and the 'Use HH:00' footer always shown."
+   ],
+   "reuseAdvice": "Add PeriodPreset.allFirst = [allTime, today, yesterday, thisWeek, thisMonth] (sibling specs agree; Canvas 6 also uses All time first). Add HourWheel next to YearWheel in date_wheels.dart so it shares the private column (see missing)."
+  },
+  {
+   "name": "Search and filter: UmoSearchField, FilterButton, AppliedFilterChips, showFilterSheet, Debouncer",
+   "file": "lib/core/widgets/search_field.dart, lib/core/widgets/filter_bar.dart, lib/core/widgets/filter_sheet.dart",
+   "publicApi": "UmoSearchField({placeholder, onQuery, controller, debounce 300 ms, ...}); FilterButton({count, onTap, semanticLabel}) with the popping badge; AppliedFilterChips({filters: [AppliedFilter(label, onRemove)], onClearAll, clearAllLabel, padding}); showFilterSheet<F>({title, initial, cleared, sections, count, showLabel, noMatchLabel, fallbackLabel, ...}) with a live 'Show N' button.",
+   "implements": "'Search employees' and 'Search activities' (300 ms, URL-encoded by Dio); the activity filter button with its '1' badge; the applied operation chip ('Update ×').",
+   "fidelity": "Search and filter button exact.",
+   "gaps": [
+    "AppliedFilterChips always draws 'Clear all'; the Activity logs board shows only the single removable .gchip.",
+    "showFilterSheet is built around a recount ('Show 6 sales', 'Clear all' in the header); the Activity filter board has title + Close only and a fixed 'Apply filters' button (l10n.periodApplyFilters exists)."
+   ],
+   "reuseAdvice": "Make AppliedFilterChips' Clear all optional (null onClearAll hides it). For the activity filter use a plain showUmoSheet with ChipScroller + UmoSheetFooter(UmoButton 'Apply filters'), as the board, rather than showFilterSheet (portal parity: the portal shows no count there)."
+  },
+  {
+   "name": "Paged lists: PagedController / PagedState, PagedCardSliver, LoadingMoreRow, ListSkeleton, StateCard, FadeInRise, InlineNotice, CountRequest",
+   "file": "lib/core/api/paged_controller.dart, lib/core/widgets/paged_list.dart, lib/core/widgets/state_views.dart, lib/core/widgets/inline_notice.dart, lib/core/api/count.dart",
+   "publicApi": "PagedController<T, Q>: initialQuery, fetch(query, page, cancel), idOf, gate, watchQuery, isReady, setQuery/refresh/loadMore/retryMore; PagedState: page, total (totalElements), dimmed, showSkeleton, showError, offline, isEmpty, refreshError. PagedCardSliver<T>({page, dimmed, onLoadMore, onRetry, itemBuilder}). StateCard({variant: list|compact|..., icon, title, body, actionLabel, onAction}). CountRequest(path, ListParams).",
+   "implements": "Employees (infinite scroll, '6 employees' from total, dimmed rows on a new search/period, 'No employees found' / 'No results for “…”' / 'No employees in this period' with 'Clear search and period'), Activity logs (size 10, 'You’ve reached the end of the activity logs', 'No activity logs found' + 'Clear search and filters', 'Couldn’t load activity logs' + Try again), Business profile 'No active business found'.",
+   "fidelity": "Exact card variants (list: padding 32 24, 44 pt #A1A1AA icon; error: cloud_off #B91C1C).",
+   "gaps": [
+    "The '6 employees' / '5 roles' count footer (13/18 #71717A, centred, padding 2 0 8) is inline Text in clients_screen.dart; no shared widget.",
+    "Roles (GET /administration/user/role) and the Permissions menu (GET /access/resource) are NOT paged: plain FutureProviders, not PagedController."
+   ],
+   "reuseAdvice": "EmployeesController and ActivityLogsController extend PagedController with a query record (search, Period, operation). Count footer: promote a small ListCountFooter or repeat the Clients Text."
+  },
+  {
+   "name": "record_activity (M4 owner answer 4)",
+   "file": "lib/core/widgets/record_activity/activity_requests.dart, activity_rows.dart, record_activity_screen.dart",
+   "publicApi": "ActivityLog / ActivityChange / RelatedActivity / ActivityOperation (create, update, delete, other) + parseActivityTime, activityValueText, activityFieldLabel; RecordActivityRequest + recordActivityProvider (fixed record query). ActivityOperationLook (label, icon, tone, colours), activityWhen ('12 minutes ago · Sun 29/11 10:31'), activityMoment, ActivityRow({log, onTap}), ActivityChangeLine, ActivityValuePill, showActivityDetailSheet(context, log) (grey: USER, ALL CHANGES (N), SYSTEM, RELATED ACTIVITIES (N), CloseOnBusinessSwitch). RecordActivityScreen({table, id, title}) with private `_body` (error / skeleton / notice / empty / PagedCardSliver / end footer) and pop-on-business-switch.",
+   "implements": "ActivityLogs.dc.html rows (dot, 'Eric Mugisha · updated product Primus 72 cl', chip, time, up to three changes old → new, 'and 1 more change', View more) and ActDetail sheet, 1:1.",
+   "fidelity": "Exact; built from the Canvas 7 board in M4.",
+   "gaps": [
+    "No global request: GET /administration/user/activity-logs?page&size=10&search&operationType&startDate&endDate, and no query-driven controller (recordActivityProvider's query is the fixed record).",
+    "The screen body is private; the global screen needs the same slivers with a different empty card (body 'Try another word, filter or period.' + 'Clear search and filters'), a header (period, search, filter, chip) and a business switch that RELOADS instead of popping.",
+    "Strings: activityTitle is 'Activity' (record screen); the global title is 'Activity logs'; activityEmptyBody is the record's ('Changes to this record show here.')."
+   ],
+   "reuseAdvice": "Do not fork ActivityRow or the sheet. Add ActivityLogsRequest next to RecordActivityRequest, and extract `_body` into a public ActivityLogSlivers (see promote)."
+  },
+  {
+   "name": "DetailCard, DetailSection, KeyValueRow",
+   "file": "lib/core/widgets/detail_rows.dart",
+   "publicApi": "DetailCard({children}) hairlines between rows; DetailSection({title, child}) caps header; KeyValueRow({label, value, hint, valueColor, strongValue, dense, small, ...}) .kv 17/22 tabular.",
+   "implements": "Employee sheet card (First name, Last name, Phone number, Role / Roles, Status 'Active · Locked'); activity details (already used).",
+   "fidelity": "Exact .kv.",
+   "gaps": [
+    "Business profile info rows (.info) are NOT .kv: a 36 pt tile, then a 13/18 #52525B label OVER the 17/22 value (overflow-wrap anywhere), min 64, padding 12 16, gap 12. No such row exists (UmoListRow puts the subtitle under the title, the reverse)."
+   ],
+   "reuseAdvice": "Reuse for the employee sheet. Add a LabelledInfoRow for the profile (see missing)."
+  },
+  {
+   "name": "Buttons and feedback: UmoDestructiveLink, UmoTextButton, UmoIconButton, UmoSpinner, showUmoToast, showUmoAlert / showUmoDiscardPrompt",
+   "file": "lib/core/widgets/umo_button.dart, lib/core/widgets/toast.dart, lib/core/widgets/umo_alert.dart",
+   "publicApi": "UmoDestructiveLink (48 pt red text + icon, .dlink); UmoTextButton (.tlink); showUmoToast(context, message, {aboveTabBar, bottom, error}); showUmoDiscardPrompt.",
+   "implements": "'Delete employee' and 'Delete role' links (delete glyph, full width); success toasts ('Employee saved successfully.', 'Account locked successfully.', 'Business assignments updated successfully.', 'Role added successfully.', 'Permission assigned successfully.', 'Role assigned to menu successfully.', 'Business info updated successfully.').",
+   "fidelity": "Exact. The business form toast sits 104 pt up (over the sticky bar): FullScreenFormScaffold forms already pass `aboveTabBar` / `bottom` the M4 way.",
+   "gaps": [],
+   "reuseAdvice": "Reuse."
+  },
+  {
+   "name": "Attachments kit (pickAttachments, uploadAttachments, AttachmentSourceChips) and the Setup logo flow",
+   "file": "lib/core/widgets/attachments.dart, lib/core/api/storage_requests.dart, lib/features/auth/data/onboarding_repository.dart `uploadLogo`, lib/features/auth/presentation/setup/setup_controller.dart `pickLogo`, setup_business_step.dart `SetupLogoTile` / `_LogoSheet`",
+   "publicApi": "pickAttachments(context, AttachmentSource camera|photos|files, {aboveTabBar}) -> List<AttachmentItem> (camera single, photos MULTI, files any type, 2 MB cap with toast); uploadAttachments(api, items); UploadFileRequest(file) -> data.fileUrl (POST /storage/upload, never retried); maxUploadBytes 2,000,000. Setup: pickLogo(ImageSource) (maxWidth 1024, quality 85, upload at once, retry, remove), uploadLogo(XFile) with mime by extension; SetupLogoTile and a Take photo / Choose from Photos / Remove sheet in the auth palette.",
+   "implements": "Business logo: 'Opens Camera, Photos or Files for the logo.'; Specs 'The logo uploads first (POST /storage/upload), then PUT'.",
+   "fidelity": "Pieces exist but none fits as is: attachments allow multi-select Photos and any file type; Setup has no Files option, uploads on pick (the business form uploads on Save) and uses the auth palette (navy/gold).",
+   "gaps": [
+    "No single-image picker over Camera / Photos / Files (Files limited to images).",
+    "No app-palette logo tile (64 pt r18 on the profile, 96 pt r24 button with the 34 pt blue camera badge and 3 pt page ring on the form) that shows the logo image when there is one and the name's initial otherwise.",
+    "No source chooser sheet in the app palette."
+   ],
+   "reuseAdvice": "Reuse UploadFileRequest and maxUploadBytes; promote the mime-aware single-file upload (see promote) and add pickLogoImage + BusinessLogoTile (see missing)."
+  },
+  {
+   "name": "Lookups and session data",
+   "file": "lib/core/lookups/lookups.dart, lookup_requests.dart, lib/core/session/active_business.dart, user_config.dart, lib/features/auth/data/onboarding_requests.dart, auth_models.dart",
+   "publicApi": "productCategoriesProvider (business-scoped, autoDispose); sellersProvider (GET /administration/user?size=10000, Orders' Server filter); myBusinessesProvider (GET /administration/business/user -> BusinessSummary {id, name, logo}); activeBusinessIdProvider, currencyCodeProvider; UserConfig {activeBusiness: Business, assignedToMultipleBusinesses, superAdministrator, supportStaff, businessOwner, cashier}; Business.fromJson {id, name, businessType, registrationNumber, address, contactEmail, contactPhone, logo, momoCode, momoName, currency {id, code, name}, cutoffTime, creditCategoryId, creditCategoryName}; CurrenciesRequest (GET /core/lookup/currency) -> CurrencyOption {id, name, code} in features/auth; SessionController.recheckConfig().",
+   "implements": "Credit category toggles (None + product categories), Operation currency toggles, the profile's data model (Business.fromJson can decode GET /administration/business/active), the viewer's businesses for Manage business access and its 'more than one business' + 'not staff' condition, refreshing the session after a profile save.",
+   "fidelity": "Field names match the portal's business form.",
+   "gaps": [
+    "Currency lookup lives in features/auth (onboarding).",
+    "No employees, roles, employee-businesses or access-resource requests.",
+    "After a profile save the session's activeBusiness (name, currency, cutoffTime) is stale until recheckConfig(); the business day T comes from GET /core/business-day and depends on cutoffTime.",
+    "sellersProvider must be invalidated after an employee is added, edited or deleted (Orders' Server filter)."
+   ],
+   "reuseAdvice": "Reuse Business.fromJson for the profile; call ref.read(sessionControllerProvider.notifier).recheckConfig() and ref.read(businessDayProvider.notifier).refresh() after PUT succeeds; promote CurrenciesRequest to core lookups."
+  },
+  {
+   "name": "Permissions: Gate, allowsProvider, allowsCreateProvider, menuCanReadProvider, routeScopesProvider, Can, Scope, MenuResource / MenuTree",
+   "file": "lib/core/permissions/gates.dart, permissions_providers.dart, permissions_requests.dart, menu_resource.dart",
+   "publicApi": "typedef Gate = ({route, scope}); allowsProvider(gate) -> bool? (null hides, keeps its answer across a business switch); allowsCreateProvider((read, create)); menuCanReadProvider(alias); AliasGates via private _aliasGates(route); OrdersGates, InventoryGates; Scope.read/create/update/delete/export/viewActivityLogs/lockAndUnlock/addPermission/removePermission; MenuResource {name, alias, isLabel, grantedScopes, children} from GET /access/resource/type/MENU; MenuTree.canRead / canReadUnder.",
+   "implements": "Specs 'Who sees what' (READ on each page, CREATE / UPDATE / DELETE / LOCK_AND_UNLOCK_ACCOUNTS on actions, hidden not dimmed) and the hub rows.",
+   "fidelity": "Same machinery M3/M4 use.",
+   "gaps": [
+    "No AdminGates, no adminAccessProvider / adminRedirect.",
+    "`_aliasGates` is private to gates.dart (fine if AdminGates lives in the same file).",
+    "showAdminTab uses canReadUnder('/administration'), which also matches staff-only aliases (/administration/plans-billing, /administration/system-settings): a role that reads only those gets an Admin tab whose hub shows 'no access'.",
+    "MenuResource is the signed-in user's MENU tree; the Permissions screen needs the full resource tree (GET /access/resource: id, name, alias, ordering, policyType, children) — a different model."
+   ],
+   "reuseAdvice": "Add AdminGates in gates.dart (see missing). Narrow showAdminTab to the four hub aliases when the hub lands."
+  },
+  {
+   "name": "Router: Routes, _branch, _pushed, _fullScreen, InventoryAccess/inventoryRedirect pattern, PlaceholderTabRoot",
+   "file": "lib/core/router/app_router.dart, lib/core/router/placeholder_screens.dart",
+   "publicApi": "abstract final class Routes (admin = '/admin', settings, …, `_segment(id)` = Uri.encodeComponent); `_branch(path, root, observer, {routes})`; access provider + redirect chain in GoRouter.redirect: sessionRedirect -> ordersRedirect -> inventoryRedirect; `ref.listen(xAccessProvider, (_, _) => refresh.notify())`.",
+   "implements": "The Admin branch exists (index 3, observer business[3]) with the PlaceholderTabRoot root.",
+   "fidelity": "Ready to take child routes.",
+   "gaps": [
+    "No admin child routes; PlaceholderTabRoot(titleAdministration) still the root.",
+    "Static segments must come before ':id' (roles before ':id', as products/categories)."
+   ],
+   "reuseAdvice": "Mirror the Inventory block: AdminAccess(granted) + adminAccessProvider + adminRedirect, chained after inventoryRedirect, and listened to for refresh."
+  },
+  {
+   "name": "Settings feature",
+   "file": "lib/features/settings/presentation/*.dart",
+   "publicApi": "SettingsScreen (profile header, Business row + Switch business sheet, Language, App version, Change password, Change passcode, Lock now, Sign out); showSwitchBusinessSheet; SettingsBusinessRow; role words from token authorities (roleBusinessOwner, roleManager, roleCashier …).",
+   "implements": "Nothing in Canvas 7. Confirms the 29/11 rule: no Administration row remains.",
+   "fidelity": "Matches the latest navigation.",
+   "gaps": [],
+   "reuseAdvice": "Leave untouched. Switching business stays here (Specs 'Left out': Add business never reached)."
+  },
+  {
+   "name": "Inventory and Clients feature patterns",
+   "file": "lib/features/inventory/suppliers/presentation/{supplier_sheet,delete_supplier,supplier_form_sheet}.dart, lib/features/inventory/product_setup/presentation/category_sheet.dart, lib/features/inventory/products/presentation/product_setup_sheet.dart, lib/features/clients/presentation/*.dart",
+   "publicApi": "runSupplierFlow (sealed steps, showWhileSameBusiness, onSaved), confirmDeleteSupplier (showPasscodeSheet + verifyPasscodeThen + 404 'gone'), supplier/category form sheets with BigInputField(FieldStyle.solid) + FormErrors, ⋯ menu sheet (Product setup), clients list with leading avatar rows and count footer.",
+   "implements": "Employee sheet flow, lock/unlock/delete, role form sheet (name + description), role ⋯ sheet, Roles/Employees count footers.",
+   "fidelity": "Same Canvas 4 components.",
+   "gaps": [],
+   "reuseAdvice": "Copy these shapes; do not import feature code across features."
+  }
+ ],
+ "missing": [
+  {
+   "name": "AdminGates",
+   "path": "lib/core/permissions/gates.dart (next to InventoryGates, using _aliasGates)",
+   "api": "abstract final class AdminGates { businessProfileRoute = '/administration/business-profile'; employeesRoute = '/administration/employees'; permissionsRoute = '/administration/permissions'; activityLogsRoute = '/administration/activity-logs'; Gate businessProfile (READ), businessProfileUpdate (UPDATE); employees (READ), employeeCreate (CREATE), employeeUpdate (UPDATE: Edit, Manage business access), employeeDelete (DELETE), employeeLock = (route: employeesRoute, scope: Scope.lockAndUnlock); roles = employees (portal translates /administration/employees/roles* to /administration/employees), roleCreate = employeeCreate, roleUpdate = employeeUpdate, roleDelete = employeeDelete; permissions (READ), permissionAssign = (route: permissionsRoute, scope: Scope.addPermission) (see openQuestions for scope switches); activityLogs (READ, not VIEW_ACTIVITY_LOGS); CreateGates newEmployee = (read: employees, create: employeeCreate), editBusiness = (read: businessProfile, create: businessProfileUpdate), newRole = (read: employees, create: roleCreate). }",
+   "implements": "Specs 'Who sees what'; portal Authorizer permissions (employees page update / lock_and_unlock_accounts / delete / read / create; roles page update / delete / read; activity-logs and business-profile read; PermissionPage add_permission).",
+   "usedBy": "Admin hub rows and quick actions, adminRedirect, every M7 screen's buttons."
+  },
+  {
+   "name": "adminAccessProvider + adminRedirect",
+   "path": "lib/core/router/app_router.dart",
+   "api": "final _adminRouteGates = {AdminGates.businessProfile, businessProfileUpdate, employees, employeeCreate, employeeUpdate, permissions, activityLogs}; class AdminAccess(Set<Gate> granted) { allows(gate) } with value equality; final adminAccessProvider = Provider<AdminAccess>(fails closed until ready). String? adminRedirect(String location, AdminAccess access): admin/<section>/<id|new|edit|roles>/<…>: business-profile without READ -> /admin, /edit without UPDATE -> Routes.adminBusinessProfile; employees (and employees/roles/**) without READ -> /admin, /new without CREATE -> Routes.adminEmployees, /:id/edit without UPDATE -> Routes.adminEmployees; permissions/** without READ -> /admin; activity-logs without READ -> /admin. Chain after inventoryRedirect; `ref.listen(adminAccessProvider, (_, _) => refresh.notify())`.",
+   "implements": "Inventory's critic-49 pattern (core checks no scopes; hiding + redirects are the protection; the auth service does not check these scopes either).",
+   "usedBy": "GoRouter.redirect; the hub's `_open` waits on it."
+  },
+  {
+   "name": "Admin routes",
+   "path": "lib/core/router/app_router.dart (Routes + the Admin `_branch` routes)",
+   "api": "Routes.adminBusinessProfile = '/admin/business-profile' (_pushed); adminBusinessEdit = '/admin/business-profile/edit' (_fullScreen root; pushed from the profile pencil AND the hub's Edit business, extra: back label); adminEmployees = '/admin/employees' (_pushed); adminEmployeeNew = '/admin/employees/new' (_fullScreen root; hub quick action and the list's person_add); adminEmployeeEdit(id) = '/admin/employees/{id}/edit' (_fullScreen root, extra: the Employee row as seed); adminRoles = '/admin/employees/roles' (_pushed, BEFORE ':id'); adminRole(id) = '/admin/employees/roles/{id}' (_pushed, extra: the Role row so name/description show at once); adminPermissions = '/admin/permissions' (_pushed; also from the role ⋯ 'Change permissions'); adminPermissionResource(id) = '/admin/permissions/{resourceId}' (_pushed, extra: the resource name); adminPermissionSubject(resourceId, subjectId) = '/admin/permissions/{resourceId}/{subjectId}' (_pushed, extra: subject + resource names and whether it is a role or a user); adminActivityLogs = '/admin/activity-logs' (_pushed). Root: replace PlaceholderTabRoot(titleAdministration) with const AdminHubScreen(). Path segments mirror the portal aliases so the redirect reads the same words as the gates.",
+   "implements": "Live app navigation (Admin tab root, drill-downs keep the tab bar with Admin selected; full-screen forms cover it); Specs Roles 'Reached from the Employees list’s Role permissions row'.",
+   "usedBy": "Hub, Employees, Roles, Permissions, Business profile, Activity logs."
+  },
+  {
+   "name": "AdminHubScreen",
+   "path": "lib/features/admin/hub/admin_hub_screen.dart",
+   "api": "AdminHubScreen() : ConsumerStatefulWidget -> TabRootScaffold(title: l10n.titleAdministration, children: [QuickActionsRow(actions: [QuickAction(icon: Symbols.person_rounded, first 'New', second 'employee', adds: true, -> push Routes.adminEmployeeNew) if allowsCreateProvider(AdminGates.newEmployee) == true, QuickAction(icon: Symbols.storefront_rounded, first 'Edit', second 'business', semanticLabel 'Edit business profile', -> push Routes.adminBusinessEdit) if allowsCreateProvider(AdminGates.editBusiness) == true]), SizedBox(32), HubList(items: Business profile (storefront), Employees (group), Permissions (admin_panel_settings), Activity logs (history), each when menuCanReadProvider(alias) == true)]) + no-access StateCard. Same `_open` / `_retryFailedScopes` as the Inventory hub.",
+   "implements": "Main.dc.html + Specs 'The Administration screen' + decisions 29/11 (portal menu order, two centred quick actions, no Add business, navigation only).",
+   "usedBy": "Admin tab root."
+  },
+  {
+   "name": "HourWheel + showHourPickerSheet",
+   "path": "lib/core/widgets/date_picker/date_wheels.dart (HourWheel, sharing the private _WheelFrame / _WheelColumn) + lib/core/widgets/date_picker/hour_picker_sheet.dart",
+   "api": "HourWheel({required int value /*0-23*/, required ValueChanged<int> onChanged, required String semanticLabel}) = one centred non-looping _WheelColumn (count 24, textOf 'HH:00' tabular, looping: false) in _WheelFrame (blank rows past 00:00 and 23:00). Future<int?> showHourPickerSheet(BuildContext context, {required int current, required String title /* 'Day ends at' */, String Function(String hour)? cta /* 'Use 05:00' */}) = showUmoSheet(title, child: UmoCard(HourWheel) with padding 0 16 8 16, footer: UmoButton(cta(hourLabel(draft)))), footer always shown; returns the hour or null when closed. Helpers: String hourLabel(int h) => '${h.toString().padLeft(2, '0')}:00'; int? parseCutoffHour(String? cutoffTime /* 'HH:mm[:ss]' */); String cutoffTimeOf(int h) /* 'HH:00' — confirm the PUT format in the contract */. Leave room for a minutes column (Canvas 8 versions need an hour/minute Time row).",
+   "implements": "BusinessProfile.dc.html Day ends at sheet (BizDayEnd: draft 05:00 over saved 04:00, 'Use 05:00'); Specs 'Day ends at on an hour wheel (00:00 to 23:00, “Use 05:00”)'; the profile and form show it as '04:00'.",
+   "usedBy": "Business form's PickerField 'Day ends at'; later M8 time row."
+  },
+  {
+   "name": "MultiChipScroller (multi-select .qchips)",
+   "path": "lib/core/widgets/chips.dart",
+   "api": "MultiChipScroller<T>({required List<ChipOption<T>> options, required Set<T> values, required ValueChanged<Set<T>> onChanged, String? semanticLabel, bool hasError = false}): the ChipScroller row (edge to edge, padding 2 16, gap 8, no wrap, 48 pt targets in a 44 pt layout) of OptionChip(selected, icon: selected ? Symbols.check_rounded : null); each chip toggles and reads as a checkbox ('Cashier, checked'); the group is labelled by the caps header. Scrolls the first selected chip into view on first show only.",
+   "implements": "Employees form 'EMPLOYEE ROLE' (role=group, role=checkbox chips with a check glyph, 'Pick at least one role.' under it), roles from GET /administration/user/role.",
+   "usedBy": "EmployeeFormScreen. Possibly Canvas 8 plan features."
+  },
+  {
+   "name": "BusinessAccessSheet (multi-select business picker with fixed rows) + CheckCard.ring",
+   "path": "lib/core/widgets/controls/checkbox.dart (CheckCard ring variant) + lib/features/admin/employees/presentation/business_access_sheet.dart",
+   "api": "CheckCard gains `CheckCardStyle style` (shadow = M4 default, ring = .bizc: white, 1 pt #E4E4E7 ring, radius 16, padding 12 14, centred; on = #EFF6FF + 1.5 pt #2563EB ring), `bool fixed` (checked, not toggleable, announced as checked + 'Has access', never dimmed), title weight 500 and a 13/18 sub-line for the ring style. Future<bool?> showBusinessAccessSheet(BuildContext context, WidgetRef ref, Employee employee): white sheet titled 'Manage business access', the employee's name line (15/20 #52525B, padding 0 4), one card per viewer business (myBusinessesProvider) 10 apart: assigned (GET /administration/business/user/{userId}) = fixed, sub 'Has access'; newly ticked 'Will get access'; others 'Tap to give access'; footer 'Save changes' disabled until a new business is ticked; Save posts only the NEW ids (POST /administration/business/user/{userId} {businessIds}), toasts 'Business assignments updated successfully.' and returns to the employee sheet. Loading: skeleton cards; failure: InlineRetry. Shown only with AdminGates.employeeUpdate, viewer not superAdministrator/supportStaff, config.assignedToMultipleBusinesses.",
+   "implements": "EmpManage board; Specs 'Manage business access' (add only, assigned shown as fixed 'Has access'); decisions 29/11.",
+   "usedBy": "Employee sheet flow."
+  },
+  {
+   "name": "Lock / unlock / delete employee flows",
+   "path": "lib/features/admin/employees/presentation/employee_actions.dart (+ data/employee_requests.dart)",
+   "api": "Future<bool?> confirmLockEmployee(BuildContext context, WidgetRef ref, Employee e) and confirmUnlockEmployee(...): showPasscodeSheet(title: l10n.empLockTitle(e.fullName) / empUnlockTitle, subtitle: lock / unlock body, onSubmit: verifyPasscodeThen(ref, passcode, busyLabel: 'Locking' / 'Unlocking', () => repo.lock(e.id) / repo.unlock(e.id))) -> back to the employee sheet with the Locked chip flipped and the toast 'Account locked successfully.' / 'Account unlocked successfully.'. Future<EmployeeDeleteResult?> confirmDeleteEmployee(...) as confirmDeleteSupplier (title 'Delete {name}?', body 'They lose access to the app and the POS. Enter your passcode.', 404 = gone) -> the row leaves the list (LineList-style 250 ms) with 'Employee deleted successfully.'. Requests: LockEmployeeAccountRequest (DELETE /auth/user/lock-account/{id}), UnlockEmployeeAccountRequest (PATCH /auth/user/unlock-account/{id}) — NOT named UnlockAccountRequest, which already exists in features/auth/data/auth_requests.dart for the self-service OTP unlock (/auth/unlock-account/{otp}); DeleteEmployeeRequest (DELETE /auth/user/{id}). Each action its own sheet (Specs 'One passcode per action'). Gates: lock/unlock = AdminGates.employeeLock, delete = employeeDelete.",
+   "implements": "EmpLock / EmpDelete boards; Specs 'Lock, unlock and delete'; auth service UserController.",
+   "usedBy": "Employee sheet flow."
+  },
+  {
+   "name": "Employees feature (data, controller, list, sheet, form)",
+   "path": "lib/features/admin/employees/{data/employee_models.dart, data/employee_requests.dart, data/employee_repository.dart, application/employees_list.dart, application/employee_roles.dart, application/employee_form_controller.dart, presentation/employees_screen.dart, presentation/employee_rows.dart, presentation/employee_sheet.dart, presentation/business_access_sheet.dart, presentation/employee_actions.dart, presentation/employee_form_screen.dart}",
+   "api": "Employee {id, firstName, lastName, fullName, phone/username, email, roles: List<EmployeeRole>, accountEnabled, accountLocked}; EmployeeRole {id, name, description}. EmployeesRequest (GET /administration/user?page&size&search&startDate&endDate -> Paged<Employee>), EmployeeRolesRequest (GET /administration/user/role, unpaged), EmployeeByIdRequest (GET /auth/user/{id}), CreateEmployeeRequest (POST /administration/user {firstName, lastName, username, roleId[], email as the portal builds it}), UpdateEmployeeRequest (PATCH /auth/user/update-basic-information/{id}; keep the existing email), EmployeeBusinessesRequest (GET /administration/business/user/{userId} -> List<BusinessSummary>), AssignBusinessesRequest (POST /administration/business/user/{userId} {businessIds}). employeesProvider = PagedController<Employee, EmployeesQuery(search, Period)> (initial Period.preset(allTime), size 20). employeeRolesProvider (FutureProvider.autoDispose, invalidated after a role change). EmployeesScreen = PushedScaffold.slivers('Employees', actions: [person_add if newEmployee], slivers: Role permissions UmoGroupedCard row, PeriodButton(leading), UmoSearchField('Search employees'), PagedCardSliver of EmployeeRow, count footer, StateCard no-results ('No results for “…”' / 'No employees in this period', 'Clear search and period')). EmployeeFormScreen({String? employeeId, Object? seed}) = FullScreenFormScaffold('New employee' / 'Update employee'). Invalidate sellersProvider after create/update/delete.",
+   "implements": "Employees.dc.html (all states), EmployeeForm/EmpEdit/EmpErrors/EmpDetail/EmpPeriod/EmpNoResults; Specs 'Employees', 'New and edit employee'.",
+   "usedBy": "Admin hub, quick action."
+  },
+  {
+   "name": "Business profile feature",
+   "path": "lib/features/admin/business/{data/business_requests.dart, application/business_profile.dart, application/business_form_controller.dart, presentation/business_profile_screen.dart, presentation/business_form_screen.dart, presentation/business_info_rows.dart}",
+   "api": "ActiveBusinessRequest (GET /administration/business/active -> Business via Business.fromJson); UpdateBusinessRequest (PUT /administration/business/{id} with businessType 'BAR', cutoffTime, creditCategoryId, currencyId, logo, name, registrationNumber, address, contactEmail, contactPhone, momoCode, momoName). businessProfileProvider (FutureProvider.autoDispose keyed by activeBusinessIdProvider). BusinessProfileScreen = PushedScaffold('Business profile', spacing 16, actions: [UmoCircleButton.compact(edit) when businessProfileUpdate and a business loaded]): header card (BusinessLogoTile 64 + name cardTitle + StatusChip muted 'TIN …'), info card of 8 LabelledInfoRows (Address, Contact email, Contact phone, Currency 'Rwandan Franc (RWF)', Momo code, Momo name, Day ends at '04:00', Credit category or 'None'; '-' when empty); 'No active business found' StateCard. BusinessFormScreen = FullScreenFormScaffold('Update business profile', spacing 18): BusinessLogoButton, 7 BigInputField(solid) with FormErrors (name/TIN/address >= 3, email valid, phone >= 7 digits, Momo code and name required), 'OPERATION CURRENCY' ChipScroller (currenciesProvider), PickerField 'Day ends at' -> showHourPickerSheet, 'CREDIT CATEGORY' ChipScroller (None + productCategoriesProvider), sticky 'Update business info'; Save = upload a newly picked logo first (UploadFileRequest), then PUT; success: recheckConfig + business day refresh + invalidate the profile, toast 'Business info updated successfully.'; failure keeps everything typed.",
+   "implements": "BusinessProfile.dc.html (view, edit, errors, dayEnd, empty); Specs 'Business profile'.",
+   "usedBy": "Hub row, hub quick action."
+  },
+  {
+   "name": "LabelledInfoRow (.info)",
+   "path": "lib/core/widgets/detail_rows.dart (or lib/features/admin/business/presentation/business_info_rows.dart if nothing else needs it)",
+   "api": "LabelledInfoRow({required IconData icon, required String label, required String value, bool tabular = true}): min 64, padding 12 16, gap 12; RowIcon.tile(icon) (#F4F4F5 / #3F3F46); a column (gap 1) of the 13/18 #52525B label over the 17/22 value that wraps anywhere; one node for screen readers 'label, value'. Implements DetailCardRow so it sits in a DetailCard with hairlines.",
+   "implements": "BusinessProfile .info rows.",
+   "usedBy": "Business profile."
+  },
+  {
+   "name": "BusinessLogoTile + BusinessLogoButton + pickLogoImage",
+   "path": "lib/core/widgets/business_logo.dart (+ pickLogoImage in lib/core/widgets/attachments.dart or a new lib/core/widgets/logo_picker.dart)",
+   "api": "BusinessLogoTile({String? logoUrl, required String name, double size = 64}): radius size*18/64, #EFF6FF bg, the logo (Image.network, cover, errorBuilder -> initial) or the name's first letter in #1D4ED8 (28/700 at 64, 40/700 at 96); decorative. BusinessLogoButton({String? logoUrl, XFile? picked, required String name, required VoidCallback onTap, bool uploading}): 96 pt r24 tile with the form shadow and the 34 pt #2563EB disc (camera 18 white) at -6/-6 with a 3 pt page ring; reads 'Business logo. Change'. Future<XFile?> pickLogoImage(BuildContext context, AttachmentSource source): Camera / Photos single image (maxWidth 1024, quality 85, as Setup) or Files limited to images (FileType.image), 2 MB cap with the fileTooBig toast. Future<AttachmentSource?> showLogoSourceSheet(context): grey sheet with three UmoListRow rows Camera / Photos / Files (photo_camera, photo_library, folder).",
+   "implements": "BusinessProfile header tile and the form's logo button ('Opens Camera, Photos or Files for the logo.'); Specs 'logo from Camera, Photos or Files'.",
+   "usedBy": "Business profile view and form."
+  },
+  {
+   "name": "Roles feature",
+   "path": "lib/features/admin/roles/{data/role_requests.dart, application/roles.dart, presentation/roles_screen.dart, presentation/role_details_screen.dart, presentation/role_form_sheet.dart, presentation/role_actions_sheet.dart, presentation/delete_role.dart, presentation/permission_tree_card.dart}",
+   "api": "Role {id, name, description}. RolesRequest (GET /administration/user/role) shared with the employee form (one provider). CreateRoleRequest (POST /auth/role {name, description}), UpdateRoleRequest (PUT /auth/role/{id}), DeleteRoleRequest (DELETE /auth/role/{id}), RoleResourcesRequest (GET /access/resource/role/{id} -> tree of {name, granted READ?, other scopes, children}). RolesScreen = PushedScaffold.slivers('Role permissions', backLabel 'Back to Employees', actions: [add if newRole]): one card of RecordRow(name, meta: description, chevron), '5 roles' footer; list refreshes after every change. RoleDetailsScreen(id, seed) = PushedScaffold.slivers(title: name, subtitle: description, subtitleGap 4, actions: [more_horiz]) with one PermissionTreeCard per top-level menu. showRoleFormSheet(context, {Role? editing}) (white sheet: BigInputField 'Role name' + UmoTextArea 'Description', both required, 'Add role' / 'Update role'). Role ⋯ sheet (grey): Edit role (UPDATE), Change permissions (push Routes.adminPermissions, only with permissions READ), UmoDestructiveLink 'Delete role' (DELETE) -> confirmDeleteRole (passcode 'Delete {role}?', 'Enter your passcode.').",
+   "implements": "Roles.dc.html (list, details, actions, new/edit sheet, delete passcode); RoleNew, RoleDelete, RoleDetails boards; Specs 'Roles'.",
+   "usedBy": "Employees' Role permissions row."
+  },
+  {
+   "name": "PermissionTreeCard (role details, view only)",
+   "path": "lib/features/admin/roles/presentation/permission_tree_card.dart",
+   "api": "PermissionTreeCard({required RoleResource node}): a white card (section) whose first .tr row is the parent (padding 12 16, gap 10; filled check_circle 22 #15803D (glyphGreen) when READ is granted, filled cancel 22 #A1A1AA otherwise; name 17/22 600, #71717A when not readable; scope chips (StatusChip muted, Wrap 6/6) for its other scopes in words), then one row per child under a hairline, indented 28, icon 20, name 400. Screen reader: 'Products, can open, Create' / 'Stock adjustments, can’t open'. NOT interactive: no checkboxes, no tri-state.",
+   "implements": "RoleDetails board (.tr / .tn.off / .sc) and Specs 'Role details … View only, as the portal'.",
+   "usedBy": "RoleDetailsScreen."
+  },
+  {
+   "name": "Permissions feature",
+   "path": "lib/features/admin/permissions/{data/access_requests.dart, data/access_models.dart, application/permissions.dart, presentation/permissions_screen.dart, presentation/resource_screen.dart, presentation/subject_scopes_screen.dart, presentation/assign_role_sheet.dart}",
+   "api": "AccessResource {id, name, alias, ordering, policyType, children} (GET /access/resource, sorted by ordering; NOT MenuResource, which is the viewer's MENU tree); ResourceSubject {permissionId?, subjectId, name, isRole, scopes} (GET /access/resource/{id}/permission); AccessScope {id, name, description} (GET /access/scope/resource/{id}); AssignRoleRequest (POST /access/resource/{id}/permission with READ), GrantScopeRequest (POST …/permission), RevokeScopeRequest (DELETE /access/resource/{id}/permission/{permissionId}). PermissionsScreen = PushedScaffold('Permissions'): caps 'MENU STRUCTURE', one card: leaf = UmoListRow(tile icon, title, chevron) -> resource; parent = ExpandableRow(leading tile, header title, expand_more turning 180°) whose details are a #FAFAFA band with 'All of {name}' (blue title) + child rows (padding-left 64, min 52). ResourceScreen(resourceId, name) = caps 'ROLES', RecordRow(leading blue tile shield_person, name, meta '4 permissions'), UmoButton secondary '+ Assign role' (permissionAssign). SubjectScopesScreen = title subject name, subtitle resource name, one card of SwitchRow(card: false) per scope ('Read' — 'Open the page and see its data'), POST on / DELETE off with a toast and roll back on failure. showAssignRoleSheet = white sheet 'Assign role to {resource}', UmoChoiceRow per unassigned role (employeeRolesProvider minus assigned) or 'All roles have been assigned.', footer 'Pick a role' (disabled) -> 'Assign {role}', toast 'Role assigned to menu successfully.'. Menu icons: map aliases to the hub glyphs (dashboard, receipt_long, inventory_2, account_balance_wallet, bar_chart, settings).",
+   "implements": "Permissions.dc.html (menu, resource, subject, assign); PermResource/PermSubject/PermAssign; Specs 'Permissions' (staff-only Resources tab and scope create/remove left to Canvas 8).",
+   "usedBy": "Hub row; role ⋯ 'Change permissions'."
+  },
+  {
+   "name": "Activity logs screen (global)",
+   "path": "lib/features/admin/activity_logs/{application/activity_logs.dart, presentation/activity_logs_screen.dart, presentation/activity_filter_sheet.dart} + ActivityLogsRequest in lib/core/widgets/record_activity/activity_requests.dart",
+   "api": "ActivityLogsRequest({ListParams params /* size 10, search, startDate, endDate, filters {operationType} */}) -> Paged<ActivityLog> (GET /administration/user/activity-logs; no userId: the backend ignores it). ActivityLogsQuery {search, ActivityOperation? operation, Period period (allTime)}; activityLogsProvider = PagedController (reloads on a business switch, never pops). ActivityLogsScreen = PushedScaffold.slivers('Activity logs', backLabel 'Back to Administration'): PeriodButton(leading) -> showDatePickerSheet(presets: PeriodPreset.allFirst); Row(UmoSearchField('Search activities'), FilterButton(count: operation == null ? 0 : 1)); AppliedFilterChips with the one operation chip (no Clear all); ActivityLogSlivers(state, notifier, empty: 'No activity logs found' / 'Try another word, filter or period.' / 'Clear search and filters'). showActivityFilterSheet(context, current) -> ActivityOperation? via a white sheet 'Filter activity logs', caps 'OPERATION TYPE', ChipScroller(Any, Create, Update, Delete), footer 'Apply filters'.",
+   "implements": "ActivityLogs.dc.html + ActFilter / ActDetail / ActEmpty / ActError; Specs 'Activity logs'.",
+   "usedBy": "Hub row."
+  },
+  {
+   "name": "Small shared additions",
+   "path": "various",
+   "api": "PeriodPreset.allFirst = [allTime, today, yesterday, thisWeek, thisMonth] (lib/core/utils/period.dart). AvatarTone.employee (lib/core/widgets/avatar.dart). RecordRow `chips` third line (lib/core/widgets/record_row.dart). AppliedFilterChips with optional onClearAll (lib/core/widgets/filter_bar.dart). employeePhonePattern = RegExp(r'^[+]?[\\d\\s-]+$') + stripPhoneSeparators(raw) (spaces and hyphens removed before sending) in lib/core/utils/phone.dart, separate from rwandaPhonePattern. currenciesProvider in lib/core/lookups (not business-scoped). ListCountFooter(text) (13/18 #71717A centred, padding 2 0 8, live region while searching) if promoted.",
+   "implements": "Canvas 7 boards and Specs rules listed above.",
+   "usedBy": "Employees, Activity logs, Business form."
+  },
+  {
+   "name": "M7 strings",
+   "path": "lib/core/l10n/arb/app_{en,fr,rw}.arb + flutter gen-l10n",
+   "api": "Existing and reusable: tabAdmin, titleAdministration, periodApplyFilters, periodAllTime, deleting, tryAgain, clearAll, backTo, deleteNameTitle, activity* (row, sheet, error, end), listRefresh*, noConnectionTitle, fileTooBig, setupLogo* (auth wording, not reused verbatim). New (en from the boards; fr/rw drafts): hub (adminNewEmployeeFirst/Second/A11y, adminEditBusinessFirst/Second/A11y, adminBusinessProfile, adminEmployees, adminPermissions, adminActivityLogs, adminNoAccessTitle/Body); business (bizTitle, bizEditTitle, bizUpdateCta, bizSaved, bizNoBusinessTitle/Body, bizTinChip, bizAddress, bizContactEmail, bizContactPhone, bizCurrency, bizMomoCode, bizMomoName, bizDayEndsAt, bizCreditCategory, bizNone, field labels/placeholders x7, the 7 validation messages, bizOperationCurrency, bizUseHour, bizLogoA11y, logo source rows); employees (empTitle, empSearch, empRolePermissions, empCount plural, empActive/Inactive/Locked, empNoResults, empNoneInPeriod, empClearSearchPeriod, sheet labels First name/Last name/Phone number/Role/Roles/Status, Edit, Manage business access, Lock account, Unlock account, Delete employee, form titles/CTAs, 'Pick at least one role.', phone errors, toasts x5, lock/unlock/delete titles + bodies, Has access / Will get access / Tap to give access, Save changes); roles (rolesTitle, rolesCount plural, newRole/updateRole, Role name, Description, required errors, Edit role, Change permissions, Delete role, can open / can’t open, toasts); permissions (Menu structure, All of {name}, Roles, '{n} permissions' plural, Assign role, Assign role to {resource}, Pick a role, Assign {role}, All roles have been assigned., scope names in words + descriptions x6, toasts x3); activity (activityLogsTitle, activitySearch, activityFilterTitle, activityOperationAny, activityLogsEmptyBody, activityClearSearchFilters).",
+   "implements": "Boards' copy; Specs 'every message has its text'.",
+   "usedBy": "All M7 screens."
+  }
+ ],
+ "promote": [
+  {
+   "from": "lib/core/widgets/record_activity/record_activity_screen.dart `_RecordActivityScreenState._body`",
+   "to": "lib/core/widgets/record_activity/activity_log_slivers.dart `ActivityLogSlivers({required PagedState<ActivityLog, Object?> state, required VoidCallback onRetry, onLoadMore, onRetryMore, required Widget empty})`",
+   "why": "The global Activity logs list must render the same error / skeleton / notice / rows / end footer; only the empty card and the header differ. Keeps one ActivityRow and one details sheet (M4 owner answer 4)."
+  },
+  {
+   "from": "lib/features/auth/data/onboarding_requests.dart `CurrenciesRequest` + auth_models.dart `CurrencyOption`",
+   "to": "lib/core/lookups/lookup_requests.dart + `currenciesProvider` in lookups.dart (autoDispose, not keyed by business: currencies are global)",
+   "why": "Setup and the business form both need GET /core/lookup/currency; features must not import each other."
+  },
+  {
+   "from": "lib/features/auth/data/onboarding_repository.dart `uploadLogo` (mime by extension) and attachments.dart's per-file upload",
+   "to": "lib/core/api/storage_requests.dart `Future<String> uploadPickedFile(ApiClient api, XFile file, {CancelToken?, ProgressCallback?})`",
+   "why": "The business form uploads the logo on Save (Specs) with the same multipart rules; Setup and attachments already do it twice."
+  },
+  {
+   "from": "lib/core/widgets/date_picker/date_wheels.dart private `_WheelFrame` / `_WheelColumn`",
+   "to": "stay private; add a public HourWheel in the same file",
+   "why": "The day-end wheel is the same wheel (band, snap, haptic, cell look); exposing the column would invite forks."
+  },
+  {
+   "from": "lib/features/clients/presentation/clients_screen.dart inline count Text (clientsCount)",
+   "to": "lib/core/widgets/paged_list.dart `ListCountFooter`",
+   "why": "Employees ('6 employees') and Roles ('5 roles') draw the same footer; optional, small."
+  }
+ ],
+ "dependencies": [
+  "No new packages. image_picker ^1.2.4 and file_picker 13.3.3 are already direct dependencies (logo: pickImage for Camera/Photos, FilePicker with FileType.image for Files). Image.network is already used (stock_row.dart, setup_list_step.dart) for remote logos; no cached_network_image (online only, nothing cached for display).",
+  "No build_runner changes unless a provider uses @riverpod codegen (showAdminTab and appRouter already do); run `dart run build_runner build --delete-conflicting-outputs` if the router's annotated providers change, and `flutter gen-l10n` after the ARBs."
+ ],
+ "rules": [
+  "Latest decision wins: Admin is its own TAB ROOT (shield_person, label 'Admin', title 'Administration', Umo mark, centred title); hub rows in the portal menu's order Business profile, Employees, Permissions, Activity logs; Roles opens only from the Employees list's 'Role permissions' row; only two quick actions, New employee (+ badge) and Edit business, centred; no Add business; Settings has no Administration row (already true in code).",
+  "Portal parity (owner's M4 answers, api-only memory): show only what the portal shows. No activity user filter (the backend ignores userId); business access is ADD-only with assigned businesses shown as fixed 'Has access' rows; role details are VIEW ONLY; no Resources tab, no scope create/remove (Canvas 8).",
+  "There is NO tri-state permissions tree in M7: Canvas 7 draws role details as check/cross rows with scope chips (read-only) and edits permissions per menu item with one switch per scope. The portal's components/ui/tree.tsx tri-state tree is imported by nothing. adm.css's .ck.mix is unused by Canvas 7 (Canvas 6 ChargeForm uses it). Do not build a tri-state tree for M7.",
+  "Tab bar: drill-downs keep it with Admin selected (Business profile, Employees, Role permissions, Role details, Permissions, resource, subject, Activity logs). Only the full-screen forms cover it: Update business profile, New employee, Update employee. Role form, Assign role, Manage business access, Day ends at, Period and Filter are sheets.",
+  "Fields are Canvas 0/4's SOLID floating-label .fld (BigInputField style: FieldStyle.solid), as the supplier and category sheets; never the onboarding glass field.",
+  "Gates fail closed and hide, never dim: READ per page alias, CREATE (new employee, new role), UPDATE (edit business, edit employee, manage access, edit role), DELETE, LOCK_AND_UNLOCK_ACCOUNTS (lock/unlock), ADD_PERMISSION (assign role, as the portal). The backend checks none of these, so hiding + adminRedirect are the protection.",
+  "One passcode sheet per destructive action (lock, unlock, delete employee, delete role); never a sheet on a sheet (runSheetFlow: details -> passcode -> back to details for lock/unlock, closed for delete).",
+  "Every business-scoped sheet or form closes on a business switch (showWhileSameBusiness / FullScreenFormScaffold); lists reload for the new business; Activity logs reloads instead of popping (unlike the per-record screen).",
+  "Names are never truncated (employee names, role names, business names wrap); money is not shown in M7.",
+  "Counts come from the list's own totalElements ('6 employees') or the unpaged list length ('5 roles'); no extra figures.",
+  "After a business profile save: recheckConfig() and refresh the business day (cutoffTime moves the day end), then show the new values. After any employee change: invalidate sellersProvider. After any role change: invalidate the roles provider used by the role list AND the employee form (the portal's list does not refresh; the app's does, per Specs).",
+  "Request names must not clash with features/auth: the admin unlock is UnlockEmployeeAccountRequest (PATCH /auth/user/unlock-account/{id}); auth's UnlockAccountRequest is the OTP self-unlock."
+ ],
+ "openQuestions": [
+  "Tri-state permissions tree: the task list asked for one, but neither Canvas 7 nor the portal's live pages have it (role details are read-only; permissions are per-scope switches). Confirm M7 builds none (this file assumes none).",
+  "Permissions gating: Specs say 'UPDATE for … switching scopes'; the portal puts Assign behind ADD_PERMISSION, leaves the scope checkboxes ungated (anyone who can open the page), and uses REMOVE_PERMISSION only for deleting a scope (staff). Gate the switches with UPDATE (Specs), ADD_PERMISSION/REMOVE_PERMISSION, or nothing (portal parity)?",
+  "Business profile alias: the portal page and path-translations use /administration/business-profile; Specs 'Who sees what' says /administration/business. This file uses /administration/business-profile; check the MENU tree's alias in the contract.",
+  "showAdminTab matches any readable /administration* alias, including staff-only ones; narrow it to the four hub aliases?",
+  "Period presets: Canvas 7 lists All time first; Canvas 0's list board (PeriodPreset.lists) puts it last. Add PeriodPreset.allFirst for Canvas 7 (and Canvas 6), or keep one order app-wide?",
+  "Activity filter sheet: follow the board (plain 'Apply filters', no recount, no Clear all) rather than the M3 'Show N' filter sheet? Assumed yes (portal parity).",
+  "Checkbox ring: M4's UmoCheckbox uses a 2 pt #71717A ring; Canvas 7's .ck is 1.5 pt #A1A1AA. Keep M4's (contrast) for the business access cards?",
+  "Hour wheel CTA: the board keeps 'Use HH:00' visible from the start, unlike the date picker whose button appears after a change. Assumed always visible, as the board.",
+  "Logo display: the sample business has no logo, so the boards only show the initial. Show the uploaded logo image in the 64/96 pt tiles when the business has one (portal shows it)? Assumed yes."
+ ]
+}

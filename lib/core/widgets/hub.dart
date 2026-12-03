@@ -79,7 +79,7 @@ class HubList extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               const Divider(height: 1, thickness: 1, color: UmoColors.hairline),
-            _HubRow(item: items[i]),
+            HubRow(item: items[i]),
           ],
         ],
       ),
@@ -87,8 +87,10 @@ class HubList extends StatelessWidget {
   }
 }
 
-class _HubRow extends StatelessWidget {
-  const _HubRow({required this.item});
+/// One [HubList] row; also used alone inside another card (Client loans'
+/// "Charged loans" row under its total).
+class HubRow extends StatelessWidget {
+  const HubRow({super.key, required this.item});
 
   final HubItem item;
 

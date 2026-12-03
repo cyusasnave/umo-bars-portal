@@ -1,0 +1,851 @@
+{
+ "meta": {
+  "milestone": "M5 Finance (Canvas 5 'Umo Bars Portal · 5 Finance', approved 29/11; Finance hub made a flat list later on 29/11; journal vouchers removed 29/11; Balances tab removed 29/11; Recorded by/on removed 29/11)",
+  "scope": "The FINANCE HUB (tab root: four create quick actions with + badges and one flat menu card), the three VOUCHER LISTS (payment = Payments made, receipt = Payments received, contra = Money transfers: frame, period, search, filters per kind, applied chips, export, row anatomy, count, loading / empty / no results / offline / error) and the VOUCHER DETAILS for each kind (amount card, Details, Particulars, Attachments, Slip, Edit, the ⋯ More actions sheet with Activity and Delete, Delete with the passcode and its consequence line). The voucher form (new and edit, pickers, balances before → after) and Financial accounts are specified elsewhere; this file only says how the hub, lists and details open them.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt, tab bar 84 pt. Canvas 5 sample business date is SUN 29/11/2026 (Canvas 4's was Sat 28/11), business 'Kigali Heights Lounge', currency RWF. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas5/project/Main.dc.html: the Finance hub. renderVals R[] = [href, icon, title] for four rows; quick actions are static <a class=qa> with .qplus badges.",
+   "design/umo-canvas5/project/Vouchers.dc.html: ONE prototype for all three kinds. Props kind made|received|transfer (default received), variant live|filtered|noResults|empty|loading, openSheet none|period|filter|pickList|export|actions|slip|passcode, screen none|detail, item (row id). The details are a pushed region INSIDE this board (class a-push, z 4), not a separate board. openSheet actions|slip|passcode also opens the details (detail = screen==='detail' || sheet in [actions, slip, passcode]).",
+   "dc-import wrapper boards of Vouchers: ListMade {kind: made}, ListTransfers {kind: transfer}, ListFilter {kind: made, openSheet: filter} (draft preset {account: Cash}), ListFilterLedger {kind: made, openSheet: pickList}, ListPeriod {kind: transfer, openSheet: period}, ListExport {kind: received, variant: filtered (applied {account: Mobile Money}), openSheet: export}, ListNoResults {kind: received, variant: noResults (q 'generator')}, ListEmpty {kind: transfer, variant: empty}, ListLoading {kind: made, variant: loading}, DetMade {kind: made, screen: detail, item: p26}, DetReceived {kind: received, screen: detail, item: r41}, DetTransfer {kind: transfer, screen: detail, item: c9}, DetActions {kind: made, openSheet: actions, item: p26}, DetSlip {kind: received, openSheet: slip, item: r40}, DetDelete {kind: received, openSheet: passcode, item: r41} (pc preset '25', two dots filled).",
+   "design/umo-canvas5/project/fin.css (= Canvas 4 inv.css + .pick/.hfld/.flowdot; last rule wins) and Specs.dc.html (sections 'The Finance tab', 'Voucher lists', 'Voucher details', 'Who sees what', 'Portal behaviours not copied', 'Open questions'). canvas.json titles: Main 'Finance · home', Vouchers 'Payments received · list and details', DetMade 'Payment made · particulars', DetReceived 'Payment received · credit sale', DetTransfer 'Money transfer · details', DetActions 'More actions', DetSlip 'Slip · share or print', DetDelete 'Delete · passcode', ListFilter 'Filter sheet', ListFilterLedger 'Filter · pick a ledger', ListPeriod 'Period', ListExport 'Export', ListNoResults 'No results', ListEmpty 'Nothing yet', ListLoading 'Loading'.",
+   "design/umo-live/project/finance/{Main,Vouchers,ListMade,ListTransfers,…}.dc.html (Live copies, 29/11), umo-live/project/home/Main.dc.html (Home quick action 'New payment made' → /finance/NewMade.dc.html) and the five tab bars linking /finance/Main.dc.html.",
+   "design/umo-canvas9/project/Spec.dc.html (Push to a detail, Large title, Open a sheet, First load, Pull to refresh, Row leaves a list, Passcode confirm, Toast, Search results, Switching tabs).",
+   "design/umo-canvas0/project/Coverage.dc.html (5 · Finance: /finance/payments-received(+new, edit/[id]), /finance/payments-made(+…), /finance/money-transfers(+…), /finance/financial-accounts; journal routes left out).",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 5 paragraph; 'Navigation change 29/11'; 'Later on 29/11: The Finance hub is a flat list too'), umo-bars-portal-api-only.md (show only what the portal SHOWS), money-full-amounts.md; design/m4/DESIGN.md (settled hub, drill-down, export, passcode and preview patterns).",
+   "umo-pos-bars-portal origin/main e6a6044 (no finance change since a583312; the only later commit 52b4e4e touches FormField/stock adjustments/dashboard): app/(dashboard)/finance/{payments-made,payments-received,money-transfers}/page.tsx, components/details/transactionDetailsFields.tsx, components/table/{data-table.tsx,elements/toggle-day-book.tsx,elements/data-table-toolbar.tsx}, lib/business-day.ts (daybookRange), utils/listFilters.ts (mapLedgerNameOptions, mapAccountLedgerNameOptions), lib/permissions/path-translations.ts, app/dictionaries/en.json.",
+   "umo-pos-service origin/main a31d158: voucher/VoucherController.java (GET /payment|/receipt|/contra, GET /{id}, PUT /{id}/{type}, DELETE /{id}), VoucherService (getVouchersByType, convertToVoucherResponse, getVoucherResponse, delete, requireNoLoanChargeInForce, payCreditSale/recordCreditSalePayment, recordOtherIncome, getPartyNameFromRequest, getLedgerFromRequest/getAccountFromRequest, getTransactionType, generateDocuments), VoucherRepository.findAllByBusinessIdsNonDeleted, dto/VoucherResponse, attachment/dto/VoucherAttachmentResponse {id, url}, payment_particular/dto/VoucherPaymentParticularResponse {id, name, amount, description}, ledger/LedgerController (/list, /accounts) + LedgerService.",
+   "umo-bars-portal feature/finance = main d629f22 (M4 merged): core/router/app_router.dart (Routes.finance, Routes.paymentMadeNew '/finance/payments-made/new' placeholder, PlaceholderTabRoot for the Finance branch), features/home (HomeGates.paymentMade, Home quick action 'Payment made'), features/inventory/hub/inventory_hub_screen.dart (the hub pattern to copy), features/inventory/purchases/{presentation/purchases_screen.dart, purchase_detail_screen.dart, application/purchases_export.dart} (list + details + export pattern to copy), core/widgets/{hub,scaffolds,paged_list,record_row,filter_bar,filter_sheet,search_field,chips,detail_rows,state_views,attachments,picker_sheet,toast,umo_sheet}.dart, core/widgets/{date_picker/period_button.dart, date_picker/date_picker_sheet.dart, passcode/passcode_sheet.dart, pdf_preview/pdf_preview_sheet.dart, record_activity/record_activity_screen.dart}, core/export/*, core/utils/period.dart (PeriodPreset.purchases), core/permissions/{gates,menu_resource,permissions_providers}.dart."
+  ],
+  "howToRead": [
+   "Same keys and depth as design/m4/canvas-*.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, dataBindings, interactions, states, motion, accessibility), conflictsResolved, reuse, motionSummary, openQuestions.",
+   "Kinds: the board's kind names map to the API's voucher types and the portal routes as made = PAYMENT = /core/voucher/payment = /finance/payments-made; received = RECEIPT = /core/voucher/receipt = /finance/payments-received; transfer = CONTRA = /core/voucher/contra = /finance/money-transfers. Build ONE list screen, ONE details screen, parameterised by a VoucherKind enum.",
+   "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar. Where a board value is overridden by a later CSS rule, the LAST rule is given.",
+   "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead."
+  ],
+  "render": "Board PNG rendering with headless Chrome is broken on this Mac. Everything here was read from the markup, fin.css and renderVals. The seed rows quoted per screen are computed from Vouchers.dc.html data() with its own title/meta/subOf rules and the default period This month (all seed days fall in November)."
+ },
+ "obsolete": [
+  {
+   "item": "Vouchers board draws NO tab bar: list scroll bottom padding 48, details bar padding 12 16 34, toast at bottom 34 (.toast, not .toast.tab).",
+   "reason": "Superseded by the 29/11 navigation decision, Canvas 9 'Push to a detail … The tab bar stays' and M3/M4 owner decision 'drill-downs keep the tab bar'. Lists and details keep the tab bar with Finance selected: list bottom room 124, details bar padding 12 16 12 above the tab bar, toasts at 104 (.toast.tab). Only the voucher forms (full screen) cover it."
+  },
+  {
+   "item": "The slip drawn in HTML on DetSlip (.slip card: 'Kigali Heights Lounge', '{slip title}', no + date, two rows, particulars only when more than one, Amount, description).",
+   "reason": "A stand-in. Specs 'Voucher details › Slip': the slip is the SERVER's PDF (`preview`): Payment receipt, Receipt or Internal transfer slip, with Share and Print, never redrawn or translated (printed slips stay English). Use showPdfPreviewSheet; when preview is missing it shows the 'slip isn't ready' empty title."
+  },
+  {
+   "item": "Board's own passcode sheet (76 pt keys, 14 pt dots, 'Forgot passcode?' toast 'Opens Forgot passcode.').",
+   "reason": "Stand-in for the shared PasscodeSheet (Canvas 0 SheetPasscode / M2). Use showPasscodeSheet + verifyPasscodeThen; keep the board's title and consequence subtitle; 'Wrong passcode. Please try again.' (existing passcodeWrong). Forgot passcode? follows the shared sheet (Live links /auth/Unlock)."
+  },
+  {
+   "item": "⋯ Activity action: toast 'Opens who changed {no} and when.' and attachment View: toast 'Opens {file}.'; Share/Print toasts; Export toast 'Opens the share sheet with the {fmt} file.'",
+   "reason": "Prototype stand-ins. M4 built RecordActivityScreen (core/widgets/record_activity, table 'voucher' already used by purchases), openAttachment (core/widgets/attachments.dart), the PDF preview sheet's Share/Print and the export kit (core/export). Use them."
+  },
+  {
+   "item": "Attachment row second line '{size}' ('96 KB', '318 KB', '402 KB').",
+   "reason": "VoucherAttachmentResponse is only {id, url}: the API has no file name or size. Show the URL's last path segment as the name and no size line (AttachmentItem.existing, as purchase details do)."
+  },
+  {
+   "item": "Specs header 'Built from the portal's latest main (a583312)'.",
+   "reason": "Checked again against portal origin/main e6a6044: no finance page, details field, daybook or data-table change since a583312. Nothing to update."
+  },
+  {
+   "item": "Decisions 29/11 Canvas 5 paragraph: 'quick actions …; Payments: made, received, transfers; Accounts: financial accounts' (two menu groups).",
+   "reason": "Superseded 'Later on 29/11': ONE flat list with no group titles (Payments made, Payments received, Money transfers, Financial accounts). The board already draws it flat."
+  },
+  {
+   "item": "Journal vouchers (/transaction/journal routes, GET /core/voucher/journal, JournalEntrySlip).",
+   "reason": "Removed 29/11 (not in the portal's menu, user's call). No hub row, no kind, no route."
+  },
+  {
+   "item": "Recorded by / Recorded on rows (creator, createdOn) in details.",
+   "reason": "Removed 29/11 (API-only, the portal doesn't show them). VoucherResponse still returns creator/createdOn: don't show them."
+  },
+  {
+   "item": "Main.dc.html (module board) plain <button> tab bar; quick action 'New account' href 'AccNew.dc.html'.",
+   "reason": "Stand-ins; the Live app links the tab bar to the five module roots. AccNew is the Accounts board with the New account sheet open (see Hub interactions)."
+  },
+  {
+   "item": "The prototype's filter match (exact ledger/account equality) and its 'Show N' count that ignores the search.",
+   "reason": "The server matches ledger and account with LIKE %name% (contains, case-insensitive), as Specs says ('a filter for Cash also returns Petty Cash'); the app's Show N is a size=1 request with the draft filters + period + current search (conflictsResolved 'Show N includes search')."
+  }
+ ],
+ "liveVsCanvas": {
+  "summary": "design/umo-live/project/finance/Vouchers.dc.html differs from the module board in ONE place (Forgot passcode? is an <a href='/auth/Unlock.dc.html'> instead of a toast button); Main.dc.html differs only in the tab bar (links) and the Umo mark blob id; fin.css is identical. The Live app holds Main, Vouchers, ListMade, ListTransfers, NewMade, NewTransfer, VoucherForm, Edit*, Accounts, AccNew but NONE of the state boards (ListFilter…ListLoading, Det*). The Live app is later; its links are the navigation to build.",
+  "differences": [
+   {
+    "where": "Hub tab bar",
+    "canvas": "plain <button>s, Finance current",
+    "live": "<a> links to /home, /inventory, /finance, /admin, /reports Main boards; Finance has aria-current=page"
+   },
+   {
+    "where": "Umo mark",
+    "canvas": "/_blob/82f63ffd961143f196a4e72f9678d823",
+    "live": "/_blob/90ee62440101000e1fa23a90b5a6629e (remapped copy of the same mark)"
+   },
+   {
+    "where": "Delete passcode sheet › Forgot passcode?",
+    "canvas": "button → toast 'Opens Forgot passcode.'",
+    "live": "link → /auth/Unlock.dc.html (the shared PasscodeSheet's onForgot)"
+   },
+   {
+    "where": "Entry points into Finance (other Live boards)",
+    "canvas": "-",
+    "live": "home, inventory, orders, admin and reports tab bars link /finance/Main.dc.html; Home quick action 'Payment made' links /finance/NewMade.dc.html directly (already built in M2 as Routes.paymentMadeNew, a placeholder until M5)."
+   },
+   {
+    "where": "Back from a list",
+    "canvas": "pushbar back href 'Main.dc.html' (the Finance hub), aria 'Back to Finance'",
+    "live": "same"
+   },
+   {
+    "where": "Edit / New from a list or details",
+    "canvas": "newHref NewMade | VoucherForm | NewTransfer; editHref EditMade | EditReceived | EditTransfer (form boards whose back links the list)",
+    "live": "same. Inferred: in the app the full-screen form pops back to whatever opened it (hub, list or details), as in M4."
+   }
+  ]
+ },
+ "portalVsCanvas": [
+  {
+   "topic": "Hub",
+   "canvas": "Quick actions Payment made, Payment received, Money transfer, New account (+ badges) and one flat card: Payments made, Payments received, Money transfers, Financial accounts.",
+   "portal": "Sidebar Finance menu in that order (from /access/resource/type/MENU); each list page has its own add button: New Payment, New Payment (received), New Transfer, New Account.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "List period",
+   "canvas": "Period button (default This month) → sheet with Today, Yesterday, This week, This month, All + custom range on the reusable picker.",
+   "portal": "ToggleDayBook buttons Today, Yesterday, This week, This month, All (DEFAULT 'all' — daybookTime starts as 'all') + a 'Start and end date' range filter that overrides them. Sent as startDate/endDate (voucher date) from daybookRange on the business date.",
+   "proposal": "Canvas tiles and range (same params). Default This month per Specs and renderVals; the portal opens on All (openQuestions 1)."
+  },
+  {
+   "topic": "List columns vs row",
+   "canvas": "Line 1 who + amount; line 2 no · date · payment mode (transfers: no · date); line 3 particulars (made) or narration (others).",
+   "portal": "Columns No, Date, Payment for|Payment from|From account, Payment mode|To account, Amount, Actions (Preview, View, Edit [update], Delete [delete]), Activity logs column (table voucher).",
+   "proposal": "Canvas: everything the portal's columns show is in the row; actions move to the details."
+  },
+  {
+   "topic": "Filters",
+   "canvas": "Made: Payment mode (chips) + Payment for (searchable list). Received: Payment mode + Payment from. Transfers: From account + To account (both chips).",
+   "portal": "Made/received: select 'payment for'/'payment from' (ledger names from /core/ledger/list) and 'payment mode' (account options from /core/ledger/accounts, labelled 'CODE - Name', value = name). Transfers: 'from account' (accessor ledger) and 'to account' (accessor account), both from /core/ledger/accounts. Plus the date range.",
+   "proposal": "Canvas (names only, no code prefix; same `ledger` / `account` params carrying the NAME)."
+  },
+  {
+   "topic": "Details",
+   "canvas": "No as title, date · who, Amount hero, (transfer) From → To line, Credit sale payment chip, Details (Date, the two accounts with the portal's labels, Party name when it differs, Description), Particulars with Total (made), Attachments, Slip + Edit, ⋯ Activity + Delete.",
+   "portal": "Modal 'Payment Made Details' etc.: No, Date, Party name, Payment for|from / From account, Payment mode / To account, Total amount, Currency, Attachments (chips), Description ('N/A' when empty); Particulars table Name, Amount, Description ('—') for PAYMENT.",
+   "proposal": "Canvas. Party name only when it differs from the ledger (the server sets partyName = the ledger name for payments and plain receipts, 'From -> To' for contra). Currency is the 'RWF' in the hero. Empty description reads 'None' (board) for the portal's 'N/A'."
+  },
+  {
+   "topic": "Slip",
+   "canvas": "Slip button on the details bar → grey sheet with the slip, Share and Print.",
+   "portal": "Row 'preview' button → FileViewer of `preview` (the server PDF).",
+   "proposal": "Server PDF in the shared PDF preview sheet (Share + Print)."
+  },
+  {
+   "topic": "Delete",
+   "canvas": "⋯ › Delete payment|transfer → passcode sheet 'Delete PV-26?' with a consequence line; toast 'Transaction deleted successfully.' / 'Money transfer deleted successfully.'",
+   "portal": "Row trash (permission delete) → shared passcode modal → DELETE /core/voucher/{id}; toast 'Transaction deleted successfully' / 'Money transfer deleted successfully'; server error message as an error toast.",
+   "proposal": "Canvas; the server's refusal shows under the dots."
+  },
+  {
+   "topic": "Paging",
+   "canvas": "Infinite scroll, count line at the end ('5 payments').",
+   "portal": "Pages of 10 with controls.",
+   "proposal": "Infinite scroll, 20 a page (M3/M4 convention); count from pagination.totalElements."
+  },
+  {
+   "topic": "Export",
+   "canvas": "ios_share icon right of the period; sheet with PDF / Excel / CSV; hidden when the list is empty.",
+   "portal": "Export dropdown (CSV, Excel, PDF) shown only when the table isn't empty (data-table-toolbar: enableExport && !isEmpty).",
+   "proposal": "Canvas, built on the device with the M4 export kit, behind EXPORT."
+  }
+ ],
+ "dataContract": {
+  "list": {
+   "call": "GET /core/voucher/{payment|receipt|contra}?page={n}&size=20[&search][&startDate&endDate][&ledger][&account] → {data: VoucherResponse[], message, pagination{pageNumber 1-based, pageSize, totalPages, totalElements, last…}}. page and size default to 1 and 10 server-side; always send both.",
+   "sort": "createdOn DESC (PaginationUtils.createPageRequest default): newest SAVED first, not newest voucher date; a back-dated voucher saved today is on top. No sort parameter. No day grouping on the board.",
+   "dates": "startDate / endDate are ISO dates (yyyy-MM-dd), inclusive, on v.voucherDate. Today [T,T]; Yesterday [T−1,T−1]; This week Sunday–Saturday around T (portal startOfWeek/endOfWeek; board span '29/11 – 5/12' for T = Sun 29/11); This month first–last day of T's month; All: no dates; custom: the picked range. T = the business date (businessDateProvider), never the phone's date.",
+   "search": "Contains, case-insensitive, on voucher no., description (narration), partyName, status name, ledger name or code, account name or code. Trim, leave out when empty, URL-encode (the portal doesn't), 300 ms debounce.",
+   "ledger": "LIKE %name% (contains, case-insensitive) on v.ledger.ledgerName. Made: Payment for; received: Payment from; transfer: FROM account (contra ledger = creditAccountId).",
+   "account": "LIKE %name% on v.account.ledgerName. Made/received: Payment mode; transfer: TO account (contra account = debitAccountId).",
+   "filterOptions": "Payment mode, From account and To account chips: GET /core/ledger/accounts (ledgers whose group is ACCOUNT_GROUP, not the inventory group; each with `balance` — not shown in filters) → ledgerName. Payment for / Payment from list: GET /core/ledger/list (NOT_ACCOUNT_GROUP ledgers) → ledgerName, sorted by name (Inferred; the board's list is alphabetical). Share these lookups with the voucher form (one provider each). Send the NAME, as the portal does.",
+   "creditSaleLedger": "Credit-sale receipts use the credit sale's ACCOUNT as ledger (a Sundry Debtors ledger, the board's 'Credit Sales'). If that group is BOTH-type it is in neither lookup, so it can't be picked as a Payment from filter (portal parity); search still finds it."
+  },
+  "counts": {
+   "listCount": "The '{n} payments' line under the card = pagination.totalElements of the current query (page 1).",
+   "filterShow": "'Show N payments' in the filter sheet: one CountRequest('/core/voucher/{type}', size=1) with the DRAFT filters + current period + current search; 0 → 'Nothing matches' disabled. Refreshed as the draft changes; stale answers dropped (cancel tokens).",
+   "firstUse": "Inferred: when page 1 of a filtered/periodic query is empty, one CountRequest with NO params tells 'No … yet' (total 0, first-use card with Add) from 'Nothing in this period' / 'No results' (as M4 owner decision 9 does for Pending). With period All and no search/filters, the empty page itself is the first-use answer (no extra call)."
+  },
+  "voucherResponse": {
+   "fields": "id, no ('PV-26' / 'RV-41' / 'CV-9'), date (yyyy-MM-dd voucher date), partyName, ledger (name), account (name), amount, currency (code), type PAYMENT|RECEIPT|CONTRA, preview (server PDF URL), description, attachments[{id, url}], particulars[{id, name, amount, description}] (PAYMENT only). Also returned and NOT shown: business, creator, createdOn, status (null for these types), unpaidAmount, discount, items, payments, tabName, tip*, payerName.",
+   "noIds": "The response carries ledger and account NAMES only, no ledgerId/accountId. The edit form must resolve ids from the lookups (form spec); details need no ids.",
+   "partyName": "Server-set: PAYMENT = the ledger's name; RECEIPT = the CLIENT's name when the receipt has a client (credit-sale payments), the category name for other income (POS 'other income'), else the ledger's name; CONTRA = '{From} -> {To}'.",
+   "contra": "ledger = From account (credit side), account = To account (debit side).",
+   "list vs detail": "List rows come with attachments and particulars (convertToVoucherResponse batches them), so a row seeds the details completely."
+  },
+  "detail": {
+   "call": "GET /core/voucher/{id} → VoucherResponse (getVoucherResponse: attachments + particulars). Used on a cold open (deep link, no seed) and quietly after returning from Edit. 404 when deleted; 403/404 when not in the active business. Inferred: a response whose `type` isn't the route's kind is shown as 'not found' (never draw a receipt on the Payments made screen)."
+  },
+  "slip": {
+   "call": "VoucherResponse.preview: the server's PDF generated synchronously on create and update (generatePaymentReceipt 'Payment receipt', generateReceipt 'Receipt', generateInternalTransferSlip 'Internal transfer slip'). Null/empty → the sheet shows the not-ready title and no buttons.",
+   "file": "Share file title '{SlipName}-{no}': 'Payment-receipt-PV-26', 'Receipt-RV-40', 'Internal-transfer-slip-CV-9' (Inferred, as 'Purchase-{no}' in M4). Paper width: measure the first page (no pageWidthMm)."
+  },
+  "delete": {
+   "call": "Passcode: POST /auth/passcode/verify/{userId} (shared sheet), then DELETE /core/voucher/{id} → {message}. Sent once, never retried automatically.",
+   "effects": "Removes the voucher's ledger transactions (balances move back). A credit-sale receipt's deletion does NOT touch the credit sale's unpaid amount or status (delete only cascades FROM a credit sale TO its receipts). Server refusals: 409 'Voucher {no} belongs to a loan charged to an employee. Revert the charge first.' (requireNoLoanChargeInForce) and any other ApiException message — shown under the dots (PasscodeCheck.failed).",
+   "after": "Pop the details, remove the row from the list (Row leaves a list), re-read the count, toast. Inferred: bump one `financeChanged` signal so the other voucher lists and the accounts' balances re-read (as M4's inventoryChanged)."
+  },
+  "activity": {
+   "call": "GET /audit/activity-log/table/voucher/record/{id} — RecordActivityScreen(table: 'voucher', id, title: no), pushed in the Finance branch (portal: showActivityLogs + activityLogsTableName 'voucher', VIEW_ACTIVITY_LOGS)."
+  },
+  "gates": {
+   "aliases": "/finance/payments-made, /finance/payments-received, /finance/money-transfers, /finance/financial-accounts (portal path-translations map new and edit/:id onto them).",
+   "rules": "List route + hub row: READ (hub rows from the MENU tree, menuCanReadProvider). New (+ in the list bar, first-use Add, hub quick action): READ + CREATE (allowsCreateProvider). Edit: UPDATE. Delete: DELETE + passcode. Export: EXPORT. Activity: VIEW_ACTIVITY_LOGS. New account quick action: READ + CREATE on /finance/financial-accounts. Missing scope hides the control; nothing is shown disabled (Specs 'Who sees what'). While a gate is null (loading) the control stays hidden (fail closed)."
+  }
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 with .shape1/.shape2 (decorative), Inter; text #09090B, secondary #52525B, tertiary #71717A, quaternary #A1A1AA, hairline #E4E4E7.",
+  "accent": "#2563EB; pressed/selected text #1D4ED8; selected fill #EFF6FF with inset 1.5 pt #2563EB.",
+  "card": ".card white radius 20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07) = UmoCard.",
+  "pushbar": ".pushbar top 54, h 56, padding 0 8, space-between, z 3, no background. Back .navback (48 hit, chevron_left 30 wght 500, margin-left 6) = UmoBackButton; right .tbtn (48 hit, 44 white circle, glyph 22) = UmoCircleButton.compact.",
+  "edgeMask": ".scroll.edge mask: transparent to 40 pt, solid from 112 pt (content fades under the bar) = PushedScaffold.slivers.",
+  "bigtitle": "34/41 700, −0.022em, padding 0 4.",
+  "chip (.chip)": "h 22 radius 11, padding 0 8, 12/22 600; voucher chip neutral #F4F4F5 / #3F3F46.",
+  "buttons": ".btn h 56 radius 16 17 600, icon 22; .pri #2563EB/white; .sec white/#1D4ED8 inset 1 #E4E4E7; .off #E4E4E7/#52525B. .tlink h 44 15/20 600 #2563EB. .dlink h 48 17 500 #B91C1C with delete 22.",
+  "sheetShell": ".sheet white (grey #EEF1F9 for actions and slip), radius 28 28 0 0, max-height 100% − 64, shadow 0 −8 32 rgba(9,9,11,.10); .grab 20; .shead min 52 padding 0 8 0 20, .stitle 20/25 600; .xbtn 48 with close 20; .sbody padding 4 16 8, gap 20; .sfoot padding 12 16 34; scrim rgba(9,9,11,.4) = UmoSheet.",
+  "toast": ".toast.tab bottom 104 (above the tab bar), left/right 16, min 52, radius 16, #09090B, check_circle FILL 22 #4ADE80, 15/20 500 = showUmoToast.",
+  "tabBar": "Full width 84 incl. home indicator, white 92% + light blur, hairline top; Finance (account_balance_wallet FILL, #2563EB, label 600) current on hub, lists and details.",
+  "money": "'RWF 1,284,500' always in full (en-US grouping, no decimals); negatives '−RWF …' (not used here). Use the voucher's currency, falling back to the business currency (Inferred)."
+ },
+ "screens": [
+  {
+   "name": "Finance hub (tab root)",
+   "boards": "Main.dc.html; Live finance/Main.dc.html",
+   "purpose": "The Finance tab root. NAVIGATION ONLY (Specs 'Navigation only'): four create shortcuts and one flat menu card. It fetches nothing: no figures, no period, no counts, no balances, no loading/offline/error state.",
+   "layout": [
+    "Route: Routes.finance '/finance' (branch 2 of the business StatefulShellRoute). Replaces PlaceholderTabRoot(title: tabFinance) in app_router.dart.",
+    "TabRootScaffold (children form): content starts y 132 (status 54 + bar 56 + 22), gutters 16, bottom room 124 (84 tab bar + 40). #EEF1F9 + shapes.",
+    "Top bar (UmoTopBar, top 54, h 56, padding 0 16, grid 104 | 1fr | 104): left the Umo mark 40 pt tall (decorative, alt 'Umo'); centre h1 'Finance' 19/24 600, −0.01em; right empty.",
+    "Top fade: after > 24 pt of scroll, the 132 pt #EEF1F9 fade (82% solid) fades in (TabRootScaffold). The content is shorter than the screen, so it only shows at large text.",
+    "Quick actions (nav 'Quick actions'): y 132, grid of 4 equal columns, gap 4 (QuickActionsRow). Each: 68 pt white circle, shadow 0 6px 14px rgba(16,24,40,.13), glyph 28 #2563EB outline; blue + badge (.qplus) at right −3 / bottom −3: 24 pt #2563EB disc, white 'add' 18 wght 600, 2.5 pt #EEF1F9 ring; under it (gap 8) two centred lines 16/21 500 #09090B and 15/20 400 #2563EB. Block y 132–249.",
+    "Order: Payment made (call_made) · Payment received (call_received) · Money transfer (sync_alt) · New account (account_balance). ALL FOUR carry the + badge.",
+    "Menu card (nav 'Finance'): margin-top 32 → y 281; one UmoCard, no section title, no groups. Rows (.row with inline min-height 56): padding 10 10 10 16, gap 12; tile 36 x 36 radius 10 #F4F4F5 with a 20 pt #3F3F46 glyph; title 17/22 500 #09090B (flex 1); chevron_right 20 #A1A1AA. 1 pt #E4E4E7 line above every row but the first. No notes on any row. 4 rows → y 281–505. = HubList/HubItem.",
+    "Row order and icons (renderVals R, the portal menu's order): 1 Payments made (call_made) · 2 Payments received (call_received) · 3 Money transfers (sync_alt) · 4 Financial accounts (account_balance).",
+    "Without any quick action (no CREATE anywhere): the menu card starts at y 132 (no 32 pt gap) (Inferred, as M4)."
+   ],
+   "colours": [
+    "Quick-action circles white, glyph and second line #2563EB, + badge #2563EB with white glyph and #EEF1F9 ring.",
+    "Menu tiles neutral #F4F4F5 / #3F3F46 (no per-row colours; the board passes the same pair for every row)."
+   ],
+   "icons": [
+    "Quick actions: call_made, call_received, sync_alt, account_balance (28, outline wght 400) + 'add' 18 wght 600 in the badge.",
+    "Rows: call_made, call_received, sync_alt, account_balance (20, outline); chevron_right 20 #A1A1AA.",
+    "Tab bar: home, inventory_2, account_balance_wallet (FILL 1 current), shield_person, bar_chart."
+   ],
+   "copy": [
+    "Finance (title; existing tabFinance)",
+    "Payment / made (existing homeQuickPaymentMadeFirst/Second) · Payment / received · Money / transfer · New / account",
+    "a11y quick actions (board aria-labels): New payment made (existing homeQuickPaymentMadeA11y if it reads so) · New payment received · New money transfer · New financial account",
+    "Payments made · Payments received · Money transfers · Financial accounts",
+    "Inferred, no readable row: StateCard 'No finance access' / 'Ask the business owner to give your role access to payments or accounts.'"
+   ],
+   "dataBindings": [
+    "Nothing is fetched.",
+    "Row gates (READ, hidden without it; order kept), read from the MENU tree (menuCanReadProvider(alias)) so rows never pop in one by one: Payments made /finance/payments-made · Payments received /finance/payments-received · Money transfers /finance/money-transfers · Financial accounts /finance/financial-accounts. Keep routeScopesProvider for the routes' redirects and open a row only once its scopes grant it (InventoryHubScreen._open pattern, with the 'couldn't refresh / offline' toast on failure).",
+    "Quick-action gates (READ + CREATE, allowsCreateProvider, hidden while null): Payment made /finance/payments-made (= HomeGates.paymentMade, make it a FinanceGates alias) · Payment received /finance/payments-received · Money transfer /finance/money-transfers · New account /finance/financial-accounts. Fewer actions centre at the same size (QuickActionsRow).",
+    "Business switch: gates re-answer for the new owner; nothing else to reset."
+   ],
+   "interactions": [
+    "Payments made → push '/finance/payments-made' in the Finance branch (tab bar kept). Payments received → '/finance/payments-received'. Money transfers → '/finance/money-transfers'. Financial accounts → '/finance/financial-accounts' (spec'd elsewhere).",
+    "Payment made → push Routes.paymentMadeNew '/finance/payments-made/new' on the ROOT navigator (full-screen form over the tab bar; already the Home quick action's target). Payment received → '/finance/payments-received/new'. Money transfer → '/finance/money-transfers/new'. Light haptic on press.",
+    "New account → the board links AccNew (Financial accounts with the New account sheet open): push '/finance/financial-accounts?new=1' so Accounts opens its add sheet on arrival; closing the sheet leaves the user on Accounts (back returns to the hub). Inferred alternative in openQuestions 6.",
+    "Tap the Finance tab on the hub: scroll to top (300 ms); on a drill-down: first tap scrolls that screen to top, second pops to the hub (Canvas 9).",
+    "No pull to refresh (nothing to refresh) — Inferred; M4's hub refreshed only Orders' note.",
+    "Route guards (Inferred, as M4): a pushed finance route without READ redirects to /finance; a new/edit route without CREATE/UPDATE redirects to its list."
+   ],
+   "states": [
+    "Only one state: the menu.",
+    "Inferred: if the user can read none of the 4 routes, show the StateCard above instead of an empty card."
+   ],
+   "motion": [
+    "Tab switch into Finance: content fades in 150 ms with a 6 pt rise (old fades out 75 ms); selection haptic; Reduce Motion instant (UmoTabShell).",
+    "Quick action press: circle scale 0.94, 100 ms in / 150 out (fin.css .qa-c 120 ms), light haptic. Row press: fill #F4F4F5, no scale.",
+    "Push to a list 300 ms ease cubic(0.2,0.8,0.2,1), hub moves left 30% and dims; back 250 ms or finger-driven. Full-screen forms rise 350 ms over the tab bar. Reduce Motion: 150 ms cross-fades."
+   ],
+   "accessibility": [
+    "'Finance' is a header; the mark is decorative.",
+    "Each quick action is one button with its aria-label; the + badge is decorative.",
+    "Rows are buttons labelled with their title; tiles and chevrons hidden.",
+    "Largest text: quick actions drop to 2 columns, then 1 (QuickActionsRow); row titles WRAP (the board's .ot ellipsis loses to 'names are never truncated').",
+    "All targets ≥ 48 pt (rows 56, quick actions 68 + labels)."
+   ]
+  },
+  {
+   "name": "Voucher list: route, frame, pushbar, large title, period, export, search",
+   "boards": "Vouchers.dc.html (kind received), ListMade, ListTransfers; Live finance/Vouchers, ListMade, ListTransfers",
+   "purpose": "One screen for the three kinds: what the portal's list shows, newest saved first, with a period, one search field, the portal's two filters per kind, export and a count.",
+   "layout": [
+    "Routes (Finance branch, tab bar kept, Finance selected): '/finance/payments-made', '/finance/payments-received', '/finance/money-transfers' → VoucherListScreen(kind).",
+    "PushedScaffold.slivers with collapsingTitle: scroll padding 114 16 124 16 (board 48 → 124 for the tab bar), sliver gap 14, edge mask.",
+    "Pushbar: back (aria 'Back to Finance') left; right one .tbtn '+' (glyph add 22) aria newAria, shown with CREATE.",
+    "Large title (.bigtitle) at y 114–155: 'Payments made' | 'Payments received' | 'Money transfers'. Collapses into a small centred title in the bar after it scrolls under (150 ms).",
+    "Period row (margin −6 0 −6 0 → y 163–207): PeriodButton placement leading: .periodbtn h 44, 17/22 600 #2563EB, padding 0 8 0 0, then expand_more 20 #71717A; label '{preset} · {span}' ('This month · November', 'Today · Sun 29/11', 'Yesterday · Sat 28/11', 'This week · 29/11 – 5/12'), 'All' alone (no span), custom '1/11 – 29/11' (fmtShort; year added when not the current year). Right-aligned (margin-left auto) the export .ibtn 44 x 44 transparent, ios_share 24 #2563EB, margin-right −10.",
+    "Search row (y 215–259): .search flex 1 h 44 radius 12 white, shadow 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07), padding 0 6 0 12, search glyph 22 #71717A, input 17 #09090B, placeholder #71717A, enterkeyhint search; then 8 pt gap and the filter .gbtn 44 x 44 radius 12 white (same shadow), tune 22 #2563EB, count .badge (20 min, radius 10, #2563EB, 12/20 700 white, 2 pt #EEF1F9 ring) at top −5 / right −5 when filters are applied.",
+    "Applied chips row (only with filters, y 273): .gchip h 40 radius 10 #EFF6FF / #1D4ED8 15/20 600, inset 1 #BFDBFE, padding 0 8 0 12, trailing close 18; then 'Clear all' .tlink. Wraps.",
+    "List card at y 273 (no filters) or 327 (with chips); count line under it (spec'd in the row screen)."
+   ],
+   "colours": [
+    "Period text #2563EB with #71717A chevron; export glyph #2563EB; filter glyph #2563EB on white; badge #2563EB."
+   ],
+   "icons": [
+    "chevron_left 30 (back), add 22 (+), expand_more 20 (period), ios_share 24 (export), search 22, tune 22 (filter), close 18 (chip)."
+   ],
+   "copy": [
+    "Titles: Payments made · Payments received · Money transfers",
+    "Back a11y: Back to Finance",
+    "+ a11y: New payment made · New payment received · New money transfer",
+    "Period a11y: 'Period, {preset}. Change' (board periodAria, e.g. 'Period, This month. Change')",
+    "Export a11y: 'Export payments made' · 'Export payments received' · 'Export money transfers' ('Export ' + title lower-cased)",
+    "Search placeholder and a11y: Search payments (made, received) · Search transfers",
+    "Filter a11y: 'Filter' or 'Filter, {n} applied' (existing filterButtonCountA11y)",
+    "Clear all (existing clearAll)"
+   ],
+   "dataBindings": [
+    "Query {kind, period (default This month), search, filters {ledger?, account?}} → dataContract.list. PagedController<Voucher, VoucherQuery> per kind (20 a page, load-ahead 5).",
+    "Period presets: PeriodPreset.purchases [today, yesterday, thisWeek, thisMonth, all] ('All' / 'Any day'), plus the custom range on the reusable date picker. Inferred: keep each kind's own period for the session (session_period.dart), as M4 lists do.",
+    "Export visible when EXPORT is granted AND page 1 is in with ≥ 1 row AND not loading AND not the first-use card (board canExport: n > 0 && !firstUse && !loading).",
+    "+ visible with READ + CREATE on the kind's alias."
+   ],
+   "interactions": [
+    "Back → pop to the hub. + → push '/finance/{kind}/new' on the root navigator (form spec'd elsewhere); after a save the list re-reads page 1 and the count.",
+    "Period → the Period sheet (screen 'Period sheet'). Export → the Export sheet.",
+    "Search: typing debounced 300 ms; rows dim to 70% until page 1 lands, then cross-fade 150 ms. Clear (×) in the field clears and re-reads. Return closes the keyboard.",
+    "Filter → the Filter sheet (draft = applied). Chip ✕ removes that filter; Clear all removes all. Each change re-reads page 1 and the count.",
+    "Pull to refresh re-reads page 1 + count (light haptic at the threshold). Business switch: dim and re-read; an open sheet closes (sheet_guards)."
+   ],
+   "states": [
+    "See 'Voucher list states'."
+   ],
+   "motion": [
+    "Large title → small title 150 ms; top fade appears.",
+    "Query change: rows dim to 70% (no skeleton) until page 1 lands, then 150 ms cross-fade (Search results).",
+    "Applied chip leaves: 200 ms fade + width close; chips row height animates 200 ms. Reduce Motion: instant."
+   ],
+   "accessibility": [
+    "Title is a header. Period, export, search, filter are 44 pt visual inside 48 pt targets (pad the hit area).",
+    "Search field labelled by its placeholder; the filter button's label carries the applied count; each chip 'Remove filter {value}' (board aria).",
+    "Largest text: the period button wraps its label onto two lines rather than truncating; the search and filter row stays one row; chips wrap."
+   ]
+  },
+  {
+   "name": "Voucher row and the list card (per kind) + count line",
+   "boards": "Vouchers.dc.html (received), ListMade, ListTransfers",
+   "purpose": "One row per voucher with everything the portal's columns show: who, amount, no., date, payment mode, and particulars or narration.",
+   "layout": [
+    "List card .card overflow hidden; rows are .orow buttons: padding 12 10 12 16, gap 10, text-align left; .ogrid flex column gap 3; hairline #E4E4E7 above every row but the first; chevron_right 20 #A1A1AA at the right, vertically centred.",
+    "Line 1 (.oline, baseline, gap 12): title (.ot 17/22 500 #09090B, flex) and amount (.amt 17/22 600 tabular, nowrap) right-aligned.",
+    "Line 2: meta (.om 15/20 #52525B tabular): made/received '{no} · {date} · {account}' ('PV-26 · Sat 28/11 · Mobile Money'); transfers '{no} · {date}' ('CV-9 · Sun 29/11'). The board keeps a chip slot here (hasChip false for every list row): no chip in the list.",
+    "Line 3 (only when there is text): sub 14/19 #71717A tabular. Made: the particulars' NAMES, comma-joined; with more than two, the first two + ' +{n} more' ('Olivier Habimana, Diane Uwera +1 more'). Received and transfers: the description (narration). Payments made with particulars never show the description here.",
+    "Title per kind: transfers '{ledger} → {account}' (From → To, U+2192); received: partyName when it is non-empty and differs from the ledger (credit-sale payments: the client's name; other income: its category), else the ledger; made: the ledger (Payment for).",
+    "Count line under the card: centred, padding 2 0 8, 13/18 #71717A tabular: '{n} payment' / '{n} payments' (made, received), '{n} transfer(s)' — n = pagination.totalElements. Hidden while loading and when there are no rows.",
+    "Paging: PagedCardSliver (Loading more row, retry row on a failed page); the count line sits below the sliver.",
+    "Date text: UmoDateFormat short weekday + d/M ('Sun 29/11'); year added when not the business year (Inferred, as M4)."
+   ],
+   "colours": [
+    "Row press #F4F4F5; no colour per kind; amounts in #09090B (no green/red for in/out — the board draws none)."
+   ],
+   "icons": [
+    "chevron_right 20 #A1A1AA only."
+   ],
+   "copy": [
+    "{n, plural, =1{1 payment} other{{n} payments}} · {n, plural, =1{1 transfer} other{{n} transfers}}",
+    "' +{n} more' (particulars overflow)",
+    "Row a11y (board): '{title}, {no}, {date}, {amount}' e.g. 'Staff wages, PV-26, Sat 28/11, RWF 180,000'. Inferred: append ', {account}' for made/received and the sub line, so the row reads everything it shows."
+   ],
+   "dataBindings": [
+    "Seed (Payments received, This month): Aline Uwase · RWF 9,500 · RV-41 · Sun 29/11 · Mobile Money · Payment for credit sale CSV-118 | Event hall hire · RWF 150,000 · RV-40 · Sat 28/11 · Bank of Kigali · Birthday party, Saturday evening | Commission income · RWF 25,000 · RV-39 · Sat 28/11 · Mobile Money · Primus promotion commission | Owner capital · RWF 300,000 · RV-38 · Fri 27/11 · Cash · Float for the weekend | Jean-Paul Habimana · RWF 31,500 · RV-37 · Thu 26/11 · Cash · Payment for credit sale CSV-112. Count '5 payments'.",
+    "Seed (Payments made): Generator fuel · RWF 32,000 · PV-27 · Sun 29/11 · Cash · Diesel, 20 L | Staff wages · RWF 180,000 · PV-26 · Sat 28/11 · Mobile Money · Olivier Habimana, Diane Uwera +1 more | Electricity · RWF 45,000 · PV-25 · Sat 28/11 · Mobile Money · Cash Power token | Rent · RWF 600,000 · PV-24 · Fri 27/11 · Bank of Kigali · November rent | Kitchen supplies · RWF 20,000 · PV-23 · Thu 26/11 · Cash · Ice, Charcoal. '5 payments'.",
+    "Seed (Money transfers): Cash → Bank of Kigali · RWF 400,000 · CV-9 · Sun 29/11 · Banked Saturday takings | Mobile Money → Bank of Kigali · RWF 150,000 · CV-8 · Sat 28/11 (no line 3) | Bank of Kigali → Cash · RWF 100,000 · CV-7 · Thu 26/11 · Change float. '3 transfers'.",
+    "Amount = VoucherResponse.amount (for payments made the server's sum of particulars)."
+   ],
+   "interactions": [
+    "Tap a row → push '/finance/{kind}/{id}' with the row as `extra` (seed), tab bar kept. Light press fill, no haptic.",
+    "No swipe actions, no long press (the board has none)."
+   ],
+   "states": [
+    "Row removed after a delete from its details: it fades and its height closes (250 ms ease-in), the count re-reads."
+   ],
+   "motion": [
+    "First load: skeleton, then rows fade in 200 ms, each 30 ms after the one above (six at most).",
+    "Row leaves: SizeTransition + fade 250 ms ease-in; Reduce Motion: disappears."
+   ],
+   "accessibility": [
+    "Each row is ONE button with the label above; chevron hidden.",
+    "Names never truncate: the board's .ot / .om nowrap + ellipsis lose; title, meta and sub WRAP. At large text the amount moves under the title (RecordRow large-text stacking), never clipped.",
+    "Row min height ≥ 48 (one-line rows are 12+22+3+20+12 = 69)."
+   ]
+  },
+  {
+   "name": "Voucher list states: loading, first use, nothing in this period, no results, offline, error, refresh failed",
+   "boards": "ListLoading (made), ListEmpty (transfer), ListNoResults (received, q 'generator'); 'Nothing in this period' is drawn by the same template (no board)",
+   "purpose": "Every non-row state of the list, in the list card's place.",
+   "layout": [
+    "Loading (variant loading): one .card role=status aria 'Loading' with 5 skeleton rows: padding 14 16, gap 8; top line two .sk bars (h 16, widths 62%/54%/70%/48%/58% and a fixed 88 pt on the right for the amount), second line one bar (h 13, widths 48%/40%/52%/44%/36%); bars radius 6 #E4E4E7; hairlines between rows. No count line, no export icon. = ListSkeleton(rows: 5) with the row's shape.",
+    "Empty card (.card padding 32 24, column, centred, gap 10, text centred): icon 44 #A1A1AA, title 20/25 600, body 15/20 #52525B, then an action.",
+    "First use (variant empty): icon = the kind's icon (call_made | call_received | sync_alt); title 'No payments made yet' | 'No payments received yet' | 'No money transfers yet'; body 'They show here once you add one.'; primary button (.btn.pri h 48, padding 0 20, margin-top 8, add 22): 'Add payment' | 'Add transfer' → the new form (CREATE; hidden without it). Export hidden.",
+    "No results (search non-empty, 0 rows): icon search_off; title 'No results for “{q}”'; body 'Try another word, or a longer period.'; .tlink 'Clear search' → clears the search.",
+    "Nothing in this period (no search, 0 rows, not first use): icon search_off; 'Nothing in this period'; 'Try a longer period or fewer filters.'; .tlink 'Show all' → period All AND filters cleared (board emptyFix).",
+    "Offline / error on page 1: ErrorStateView in the card's place (offlineBody), with Retry; the period/search/filter controls stay usable. A failed page > 1 shows the retry row in the card. A failed pull-to-refresh keeps the rows and toasts 'Couldn't refresh' (listRefreshFailedLead / listRefreshOfflineLead), as M3/M4."
+   ],
+   "colours": [
+    "Skeleton #E4E4E7 pulsing; empty icon #A1A1AA; Clear search / Show all #2563EB."
+   ],
+   "icons": [
+    "call_made / call_received / sync_alt (first use), search_off (no results, nothing in period), add (button)."
+   ],
+   "copy": [
+    "No payments made yet · No payments received yet · No money transfers yet ('No ' + title lower-cased + ' yet')",
+    "They show here once you add one.",
+    "Add payment · Add transfer",
+    "No results for “{q}” · Try another word, or a longer period. · Clear search (existing clearSearch)",
+    "Nothing in this period · Try a longer period or fewer filters. · Show all",
+    "Loading (a11y)"
+   ],
+   "dataBindings": [
+    "First use vs nothing in period: dataContract.counts.firstUse (Inferred size=1 count without params).",
+    "Inferred: when the period is already All and filters are applied, 'Nothing in this period' still reads (board copy); 'Show all' clears the filters (period stays All)."
+   ],
+   "interactions": [
+    "Clear search / Show all re-query; the card cross-fades to rows or the next state."
+   ],
+   "states": [
+    "Exactly one of: skeleton, rows (+ count), empty card, error view."
+   ],
+   "motion": [
+    "Skeleton pulse 1.2 s loop; empty card fades in 150 ms with the query kept; Reduce Motion: still placeholders, instant swap."
+   ],
+   "accessibility": [
+    "Skeleton is one status element 'Loading'; the empty card's title is announced (live region polite) when it replaces rows after a search.",
+    "The empty card's button and link are ≥ 48 pt (button 48; .tlink 44 visual → pad to 48)."
+   ]
+  },
+  {
+   "name": "Filter sheet (per kind)",
+   "boards": "ListFilter (made, draft Payment mode Cash); Vouchers openSheet filter",
+   "purpose": "The portal's two filters per list on a draft with a live 'Show N' count.",
+   "layout": [
+    "White .sheet, grab 20, header: title 'Filter {title lower-cased}' ('Filter payments made'), then 'Clear all' text button (h 44, padding 0 8, 17 500; #2563EB when the draft has a value, #A1A1AA otherwise), then close .xbtn.",
+    ".sbody gap 22. One section per CHIP group: section title (.sech.caps 12 pt 600 uppercase +0.06em #52525B) then ONE sideways-scrolling radio row (.qchips, gap 8, bleeds to the sheet edges with 16 pt insets): 'Any' first, then each money account; .opt in a sheet: h 40 radius 20 #F4F4F5, 15/20 500, padding 0 14; selected .opt.on #EFF6FF / #1D4ED8, inset 1.5 #2563EB, 600.",
+    "Made and received ALSO have a PICK group under it: title 'Payment for' | 'Payment from', then a .rcard button (min-height 52, padding 0 12 0 16, gap 12; search 22 #71717A; value 17 flex 1 — 'Any ledger' in #52525B or the picked ledger in #09090B; chevron_right) → the pick list sheet.",
+    "Groups per kind: made = [Payment mode chips] + [Payment for pick]; received = [Payment mode chips] + [Payment from pick]; transfer = [From account chips] + [To account chips], no pick group.",
+    "Footer .sfoot: one full-width button: 'Show {n} payment(s)' / 'Show {n} transfer(s)' (.btn.pri tabular) or 'Nothing matches' (.btn.off, does nothing). = FilterSheet with live count (M3)."
+   ],
+   "colours": [
+    "Chips #F4F4F5 / selected #EFF6FF + #2563EB ring; pick card white with inset 1 #E4E4E7."
+   ],
+   "icons": [
+    "close 20, search 22, chevron_right 20."
+   ],
+   "copy": [
+    "Filter payments made · Filter payments received · Filter money transfers",
+    "Clear all · Any",
+    "Section titles: PAYMENT MODE · PAYMENT FOR · PAYMENT FROM · FROM ACCOUNT · TO ACCOUNT (uppercase by style; strings in sentence case: 'Payment mode', 'Payment for', 'Payment from', 'From account', 'To account' — existing ordersFilterPaymentMode for Payment mode)",
+    "Any ledger",
+    "Pick a11y: '{title}, {value or any}' ('Payment for, any')",
+    "Show {n, plural, =1{1 payment} other{{n} payments}} · Show {n, plural, =1{1 transfer} other{{n} transfers}} · Nothing matches"
+   ],
+   "dataBindings": [
+    "Chip options: /core/ledger/accounts ledger names (Any + each, in the lookup's order). While the lookup loads: OptionChipPlaceholders; if it fails: the group shows a retry line (Inferred, M3 fallbackLabel).",
+    "Draft keys: made/received {account: Payment mode, ledger: Payment for/from}; transfer {ledger: From, account: To}.",
+    "Show N: dataContract.counts.filterShow (draft + period + search)."
+   ],
+   "interactions": [
+    "Tap a chip: selects it (one per group; Any clears). Tap the pick card → pick list sheet (replaces this sheet's content; back returns here with the draft kept).",
+    "Clear all empties the draft (sheet stays open). Show N applies the draft and closes. Close / scrim / swipe down discards the draft.",
+    "Inferred: picking the same account as From and To is allowed in the filter (the server would return contras from X to X, which the portal and API allow)."
+   ],
+   "states": [
+    "Count loading: the button keeps its last label with a small spinner (FilterSheet); offline: 'Show results' fallback label (M3)."
+   ],
+   "motion": [
+    "Open 350 ms rise + scrim 250 ms; chip selection 150 ms; button label cross-fades. Reduce Motion: 150 ms fade."
+   ],
+   "accessibility": [
+    "Each chip group is a radiogroup labelled by its title; chips are radios with checked state. The sideways row keeps the selected chip scrolled into view.",
+    "Largest text: chips keep one row (scroll), labels never truncate."
+   ]
+  },
+  {
+   "name": "Filter › pick a ledger (Payment for / Payment from)",
+   "boards": "ListFilterLedger (made); Vouchers openSheet pickList",
+   "purpose": "A searchable single-choice list of the ledgers for Payment for / Payment from.",
+   "layout": [
+    "White .sheet; header padding-left 4: back .xbtn with chevron_left 26 (transparent), title 'Payment for' | 'Payment from' (.stitle).",
+    "Search field (padding 0 16 8): .search on #F4F4F5, no shadow, placeholder 'Search ledgers'.",
+    ".sbody gap 0, padding-bottom 34: radio rows (.row padding-left 4, min-height 52): name 17/22 500 flex 1, check 22 #2563EB on the selected; hairline above all but the first. First row 'Any ledger'. = PickerSheet."
+   ],
+   "colours": [
+    "Search #F4F4F5; check #2563EB."
+   ],
+   "icons": [
+    "chevron_left 26, search 22, check 22."
+   ],
+   "copy": [
+    "Back to filters (a11y) · Search ledgers · Any ledger"
+   ],
+   "dataBindings": [
+    "Rows: /core/ledger/list names. Board samples: made Electricity, Generator fuel, Kitchen supplies, Rent, Security, Staff wages, Water; received Commission income, Credit Sales, Event hall hire, Owner capital, Sales (alphabetical).",
+    "Search filters locally (contains, case-insensitive, on name; Inferred also ledgerCode)."
+   ],
+   "interactions": [
+    "Tap a row: sets draft.ledger (Any clears) and returns to the filter sheet. Back returns without change."
+   ],
+   "states": [
+    "Lookup loading: skeleton rows; failed: retry; search with no match: 'No results for “{q}”' line (Inferred, PickerSheet)."
+   ],
+   "motion": [
+    "Content swap inside the same sheet: 200 ms cross-slide (Inferred; board swaps instantly). Reduce Motion: fade."
+   ],
+   "accessibility": [
+    "Rows are radios with checked state; the back button is labelled 'Back to filters'. Names wrap."
+   ]
+  },
+  {
+   "name": "Period sheet",
+   "boards": "ListPeriod (transfer); Vouchers openSheet period",
+   "purpose": "The portal's five day-book buttons as tiles plus a custom range on the reusable date picker.",
+   "layout": [
+    "White .sheet, title 'Period', close. .sbody gap 24, padding-bottom 34 (8 once the range is dirty).",
+    "Tiles (.ptiles, 2 columns, gap 8): .ptile min 60 radius 14 #F4F4F5 padding 10 14: label 16/21 600, span 13/18 #52525B, check_circle FILL 20 #2563EB top-right only when selected; selected #EFF6FF + inset 1.5 #2563EB, text #1D4ED8. Order and spans (T = Sun 29/11): Today 'Sun 29/11' · Yesterday 'Sat 28/11' · This week '29/11 – 5/12' · This month 'November' · All 'Any day' (fifth tile alone on the last row).",
+    "Custom range section: title 'CUSTOM RANGE'; .rcard (.on ring when the current period is custom and not dirty) with rows 'From' and 'To' (.rrow min 52) each with a date pill ('1 Nov 2026', 'dpill', .on while its wheel is open); tapping a row expands the day / month / year wheel under it (days right-aligned 64, months flex, years 84; centre 21 #09090B, ±1 19 #71717A, ±2 17 #A1A1AA; future dates #D4D4D8 and refused; min 1 Jan 2024).",
+    "Once the range changes: footer button 'Show {from} – {to} · {n} days' ('Show 1/11 – 29/11 · 29 days'; '1 day'). = showDatePickerSheet in range mode (Canvas 0 reusable picker)."
+   ],
+   "colours": [
+    "Tiles #F4F4F5 / selected #EFF6FF; pills and wheels per Canvas 0."
+   ],
+   "icons": [
+    "close 20, check_circle FILL 20."
+   ],
+   "copy": [
+    "Period · Today · Yesterday · This week · This month · All · Any day · Custom range · From · To · Show {range} · {n} days"
+   ],
+   "dataBindings": [
+    "Initial: the list's current period (default This month). From/To start at the current range or, for All, 1st of T's month → T (board rg 1/11–29/11)."
+   ],
+   "interactions": [
+    "Tap a tile: applies at once and closes (no button). Apply the range: closes, period = custom, label '1/11 – 29/11'. Close discards."
+   ],
+   "states": [
+    "Tiles only (range collapsed) or a wheel open."
+   ],
+   "motion": [
+    "Tile press scale 0.97; wheel expand 200 ms; sheet open/close as every sheet; Reduce Motion: instant."
+   ],
+   "accessibility": [
+    "Tiles are a radiogroup 'Quick periods'; each row 'From, 1 Nov 2026' with expanded state; wheel group labelled 'From date'."
+   ]
+  },
+  {
+   "name": "Export sheet",
+   "boards": "ListExport (received, filtered Mobile Money); Vouchers openSheet export",
+   "purpose": "PDF, Excel or CSV of exactly what the list shows (period, search, filters), built on the device and handed to the share sheet.",
+   "layout": [
+    "White .sheet, title = 'Export {title lower-cased}' ('Export payments received'), close.",
+    "Body padding 0 16, gap 12: subtitle 15/20 #52525B tabular, padding 0 4: '{n} payment(s) · {preset} [· filtered] [· “{q}”]' ('2 payments · This month · filtered').",
+    "Format card (.rcard radiogroup 'Format'): rows PDF (picture_as_pdf), Excel (table_view), CSV (description): icon 22 #52525B, label 17 flex 1, check 22 #2563EB visible on the selected; default PDF.",
+    "Footer padding 20 16 34: .btn.pri full width, ios_share 22 + 'Export PDF' | 'Export Excel' | 'Export CSV'. = showExportSheet (core/export)."
+   ],
+   "colours": [
+    "Check #2563EB; icons #52525B."
+   ],
+   "icons": [
+    "picture_as_pdf, table_view, description, check, ios_share."
+   ],
+   "copy": [
+    "Export payments made · Export payments received · Export money transfers",
+    "{count} · {period} · filtered · “{q}”",
+    "PDF · Excel · CSV (existing exportPdf…) · Export {format}"
+   ],
+   "dataBindings": [
+    "n = state.total (totalElements); preset name or custom span (PeriodPreset name(f) ?? span(f)); 'filtered' when any filter is applied; the search in curly quotes when non-empty (board — M4 purchases leave the search out; add it here).",
+    "Rows: fetchAllPages over the same query (200 a page), dedupe by id. Columns (the portal's table): made No, Date, Payment For, Payment Mode, Amount; received No, Date, Payment From, Payment Mode, Amount; transfers No, Date, From Account, To Account, Amount. Amount in full with the currency; Date d/M/yyyy (Inferred, as M4 exports). File titles 'Payments made' | 'Payments received' | 'Money transfers'. Column headers use M4's exportCol* keys (exportColNo, exportColPaymentMode …; add Payment For / Payment From / From Account / To Account / Amount where missing)."
+   ],
+   "interactions": [
+    "Pick a format; Export builds the file (button shows progress, cancellable) and opens the system share sheet; the sheet closes. Failure: error toast, sheet stays."
+   ],
+   "states": [
+    "Building: spinner in the button; offline: 'You're offline' toast (export kit)."
+   ],
+   "motion": [
+    "As every sheet; check cross-fades 150 ms."
+   ],
+   "accessibility": [
+    "Formats are radios; the subtitle is read after the title."
+   ]
+  },
+  {
+   "name": "Voucher details (all kinds)",
+   "boards": "DetMade (p26, particulars), DetReceived (r41, credit sale), DetTransfer (c9); Vouchers screen detail",
+   "purpose": "Everything the portal's details modal shows for one voucher, its slip, and its actions.",
+   "layout": [
+    "Route '/finance/{kind}/:id' (Finance branch, tab bar kept), extra = row seed; cold open → GET /core/voucher/{id}. PushedScaffold.slivers with collapsingTitle (the no.) and a bottomBar.",
+    "Pushbar: back (aria 'Back to {list title}') left; ⋯ .tbtn (more_horiz 22, aria 'More actions') right — shown only when Activity or Delete is allowed (Inferred).",
+    "Header (padding 0 4, gap 4) at y 114: h1 the voucher no. 34/41 700 −0.022em ('PV-26'); sub 15/20 #52525B tabular: made/received '{date} · {title}' ('Sat 28/11 · Staff wages', 'Sun 29/11 · Aline Uwase'); transfers '{date}' only ('Sun 29/11'). Title = the list row's title rule.",
+    "Scroll padding 114 16 24 16, sections gap 20.",
+    "Amount card (.card padding 16, column gap 10): label 'Amount' 15/20 #52525B; hero row baseline gap 6: currency 'RWF' 17/22 600 #52525B + number 34/41 700 −0.02em tabular ('180,000'). Transfers add a line 17/22 500: '{From}' arrow_forward 20 #71717A '{To}' ('Cash → Bank of Kigali'), gap 8, wraps. Credit-sale receipts add a neutral .chip 'Credit sale payment' (#F4F4F5 / #3F3F46), align start.",
+    "Details section: .sech.caps 'DETAILS', then a .card of .kv rows (flex space-between, gap 16, padding 13 16, 17/22 tabular; the board gives label and value the same #09090B, label left, value right), hairline between rows. Use KeyValueRow as M4 details do (its value wraps and right-aligns). Rows per kind: made Date · Payment for · Payment mode · Description; received Date · Payment from · [Party name, only when it differs from the ledger] · Payment mode · Description; transfer Date · From account · To account · Description. Description 'None' when empty.",
+    "Particulars section (made only, when particulars exist): title 'PARTICULARS ({n})'; card of .line rows (padding 12 16, gap 12): left column name 17/22 + optional description .lh 13/18 #52525B under it; right amount .amt 17/22 600; last row 'Total' 600 with the voucher amount, hairline above it. = LineItemRow + SummaryLine.",
+    "Attachments section (every kind): title 'ATTACHMENTS'; card of .trow (min 60, padding 8 12 8 16, gap 12): tile 36 #F4F4F5 with image | picture_as_pdf | description 20 #3F3F46 by extension, name 17/22 (the board ellipsises; wrap instead), View .tlink; or one row 'No attachments.' 15 #52525B. = AttachmentList(items: AttachmentItem.existing(url)).",
+    "Bottom bar (above the tab bar, padding 12 16 12 16 — board 34 is the no-tab-bar version): 2 equal columns gap 10: 'Slip' (.btn.sec, description 22) and 'Edit' (.btn.pri, edit 22). Without UPDATE: Slip alone, full width (Inferred). The bar is always present (Slip needs no scope beyond READ)."
+   ],
+   "colours": [
+    "Hero number #09090B, currency #52525B; chip neutral; Slip white/#1D4ED8; Edit #2563EB."
+   ],
+   "icons": [
+    "chevron_left, more_horiz 22, arrow_forward 20 (transfer), description 22 (Slip), edit 22, attachment tiles image / picture_as_pdf / description 20."
+   ],
+   "copy": [
+    "Back to Payments made · Back to Payments received · Back to Money transfers (a11y) · More actions (existing moreActionsA11y)",
+    "Amount · Credit sale payment",
+    "Details · Date · Payment for · Payment from · Party name · Payment mode · From account · To account · Description · None",
+    "Particulars ({n}) · Total",
+    "Attachments · View · No attachments. (existing attachmentsNone)",
+    "Slip · Edit"
+   ],
+   "dataBindings": [
+    "DetMade p26: PV-26 · 'Sat 28/11 · Staff wages' · RWF 180,000 · Date Sat 28/11, Payment for Staff wages, Payment mode Mobile Money, Description Weekly wages · Particulars (3): Olivier Habimana 'Waiter, week 48' RWF 60,000; Diane Uwera 'Cashier, week 48' RWF 70,000; Patrick Nshuti 'Security, week 48' RWF 50,000; Total RWF 180,000 · Attachments wages-week-48.pdf (pdf).",
+    "DetReceived r41: RV-41 · 'Sun 29/11 · Aline Uwase' · RWF 9,500 + chip Credit sale payment · Date Sun 29/11, Payment from Credit Sales, Party name Aline Uwase, Payment mode Mobile Money, Description 'Payment for credit sale CSV-118' · No attachments.",
+    "DetTransfer c9: CV-9 · 'Sun 29/11' · RWF 400,000 · 'Cash → Bank of Kigali' · Date Sun 29/11, From account Cash, To account Bank of Kigali, Description Banked Saturday takings · Attachments bk-deposit-2911.jpg (image).",
+    "Credit-sale receipt (chip, consequence line): the API has no reference field. Inferred rule: type RECEIPT and partyName non-empty and ≠ ledger AND description matches '^Payment for credit sale (\\S+)' (the server's own text; group 1 = the sale no. for the delete line). Other income receipts (partyName = category) get no chip (openQuestions 3).",
+    "Seed first, then (cold open, or after Edit returns) GET /core/voucher/{id} replaces it quietly."
+   ],
+   "interactions": [
+    "Slip → PDF preview sheet (next screen). Edit → push '/finance/{kind}/:id/edit' on the root navigator (form spec'd elsewhere); on return re-read the voucher and the list.",
+    "⋯ → More actions sheet. View on an attachment → openAttachment(url) (images in the viewer, PDFs in the PDF viewer, others via the system).",
+    "Back → the list (scroll position kept). Business switch while open: pop to the list (Inferred, as M4).",
+    "Pull to refresh re-reads the voucher (Inferred)."
+   ],
+   "states": [
+    "Seeded: drawn at once. Cold open: skeleton of the header + amount card + details card; 404 → StateCard 'This payment is no longer here' / 'It may have been deleted.' with Back (Inferred, M4 wording pattern); offline → ErrorStateView with Retry.",
+    "Credit-sale receipt: chip shown; Edit and Delete stay available (portal parity; Specs open question — openQuestions 2)."
+   ],
+   "motion": [
+    "Push 300 ms from the row; collapsing title 150 ms; a refreshed value cross-fades 150 ms (amounts never count up). Reduce Motion: cross-fades only."
+   ],
+   "accessibility": [
+    "The amount card reads 'Amount, RWF 180,000' as one element; the transfer line reads 'From Cash to Bank of Kigali'.",
+    "KeyValue rows read 'label, value'; particulars 'name, description, amount'; attachments 'name, View'.",
+    "Largest text: kv rows stack label over value; particular amounts drop under the name; the bottom bar buttons stack (Slip above Edit) when they can't fit side by side. Names never truncate."
+   ]
+  },
+  {
+   "name": "More actions sheet (details ⋯)",
+   "boards": "DetActions (made, p26)",
+   "purpose": "Activity and Delete for one voucher.",
+   "layout": [
+    "GREY .sheet (#EEF1F9), grab, header title = the voucher no. ('PV-26') + close.",
+    "Padding 0 16: one white .card with one .row: history 22 #52525B, 'Activity' 17 flex 1, chevron_right (VIEW_ACTIVITY_LOGS; Inferred: card hidden without it).",
+    "Padding 8 16 34: full-width .dlink 'Delete payment' (made, received) | 'Delete transfer' with delete 22, #B91C1C (DELETE; hidden without it)."
+   ],
+   "colours": [
+    "Sheet grey, card white, delete red #B91C1C."
+   ],
+   "icons": [
+    "history 22, chevron_right 20, delete 22, close 20."
+   ],
+   "copy": [
+    "Activity (existing activityTitle) · Delete payment · Delete transfer"
+   ],
+   "dataBindings": [
+    "Gates per kind alias: VIEW_ACTIVITY_LOGS, DELETE."
+   ],
+   "interactions": [
+    "Activity → closes the sheet and pushes '/finance/{kind}/:id/activity' (RecordActivityScreen, table 'voucher', title = no.).",
+    "Delete → replaces this sheet with the passcode sheet (Cancel there returns to this sheet — board cancelPasscode sets sheet 'actions')."
+   ],
+   "states": [
+    "Only the allowed actions; the ⋯ button is hidden when neither is."
+   ],
+   "motion": [
+    "As every sheet; switch to passcode: this sheet closes 250 ms then the passcode sheet rises 350 ms (or one sheet cross-fading its content; Inferred: reuse M4 purchase_actions flow)."
+   ],
+   "accessibility": [
+    "Dialog labelled by the no.; Delete reads as a destructive button."
+   ]
+  },
+  {
+   "name": "Slip · share or print (server PDF)",
+   "boards": "DetSlip (received, r40)",
+   "purpose": "The voucher's printed slip: the server's PDF, with Share and Print.",
+   "layout": [
+    "GREY .sheet, header title = the voucher no. ('RV-40') + close; dialog label = the slip name ('Receipt').",
+    "Body padding 4 28 8 28: the PDF page(s) at the sheet's width (337 pt), radius 6, shadow (board .slip: 0 0 0 1px #E4E4E7, 0 6px 20px rgba(9,9,11,.08)).",
+    "Footer padding 12 16 34: 2 columns gap 10: 'Share' (.btn.sec, ios_share 22) and 'Print' (.btn.pri, print 22), both off until the PDF is in. = showPdfPreviewSheet(title: no, url: preview, fileTitle, documentLabel, emptyTitle, placeholder: PdfPlaceholder.slip).",
+    "Board slip content (stand-in, for reference only, English): business name 15/20 700 centred; slip name #52525B centred; dashed rule; '{no}' left / '{date}' right; rows '{Payment from|Payment for} {who}' and 'Payment mode {account}' (transfer 'From' / 'To'); dashed rule; particulars only when more than one; 'Amount RWF …' 700; dashed rule + description when present."
+   ],
+   "colours": [
+    "Sheet grey #EEF1F9, page white."
+   ],
+   "icons": [
+    "ios_share 22, print 22, close 20."
+   ],
+   "copy": [
+    "Slip names (English, server document titles): Payment receipt · Receipt · Internal transfer slip",
+    "Share · Print",
+    "documentLabel a11y: '{slip name} {no}, {amount}' (board slipAria 'Receipt RV-40, RWF 150,000')",
+    "emptyTitle (Inferred): 'The slip isn't ready yet.' (Specs: 'the app says the slip isn't ready instead of a blank screen')"
+   ],
+   "dataBindings": [
+    "url = VoucherResponse.preview. fileTitle '{Slip-name}-{no}'. The PDF is never redrawn or translated (printed slips stay English)."
+   ],
+   "interactions": [
+    "Share → system share sheet with the PDF; Print → system print dialog at the PDF's page size. Close / swipe down."
+   ],
+   "states": [
+    "Loading: pulsing 420 pt slip placeholder; no preview: empty title, no buttons; failed download: error with Retry (PdfPreviewSheet)."
+   ],
+   "motion": [
+    "As every sheet; pages fade in 200 ms when loaded."
+   ],
+   "accessibility": [
+    "The page reads as its documentLabel ('Page 1 of 2' when several)."
+   ]
+  },
+  {
+   "name": "Delete a voucher with the passcode",
+   "boards": "DetDelete (received, r41, two digits entered)",
+   "purpose": "Confirm a delete with the passcode and say what it changes.",
+   "layout": [
+    "Shared PasscodeSheet (Canvas 0 SheetPasscode): title 'Delete {no}?' ('Delete RV-41?') 22/28 700 centred; subtitle 15/20 #52525B centred = the consequence line + ' Enter your passcode.'; 4 dots; error line #B91C1C (aria-live); keypad; 'Forgot passcode?' and 'Cancel'."
+   ],
+   "colours": [
+    "Shared sheet; error #B91C1C."
+   ],
+   "icons": [
+    "backspace (keypad)."
+   ],
+   "copy": [
+    "Delete {no}?",
+    "Made: '{amount} goes back into {account}. Enter your passcode.' ('RWF 180,000 goes back into Mobile Money. Enter your passcode.')",
+    "Received: '{amount} comes back out of {account}. Enter your passcode.' ('RWF 150,000 comes back out of Bank of Kigali. Enter your passcode.')",
+    "Received, credit-sale payment: '{party}’s unpaid amount on {sale} won’t change. Enter your passcode.' ('Aline Uwase’s unpaid amount on CSV-118 won’t change. Enter your passcode.'); Inferred without a sale no.: '{party}’s unpaid amount won’t change. Enter your passcode.'",
+    "Transfer: '{amount} moves back from {To} to {From}. Enter your passcode.' ('RWF 400,000 moves back from Bank of Kigali to Cash. Enter your passcode.')",
+    "Wrong passcode. Please try again. (passcodeWrong) · Forgot passcode? · Cancel",
+    "Toasts: 'Transaction deleted successfully.' (made, received) · 'Money transfer deleted successfully.' (transfer) — the portal's wording with a full stop."
+   ],
+   "dataBindings": [
+    "verifyPasscodeThen → DELETE /core/voucher/{id} (busy label 'Deleting'). Server refusal (409 loan charge, others) → PasscodeCheck.failed with the server message under the dots; offline → PasscodeCheck.offline."
+   ],
+   "interactions": [
+    "Right passcode + success: sheet closes, details pop, the row leaves the list, count re-reads, toast above the tab bar, financeChanged bumped (Inferred). Cancel → back to More actions (board). Forgot passcode? → the shared forgot flow (Live: Unlock)."
+   ],
+   "states": [
+    "Entering · checking · deleting · wrong (shake + clear) · refused (message) · offline."
+   ],
+   "motion": [
+    "Dot pop 250 ms spring per digit; wrong: shake 380 ms + clear, error haptic; success haptic; Reduce Motion: no shake, dots clear, red message."
+   ],
+   "accessibility": [
+    "Dots read '{n} of 4 digits entered'; the subtitle is read with the title; the error is announced."
+   ]
+  }
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Tab bar on lists and details",
+   "sources": "Vouchers board draws no tab bar (bottom 48, bar 34, toast 34) vs decisions 29/11, Canvas 9 and M3/M4 decision 'drill-downs keep the tab bar'.",
+   "resolution": "Tab bar kept, Finance selected: list bottom room 124, details bar padding 12 16 12 above it, toasts at 104. Only the voucher forms cover it."
+  },
+  {
+   "topic": "Default period",
+   "sources": "Specs + renderVals: This month; portal ToggleDayBook default 'all'.",
+   "resolution": "This month (approved canvas), flagged in openQuestions 1."
+  },
+  {
+   "topic": "Slip",
+   "sources": "DetSlip draws an HTML slip; Specs says the server PDF.",
+   "resolution": "Server PDF in the shared PDF preview sheet; the drawn slip is a reference only."
+  },
+  {
+   "topic": "Attachment size",
+   "sources": "Board shows '96 KB'; API returns {id, url} only.",
+   "resolution": "Name from the URL, no size."
+  },
+  {
+   "topic": "Show N includes search",
+   "sources": "Board draftN ignores the search; M3/M4 FilterSheet counts with the current search.",
+   "resolution": "Count with draft + period + search, so the number matches the list after Apply."
+  },
+  {
+   "topic": "Row text truncation",
+   "sources": ".ot/.om nowrap + ellipsis; attachment names ellipsised; owner rule 'names are never truncated'.",
+   "resolution": "Wrap everywhere."
+  },
+  {
+   "topic": "Party name row",
+   "sources": "Board: shown for receipts when x.party exists; portal: always shows Party name; server sets partyName = ledger for most vouchers and 'From -> To' for contra.",
+   "resolution": "Only for receipts, and only when partyName differs from the ledger (case-insensitive, trimmed). Never for payments made or transfers."
+  },
+  {
+   "topic": "Transfer title",
+   "sources": "partyName 'Cash -> Bank of Kigali' (server, ASCII arrow) vs board '{ledger} → {account}'.",
+   "resolution": "Build from ledger and account with '→'; never show partyName for contra."
+  },
+  {
+   "topic": "Passcode sheet",
+   "sources": "Board's own sheet vs shared PasscodeSheet; M4 decision 8 made MOVEMENT deletes neutral.",
+   "resolution": "Shared sheet with the board's consequence lines (decision 8 is about stock movements only; Canvas 5 decisions keep 'passcode on delete with a consequence line')."
+  },
+  {
+   "topic": "Activity",
+   "sources": "Board toast stand-in; M4 built RecordActivityScreen.",
+   "resolution": "Push RecordActivityScreen(table 'voucher')."
+  }
+ ],
+ "reuse": {
+  "fromM2toM4": [
+   "QuickActionsRow + QuickAction(adds: true, semanticLabel:), HubList/HubItem — core/widgets/hub.dart; InventoryHubScreen as the template (menuCanReadProvider rows, allowsCreateProvider actions, _open waits for route scopes).",
+   "TabRootScaffold (hub), PushedScaffold.slivers (lists, details: collapsingTitle, onRefresh, bottomBar, tabBar) — core/widgets/scaffolds.dart; UmoBackButton, UmoCircleButton.compact, UmoMark — top_bar.dart.",
+   "PagedController + PagedState (dim on query change, business switch), PagedCardSliver (20 a page, load-ahead 5, Loading more, retry), CountRequest/BusinessCount — core/api.",
+   "PeriodButton + showDatePickerSheet + PeriodPreset.purchases + session_period.dart; UmoSearchField (300 ms); FilterButton, AppliedFilterChips, FilterSheet (live Show N), OptionChip/OptionChipGroup/OptionChipPlaceholders; PickerSheet (searchable single choice).",
+   "RecordRow (title/amount/meta/sub/chevron, large-text stacking), StatusChip neutral; DetailSection, DetailCard, KeyValueRow, LineItemRow, SummaryLine.",
+   "ListSkeleton, StateCard, ErrorStateView, FadeInRise; showUmoToast; UmoSheet; sheet_guards (close on business switch).",
+   "AttachmentList + AttachmentItem.existing + openAttachment — core/widgets/attachments.dart.",
+   "showPdfPreviewSheet (PdfPlaceholder.slip) — core/widgets/pdf_preview.",
+   "showPasscodeSheet + verifyPasscodeThen + PasscodeCheck — core/widgets/passcode.",
+   "RecordActivityScreen (table 'voucher') — core/widgets/record_activity.",
+   "showExportSheet + fetchAllPages + ExportTable + exportCol* keys — core/export; purchases_export.dart as the template.",
+   "PurchaseDetailScreen / PurchasesScreen / purchase_actions.dart as templates for seed-then-refetch, actions sheet → passcode, row removal and toasts."
+  ],
+  "toAdd": [
+   "VoucherKind enum {made, received, transfer} with apiType, route segment, alias, title/one/many strings, icon, ledger/account labels, slip name, delete toast.",
+   "Voucher model (fromJson of VoucherResponse: id, no, date, partyName, ledger, account, amount, currency, type, preview, description, attachments, particulars) + derived title, sub, isCreditSalePayment, saleNo.",
+   "VouchersRepository: list(kind, params), byId(id), delete(id); FinanceGates (aliases, CreateGates per kind, update/delete/export/activity per kind, accounts create).",
+   "Ledger lookups shared with the form: ledgerAccountsProvider (/core/ledger/accounts), ledgerListProvider (/core/ledger/list).",
+   "financeChanged signal (Inferred) for cross-list refresh.",
+   "Routes: /finance hub; /finance/{payments-made|payments-received|money-transfers} (+ /:id, /:id/activity pushed; /new, /:id/edit full screen); keep Routes.paymentMadeNew."
+  ]
+ },
+ "motionSummary": {
+  "tokens": "motion.dart (Canvas 9): ease cubic(0.2,0.8,0.2,1), ease-in cubic(0.4,0,1,1), spring cubic(0.2,1.35,0.4,1). Press 100/150; selection 150; fade out 75–100; expand/insert 200; back, sheet close, row leave 250; push 300; sheet open 350 (scrim 250); toast 200 + 2.8 s; skeleton pulse 1.2 s; passcode dot 250 spring, shake 380.",
+  "moments": [
+   "Tab switch into Finance: 75 ms out / 150 ms in with 6 pt rise; tap current tab scrolls to top, second tap pops to the hub.",
+   "Hub: quick action press 0.94 + light haptic; rows fill on press; push 300 ms; forms rise 350 ms over the tab bar.",
+   "Lists: large title → small title 150 ms; query changes dim rows 70% then 150 ms cross-fade; first load skeleton + 30 ms staggered fade-in; Loading more; pull to refresh (light haptic at threshold); applied chips 200 ms.",
+   "Sheets (period, filter, pick list, export, actions, slip, passcode): rise 350 ms, scrim 250 ms, close 250 ms, drag to dismiss.",
+   "Details: push 300 ms; refreshed values cross-fade 150 ms; amounts never count up.",
+   "Delete: passcode dots/shake; on success the details pop (250 ms), the row leaves (250 ms ease-in), toast rises 12 pt and fades in.",
+   "Reduce Motion: pushes and sheets become 150 ms cross-fades; no shake; skeleton still; rows appear/disappear instantly; toast fades without rising."
+  ]
+ },
+ "openQuestions": [
+  "1. Default list period: This month (canvas, Specs) or All (the portal's ToggleDayBook starts on 'all')? Recommended: This month as approved; the portal opens on All.",
+  "2. Credit-sale receipts (Specs open question, still unanswered): editing or deleting one here doesn't change what the client still owes (confirmed in VoucherService.delete: only a credit sale's deletion cascades to its receipts). Keep Edit and Delete as on the portal (recommended for parity, with the consequence line), or hide them for credit-sale receipts?",
+  "3. Credit-sale detection: VoucherResponse has no reference to the sale. Recommended: chip + consequence line when partyName ≠ ledger AND the description still reads 'Payment for credit sale {no}' (the server's text). If the description was edited, the receipt shows as a plain receipt. Note: bills paid in full by several methods at the till (split payments) also create such receipts ('Payment for credit sale SV-…'), so they appear in Payments received with the chip — portal parity.",
+  "4. First-use card: needs one extra size=1 count without params when a filtered/periodic page 1 is empty (to tell 'No payments made yet' from 'Nothing in this period'). Recommended (counts are allowed).",
+  "5. Other income receipts (recorded from the POS, partyName = the category): they land in Payments received; the title shows the category (partyName ≠ ledger), no chip, and Edit opens the plain receipt form as on the portal. Not verified here whether PUT /{id}/receipt keeps the receipt's category link; the form spec should check. Leave as the portal (recommended) or hide Edit for them?",
+  "6. Hub 'New account': open Financial accounts with its add sheet (board AccNew, recommended) or show the add sheet over the hub and stay there?",
+  "7. Export columns: copy the portal table's five columns (recommended) or add the row's narration/particulars line?"
+ ]
+}

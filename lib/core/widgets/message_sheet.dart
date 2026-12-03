@@ -14,8 +14,28 @@ enum MessageTone {
   success,
 
   /// #FEF2F2 tile, block #B91C1C ("Can't discard PD-12", "Can't delete
-  /// Bar").
+  /// Bar", "No loans charged").
   blocked,
+
+  /// #ECFDF3 tile, outlined check_circle #15803D ("Loans charged: 2"); plays
+  /// the success haptic as it opens.
+  done,
+
+  /// #FFFBEB tile, warning #92400E; plays the warning haptic as it opens.
+  warning,
+}
+
+/// How [showUmoMessageSheet] spaces its parts.
+enum MessageSheetLayout {
+  /// Canvas 4: 10 pt gaps, the tile above the title, the buttons in the
+  /// scrolling body.
+  prompt,
+
+  /// Canvas 6 ("Revert this charge?", the charge result): 12 pt gaps, the
+  /// title 16 pt under the grabber, [MessageToneTile] beside the title, the
+  /// buttons pinned under the scrolling body (16 pt below it, 12 apart), so
+  /// a long list or the keyboard never hides them.
+  dialog,
 }
 
 /// One button of [showUmoMessageSheet]: its [label] and the [value] the
@@ -29,17 +49,54 @@ typedef MessageAction<T> = ({String label, T value});
 /// 56 pt [primary] and, under it, the secondary-look [secondary]. Resolves
 /// to the pressed button's value, or null once dismissed.
 ///
+/// [content] goes between the body and the buttons (a summary panel, a
+/// text area, a notice); [primaryKind] paints the primary (destructive for
+/// "Revert charge"); [primary] may be left out when only [secondary] makes
+/// sense ("No loans charged" · Close). [layout] picks the Canvas 6 spacing.
+///
 /// One sheet at a time: open it from a `runSheetFlow` step when another
 /// sheet (a passcode, see `PasscodeCheck.handOff`) leads to it.
 Future<T?> showUmoMessageSheet<T>(
   BuildContext context, {
   MessageTone? tone,
   required String title,
-  required String body,
-  required MessageAction<T> primary,
+  String? body,
+  MessageAction<T>? primary,
   MessageAction<T>? secondary,
+  List<Widget> content = const [],
+  UmoButtonKind primaryKind = UmoButtonKind.primary,
+  MessageSheetLayout layout = MessageSheetLayout.prompt,
 }) {
-  if (tone == MessageTone.success) unawaited(UmoHaptic.success.play());
+  switch (tone) {
+    case MessageTone.success || MessageTone.done:
+      unawaited(UmoHaptic.success.play());
+    case MessageTone.warning:
+      unawaited(UmoHaptic.warning.play());
+    case MessageTone.blocked || null:
+      break;
+  }
+  if (layout == MessageSheetLayout.dialog) {
+    return showUmoSheet<T>(
+      context,
+      semanticLabel: title,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      footerPadding: const EdgeInsets.fromLTRB(16, 8, 16, 34),
+      footer: primary == null && secondary == null
+          ? null
+          : _MessageButtons<T>(
+              primary: primary,
+              secondary: secondary,
+              primaryKind: primaryKind,
+              spacing: 12,
+            ),
+      child: _DialogBody(
+        tone: tone,
+        title: title,
+        body: body,
+        content: content,
+      ),
+    );
+  }
   return showUmoSheet<T>(
     context,
     semanticLabel: title,
@@ -50,6 +107,8 @@ Future<T?> showUmoMessageSheet<T>(
       body: body,
       primary: primary,
       secondary: secondary,
+      content: content,
+      primaryKind: primaryKind,
     ),
   );
 }
@@ -61,17 +120,21 @@ class _MessageSheet<T> extends StatelessWidget {
     required this.body,
     required this.primary,
     required this.secondary,
+    required this.content,
+    required this.primaryKind,
   });
 
   final MessageTone? tone;
   final String title;
-  final String body;
-  final MessageAction<T> primary;
+  final String? body;
+  final MessageAction<T>? primary;
   final MessageAction<T>? secondary;
+  final List<Widget> content;
+  final UmoButtonKind primaryKind;
 
   @override
   Widget build(BuildContext context) {
-    final secondary = this.secondary;
+    final body = this.body;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -92,20 +155,110 @@ class _MessageSheet<T> extends StatelessWidget {
             child: Text(title, style: UmoType.keypadTitle),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(
-            body,
-            style: UmoType.bodyParagraph.copyWith(
-              color: UmoColors.textSecondary,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+        if (body != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(body, style: _bodyStyle),
           ),
+        ...content,
+        _MessageButtons<T>(
+          primary: primary,
+          secondary: secondary,
+          primaryKind: primaryKind,
+          spacing: 10,
         ),
-        UmoButton(
-          label: primary.label,
-          onPressed: () => Navigator.of(context).pop(primary.value),
+      ],
+    );
+  }
+}
+
+final _bodyStyle = UmoType.bodyParagraph.copyWith(
+  color: UmoColors.textSecondary,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
+
+class _DialogBody extends StatelessWidget {
+  const _DialogBody({
+    required this.tone,
+    required this.title,
+    required this.body,
+    required this.content,
+  });
+
+  final MessageTone? tone;
+  final String title;
+  final String? body;
+  final List<Widget> content;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = this.body;
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: UmoType.keypadTitle.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+          child: switch (tone) {
+            final tone? => Row(
+              spacing: 12,
+              children: [
+                MessageToneTile(tone: tone),
+                Expanded(child: heading),
+              ],
+            ),
+            null => heading,
+          },
+        ),
+        if (body != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(body, style: _bodyStyle),
+          ),
+        ...content,
+      ],
+    );
+  }
+}
+
+class _MessageButtons<T> extends StatelessWidget {
+  const _MessageButtons({
+    required this.primary,
+    required this.secondary,
+    required this.primaryKind,
+    required this.spacing,
+  });
+
+  final MessageAction<T>? primary;
+  final MessageAction<T>? secondary;
+  final UmoButtonKind primaryKind;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = this.primary;
+    final secondary = this.secondary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: spacing,
+      children: [
+        if (primary != null)
+          UmoButton(
+            label: primary.label,
+            kind: primaryKind,
+            onPressed: () => Navigator.of(context).pop(primary.value),
+          ),
         if (secondary != null)
           UmoButton(
             label: secondary.label,
@@ -141,6 +294,18 @@ class MessageToneTile extends StatelessWidget {
         UmoColors.dangerSubtle,
         UmoColors.danger,
         Symbols.block_rounded,
+        0.0,
+      ),
+      MessageTone.done => (
+        UmoColors.successSubtle,
+        UmoColors.glyphGreen,
+        Symbols.check_circle_rounded,
+        0.0,
+      ),
+      MessageTone.warning => (
+        UmoColors.warningSubtle,
+        UmoColors.warning,
+        Symbols.warning_rounded,
         0.0,
       ),
     };

@@ -181,27 +181,33 @@ Each milestone is its own branch and PR (`feature/<name>`). Before each one, per
 - **Supplier returns:** with lookup by voucher number and the return window.
 
 **M5 — Finance (Canvas 5)**
-- **Vouchers:** payment, receipt and contra through one list, one detail and one form (`/core/voucher/{type}`).
+- **Hub:** navigation only, with no Balances tab. Payments made, Payments received, Money transfers and Financial accounts, plus four quick actions with + badges.
+- **Vouchers:** payment, receipt and contra through one list, one detail and one form (`/core/voucher/{type}`). No journal vouchers.
+  - The lists open on All, as the portal does; the other period presets stay.
+  - Receipts the server created for another record (credit sales, supplier-return refunds) keep Edit and Delete; Delete adds a warning line.
+- **Slips:** the server's A4 PDF, shown with Share and Print. It stays English.
 - **Balance preview:** pickers show balances from `/core/ledger/accounts`, plus "before → after".
-- **Accounts:** financial accounts (`/core/ledger`, ledger groups).
+- **Accounts:** financial accounts at `/finance/financial-accounts` (`/core/ledger`, ledger groups), with the portal's group and created-date filters.
 - **Attachments:** `POST /storage/upload`.
 
 **M6 — Reports (Canvas 6)**
+- **Hub:** the portal's Reports sidebar order; each row shows only with READ on its route, as the sidebar does.
 - **Inventory report.**
 - **Client loans:** `/core/report/accounts-receivable`.
 - **Charged loans:** `/core/loan-charge`, charge and revert, both with a passcode.
 - **Business loans.**
 - **Statements:** balance sheet, income statement, cash flow, trial balance, general ledger (`/core/report/*`), plus transactions with the PDF from `…/export-to-pdf`.
-- **Exports:** built on the device.
+- **Exports:** the transactions export is the server's PDF (downloaded, then shared); every other export is built on the device. Trial balance has none.
 
 **M7 — Administration (Canvas 7)**
+- **Admin tab:** shown only when one of the four hub screens is readable (`/administration/business-profile`, `/administration/employees`, `/administration/permissions`, `/administration/activity-logs`).
 - **Hub:** the Admin tab hub with the New employee and Edit business quick actions.
 - **Business profile:** `/administration/business/active`, PUT; day-end is the business's `cutoffTime`.
 - **Employees:**
   - list, form, lock / unlock / delete;
   - business access (`/administration/business/user/{userId}`).
-- **Roles:** roles and the permissions tree (`/auth/role`, `/access/resource/role/{id}`).
-- **Permissions:** `/access/resource`, scopes and grants.
+- **Roles:** roles and the permissions tree (`/auth/role`, `/access/resource/role/{id}`); role details are view-only.
+- **Permissions:** `/access/resource`, scopes and grants; access changes one scope switch at a time (no tree save).
 - **Activity logs:** `/administration/user/activity-logs`, plus per-record `/audit/activity-log/...`.
 
 **M8 — Staff (Canvas 8)**

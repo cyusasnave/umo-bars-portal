@@ -1,0 +1,874 @@
+{
+  "meta": {
+    "milestone": "M7 Administration (Canvas 7): business profile, employees, business access, activity logs",
+    "written": "2026-12-02",
+    "sources": [
+      "portal = umo-pos-bars-portal origin/main e6a6044 (2026-12-02; the Canvas 7 Specs were built on a583312). Every 'portal:' file:line is relative to its root.",
+      "admin = umo-pos-administration origin/main e2f724e (2026-11-28). 'admin:' paths are relative to src/main/java/com/umopos/administration/ unless they start with src/. Gateway prefix /administration = server.servlet.context-path (admin: src/main/resources/application.yml:18-19).",
+      "auth = MANERA-CONNECT/authentication-service main ae01e37 (2026-11-28), read with gh api. 'auth:' paths are relative to src/main/java/com/maneraconnect/authentication/. Gateway prefix /auth (auth: src/main/resources/application.yml:16-17).",
+      "audit = MANERA-CONNECT/audit-service main 00e6ddc (2026-11-23), read with gh api (M4 thought it was unavailable). 'audit:' paths are relative to src/main/kotlin/com/maneraconnect/audit/. Gateway prefix /audit (audit: src/main/resources/application.yml:19).",
+      "core = umo-pos-service origin/main a31d158. 'core:' paths are relative to src/main/java/com/umopos/.",
+      "app = umo-bars-portal feature/admin (M0-M4 merged, d629f22). 'app:' paths are relative to lib/.",
+      "Canvas 7 = design/umo-canvas7/project (Specs.dc.html, Main, BusinessProfile, BusinessForm, Employees, EmployeeForm, EmpManage, EmpLock, EmpDelete, ActivityLogs, ActFilter, ActDetail). Decisions = design/memory/umo-bars-portal-decisions.md (latest statement wins); api-only = design/memory/umo-bars-portal-api-only.md. Sibling specs design/m7/canvas-employees.json and canvas-hub-business-activity.json were read for consistency."
+    ],
+    "scope": "Every call the Business profile (view, edit, logo upload, currency and credit-category options, cutoffTime), Employees (list with search, date range and paging; detail; create; update incl. role assignment; lock/unlock; delete; the passcode confirmation in front of lock/unlock/delete), Business access (the viewer's businesses, the employee's businesses, add-only assignment) and Activity logs (GET /administration/user/activity-logs, plus the per-record /audit/activity-log/table/... that M4 already uses) screens make, with the scopes per /administration/** route and the MENU aliases used for gating. Roles (/auth/role, /access/resource/role/{id}) and Permissions (/access/resource/...) are another contract; only their route scopes are listed here. Shared calls already in design/m2/contract.json (routeScopes, verifyPasscode) and design/m4/contract-*.json (categoriesList, fileUpload, activityLogs) are referenced, not repeated."
+  },
+  "conventions": [
+    "One gateway (API_BASE_URL). /administration/** -> admin, /auth/** -> auth, /audit/** -> audit, /core/** -> core, /storage/** -> storage service, /access/** -> authorization service. Headers: Authorization (Bearer access token) and Accept-Language (every service ignores it; all messages are English). No X-Business-Id: admin honours one when sent (admin: common/utils/RequestBusiness.java:14-33; BusinessService.java:116-126) but the app never sends it and works on the business made active with POST /administration/business/activate/{id}.",
+    "Success envelope {message, data?, count?, pagination?, statistics?, metadata?}. admin and audit serialise NON_NULL (admin: common/response/ApiResponse.java:16; src/main/resources/application.yml:30-32; audit: src/main/resources/application.yml:30-32): null fields are OMITTED, primitive booleans/ints are always present. auth serialises NON_EMPTY (auth: src/main/resources/application.yml:29-36): null fields AND empty strings/empty lists are omitted (a user with no roles has no 'role' key); false booleans are still written.",
+    "Error body {status, error, message} in all three services. admin (admin: common/exception/GlobalExceptionHandler.java:34-67): ApiException -> its status and message; @Valid failure -> 400 with the FIRST binding error's message only (which one comes first is not fixed); HttpMessageNotReadable / MissingServletRequestParameter -> 400 with the Java message; EVERYTHING else (MethodArgumentTypeMismatch for a bad UUID/enum/int query, DataIntegrityViolation for a duplicate TIN or email, auth's UsernameNotFoundException) -> 500 with the Java/SQL message. auth (auth: common/exception/GlobalExceptionHandler.java:41-69) is the same but also maps MethodArgumentTypeMismatch and ConstraintViolation to 400. admin relays auth errors with auth's own status and message (admin: common/utils/IntegrationUtils.java:20-32, 62-87).",
+    "Pagination object (admin: common/response/PaginationResponse.java; common/utils/PaginationUtils.java:25-41): {pageNumber (1-based), pageSize, sort, paged, unpaged, last, totalPages, totalElements, size, number (0-based), numberOfElements, first, empty}. count = rows on this page (admin: common/utils/ResponseUtils.java:14-21). app Paged<T> reads pageNumber/pageSize/totalElements/last (app: core/api/paged.dart:6-29) and pages by `last`.",
+    "Time formats. admin entities: createdOn / lastUpdatedOn 'yyyy-MM-dd HH:mm:ss' wall clock in the caller's JWT timezone, UTC without a claim (admin: common/entity/BaseEntity.java:45-57; common/utils/TimezoneUtils.java:100-111). Business.cutoffTime 'HH:mm' in the caller's timezone (admin: business/Business.java:60-63; TimezoneUtils.java:113-126). Audit operationTime 'yyyy-MM-dd HH:mm:ss' in the caller's timezone (audit: utils/TimezoneUtils.kt:32-36, 43-49; admin forwards the caller's Authorization header to audit, admin: common/config/RetrofitServiceConfig.java:64-72). auth User.createdOn/updatedOn are plain Instants: ISO-8601 UTC strings (write-dates-as-timestamps false, auth: src/main/resources/application.yml:31-34); not shown anywhere on Canvas 7.",
+    "Date filters are 'yyyy-MM-dd' calendar dates of the phone's timezone (= the JWT timezone). Every list here applies a date range ONLY when BOTH startDate and endDate are sent. Send local dates (app ListParams._date, app: core/api/list_params.dart:29, 51-52); do NOT copy the portal's activity-log toISOString().split('T')[0], which shifts a Kigali date back one day (portal: components/activity-logs/ActivityLogsComponent.tsx:165-173).",
+    "Search: send through Dio queryParameters (encoded), trimmed, 300 ms after typing stops (M3 rule). Server matching differs per list and is case-SENSITIVE for employees (see employeesList). admin re-sends search to auth/audit WITHOUT encoding (admin: common/utils/UrlQueryBuilder.java:15-28): '+' arrives as a space, '&' cuts the term, '#' drops the rest. The app cannot fix that; it only must not double-encode.",
+    "No server-side permission checks anywhere in this contract: admin has no @PreAuthorize; auth only requires an authenticated token for /user/** (auth: security/SecurityConfig.java:64-67), so any signed-in user may lock, delete or edit ANY user id; audit has no security filter. READ/CREATE/UPDATE/DELETE/LOCK_AND_UNLOCK_ACCOUNTS are enforced only by the client (portal: proxy.ts:34-47 page READ; components/ui/button.tsx:176-190 and components/global/Authorizer.tsx:63-72 actions). The app hides what the scopes deny (fail closed, app: core/permissions/gates.dart:9-35).",
+    "Every provider here watches activeBusinessIdProvider (app: core/session/active_business.dart): the employees list, business access and activity logs are all scoped by the viewer's ACTIVE business on the server, and the business profile IS the active business.",
+    "Writes are never retried automatically (create employee, upload, PUT business, assignment add, lock/unlock/delete): use ApiRun.run, not runRetrying (app: core/api/api_run.dart). Reads use runRetrying (connection errors only)."
+  ],
+  "endpoints": [
+    {
+      "id": "businessActive",
+      "use": "Business profile screen (one card), the edit form's prefill, and the hub's Edit business quick action seed (Canvas 7 BusinessProfile, BusinessForm, BizEmpty).",
+      "method": "GET",
+      "path": "/administration/business/active",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Active business retrieved successfully', data: Business} (admin: business/BusinessController.java:81-86).",
+        "fields": {
+          "id": "uuid, always. The PUT path id.",
+          "name": "string, always (column NOT NULL).",
+          "registrationNumber": "string, always: the TIN. Unique across ALL businesses (admin: business/Business.java:39-40). Canvas 'TIN' chip; the portal shows the chip only when non-empty (portal: components/forms/shop/BusinessProfile.tsx:121-130).",
+          "address": "string, always.",
+          "contactEmail": "string, always; unique across ALL businesses (Business.java:45-46).",
+          "contactPhone": "string, always, as typed (no normalisation).",
+          "logo": "string URL or '' (the portal saves '' when there is no logo: AddBusinessForm.tsx:152, 231) or omitted (null). Treat '' like null: show the name's initial (portal: BusinessProfile.tsx:103-114 uses name.charAt(0).toUpperCase() || 'B').",
+          "momoCode / momoName": "string, omitted when null (nullable columns, Business.java:54-58); can be '' from older saves. Portal prints value || '-'.",
+          "businessType": "string, 'BAR' for bars businesses; omitted when null (nullable, Business.java:36-37). Not shown.",
+          "cutoffTime": "'HH:mm', always (column NOT NULL, Business.java:60-63): the end of the business day as a time of day in the CALLER's timezone (stored as timetz with the offset the zone had when saved; serialised at the caller's current offset: TimezoneUtils.java:67-70, 113-126). Canvas 'Day ends at 04:00'. Portal normalises it anyway (portal: lib/business-day.ts:121-137) and prints '-' only if falsy.",
+          "currency": "{id (uuid), code ('RWF', 3 letters), name ('Rwandan Franc'), isDefault (boolean)} always (admin: business/currency/Currency.java:18-31). Canvas 'Currency: Rwandan Franc (RWF)' = `${name} (${code})` (portal: BusinessProfile.tsx:176-179).",
+          "creditCategoryId": "uuid, omitted when null (= bills are split by their items).",
+          "creditCategoryName": "string, omitted when null: a @Formula that returns NULL when the category is deleted even though creditCategoryId is still set (Business.java:70-74). Canvas 'Credit category' = name ?? 'None' (portal: BusinessProfile.tsx:199-205).",
+          "createdBy / lastUpdatedBy / lastDeletedBy": "uuid, omitted when null. Not shown.",
+          "createdOn / lastUpdatedOn": "'yyyy-MM-dd HH:mm:ss' caller-zone. Not shown.",
+          "deleted": "boolean (BaseEntity.isDeleted, admin: common/entity/BaseEntity.java:59-61). Always false here."
+        },
+        "portalReads": [
+          "portal: components/forms/shop/BusinessProfile.tsx:41-42 (fetch), 71-87 (no business: 'no active business found' / 'there is no active business to display.'), 102-130 (logo or initial, name, TIN badge), 133-143 (Edit business profile, permission 'update'), 144-154 (Add new business commented out: 'on hold for the bars portal'), 159-206 (Address, Contact email, Contact phone, Currency 'name (code)', Momo code, Momo name, Day ends at, Credit category, each value || '-')."
+        ]
+      },
+      "errors": [
+        "404 'No active business found' (admin: business/BusinessService.java:122-124): the viewer has no active, non-deleted assignment -> Canvas BizEmpty ('No active business').",
+        "401 (expired token: refresh and replay, app core/api).",
+        "403 'Business is not assigned to the current user' / 400 'Invalid business identifier in X-Business-Id': only with an X-Business-Id header, which the app never sends (BusinessService.java:118-120, 132-137; RequestBusiness.java:28-32)."
+      ],
+      "portalCalls": [
+        "portal: components/forms/shop/BusinessProfile.tsx:41 (profile card).",
+        "portal: components/forms/shop/AddBusinessForm.tsx:96-98 (edit prefill), 145-164 (setValue of every field; logo || '', momoCode || '', momoName || '', cutoffTime normalised, creditCategoryId ?? '')."
+      ],
+      "server": [
+        "admin: business/BusinessController.java:81-86",
+        "admin: business/BusinessService.java:116-126",
+        "admin: business/Business.java:31-75"
+      ],
+      "permission": "READ on /administration/business-profile (portal: proxy.ts:34-47 via the page route; Authorizer read at app/(dashboard)/administration/business-profile/page.tsx:19).",
+      "app": "EXISTS as a model: Business + Currency (app: core/session/user_config.dart:71-170) already parse every field above (momoCode/momoName default to ''). MISSING: ActiveBusinessRequest (GET /administration/business/active) and a businessProfileProvider (autoDispose, watches activeBusinessIdProvider; online only). The session's UserConfig.activeBusiness (from /administration/user/configuration) is the same entity and can seed the screen, but the screen must re-read it (it can be stale after a save on another device)."
+    },
+    {
+      "id": "businessUpdate",
+      "use": "Update business profile form: 'Update business info' (Canvas 7 BusinessForm, BizErrors, BizDayEnd). Opened from the profile's Edit business profile and from the hub's Edit business quick action.",
+      "method": "PUT",
+      "path": "/administration/business/{id}",
+      "pathParams": {
+        "id": "businessActive.data.id (the portal builds the URL from the GET: AddBusinessForm.tsx:100, 116-122). A malformed UUID -> 500 (type mismatch is not mapped)."
+      },
+      "headers": "Authorization, Content-Type: application/json",
+      "body": {
+        "name": "string, required: @NotBlank 'Business name is required' (admin: business/dto/BusinessRequest.java:18-19). Portal client rule: min 3 'name must be at least 3 characters long' (portal: AddBusinessForm.tsx:33).",
+        "registrationNumber": "string, required: @NotBlank 'Registration number is required' (BusinessRequest.java:23-24). Portal: min 3 'registration number must be 3 characters long' (AddBusinessForm.tsx:34-36). Must stay unique across all businesses (see errors).",
+        "address": "string, required: @NotBlank 'Address is required' (BusinessRequest.java:26-27). Portal: min 3 'address must be at least 3 characters long' (AddBusinessForm.tsx:37-39).",
+        "contactEmail": "string, required: @Email 'Contact email should be valid' + @NotBlank 'Contact email is required' (BusinessRequest.java:29-31). Portal: z.email 'invalid email address' (AddBusinessForm.tsx:40). Unique across all businesses.",
+        "contactPhone": "string, required: @NotBlank 'Contact phone is required' (BusinessRequest.java:33-34). Portal: min 3 under the message 'phone number must be at least 7 characters long' (AddBusinessForm.tsx:41-43); Canvas Specs make the app check 7 (see openQuestions).",
+        "logo": "string URL | '' | null. NOT optional in effect: the server REPLACES logo with what is sent (BusinessService.java:204), so omitting it or sending null CLEARS the logo. Send the existing businessActive.logo unless a new file was uploaded (then the upload's fileUrl). The portal sends '' when there was none (AddBusinessForm.tsx:152, 220-231).",
+        "momoCode": "string. Server: optional and replaced as sent (null clears) (BusinessRequest.java:38; BusinessService.java:205). Portal: required, min 1 'momo code is required' (AddBusinessForm.tsx:46).",
+        "momoName": "string. Same as momoCode: 'momo name is required' (AddBusinessForm.tsx:47; BusinessService.java:206).",
+        "currencyId": "uuid, required: @NotNull 'Currency ID is required' (BusinessRequest.java:42-43); unknown -> 404 'Currency with identifier <id> does not exist' (BusinessService.java:193-196). Options from GET /core/lookup/currency (currencies). Portal: 'currency is required' (AddBusinessForm.tsx:45).",
+        "businessType": "'BAR'. Always send it: the server REPLACES businessType with what is sent (BusinessService.java:199), so omitting it nulls the column. The portal forces 'BAR' (AddBusinessForm.tsx:48, 156, 231).",
+        "cutoffTime": "'HH:mm' (24 h, two digits each) parsed with @JsonFormat(pattern = 'HH:mm') into a LocalTime (BusinessRequest.java:45-46). '04:00:00', '4:00' or '4 AM' -> 400 with the Jackson parse message (HttpMessageNotReadable). Interpreted in the CALLER's JWT timezone and truncated to minutes (TimezoneUtils.java:67-70; BusinessService.java:208-210). null/omitted KEEPS the current cutoff (only an update with a value changes it). Portal options: '00:00'..'23:00' plus the saved value if it is not on the hour (AddBusinessForm.tsx:27-30, 101-109); client regex ^([01]\\d|2[0-3]):[0-5]\\d$ (AddBusinessForm.tsx:50). Canvas BizDayEnd: hour wheel 00:00-23:00 with 'Use 05:00'.",
+        "creditCategoryId": "uuid | null. Unlike the cutoff, null IS a choice: it clears the credit category (bills split by their items) (BusinessService.java:211-218). A non-null id must be a non-deleted category of THIS business or 400 'Product category with identifier <id> does not belong to this business' (BusinessService.java:212-217; business/BusinessRepository.java:33-36). Portal sends requestData.creditCategoryId || null, i.e. 'None' -> null (AddBusinessForm.tsx:170-174)."
+      },
+      "bodyExample": "{\"name\":\"Kigali Heights Bar\",\"registrationNumber\":\"108765432\",\"address\":\"KG 7 Ave, Kigali\",\"contactEmail\":\"bar@example.com\",\"contactPhone\":\"0788123456\",\"logo\":\"https://<storage>/<file>.png\",\"momoCode\":\"123456\",\"momoName\":\"Kigali Heights\",\"currencyId\":\"<uuid>\",\"businessType\":\"BAR\",\"cutoffTime\":\"04:00\",\"creditCategoryId\":null}",
+      "response": {
+        "envelope": "{message: 'Business updated successfully', data: Business} (admin: business/BusinessController.java:109-115): the saved entity, same shape as businessActive (creditCategoryName may be stale until re-read: the @Formula is evaluated on load, not on save; inferred from Hibernate behaviour).",
+        "portalAfter": "toast 'business info updated successfully', refetchBusinessDay() (the day-book filters follow the cutoff), back to the profile (portal: AddBusinessForm.tsx:203-217). Errors show inline as FormError(updateError.message) and keep the form (AddBusinessForm.tsx:427-428)."
+      },
+      "errors": [
+        "400 first @Valid message (see body; order among several violations is not fixed).",
+        "400 Jackson parse message for a bad cutoffTime or a malformed UUID in the body (HttpMessageNotReadable).",
+        "400 'Product category with identifier <id> does not belong to this business' (also when the saved credit category was DELETED since: see gotchas).",
+        "404 'Business with identifier <id> does not exist in our system' (BusinessService.java:110-114).",
+        "404 'Currency with identifier <id> does not exist'.",
+        "500 with the SQL message (DataIntegrityViolation, not mapped) when registrationNumber or contactEmail is already used by ANOTHER business (unique columns, Business.java:39-46). Show a fixed sentence, not the SQL text (see clientRules)."
+      ],
+      "portalCalls": [
+        "portal: components/forms/shop/AddBusinessForm.tsx:111-122 (useUpdateData PUT), 166-187 (body = form values + creditCategoryId || null), 219-232 (onSubmit: upload the picked file first, then PUT).",
+        "portal: app/(dashboard)/administration/business-profile/page.tsx:46-86 (edit mode inside the same page)."
+      ],
+      "server": [
+        "admin: business/BusinessController.java:109-115",
+        "admin: business/BusinessService.java:190-221",
+        "admin: business/dto/BusinessRequest.java:16-49",
+        "admin: common/utils/TimezoneUtils.java:67-70"
+      ],
+      "permission": "UPDATE on /administration/business-profile (portal: BusinessProfile.tsx:134-143 permission='update'). Hub 'Edit business' = READ + UPDATE on that alias.",
+      "app": "MISSING: UpdateBusinessRequest(id, body) built from the loaded Business + edits (full body every time); after success invalidate businessProfileProvider, the session's active business/UserConfig (name and logo appear on Home's header and the switcher), businessDayProvider (cutoff: app: core/business_day/business_day_provider.dart) and anything formatting money with the currency code."
+    },
+    {
+      "id": "currencies",
+      "use": "Business form 'Operation currency' toggles.",
+      "method": "GET",
+      "path": "/core/lookup/currency",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message, data: Currency[]} unpaged, every row of l_currency, no ORDER BY (core: lookup/LookupController.java:49-54).",
+        "fields": "{id, code, name, isDefault}. Portal labels the option by name only (portal: AddBusinessForm.tsx:342-367); Canvas 7 shows toggles."
+      },
+      "errors": ["401."],
+      "portalCalls": ["portal: components/forms/shop/AddBusinessForm.tsx:124-126"],
+      "server": ["core: lookup/LookupController.java:49-54"],
+      "permission": "None beyond the form's own gate.",
+      "app": "EXISTS: CurrencyOption + the request in features/auth/data/onboarding_requests.dart:63 / auth_models.dart:283-297 (onboarding). Reuse it (move to core/lookups if a second feature imports it)."
+    },
+    {
+      "id": "creditCategories",
+      "use": "Business form 'Credit category' toggles: None, then the business's product categories.",
+      "method": "GET",
+      "path": "/core/product-category",
+      "query": "none (no page/size: every PRODUCT-kind category, createdOn ASC then name). See design/m4/contract-products.json categoriesList for the full contract.",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "As M4 categoriesList.",
+        "fields": "id, name used: options [{value:'', label:'None'}, ...categories.map(id,name)] (portal: AddBusinessForm.tsx:128-143)."
+      },
+      "errors": ["401."],
+      "portalCalls": ["portal: components/forms/shop/AddBusinessForm.tsx:128-143 (edit mode only)."],
+      "server": ["See M4 categoriesList."],
+      "permission": "None beyond the form's own gate.",
+      "app": "EXISTS: productCategoriesProvider {id, name} (app: core/lookups/lookups.dart, lookup_requests.dart:35-46, 184-198). It de-duplicates by NAME: fine for display, but two categories sharing a name collapse into one id; acceptable (portal shows both)."
+    },
+    {
+      "id": "logoUpload",
+      "use": "Business form logo (Camera, Photos or Files): uploaded at Save, before the PUT.",
+      "method": "POST",
+      "path": "/storage/upload",
+      "query": "none",
+      "headers": "Authorization, Content-Type: multipart/form-data",
+      "body": {"file": "multipart field 'file'."},
+      "response": {"envelope": "{data: {fileUrl}} -> body.logo. Same call as M4 fileUpload (design/m4/contract-purchases.json)."},
+      "errors": [
+        "Portal: toast 'file upload failed' and the PUT still goes out with the OLD logo value (portal: AddBusinessForm.tsx:220-247). Canvas: 'A failure keeps everything typed' (see openQuestions)."
+      ],
+      "portalCalls": ["portal: components/forms/shop/AddBusinessForm.tsx:219-247 (only when a new file was picked)."],
+      "server": ["storage service (not in the local repos)."],
+      "permission": "None.",
+      "app": "EXISTS: UploadFileRequest + maxUploadBytes 2,000,000 (app: core/api/storage_requests.dart:5-27). The portal's logo input has no size limit; applying the 2 MB limit is an app choice consistent with M4."
+    },
+    {
+      "id": "employeesList",
+      "use": "Employees list: rows, search, period button (All time default), infinite scroll; also EmpNoResults.",
+      "method": "GET",
+      "path": "/administration/user",
+      "query": {
+        "page": "optional, 1-based; missing or < 1 -> page 1 (admin: common/utils/PaginationUtils.java:17-19). Non-numeric -> 500.",
+        "size": "optional; missing or <= 0 -> 10; no maximum (PaginationUtils.java:21-23; other screens ask size=10000). Portal DataTable 10; the app may use 20.",
+        "search": "optional. Forwarded UNENCODED to auth (admin: common/integration/user/UserIntegrationService.java:269-275; common/utils/UrlQueryBuilder.java:15-28). auth matches it CASE-SENSITIVELY with LIKE %term% on firstName OR lastName OR email OR username (auth: user/UserRepository.java:43-48): 'kamanzi' does not find 'Kamanzi'; a username search works on the digits as stored ('0788…'). A leading '+' reaches auth as a space.",
+        "startDate / endDate": "optional 'yyyy-MM-dd' (admin parses ISO.DATE; a bad value -> 500: UserIntegrationController.java:57-66). auth applies createdOn BETWEEN start of startDate and endDate 23:59:59.999999999 in the caller's zone, ONLY when both are present, and DROPS the date filter whenever search is non-empty (auth: user/UserController.java:96-110; user/UserService.java:124-137). So 'Today' + 'Jean' lists every Jean.",
+        "business": "optional; forwarded to auth, which has no such parameter (ignored). Never sent.",
+        "rules": [
+          "admin fetches EVERY auth user matching search/dates, 100 at a time (up to 1000 pages), then keeps only users assigned to any of the viewer's ACTIVE businesses, then pages in memory (UserIntegrationService.java:264-306, 383-440). totalElements is the filtered count, exact.",
+          "Super administrators get every user unfiltered (UserIntegrationService.java:267, 278). If the viewer has no active business, or the business lookup throws, the filter is skipped and EVERY auth user is returned (UserIntegrationService.java:278-291): a server leak the app can't prevent (see gotchas).",
+          "Order: auth's createdOn DESC (newest account first) (auth: utils/PaginationUtils.java:13-15), kept by admin. De-duplicate by id when appending pages.",
+          "Deleted users are excluded (auth @SQLRestriction is_deleted = false, auth: user/User.java:49). The viewer appears in the list (they are assigned to the business)."
+        ]
+      },
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Users retrieved successfully', data: User[], count, pagination} (admin: common/integration/user/UserIntegrationController.java:55-70). No metadata, no statistics.",
+        "fields": {
+          "id": "uuid, always.",
+          "firstName / lastName": "string, always (auth columns NOT NULL, <= 150: auth: user/User.java:57-61). Canvas row title 'First Last', never truncated.",
+          "username": "string, always: the PHONE as stored at creation (sanitised: no spaces/hyphens; may start with '+') or, for accounts made without one, the email (auth: auth/AuthenticationService.java:305-306). Portal column 'phone' (portal: app/(dashboard)/administration/employees/page.tsx:199-202).",
+          "email": "string, always. For employees made by the portal it is '<phone>@gmail.com' (portal: components/forms/AddUserForm.tsx:134-136). Not shown.",
+          "role": "[{id, name, description?}] — OMITTED when the user has no roles (auth NON_EMPTY drops the empty list; admin then has null and NON_NULL omits it). description omitted when null. Portal: none -> 'no roles', one -> its name, several -> a bulleted list (employees/page.tsx:203-230). Canvas row 'phone · roles' and sheet 'Role(s)'.",
+          "accountEnabled": "boolean, always. true = Active, false = Inactive (portal badge success/warning: employees/page.tsx:231-248). Admin-initiated accounts are created enabled only when auth uses a default password (auth: auth/AuthenticationService.java:317-330); otherwise they stay Inactive until the employee sets a password from the OTP.",
+          "accountLocked": "boolean, always. true after Lock, AND after too many failed sign-ins when auth's account locking is on (auth: auth/AuthenticationService.java:398-426). Drives Lock vs Unlock (portal: employees/page.tsx:285-334) and Canvas's 'Locked' chip.",
+          "failedLoginAttempts": "int, always. Not shown. NOT reset by the portal's unlock (see gotchas).",
+          "tfaEnabled / registrationEventPublished / accountNonExpired / accountNonLocked (= !accountLocked) / credentialsNonExpired / enabled (= accountEnabled)": "booleans, always present (admin's User class has primitive fields: admin: common/integration/user/User.java:23-55). Not shown.",
+          "fullName": "'First Last' string. name: the email (Spring Principal name). Not shown.",
+          "accountType": "{id, type:'EMAIL'}. authorities: [{authority: <role name>}]. externalReferenceId: uuid, omitted when null. timezone: IANA id. createdOn / updatedOn: ISO-8601 UTC strings or omitted. Not shown."
+        },
+        "portalReads": [
+          "portal: app/(dashboard)/administration/employees/page.tsx:190-248 (First name, Last name, Phone = username, Role, Status = accountEnabled), 249-368 (row actions, see permissions), 371-377 (one 'filter by date' dateRange filter), 381-410 (DataTable baseUrl '/administration/user', enablePagination, enableSearch; 'role permissions' and 'new employee' buttons).",
+          "portal: components/table/data-table.tsx:179-289 builds page, size, search (UNENCODED), startDate/endDate 'YYYY-MM-DD' from the range."
+        ]
+      },
+      "errors": [
+        "401.",
+        "500 for a non-numeric page/size or a malformed date.",
+        "500 'Failed to fetch users from external API at page <n>. …' when auth can't be read (UserIntegrationService.java:432-436). A non-2xx from auth silently ENDS the fetch with what was read so far (419-424), so a failure can look like a short list."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/administration/employees/page.tsx:381-410"
+      ],
+      "server": [
+        "admin: common/integration/user/UserIntegrationController.java:55-70",
+        "admin: common/integration/user/UserIntegrationService.java:264-306, 383-440",
+        "admin: common/utils/BusinessAccessUtils.java:29-40",
+        "auth: user/UserController.java:96-110",
+        "auth: user/UserService.java:124-137",
+        "auth: user/UserRepository.java:38-48"
+      ],
+      "permission": "READ on /administration/employees (portal: proxy + Authorizer read at employees/page.tsx:380). Hub row 'Employees'.",
+      "app": "MISSING: Employee model (id, firstName, lastName, username, email, roles [{id, name, description?}] defaulting to [] when 'role' is absent, accountEnabled, accountLocked), EmployeesRequest(ListParams: page, size, search, startDate/endDate), a PagedController<Employee, EmployeesQuery>. The existing SellersRequest (app: core/lookups/lookup_requests.dart:50-70, 204-219) hits the same endpoint with size=10000 but keeps only {id, name}; leave it for M3's filters."
+    },
+    {
+      "id": "employeeRoles",
+      "use": "Employee form 'Employee role' multi-select toggles (at least one).",
+      "method": "GET",
+      "path": "/administration/user/role",
+      "query": "none (not paged)",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Roles fetched successfully', data: Role[], count: <number of roles>} (admin: common/integration/user/UserIntegrationController.java:79-84).",
+        "fields": "{id (uuid), name (<= 45, unique), description (omitted when null)} read straight from auth's role table, ORDER BY name (admin: common/integration/user/UserIntegrationService.java:241-244, 360-366; common/authentication/Role.java). Roles are global, shared by every business.",
+        "filter": "For non-super-administrators the names listed in admin's ROLES_TO_REMOVE env (comma-separated, exact, case-sensitive) are removed (UserIntegrationService.java:246-259). The value is not in the repo (dev .env only). An employee may HOLD a role the viewer's picker can't show (see openQuestions)."
+      },
+      "errors": ["401."],
+      "portalCalls": [
+        "portal: components/forms/AddUserForm.tsx:61-66 (options), 203-243 (multi select; an id not in the list is dropped from the shown value and therefore from the PATCH)."
+      ],
+      "server": [
+        "admin: common/integration/user/UserIntegrationController.java:79-84",
+        "admin: common/integration/user/UserIntegrationService.java:241-262"
+      ],
+      "permission": "None beyond the form's gate. The Roles screen uses the same call (another contract).",
+      "app": "MISSING: RoleOption {id, name, description?} + RolesRequest. The Roles screen (other contract) can share it."
+    },
+    {
+      "id": "employeeDetail",
+      "use": "Update employee prefill (Canvas EmpEdit). The employee sheet itself is built from the list row (no extra call), as the portal's table.",
+      "method": "GET",
+      "path": "/auth/user/{userId}",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'User retrieved successfully', data: User} (auth: user/UserController.java:112-117).",
+        "fields": "auth's User entity, NON_EMPTY (auth: user/User.java:50-173): id, firstName, lastName, email, username, accountType, accountEnabled, failedLoginAttempts, accountLocked, tfaEnabled, registrationEventPublished, externalReferenceId?, timezone, role[] (omitted when empty), createdOn, updatedOn?, plus getters authorities, accountNonExpired, accountNonLocked, credentialsNonExpired, enabled, name, fullName. ALSO tfaSecret when the user has two-factor on: it is not @JsonIgnore'd (User.java:93-94). Never log or store this response.",
+        "portalReads": "firstName, lastName, username, role[].id (portal: components/forms/AddUserForm.tsx:99-113). Canvas: also keep `email` to send it back unchanged."
+      },
+      "errors": [
+        "404 'User not found' (auth: user/UserService.java:139-142): deleted or unknown.",
+        "400 for a malformed UUID (MethodArgumentTypeMismatch)."
+      ],
+      "portalCalls": ["portal: components/forms/AddUserForm.tsx:81-86"],
+      "server": ["auth: user/UserController.java:112-117", "auth: user/UserService.java:139-142"],
+      "permission": "UPDATE on /administration/employees (the edit entry is gated, the read itself is not).",
+      "app": "MISSING: EmployeeDetailRequest -> Employee (+ email kept for the PATCH)."
+    },
+    {
+      "id": "employeeCreate",
+      "use": "New employee form 'Add employee' (Canvas EmployeeForm, EmpErrors); hub quick action 'New employee'.",
+      "method": "POST",
+      "path": "/administration/user",
+      "headers": "Authorization, Content-Type: application/json",
+      "body": {
+        "firstName": "string, required: @NotBlank 'First name is required' (admin: common/integration/user/dto/UserCreationRequest.java:22-23); auth also: <= 150 'First name must not exceed 150 characters' (auth: auth/dto/register/AdminRegistrationRequest.java:13-15). Portal: min 1 'first name is required.' (portal: AddUserForm.tsx:24).",
+        "lastName": "string, required: 'Last name is required' / 'Last name must not exceed 150 characters' (UserCreationRequest.java:25-26; AdminRegistrationRequest.java:17-19). Portal 'last name is required.' (AddUserForm.tsx:25).",
+        "username": "string: the phone with spaces and hyphens removed (portal: utils/phone.ts:28-30; AddUserForm.tsx:135; defaultCountryCode is '' so nothing is prefixed: utils/phone.ts:43). Portal rule: required 'phone number is required', regex ^[+]?[\\d\\s-]+$ 'phone number can only contain digits, +, spaces, and hyphens' (utils/phone.ts:9-21). auth: unique case-insensitively 'Username already taken' (auth: common/annotation/UsernameNotTaken.java:18, 37), <= 45 'Username must not exceed 45 characters', and USERNAME_REGEX when USERNAME_REQUIRED (message INVALID_USERNAME_MESSAGE, both env values not in the repo: auth: common/annotation/ValidUsername.java:28-56). Blank -> auth uses the email as username.",
+        "email": "string, required: @NotBlank 'Email is required' + @Email 'Email should be valid' (UserCreationRequest.java:28-30). The portal invents `${phone}@gmail.com` (AddUserForm.tsx:136); the app sends the same (no email field on Canvas). auth: 'A user with email <x> already exists in our system' (auth: common/annotation/EmailNotTakenByAnotherUser.java:19-20, 38-46) and 'The provided identifier <x> is already associated with a <type> account …' (EmailNotTakenByAnotherAccountType.java:26-27).",
+        "roleId": "uuid[], required: @NotNull 'Role ID is required' (UserCreationRequest.java:34-35). An EMPTY list passes and auth gives the default account role (auth: auth/AuthenticationService.java:307-315); the portal requires >= 1: 'at least one role ID is required.' (AddUserForm.tsx:27-29). Unknown id -> 'A role with ID <id> does not exist' (auth: common/annotation/EachRoleIdNotInvalid.java:21-22, 36-47).",
+        "timezone": "optional (<= 64); omitted by the portal: admin fills the viewer's JWT timezone (admin: UserIntegrationService.java:125-127)."
+      },
+      "bodyExample": "{\"firstName\":\"Diane\",\"lastName\":\"Uwera\",\"username\":\"0788123456\",\"email\":\"0788123456@gmail.com\",\"roleId\":[\"<uuid>\"]}",
+      "serverEffect": [
+        "admin posts the body to auth's CREATE_USER_URL (env, not in the repo; the body has roleId and no password, which matches auth POST /auth/register/admin: auth: auth/AuthenticationController.java:35-46; the portal's staff path posts the same body there directly) (admin: UserIntegrationService.java:123-131).",
+        "auth creates the account with the default password (or a random one), enabled only in default-password mode, roles as given, timezone, and sends the 'account registered' notification (SMS or email per NOTIFICATION_TYPE; with an invented gmail address an email never arrives) (auth: auth/AuthenticationService.java:106-115, 304-357).",
+        "admin then assigns the new user to the viewer's ACTIVE business and makes it their active business (UserIntegrationService.java:133-140). No other business is assigned (use Manage business access)."
+      ],
+      "response": {
+        "envelope": "{message: 'User registered successfully', data: User} (admin: UserIntegrationController.java:40-45). data is auth's registration response mapped onto admin's User class: only id (and tfaEnabled) are real; accountEnabled, accountLocked and the other primitives read false and every string is missing. Do not show it: reload the list.",
+        "portalAfter": "toast 'employee data saved successfully!', close the modal (AddUserForm.tsx:115-120, 129-132). The list refreshes through SWR's '/administration/user?page=1&size=10' key only."
+      },
+      "errors": [
+        "400 admin @Valid first message (above).",
+        "400 (auth status relayed) 'Username already taken', 'A user with email … already exists in our system', 'A role with ID … does not exist', name/username length messages, or the env username message.",
+        "404/400 auth system messages: 'Default role not found: …', 'There is an issue with the system not having the default account role…' (configuration problems).",
+        "403 'Business is not assigned to the current user' only with X-Business-Id (never sent); 404 'No active business found' when the viewer has no active business — AFTER the account was created in auth (UserIntegrationService.java:134-142).",
+        "500 'User created but business assignment failed: …' (UserIntegrationService.java:143-145): the account exists in auth but in no business; the phone is now taken. Show the server text and reload the list.",
+        "500 'Integration error: …' when auth can't be reached (IntegrationUtils.java:29-31)."
+      ],
+      "portalCalls": [
+        "portal: components/forms/AddUserForm.tsx:68-79 (POST /administration/user; /auth/register/admin for staff viewers), 134-142 (body), 245-252 (FormError with the server message)."
+      ],
+      "server": [
+        "admin: common/integration/user/UserIntegrationController.java:40-45",
+        "admin: common/integration/user/UserIntegrationService.java:123-149",
+        "admin: common/integration/user/dto/UserCreationRequest.java:20-38",
+        "auth: auth/AuthenticationController.java:35-46",
+        "auth: auth/dto/register/AdminRegistrationRequest.java:11-58",
+        "auth: auth/AuthenticationService.java:106-115, 304-357"
+      ],
+      "permission": "CREATE on /administration/employees (portal: employees/page.tsx:396-403 permission='create'). Hub quick action 'New employee' = READ + CREATE on that alias.",
+      "idempotency": "NOT idempotent and not retryable: a retried POST after a timeout either creates nothing new ('Username already taken') or, if the first one failed after auth, leaves an orphan. ApiRun.run only.",
+      "app": "MISSING: CreateEmployeeRequest(body). Staff viewers live in the staff shell (decisions 29/11) and never reach this form, so /auth/register/admin is not needed (notUsed)."
+    },
+    {
+      "id": "employeeUpdate",
+      "use": "Update employee form 'Update employee' (Canvas EmpEdit): names, phone, roles.",
+      "method": "PATCH",
+      "path": "/auth/user/update-basic-information/{userId}",
+      "headers": "Authorization, Content-Type: application/json",
+      "body": {
+        "firstName": "string, required: 'First name is required' / 'First name must not exceed 150 characters' (auth: user/dto/UpdateUserBasicInformationRequest.java:23-25).",
+        "lastName": "string, required: 'Last name is required' / 'Last name must not exceed 150 characters' (UpdateUserBasicInformationRequest.java:27-29).",
+        "email": "string, required: @Email 'Invalid email address' + @NotBlank 'Email is required' (31-33). Send the CURRENT email from employeeDetail unchanged: an enabled account refuses any change with 400 \"You can't change an email address for a verified account\" (auth: user/UserService.java:291-295). The portal re-invents `${phone}@gmail.com` (AddUserForm.tsx:134-139), which fails as soon as the phone changes on an enabled account or the stored email was anything else (Canvas Specs 'Portal behaviours not copied').",
+        "username": "string: sanitised phone (same rule as create). @ValidUsername + <= 45 (35-37). Taken by another user (case-insensitive) -> 400 'Username already taken' (UserService.java:285-289). Blank -> auth sets username = the EMAIL (UserService.java:297-300): never send blank.",
+        "roleId": "uuid[]. null or [] KEEPS the current roles; otherwise REPLACES them; unknown -> 400 'Role with ID <id> was not found' (UserService.java:321-328). Portal requires >= 1 (AddUserForm.tsx:27-29).",
+        "tfaEnabled": "boolean, default FALSE when omitted (UpdateUserBasicInformationRequest.java:39-40): every edit that omits it turns two-factor OFF (UserService.java:308); sending true regenerates the TOTP secret and returns a TFA response (182-184). Portal omits it; the bars app follows (see openQuestions).",
+        "timezone": "optional, kept when omitted or blank (UserService.java:310-312). Omit."
+      },
+      "bodyExample": "{\"firstName\":\"Diane\",\"lastName\":\"Uwera\",\"username\":\"0788123456\",\"email\":\"<email from GET /auth/user/{id}>\",\"roleId\":[\"<uuid>\",\"<uuid>\"]}",
+      "response": {
+        "envelope": "{message: 'User updated successfully', data: User} (auth: user/UserController.java:143-150): auth's saved User (or an AuthenticationResponse when tfaEnabled was true). Re-read the list rather than patching the row.",
+        "portalAfter": "toast 'employee updated successfully!', close (AddUserForm.tsx:122-132)."
+      },
+      "errors": [
+        "400 first @Valid message.",
+        "400 'Username already taken'.",
+        "400 \"You can't change an email address for a verified account\".",
+        "400 'Role with ID <id> was not found'.",
+        "400 \"Invalid timezone '…'\" (only if a timezone is sent).",
+        "404 'User not found'.",
+        "400 malformed UUID."
+      ],
+      "portalCalls": ["portal: components/forms/AddUserForm.tsx:88-97, 134-142"],
+      "server": [
+        "auth: user/UserController.java:143-150",
+        "auth: user/UserService.java:170-187, 285-328",
+        "auth: user/dto/UpdateUserBasicInformationRequest.java:16-46"
+      ],
+      "permission": "UPDATE on /administration/employees (portal: employees/page.tsx:336-347 permission='update').",
+      "app": "MISSING: UpdateEmployeeRequest(userId, body). If the viewer edits their own row, refresh the session profile (name) afterwards (inferred)."
+    },
+    {
+      "id": "employeeLock",
+      "use": "Employee sheet 'Lock account' after the passcode (Canvas EmpLock: 'Lock Diane Uwera's account?').",
+      "method": "DELETE",
+      "path": "/auth/user/lock-account/{userId}",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'User account locked successfully', data: User} (auth: user/UserController.java:161-166). Sets accountLocked = true only (auth: user/UserService.java:205-216); the employee can no longer sign in (auth: common/annotation/AccountNotLocked.java:19, 38-39). Existing tokens are not revoked (inferred: nothing in lockUserAccount touches tokens).",
+        "portalAfter": "toast 'account locked successfully!' (portal: employees/page.tsx:116-121)."
+      },
+      "errors": [
+        "400 'Account is already locked' (UserService.java:209-211): stale row; reload.",
+        "500 'User not found' (UsernameNotFoundException is not mapped: UserService.java:206-207).",
+        "Portal: toast(error.message) (employees/page.tsx:134-139)."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/administration/employees/page.tsx:56-66 (useDeleteData), 153-170 (direction from the row's accountLocked: locked -> unlock PATCH, else lock DELETE), 285-334 (button)."
+      ],
+      "server": ["auth: user/UserController.java:161-166", "auth: user/UserService.java:205-216"],
+      "permission": "LOCK_AND_UNLOCK_ACCOUNTS on /administration/employees (portal: employees/page.tsx:291 permission='lock_and_unlock_accounts', matched upper-cased exactly by components/ui/button.tsx:180-190).",
+      "app": "MISSING: LockEmployeeRequest(userId). Choose lock vs unlock from the row's accountLocked as the portal does."
+    },
+    {
+      "id": "employeeUnlock",
+      "use": "Employee sheet 'Unlock account' after the passcode.",
+      "method": "PATCH",
+      "path": "/auth/user/unlock-account/{userId}",
+      "query": "none",
+      "headers": "Authorization, Content-Type: application/json",
+      "body": "{} (the portal sends an empty object: employees/page.tsx:157; the server reads no body).",
+      "response": {
+        "envelope": "{message: 'User account unlocked successfully', data: User} (auth: user/UserController.java:168-173). Sets accountLocked = false and does NOT reset failedLoginAttempts (auth: user/UserService.java:218-229): with account locking on, the employee's next wrong password re-locks at once (auth: auth/AuthenticationService.java:398-426). The self-service OTP unlock does reset it (AuthenticationService.java:482-483).",
+        "portalAfter": "toast 'account unlocked successfully!' (employees/page.tsx:123-132)."
+      },
+      "errors": [
+        "400 'Account is already unlocked' (UserService.java:222-224).",
+        "500 'User not found'."
+      ],
+      "portalCalls": ["portal: app/(dashboard)/administration/employees/page.tsx:68-79, 153-165"],
+      "server": ["auth: user/UserController.java:168-173", "auth: user/UserService.java:218-229"],
+      "permission": "LOCK_AND_UNLOCK_ACCOUNTS on /administration/employees.",
+      "app": "MISSING: UnlockEmployeeRequest(userId)."
+    },
+    {
+      "id": "employeeDelete",
+      "use": "Employee sheet 'Delete employee' (red, last) after the passcode (Canvas EmpDelete: 'Delete Olivier Habimana?').",
+      "method": "DELETE",
+      "path": "/auth/user/{userId}",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'User deleted successfully'} (no data) (auth: user/UserController.java:184-189).",
+        "serverEffect": "Soft delete: email and username get '_deleted_<epochMillis>' appended (cut to 255 / 45), is_deleted = true, fingerprints removed (auth: user/UserService.java:244-265). The phone is free to reuse. The user's business assignments in admin are NOT removed (no call to admin); they are invisible because auth no longer lists the user.",
+        "portalAfter": "toast 'employee deleted successfully!' (portal: employees/page.tsx:101-114). Canvas: the row leaves the list."
+      },
+      "errors": ["404 'User not found' (UserService.java:139-142, 245).", "400 malformed UUID."],
+      "portalCalls": ["portal: app/(dashboard)/administration/employees/page.tsx:81-114, 348-364"],
+      "server": ["auth: user/UserController.java:184-189", "auth: user/UserService.java:244-265"],
+      "permission": "DELETE on /administration/employees (portal: employees/page.tsx:357 permission='delete').",
+      "app": "MISSING: DeleteEmployeeRequest(userId). Remove the row locally and reload."
+    },
+    {
+      "id": "verifyPasscode",
+      "use": "The passcode sheet in front of Lock, Unlock and Delete employee (one sheet per action, Canvas 'One passcode per action'). Create, edit, business PUT and business access need no passcode (portal parity).",
+      "method": "POST",
+      "path": "/auth/passcode/verify/{viewerUserId}",
+      "query": "none",
+      "headers": "Authorization",
+      "body": {"passcode": "string (the viewer's own 4-digit POS passcode)"},
+      "response": {"envelope": "{message: 'Passcode verified successfully'}. Full contract: design/m2/contract.json verifyPasscode."},
+      "errors": ["401 'Invalid passcode'; 401 'Passcode login not available for this user'; 400 'Passcode field is required'; 500 'User not found'. Portal: inline error.message else 'wrong passcode. please try again.', dots cleared (portal: components/authentication/check-password/index.tsx:39-46)."],
+      "portalCalls": [
+        "portal: components/authentication/check-password/index.tsx:25-62 (POST after the 4th digit, 300 ms delay; success sets a SHARED isTruePassword flag), app/(dashboard)/administration/employees/page.tsx:92-99, 153-165 (the delete and lock effects both watch that one flag)."
+      ],
+      "server": ["auth: auth/AuthenticationController.java:218-225"],
+      "permission": "As the action it guards.",
+      "app": "EXISTS: VerifyPasscodeRequest (app: features/auth/data/auth_requests.dart:165), showPasscodeSheet + verifyPasscodeThen (pattern: features/clients/presentation/delete_client.dart). The server action never checks the passcode itself."
+    },
+    {
+      "id": "userConfiguration",
+      "use": "Gate for 'Manage business access' (viewer not staff AND assigned to more than one business) and the staff/business shell split.",
+      "method": "GET",
+      "path": "/administration/user/configuration",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'User configuration settings retrieved successfully', data} (admin: common/integration/user/UserIntegrationController.java:72-77).",
+        "fields": "{assignedToBusiness, canCreateConfigurations, assignedToMultipleBusinesses (count of the viewer's non-deleted assignments > 1), hasActiveBusiness, superAdministrator, supportStaff, cashier, businessOwner, activeBusiness?} (Lombok drops the 'is' prefix: admin: common/integration/user/configuration/UserConfigurationResponse.java:8-21; UserConfigurationService.java:44-103). Role names come from env ROLE_* (defaults 'Business Owner', 'System Administrator', 'Customer Support', 'Cashier': admin: src/main/resources/application.yml roles)."
+      },
+      "errors": ["401; 500 'Failed to verify if the user is assigned to a business. …'."],
+      "portalCalls": ["portal: app/(dashboard)/administration/employees/page.tsx:46-54, 255-256 (isSupportOrSuperAdmin, assignedToMultipleBusinesses)."],
+      "server": ["admin: common/integration/user/configuration/UserConfigurationService.java:34-103"],
+      "permission": "None.",
+      "app": "EXISTS: UserConfig (app: core/session/user_config.dart:2-70) in the session. Re-read it after adding businesses only if the viewer changed their own access (it can't happen from this screen: the viewer only adds to others)."
+    },
+    {
+      "id": "viewerBusinesses",
+      "use": "Manage business access: the list of businesses the VIEWER can hand out.",
+      "method": "GET",
+      "path": "/administration/business/user",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: \"Current user's businesses retrieved successfully\", data: Business[]} unpaged (admin: business/BusinessController.java:88-93).",
+        "fields": "Full Business entities (as businessActive) for every NON-deleted assignment of the viewer, active or not, in assignment-row order (no ORDER BY) (admin: business/BusinessService.java:166-174; business/assignment/BusinessAssignmentRepository.java:23-24). Canvas row: name only."
+      },
+      "errors": ["401."],
+      "portalCalls": ["portal: components/forms/ManageUserBusinessesForm.tsx:31-35, 103-172 (one checkbox card per business; empty -> 'no businesses available' / 'there are no businesses to assign to this employee.')."],
+      "server": ["admin: business/BusinessController.java:88-93", "admin: business/BusinessService.java:166-174"],
+      "permission": "UPDATE on /administration/employees (the entry is gated).",
+      "app": "EXISTS: the business switcher reads the same call into BusinessSummary {id, name, logo} (app: core/session/active_business.dart:49-60; features/auth/data/auth_models.dart:81-94). Reuse it."
+    },
+    {
+      "id": "employeeBusinesses",
+      "use": "Manage business access: which of those the employee already has (shown as fixed 'Has access' rows, Canvas EmpManage).",
+      "method": "GET",
+      "path": "/administration/business/user/{userId}",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Businesses retrieved successfully', data: Business[]} unpaged (admin: business/BusinessController.java:95-100).",
+        "fields": "Full Business entities for each non-deleted assignment of that user (admin: business/assignment/BusinessAssignmentService.java:66-73). May include businesses the VIEWER doesn't have (the employee works elsewhere too): only intersect with viewerBusinesses for display, as the portal does by iterating the viewer's list (ManageUserBusinessesForm.tsx:125-170)."
+      },
+      "errors": [
+        "404 'User with ID <id> does not exist' (BusinessAssignmentService.java:120-124; admin reads auth's users table read-only, deleted users excluded: admin: common/authentication/User.java:15-17).",
+        "500 malformed UUID."
+      ],
+      "portalCalls": ["portal: components/forms/ManageUserBusinessesForm.tsx:24-29, 49-55 (initial ticks)."],
+      "server": ["admin: business/BusinessController.java:95-100", "admin: business/assignment/BusinessAssignmentService.java:66-73, 120-124"],
+      "permission": "UPDATE on /administration/employees.",
+      "app": "MISSING: EmployeeBusinessesRequest(userId) -> List<BusinessSummary>."
+    },
+    {
+      "id": "employeeBusinessesAdd",
+      "use": "Manage business access 'Save changes': give the employee access to the newly ticked businesses. ADD ONLY.",
+      "method": "POST",
+      "path": "/administration/business/user/{userId}",
+      "headers": "Authorization, Content-Type: application/json",
+      "body": {
+        "businessIds": "uuid[], required non-empty: @NotEmpty 'At least one business ID is required' (admin: business/dto/MultiBusinessesRequest.java:15-16). Send ONLY the newly picked ids (Canvas: assigned ones are fixed rows). Sending already-assigned ids is harmless (skipped)."
+      },
+      "bodyExample": "{\"businessIds\":[\"<uuid>\"]}",
+      "serverEffect": [
+        "verifyUserExists, then for each id: unknown/deleted business -> silently skipped; already assigned -> skipped; else a new inactive assignment is saved (admin: business/assignment/BusinessAssignmentService.java:44-47, 80-93, 141-155). The employee's active business does not change.",
+        "NOTHING is ever removed: there is no unassign endpoint in admin (BusinessController.java has none). The portal's checkboxes say 'click to remove business' and untick, but the POST only adds, so a removal silently does nothing (portal: ManageUserBusinessesForm.tsx:73-83, 150-154). Canvas: add-only with fixed 'Has access' rows (decisions 29/11).",
+        "No ownership check: any business id is accepted, even one the viewer is not assigned to (BusinessAssignmentService.java:84-87). The app only offers the viewer's businesses."
+      ],
+      "response": {
+        "envelope": "{message: 'Businesses assigned to user successfully', data: BusinessAssignment[]} (BusinessController.java:48-55): ONLY the newly created assignments, each {id, business (full Business), userId, active:false, createdBy, createdOn, …}. Empty array when nothing was new. Not shown.",
+        "portalAfter": "toast 'business assignments updated successfully!' and close; error -> toast(error.message || 'failed to update business assignments') (ManageUserBusinessesForm.tsx:57-71). Canvas: 'Business assignments updated successfully.'"
+      },
+      "errors": [
+        "400 'At least one business ID is required'.",
+        "400 body parse message (a malformed UUID in the list).",
+        "404 'User with ID <id> does not exist'."
+      ],
+      "portalCalls": ["portal: components/forms/ManageUserBusinessesForm.tsx:37-47, 81-83 (sends the whole ticked list)."],
+      "server": [
+        "admin: business/BusinessController.java:48-55",
+        "admin: business/assignment/BusinessAssignmentService.java:44-47, 80-93, 120-155"
+      ],
+      "permission": "UPDATE on /administration/employees AND the viewer is neither superAdministrator nor supportStaff AND config.assignedToMultipleBusinesses (portal: employees/page.tsx:255-281, permission='update').",
+      "app": "MISSING: AssignBusinessesRequest(userId, ids). ApiRun.run (no retry; it is idempotent in effect, but keep the rule)."
+    },
+    {
+      "id": "activityLogs",
+      "use": "Activity logs screen (Canvas 7 ActivityLogs, ActFilter, ActDetail, ActEmpty, ActError): rows, search, period, Operation type, infinite scroll, details sheet.",
+      "method": "GET",
+      "path": "/administration/user/activity-logs",
+      "query": {
+        "page": "default 1; admin clamps to >= 1 (admin: common/integration/user/UserIntegrationController.java:95, 102). Non-numeric -> 500.",
+        "size": "default 10; admin CLAMPS to 1..10 (UserIntegrationController.java:96, 103). Asking 20 silently returns 10 with pageSize 10: send size=10 (the portal does: ActivityLogsComponent.tsx:151).",
+        "search": "optional; forwarded UNENCODED to audit (admin: common/integration/user/activity/ActivityLogService.java:91; UrlQueryBuilder.java:15-28). audit: case-insensitive contains on user_name OR user_email OR service_name OR description ONLY (audit: activity_log/ActivityLogRepository.java:174-178). Not on changes, record ids or record names. Descriptions are generic ('Updated product record - 2 field(s) changed', see response), so searching 'Primus' finds nothing; 'product', 'voucher', 'Updated', a person's name or email do.",
+        "operationType": "optional 'CREATE' | 'UPDATE' | 'DELETE' (admin: common/integration/user/activity/OperationType.java:3-7). Anything else -> 500 (type mismatch). Canvas filter sheet: Any, Create, Update, Delete.",
+        "startDate / endDate": "optional 'yyyy-MM-dd' (ISO.DATE; bad -> 500). audit filters operation_time >= start of startDate and < start of (endDate + 1) in the CALLER's timezone, and only when BOTH are sent (audit: activity_log/ActivityLogController.kt:81-82; utils/TimezoneUtils.kt:27-28; ActivityLogRepository.kt:172-173). Calendar dates, not business dates (see openQuestions).",
+        "serviceName": "optional contains filter on the producing service; the portal hides service tabs here (showService=false: portal: app/(dashboard)/administration/activity-logs/page.tsx:56-64). Never sent.",
+        "recordId": "declared Integer by admin (UserIntegrationController.java:93) while audit record ids are UUIDs, so it can never match a real record; any UUID string -> 500. Never sent (use recordActivity for one record).",
+        "userId": "NOT a parameter of admin's endpoint (UserIntegrationController.java:86-96): the portal's 'User' filter sends it and it is IGNORED (portal: app/(dashboard)/administration/activity-logs/page.tsx:27-36). Canvas leaves the user filter out (decisions 29/11)."
+      },
+      "scoping": [
+        "Non-super-admin: admin collects every user id assigned to the viewer's ACTIVE business(es) and calls audit's per-user URL with userId repeated for each (ActivityLogService.java:64-89). The result is every activity BY those people, in ANY business (audit rows have no business column): an employee shared with another business brings that business's activity along; staff/owner actions elsewhere too.",
+        "Super administrator: every log (GET_ACTIVITY_LOGS_URL, ActivityLogService.java:82).",
+        "No active business, or any exception while resolving users -> an empty page with no error (ActivityLogService.java:64-77). With no ids, the per-user URL is called without userId, which audit rejects (required), which is swallowed too (below).",
+        "The two audit base URLs are env values (GET_USER_ACTIVITY_LOGS_URL / GET_ACTIVITY_LOGS_URL: admin: src/main/resources/application.yml integration). audit's per-user endpoints are GET /activity-log/user (ActivityLog) and /activity-log/user/detailed (ActivityLogDetailedDto), both taking userId as List<UUID> (audit: activity_log/ActivityLogController.kt:67-135). Which one dev uses is not in the repos; the common fields below are in both."
+      ],
+      "headers": "Authorization (forwarded to audit, which uses its timezone for dates and times).",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Activity logs retrieved successfully', data: ActivityLog[], count, pagination} (UserIntegrationController.java:105-107). data items are audit's JSON passed through untouched as maps (ActivityLogService.java:110-127). totalElements is audit's. No statistics, no metadata (despite the portal's type).",
+        "order": "operation_time DESC, newest first (audit: ActivityLogRepository.kt:191; utils/PaginationUtils.kt:16-18). De-duplicate by id when appending.",
+        "fields": {
+          "id": "uuid string, always.",
+          "serviceName": "string, always (the producer's ACTIVITY_SERVICE_NAME, e.g. the core service). Not shown (showService=false).",
+          "recordId": "uuid string, always: the changed record. Not shown.",
+          "operationTime": "'yyyy-MM-dd HH:mm:ss' in the caller's timezone, always (audit: activity_log/model/ActivityLog.kt:34-36). Portal prints 'N minutes/hours/days ago' + the raw string (portal: ActivityLogsComponent.tsx:280-292, 766-773).",
+          "operationType": "'CREATE' | 'UPDATE' | 'DELETE', always.",
+          "userName": "string, omitted when null (the producer didn't know the user). Portal row title '{userName} - {description}' (ActivityLogsComponent.tsx:780-783).",
+          "userEmail": "string, omitted when null. Details 'Email'.",
+          "description": "string, omitted when null. Generated by the producer: 'Created new <table> record', 'Updated <table> record - <n> field(s) changed' (or without the count), 'Deleted <table> record', where <table> is the entity's table name without an 's_' prefix and with '_' -> ' ' (core: common/activity/service/ActivityEventService.java:319-348, 505-520). NOT a record name: Canvas's sample 'updated product Primus 72 cl' cannot happen.",
+          "changes": "object {fieldName: {from, to}} — present only for UPDATE (CREATE has no old values and DELETE no new ones, so it is null and omitted: ActivityEventService.java:298-317). from/to are JSON scalars (string, number, boolean) or null; related entities appear as '<ClassName>#<uuid>' strings (ActivityEventService.java:270-283); URLs (logos, attachments) appear as plain strings. Portal shows the first 3 fields (ActivityLogsComponent.tsx:345-361) with field names split on capitals.",
+          "ipAddress / userAgent / requestMethod / requestUrl": "strings, omitted when null. Details 'System': IP address, User agent (portal: ActivityLogsComponent.tsx:809-816, 876-886).",
+          "requestTime": "string, omitted when the producer sent no execution time: a DURATION, not a time — '0ms', '120ms', '02sec 15ms', '01min 03sec' (audit: activity_log/model/ActivityLog.kt:105-121, from threadExecutionTimeMs). Portal prints it raw under 'Request Time:' (ActivityLogsComponent.tsx:868-877). Canvas 'System · Request time' shows this text.",
+          "relatedActivities": "array, [] when none: [{id, recordId, operationType, operationTime ('yyyy-MM-dd HH:mm:ss'), changes?, description?}] (audit: activity_log/model/RelatedActivityLog.kt:16-67); the /detailed variant adds tableName, oldValues, newValues, threadSequence, createdAt. Details 'Related activities' (portal: ActivityLogsComponent.tsx:1072-1120).",
+          "detailedOnly": "Only if the env URL is /user/detailed: tableName, userId, oldValues, newValues, requestHeaders, sessionId, threadId, threadSequence, threadExecutionTimeMs (audit: activity_log/dto/ActivityLogDetailedDto.kt:11-36). Ignore them (not shown by the portal)."
+        }
+      },
+      "errors": [
+        "401.",
+        "500 for a bad operationType, page, size, date or recordId (type mismatch).",
+        "500 'Failed to fetch activity logs: …' only on a network/parse IOException (ActivityLogService.java:129-131).",
+        "Any NON-2xx from audit (including audit 500s and 400s) becomes a 200 with an EMPTY page (ActivityLogService.java:110-133): the app shows 'No activity logs found', never the error card, in that case. Portal error card 'error loading activity logs' (ActivityLogsComponent.tsx:679-692) covers only admin's own failures."
+      ],
+      "portalCalls": [
+        "portal: app/(dashboard)/administration/activity-logs/page.tsx:14-42 (filters: operationType select, userId select from GET /administration/user, dateRange), 56-64 (ActivityLogsComponent apiUrl '/administration/user/activity-logs', showService false).",
+        "portal: components/activity-logs/ActivityLogsComponent.tsx:148-182 (query: page, size=10, search via URLSearchParams, filters, dates via toISOString), 201-208 (revalidateOnFocus), 210-252 (window-scroll infinite load, replace on page 1, append after, hasMore = !pagination.last), 1338 / 1876 (\"you've reached the end of the activity logs\"), 1355-1363 ('no activity logs found' / 'try adjusting your filters or search terms.')."
+      ],
+      "server": [
+        "admin: common/integration/user/UserIntegrationController.java:86-108",
+        "admin: common/integration/user/activity/ActivityLogService.java:59-134",
+        "audit: activity_log/ActivityLogController.kt:67-135",
+        "audit: activity_log/service/ActivityLogService.kt:172-224",
+        "audit: activity_log/ActivityLogRepository.kt:169-269",
+        "audit: activity_log/model/ActivityLog.kt:15-122",
+        "core: common/activity/service/ActivityEventService.java:270-348"
+      ],
+      "permission": "READ on /administration/activity-logs (portal: proxy + Authorizer read at activity-logs/page.tsx:45). NOT VIEW_ACTIVITY_LOGS (that scope gates per-record activity on other routes).",
+      "app": "PARTLY EXISTS: ActivityLog / ActivityChange / RelatedActivity models, parseActivityTime, activityValueText, activityFieldLabel, ActivityRow and the details sheet (app: core/widgets/record_activity/activity_requests.dart:15-217; activity_rows.dart). MISSING: ActivityLogsRequest (path above, ListParams(page, size: 10, search, startDate, endDate) + filters {operationType}) and an ActivityLogsController (PagedController keyed by search/period/operation, watches activeBusinessIdProvider). BUG to fix when reusing: ActivityLog.fromJson parses `requestTime` as a date (activity_requests.dart:117), so it is always null and the details sheet falls back to operationTime under 'Request time' (activity_rows.dart:319); keep it as text."
+    },
+    {
+      "id": "recordActivity",
+      "use": "Per-record Activity (M4: product and purchase ⋯ Activity) — shares the row and details pieces with the Activity logs screen.",
+      "method": "GET",
+      "path": "/audit/activity-log/table/{table}/record/{recordId}",
+      "pathParams": {
+        "table": "audit table_name, exact match (audit: activity_log/ActivityLogRepository.kt:121-125): 'product', 'product-category', 'voucher', 'supplier' as the portal passes them (see design/m4 contracts). An unknown table just returns nothing.",
+        "recordId": "uuid; malformed -> 500 from audit (type mismatch not mapped: audit: common/exception/GlobalExceptionHandler.kt:34-60)."
+      },
+      "query": {
+        "page / size": "defaults 1 / 10 (audit: activity_log/service/ActivityLogService.kt:133); NOT clamped (audit is called directly, not through admin). The portal and M4 send 10.",
+        "search / startDate / endDate / serviceName / userId / operationType": "optional, same semantics as activityLogs (userId IS honoured here, as one UUID). M4 sends none."
+      },
+      "headers": "Authorization (only for the timezone of operationTime; audit checks no token).",
+      "body": "none",
+      "response": {
+        "envelope": "{message: 'Table and record activity logs retrieved successfully', data: ActivityLog[], count, pagination} (audit: activity_log/ActivityLogController.kt:253-274).",
+        "fields": "Exactly the ActivityLog fields of activityLogs (not the detailed variant). Order operation_time DESC."
+      },
+      "errors": ["500 malformed UUID; no 404 (unknown record = empty page)."],
+      "portalCalls": ["portal: components/table/data-table.tsx:318-330 (row activity button inside Authorizer 'view_activity_logs')."],
+      "server": ["audit: activity_log/ActivityLogController.kt:253-274", "audit: activity_log/service/ActivityLogService.kt:121-138", "audit: activity_log/ActivityLogRepository.kt:121-167"],
+      "permission": "VIEW_ACTIVITY_LOGS on the record's own route (M4: /inventory/products, /inventory/purchases). No business scoping at all on the server: any record id returns its history.",
+      "app": "EXISTS: RecordActivityRequest / recordActivityProvider (app: core/widgets/record_activity/activity_requests.dart:219-282) and record_activity_screen.dart. M7 adds nothing here except the requestTime fix, which both screens share."
+    },
+    {
+      "id": "menuTree",
+      "use": "Admin tab visibility and hub rows (READ per alias).",
+      "method": "GET",
+      "path": "/access/resource/type/MENU",
+      "query": "none",
+      "headers": "Authorization",
+      "body": "none",
+      "response": {"envelope": "Tree of {name, alias, type{name: 'LABEL'|…}, iconUri, grantedScopes[], children[]}; the portal sidebar keeps items whose grantedScopes include 'READ' (or alias '/dashboard') (portal: config/menus.ts:65-85; provider/uiElements.provider.tsx:25-27)."},
+      "errors": ["401."],
+      "portalCalls": ["portal: provider/uiElements.provider.tsx:25-33"],
+      "server": ["authorization service (not in this contract's repos)."],
+      "permission": "None.",
+      "app": "EXISTS: GetMenuRequest / MenuTree.canRead(alias) / canReadUnder(prefix) (app: core/permissions/menu_resource.dart:16-74; permissions_requests.dart:5-12)."
+    },
+    {
+      "id": "routeScopes",
+      "use": "Every action gate below (CREATE/UPDATE/DELETE/LOCK_AND_UNLOCK_ACCOUNTS per alias).",
+      "method": "GET",
+      "path": "/access/resource/alias/scopes",
+      "query": {"alias": "the portal route, e.g. /administration/employees (encoded)."},
+      "headers": "Authorization",
+      "body": "none",
+      "response": {"envelope": "{message, data: string[]} — scope names granted on that resource; unknown alias -> []. See design/m2/contract.json routeScopes."},
+      "errors": ["401."],
+      "portalCalls": ["portal: provider/permission.provider.tsx:29-36 (page), 86-112 (route checks); components/ui/button.tsx:176-190 (exact upper-case match)."],
+      "server": ["authorization service."],
+      "permission": "None.",
+      "app": "EXISTS: GetRouteScopesRequest, routeScopesProvider, allowsProvider(Gate), allowsCreateProvider (app: core/permissions/permissions_requests.dart:14-26; gates.dart:9-57)."
+    }
+  ],
+  "permissions": {
+    "rule": "No server checks anything (see conventions). The portal gates each page with READ on the translated route (portal: proxy.ts:34-47 + lib/permissions/resolve-permission-path.ts:17-26 + path-translations.ts) and each action with a scope on the same route (components/ui/button.tsx:176-190, Authorizer.tsx:63-72; both pass while scopes load, the app fails closed). Sidebar = MENU items with READ (config/menus.ts:65-70). The aliases below are the page routes; the MENU rows themselves live in the authorization DB (not readable here), so they are inferred from the routes, the translations and the Canvas 7 hub order, which the owner confirmed matches the portal menu (decisions 29/11).",
+    "routes": [
+      {
+        "route": "/administration/business-profile",
+        "menu": "Hub row 'Business profile' (1st).",
+        "covers": "Business profile view and the Update business profile form. /administration/business-profile/new and /:id translate here (portal: lib/permissions/path-translations.ts:77-84).",
+        "READ": "Profile screen (portal: app/(dashboard)/administration/business-profile/page.tsx:19). Hub row.",
+        "UPDATE": "Edit business profile button (portal: components/forms/shop/BusinessProfile.tsx:133-143) and the hub quick action 'Edit business' (with READ).",
+        "CREATE": "Only the 'add new business' button, commented out on the portal (BusinessProfile.tsx:144-154): not used (no Add business, decisions 29/11).",
+        "note": "Canvas 7 Specs say '/administration/business': wrong alias; use '/administration/business-profile' (sibling canvas-hub-business-activity.json agrees)."
+      },
+      {
+        "route": "/administration/employees",
+        "menu": "Hub row 'Employees' (2nd).",
+        "covers": "Employees list, employee sheet, new/edit employee, lock/unlock, delete, manage business access, AND Roles: /administration/employees/roles and /roles/details/:id translate here (path-translations.ts:89-96).",
+        "READ": "Employees list (portal: employees/page.tsx:380); Roles list and details (roles/page.tsx:131; roles/details/[roleId]/page.tsx:101). The 'Role permissions' button on the list has NO scope of its own (employees/page.tsx:388-395). Hub row.",
+        "CREATE": "New employee (employees/page.tsx:396-403); hub quick action 'New employee' (with READ); New role (roles DataTable add button defaults to permission 'create': components/table/data-table.tsx:653-660).",
+        "UPDATE": "Edit employee (employees/page.tsx:336-347); Manage business access (255-281, plus not staff and assignedToMultipleBusinesses); Edit role (roles/page.tsx:91).",
+        "DELETE": "Delete employee (employees/page.tsx:348-364); Delete role (roles/page.tsx:103).",
+        "LOCK_AND_UNLOCK_ACCOUNTS": "Lock / Unlock account (employees/page.tsx:285-334, permission 'lock_and_unlock_accounts').",
+        "note": "Canvas 7 Specs list '/administration/roles' as a page alias: wrong; roles use /administration/employees."
+      },
+      {
+        "route": "/administration/permissions",
+        "menu": "Hub row 'Permissions' (3rd).",
+        "covers": "Permissions page (another contract).",
+        "READ": "Page (proxy only; the page component has no Authorizer: app/(dashboard)/administration/permissions/page.tsx:10-45). Hub row.",
+        "ADD_PERMISSION / REMOVE_PERMISSION": "Assign / unassign a scope (portal: components/ui-element/PermissionPage.tsx:556, 680).",
+        "MANAGE_UI_ELEMENTS": "The Permissions | UI elements tab switcher (permissions/page.tsx:22): staff-only resources tab (Canvas 8).",
+        "note": "Canvas 7 Specs say 'UPDATE for switching scopes'; the portal uses ADD_PERMISSION / REMOVE_PERMISSION (app Scope constants exist: core/permissions/menu_resource.dart:11-12). Owned by the permissions contract."
+      },
+      {
+        "route": "/administration/activity-logs",
+        "menu": "Hub row 'Activity logs' (4th).",
+        "covers": "Activity logs screen and its details sheet.",
+        "READ": "Page (portal: app/(dashboard)/administration/activity-logs/page.tsx:45). Hub row. No other scope is used on this page."
+      },
+      {
+        "route": "/administration/plans-billing/plans, /administration/system-settings/applications, (resources tab under /administration/permissions)",
+        "menu": "Staff-only menu items (Canvas 8, staff shell).",
+        "covers": "Not M7. Listed so canReadUnder('/administration') is not used for the Admin tab: it would also match these.",
+        "READ/CREATE/UPDATE/DELETE": "plans/page.tsx:188-247; applications pages (Canvas 8 contract)."
+      }
+    ],
+    "appGates": "AdminGates next to InventoryGates (app: core/permissions/gates.dart): businessRoute='/administration/business-profile', employeesRoute='/administration/employees', permissionsRoute='/administration/permissions', activityLogsRoute='/administration/activity-logs'. businessProfile=(businessRoute, READ), businessUpdate=(businessRoute, UPDATE); employees=(employeesRoute, READ), employeeCreate=(…, CREATE), employeeUpdate=(…, UPDATE), employeeDelete=(…, DELETE), employeeLock=(employeesRoute, Scope.lockAndUnlock); roles=employees (READ), roleCreate/roleUpdate/roleDelete = the employee CREATE/UPDATE/DELETE gates; permissions=(permissionsRoute, READ); activityLogs=(activityLogsRoute, READ). CreateGates: newEmployee=(read: employees, create: employeeCreate); editBusiness=(read: businessProfile, create: businessUpdate). Business access = employeeUpdate && !config.superAdministrator && !config.supportStaff && config.assignedToMultipleBusinesses. Admin tab shown when MenuTree.canRead is true for any of the four hub aliases (not canReadUnder('/administration'))."
+  },
+  "notUsed": [
+    {"call": "POST /administration/business, POST /administration/business/multiple", "why": "Add business: the portal's button is commented out ('on hold for the bars portal', BusinessProfile.tsx:144-154); decisions 29/11: no Add business. A create also ignores cutoffTime/creditCategoryId (AddBusinessForm.tsx:175-183)."},
+    {"call": "DELETE /administration/business/{id}", "why": "No portal entry (admin: business/BusinessController.java:117-122)."},
+    {"call": "GET /administration/business (paged), GET /administration/business/{id}, GET /administration/business/{id}/currency, PUT /administration/business/{id}/currency/{currencyId}", "why": "The portal edits the active business through /active + PUT with currencyId in the body (BusinessController.java:64-79, 124-138)."},
+    {"call": "GET /administration/business/employee", "why": "'Fellow employees' (BusinessController.java:102-107, one auth call per user): the portal lists employees with /administration/user."},
+    {"call": "Removing a business from a user", "why": "No endpoint exists in admin (add-only). Reported as a backend gap (Canvas 7 open question 1); never fake it client-side."},
+    {"call": "POST /auth/register/admin", "why": "The portal uses it only when the VIEWER is support staff or a super administrator (AddUserForm.tsx:73-79). Staff use the staff shell (decisions 29/11); business viewers go through POST /administration/user, which also assigns the business."},
+    {"call": "POST /administration/user/bulk", "why": "Onboarding-time bulk creation (UserIntegrationController.java:47-53); no portal page."},
+    {"call": "PATCH /auth/user/enable-account/{userId}", "why": "Sets a password and enables an account (auth: user/UserController.java:152-159); no portal page. Inactive employees activate themselves (OTP / default password)."},
+    {"call": "userId (and recordId) filters on /administration/user/activity-logs", "why": "userId is not a parameter (ignored); recordId is typed Integer against UUID records (UserIntegrationController.java:86-96). Canvas has no user filter (decisions 29/11)."},
+    {"call": "GET /audit/activity-log/active-services, /audit/activity-log/{id}/related-activities, /audit/activity-log/related-activities/table/{t}/record/{id}, /audit/activity-log (all), /audit/activity-log/detailed", "why": "The portal's Administration page hides services (showService=false) and related activities come inside each row (audit: activity_log/ActivityLogController.kt:207-336). Calling audit's global list directly would bypass admin's per-business user scoping."},
+    {"call": "GET /administration/user (as the activity 'User' filter options)", "why": "Only fed the ignored userId filter (activity-logs/page.tsx:14, 27-36)."},
+    {"call": "UpdateUserInformation form (components/forms/UpdateUserInformation.tsx)", "why": "The viewer's own profile modal (components/global/UpdateProfileModal.tsx), not the Employees page."}
+  ],
+  "clientRules": [
+    {"rule": "Business form validation (portal client rules, shown under each field after the first submit)", "source": "portal: components/forms/shop/AddBusinessForm.tsx:32-56; Canvas 7 BizErrors + Specs 'Rules'", "logic": "Trim before checking. name >= 3 'Name must be at least 3 characters long.'; registrationNumber >= 3 (portal text 'registration number must be 3 characters long'; Canvas wording for TIN); address >= 3; contactEmail valid email 'Invalid email address.'; contactPhone: portal min 3 with the '7 characters' message, Canvas checks 7 (openQuestions); momoCode and momoName required; currency required; cutoffTime one of the wheel values. Server messages (first only) show in the form's notice when the server refuses."},
+    {"rule": "Full-body business PUT", "source": "admin: business/BusinessService.java:198-218", "logic": "Build the body from the loaded Business plus edits: name, registrationNumber, address, contactEmail, contactPhone, logo (existing URL, the new fileUrl, or null only if the user removed it — the portal has no remove), momoCode, momoName, currencyId = currency.id, businessType 'BAR', cutoffTime 'HH:mm', creditCategoryId (null for None). Never omit a key: omitted = cleared, except cutoffTime (omitted = kept)."},
+    {"rule": "Cutoff wheel values", "source": "portal: AddBusinessForm.tsx:27-30, 101-109; lib/business-day.ts:121-137; Canvas BizDayEnd", "logic": "Offer 00:00..23:00. If the saved cutoff is not on the hour (e.g. '05:30', possible from older saves), add it to the wheel in order so saving untouched keeps it. Send exactly 'HH:mm' (zero-padded)."},
+    {"rule": "Credit category options", "source": "portal: AddBusinessForm.tsx:128-143, 409-425; admin: business/Business.java:70-74", "logic": "None first, then GET /core/product-category names. Preselect creditCategoryId; if it is set but creditCategoryName is missing (deleted category) the id matches no option: see openQuestions (portal resends the stale id and the PUT fails)."},
+    {"rule": "Logo save order", "source": "portal: AddBusinessForm.tsx:219-247; Canvas 7 Specs 'Save'", "logic": "Only when a new image was picked: POST /storage/upload first, then the PUT with the returned fileUrl. On upload failure: Canvas keeps the form and saves nothing (openQuestions: portal saves the rest with the old logo)."},
+    {"rule": "Duplicate TIN / email on the business PUT", "source": "admin: business/Business.java:39-46; common/exception/GlobalExceptionHandler.java:58-60", "logic": "The server answers 500 with SQL text (duplicate key … registration_number / contact_email). Never show that text: show a fixed sentence such as 'This TIN or email is already used by another business.' when a 500's message contains 'duplicate key' (Inferred string; needs an ARB key), else the generic error."},
+    {"rule": "Employee phone (username)", "source": "portal: utils/phone.ts:9-30; AddUserForm.tsx:26, 134-136", "logic": "Required 'Phone number is required.'; trimmed text must match ^[+]?[\\d\\s-]+$ else 'Phone number can only contain digits, +, spaces, and hyphens.'; send with spaces and hyphens removed; email = `${username}@gmail.com` on CREATE only."},
+    {"rule": "Employee names and roles", "source": "portal: AddUserForm.tsx:23-30; auth: user/dto/UpdateUserBasicInformationRequest.java:23-29", "logic": "First and last name required (server cap 150 each: cap the fields at 150); at least one role ('At least one role is required.' Canvas wording; portal 'at least one role ID is required.')."},
+    {"rule": "Edit keeps what the viewer didn't change", "source": "auth: user/UserService.java:291-328; Canvas Specs 'Portal behaviours not copied'", "logic": "PATCH sends email = the value from GET /auth/user/{id}, username = sanitised phone, roleId = the picked ids (plus any held role the picker can't show: openQuestions), no tfaEnabled, no timezone."},
+    {"rule": "Lock vs Unlock", "source": "portal: employees/page.tsx:153-170, 285-334", "logic": "Row accountLocked true -> 'Unlock account' (PATCH unlock-account, body {}); false -> 'Lock account' (DELETE lock-account). On 400 'Account is already locked/unlocked' reload the list (the row was stale) and show the server text."},
+    {"rule": "One passcode sheet per action", "source": "portal: employees/page.tsx:92-165 (shared flag bug); Canvas 7 Specs", "logic": "Each of Lock, Unlock and Delete opens its own passcode sheet titled with the full name; verify with POST /auth/passcode/verify/{viewerId}, then run only that action's call."},
+    {"rule": "Manage business access visibility and rows", "source": "portal: employees/page.tsx:255-281; ManageUserBusinessesForm.tsx:103-170; decisions 29/11", "logic": "Show the action only with UPDATE on /administration/employees, viewer not superAdministrator/supportStaff, config.assignedToMultipleBusinesses. Rows = viewerBusinesses; those in employeeBusinesses are fixed 'Has access' rows; the rest are ticks. Save sends only the ticked ones and is enabled with at least one."},
+    {"rule": "Employees query", "source": "admin/auth behaviour above; portal: components/table/data-table.tsx:179-289", "logic": "page (1-based), size, search (encoded, trimmed, debounced), startDate+endDate only for a bounded period (All time = neither). Parity: send search and dates together even though auth drops the dates during a search (openQuestions)."},
+    {"rule": "Activity logs query", "source": "admin: UserIntegrationController.java:86-108; portal: ActivityLogsComponent.tsx:148-182", "logic": "page, size=10, search (encoded, trimmed, debounced), operationType only when not Any, startDate+endDate (local calendar dates) only for a bounded period. Never userId, serviceName or recordId."},
+    {"rule": "Activity row content", "source": "portal: ActivityLogsComponent.tsx:280-401, 766-816; app: core/widgets/record_activity/activity_rows.dart", "logic": "Dot/chip from operationType; title from userName + description (both optional: fall back to the operation label); up to three changes as from (struck, red) -> to (green), skipping null/'' sides; then 'and N more change(s)' + View more; time from operationTime. Details: User (name, email), All changes, System (Request time = requestTime TEXT, IP address, User agent; each only when present), Related activities."},
+    {"rule": "Error vs empty on Activity logs", "source": "admin: activity/ActivityLogService.java:64-77, 110-133", "logic": "A 200 with no rows may be a hidden audit failure; the app can only show 'No activity logs found' (with Clear search and filters when any is set). The error card ('Couldn't load activity logs' + Try again) is for non-2xx from admin and connection errors."}
+  ],
+  "flows": [
+    {
+      "name": "Business profile",
+      "steps": [
+        "Entry: Admin tab hub row 'Business profile' (READ /administration/business-profile) -> pushed screen, tab bar kept.",
+        "GET /administration/business/active -> card. 404 'No active business found' -> BizEmpty.",
+        "Pencil 'Edit business profile' (UPDATE) -> full-screen form seeded with the loaded Business; also loads GET /core/lookup/currency and GET /core/product-category.",
+        "Save: validate -> [POST /storage/upload if a new logo] -> PUT /administration/business/{id} full body -> toast 'Business info updated successfully.' -> pop -> re-read /active; invalidate session business/UserConfig and businessDayProvider.",
+        "Failure: keep everything typed; show the server message (or the fixed duplicate sentence)."
+      ]
+    },
+    {
+      "name": "Hub quick action Edit business",
+      "steps": [
+        "Shown with READ + UPDATE on /administration/business-profile.",
+        "GET /administration/business/active (or the cached profile) -> the same full-screen form; closes back to the hub."
+      ]
+    },
+    {
+      "name": "Employees list",
+      "steps": [
+        "Entry: hub row 'Employees' (READ /administration/employees).",
+        "GET /administration/user?page=1&size=20[&search][&startDate&endDate]; infinite scroll on pagination.last; search 300 ms debounced.",
+        "Row tap -> employee sheet built from the row (no call): First name, Last name, Phone number (username), Role(s), Status (Active/Inactive, + Locked) and the allowed actions.",
+        "'Role permissions' row -> Roles (another contract)."
+      ]
+    },
+    {
+      "name": "New employee",
+      "steps": [
+        "Entry: list '+' or hub 'New employee' (READ + CREATE /administration/employees).",
+        "GET /administration/user/role -> toggles.",
+        "Save: POST /administration/user {firstName, lastName, username, email: `${username}@gmail.com`, roleId} -> toast 'Employee saved successfully.' -> close -> reload the list. No retry."
+      ]
+    },
+    {
+      "name": "Edit employee",
+      "steps": [
+        "Sheet 'Edit employee' (UPDATE).",
+        "GET /auth/user/{id} + GET /administration/user/role -> prefill (keep email).",
+        "Save: PATCH /auth/user/update-basic-information/{id} -> toast 'Employee updated successfully.' -> reload."
+      ]
+    },
+    {
+      "name": "Lock / Unlock / Delete",
+      "steps": [
+        "Sheet action (LOCK_AND_UNLOCK_ACCOUNTS for lock/unlock, DELETE for delete) -> its own passcode sheet.",
+        "POST /auth/passcode/verify/{viewerId} {passcode} -> on success the action: DELETE /auth/user/lock-account/{id} | PATCH /auth/user/unlock-account/{id} {} | DELETE /auth/user/{id}.",
+        "Toast 'Account locked successfully.' / 'Account unlocked successfully.' / 'Employee deleted successfully.' -> reload (delete removes the row)."
+      ]
+    },
+    {
+      "name": "Manage business access",
+      "steps": [
+        "Sheet action (UPDATE, not staff, viewer has several businesses).",
+        "GET /administration/business/user (viewer's) + GET /administration/business/user/{userId} (employee's) in parallel.",
+        "Save: POST /administration/business/user/{userId} {businessIds: newly ticked} -> toast 'Business assignments updated successfully.' -> close."
+      ]
+    },
+    {
+      "name": "Activity logs",
+      "steps": [
+        "Entry: hub row 'Activity logs' (READ /administration/activity-logs).",
+        "GET /administration/user/activity-logs?page=1&size=10[&search][&operationType][&startDate&endDate]; infinite scroll on pagination.last; \"You've reached the end\" after the last page.",
+        "Filter sheet: Operation type (Any, Create, Update, Delete); the period button uses the reusable date picker.",
+        "Row 'View more' -> details sheet from the row's own data (no call)."
+      ]
+    }
+  ],
+  "formatting": [
+    "Currency on the profile: '<name> (<code>)', e.g. 'Rwandan Franc (RWF)' (portal: BusinessProfile.tsx:176-179).",
+    "Day ends at: the API's 'HH:mm' as is (24 h), e.g. '04:00'. Missing values print '-' on the portal; Canvas shows 'None' only for Credit category.",
+    "Employee name: 'firstName lastName', never truncated. Phone: username as stored (no reformatting). Roles: names joined with ', ' (Canvas) — the portal lists them; 'No roles' when absent.",
+    "Activity time: relative ('Just now', 'N min ago', 'N h ago') then the date from operationTime parsed as local wall clock (app: activity_rows.dart:56-104). requestTime: shown verbatim ('120ms').",
+    "Change values: booleans as Yes/No (app activityValueText), whole numbers grouped, lists/objects as JSON, strings as given; '<Class>#<uuid>' references shown as given (portal does the same)."
+  ],
+  "appStatus": {
+    "exists": [
+      "core/api: ApiRequest, MultipartRequest, ListParams (default size 20; set 10 for activity logs), Paged<T> (pages by `last`), PagedController/PagedState, envelope decoders, ApiException family, ApiRun.run / runRetrying (app: core/api/*).",
+      "core/session: UserConfig + Business + Currency models with every business field incl. cutoffTime, creditCategoryId/Name (app: core/session/user_config.dart:2-170); activeBusinessIdProvider and the viewer's businesses (GET /administration/business/user -> BusinessSummary) (app: core/session/active_business.dart:49-60; features/auth/data/auth_models.dart:81-94).",
+      "Lookups: CurrencyOption + GET /core/lookup/currency (app: features/auth/data/onboarding_requests.dart:63; auth_models.dart:283-297); productCategoriesProvider (app: core/lookups/lookups.dart); SellersRequest on /administration/user (app: core/lookups/lookup_requests.dart:204-219).",
+      "UploadFileRequest + maxUploadBytes (app: core/api/storage_requests.dart:5-27).",
+      "Permissions: Scope incl. lockAndUnlock, addPermission, removePermission; MenuTree.canRead/canReadUnder; GetRouteScopesRequest; allowsProvider/allowsCreateProvider (app: core/permissions/*).",
+      "Passcode: VerifyPasscodeRequest (app: features/auth/data/auth_requests.dart:165), passcode sheet widgets (app: core/widgets/passcode), verifyPasscodeThen pattern (features/clients/presentation/delete_client.dart).",
+      "Activity: ActivityLog/ActivityChange/RelatedActivity models, RecordActivityRequest/provider, ActivityRow + details sheet + record_activity_screen (app: core/widgets/record_activity/*).",
+      "businessDayProvider (GET /core/business-day) to invalidate after a cutoff change (app: core/business_day/business_day_provider.dart)."
+    ],
+    "missing": [
+      "features/administration/data: Employee (+ roles list), RoleOption; requests ActiveBusinessRequest, UpdateBusinessRequest, EmployeesRequest, EmployeeDetailRequest, CreateEmployeeRequest, UpdateEmployeeRequest, LockEmployeeRequest, UnlockEmployeeRequest, DeleteEmployeeRequest, RolesRequest, EmployeeBusinessesRequest, AssignBusinessesRequest, ActivityLogsRequest; an AdministrationRepository (connection-error retry on reads only).",
+      "Providers: businessProfileProvider, employeesPagedProvider (query: search, period), employeeDetailProvider(id), rolesProvider, employeeBusinessesProvider(id), activityLogsPagedProvider (query: search, period, operationType); all watch activeBusinessIdProvider.",
+      "AdminGates in core/permissions/gates.dart (see permissions.appGates).",
+      "Fix ActivityLog.requestAt -> requestTime text (app: core/widgets/record_activity/activity_requests.dart:100, 117, 140; activity_rows.dart:319) before reusing the details sheet; it affects M4's record activity too."
+    ]
+  },
+  "gotchas": [
+    "Business PUT replaces every field it receives AND every nullable field it doesn't: omitted logo, momoCode, momoName, businessType or creditCategoryId are written as null (admin: business/BusinessService.java:198-218). Only cutoffTime is kept when omitted. Always send the full body.",
+    "cutoffTime must be exactly 'HH:mm' in the request (@JsonFormat 'HH:mm', BusinessRequest.java:45-46) and is read in the caller's JWT timezone; '04:00:00' fails with a 400 parse error. The response is 'HH:mm' too.",
+    "Duplicate TIN or contact email on the business PUT is a 500 with SQL text, not a 400 (unique columns, no handler).",
+    "A deleted credit category leaves creditCategoryId set but creditCategoryName null (Business.java:70-74). The portal resends that stale id and the PUT then fails with 400 'Product category with identifier … does not belong to this business' until the user re-picks. See openQuestions.",
+    "admin's PUT /business/{id} doesn't check that the business belongs to the viewer; the app always uses the id from /active.",
+    "Employees list = every auth user (fetched 100 at a time), filtered to users of the viewer's active business, paged in memory: slow with many accounts, and if the viewer has no active business or the lookup fails the filter is skipped and EVERY account in the platform is returned (UserIntegrationService.java:278-291).",
+    "Employee search is case-sensitive (auth LIKE without LOWER: auth: user/UserRepository.java:43-48) and, when present, makes auth ignore the date range (auth: user/UserService.java:128-134). admin forwards search unencoded, so '+250…' reaches auth as ' 250…'.",
+    "'role' is absent (not []) for a user without roles (auth NON_EMPTY). Parse a missing role as an empty list.",
+    "Employee create response data is not a real user (auth's registration response mapped onto admin's User class: only id is meaningful). Reload the list.",
+    "A create can fail AFTER the account exists (no active business, or 500 'User created but business assignment failed: …'): the phone is then taken and the employee appears in no list. Show the server text; report to backend.",
+    "Employee edit: email must be sent unchanged for enabled accounts (\"You can't change an email address for a verified account\"); blank username becomes the email; omitted tfaEnabled turns two-factor OFF; empty roleId keeps the current roles.",
+    "Roles listed for the picker exclude ROLES_TO_REMOVE for non-super-admins; the portal's multi-select drops an employee's hidden role from the PATCH, silently stripping it (AddUserForm.tsx:210-224).",
+    "auth secures /user/** with authentication only: any signed-in user can lock, unlock, edit or delete ANY user id. The app's gates are the only protection; report to backend.",
+    "GET /auth/user/{id} returns tfaSecret for users with two-factor on (not @JsonIgnore'd: auth: user/User.java:93-94). Never log, cache or persist this response.",
+    "Lock/unlock of an unknown user is 500 'User not found' (UsernameNotFoundException unmapped); delete of an unknown user is 404.",
+    "Unlock does not reset failedLoginAttempts: an account auto-locked after failed sign-ins re-locks on the next wrong password (auth: user/UserService.java:218-229 vs auth/AuthenticationService.java:398-426, 482-483). 'Locked' therefore also shows accounts locked by failed attempts.",
+    "Delete is soft in auth only; admin keeps the user's business assignments (harmless: auth no longer lists them). The phone becomes reusable.",
+    "Business access is add-only: no unassign endpoint; the portal's untick does nothing. Unknown/foreign business ids are silently skipped or accepted without an ownership check.",
+    "Activity logs size is clamped to 10 by admin; ListParams' default 20 would be cut to 10 silently.",
+    "Activity logs are scoped by WHO acted (users of the active business), not by business: shared employees and owners bring other businesses' activity in. Administration and auth changes (business profile edits, employee changes, logins) are NOT audited at all — only services that publish activity events (core) appear (admin has no ActivityEventService; core: common/activity/service/ActivityEventService.java).",
+    "Activity search matches only userName, userEmail, serviceName and the generic description ('Updated product record - 2 field(s) changed'); record names never match. CREATE and DELETE rows have no changes.",
+    "requestTime is a duration string ('120ms'), not a timestamp. The current app parser turns it into null and shows operationTime under 'Request time'.",
+    "admin turns any non-2xx from audit into an empty 200 page; an audit outage looks like 'No activity logs found'.",
+    "Likely backend bug (inferred from code, verify on dev with a business that has 2+ users): audit's per-user query uses `(:userIds IS NULL OR a.user_id IN (:userIds))` in a native query (audit: activity_log/ActivityLogRepository.kt:182, 205). Hibernate expands a multi-value list to '?,?' so the IS NULL test becomes a row value and PostgreSQL rejects it; admin then swallows the 500 and returns an empty page. A business with one user works. If dev confirms empty pages for owners, report to backend (the sibling spec's guess that audit types userId as Int is wrong: audit takes List<UUID>; the Integer is admin's recordId).",
+    "Per-record audit history (/audit/activity-log/table/…/record/…) has no business or token check: any record id returns its history. Gate it with VIEW_ACTIVITY_LOGS as M4 does.",
+    "Portal date bug not copied: the activity page sends Date.toISOString().split('T')[0], one day early in Kigali (ActivityLogsComponent.tsx:165-173). The employees DataTable uses dayjs local dates (correct)."
+  ],
+  "openQuestions": [
+    "Removing business access (Canvas 7 open question 1): the API only adds (no unassign endpoint in admin). Recommended: build add-only with fixed 'Has access' rows (decisions 29/11) and report the missing endpoint to backend.",
+    "Locked chip (Canvas 7 open question 2): accountLocked is in every row, so showing 'Locked' invents nothing; it also covers accounts auto-locked by failed sign-ins, which unlock does not fully clear (failedLoginAttempts). Recommended: keep the chip (it explains Lock vs Unlock) unless the owner wants strict Active/Inactive parity.",
+    "Activity by employee (Canvas 7 open question 3): admin has no userId parameter (audit does). Recommended: leave the filter out and report to backend together with the multi-user query risk and the swallowed audit errors.",
+    "Stale credit category: when creditCategoryId is set but creditCategoryName is missing (deleted category), the portal resends the id and the save fails with 400. Options: (a) parity: preselect nothing, send the stale id, show the server error; (b) preselect None and send null unless the user picks one. Recommended (b): the server already treats that business as having no usable credit category, and (a) makes the whole profile unsaveable.",
+    "Hidden roles on edit: ROLES_TO_REMOVE hides some roles from non-super-admins, and the portal's PATCH drops them. Recommended: send held-but-hidden role ids back unchanged so an edit never strips a role the viewer can't see (departs from the portal; owner to confirm).",
+    "Business contact phone rule: portal min 3 with a '7 characters' message vs Canvas 7 checks 7. Recommended: the Canvas (7), since the server only needs non-blank (sibling spec question 1).",
+    "Logo upload failure: portal saves the rest with the old logo; Canvas keeps the form and saves nothing. Recommended: Canvas (consistent with M4's attachment rule).",
+    "Employee search + period: auth drops the dates during a search and searches case-sensitively. Recommended: portal parity (send both, show what returns) and report both to backend.",
+    "Two-factor reset on edit: every PATCH without tfaEnabled turns two-factor off for that employee (portal does the same). Recommended: parity now; report to backend (sending true would regenerate the secret).",
+    "Activity period basis: the audit filters by calendar day in the JWT timezone, unlike the day-book lists that use business dates. Recommended: calendar dates on this screen (sibling spec question 5).",
+    "Security report for backend (no app change): auth lets any authenticated user lock/edit/delete any user; admin's business PUT and business assignment accept any id without an ownership check; GET /auth/user/{id} exposes tfaSecret."
+  ]
+}

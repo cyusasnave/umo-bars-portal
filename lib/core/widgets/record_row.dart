@@ -30,6 +30,11 @@ import 'package:umo_bars_portal/core/widgets/rows.dart';
 /// [leading] (Clients' 40 pt initials) sits before the texts and top-aligns
 /// at the accessibility sizes; Clients' rows pass [lineGap] 2 and
 /// [minHeight] 64 so rows without a phone line up.
+///
+/// [chips] (Canvas 7 employee rows: status, Locked) is a line of its own,
+/// [lineGap] + 2 pt under the meta, wrapping with 6 pt gaps; the default
+/// label doesn't read it, so pass [semanticLabel] with it.
+/// [gap] spaces [leading], the texts and the chevron (Canvas 7 rows: 12).
 class RecordRow extends StatelessWidget {
   const RecordRow({
     super.key,
@@ -47,6 +52,8 @@ class RecordRow extends StatelessWidget {
     this.amountColor,
     this.metaTrailing,
     this.detail,
+    this.chips,
+    this.gap = 10,
   });
 
   final String title;
@@ -67,6 +74,8 @@ class RecordRow extends StatelessWidget {
   final Color? amountColor;
   final String? metaTrailing;
   final String? detail;
+  final List<Widget>? chips;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +192,11 @@ class RecordRow extends StatelessWidget {
       children: [
         line1,
         ?line2,
+        if (chips case final chips? when chips.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Wrap(spacing: 6, runSpacing: 6, children: chips),
+          ),
         if (detail != null) Text(detail!, style: _detailStyle),
         if (earlier != null)
           Padding(
@@ -199,7 +213,7 @@ class RecordRow extends StatelessWidget {
       row = IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
+          spacing: gap,
           children: [
             Align(alignment: Alignment.topCenter, child: lead),
             Expanded(
@@ -214,7 +228,7 @@ class RecordRow extends StatelessWidget {
       );
     } else {
       row = Row(
-        spacing: 10,
+        spacing: gap,
         children: [
           ?lead,
           Expanded(child: texts),

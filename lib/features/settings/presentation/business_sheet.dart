@@ -94,7 +94,7 @@ void _toastForStaff(ProviderContainer container, GoRouter router) {
     _staffWait = null;
     final session = container.read(sessionControllerProvider);
     if (session.stage != SessionStage.staff) return;
-    final context = _rootOverlayContext(router);
+    final context = rootOverlayContext(router.routerDelegate.navigatorKey);
     if (context == null) return;
     final toast = switchResultToast(
       context.l10n,
@@ -105,25 +105,6 @@ void _toastForStaff(ProviderContainer container, GoRouter router) {
       showUmoToast(context, toast.message, error: toast.error);
     }
   });
-}
-
-/// A context inside one of the root overlay's entries, as [showUmoToast]
-/// needs: Settings, which started the switch, is gone by the time it settles.
-BuildContext? _rootOverlayContext(GoRouter router) {
-  final overlay = router.routerDelegate.navigatorKey.currentState?.overlay;
-  if (overlay == null || !overlay.mounted) return null;
-  BuildContext? inside;
-  void visit(Element element) {
-    if (inside != null) return;
-    if (Overlay.maybeOf(element) != null) {
-      inside = element;
-    } else {
-      element.visitChildElements(visit);
-    }
-  }
-
-  overlay.context.visitChildElements(visit);
-  return inside;
 }
 
 class _BusinessList extends ConsumerStatefulWidget {

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:umo_bars_portal/core/api/api.dart';
 import 'package:umo_bars_portal/core/api/envelope.dart';
 import 'package:umo_bars_portal/core/api/paged.dart';
+import 'package:umo_bars_portal/core/ledger/ledger_models.dart';
 
 String? _text(Object? value) {
   final text = value == null ? '' : '$value'.trim();
@@ -282,9 +283,11 @@ class Supplier {
   int get hashCode => Object.hash(id, name, phone, tin, email, address);
 }
 
-/// An account money can be paid from or refunded to (GET
-/// /core/ledger/accounts): cash, bank, MoMo and the BOTH groups such as
-/// Sundry Creditors. The balance is the server's, worked out on each call.
+/// A ledger. From GET /core/ledger/accounts it is an account money can be
+/// paid from or refunded to (cash, bank, MoMo and the BOTH groups such as
+/// Sundry Creditors) with the server's balance, worked out on each call.
+/// From GET /core/ledger/list, /core/ledger and the ledger writes the
+/// balance is always 0: never show it.
 @immutable
 class LedgerAccount {
   const LedgerAccount({
@@ -292,6 +295,8 @@ class LedgerAccount {
     required this.name,
     this.code,
     this.groupName,
+    this.groupId,
+    this.groupType,
     this.balance = 0,
   });
 
@@ -302,6 +307,8 @@ class LedgerAccount {
       name: _text(json['ledgerName']) ?? '',
       code: _text(json['ledgerCode']),
       groupName: _text(group['name']),
+      groupId: _text(group['id']),
+      groupType: LedgerGroupType.fromWire(group['type']),
       balance: _num(json['balance']),
     );
   }
@@ -312,6 +319,8 @@ class LedgerAccount {
   final String name;
   final String? code;
   final String? groupName;
+  final String? groupId;
+  final LedgerGroupType? groupType;
   final num balance;
 
   /// "1001 - Cash", as the portal's picker names it; the name alone without
@@ -351,5 +360,139 @@ class LedgerAccountsRequest extends ApiRequest<List<LedgerAccount>> {
           body,
           LedgerAccount.fromJson,
         ).where((a) => a.id.isNotEmpty && a.name.isNotEmpty).toList(),
+      );
+}
+
+// ---- Currencies (moved from features/auth in M7) ----
+
+/// GET /core/lookup/currency: global, not per business. Setup and the
+/// business form both offer it.
+@immutable
+class CurrencyOption {
+  const CurrencyOption({
+    required this.id,
+    required this.name,
+    required this.code,
+  });
+
+  factory CurrencyOption.fromJson(JsonMap json) => CurrencyOption(
+    id: _id(json['id']),
+    name: _id(json['name']),
+    code: _id(json['code']),
+  );
+
+  final String id;
+  final String name;
+  final String code;
+}
+
+class CurrenciesRequest extends ApiRequest<List<CurrencyOption>> {
+  CurrenciesRequest({super.cancelToken})
+    : super(
+        path: '/core/lookup/currency',
+        method: HttpMethod.get,
+        decoder: (body) => decodeList(body, CurrencyOption.fromJson),
+      );
+}
+
+/// GET /core/product-category?kind=ALL, unpaged: every category of the
+/// business, product and other-income ones, in server order (the financial
+/// reports' Category filter, which sends the [ProductCategory.id]). Rows are
+/// kept by id, so two categories with one name both show.
+class AllCategoriesRequest extends ApiRequest<List<ProductCategory>> {
+  AllCategoriesRequest({super.cancelToken})
+    : super(
+        path: '/core/product-category',
+        method: HttpMethod.get,
+        queryParameters: const {'kind': 'ALL'},
+        decoder: (body) => _dedupe(
+          decodeList(
+            body,
+            ProductCategory.fromJson,
+          ).where((c) => c.id.isNotEmpty && c.name.isNotEmpty),
+          (c) => c.id,
+        ),
+      );
+}
+
+/// A user of the business keyed by id (GET /administration/user): the
+/// charge form's employee and the charged loans' "Charged by" / "Reverted
+/// by". [name] is "First Last", else the username; show [username] under
+/// it when two employees share a name.
+@immutable
+class Employee {
+  const Employee({required this.id, required this.name, this.username});
+
+  factory Employee.fromJson(JsonMap json) {
+    final full = [
+      _text(json['firstName']),
+      _text(json['lastName']),
+    ].whereType<String>().join(' ');
+    final username = _text(json['username']);
+    return Employee(
+      id: _id(json['id']),
+      name: full.isNotEmpty ? full : (username ?? ''),
+      username: username,
+    );
+  }
+
+  final String id;
+  final String name;
+  final String? username;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Employee &&
+      other.id == id &&
+      other.name == name &&
+      other.username == username;
+
+  @override
+  int get hashCode => Object.hash(id, name, username);
+}
+
+/// GET /administration/user?size=10000, as the portal asks: every user of
+/// the business, in server order, one row per id. Unlike [SellersRequest]
+/// nothing is merged by name (critic 3).
+class EmployeesRequest extends ApiRequest<List<Employee>> {
+  EmployeesRequest({super.cancelToken})
+    : super(
+        path: '/administration/user',
+        method: HttpMethod.get,
+        queryParameters: const {'size': 10000},
+        decoder: (body) => _dedupe(
+          decodeList(
+            body,
+            Employee.fromJson,
+          ).where((e) => e.id.isNotEmpty && e.name.isNotEmpty),
+          (e) => e.id,
+        ),
+      );
+}
+
+/// GET /core/ledger/list: not paged, no order. The Payment for / Payment
+/// from ledgers (NOT_ACCOUNT_GROUP and BOTH groups, never inventory ones),
+/// balance always 0.
+class LedgersRequest extends ApiRequest<List<LedgerAccount>> {
+  LedgersRequest({super.cancelToken})
+    : super(
+        path: '/core/ledger/list',
+        method: HttpMethod.get,
+        decoder: (body) => decodeList(
+          body,
+          LedgerAccount.fromJson,
+        ).where((a) => a.id.isNotEmpty && a.name.isNotEmpty).toList(),
+      );
+}
+
+/// GET [LedgerGroupScope.path] with no page or size: every group of that
+/// scope, without inventory groups, in the fixed order ([sortLedgerGroups]).
+class LedgerGroupsRequest extends ApiRequest<List<LedgerGroup>> {
+  LedgerGroupsRequest(LedgerGroupScope scope, {super.cancelToken})
+    : super(
+        path: scope.path,
+        method: HttpMethod.get,
+        decoder: (body) =>
+            sortLedgerGroups(decodeList(body, LedgerGroup.fromJson), scope),
       );
 }

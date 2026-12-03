@@ -8649,6 +8649,4173 @@ abstract class AppLocalizations {
   /// **'Saved as {quantity}'**
   String purchaseRecordedQuantity(String quantity);
 
+  /// Reports hub section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial reports'**
+  String get repFinancialReports;
+
+  /// Hub row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory report'**
+  String get repInventoryReport;
+
+  /// Hub row and screen title (accounts payable).
+  ///
+  /// In en, this message translates to:
+  /// **'Business loans'**
+  String get repBusinessLoans;
+
+  /// Client loans summary row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged loans'**
+  String get repChargedLoans;
+
+  /// No description provided for @repBalanceSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance sheet'**
+  String get repBalanceSheet;
+
+  /// No description provided for @repIncomeStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Income statement'**
+  String get repIncomeStatement;
+
+  /// No description provided for @repCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow statement'**
+  String get repCashFlow;
+
+  /// No description provided for @repGeneralLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'General ledger'**
+  String get repGeneralLedger;
+
+  /// No description provided for @repTrialBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial balance'**
+  String get repTrialBalance;
+
+  /// Ledger transactions title and subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get repTransactions;
+
+  /// Screen-reader name of the hub’s first group.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and loans'**
+  String get repStockAndLoansA11y;
+
+  /// No description provided for @repNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports access'**
+  String get repNoAccessTitle;
+
+  /// No description provided for @repNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the business owner to give your role access to reports.'**
+  String get repNoAccessBody;
+
+  /// Business loans search placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ledgers'**
+  String get repSearchLedgers;
+
+  /// No description provided for @repSearchClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Search clients'**
+  String get repSearchClients;
+
+  /// Charged loans search placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search client or employee'**
+  String get repSearchClientOrEmployee;
+
+  /// General ledger search placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or code'**
+  String get repSearchNameOrCode;
+
+  /// No description provided for @repSearchTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transactions'**
+  String get repSearchTransactions;
+
+  /// Charge form employee picker search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employees'**
+  String get repSearchEmployees;
+
+  /// General ledger and transactions filter sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get repFilter;
+
+  /// No description provided for @repFilterByProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by product'**
+  String get repFilterByProduct;
+
+  /// No description provided for @repFilterByYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by year'**
+  String get repFilterByYear;
+
+  /// No description provided for @repFilterByServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by server'**
+  String get repFilterByServer;
+
+  /// No description provided for @repFilterBalanceSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter balance sheet'**
+  String get repFilterBalanceSheet;
+
+  /// No description provided for @repFilterIncomeStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter income statement'**
+  String get repFilterIncomeStatement;
+
+  /// No description provided for @repFilterCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter cash flow statement'**
+  String get repFilterCashFlow;
+
+  /// No description provided for @repFilterTrialBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter trial balance'**
+  String get repFilterTrialBalance;
+
+  /// No description provided for @repAnyServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Any server'**
+  String get repAnyServer;
+
+  /// No description provided for @repAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get repAllCategories;
+
+  /// Filter sheet section.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get repCategory;
+
+  /// Single-filter sheet button without a count.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filter'**
+  String get repApplyFilter;
+
+  /// Statement filter button when the draft has no filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything'**
+  String get repShowEverything;
+
+  /// Filter sheet button when the live count is 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get repNothingMatches;
+
+  /// Server filter button when the live count is 0.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans by this server'**
+  String get repNoLoansByServer;
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Year: {year}'**
+  String repChipYear(String year);
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Category: {name}'**
+  String repChipCategory(String name);
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Server: {name}'**
+  String repChipServer(String name);
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Product: {name}'**
+  String repChipProduct(String name);
+
+  /// No description provided for @repShowMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 movement} other{Show {count} movements}}'**
+  String repShowMovements(int count);
+
+  /// No description provided for @repShowLedgers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 ledger} other{Show {count} ledgers}}'**
+  String repShowLedgers(int count);
+
+  /// No description provided for @repShowClients.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 client} other{Show {count} clients}}'**
+  String repShowClients(int count);
+
+  /// No description provided for @repShowCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 charge} other{Show {count} charges}}'**
+  String repShowCharges(int count);
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show movements'**
+  String get repShowMovementsNoCount;
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ledgers'**
+  String get repShowLedgersNoCount;
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show clients'**
+  String get repShowClientsNoCount;
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show charges'**
+  String get repShowChargesNoCount;
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 movement} other{{count} movements}}'**
+  String repCountMovements(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ledger} other{{count} ledgers}}'**
+  String repCountLedgers(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 client} other{{count} clients}}'**
+  String repCountClients(int count);
+
+  /// No description provided for @repCountLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan} other{{count} loans}}'**
+  String repCountLoans(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 charge} other{{count} charges}}'**
+  String repCountCharges(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
+  String repCountTransactions(int count);
+
+  /// metadata.totalLoanBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total loan balance'**
+  String get repTotalLoanBalance;
+
+  /// metadata.totalCharged and the charge result.
+  ///
+  /// In en, this message translates to:
+  /// **'Total charged'**
+  String get repTotalCharged;
+
+  /// metadata.openingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get repOpeningBalance;
+
+  /// metadata.closingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get repClosingBalance;
+
+  /// metadata.totalDebits and the ledger export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debits'**
+  String get repTotalDebits;
+
+  /// metadata.totalCredits and the ledger export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Total credits'**
+  String get repTotalCredits;
+
+  /// Balance sheet check figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Total assets'**
+  String get repTotalAssets;
+
+  /// Balance sheet check figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Liabilities + equity'**
+  String get repLiabilitiesEquity;
+
+  /// Charge form total of the ticked loans.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to charge'**
+  String get repTotalToCharge;
+
+  /// One screen-reader node for a figure, a statement line or a detail row.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String repFigureA11y(String label, String value);
+
+  /// Inventory movement chip (type IN).
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get repIn;
+
+  /// Inventory movement chip (type OUT).
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get repOut;
+
+  /// Inventory row detail, e.g. "Remaining 74 pc".
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining {quantity}'**
+  String repRemaining(String quantity);
+
+  /// Inventory operation "Sold".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get repOpSold;
+
+  /// Inventory operation "Purchased".
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased'**
+  String get repOpPurchased;
+
+  /// Inventory operation "Correction".
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get repOpCorrection;
+
+  /// Inventory operation "Consumption".
+  ///
+  /// In en, this message translates to:
+  /// **'Consumption'**
+  String get repOpConsumption;
+
+  /// Inventory operation "Damaged".
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get repOpDamaged;
+
+  /// Inventory operation "Sample".
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get repOpSample;
+
+  /// Inventory operation "Lost".
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get repOpLost;
+
+  /// Inventory operation "Stock Count (In)".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count (in)'**
+  String get repOpStockCountIn;
+
+  /// Inventory operation "Stock Count (Out)".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count (out)'**
+  String get repOpStockCountOut;
+
+  /// Inventory operation "Stock Return".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock return'**
+  String get repOpStockReturn;
+
+  /// Inventory operation "Opening Stock".
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get repOpOpeningStock;
+
+  /// Business loans row meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total} · Paid {paid}'**
+  String repBusinessLoanMeta(String total, String paid);
+
+  /// No description provided for @repBusinessLoanA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, remaining {balance}, Total {total}, Paid {paid}'**
+  String repBusinessLoanA11y(
+    String name,
+    String balance,
+    String total,
+    String paid,
+  );
+
+  /// No description provided for @repShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get repShowLess;
+
+  /// Client loans row link under the first two loans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{+{count} more}}'**
+  String repMoreLoans(int count);
+
+  /// No description provided for @repMoreLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 more loan} other{Show {count} more loans}}'**
+  String repMoreLoansA11y(int count);
+
+  /// Screen-reader name of a client’s loans list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan of {name}} other{{count} loans of {name}}}'**
+  String repLoansOfA11y(int count, String name);
+
+  /// Client loans row head.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, total {total}'**
+  String repClientTotalA11y(String name, String total);
+
+  /// No description provided for @repNoClientLoansMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No client loans match'**
+  String get repNoClientLoansMatch;
+
+  /// No description provided for @repClearSearchAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filter'**
+  String get repClearSearchAndFilter;
+
+  /// No description provided for @repNoClientLoansPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No client loans in this period'**
+  String get repNoClientLoansPeriod;
+
+  /// Client loans empty at All time.
+  ///
+  /// In en, this message translates to:
+  /// **'No client loans'**
+  String get repNoClientLoans;
+
+  /// No description provided for @repNothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get repNothingInPeriod;
+
+  /// No description provided for @repTryLongerPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period.'**
+  String get repTryLongerPeriod;
+
+  /// No description provided for @repShowAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all time'**
+  String get repShowAllTime;
+
+  /// Balance sheet empty card link.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as of today'**
+  String get repShowAsOfToday;
+
+  /// No description provided for @repTryAnotherWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or a longer period.'**
+  String get repTryAnotherWord;
+
+  /// No description provided for @repTryCategoryOrYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another category or year.'**
+  String get repTryCategoryOrYear;
+
+  /// No description provided for @repTryPeriodOrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period or another server.'**
+  String get repTryPeriodOrServer;
+
+  /// No description provided for @repNoMovementsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock movements yet'**
+  String get repNoMovementsYet;
+
+  /// No description provided for @repNoBusinessLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No business loans'**
+  String get repNoBusinessLoans;
+
+  /// No description provided for @repRemoveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter'**
+  String get repRemoveFilter;
+
+  /// No description provided for @repNoActiveCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'No active charges'**
+  String get repNoActiveCharges;
+
+  /// No description provided for @repNoRevertedCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'No reverted charges'**
+  String get repNoRevertedCharges;
+
+  /// Toast after a stale category filter (404).
+  ///
+  /// In en, this message translates to:
+  /// **'That category no longer exists.'**
+  String get repCategoryGone;
+
+  /// Transactions opened for an unknown ledger.
+  ///
+  /// In en, this message translates to:
+  /// **'This ledger is no longer available.'**
+  String get repLedgerGone;
+
+  /// No description provided for @repLoadingInventoryA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the inventory report'**
+  String get repLoadingInventoryA11y;
+
+  /// No description provided for @repLoadingBusinessLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading business loans'**
+  String get repLoadingBusinessLoansA11y;
+
+  /// No description provided for @repLoadingClientLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading client loans'**
+  String get repLoadingClientLoansA11y;
+
+  /// No description provided for @repLoadingChargedLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading charged loans'**
+  String get repLoadingChargedLoansA11y;
+
+  /// No description provided for @repLoadingBalanceSheetA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the balance sheet'**
+  String get repLoadingBalanceSheetA11y;
+
+  /// No description provided for @repLoadingIncomeStatementA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the income statement'**
+  String get repLoadingIncomeStatementA11y;
+
+  /// No description provided for @repLoadingCashFlowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the cash flow statement'**
+  String get repLoadingCashFlowA11y;
+
+  /// No description provided for @repLoadingTrialBalanceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the trial balance'**
+  String get repLoadingTrialBalanceA11y;
+
+  /// No description provided for @repLoadingGeneralLedgerA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the general ledger'**
+  String get repLoadingGeneralLedgerA11y;
+
+  /// No description provided for @repLoadingTransactionsA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading transactions'**
+  String get repLoadingTransactionsA11y;
+
+  /// Charge form loans card.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading loans'**
+  String get repLoadingLoansA11y;
+
+  /// No description provided for @repLoadingEmployeesA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading employees'**
+  String get repLoadingEmployeesA11y;
+
+  /// Export button label and sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Export inventory report'**
+  String get repExportInventory;
+
+  /// No description provided for @repExportBusinessLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Export business loans'**
+  String get repExportBusinessLoans;
+
+  /// No description provided for @repExportClientLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Export client loans'**
+  String get repExportClientLoans;
+
+  /// No description provided for @repExportChargedLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Export charged loans'**
+  String get repExportChargedLoans;
+
+  /// No description provided for @repExportBalanceSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Export balance sheet'**
+  String get repExportBalanceSheet;
+
+  /// No description provided for @repExportIncomeStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Export income statement'**
+  String get repExportIncomeStatement;
+
+  /// No description provided for @repExportCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cash flow statement'**
+  String get repExportCashFlow;
+
+  /// No description provided for @repExportGeneralLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Export general ledger'**
+  String get repExportGeneralLedger;
+
+  /// No description provided for @repExportTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Export transactions'**
+  String get repExportTransactions;
+
+  /// Export sheet subtitle, e.g. "5 movements · All time".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {period}'**
+  String repExportSubtitle(String count, String period);
+
+  /// Export sheet subtitle with the applied filter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {period} · {filter}'**
+  String repExportSubtitleFiltered(String count, String period, String filter);
+
+  /// No description provided for @repStatementExportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{period} · laid out as on the screen'**
+  String repStatementExportSub(String period);
+
+  /// No description provided for @repStatementExportSubFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'{period} · filtered · laid out as on the screen'**
+  String repStatementExportSubFiltered(String period);
+
+  /// Transactions export sheet while the server builds the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating PDF…'**
+  String get repCreatingPdf;
+
+  /// Transactions PDF server failure toast.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t create the PDF. Try again.'**
+  String get repPdfFailed;
+
+  /// Transactions PDF file name (without .pdf).
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions for {ledger}'**
+  String repTransactionsFile(String ledger);
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get repColDate;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get repColProductName;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Product code'**
+  String get repColProductCode;
+
+  /// Export column (In / Out).
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get repColAction;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get repColOperation;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get repColQuantity;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining stock quantity'**
+  String get repColRemainingStock;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get repColLedger;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Total loan'**
+  String get repColTotalLoan;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid loan'**
+  String get repColPaidLoan;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining loan'**
+  String get repColRemainingLoan;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get repColClient;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get repColPhone;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get repColLoans;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged'**
+  String get repColDateCharged;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get repColEmployee;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get repColSale;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale date'**
+  String get repColSaleDate;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount charged'**
+  String get repColAmountCharged;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get repColBalance;
+
+  /// Charged loans tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get repTabActive;
+
+  /// Charged loans tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted'**
+  String get repTabReverted;
+
+  /// Charged loans period sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged'**
+  String get repDateCharged;
+
+  /// Charged loans period button.
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged, {period}. Change'**
+  String repDateChargedA11y(String period);
+
+  /// Charged loans + label, form title and button.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge to employee'**
+  String get repChargeToEmployee;
+
+  /// No description provided for @repChargedRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{client}, {amount} charged to {employee}. Details'**
+  String repChargedRowA11y(String client, String amount, String employee);
+
+  /// Charged loans row line 3, e.g. "Charged Sun 29/11".
+  ///
+  /// In en, this message translates to:
+  /// **'Charged {day}'**
+  String repChargedOn(String day);
+
+  /// Charged and charge-form rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String repPaidAmount(String amount);
+
+  /// No description provided for @repChargedLoanDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged loan details'**
+  String get repChargedLoanDetails;
+
+  /// No description provided for @repDetailClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get repDetailClient;
+
+  /// No description provided for @repDetailPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get repDetailPhone;
+
+  /// No description provided for @repDetailEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get repDetailEmployee;
+
+  /// No description provided for @repDetailSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get repDetailSale;
+
+  /// No description provided for @repDetailSaleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale date'**
+  String get repDetailSaleDate;
+
+  /// No description provided for @repDetailSaleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale amount'**
+  String get repDetailSaleAmount;
+
+  /// No description provided for @repDetailPaidBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid before charge'**
+  String get repDetailPaidBefore;
+
+  /// No description provided for @repDetailAmountCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount charged'**
+  String get repDetailAmountCharged;
+
+  /// No description provided for @repDetailNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get repDetailNote;
+
+  /// No description provided for @repDetailChargedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged by'**
+  String get repDetailChargedBy;
+
+  /// No description provided for @repDetailChargedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged on'**
+  String get repDetailChargedOn;
+
+  /// No description provided for @repDetailRevertedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted by'**
+  String get repDetailRevertedBy;
+
+  /// No description provided for @repDetailRevertedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted on'**
+  String get repDetailRevertedOn;
+
+  /// No description provided for @repDetailReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get repDetailReason;
+
+  /// No description provided for @repRevertCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert charge'**
+  String get repRevertCharge;
+
+  /// No description provided for @repRevertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert this charge?'**
+  String get repRevertTitle;
+
+  /// No description provided for @repRevertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept under Reverted.'**
+  String get repRevertBody;
+
+  /// No description provided for @repReasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason · optional'**
+  String get repReasonOptional;
+
+  /// No description provided for @repReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it’s reverted'**
+  String get repReasonPlaceholder;
+
+  /// Revert reason field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get repReasonA11y;
+
+  /// No description provided for @repRevertPasscodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert {amount} charged to {employee}. Enter your 4-digit passcode.'**
+  String repRevertPasscodeBody(String amount, String employee);
+
+  /// Passcode sheet busy line.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverting'**
+  String get repReverting;
+
+  /// No description provided for @repRevertedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge reverted successfully.'**
+  String get repRevertedToast;
+
+  /// Charge form field and picker title.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get repEmployee;
+
+  /// No description provided for @repSelectEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Select employee'**
+  String get repSelectEmployee;
+
+  /// No description provided for @repEmployeeA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee, {name}'**
+  String repEmployeeA11y(String name);
+
+  /// No description provided for @repEmployeeNoneA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee, none selected'**
+  String get repEmployeeNoneA11y;
+
+  /// No description provided for @repStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get repStartDate;
+
+  /// No description provided for @repEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get repEndDate;
+
+  /// No description provided for @repPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get repPickDate;
+
+  /// Date row, e.g. "Start date, 1 Nov 2026".
+  ///
+  /// In en, this message translates to:
+  /// **'{field}, {date}'**
+  String repDateFieldA11y(String field, String date);
+
+  /// Charge form card title (ticked loans).
+  ///
+  /// In en, this message translates to:
+  /// **'Loans ({count})'**
+  String repLoansCount(int count);
+
+  /// No description provided for @repSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get repSelectAll;
+
+  /// No description provided for @repLoanRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{client}, {sale}, {balance}'**
+  String repLoanRowA11y(String client, String sale, String balance);
+
+  /// No description provided for @repChooseEmployeeAndPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the employee and the period to see the loans'**
+  String get repChooseEmployeeAndPeriod;
+
+  /// No description provided for @repNoOpenLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No open loans found'**
+  String get repNoOpenLoans;
+
+  /// No description provided for @repNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes · optional'**
+  String get repNotesOptional;
+
+  /// No description provided for @repNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter notes'**
+  String get repNotesPlaceholder;
+
+  /// No description provided for @repNotesA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get repNotesA11y;
+
+  /// No description provided for @repChargeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge to employee · {amount}'**
+  String repChargeCta(String amount);
+
+  /// No description provided for @repChargePasscodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge {total} to {employee}. Enter your 4-digit passcode.'**
+  String repChargePasscodeBody(String total, String employee);
+
+  /// Passcode sheet busy line.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging'**
+  String get repCharging;
+
+  /// Toast and result sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Loans charged: 1} other{Loans charged: {count}}}'**
+  String repLoansCharged(int count);
+
+  /// No description provided for @repNoLoansCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans charged'**
+  String get repNoLoansCharged;
+
+  /// No description provided for @repLoansNotCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Loans not charged: 1} other{Loans not charged: {count}}}'**
+  String repLoansNotCharged(int count);
+
+  /// Result sheet line of a loan not charged.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} · {sale} · {amount}'**
+  String repSkippedLine(String client, String sale, String amount);
+
+  /// No description provided for @repViewChargedLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'View charged loans'**
+  String get repViewChargedLoans;
+
+  /// Added after the server’s refusal on the charge form.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was charged.'**
+  String get repNothingCharged;
+
+  /// No description provided for @repLoanBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan balance'**
+  String get repLoanBalance;
+
+  /// No description provided for @repExpandAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand all'**
+  String get repExpandAll;
+
+  /// No description provided for @repCollapseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse all'**
+  String get repCollapseAll;
+
+  /// Statement accordion row hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows its accounts'**
+  String get repGroupHint;
+
+  /// API "Gross Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit'**
+  String get repGrossProfit;
+
+  /// API "Gross Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Gross loss'**
+  String get repGrossLoss;
+
+  /// API "Operating Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Operating profit'**
+  String get repOperatingProfit;
+
+  /// API "Operating Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Operating loss'**
+  String get repOperatingLoss;
+
+  /// API "Net Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Net profit'**
+  String get repNetProfit;
+
+  /// API "Net Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Net loss'**
+  String get repNetLoss;
+
+  /// API "Net Increase in Cash".
+  ///
+  /// In en, this message translates to:
+  /// **'Net increase in cash'**
+  String get repNetIncrease;
+
+  /// API "Net Decrease in Cash".
+  ///
+  /// In en, this message translates to:
+  /// **'Net decrease in cash'**
+  String get repNetDecrease;
+
+  /// API category "Assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get repCatAssets;
+
+  /// API category "Liabilities".
+  ///
+  /// In en, this message translates to:
+  /// **'Liabilities'**
+  String get repCatLiabilities;
+
+  /// API category "Equity".
+  ///
+  /// In en, this message translates to:
+  /// **'Equity'**
+  String get repCatEquity;
+
+  /// API category "Income".
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get repCatIncome;
+
+  /// API category "Expense".
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get repCatExpense;
+
+  /// API category "Cash Inflows".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Inflows'**
+  String get repCatInflows;
+
+  /// API category "Cash Outflows".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Outflows'**
+  String get repCatOutflows;
+
+  /// API group "Retained Earnings".
+  ///
+  /// In en, this message translates to:
+  /// **'Retained Earnings'**
+  String get repRetainedEarnings;
+
+  /// API line "Accumulated Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated Profit'**
+  String get repAccumulatedProfit;
+
+  /// API line "Accumulated Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated Loss'**
+  String get repAccumulatedLoss;
+
+  /// API line "Profit / Loss A/C".
+  ///
+  /// In en, this message translates to:
+  /// **'Profit / Loss A/C'**
+  String get repProfitLossAccount;
+
+  /// API group "Uncategorized".
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get repUncategorized;
+
+  /// Balance sheet period sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'As of'**
+  String get repAsOfSheet;
+
+  /// Balance sheet period button.
+  ///
+  /// In en, this message translates to:
+  /// **'As of today · {day}'**
+  String repAsOfToday(String day);
+
+  /// Balance sheet period button.
+  ///
+  /// In en, this message translates to:
+  /// **'As of yesterday · {day}'**
+  String repAsOfYesterday(String day);
+
+  /// Balance sheet period button for a picked day or a year.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {day}'**
+  String repAsOfDay(String day);
+
+  /// Balance sheet period sheet button.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as of {day}'**
+  String repAsOfCta(String day);
+
+  /// Balance sheet period button.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {name}. Change'**
+  String repAsOfA11y(String name);
+
+  /// Balance sheet period sheet row.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get repDate;
+
+  /// No description provided for @repDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit'**
+  String get repDebit;
+
+  /// No description provided for @repCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get repCredit;
+
+  /// Trial balance total row (API "Total").
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get repTotal;
+
+  /// Trial balance empty side, screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit none'**
+  String get repDebitNone;
+
+  /// Trial balance empty side, screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit none'**
+  String get repCreditNone;
+
+  /// No description provided for @repDebitA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit {amount}'**
+  String repDebitA11y(String amount);
+
+  /// No description provided for @repCreditA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit {amount}'**
+  String repCreditA11y(String amount);
+
+  /// General ledger row meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String repLedgerCode(String code);
+
+  /// General ledger row meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Debits {debits} · Credits {credits}'**
+  String repDebitsCredits(String debits, String credits);
+
+  /// No description provided for @repLedgerRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, balance {balance}. Transactions'**
+  String repLedgerRowA11y(String name, String balance);
+
+  /// Transactions row running balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
+  String repBalanceAmount(String amount);
+
+  /// Voucher type PAYMENT.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment made'**
+  String get repVoucherPayment;
+
+  /// Voucher type RECEIPT.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get repVoucherReceipt;
+
+  /// Voucher type CONTRA.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfer'**
+  String get repVoucherContra;
+
+  /// Voucher type SALES.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get repVoucherSale;
+
+  /// Voucher type CREDIT_SALES.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale'**
+  String get repVoucherCreditSale;
+
+  /// Voucher type PURCHASE.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get repVoucherPurchase;
+
+  /// Voucher type JOURNAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get repVoucherJournal;
+
+  /// Charge to employee: the passcode sheet's title (Canvas 6 ChargePasscode).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your passcode'**
+  String get repChargePasscodeTitle;
+
+  /// Charged loans: the revert passcode sheet's title (Canvas 6 ChargedPasscode).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your passcode'**
+  String get repRevertPasscodeTitle;
+
+  /// General ledger empty card at All time with no search or filter: no ledger has an entry yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ledger entries yet'**
+  String get repLedgersEmpty;
+
+  /// Ledger transactions empty card at All time with no search or filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get repTransactionsEmpty;
+
+  /// A statement group the server names 'Current <category>' ("Current Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Current {category}'**
+  String repGroupCurrent(String category);
+
+  /// A statement group the server names 'Non Current <category>' ("Non Current Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Current {category}'**
+  String repGroupNonCurrent(String category);
+
+  /// A statement group the server names 'Operating <category>' ("Operating Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating {category}'**
+  String repGroupOperating(String category);
+
+  /// A statement group the server names 'Non Operating <category>' ("Non Operating Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Operating {category}'**
+  String repGroupNonOperating(String category);
+
+  /// A statement group the server names 'Direct <category>' ("Direct Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct {category}'**
+  String repGroupDirect(String category);
+
+  /// A statement group the server names 'Indirect <category>' ("Indirect Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Indirect {category}'**
+  String repGroupIndirect(String category);
+
+  /// A statement group the server names 'Fixed <category>' ("Fixed Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {category}'**
+  String repGroupFixed(String category);
+
+  /// A statement group the server names 'Variable <category>' ("Variable Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable {category}'**
+  String repGroupVariable(String category);
+
+  /// A statement group the server names 'Intangible <category>' ("Intangible Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Intangible {category}'**
+  String repGroupIntangible(String category);
+
+  /// A statement group the server names 'Contingent <category>' ("Contingent Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Contingent {category}'**
+  String repGroupContingent(String category);
+
+  /// A statement group the server names 'Reserve <category>' ("Reserve Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve {category}'**
+  String repGroupReserve(String category);
+
+  /// Hub row, list title, export file title.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments made'**
+  String get finPaymentsMade;
+
+  /// No description provided for @finPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get finPaymentsReceived;
+
+  /// No description provided for @finMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers'**
+  String get finMoneyTransfers;
+
+  /// No description provided for @finFinancialAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial accounts'**
+  String get finFinancialAccounts;
+
+  /// Hub quick action, first line.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get finQuickPaymentReceivedFirst;
+
+  /// Hub quick action, second line (blue).
+  ///
+  /// In en, this message translates to:
+  /// **'received'**
+  String get finQuickPaymentReceivedSecond;
+
+  /// No description provided for @finQuickMoneyTransferFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get finQuickMoneyTransferFirst;
+
+  /// No description provided for @finQuickMoneyTransferSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'transfer'**
+  String get finQuickMoneyTransferSecond;
+
+  /// No description provided for @finQuickNewAccountFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get finQuickNewAccountFirst;
+
+  /// No description provided for @finQuickNewAccountSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'account'**
+  String get finQuickNewAccountSecond;
+
+  /// Hub quick action and list + label.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment made'**
+  String get finNewPaymentMadeA11y;
+
+  /// No description provided for @finNewPaymentReceivedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment received'**
+  String get finNewPaymentReceivedA11y;
+
+  /// No description provided for @finNewMoneyTransferA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New money transfer'**
+  String get finNewMoneyTransferA11y;
+
+  /// No description provided for @finNewAccountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New financial account'**
+  String get finNewAccountA11y;
+
+  /// No description provided for @finNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No finance access'**
+  String get finNoAccessTitle;
+
+  /// No description provided for @finNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the business owner to give your role access to payments or accounts.'**
+  String get finNoAccessBody;
+
+  /// No description provided for @finSearchPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search payments'**
+  String get finSearchPayments;
+
+  /// No description provided for @finSearchTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transfers'**
+  String get finSearchTransfers;
+
+  /// Export button label and export sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Export payments made'**
+  String get finExportPaymentsMade;
+
+  /// No description provided for @finExportPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Export payments received'**
+  String get finExportPaymentsReceived;
+
+  /// No description provided for @finExportMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Export money transfers'**
+  String get finExportMoneyTransfers;
+
+  /// No description provided for @finPeriodA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Period, {period}. Change'**
+  String finPeriodA11y(String period);
+
+  /// Count line under the list; export subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
+  String finPaymentsCount(int count);
+
+  /// No description provided for @finTransfersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transfer} other{{count} transfers}}'**
+  String finTransfersCount(int count);
+
+  /// Row line 3 for payments made with more than two particulars.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} +{count} more'**
+  String finParticularsMore(String names, int count);
+
+  /// No description provided for @finVoucherRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {no}, {date}, {amount}'**
+  String finVoucherRowA11y(String title, String no, String date, String amount);
+
+  /// No description provided for @finEmptyPaymentsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments made yet'**
+  String get finEmptyPaymentsMade;
+
+  /// No description provided for @finEmptyPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments received yet'**
+  String get finEmptyPaymentsReceived;
+
+  /// No description provided for @finEmptyMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'No money transfers yet'**
+  String get finEmptyMoneyTransfers;
+
+  /// No description provided for @finEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They show here once you add one.'**
+  String get finEmptyBody;
+
+  /// First-use button; Save without a figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment'**
+  String get finAddPayment;
+
+  /// No description provided for @finAddTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transfer'**
+  String get finAddTransfer;
+
+  /// No description provided for @finNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or a longer period.'**
+  String get finNoResultsBody;
+
+  /// No description provided for @finNothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get finNothingInPeriod;
+
+  /// No description provided for @finNothingInPeriodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period or fewer filters.'**
+  String get finNothingInPeriodBody;
+
+  /// No description provided for @finShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get finShowAll;
+
+  /// No description provided for @finFilterPaymentsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter payments made'**
+  String get finFilterPaymentsMade;
+
+  /// No description provided for @finFilterPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter payments received'**
+  String get finFilterPaymentsReceived;
+
+  /// No description provided for @finFilterMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter money transfers'**
+  String get finFilterMoneyTransfers;
+
+  /// No description provided for @finAnyLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Any ledger'**
+  String get finAnyLedger;
+
+  /// No description provided for @finFilterPickA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {value}'**
+  String finFilterPickA11y(String title, String value);
+
+  /// No description provided for @finFilterPickAnyA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, any'**
+  String finFilterPickAnyA11y(String title);
+
+  /// No description provided for @finShowPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 payment} other{Show {count} payments}}'**
+  String finShowPayments(int count);
+
+  /// No description provided for @finShowTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 transfer} other{Show {count} transfers}}'**
+  String finShowTransfers(int count);
+
+  /// Filter button when the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show payments'**
+  String get finShowPaymentsNoCount;
+
+  /// No description provided for @finShowTransfersNoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show transfers'**
+  String get finShowTransfersNoCount;
+
+  /// No description provided for @finNothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get finNothingMatches;
+
+  /// No description provided for @finBackToFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to filters'**
+  String get finBackToFilters;
+
+  /// No description provided for @finSearchLedgers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ledgers'**
+  String get finSearchLedgers;
+
+  /// Export subtitle part.
+  ///
+  /// In en, this message translates to:
+  /// **'filtered'**
+  String get finExportFiltered;
+
+  /// Export subtitle part.
+  ///
+  /// In en, this message translates to:
+  /// **'“{query}”'**
+  String finExportSearch(String query);
+
+  /// No description provided for @finExportColPaymentFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment For'**
+  String get finExportColPaymentFor;
+
+  /// No description provided for @finExportColPaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment From'**
+  String get finExportColPaymentFrom;
+
+  /// No description provided for @finExportColFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From Account'**
+  String get finExportColFromAccount;
+
+  /// No description provided for @finExportColToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To Account'**
+  String get finExportColToAccount;
+
+  /// No description provided for @finExportColAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get finExportColAmount;
+
+  /// No description provided for @finExportColCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get finExportColCode;
+
+  /// No description provided for @finExportColName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get finExportColName;
+
+  /// No description provided for @finExportColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get finExportColGroup;
+
+  /// Payment made ledger label (form, details, filter).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment for'**
+  String get finPaymentFor;
+
+  /// No description provided for @finPaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment from'**
+  String get finPaymentFrom;
+
+  /// No description provided for @finPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode'**
+  String get finPaymentMode;
+
+  /// No description provided for @finFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From account'**
+  String get finFromAccount;
+
+  /// No description provided for @finToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To account'**
+  String get finToAccount;
+
+  /// No description provided for @finAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get finAmount;
+
+  /// No description provided for @finDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get finDate;
+
+  /// No description provided for @finDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get finDescription;
+
+  /// No description provided for @finDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get finDetails;
+
+  /// No description provided for @finPartyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Party name'**
+  String get finPartyName;
+
+  /// No description provided for @finAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get finAttachments;
+
+  /// No description provided for @finCreditSalePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale payment'**
+  String get finCreditSalePayment;
+
+  /// No description provided for @finAmountValueA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, {amount}'**
+  String finAmountValueA11y(String amount);
+
+  /// No description provided for @finTransferLineA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}'**
+  String finTransferLineA11y(String from, String to);
+
+  /// No description provided for @finParticularsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Particulars ({count})'**
+  String finParticularsCount(int count);
+
+  /// No description provided for @finSlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Slip'**
+  String get finSlip;
+
+  /// No description provided for @finDeletePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete payment'**
+  String get finDeletePayment;
+
+  /// No description provided for @finDeleteTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transfer'**
+  String get finDeleteTransfer;
+
+  /// Server slip name, stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment receipt'**
+  String get finSlipPaymentReceipt;
+
+  /// Server slip name, stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get finSlipReceipt;
+
+  /// Server slip name, stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal transfer slip'**
+  String get finSlipTransfer;
+
+  /// No description provided for @finSlipA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{slip} {no}, {amount}'**
+  String finSlipA11y(String slip, String no, String amount);
+
+  /// No description provided for @finSlipNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This slip isn’t ready yet.'**
+  String get finSlipNotReady;
+
+  /// No description provided for @finSlipLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the slip.'**
+  String get finSlipLoadFailed;
+
+  /// Delete passcode consequence line, payment made.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back into {account}.'**
+  String finDeleteMadeLine(String amount, String account);
+
+  /// No description provided for @finDeleteReceivedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} comes back out of {account}.'**
+  String finDeleteReceivedLine(String amount, String account);
+
+  /// No description provided for @finDeleteTransferLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} moves back from {to} to {from}.'**
+  String finDeleteTransferLine(String amount, String to, String from);
+
+  /// Owner 2/12: the one warning line on a credit-sale payment delete.
+  ///
+  /// In en, this message translates to:
+  /// **'{party}’s unpaid amount on {sale} won’t change.'**
+  String finDeleteCreditSaleLine(String party, String sale);
+
+  /// No description provided for @finDeleteCreditSaleNoSaleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{party}’s unpaid amount won’t change.'**
+  String finDeleteCreditSaleNoSaleLine(String party);
+
+  /// Ends the delete passcode subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passcode.'**
+  String get finEnterPasscode;
+
+  /// No description provided for @finDeletedTransactionToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted successfully.'**
+  String get finDeletedTransactionToast;
+
+  /// No description provided for @finDeletedTransferToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfer deleted successfully.'**
+  String get finDeletedTransferToast;
+
+  /// No description provided for @finAlreadyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Already deleted.'**
+  String get finAlreadyDeleted;
+
+  /// No description provided for @finPaymentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is no longer available.'**
+  String get finPaymentNotFound;
+
+  /// No description provided for @finTransferNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer is no longer available.'**
+  String get finTransferNotFound;
+
+  /// No description provided for @finPaymentLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the payment'**
+  String get finPaymentLoadingA11y;
+
+  /// No description provided for @finTransferLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the transfer'**
+  String get finTransferLoadingA11y;
+
+  /// No description provided for @finNewPaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment made'**
+  String get finNewPaymentMade;
+
+  /// No description provided for @finEditPaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment made'**
+  String get finEditPaymentMade;
+
+  /// No description provided for @finNewPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment received'**
+  String get finNewPaymentReceived;
+
+  /// No description provided for @finEditPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment received'**
+  String get finEditPaymentReceived;
+
+  /// No description provided for @finNewTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'New transfer'**
+  String get finNewTransfer;
+
+  /// No description provided for @finEditTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit transfer'**
+  String get finEditTransfer;
+
+  /// No description provided for @finAmountInA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in {currency}'**
+  String finAmountInA11y(String currency);
+
+  /// No description provided for @finSelectPaymentFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Select payment for'**
+  String get finSelectPaymentFor;
+
+  /// No description provided for @finSelectPaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Select payment from'**
+  String get finSelectPaymentFrom;
+
+  /// Balance line under a money account picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {money}'**
+  String finBalance(String money);
+
+  /// No description provided for @finPickerFieldA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String finPickerFieldA11y(String label, String value);
+
+  /// No description provided for @finPickerNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'none selected'**
+  String get finPickerNoneSelected;
+
+  /// No description provided for @finPickerBalanceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'balance {money}'**
+  String finPickerBalanceA11y(String money);
+
+  /// No description provided for @finPickerAfterA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'after this {money}'**
+  String finPickerAfterA11y(String money);
+
+  /// Ledger picker row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String finCodeLine(String code);
+
+  /// No description provided for @finParticulars.
+  ///
+  /// In en, this message translates to:
+  /// **'Particulars'**
+  String get finParticulars;
+
+  /// No description provided for @finParticularName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get finParticularName;
+
+  /// No description provided for @finParticularNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ice'**
+  String get finParticularNamePlaceholder;
+
+  /// No description provided for @finParticularDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description · optional'**
+  String get finParticularDescription;
+
+  /// No description provided for @finAddDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details'**
+  String get finAddDetails;
+
+  /// No description provided for @finAddParticular.
+  ///
+  /// In en, this message translates to:
+  /// **'Add particular'**
+  String get finAddParticular;
+
+  /// No description provided for @finTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get finTotalAmount;
+
+  /// No description provided for @finParticularNameA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Particular {index} name'**
+  String finParticularNameA11y(int index);
+
+  /// No description provided for @finParticularAmountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Particular {index} amount in {currency}'**
+  String finParticularAmountA11y(int index, String currency);
+
+  /// No description provided for @finParticularDescriptionA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Particular {index} description'**
+  String finParticularDescriptionA11y(int index);
+
+  /// No description provided for @finRemoveNamedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String finRemoveNamedA11y(String name);
+
+  /// No description provided for @finRemoveParticularA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove particular {index}'**
+  String finRemoveParticularA11y(int index);
+
+  /// No description provided for @finCtaAddPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment · {amount}'**
+  String finCtaAddPayment(String amount);
+
+  /// No description provided for @finCtaUpdatePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Update payment · {amount}'**
+  String finCtaUpdatePayment(String amount);
+
+  /// No description provided for @finCtaAddTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transfer · {amount}'**
+  String finCtaAddTransfer(String amount);
+
+  /// No description provided for @finCtaUpdateTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Update transfer · {amount}'**
+  String finCtaUpdateTransfer(String amount);
+
+  /// No description provided for @finUpdatePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Update payment'**
+  String get finUpdatePayment;
+
+  /// No description provided for @finUpdateTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Update transfer'**
+  String get finUpdateTransfer;
+
+  /// No description provided for @finToastPaymentAddedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment added · {amount} from {account}'**
+  String finToastPaymentAddedFrom(String amount, String account);
+
+  /// No description provided for @finToastPaymentAddedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment added · {amount} into {account}'**
+  String finToastPaymentAddedInto(String amount, String account);
+
+  /// No description provided for @finToastTransferAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer added · {amount} to {account}'**
+  String finToastTransferAdded(String amount, String account);
+
+  /// No description provided for @finToastPaymentUpdatedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated · {amount} from {account}'**
+  String finToastPaymentUpdatedFrom(String amount, String account);
+
+  /// No description provided for @finToastPaymentUpdatedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated · {amount} into {account}'**
+  String finToastPaymentUpdatedInto(String amount, String account);
+
+  /// No description provided for @finToastTransferUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer updated · {amount} to {account}'**
+  String finToastTransferUpdated(String amount, String account);
+
+  /// No description provided for @finAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount is required.'**
+  String get finAmountRequired;
+
+  /// No description provided for @finAmountAboveZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above 0.'**
+  String get finAmountAboveZero;
+
+  /// No description provided for @finPaymentForRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment for is required.'**
+  String get finPaymentForRequired;
+
+  /// No description provided for @finPaymentFromRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment from is required.'**
+  String get finPaymentFromRequired;
+
+  /// No description provided for @finPaymentModeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode is required.'**
+  String get finPaymentModeRequired;
+
+  /// No description provided for @finFromAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'From account is required.'**
+  String get finFromAccountRequired;
+
+  /// No description provided for @finToAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'To account is required.'**
+  String get finToAccountRequired;
+
+  /// No description provided for @finNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get finNameRequired;
+
+  /// No description provided for @finFromToSame.
+  ///
+  /// In en, this message translates to:
+  /// **'From and To must be different accounts.'**
+  String get finFromToSame;
+
+  /// No description provided for @finInsufficientBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient balance for {name} account. Available: {available}, Requested: {requested}.'**
+  String finInsufficientBalance(
+    String name,
+    String available,
+    String requested,
+  );
+
+  /// After a create timed out; list = the list title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {list} before trying again.'**
+  String finCreateTimeout(String list);
+
+  /// No description provided for @finLookupsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the accounts.'**
+  String get finLookupsFailed;
+
+  /// No description provided for @finNoAccountsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get finNoAccountsYet;
+
+  /// No description provided for @finAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get finAccountName;
+
+  /// No description provided for @finAccountNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter account name'**
+  String get finAccountNamePlaceholder;
+
+  /// No description provided for @finGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get finGroup;
+
+  /// No description provided for @finGroupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Group is required.'**
+  String get finGroupRequired;
+
+  /// No description provided for @finLedgerGroupsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger groups'**
+  String get finLedgerGroupsLink;
+
+  /// Guide link and its PDF sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounting ledger groups'**
+  String get finLedgerGroupsGuide;
+
+  /// No description provided for @finAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get finAddAccount;
+
+  /// No description provided for @finAccountNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already exists. Use another name.'**
+  String finAccountNameTaken(String name);
+
+  /// No description provided for @finAccountCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial account created successfully.'**
+  String get finAccountCreatedToast;
+
+  /// No description provided for @finAccountUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial account updated successfully.'**
+  String get finAccountUpdatedToast;
+
+  /// No description provided for @finAccountDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial account deleted successfully.'**
+  String get finAccountDeletedToast;
+
+  /// No description provided for @finEditAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit account'**
+  String get finEditAccount;
+
+  /// No description provided for @finAccountGroupPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select account group'**
+  String get finAccountGroupPlaceholder;
+
+  /// No description provided for @finGroupFieldA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Group, {value}'**
+  String finGroupFieldA11y(String value);
+
+  /// No description provided for @finUpdateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Update account'**
+  String get finUpdateAccount;
+
+  /// No description provided for @finDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get finDeleteAccount;
+
+  /// No description provided for @finBackToAccountForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the account form'**
+  String get finBackToAccountForm;
+
+  /// No description provided for @finConfirmPasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 4-digit passcode to confirm.'**
+  String get finConfirmPasscode;
+
+  /// No description provided for @finExportFinancialAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Export financial accounts'**
+  String get finExportFinancialAccounts;
+
+  /// No description provided for @finSearchNameOrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or code'**
+  String get finSearchNameOrCode;
+
+  /// No description provided for @finAccountRowMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} · Code {code}'**
+  String finAccountRowMeta(String group, String code);
+
+  /// No description provided for @finAccountRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {group}, code {code}. Edit'**
+  String finAccountRowA11y(String name, String group, String code);
+
+  /// No description provided for @finAccountRowPlainA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {group}, code {code}'**
+  String finAccountRowPlainA11y(String name, String group, String code);
+
+  /// No description provided for @finAccountsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
+  String finAccountsCount(int count);
+
+  /// No description provided for @finAccountsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts match'**
+  String get finAccountsNoMatch;
+
+  /// No description provided for @finClearSearchAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filter'**
+  String get finClearSearchAndFilter;
+
+  /// No description provided for @finAccountsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No financial accounts yet'**
+  String get finAccountsEmptyTitle;
+
+  /// No description provided for @finAccountsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts you add show here.'**
+  String get finAccountsEmptyBody;
+
+  /// No description provided for @finFilterByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by group'**
+  String get finFilterByGroup;
+
+  /// No description provided for @finSearchGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Search groups'**
+  String get finSearchGroups;
+
+  /// No description provided for @finAnyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Any group'**
+  String get finAnyGroup;
+
+  /// Group section header (drawn in capitals).
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get finGroupTypeExpenses;
+
+  /// No description provided for @finGroupTypeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get finGroupTypeIncome;
+
+  /// No description provided for @finGroupTypeEquity.
+  ///
+  /// In en, this message translates to:
+  /// **'Equity'**
+  String get finGroupTypeEquity;
+
+  /// No description provided for @finGroupTypeLiabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Liabilities'**
+  String get finGroupTypeLiabilities;
+
+  /// No description provided for @finGroupTypeAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get finGroupTypeAssets;
+
+  /// No description provided for @finShowAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 account} other{Show {count} accounts}}'**
+  String finShowAccounts(int count);
+
+  /// No description provided for @finShowAccountsNoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show accounts'**
+  String get finShowAccountsNoCount;
+
+  /// No description provided for @finNoAccountsInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts in this group'**
+  String get finNoAccountsInGroup;
+
+  /// No description provided for @finNoGroupsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups match “{query}”'**
+  String finNoGroupsMatch(String query);
+
+  /// Owner 2/12: the accounts filter date range section.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created'**
+  String get finDateCreated;
+
+  /// No description provided for @finDateCreatedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created, {span}'**
+  String finDateCreatedA11y(String span);
+
+  /// Financial accounts filter sheet title (group and created date).
+  ///
+  /// In en, this message translates to:
+  /// **'Filter accounts'**
+  String get finFilterAccounts;
+
+  /// Applied filter chip for the created-date range on Financial accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {span}'**
+  String finCreatedChip(String span);
+
+  /// Financial accounts offline card body.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial accounts need a connection. Nothing is kept on this phone.'**
+  String get finAccountsOfflineBody;
+
+  /// Passcode sheet line when the account delete had no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The account isn’t deleted.'**
+  String get finAccountDeleteOffline;
+
+  /// Voucher list offline card body, payments made and received.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments need a connection. Nothing is kept on this phone.'**
+  String get finPaymentsOfflineBody;
+
+  /// Voucher list offline card body, money transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers need a connection. Nothing is kept on this phone.'**
+  String get finTransfersOfflineBody;
+
+  /// Voucher list error card title, payments made and received.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load payments'**
+  String get finPaymentsErrorTitle;
+
+  /// Voucher list error card title, money transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load transfers'**
+  String get finTransfersErrorTitle;
+
+  /// Applied filter chip on Money transfers: the From account.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String finFilterChipFrom(String name);
+
+  /// Applied filter chip on Money transfers: the To account.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String finFilterChipTo(String name);
+
+  /// Voucher details offline card body, payments made and received.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments need a connection. Nothing is kept on this phone.'**
+  String get finPaymentDetailOfflineBody;
+
+  /// Voucher details offline card body, money transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers need a connection. Nothing is kept on this phone.'**
+  String get finTransferDetailOfflineBody;
+
+  /// Inline notice body when re-reading a payment failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment may be out of date.'**
+  String get finPaymentStaleBody;
+
+  /// Inline notice body when re-reading a transfer failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer may be out of date.'**
+  String get finTransferStaleBody;
+
+  /// Passcode sheet line when the payment delete had no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The payment isn’t deleted.'**
+  String get finPaymentDeleteOffline;
+
+  /// Passcode sheet line when the transfer delete had no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The transfer isn’t deleted.'**
+  String get finTransferDeleteOffline;
+
+  /// Voucher form: error sheet title when the server refuses an edit (409, e.g. a voucher behind an active loan charge). The body is the server's message.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t update {no}'**
+  String finCantUpdateTitle(String no);
+
+  /// Hub quick action, first line of "New employee".
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get admNewEmployeeFirst;
+
+  /// Hub quick action, second line.
+  ///
+  /// In en, this message translates to:
+  /// **'employee'**
+  String get admNewEmployeeSecond;
+
+  /// Hub quick action and the Employees + button, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'New employee'**
+  String get admNewEmployeeA11y;
+
+  /// Hub quick action, first line of "Edit business".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get admEditBusinessFirst;
+
+  /// Hub quick action, second line.
+  ///
+  /// In en, this message translates to:
+  /// **'business'**
+  String get admEditBusinessSecond;
+
+  /// Hub quick action and the profile pencil, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit business profile'**
+  String get admEditBusinessA11y;
+
+  /// Hub row and the Business profile title.
+  ///
+  /// In en, this message translates to:
+  /// **'Business profile'**
+  String get admBusinessProfile;
+
+  /// Hub row and the Employees title.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get admEmployees;
+
+  /// Hub row and the Permissions title.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get admPermissions;
+
+  /// Hub row and the Activity logs title.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity logs'**
+  String get admActivityLogs;
+
+  /// Hub card when no row is readable (critic 45).
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t have access to Administration'**
+  String get admNoAccessTitle;
+
+  /// No description provided for @admNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the business owner to give your role access to administration.'**
+  String get admNoAccessBody;
+
+  /// Toast when a permission change sends the viewer back to Administration (critic 55).
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer have access to this screen.'**
+  String get admAccessLost;
+
+  /// Business profile header chip.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN {number}'**
+  String admBizTin(String number);
+
+  /// Business profile info row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get admBizAddress;
+
+  /// No description provided for @admBizContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email'**
+  String get admBizContactEmail;
+
+  /// No description provided for @admBizContactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone'**
+  String get admBizContactPhone;
+
+  /// No description provided for @admBizCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get admBizCurrency;
+
+  /// Currency row value, e.g. "Rwandan Franc (RWF)".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({code})'**
+  String admBizCurrencyValue(String name, String code);
+
+  /// No description provided for @admBizMomoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo code'**
+  String get admBizMomoCode;
+
+  /// No description provided for @admBizMomoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo name'**
+  String get admBizMomoName;
+
+  /// Profile row, form field and hour sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Day ends at'**
+  String get admBizDayEndsAt;
+
+  /// Profile row and form chip section.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit category'**
+  String get admBizCreditCategory;
+
+  /// Credit category when none is set, and the first chip.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get admBizNone;
+
+  /// Profile row value when empty.
+  ///
+  /// In en, this message translates to:
+  /// **'-'**
+  String get admBizEmptyValue;
+
+  /// No description provided for @admBizNoBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active business found'**
+  String get admBizNoBusinessTitle;
+
+  /// No description provided for @admBizNoBusinessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no active business to display.'**
+  String get admBizNoBusinessBody;
+
+  /// No description provided for @admBizLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the business profile'**
+  String get admBizLoadError;
+
+  /// No description provided for @admBizOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The business profile needs a connection. Nothing is kept on this phone.'**
+  String get admBizOfflineBody;
+
+  /// No description provided for @admBizFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update business profile'**
+  String get admBizFormTitle;
+
+  /// Business form chevron, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and go back'**
+  String get admBizCancelA11y;
+
+  /// No description provided for @admBizLogoA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Business logo. Change'**
+  String get admBizLogoA11y;
+
+  /// Business form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get admBizFormName;
+
+  /// No description provided for @admBizFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter business name'**
+  String get admBizFormNameHint;
+
+  /// No description provided for @admBizFormTin.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN number'**
+  String get admBizFormTin;
+
+  /// No description provided for @admBizFormTinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter TIN number'**
+  String get admBizFormTinHint;
+
+  /// No description provided for @admBizFormAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get admBizFormAddress;
+
+  /// No description provided for @admBizFormAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter business address'**
+  String get admBizFormAddressHint;
+
+  /// No description provided for @admBizFormEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email address'**
+  String get admBizFormEmail;
+
+  /// No description provided for @admBizFormEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter contact email address'**
+  String get admBizFormEmailHint;
+
+  /// No description provided for @admBizFormPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone number'**
+  String get admBizFormPhone;
+
+  /// No description provided for @admBizFormPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter contact phone number'**
+  String get admBizFormPhoneHint;
+
+  /// No description provided for @admBizFormMomoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo code'**
+  String get admBizFormMomoCode;
+
+  /// No description provided for @admBizFormMomoCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Momo code'**
+  String get admBizFormMomoCodeHint;
+
+  /// No description provided for @admBizFormMomoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo name'**
+  String get admBizFormMomoName;
+
+  /// No description provided for @admBizFormMomoNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Momo name'**
+  String get admBizFormMomoNameHint;
+
+  /// No description provided for @admBizOperationCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation currency'**
+  String get admBizOperationCurrency;
+
+  /// No description provided for @admBizDayEndA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Day ends at {time}. Change'**
+  String admBizDayEndA11y(String time);
+
+  /// Hour wheel, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get admBizHourA11y;
+
+  /// Hour sheet button, e.g. "Use 05:00".
+  ///
+  /// In en, this message translates to:
+  /// **'Use {time}'**
+  String admBizUseHour(String time);
+
+  /// Business form sticky button.
+  ///
+  /// In en, this message translates to:
+  /// **'Update business info'**
+  String get admBizSave;
+
+  /// No description provided for @admBizSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business info updated successfully.'**
+  String get admBizSaved;
+
+  /// No description provided for @admBizSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the business profile.'**
+  String get admBizSaveFailed;
+
+  /// Business form toast when the logo upload fails (critic 17).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload the logo. Nothing was saved.'**
+  String get admLogoUploadFailed;
+
+  /// Business form, 5xx with "duplicate key" (critic 14).
+  ///
+  /// In en, this message translates to:
+  /// **'This TIN or email is already used by another business.'**
+  String get admBizDuplicate;
+
+  /// No description provided for @admBizErrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least 3 characters long.'**
+  String get admBizErrName;
+
+  /// No description provided for @admBizErrTin.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN number must be at least 3 characters long.'**
+  String get admBizErrTin;
+
+  /// No description provided for @admBizErrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address must be at least 3 characters long.'**
+  String get admBizErrAddress;
+
+  /// No description provided for @admBizErrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get admBizErrEmail;
+
+  /// No description provided for @admBizErrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number must be at least 7 digits long.'**
+  String get admBizErrPhone;
+
+  /// No description provided for @admBizErrMomoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo code is required.'**
+  String get admBizErrMomoCode;
+
+  /// No description provided for @admBizErrMomoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo name is required.'**
+  String get admBizErrMomoName;
+
+  /// Employees row and the Role permissions title.
+  ///
+  /// In en, this message translates to:
+  /// **'Role permissions'**
+  String get empRolePermissions;
+
+  /// No description provided for @empSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employees'**
+  String get empSearch;
+
+  /// Employees footer, from totalElements.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 employee} other{{count} employees}}'**
+  String empCount(int count);
+
+  /// No description provided for @empEmptyPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No employees in this period'**
+  String get empEmptyPeriod;
+
+  /// Employees with no search and All time (critic 39).
+  ///
+  /// In en, this message translates to:
+  /// **'No employees yet'**
+  String get empEmptyTitle;
+
+  /// No description provided for @empClearSearchAndPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and period'**
+  String get empClearSearchAndPeriod;
+
+  /// No description provided for @empLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load employees'**
+  String get empLoadError;
+
+  /// No description provided for @empOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees need a connection. Nothing is kept on this phone.'**
+  String get empOfflineBody;
+
+  /// Employee row, screen reader; status is empA11yActive / empA11yInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {roles}, {status}'**
+  String empRowA11y(String name, String roles, String status);
+
+  /// No description provided for @empRowLockedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {roles}, {status}, locked'**
+  String empRowLockedA11y(String name, String roles, String status);
+
+  /// No description provided for @empA11yActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get empA11yActive;
+
+  /// No description provided for @empA11yInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'inactive'**
+  String get empA11yInactive;
+
+  /// No description provided for @empStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get empStatusActive;
+
+  /// No description provided for @empStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get empStatusInactive;
+
+  /// Red chip on employee rows (owner, 2/12, answer 4).
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get empLocked;
+
+  /// Employee sheet Status value when locked.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · Locked'**
+  String empStatusWithLocked(String status);
+
+  /// Employee row meta and sheet value with no roles.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles'**
+  String get empRowNoRoles;
+
+  /// No description provided for @empRowMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} · {roles}'**
+  String empRowMeta(String phone, String roles);
+
+  /// No description provided for @empFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get empFirstName;
+
+  /// No description provided for @empLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get empLastName;
+
+  /// No description provided for @empPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get empPhone;
+
+  /// No description provided for @empRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get empRole;
+
+  /// No description provided for @empRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get empRoles;
+
+  /// No description provided for @empStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get empStatus;
+
+  /// No description provided for @empEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get empEdit;
+
+  /// No description provided for @empEditA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String empEditA11y(String name);
+
+  /// Employee sheet row and the access sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage business access'**
+  String get empManageAccess;
+
+  /// No description provided for @empLockAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock account'**
+  String get empLockAccount;
+
+  /// No description provided for @empUnlockAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock account'**
+  String get empUnlockAccount;
+
+  /// No description provided for @empLockA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {name}’s account'**
+  String empLockA11y(String name);
+
+  /// No description provided for @empUnlockA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name}’s account'**
+  String empUnlockA11y(String name);
+
+  /// No description provided for @empDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete employee'**
+  String get empDelete;
+
+  /// 404 on edit, lock, unlock or delete (critic 47).
+  ///
+  /// In en, this message translates to:
+  /// **'This employee was removed.'**
+  String get empGone;
+
+  /// No description provided for @empLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {name}’s account?'**
+  String empLockTitle(String name);
+
+  /// No description provided for @empLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can’t sign in until you unlock it. Enter your passcode.'**
+  String get empLockBody;
+
+  /// No description provided for @empUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name}’s account?'**
+  String empUnlockTitle(String name);
+
+  /// No description provided for @empUnlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can sign in again. Enter your passcode.'**
+  String get empUnlockBody;
+
+  /// Under deleteNameTitle on the delete employee passcode sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access to the app and the POS. Enter your passcode.'**
+  String get empDeleteBody;
+
+  /// No description provided for @empLocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Locking'**
+  String get empLocking;
+
+  /// No description provided for @empUnlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking'**
+  String get empUnlocking;
+
+  /// No description provided for @empLockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Account locked successfully.'**
+  String get empLockedToast;
+
+  /// No description provided for @empUnlockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Account unlocked successfully.'**
+  String get empUnlockedToast;
+
+  /// No description provided for @empDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee deleted successfully.'**
+  String get empDeletedToast;
+
+  /// No description provided for @empChangeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Nothing was changed.'**
+  String get empChangeOffline;
+
+  /// No description provided for @empDeleteOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The employee isn’t deleted.'**
+  String get empDeleteOffline;
+
+  /// No description provided for @empFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New employee'**
+  String get empFormNewTitle;
+
+  /// No description provided for @empFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update employee'**
+  String get empFormEditTitle;
+
+  /// No description provided for @empPhonePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'0788 123 456'**
+  String get empPhonePlaceholder;
+
+  /// Employee form caps section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee role'**
+  String get empRoleSection;
+
+  /// No description provided for @empAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add employee'**
+  String get empAdd;
+
+  /// No description provided for @empUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update employee'**
+  String get empUpdate;
+
+  /// No description provided for @empErrFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name is required.'**
+  String get empErrFirstName;
+
+  /// No description provided for @empErrLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name is required.'**
+  String get empErrLastName;
+
+  /// No description provided for @empErrPhoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number is required.'**
+  String get empErrPhoneEmpty;
+
+  /// No description provided for @empErrPhoneChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number can only contain digits, +, spaces and hyphens.'**
+  String get empErrPhoneChars;
+
+  /// No description provided for @empErrRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one role.'**
+  String get empErrRoles;
+
+  /// No description provided for @empRolesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load roles'**
+  String get empRolesLoadError;
+
+  /// Employee form when the role list is empty (critic 47).
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet. Add one in Role permissions.'**
+  String get empNoRoles;
+
+  /// No description provided for @empSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee saved successfully.'**
+  String get empSavedToast;
+
+  /// No description provided for @empUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee updated successfully.'**
+  String get empUpdatedToast;
+
+  /// 500 "User created but business assignment failed" (critic 21).
+  ///
+  /// In en, this message translates to:
+  /// **'The account was created but couldn’t be added to this business. Contact Umo support.'**
+  String get empCreatePartial;
+
+  /// No description provided for @empHasAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Has access'**
+  String get empHasAccess;
+
+  /// No description provided for @empWillGetAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Will get access'**
+  String get empWillGetAccess;
+
+  /// No description provided for @empTapToGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to give access'**
+  String get empTapToGive;
+
+  /// No description provided for @empAccessSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get empAccessSave;
+
+  /// No description provided for @empAccessSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business assignments updated successfully.'**
+  String get empAccessSaved;
+
+  /// No description provided for @empAccessSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save business access. Try again.'**
+  String get empAccessSaveFailed;
+
+  /// No description provided for @empAccessLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load businesses'**
+  String get empAccessLoadError;
+
+  /// No description provided for @empAccessNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No businesses available'**
+  String get empAccessNoneTitle;
+
+  /// No description provided for @empAccessNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no businesses to assign to this employee.'**
+  String get empAccessNoneBody;
+
+  /// Role permissions + button, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'New role'**
+  String get roleNew;
+
+  /// No description provided for @roleRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {description}. Permissions'**
+  String roleRowA11y(String name, String description);
+
+  /// Role permissions footer, from the list length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 role} other{{count} roles}}'**
+  String roleCount(int count);
+
+  /// No description provided for @roleLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load roles'**
+  String get roleLoadError;
+
+  /// No description provided for @roleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet'**
+  String get roleEmpty;
+
+  /// No description provided for @roleCanOpenA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, can open'**
+  String roleCanOpenA11y(String name);
+
+  /// No description provided for @roleCantOpenA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, can’t open'**
+  String roleCantOpenA11y(String name);
+
+  /// No description provided for @roleAlsoA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'also {scopes}'**
+  String roleAlsoA11y(String scopes);
+
+  /// 404 on role details (critic 48).
+  ///
+  /// In en, this message translates to:
+  /// **'This role no longer exists.'**
+  String get roleGone;
+
+  /// No description provided for @roleTreeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No permissions yet.'**
+  String get roleTreeEmpty;
+
+  /// No description provided for @roleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit role'**
+  String get roleEdit;
+
+  /// No description provided for @roleChangePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Change permissions'**
+  String get roleChangePermissions;
+
+  /// No description provided for @roleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete role'**
+  String get roleDelete;
+
+  /// No description provided for @roleFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New role'**
+  String get roleFormNewTitle;
+
+  /// No description provided for @roleFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update role'**
+  String get roleFormEditTitle;
+
+  /// No description provided for @roleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role name'**
+  String get roleNameLabel;
+
+  /// No description provided for @roleNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter role name'**
+  String get roleNamePlaceholder;
+
+  /// No description provided for @roleNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Role name is required.'**
+  String get roleNameRequired;
+
+  /// 500 with uk_role_name (critic 22).
+  ///
+  /// In en, this message translates to:
+  /// **'A role with this name already exists.'**
+  String get roleNameTaken;
+
+  /// No description provided for @roleDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get roleDescriptionLabel;
+
+  /// No description provided for @roleDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter role description'**
+  String get roleDescriptionPlaceholder;
+
+  /// No description provided for @roleDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get roleDescriptionRequired;
+
+  /// No description provided for @roleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get roleAdd;
+
+  /// No description provided for @roleUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update role'**
+  String get roleUpdate;
+
+  /// No description provided for @roleAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Role added successfully.'**
+  String get roleAdded;
+
+  /// No description provided for @roleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated successfully.'**
+  String get roleUpdated;
+
+  /// No description provided for @roleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the {name} role?'**
+  String roleDeleteTitle(String name);
+
+  /// No description provided for @roleDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passcode.'**
+  String get roleDeleteBody;
+
+  /// No description provided for @roleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Role deleted successfully.'**
+  String get roleDeleted;
+
+  /// 500 with fk_role_user_role (critic 22).
+  ///
+  /// In en, this message translates to:
+  /// **'This role is given to employees, so it can’t be deleted. Remove it from them first.'**
+  String get roleInUse;
+
+  /// Permissions caps section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu structure'**
+  String get permMenuStructure;
+
+  /// First child row of an expanded parent menu.
+  ///
+  /// In en, this message translates to:
+  /// **'All of {name}'**
+  String permAllOf(String name);
+
+  /// Resource screen caps header for a role-policy menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get permRoles;
+
+  /// Resource screen caps header for a user-policy menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get permUsers;
+
+  /// No description provided for @permCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 permission} other{{count} permissions}}'**
+  String permCount(int count);
+
+  /// No description provided for @permSubjectRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 permission} other{{count} permissions}}'**
+  String permSubjectRowA11y(String name, int count);
+
+  /// No description provided for @permNoSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles have this menu yet.'**
+  String get permNoSubjects;
+
+  /// No description provided for @permNoUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has this menu yet.'**
+  String get permNoUsers;
+
+  /// Resource screen when the policy is neither role nor user (critic 49).
+  ///
+  /// In en, this message translates to:
+  /// **'This menu has no role or user policy yet.'**
+  String get permNoPolicy;
+
+  /// No description provided for @permAssignRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role'**
+  String get permAssignRole;
+
+  /// No description provided for @permAssignUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign user'**
+  String get permAssignUser;
+
+  /// No description provided for @permAssignRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role to {name}'**
+  String permAssignRoleTitle(String name);
+
+  /// No description provided for @permAssignUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign user to {name}'**
+  String permAssignUserTitle(String name);
+
+  /// No description provided for @permPickRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a role'**
+  String get permPickRole;
+
+  /// No description provided for @permPickUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a person'**
+  String get permPickUser;
+
+  /// No description provided for @permAssignNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign {name}'**
+  String permAssignNamed(String name);
+
+  /// No description provided for @permAllRolesAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles have been assigned.'**
+  String get permAllRolesAssigned;
+
+  /// No description provided for @permAllUsersAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has been assigned.'**
+  String get permAllUsersAssigned;
+
+  /// No description provided for @permRoleAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Role assigned to menu successfully.'**
+  String get permRoleAssigned;
+
+  /// No description provided for @permUserAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'User assigned to menu successfully.'**
+  String get permUserAssigned;
+
+  /// No description provided for @permAssignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t assign. Try again.'**
+  String get permAssignFailed;
+
+  /// Subject screen when the menu has no scopes.
+  ///
+  /// In en, this message translates to:
+  /// **'No permissions available for this menu.'**
+  String get permNoScopes;
+
+  /// Assign on a menu with no scopes; nothing is sent (critic 49).
+  ///
+  /// In en, this message translates to:
+  /// **'No scopes available for this menu.'**
+  String get permNoScopesAssign;
+
+  /// No description provided for @permAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission assigned successfully.'**
+  String get permAssigned;
+
+  /// No description provided for @permUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission unassigned successfully.'**
+  String get permUnassigned;
+
+  /// No description provided for @permUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the permission.'**
+  String get permUpdateFailed;
+
+  /// Read-only scope glyph, screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get permOn;
+
+  /// No description provided for @permOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get permOff;
+
+  /// No description provided for @permLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load permissions'**
+  String get permLoadError;
+
+  /// No description provided for @permMenusEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No menus to show'**
+  String get permMenusEmpty;
+
+  /// Scope names in words (critic 10, 24).
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get permScopeRead;
+
+  /// No description provided for @permScopeCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get permScopeCreate;
+
+  /// No description provided for @permScopeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get permScopeUpdate;
+
+  /// No description provided for @permScopeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get permScopeDelete;
+
+  /// No description provided for @permScopeExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get permScopeExport;
+
+  /// No description provided for @permScopeViewActivityLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'View activity logs'**
+  String get permScopeViewActivityLogs;
+
+  /// No description provided for @permScopeLockAndUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock and unlock accounts'**
+  String get permScopeLockAndUnlock;
+
+  /// No description provided for @permScopeAddPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Add permission'**
+  String get permScopeAddPermission;
+
+  /// No description provided for @permScopeRemovePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove permission'**
+  String get permScopeRemovePermission;
+
+  /// No description provided for @permScopeManageUiElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage UI elements'**
+  String get permScopeManageUiElements;
+
+  /// No description provided for @actSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search activities'**
+  String get actSearch;
+
+  /// No description provided for @actFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter activity logs'**
+  String get actFilterTitle;
+
+  /// Under activityEmptyTitle when a search, filter or period is applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, filter or period.'**
+  String get actEmptyBody;
+
+  /// No description provided for @actClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get actClearAll;
+
+  /// Text button on an http(s) change value (critic 27).
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get actPreview;
+
+  /// No description provided for @actPreviewA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview {field}'**
+  String actPreviewA11y(String field);
+
+  /// Title of the sheet that picks where the new business logo comes from (Camera, Photos, Files).
+  ///
+  /// In en, this message translates to:
+  /// **'Business logo'**
+  String get admLogoSheetTitle;
+
+  /// Business profile: body of the notice shown when a refresh failed and the last loaded values stay on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile may be out of date.'**
+  String get admBizStaleBody;
+
+  /// Screen-reader label of the business profile and form skeletons.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the business profile'**
+  String get admBizLoadingA11y;
+
+  /// Screen-reader label of the Update employee form's skeleton while the employee is read (opened without the list row).
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the employee'**
+  String get empFormLoadingA11y;
+
+  /// Screen-reader label of the grey pills in the employee form's role row while the roles load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading roles'**
+  String get empRolesLoadingA11y;
+
+  /// Screen-reader label of the placeholder cards in the Manage business access sheet while the businesses load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading businesses'**
+  String get empAccessLoadingA11y;
+
+  /// Screen-reader label of the Employees list skeleton while page 1 loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading employees'**
+  String get empLoadingA11y;
+
+  /// Passcode sheet error when DELETE /auth/role fails for lack of a connection after the passcode was accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The role isn’t deleted.'**
+  String get roleDeleteOffline;
+
   /// No description provided for @staffAppsTitle.
   ///
   /// In en, this message translates to:

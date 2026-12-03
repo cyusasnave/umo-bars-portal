@@ -26,6 +26,14 @@ enum ActivityOperation {
         'DELETE' => delete,
         _ => other,
       };
+
+  /// The `operationType` value; null for [other], which is never sent.
+  String? get apiValue => switch (this) {
+    create => 'CREATE',
+    update => 'UPDATE',
+    delete => 'DELETE',
+    other => null,
+  };
 }
 
 /// One changed field: its API name ("unitPrice") and the old and new values
@@ -97,7 +105,7 @@ class ActivityLog {
     required this.description,
     this.userEmail,
     this.at,
-    this.requestAt,
+    this.requestTime,
     this.changes = const [],
     this.ipAddress,
     this.userAgent,
@@ -114,7 +122,7 @@ class ActivityLog {
       userEmail: _text(json['userEmail']),
       description: json['description']?.toString().trim() ?? '',
       at: parseActivityTime(json['operationTime']),
-      requestAt: parseActivityTime(json['requestTime']),
+      requestTime: _text(json['requestTime']),
       changes: ActivityChange.listFrom(json['changes']),
       ipAddress: _text(json['ipAddress']),
       userAgent: _text(json['userAgent']),
@@ -137,7 +145,10 @@ class ActivityLog {
   final String? userEmail;
   final String description;
   final DateTime? at;
-  final DateTime? requestAt;
+
+  /// How long the request took, as audit writes it ("120ms"): shown
+  /// verbatim, never read as a time.
+  final String? requestTime;
   final List<ActivityChange> changes;
   final String? ipAddress;
   final String? userAgent;
@@ -279,4 +290,37 @@ class RecordActivityController
 
   @override
   Object? idOf(ActivityLog item) => item.id.isEmpty ? null : item.id;
+}
+
+/// Rows per page of the Activity logs list: administration clamps the size
+/// to 1–10, as the portal sends it.
+const kActivityLogsPageSize = 10;
+
+/// GET /administration/user/activity-logs: everything recorded by the people
+/// of the active business, newest first (the portal's Activity Logs page).
+/// [operation] null is Any; [startDate]/[endDate] are local calendar dates,
+/// sent only together. Never sends userId (administration has no such
+/// parameter).
+class ActivityLogsRequest extends ApiRequest<Paged<ActivityLog>> {
+  ActivityLogsRequest({
+    required int page,
+    int size = kActivityLogsPageSize,
+    String? search,
+    ActivityOperation? operation,
+    DateTime? startDate,
+    DateTime? endDate,
+    super.cancelToken,
+  }) : super(
+         path: '/administration/user/activity-logs',
+         method: HttpMethod.get,
+         queryParameters: ListParams(
+           page: page < 1 ? 1 : page,
+           size: size,
+           search: search,
+           startDate: startDate != null && endDate != null ? startDate : null,
+           endDate: startDate != null && endDate != null ? endDate : null,
+           filters: {'operationType': operation?.apiValue},
+         ).toQuery(),
+         decoder: (body) => Paged.fromJson(body, ActivityLog.fromJson),
+       );
 }

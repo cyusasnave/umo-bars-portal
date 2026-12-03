@@ -17,7 +17,12 @@ enum UmoButtonKind {
 
   /// #EFF6FF / #1D4ED8: "Purchase", "All client loans".
   tinted,
+
+  /// #B91C1C / white, pressed #991B1B (".btn.red": "Revert charge").
+  destructive,
 }
+
+const _destructivePressed = Color(0xFF991B1B);
 
 enum UmoButtonSize {
   /// 56 pt, radius 16, 17 pt, icon 22; fills the width.
@@ -49,7 +54,7 @@ class UmoButton extends StatelessWidget {
     this.radius,
     this.semanticLabel,
   }) : _bigIcon = false,
-       _bigLabel = false;
+       _regularType = false;
 
   /// The action on a list's empty or no-results card ("Clear search", "Try
   /// last 7 days"): tinted, 48 pt, radius 12, hugging its label. The boards
@@ -68,7 +73,7 @@ class UmoButton extends StatelessWidget {
        expand = false,
        radius = UmoRadius.emptyButton,
        _bigIcon = false,
-       _bigLabel = false;
+       _regularType = false;
 
   /// The 48 pt tinted button with radius 12 that replaces the boards' drawn
   /// capsules (critic 40): empty and no-results cards, Suppliers' "Clear
@@ -88,7 +93,7 @@ class UmoButton extends StatelessWidget {
        expand = false,
        radius = UmoRadius.control,
        _bigIcon = false,
-       _bigLabel = false;
+       _regularType = false;
 
   /// The board's ".btn pri" shortened to 48 pt on an empty card (Products'
   /// "Add a product"): radius 16, padding 0 20, 15 pt, the 22 pt [icon]
@@ -107,10 +112,11 @@ class UmoButton extends StatelessWidget {
        expand = false,
        radius = UmoRadius.button,
        _bigIcon = true,
-       _bigLabel = false;
+       _regularType = false;
 
   /// The 48 pt button with the regular button's 17/22 600 label, radius 16,
-  /// 22 pt [icon] and 8 pt gap: state cards' "Try again", sheet actions.
+  /// 22 pt [icon] and 8 pt gap: staff state cards' "Try again", sheet
+  /// actions.
   const UmoButton.short({
     super.key,
     required this.label,
@@ -125,7 +131,25 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        radius = UmoRadius.button,
        _bigIcon = true,
-       _bigLabel = true;
+       _regularType = true;
+
+  /// A 48 pt secondary button with the regular 17 pt label, 22 pt [icon]
+  /// and 8 pt gap (Activity logs' "Try again"). Hugs its label.
+  const UmoButton.compactSecondary({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.semanticLabel,
+  }) : kind = UmoButtonKind.secondary,
+       size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       trailingIcon = null,
+       expand = false,
+       radius = UmoRadius.button,
+       _bigIcon = false,
+       _regularType = true;
 
   final String label;
   final VoidCallback? onPressed;
@@ -149,8 +173,8 @@ class UmoButton extends StatelessWidget {
   /// at the compact size.
   final bool _bigIcon;
 
-  /// [UmoButton.short]: the regular button's label at the compact size.
-  final bool _bigLabel;
+  /// [UmoButton.compactSecondary]: the regular button's type, icon and gap.
+  final bool _regularType;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +200,11 @@ class UmoButton extends StatelessWidget {
         UmoColors.primarySubtle,
         UmoColors.spinnerTrack,
         UmoColors.primaryPressed,
+      ),
+      UmoButtonKind.destructive => (
+        UmoColors.danger,
+        _destructivePressed,
+        UmoColors.onPrimary,
       ),
     };
     var (
@@ -215,7 +244,11 @@ class UmoButton extends StatelessWidget {
       iconSize = 22;
       gap = 8;
     }
-    if (_bigLabel) style = UmoType.button;
+    if (_regularType) {
+      style = UmoType.button;
+      iconSize = 22;
+      gap = 8;
+    }
     // The board's paired ".btn"s have no side padding; 8 keeps a wrapped
     // label off the corners while "New purchase" still fits on one line.
     if (size == UmoButtonSize.regular &&
@@ -244,7 +277,7 @@ class UmoButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 10,
       children: [
-        kind == UmoButtonKind.primary
+        kind == UmoButtonKind.primary || kind == UmoButtonKind.destructive
             ? const UmoSpinner.onBlue()
             : UmoSpinner(size: size == UmoButtonSize.regular ? 20 : 16),
         if (loadingLabel != null)
@@ -276,7 +309,8 @@ class UmoButton extends StatelessWidget {
       );
     }
 
-    final haptic = kind == UmoButtonKind.primary
+    final haptic =
+        kind == UmoButtonKind.primary || kind == UmoButtonKind.destructive
         ? UmoHaptic.light
         : UmoHaptic.none;
     // Its own node with its own tap: excludeSemantics drops the detector's,

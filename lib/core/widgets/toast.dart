@@ -44,6 +44,26 @@ void showUmoToast(
   overlay.insert(entry);
 }
 
+/// A context inside one of the root overlay's entries, as [showUmoToast]
+/// needs when the screen that asked is gone (the navigator's own context has
+/// no Overlay above it).
+BuildContext? rootOverlayContext(GlobalKey<NavigatorState> navigatorKey) {
+  final overlay = navigatorKey.currentState?.overlay;
+  if (overlay == null || !overlay.mounted) return null;
+  BuildContext? inside;
+  void visit(Element element) {
+    if (inside != null) return;
+    if (Overlay.maybeOf(element) != null) {
+      inside = element;
+    } else {
+      element.visitChildElements(visit);
+    }
+  }
+
+  overlay.context.visitChildElements(visit);
+  return inside;
+}
+
 /// Removes the toast on screen at once, if any.
 void dismissUmoToast() {
   final entry = _current;

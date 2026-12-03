@@ -469,8 +469,9 @@ class AttachmentSourceChips extends StatelessWidget {
 }
 
 /// The form's whole Attachments block (Canvas 4 purchase form): the
-/// "Attachments · optional" header with [hint] ("Invoices or delivery
-/// notes. Up to 2 MB each."), the card of [items] when there are any, then
+/// "Attachments · optional" header with [hint] under it ("Invoices or
+/// delivery notes. Up to 2 MB each."; none when null, as on Canvas 5's
+/// voucher form), the card of [items] when there are any, then
 /// the source chips, 10 pt apart. A pick runs [pickAttachments] and hands
 /// the accepted files to [onAdd]; the parent appends them to its own list.
 class AttachmentsField extends StatelessWidget {
@@ -509,7 +510,7 @@ class AttachmentsField extends StatelessWidget {
           FormSectionHeader(
             title: l10n.purchaseAttachments,
             optional: true,
-            subtitle: hint ?? l10n.attachmentsHint,
+            subtitle: hint,
           ),
           if (items.isNotEmpty) ...[
             const SizedBox(height: 10),
