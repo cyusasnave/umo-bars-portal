@@ -6607,5 +6607,1548 @@
   "roleDeleteOffline": "No internet connection. The role isn’t deleted.",
   "@roleDeleteOffline": {
     "description": "Passcode sheet error when DELETE /auth/role fails for lack of a connection after the passcode was accepted."
-  }
+  },
+  "staffAppsTitle": "Applications",
+  "staffSomethingWrong": "Something went wrong. Try again.",
+  "staffOfflineNothingDeleted": "No internet connection. Nothing was deleted.",
+  "staffOfflineNothingChanged": "No internet connection. Nothing was changed.",
+  "staffPasscodeCantUndo": "This can’t be undone. Enter your passcode.",
+  "staffValueTooLong": "One of the entries is too long.",
+  "staffUnknownCustomer": "Unknown customer",
+  "staffBusinessCount": "{count, plural, =1{1 business} other{{count} businesses}}",
+  "@staffBusinessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@staffDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffRecordsCount": "{count, plural, =1{1 record} other{{count} records}}",
+  "@staffRecordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffSheetSub": "{sub} · {count}",
+  "@staffSheetSub": {
+    "placeholders": {
+      "sub": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffDueOn": "due {date}",
+  "@staffDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAmountDue": "{amount} due",
+  "@staffAmountDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffLimitLower": "limit {amount}",
+  "@staffLimitLower": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNextBilling": "Next billing {date}",
+  "@staffNextBilling": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffEnded": "Ended {date}",
+  "@staffEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAutoRenewOn": "Auto-renew on",
+  "staffAutoRenewOff": "Auto-renew off",
+  "staffAutoRenewOnLower": "auto-renew on",
+  "staffAutoRenewOffLower": "auto-renew off",
+  "staffRemoveName": "Remove {name}",
+  "@staffRemoveName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffBackTo": "Back to {name}",
+  "@staffBackTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffDotJoin": "{first} · {second}",
+  "@staffDotJoin": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeFiguresA11y": "Umo so far",
+  "staffHomeFigCustomers": "Customers",
+  "staffHomeFigBusinesses": "Businesses",
+  "staffHomeFigBusinessesSub": "On Umo",
+  "staffHomeFigSubscriptions": "Subscriptions",
+  "staffHomeFigSubscriptionsSub": "Active · {count} on trial",
+  "@staffHomeFigSubscriptionsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHomeFigPayments": "Payments",
+  "staffHomeFigFailed": "{count, plural, =1{1 failed} other{{count} failed}}",
+  "@staffHomeFigFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHomeFigNoneFailed": "None failed",
+  "staffHomeFigA11y": "{label}, {value}, {sub}",
+  "@staffHomeFigA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "sub": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeLoadErrorTitle": "Couldn’t load the figures",
+  "staffHomeNeedsAttention": "Needs attention",
+  "staffHomeOverdueInvoices": "Overdue invoices",
+  "staffHomeFailedPayments": "Failed payments",
+  "staffHomeSuspendedCustomers": "Suspended customers",
+  "staffHomeAttentionA11y": "{label}, {count}",
+  "@staffHomeAttentionA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHomeCaughtUpTitle": "All caught up",
+  "staffHomeCaughtUpBody": "No overdue invoices, failed payments or suspended customers.",
+  "staffHomeSubscriptions": "Subscriptions",
+  "staffHomeStatusA11y": "{status} subscriptions, {count}",
+  "@staffHomeStatusA11y": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHomeStatusSheetTitle": "{status} subscriptions",
+  "@staffHomeStatusSheetTitle": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeNewCustomers": "New customers",
+  "staffHomeSeeAll": "See all",
+  "staffHomeNewCustomerA11y": "{name}, {meta}, since {date}",
+  "@staffHomeNewCustomerA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "meta": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeLatestPayments": "Latest payments",
+  "staffHomeOverdueSub": "Unpaid after their due date",
+  "staffHomeFailedSub": "Payments that didn’t go through",
+  "staffHomeSuspendedSub": "Accounts on hold",
+  "staffHomeOpenCustomers": "Open Customers",
+  "staffHomeWontRenew": "Will not renew on its own",
+  "staffCustomersExport": "Export customers",
+  "staffCustomersSearch": "Search customers",
+  "staffCustomersNoMatch": "No customers match",
+  "staffCustomersClearSearchFilters": "Clear search and filters",
+  "staffCustomersEmptyTitle": "No customers yet",
+  "staffCustomersErrorTitle": "Couldn’t load customers",
+  "staffCustomersErrorBody": "Something went wrong while loading the customers.",
+  "staffCustomersCount": "{count, plural, =1{1 customer} other{{count} customers}}",
+  "@staffCustomersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCustomersNoBusinesses": "No businesses",
+  "staffCustomersBusinessesUnavailable": "Businesses unavailable",
+  "staffCustomersBalance": "Balance {balances}",
+  "@staffCustomersBalance": {
+    "placeholders": {
+      "balances": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCustomerRowA11y": "{name}, {status}, {codes}, {businesses}, balance {balances}",
+  "@staffCustomerRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "codes": {
+        "type": "String"
+      },
+      "businesses": {
+        "type": "String"
+      },
+      "balances": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCustomersFilterTitle": "Filter customers",
+  "staffCustomersAccountStatus": "Account status",
+  "staffCustomersCurrency": "Currency",
+  "staffCustomersShowResults": "Show results",
+  "staffCustomerRecordsOneOwner": "{count} customer records, one owner",
+  "@staffCustomerRecordsOneOwner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCustomerNoContactSaved": "No contact saved",
+  "staffCustomerBalances": "Balances",
+  "staffCustomerBalance": "Balance",
+  "staffCustomerLimit": "Limit {amount}",
+  "@staffCustomerLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCustomerBusinessesTitle": "Businesses · {count}",
+  "@staffCustomerBusinessesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCustomerNoBusinesses": "No businesses on this account.",
+  "staffCustomerSubscriptionsTitle": "Subscriptions · {count}",
+  "@staffCustomerSubscriptionsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCustomerSubscriptionTitle": "Subscription",
+  "staffCustomerNoSubscriptions": "No subscriptions.",
+  "staffCustomerLatestInvoices": "Latest invoices",
+  "staffCustomerNoInvoices": "No invoices yet.",
+  "staffCustomerLatestPayments": "Latest payments",
+  "staffCustomerNoPayments": "No payments yet.",
+  "staffCustomerContacts": "Contacts",
+  "staffCustomerPrimary": "Primary",
+  "staffCustomerNoContacts": "No contacts saved.",
+  "staffCustomerPaymentMethods": "Payment methods",
+  "staffCustomerNoPaymentMethods": "No payment methods saved.",
+  "staffCustomerAccount": "Account",
+  "staffCustomerAccountId": "Account ID",
+  "staffCustomerCurrency": "Currency",
+  "staffCustomerBillingAddress": "Billing address",
+  "staffCustomerShippingAddress": "Shipping address",
+  "staffCustomerSameAsBilling": "Same as billing",
+  "staffCustomerSince": "Customer since",
+  "staffCustomerNoteFor": "Note · {code}",
+  "@staffCustomerNoteFor": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCustomerBack": "Back to Customers",
+  "staffMethodMobileMoney": "Mobile money",
+  "staffMethodCard": "Card",
+  "staffMethodBankTransfer": "Bank transfer",
+  "staffMethodExpires": "expires {date}",
+  "@staffMethodExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffMethodDefault": "Default",
+  "staffMethodVerified": "Verified",
+  "staffPlansSearch": "Search plans",
+  "staffPlansNew": "New plan",
+  "staffPlansCount": "{count, plural, =1{1 plan} other{{count} plans}}",
+  "@staffPlansCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlansErrorTitle": "Couldn’t load plans",
+  "staffPlansErrorBody": "Something went wrong while loading the plans.",
+  "staffPlansEmptyTitle": "No plans yet",
+  "staffPlanTrialDays": "{count, plural, =1{1-day trial} other{{count}-day trial}}",
+  "@staffPlanTrialDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanNoTrial": "No trial",
+  "staffPlanRowA11y": "{name}, {type}, {cycle}, {price}, {status}, {trial}",
+  "@staffPlanRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      },
+      "cycle": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "trial": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanBack": "Back to Plans",
+  "staffPlanActions": "Plan actions",
+  "staffPlanPublic": "Public",
+  "staffPlanNotPublic": "Not public",
+  "staffPlanCycleSetupFee": "{cycle} · Setup fee {amount}",
+  "@staffPlanCycleSetupFee": {
+    "placeholders": {
+      "cycle": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanCycleNoSetupFee": "{cycle} · No setup fee",
+  "@staffPlanCycleNoSetupFee": {
+    "placeholders": {
+      "cycle": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanCode": "Plan code",
+  "staffPlanType": "Plan type",
+  "staffPlanBillingCycle": "Billing cycle",
+  "staffPlanCurrency": "Currency",
+  "staffPlanTrialPeriod": "Trial period",
+  "staffPlanMaxUsers": "Max users",
+  "staffPlanMaxStorage": "Max storage",
+  "staffPlanStorageGb": "{size} GB",
+  "@staffPlanStorageGb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanOrdering": "Ordering",
+  "staffPlanPublicPlan": "Public plan",
+  "staffPlanDescription": "Description",
+  "staffPlanTerms": "Terms and conditions",
+  "staffPlanFeatures": "Features",
+  "staffPlanTiers": "Pricing tiers",
+  "staffPlanAddOns": "Add-ons",
+  "staffPlanFeaturesTitle": "Features · {count}",
+  "@staffPlanFeaturesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanFeatureMeta": "{type} · Order {order}",
+  "@staffPlanFeatureMeta": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanHighlighted": "Highlighted",
+  "staffPlanTiersTitle": "Pricing tiers · {count}",
+  "@staffPlanTiersTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanTierRange": "{min} – {max}",
+  "@staffPlanTierRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanTierFrom": "{min}+",
+  "@staffPlanTierFrom": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanTierRangeA11y": "From {min} to {max}",
+  "@staffPlanTierRangeA11y": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanTierFromA11y": "{min} or more",
+  "@staffPlanTierFromA11y": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanAddOnsTitle": "Add-ons · {count}",
+  "@staffPlanAddOnsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanRecurring": "Recurring",
+  "staffPlanOneTime": "One-time",
+  "staffPlanActive": "Active",
+  "staffPlanNotActive": "Not active",
+  "staffPlanGone": "This plan no longer exists.",
+  "staffPlanEdit": "Edit plan",
+  "staffPlanDelete": "Delete plan",
+  "staffPlanDeletedToast": "Plan deleted successfully.",
+  "staffPlanFormUpdate": "Update plan",
+  "staffPlanFormParts": "Plan form parts",
+  "staffPlanPartDetails": "Details",
+  "staffPlanPartFeatures": "Features {count}",
+  "@staffPlanPartFeatures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanPartTiers": "Tiers {count}",
+  "@staffPlanPartTiers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanPartAddOns": "Add-ons {count}",
+  "@staffPlanPartAddOns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanPartHasErrors": "{part}, has errors",
+  "@staffPlanPartHasErrors": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanName": "Plan name",
+  "staffPlanNameRequired": "Plan name is required.",
+  "staffPlanTypeRequired": "Plan type is required.",
+  "staffPlanCycleRequired": "Billing cycle is required.",
+  "staffPlanCurrencyRequired": "Currency is required.",
+  "staffPlanBasePrice": "Base price",
+  "staffPlanBasePriceIn": "Base price in {code}",
+  "@staffPlanBasePriceIn": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanBasePriceRequired": "Base price is required.",
+  "staffPlanSetupFeeOptional": "Setup fee · optional",
+  "staffPlanSetupFeeIn": "Setup fee in {code}",
+  "@staffPlanSetupFeeIn": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanAmountPlaceholder": "amount",
+  "staffPlanTrialOptional": "Trial period · optional",
+  "staffPlanDaysSuffix": "days",
+  "staffPlanMaxUsersOptional": "Max users · optional",
+  "staffPlanMaxStorageOptional": "Max storage · optional",
+  "staffPlanGbSuffix": "GB",
+  "staffPlanStatusOptional": "Status · optional",
+  "staffPlanDescriptionPlaceholder": "What the plan is for",
+  "staffPlanDescriptionRequired": "Description is required.",
+  "staffPlanTermsOptional": "Terms and conditions · optional",
+  "staffPlanTermsPlaceholder": "Enter terms and conditions",
+  "staffPlanFeatureName": "Name",
+  "staffPlanFeatureNamePlaceholder": "e.g. Employees",
+  "staffPlanFeatureNameA11y": "Feature {index} name",
+  "@staffPlanFeatureNameA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanFeatureFallback": "feature {index}",
+  "@staffPlanFeatureFallback": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanFeatureType": "Type",
+  "staffPlanFeatureTypeOf": "Type of {name}",
+  "@staffPlanFeatureTypeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanFeatureNameRequired": "Feature name is required.",
+  "staffPlanFeatureTypeRequired": "Feature type is required.",
+  "staffPlanFeatureValue": "Value",
+  "staffPlanFeatureValuePlaceholder": "e.g. 10",
+  "staffPlanFeatureValueOf": "Value of {name}",
+  "@staffPlanFeatureValueOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanFeatureOrder": "Order",
+  "staffPlanFeatureOrderOf": "Order of {name}",
+  "@staffPlanFeatureOrderOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanFeatureValueRequired": "Feature value is required.",
+  "staffPlanHighlightName": "Highlight {name}",
+  "@staffPlanHighlightName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanNoFeatures": "No features yet.",
+  "staffPlanAddFeature": "Add feature",
+  "staffPlanTierMin": "Min quantity",
+  "staffPlanTierMaxOptional": "Max · optional",
+  "staffPlanTierNoLimit": "No limit",
+  "staffPlanTierMinA11y": "Tier {index} min quantity",
+  "@staffPlanTierMinA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanTierMaxA11y": "Tier {index} max quantity",
+  "@staffPlanTierMaxA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanTierRemove": "Remove tier {index}",
+  "@staffPlanTierRemove": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanTierMinError": "Min quantity must be at least 1.",
+  "staffPlanTierUnitPrice": "Unit price",
+  "staffPlanTierUnitPriceA11y": "Tier {index} unit price in {code}",
+  "@staffPlanTierUnitPriceA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanTierUnitPriceRequired": "Unit price is required.",
+  "staffPlanDescriptionOptional": "Description · optional",
+  "staffPlanTierDescriptionPlaceholder": "Who this tier is for",
+  "staffPlanTierDescriptionA11y": "Tier {index} description",
+  "@staffPlanTierDescriptionA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanNoTiers": "No pricing tiers yet.",
+  "staffPlanAddTier": "Add tier",
+  "staffPlanAddOnNamePlaceholder": "e.g. Extra POS device",
+  "staffPlanAddOnNameA11y": "Add-on {index} name",
+  "@staffPlanAddOnNameA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanAddOnFallback": "add-on {index}",
+  "@staffPlanAddOnFallback": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanAddOnNameRequired": "Add-on name is required.",
+  "staffPlanAddOnPrice": "Price",
+  "staffPlanAddOnPriceA11y": "Price of {name} in {code}",
+  "@staffPlanAddOnPriceA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanAddOnPriceRequired": "Price is required.",
+  "staffPlanAddOnDescriptionPlaceholder": "What it adds",
+  "staffPlanAddOnDescriptionA11y": "Description of {name}",
+  "@staffPlanAddOnDescriptionA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanAddOnRecurringA11y": "{name} is recurring",
+  "@staffPlanAddOnRecurringA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanAddOnActiveA11y": "{name} is active",
+  "@staffPlanAddOnActiveA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanNoAddOns": "No add-ons yet.",
+  "staffPlanAddAddOn": "Add add-on",
+  "staffPlanCreate": "Create plan",
+  "staffPlanCreatedToast": "Plan created successfully.",
+  "staffPlanUpdatedToast": "Plan updated successfully.",
+  "staffAppsSearch": "Search applications",
+  "staffAppsNew": "New application",
+  "staffAppsCount": "{count, plural, =1{1 application} other{{count} applications}}",
+  "@staffAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffAppsErrorTitle": "Couldn’t load applications",
+  "staffAppsErrorBody": "Something went wrong while loading the applications.",
+  "staffAppsEmptyTitle": "No applications yet",
+  "staffAppRowA11y": "{name}, code {code}, {platforms}",
+  "@staffAppRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "platforms": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAppCode": "Code",
+  "staffAppLinks": "Links",
+  "staffAppOpenLink": "Open",
+  "staffAppVersions": "Versions",
+  "staffAppEdit": "Edit application",
+  "staffAppDelete": "Delete application",
+  "staffAppName": "Name",
+  "staffAppNameRequired": "Name is required.",
+  "staffAppCodeRequired": "Code is required.",
+  "staffAppPlatform": "Platform",
+  "staffAppPlatformRequired": "Platform is required.",
+  "staffAppPlatformForLinkA11y": "Platform for link {index}",
+  "@staffAppPlatformForLinkA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffAppLink": "Link",
+  "staffAppLinkPlaceholder": "https://",
+  "staffAppLinkRequired": "Link is required.",
+  "staffAppLinkInvalid": "Enter a link that starts with https://",
+  "staffAppAddLink": "Add link",
+  "staffAppRemoveLinkA11y": "Remove link {index}",
+  "@staffAppRemoveLinkA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffAppFormUpdate": "Update application",
+  "staffAppFormAdd": "Add application",
+  "staffAppCreatedToast": "Application created successfully.",
+  "staffAppUpdatedToast": "Application updated successfully.",
+  "staffAppDeletedToast": "Application deleted successfully.",
+  "staffAppDeleteBlocked": "This application has versions or devices and can’t be deleted.",
+  "staffAppCodeTaken": "An application with this code already exists.",
+  "staffAppPlatformTaken": "Each platform can have only one link.",
+  "staffVersionsSegmentsA11y": "Version rules",
+  "staffVersionPolicy": "Version policy",
+  "staffVersionAllowance": "Version allowance",
+  "staffVersionsSearch": "Search versions",
+  "staffVersionsBack": "Back to Applications",
+  "staffVersionBackToVersions": "Back to Versions",
+  "staffVersionPoliciesCount": "{count, plural, =1{1 version policy} other{{count} version policies}}",
+  "@staffVersionPoliciesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffVersionAllowancesCount": "{count, plural, =1{1 version allowance} other{{count} version allowances}}",
+  "@staffVersionAllowancesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffVersionNoPolicies": "No version policies yet",
+  "staffVersionNoAllowances": "No version allowances yet",
+  "staffVersionAddPolicy": "Add version policy",
+  "staffVersionAddAllowance": "Add version allowance",
+  "staffVersionNewPolicy": "New version policy",
+  "staffVersionNewAllowance": "New version allowance",
+  "staffVersionUpdatePolicy": "Update version policy",
+  "staffVersionUpdateAllowance": "Update version allowance",
+  "staffVersionMinVersion": "Min version {version}",
+  "@staffVersionMinVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionVersion": "Version {version}",
+  "@staffVersionVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionPolicyLabel": "version policy {version}",
+  "@staffVersionPolicyLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionAllowanceLabel": "version allowance {version}",
+  "@staffVersionAllowanceLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionWhen": "{from} → {to}",
+  "@staffVersionWhen": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionNoEnd": "no end",
+  "staffVersionRowA11y": "{title}, {status}, {when}",
+  "@staffVersionRowA11y": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionActiveLower": "active",
+  "staffVersionInactiveLower": "inactive",
+  "staffVersionActive": "Active",
+  "staffVersionInactive": "Inactive",
+  "staffVersionMandatory": "Mandatory",
+  "staffVersionNotMandatory": "Not mandatory",
+  "staffVersionMinAcceptable": "Min acceptable version",
+  "staffVersionMinAcceptableRequired": "Min acceptable version is required.",
+  "staffVersionExpression": "Version expression",
+  "staffVersionExpressionRequired": "Version expression is required.",
+  "staffVersionExpressionInvalid": "Use a version like 2.2.4 or 2.2.*.",
+  "staffVersionScope": "Scope",
+  "staffVersionScopeRequired": "Scope is required.",
+  "staffVersionDevice": "Device",
+  "staffVersionUser": "User",
+  "staffVersionPickDevice": "Pick a device",
+  "staffVersionPickUser": "Pick a user",
+  "staffVersionDeviceRequired": "Device is required.",
+  "staffVersionUserRequired": "User is required.",
+  "staffVersionNotPicked": "not picked",
+  "staffVersionSearchDevices": "Search devices",
+  "staffVersionSearchUsers": "Search users",
+  "staffVersionEffectiveFrom": "Effective from",
+  "staffVersionEffectiveFromRequired": "Effective from date is required.",
+  "staffVersionEffectiveTo": "Effective to",
+  "staffVersionEffectiveToOptional": "Effective to · optional",
+  "staffVersionPickDateTime": "Pick a date and time",
+  "staffVersionNotSet": "not set",
+  "staffVersionNoEndDate": "No end date",
+  "staffVersionNoEndDateLower": "no end date",
+  "staffVersionStatus": "Status",
+  "staffVersionNotes": "Notes",
+  "staffVersionReason": "Reason",
+  "staffVersionNotesOptional": "Notes · optional",
+  "staffVersionReasonOptional": "Reason · optional",
+  "staffVersionNotesPlaceholder": "Enter note",
+  "staffVersionReasonPlaceholder": "Enter reason",
+  "staffVersionActivate": "Activate",
+  "staffVersionDeactivate": "Deactivate",
+  "staffVersionDeletePolicy": "Delete version policy",
+  "staffVersionDeleteAllowance": "Delete version allowance",
+  "staffVersionActivateTitle": "Activate {label}?",
+  "@staffVersionActivateTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionDeactivateTitle": "Deactivate {label}?",
+  "@staffVersionDeactivateTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "staffVersionDeactivateBody": "It stops applying until you activate it again. Enter your passcode.",
+  "staffVersionActivateBody": "It applies again from its effective dates. Enter your passcode.",
+  "staffVersionPolicyCreatedToast": "Version policy created successfully.",
+  "staffVersionPolicyUpdatedToast": "Version policy updated successfully.",
+  "staffVersionPolicyDeletedToast": "Version policy deleted successfully.",
+  "staffVersionPolicyActivatedToast": "Version policy activated successfully.",
+  "staffVersionPolicyDeactivatedToast": "Version policy deactivated successfully.",
+  "staffVersionAllowanceCreatedToast": "Version allowance created successfully.",
+  "staffVersionAllowanceUpdatedToast": "Version allowance updated successfully.",
+  "staffVersionAllowanceDeletedToast": "Version allowance deleted successfully.",
+  "staffVersionAllowanceActivatedToast": "Version allowance activated successfully.",
+  "staffVersionAllowanceDeactivatedToast": "Version allowance deactivated successfully.",
+  "staffDateTimeQuickDates": "Quick dates",
+  "staffDateTimeTomorrow": "Tomorrow",
+  "staffDateTimeKeepsApplying": "Keeps applying",
+  "staffDateTimeDate": "Date",
+  "staffDateTimeTime": "Time",
+  "staffDateTimeHour": "Hour",
+  "staffDateTimeMinute": "Minute",
+  "staffDateTimeUseNoEnd": "Use no end date",
+  "staffDateTimeValue": "{date} · {time}",
+  "@staffDateTimeValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffDateTimeRowA11y": "{label}, {value}",
+  "@staffDateTimeRowA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourcesSearch": "Search resources",
+  "staffResourcesNew": "New resource",
+  "staffResourcesBack": "Back to Resources",
+  "staffResourcesDateAdded": "Date added",
+  "staffResourcesDateAddedA11y": "Date added, {period}. Change",
+  "@staffResourcesDateAddedA11y": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourcesClearSearchDate": "Clear search and date",
+  "staffResourcesNoneInPeriod": "No resources added in this period",
+  "staffResourcesEmptyTitle": "No resources yet",
+  "staffResourcesErrorTitle": "Couldn’t load resources",
+  "staffResourcesErrorBody": "Something went wrong while loading the resources.",
+  "staffResourcesCount": "{count, plural, =1{1 resource} other{{count} resources}}",
+  "@staffResourcesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffResourceChildren": "{count, plural, =1{1 child} other{{count} children}}",
+  "@staffResourceChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffResourceNoLink": "No link",
+  "staffResourceNoLinkHash": "No link (#)",
+  "staffResourceRowA11y": "{name}, {meta}, {policy}",
+  "@staffResourceRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "meta": {
+        "type": "String"
+      },
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceChildA11y": "{name}, child of {parent}, {meta}",
+  "@staffResourceChildA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      },
+      "meta": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceShowChildren": "Show {count} child resources of {name}",
+  "@staffResourceShowChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceHideChildren": "Hide {count} child resources of {name}",
+  "@staffResourceHideChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceName": "Name",
+  "staffResourceParent": "Parent",
+  "staffResourceType": "Type",
+  "staffResourceAlias": "Alias",
+  "staffResourcePolicyType": "Policy type",
+  "staffResourceIcon": "Icon",
+  "staffResourceOrdering": "Ordering",
+  "staffResourceDescription": "Description",
+  "staffResourcePermissionTypes": "Permission types",
+  "staffResourceEdit": "Edit resource",
+  "staffResourceAddChild": "Add child resource",
+  "staffResourceSwitchPolicy": "Switch policy type",
+  "staffResourceDelete": "Delete resource",
+  "staffResourceFormChild": "New child resource",
+  "staffResourceFormUpdate": "Update resource",
+  "staffResourceFormAdd": "Add resource",
+  "staffResourceUnder": "Under {parent}",
+  "@staffResourceUnder": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceNameRequired": "Name is required.",
+  "staffResourceTypeRequired": "Resource type is required.",
+  "staffResourcePolicyTypeRequired": "Policy type is required.",
+  "staffResourceAliasRequired": "Alias is required.",
+  "staffResourceIconOptional": "Icon · optional",
+  "staffResourceOrderingError": "Ordering must be 0 or more.",
+  "staffResourceDescriptionOptional": "Description · optional",
+  "staffResourceDescriptionPlaceholder": "Enter description",
+  "staffResourceAddedToast": "Resource added successfully.",
+  "staffResourceUpdatedToast": "Resource updated successfully.",
+  "staffResourceDeletedToast": "Resource deleted successfully.",
+  "staffResourceDeleteChildren": "{count, plural, =1{Its 1 child resource moves to the top level.} other{Its {count} child resources move to the top level.}}",
+  "@staffResourceDeleteChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffResourceSwitchTitle": "Switch {name} to {type}?",
+  "@staffResourceSwitchTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceSwitchBody": "Every permission on it is replaced. Enter your passcode.",
+  "staffResourceSwitchWarning": "Switching the policy type replaces every permission on this resource with the ones below.",
+  "staffResourcePermissions": "Permissions",
+  "staffResourceUsersPermissions": "Users and their permissions",
+  "staffResourceRolesPermissions": "Roles and their permissions",
+  "staffResourceAddUser": "Add user",
+  "staffResourceAddRole": "Add role",
+  "staffResourceUser": "User",
+  "staffResourceRole": "Role",
+  "staffResourceUserN": "User {index}",
+  "@staffResourceUserN": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffResourceRoleN": "Role {index}",
+  "@staffResourceRoleN": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "staffResourcePermissionsFor": "Permissions for {who}",
+  "@staffResourcePermissionsFor": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "staffResourceNothingToAssign": "Nothing to assign.",
+  "staffResourcePolicySwitchedToast": "Policy type switched successfully.",
+  "staffPermTypesTitle": "Permission types",
+  "staffPermTypesOnlyOn": "Only on {resource}",
+  "@staffPermTypesOnlyOn": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPermTypesOnlyOnA11y": "Permission types only on {resource}",
+  "@staffPermTypesOnlyOnA11y": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPermTypesUmoStaff": "Umo staff",
+  "staffPermTypesNone": "None yet.",
+  "staffPermTypesNew": "New permission type",
+  "staffPermTypesOn": "On {resource}",
+  "@staffPermTypesOn": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPermTypesName": "Name",
+  "staffPermTypesNameRequired": "Name is required.",
+  "staffPermTypesNameTooLong": "Name must be at most 45 characters.",
+  "staffPermTypesDuplicate": "This permission type already exists.",
+  "staffPermTypesSavedAs": "Saved as {code}",
+  "@staffPermTypesSavedAs": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPermTypesAdd": "Add permission type",
+  "staffPermTypesRemoveTitle": "Remove {name}?",
+  "@staffPermTypesRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPermTypesRemoveBody": "Every role and user loses it on {resource}. Enter your passcode.",
+  "@staffPermTypesRemoveBody": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPermTypesCreatedToast": "Permission type created successfully.",
+  "staffPermTypesDeletedToast": "Permission type deleted successfully.",
+  "staffPermTypesErrorTitle": "Couldn’t load permission types",
+  "staffAppsLoadingA11y": "Loading applications",
+  "@staffAppsLoadingA11y": {
+    "description": "Screen-reader label of the Applications list skeleton."
+  },
+  "staffAppGone": "This application no longer exists.",
+  "@staffAppGone": {
+    "description": "Passcode sheet line when the application was already deleted."
+  },
+  "staffAppOpenForA11y": "Open {name} for {platform}",
+  "@staffAppOpenForA11y": {
+    "description": "Application sheet: screen-reader label of a link's Open button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Umo Bars"
+      },
+      "platform": {
+        "type": "String",
+        "example": "Android"
+      }
+    }
+  },
+  "staffAppPlatformsError": "Couldn’t load platforms",
+  "@staffAppPlatformsError": {
+    "description": "Application form: inline message in place of the platform chips when the lookup failed."
+  },
+  "staffAppLinkFieldA11y": "Link {index}",
+  "@staffAppLinkFieldA11y": {
+    "description": "Application form: screen-reader label of a link's URL field.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "staffVersionsLoadingA11y": "Loading versions",
+  "@staffVersionsLoadingA11y": {
+    "description": "Screen-reader label of the Versions list skeleton."
+  },
+  "staffVersionsErrorTitle": "Couldn’t load versions",
+  "@staffVersionsErrorTitle": {
+    "description": "Versions screen: error card title."
+  },
+  "staffVersionScopeTarget": "{scope} · {name}",
+  "@staffVersionScopeTarget": {
+    "description": "Allowance row: the scope line, e.g. 'Device · Counter tablet 2'.",
+    "placeholders": {
+      "scope": {
+        "type": "String",
+        "example": "Device"
+      },
+      "name": {
+        "type": "String",
+        "example": "Counter tablet 2"
+      }
+    }
+  },
+  "staffVersionAllowanceRowA11y": "{title}, {scope} {name}, {status}, {when}",
+  "@staffVersionAllowanceRowA11y": {
+    "description": "Screen-reader label of a version allowance row.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Version 2.4.*"
+      },
+      "scope": {
+        "type": "String",
+        "example": "Device"
+      },
+      "name": {
+        "type": "String",
+        "example": "Counter tablet 2"
+      },
+      "status": {
+        "type": "String",
+        "example": "active"
+      },
+      "when": {
+        "type": "String",
+        "example": "Tue 1/12 · 08:00 → no end"
+      }
+    }
+  },
+  "staffVersionPolicyGone": "This version policy no longer exists.",
+  "@staffVersionPolicyGone": {
+    "description": "Shown when the version policy was already deleted."
+  },
+  "staffVersionAllowanceGone": "This version allowance no longer exists.",
+  "@staffVersionAllowanceGone": {
+    "description": "Shown when the version allowance was already deleted."
+  },
+  "staffVersionActivating": "Activating",
+  "@staffVersionActivating": {
+    "description": "Passcode sheet busy label while a version rule is activated."
+  },
+  "staffVersionDeactivating": "Deactivating",
+  "@staffVersionDeactivating": {
+    "description": "Passcode sheet busy label while a version rule is deactivated."
+  },
+  "staffVersionDevicesLoadingA11y": "Loading devices",
+  "@staffVersionDevicesLoadingA11y": {
+    "description": "Device picker: screen-reader label of the skeleton."
+  },
+  "staffVersionUsersLoadingA11y": "Loading users",
+  "@staffVersionUsersLoadingA11y": {
+    "description": "User picker: screen-reader label of the skeleton."
+  },
+  "staffVersionDevicesError": "Couldn’t load devices",
+  "@staffVersionDevicesError": {
+    "description": "Device picker: inline error."
+  },
+  "staffVersionUsersError": "Couldn’t load users",
+  "@staffVersionUsersError": {
+    "description": "User picker: inline error."
+  },
+  "staffVersionNoDevices": "No devices yet",
+  "@staffVersionNoDevices": {
+    "description": "Device picker: nothing at all."
+  },
+  "staffVersionNoUsers": "No users yet",
+  "@staffVersionNoUsers": {
+    "description": "User picker: nothing at all."
+  },
+  "staffVersionDevicesNoMatch": "No devices match “{query}”",
+  "@staffVersionDevicesNoMatch": {
+    "description": "Device picker: no search results.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "tab"
+      }
+    }
+  },
+  "staffVersionUsersNoMatch": "No users match “{query}”",
+  "@staffVersionUsersNoMatch": {
+    "description": "User picker: no search results.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "jean"
+      }
+    }
+  },
+  "staffVersionMinAcceptablePlaceholder": "e.g. 2.4.0",
+  "@staffVersionMinAcceptablePlaceholder": {
+    "description": "Version policy form: Min acceptable version placeholder."
+  },
+  "staffVersionExpressionPlaceholder": "e.g. 2.2.4 or 2.2.*",
+  "@staffVersionExpressionPlaceholder": {
+    "description": "Version allowance form: Version expression placeholder (board copy)."
+  },
+  "staffVersionScopesError": "Couldn’t load scopes",
+  "@staffVersionScopesError": {
+    "description": "Version allowance form: inline message in place of the Scope chips when the lookup failed."
+  },
+  "staffVersionFormLoadingA11y": "Loading version",
+  "@staffVersionFormLoadingA11y": {
+    "description": "Screen-reader label of the version form skeleton (edit opened cold)."
+  },
+  "staffCustomersLoadingA11y": "Loading customers",
+  "staffCustomerLoadingA11y": "Loading customer",
+  "staffCustomerBusinesses": "Businesses",
+  "@staffCustomerBusinesses": {
+    "description": "Customer details: the Businesses section header while the count loads or after it failed."
+  },
+  "staffCustomersColName": "Name",
+  "@staffCustomersColName": {
+    "description": "Customers export column: the owner's customer codes (names stay on the details screen)."
+  },
+  "staffCustomersColCode": "Customer code",
+  "staffCustomersColCreditLimit": "Credit limit",
+  "staffCustomersColNote": "Note",
+  "staffCustomersColStatus": "Status",
+  "staffPlanFormLoadingA11y": "Loading the plan form",
+  "staffPlanFormStatusA11y": "Status",
+  "staffPlanCurrencyA11y": "{code}, {name}",
+  "@staffPlanCurrencyA11y": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPlanPartFeaturesA11y": "Features, {count}",
+  "@staffPlanPartFeaturesA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanPartTiersA11y": "Tiers, {count}",
+  "@staffPlanPartTiersA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlanPartAddOnsA11y": "Add-ons, {count}",
+  "@staffPlanPartAddOnsA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPlansLoadingA11y": "Loading plans",
+  "@staffPlansLoadingA11y": {
+    "description": "Screen-reader label of the Plans list skeleton."
+  },
+  "staffPlanLoadingA11y": "Loading plan",
+  "@staffPlanLoadingA11y": {
+    "description": "Screen-reader label of the plan details skeleton."
+  },
+  "staffPlanRefreshStaleBody": "This plan may be out of date.",
+  "@staffPlanRefreshStaleBody": {
+    "description": "Plan details: notice body when a refetch failed with the plan on screen."
+  },
+  "staffPlanSetupFeeLine": "Setup fee {amount}",
+  "@staffPlanSetupFeeLine": {
+    "description": "Plan price card line when the plan has no billing cycle name.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "RWF 20,000"
+      }
+    }
+  },
+  "staffPlanNoSetupFee": "No setup fee",
+  "@staffPlanNoSetupFee": {
+    "description": "Plan price card line when the plan has no billing cycle name and no setup fee."
+  },
+  "staffResourceGone": "This resource no longer exists.",
+  "@staffResourceGone": {
+    "description": "Resources: a resource deleted elsewhere (404) on delete, switch policy type or a deep link."
+  },
+  "staffResourcesLoadingA11y": "Loading resources",
+  "@staffResourcesLoadingA11y": {
+    "description": "Screen-reader label of the Resources tree skeleton."
+  },
+  "staffResourceSwitching": "Switching",
+  "@staffResourceSwitching": {
+    "description": "Busy label in the passcode sheet while the policy type is switched."
+  },
+  "staffResourceSwitchSameHint": "Pick a different policy type",
+  "@staffResourceSwitchSameHint": {
+    "description": "Screen-reader hint on the dimmed Switch policy type button."
+  },
+  "staffResourceNoScopes": "No permission types on this resource yet.",
+  "@staffResourceNoScopes": {
+    "description": "Switch policy type: shown in place of the permission chips when the resource has no scopes."
+  },
+  "staffPermTypesRemoving": "Removing",
+  "@staffPermTypesRemoving": {
+    "description": "Busy label in the passcode sheet while a permission type is removed."
+  },
+  "staffPermTypesGone": "This permission type no longer exists.",
+  "@staffPermTypesGone": {
+    "description": "Remove permission type: it was already removed (404)."
+  },
+  "staffPermTypesLoadingA11y": "Loading permission types",
+  "@staffPermTypesLoadingA11y": {
+    "description": "Screen-reader label of the permission types skeleton."
+  },
+  "staffHomeNextBillingLower": "next billing {date}",
+  "@staffHomeNextBillingLower": {
+    "description": "Meta part on a Home subscription-status sheet row, after the plan and number. Lower case: it follows a ' · '.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeEndsLower": "ends {date}",
+  "@staffHomeEndsLower": {
+    "description": "Meta part on a Home subscription-status sheet row without a next billing date whose end date is today or later.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeEndedLower": "ended {date}",
+  "@staffHomeEndedLower": {
+    "description": "Meta part on a Home subscription-status sheet row without a next billing date whose end date has passed.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffHomeListLoading": "Loading the list",
+  "@staffHomeListLoading": {
+    "description": "Screen-reader status while a staff Home list sheet loads its first page."
+  },
+  "staffHomeSheetEmpty": "Nothing here right now.",
+  "@staffHomeSheetEmpty": {
+    "description": "A staff Home list sheet whose list came back empty (the count changed since Home loaded)."
+  },
+  "staffCustomerRefreshStaleBody": "This customer may be out of date."
 }

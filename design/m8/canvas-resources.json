@@ -1,0 +1,390 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8 'Umo Bars Portal · 8 Staff only', approved 29/11)",
+  "scope": "RESOURCES and PERMISSION TYPES: the staff Resources tab root (resource tree, Date added period, search, empty state), the resource details sheet, the resource form in three modes (new, new child, update), the full-screen Switch policy type screen with its passcode, Delete resource (passcode); the staff-only 'Only on {resource}' permission-type section on Canvas 7's role/user permissions screen, New permission type sheet and Remove permission type (passcode). The staff shell, Home, Customers, Plans and Applications are specified elsewhere.",
+  "frame": "393 x 852 pt. Status bar 54 pt, home indicator 34 pt. Sample date on this board: Sunday 29/11/2026 (PER spans 'Sun 29/11', '29/11 – 5/12'). Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas8/project/Resources.dc.html: prototype. Props screen list|policy, variant live|noResults (q='Kitchen'), openSheet none|resource|form|child|delete|period. Sample resource 'purchases' (child of 'inventory'); open: ['inventory'].",
+   "State boards (one-line dc-import wrappers of Resources): ResSheet {openSheet:resource}, ResForm {openSheet:form} (prefilled 'Kitchen orders', Menu, Role based, /orders/kitchen, chef-hat, 3), ResChildForm {openSheet:child} (under Purchases: 'Pending from app', Menu, /inventory/purchases/pending, 1), ResPolicy {screen:policy} (Purchases, User based, 2 rows), ResPeriod {openSheet:period}, ResDelete {openSheet:delete} (passcode sheet, 2 digits in).",
+   "design/umo-canvas8/project/PermissionTypes.dc.html: prototype, props openSheet none|new|delete. Subject 'Cashier' on resource 'Purchases'. Wrappers PermTypeNew {openSheet:new} (name 'Complete pending purchases'), PermTypeDelete {openSheet:delete} (target PRINT_SLIP).",
+   "design/umo-canvas8/project/staff.css (= Canvas 7 adm.css; where a class is defined twice the LAST rule wins, e.g. .rmbtn raised light-red), Specs.dc.html (sections Staff navigation, Resources, Permission types, Who sees what, Portal behaviours not copied, Open questions).",
+   "design/umo-canvas7/project/Permissions.dc.html (screen subject = the role's scope switches; PermissionTypes reuses it and adds the staff section), PermSubject.dc.html, Specs.dc.html (Permissions: 'Staff only … go to Canvas 8').",
+   "design/umo-live/project/staff/{Resources,PermissionTypes}.dc.html: identical to Canvas 8 apart from the Umo mark blob id, 'Forgot passcode?' linking to auth/Unlock, and PermissionTypes' back linking to admin/PermSubject. Nothing in the Live app links INTO PermissionTypes.",
+   "design/umo-canvas9/project/Spec.dc.html (rows Push, Open a sheet, Expand and collapse, Chips toggles and switches, Inline errors, Saving, Passcode confirm, Toast, Row leaves a list, Search results).",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 8 paragraph, 'Staff … own app shell', tab bar round 3, navigation bullets 29/11), umo-bars-portal-api-only.md; design/BUILD_PLAN.md M8.",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/administration/permissions/page.tsx, components/ui-element/{ResourcesPage,NestedMenuRenderer,PermissionPage}.tsx, components/forms/{AddUIElementForm (resource form), AddSecurableForm (policy switch)}.tsx, components/details/ChildMenuDetailsFields.tsx, lib/permissions/policy-type.ts, config/menus.ts, provider/uiElements.provider.tsx, components/table/data-table.tsx, app/dictionaries/en.json.",
+   "BACKEND NOT ON DISK: the access service (/access/*) is in neither umo-pos-service (a31d158) nor umo-pos-administration (e2f724e). Every request/response shape below is derived from the portal's calls and the fields it reads. Unverified server behaviour is listed in gaps/openQuestions.",
+   "umo-bars-portal feature/staff at d629f22: lib/core/permissions/{menu_resource,gates,permissions_providers}.dart, lib/core/session/{user_config,session_controller}.dart, lib/core/router/app_router.dart (Routes.staffResources = PlaceholderTabRoot), lib/core/utils/period.dart, lib/core/widgets/** ."
+  ],
+  "howToRead": [
+   "Same keys as design/m4/canvas-*.json. Sizes in points. Where sources disagree the LATEST statement wins (conflictsResolved). 'Inferred' = not drawn; a recommendation for the lead.",
+   "Lookup values on the board ('Menu', 'Label', 'Role based', 'User based', READ…EXPORT, Eric Mugisha, PRINT_SLIP) are SAMPLES; the app shows what the lookups return (Specs header)."
+  ],
+  "render": "Board PNG rendering is broken on this Mac; read from markup, staff.css and renderVals only."
+ },
+ "obsolete": [
+  {
+   "item": "Canvas 8 decision 'Entry = Settings › Umo staff rows (Plans and billing, Applications, Resources, Customers)'.",
+   "reason": "Superseded the same day by the staff shell: Resources is the 5th staff tab root (icon tune, label 'Resources'). Settings has no Umo staff rows."
+  },
+  {
+   "item": "Portal location of Resources: a hidden second tab of /administration/permissions behind a floating toggle (MANAGE_UI_ELEMENTS).",
+   "reason": "App: its own staff tab root; the gate stays MANAGE_UI_ELEMENTS on /administration/permissions (Specs 'Who sees what')."
+  },
+  {
+   "item": "Resources board: the Switch policy type screen sits under a drawn tab bar only because the board is one page.",
+   "reason": "It is a full-screen form with a sticky bottom button (z-index above .nav): it covers the tab bar (Canvas 9: tab bar hides only for full-screen forms)."
+  }
+ ],
+ "liveVsCanvas": {
+  "result": "Byte-identical once link paths are normalised, except: Umo mark blob 5c22… (live) vs 6e7c… (canvas) — same mark; 'Forgot passcode?' opens auth/Unlock; PermissionTypes back opens admin/PermSubject (Canvas 7 role screen). Staff tab bars link Main/Customers/Plans/Applications/Resources.",
+  "use": "Canvas 8 for every screen; the Live app only for connections. 'Forgot passcode?' = the existing forgot-passcode flow (confirmWithPasscode onForgot)."
+ },
+ "portalVsCanvas": [
+  {"portal": "Data table: Name (with Iconify icon), Type, Policy type badge + switch icon, Alias, Child resources (nested ⋯ menus), Description, row actions + / edit / delete.", "canvas": "One card tree: top-level rows (type tile, name, 'Type · alias · n children', policy chip), children indented under an expand toggle; any row opens the details sheet; actions live in the sheet.", "build": "Canvas."},
+  {"portal": "Details ('View') exists only for children; fields name, type, alias, policy type, icon (rendered), ordering, description.", "canvas": "Details sheet for every resource; adds Parent; Icon shown as its text; Description only when set.", "build": "Canvas."},
+  {"portal": "Children render recursively (grandchildren and deeper); Add child resource is offered on children too.", "canvas": "Only two levels drawn, yet ResChildForm adds a child UNDER a child (Purchases) — that grandchild would be invisible in the board's tree.", "build": "Inferred: render every deeper level inside its top-level parent's open block, indent +16 pt per level (64, 80, 96…), each level sorted by ordering. Expand state is per top-level parent only."},
+  {"portal": "Search sent unencoded (`search=${search}`); date filter 'Filter by date' → startDate/endDate yyyy-MM-dd; page size 100 with pages.", "canvas": "Search field + 'Date added' period button; one list with a count at the end.", "build": "Canvas; search encoded and debounced 300 ms (Specs). Load every page (size 100) before building the tree (Inferred; see gaps)."},
+  {"portal": "Policy type label Title Case per word via formatPolicyTypeName ('Role Based'); resource type shown raw (type.name, e.g. MENU).", "canvas": "'Role based', 'Menu', 'Label'.", "build": "One formatter for both lookups: name (else id), '_'→' ', lowercase, capitalise the first letter only."},
+  {"portal": "Gates: top-level + CREATE; edit UPDATE; Add child on children UPDATE; policy switch UPDATE; delete DELETE.", "canvas": "Specs 'Actions': CREATE for add, UPDATE for edits, DELETE for delete.", "build": "New resource and Add child resource: CREATE. Edit and Switch policy type: UPDATE. Delete: DELETE. All on /administration/permissions."},
+  {"portal": "Create toasts 'Resource added successfully!' / 'Resource updated successfully!'; delete 'Resource deleted successfully'.", "canvas": "'Resource added successfully.' / 'Resource updated successfully.' / 'Resource deleted successfully.'", "build": "Canvas."},
+  {"portal": "Ordering message 'Ordering must be a non-negative number.'; Icon field has a 'browse icons' link.", "canvas": "'Ordering must be 0 or more.'; digits-only input; no browse link.", "build": "Canvas."},
+  {"portal": "Policy switch modal: current type preselected; one empty assignment row; warning + rows appear only once the type changes; subject select excludes subjects chosen in other rows; user label 'Full name, username'; + disabled until the last row has a subject and a scope; no passcode; closes silently.", "canvas": "Full-screen; the other type preselected; no rows at first; warning always shown; Add role/Add user always available; subjects as chips; passcode; toast 'Policy type switched successfully.'", "build": "Canvas, plus portal parity Inferred: a subject already picked in another row is not offered (hidden) in this row's chips."},
+  {"portal": "Delete resource: password modal, then DELETE.", "canvas": "Passcode with the children named.", "build": "Canvas."},
+  {"portal": "Scopes: 'create new scope' input formats name trim → UPPER → spaces to '_'; toasts 'scope created/deleted successfully' (keys missing in en.json); delete on first tap, no confirmation; create gated ADD_PERMISSION, delete REMOVE_PERMISSION, delete offered only when scope.resource is set; no staff check.", "canvas": "Staff-only section 'Only on {resource}' with a 'Umo staff' chip; 'Saved as CODE' preview; code = UPPER, every non A–Z0–9 run → '_', trimmed of edge '_'; passcode before remove; toasts 'Permission type created successfully.' / 'Permission type deleted successfully.'", "build": "Canvas. Gate = viewer is staff (superAdministrator or supportStaff) AND the scope (ADD_PERMISSION for New, REMOVE_PERMISSION for remove)."}
+ ],
+ "dataContract": {
+  "note": "Derived from portal origin/main e6a6044 calls; the access service source is not on disk. Envelope {data, pagination?, metadata?}; errors show the envelope message.",
+  "resourceList": {
+   "call": "GET /access/resource?page&size&search&startDate&endDate (URL params, NOT the JSON query header; portal DataTable). page 1-based, size 100 (portal default). search trimmed + URI-encoded, omitted when empty; startDate/endDate yyyy-MM-dd inclusive from the Date added period, omitted for All time.",
+   "row": "Resource: id, name, alias ('#' = no link), description?, iconUri? (Iconify name, e.g. 'heroicons:trash'), ordering (int), type {id, name} (names seen in portal code: MENU, LABEL), policyType {id, name} (names contain ROLE or USER), parent? {id…} (portal edit reads resource.parent?.id), children[] (same shape, recursive), createdOn (assumed: the date filter targets it).",
+   "derived": {
+    "tree": "Top-level = returned roots (or rows without parent), sorted by ordering ascending (null last, portal PermissionPage); children sorted the same.",
+    "meta": "'{Type} · {alias}' where alias '#' → 'No link'; top-level adds ' · 1 child' / ' · {n} children' (direct children shown).",
+    "countText": "Count of rows shown in the tree (every level) → '1 resource' / '{n} resources'. Client arithmetic on returned rows (allowed).",
+    "kidsForDelete": "Number of descendants of the resource (from the tree) for the delete passcode text."
+   }
+  },
+  "resourceOne": "GET /access/resource/{id} (portal uses it to prefill edit and to read the current policyType in the switch). Inferred: prefill from the tree row; no extra call needed unless the row lacks a field.",
+  "create": "POST /access/resource CreateResourceRequest {name, alias, description?, iconUri?, ordering:int, typeId, parentId?, policyTypeId, permissions: []} (empty strings omitted, as the portal).",
+  "update": "PUT /access/resource/{id} ResourceRequest {name, alias, description?, iconUri?, ordering, typeId, parentId?} (parentId = the resource's current parent; policy type is NOT sent).",
+  "delete": "DELETE /access/resource/{id}.",
+  "switchPolicy": "PUT /access/resource/{id}/policy-type SwitchPolicyTypeRequest {policyTypeId, permissions: [{subjectId, scopeId}]} — one entry per (row with a subject) × (each checked scope); rows without a subject dropped; [] allowed.",
+  "lookups": {
+   "resourceType": "GET /access/lookup/resource-type → [{id, name}]. Chip label = formatted name; value = id.",
+   "policyType": "GET /access/lookup/policy-type → [{id, name}]. Role-based when id+name contains 'ROLE', user-based when it contains 'USER' (portal lib/permissions/policy-type.ts — keyword match, never hard-coded ids).",
+   "scopes": "GET /access/scope/resource/{resourceId} → [{id, name, resource?}]: the global scopes plus this resource's own; resource set = resource-specific (deletable).",
+   "roles": "GET /auth/role → [{id, name}].",
+   "users": "GET /administration/user (portal asks size=1000000; app loads every page, Specs 'pickers load every page') → [{id, fullName|name, username}]."
+  },
+  "scopeCreate": "POST /access/scope {name: CODE, resourceId}.",
+  "scopeDelete": "DELETE /access/scope/{id}. Afterwards refetch scopes and the resource's permissions (portal).",
+  "assignments": "Canvas 7 (M7) owns: GET /access/resource/{id}/permission → [{policyTypeId, subjectId, subjectName, subjectDetail, scopes:[{permissionId, scope}]}]; POST /access/resource/{id}/permission [{subjectId, scopeId}]; DELETE /access/resource/{id}/permission/{permissionId}.",
+  "afterWrite": "After create/update (portal) — and Inferred also after delete and policy switch — invalidate the resource list AND menuTreeProvider (GET /access/resource/type/MENU) so the viewer's own tabs/gates reload ('The menus reload after saving', Specs).",
+  "passcode": "POST /auth/passcode/verify/{userId} via verifyPasscodeThen (existing), then the action in the same sheet."
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 + shape1/shape2 (staff.css) on the tab root and the pushed policy screen.",
+  "card": "#FFFFFF r20, ring 0 0 0 1px rgba(16,24,40,.04) + 0 2px 4px .04 + 0 8px 24px .07.",
+  "text": "#09090B primary; #52525B secondary (meta, labels); #71717A icons/placeholder; #A1A1AA chevrons; separators 1px #E4E4E7.",
+  "chipPolicy": ".chip h22 r11 pad 0 8, 12/22 600, #EFF6FF bg, #1D4ED8 text.",
+  "opt": ".opt h40 r20 pad 0 14, 15/20 500; on page: #FFFFFF + ring #E4E4E7; in a sheet: #F4F4F5, no ring; selected #EFF6FF, #1D4ED8 600, inset 1.5 #2563EB. .qchips = one sideways-scrolling row, gap 8, bleeds to the screen edge (margin 0 -16, pad 0 16).",
+  "fld": "Floating-label field: min-h 56, r16, #FFFFFF, inset 1px #A1A1AA; focus 2px #2563EB; error: label + ring #B91C1C. Help line 13/18 #52525B; error help #B91C1C 500 with 'error' icon 16.",
+  "area": "Textarea card min-h 88, r16, inset 1px #A1A1AA, pad 12 16; label 13/18 600 #52525B.",
+  "btn": "56 tall r16 17/600: pri #2563EB/#FFF; off #E4E4E7/#52525B (not tappable); sec #FFF/#1D4ED8 ring #E4E4E7.",
+  "rmbtn": "40×40 r12 #FEF2F2, icon delete 20 #B91C1C, shadow 0 1px 2px .06 + 0 4px 12px .10; press scale .95. Hit area padded to 48 (HitSlop).",
+  "dlink": "48 tall, #B91C1C 17/500, icon delete 22, full width.",
+  "tlink": "44 tall, #2563EB 15/20 600, icon 20.",
+  "tgl": "51×31 switch, off #E4E4E7, on #2563EB (UmoSwitch).",
+  "warn": "Amber notice: r16 pad 14 16, #FFFBEB bg, #92400E 15/20, 'warning' icon 20.",
+  "sheet": "r28 top, max height = screen − 64, grabber 36×5 #D4D4D8, header min-h 52 (title 20/25 600), xbtn 48; .sheet.grey = #EEF1F9 bg (details sheet). Footer pad 12 16 34 16.",
+  "toast": "#09090B r16 min-h 52, check_circle filled 22 #4ADE80, 15/20 500 white; above the tab bar (bottom 104) on tab screens; 2.8 s."
+ },
+ "screens": [
+  {
+   "id": "resourcesList",
+   "name": "Resources (staff tab root)",
+   "boards": "Resources {screen:list} (live); variant noResults (q 'Kitchen').",
+   "purpose": "See every authorization resource (menus and labels) as a tree, find one, open its details, add a new one.",
+   "layout": [
+    "TabRootScaffold (staff branch 5): page #EEF1F9 + shapes. Top bar (top 54, h56, pad 0 16, grid 100 | 1fr | 100): Umo mark 40 tall (decorative) left; centred h1 'Resources' 19/24 600 −0.01em; right: white 48 circle button (wbtn, shadow 0 3px 10px .12) with 'add' 22 → New resource. No + badge (circle top buttons never carry one).",
+    "Scroll content pad 124 16 124 16, gap 14: (1) Period text button row (margin −2 0 −6): periodbtn 44 tall, #2563EB 17/22 600 label + expand_more 20 #71717A; (2) search field 44 r12 white + soft ring, 'search' 22 #71717A, placeholder 'Search resources', enterkeyhint search; (3) tree card (overflow hidden); (4) count text centred 13/18 #71717A tnum, pad 2 0 8.",
+    "Top-level row: flex row [button .orow flex 1, pad 12 10 12 16, gap 12, align start] = mtile 36 r10 #F4F4F5 with icon 20 #3F3F46 ('label' for a Label type, 'menu' otherwise; margin-top 2) + column gap 3: name 17/22 500 WRAPPING (never truncated), meta 14/19 #52525B tnum overflow-wrap anywhere, policy chip (margin-top 2). Right: when it has children a 56×56 toggle (expand_more 22 #71717A, rotates 180° when open); otherwise chevron_right 20 #A1A1AA with 10 right padding. Rows separated by 1px #E4E4E7 (none above the first).",
+    "Open children block: #FAFAFA; each child = .orow with border-top 1px #E4E4E7, padding-left 64: name 16/22 500 wrapping + meta 14/19 #52525B; chevron_right. No policy chip on children. Deeper levels: Inferred indent +16 per level.",
+    "Empty card (pad 32 24, centred, gap 10): search_off 44 #A1A1AA; title 20/25 600; tlink 'Clear search and date'.",
+    "botfade 130 above the plain staff tab bar (Resources selected: filled tune icon + label #2563EB 600)."
+   ],
+   "copy": [
+    "Resources", "New resource (a11y)", "Search resources",
+    "All time | Today · Sun 29/11 | Yesterday · Sat 28/11 | This week · 29/11 – 5/12 | This month · November | {d/m – d/m} (custom)",
+    "{Type} · {alias} · {n} children / · 1 child", "No link",
+    "1 resource / {n} resources",
+    "No results for “{q}”", "No resources added in this period", "Clear search and date"
+   ],
+   "dataBindings": [
+    "dataContract.resourceList with the current search + period; rebuilt on every change (search after 300 ms idle; cancel the previous request).",
+    "Policy chip = formatted policyType name; type tile icon = 'label' when type name is LABEL else 'menu'; meta per dataContract.resourceList.derived."
+   ],
+   "interactions": [
+    "Row tap → resourceSheet for that resource (top-level or child).",
+    "Toggle tap → open/close that parent's children (aria-expanded). Default: all closed (Inferred; the board's open ['inventory'] is sample). While a search is active, every parent with returned children is open.",
+    "Period button → resourcePeriod. Search typing → reload. 'Clear search and date' → q '' and period All time.",
+    "+ → resourceForm (new). Pull to refresh (Inferred, as other lists)."
+   ],
+   "states": [
+    "Loading: ListSkeleton in the card (6 rows).",
+    "Error: ErrorStateView with retry in place of the card.",
+    "Empty: emptyTitle = q non-empty → 'No results for “{q}”'; else 'No resources added in this period'. Inferred: with no search and All time, 'No resources yet.' and no Clear link.",
+    "Search results cross-fade (Canvas 9)."
+   ],
+   "motion": ["Expand/collapse 200 ms ease: chevron AnimatedRotation 180°, children AnimatedSize; Reduce Motion: opens without moving.", "Tab switch 75/150 ms fade.", "Deleted row leaves 250 ms (SizeTransition) with its children."],
+   "accessibility": [
+    "Row label '{name}, {Type} · {alias}, {policy}'; child '{name}, child of {parent}, {Type} · {alias}'.",
+    "Toggle: '{Show|Hide} {n} child resources of {name}', expanded state exposed.",
+    "Period button: 'Date added, {preset}. Change'. Search field labelled 'Search resources'. Rows ≥ 48 pt; names wrap at the largest text size."
+   ],
+   "gates": [
+    "Tab shown only to staff with MANAGE_UI_ELEMENTS (and READ) on /administration/permissions (routeScopesProvider('/administration/permissions')); add Scope.manageUiElements = 'MANAGE_UI_ELEMENTS'. Without it the tab is left out (Specs: a tab the person can't use is left out).",
+    "+ hidden without CREATE."
+   ]
+  },
+  {
+   "id": "resourcePeriod",
+   "name": "Date added (period sheet)",
+   "boards": "ResPeriod (Resources {openSheet:period}); custom range 1/11 – 29/11 not dirty, so no button.",
+   "purpose": "Filter resources by the day they were added.",
+   "layout": [
+    "The reusable date picker in RANGE mode: showDatePickerSheet(title 'Date added', presets [allTime, today, yesterday, thisWeek, thisMonth] — this order, All time FIRST; PeriodPreset.lists has allTime last, so pass the list explicitly or add a 'resources' constant). 2-column tiles (60 pt, #F4F4F5, label + span, selected #EFF6FF + 1.5 blue + check_circle) apply on tap; CUSTOM RANGE card with From/To pills opening day/month/year wheels; future dates greyed and spring back; min 1 Jan 2024; 'Show {label} · {n} days' only after a change."
+   ],
+   "copy": ["Date added", "All time / Any day", "Today", "Yesterday", "This week", "This month", "Custom range", "From", "To", "Show 1/11 – 29/11 · 29 days"],
+   "dataBindings": ["Result Period → startDate/endDate (yyyy-MM-dd) on the list call; All time → none. 'This week' = the app's portal week (PeriodPreset.thisWeek)."],
+   "interactions": ["Tile tap applies and closes. Show applies the custom range. Close/scrim keeps the previous period."],
+   "states": ["None beyond the picker's own."],
+   "motion": ["Open a sheet 350 ms; wheels as Canvas 0."],
+   "accessibility": ["Tiles are a radiogroup 'Quick periods'; pills 'From, 1 Nov 2026'."],
+   "gates": ["None."]
+  },
+  {
+   "id": "resourceSheet",
+   "name": "Resource details sheet",
+   "boards": "ResSheet (Purchases, child of Inventory).",
+   "purpose": "Read every field of one resource and reach its actions.",
+   "layout": [
+    "Grey sheet (#EEF1F9), grabber, header: title = resource name (20/25 600) + close xbtn. Body gap 12.",
+    "Card of key–value rows (.kv pad 13 16, 17/22, label #52525B left no-shrink, value right-aligned, wraps anywhere, tnum): Name; Parent (only for a child — the parent's name); Type; Alias ('No link (#)' when '#'); Policy type; Icon (iconUri text, '–' when empty); Ordering; Description (only when non-empty).",
+    "Action card: rows (.row min-h 60, icon 22 #52525B, label 17, chevron): 'Edit resource' (edit), 'Add child resource' (subdirectory_arrow_right), 'Switch policy type' (swap_horiz); 1px separators.",
+    "Bottom (pad 0 16 34): dlink 'Delete resource' with delete icon, red."
+   ],
+   "copy": ["Name", "Parent", "Type", "Alias", "No link (#)", "Policy type", "Icon", "–", "Ordering", "Description", "Edit resource", "Add child resource", "Switch policy type", "Delete resource"],
+   "dataBindings": ["The tapped tree row (parent from the tree). Type/Policy type formatted names; Ordering as String."],
+   "interactions": [
+    "Edit resource → resourceForm (update) replacing this sheet; closing the form returns here with fresh values.",
+    "Add child resource → resourceForm (child) with parentId = this resource; closing returns here.",
+    "Switch policy type → closes the sheet, pushes resourcePolicy.",
+    "Delete resource → resourceDelete passcode (from this sheet); Cancel returns to this sheet."
+   ],
+   "states": ["Action card hidden entirely when the viewer has none of its actions (Inferred)."],
+   "motion": ["Sheet 350 ms; sheet-to-sheet swaps via runSheetFlow (never a sheet on a sheet)."],
+   "accessibility": ["Dialog labelled with the resource name; key–value rows read 'Alias, /inventory/purchases'."],
+   "gates": ["Edit resource: UPDATE. Add child resource: CREATE. Switch policy type: UPDATE. Delete resource: DELETE. All on /administration/permissions; hidden, not dimmed."]
+  },
+  {
+   "id": "resourceForm",
+   "name": "New resource / New child resource / Update resource sheet",
+   "boards": "ResForm (new, filled), ResChildForm (child under Purchases); update reached from ResSheet › Edit resource.",
+   "purpose": "Create or edit a resource.",
+   "layout": [
+    "White tall sheet (top 64), header: title 20/25 600 + (child only) sub 'Under {parent}' 14/19 #52525B; close xbtn.",
+    "Body gap 16, in order: Name (fld, autocapitalize words, next); Type (label 'Type' 13/18 600 #52525B + radiogroup .qchips of resource types); Policy type (CREATE ONLY: label + radiogroup chips of policy types); Alias (fld, placeholder '/inventory/products', no autocapitalise/autocorrect); a row grid [1fr | 112, gap 10]: Icon · optional (fld, placeholder 'Icon') | Ordering (fld, numeric keypad, digits only, placeholder '0'); Ordering error line below the row (margin-top −10); Description · optional (area, placeholder 'Enter description').",
+    "Footer: full-width btn pri '{cta}' (always enabled; validates on tap). Saving: spinner in the button (UmoButton)."
+   ],
+   "copy": [
+    "New resource", "New child resource", "Update resource", "Under {parent}",
+    "Name", "Type", "Policy type", "Alias", "Icon · optional", "Ordering", "Description · optional", "Enter description",
+    "Name is required.", "Resource type is required.", "Policy type is required.", "Alias is required.", "Ordering must be 0 or more.",
+    "Add resource", "Update resource",
+    "Resource added successfully.", "Resource updated successfully."
+   ],
+   "dataBindings": [
+    "Type chips: lookups.resourceType; Policy chips: lookups.policyType (create only). Labels formatted; values ids.",
+    "New: all empty. Child: alias prefilled '{parent alias}/' (empty when the parent's alias is '#'), ordering = number of the parent's direct children + 1, type/policy empty. Update: prefilled name, type (by type.id), alias, iconUri, ordering, description; policy type not shown.",
+    "Save body: dataContract.create / dataContract.update; trimmed strings; empty optional fields omitted; ordering int."
+   ],
+   "interactions": [
+    "Chip tap selects (single). Ordering strips non-digits as typed.",
+    "Save: if name blank, no type, (create) no policy, alias blank or ordering '' → show every failing error at once (tried = true) and stay. Errors then update live as fields change.",
+    "Success: new top-level → sheet closes, toast 'Resource added successfully.', row appears in order. Child → sheet closes, the TOP-LEVEL ancestor opens in the tree, same toast. Update → back to resourceSheet with new values, toast 'Resource updated successfully.' Then dataContract.afterWrite.",
+    "Close (x/scrim/drag): new → closes; update/child → back to resourceSheet. Inferred: if fields changed, the existing discard prompt (sheet_guards)."
+   ],
+   "states": [
+    "Lookups loading: OptionChipPlaceholders; failed: inline retry in that section.",
+    "Server error (e.g. duplicate alias): Inferred InlineError above the footer with the envelope message; the sheet stays open with values kept (Specs: forms never fail out of sight)."
+   ],
+   "motion": ["Inline errors 150 ms fade + 4 pt slide, border to red; Error haptic once per failed save. Chips 150 ms."],
+   "accessibility": ["Radiogroups 'Type' and 'Policy type'; errors role alert, announced; Name/Alias/Ordering labels stay visible (floating labels)."],
+   "gates": ["New and child: CREATE. Update: UPDATE."]
+  },
+  {
+   "id": "resourcePolicy",
+   "name": "Switch policy type (full screen)",
+   "boards": "ResPolicy (Purchases → User based; rows Eric Mugisha READ/CREATE/UPDATE/DELETE, Claudine Mukamana READ/CREATE).",
+   "purpose": "Move a resource to another policy type, replacing all its permissions.",
+   "layout": [
+    "Full-screen push on the root navigator (covers the tab bar): page #EEF1F9 + shapes; pushbar back chevron (30, wght 500) 'Back to Resources'.",
+    "Scroll (pad 114 16 24, gap 18): large title 'Switch policy type' 34/41 700 −0.022em + sub = resource name 15/20 #52525B; warn notice; section 'Policy type' (label + radiogroup .qchips); section header caps (13/18 600 #52525B) 'Roles and their permissions' | 'Users and their permissions'; one card per row (pad 12 12 14 16, gap 10): header line [label 'Role'|'User' 13/18 600 flex 1 | rmbtn 'Remove {who}'], wrapping radiogroup of subject chips (gap 8, margin-top −4), label 'Permissions', wrapping checkbox chips of scopes (selected shows a 'check' icon 18 before the label); then tlink '+ Add role' | '+ Add user' (align start).",
+    "Sticky bar (pad 12 16 34, gradient from transparent to #EEF1F9): full-width 'Switch policy type' — btn pri when the chosen type ≠ the current one, else btn off (not tappable)."
+   ],
+   "copy": [
+    "Switch policy type", "Switching the policy type replaces every permission on this resource with the ones below.",
+    "Policy type", "Roles and their permissions", "Users and their permissions", "Role", "User", "Permissions", "Add role", "Add user", "Remove {name} / Remove role {n} / Remove user {n}",
+    "Passcode title: Switch {resource} to {policy type lower-case}?", "Passcode text: Every permission on it is replaced. Enter your passcode.",
+    "Policy type switched successfully."
+   ],
+   "dataBindings": [
+    "Policy type chips: lookups.policyType. Initial selection = the first type that is not the resource's current one (board: the opposite of two). Rows start EMPTY.",
+    "Role-based (keyword ROLE) → subjects = lookups.roles (label name); user-based (USER) → lookups.users (label fullName, else name). Scope chips = lookups.scopes for this resource, label = scopeTitle(name) (see permissionTypes).",
+    "Add row → {subject: none, scopes: [READ scope]} (board; Inferred: the scope whose name contains READ, else none).",
+    "Picking another policy type clears all rows (re-picking the same keeps them)."
+   ],
+   "interactions": [
+    "Subject chip: single select per row; Inferred portal parity — subjects picked in another row are not offered. Scope chip: toggles. Remove: drops the row immediately (no confirm).",
+    "Switch (enabled) → passcode sheet (verifyPasscodeThen, busy 'Switching'); right code → PUT dataContract.switchPolicy (rows without a subject dropped) → screen pops to Resources, toast 'Policy type switched successfully.', row's policy chip updates, dataContract.afterWrite. Cancel → stays on this screen with rows kept. Server refusal → message under the dots (PasscodeCheck.failed).",
+    "Back: Inferred discard prompt when rows were added."
+   ],
+   "states": [
+    "Roles/users/scopes loading: chip placeholders in each card; failure: inline retry.",
+    "No scopes for the resource: Inferred line 'No permission types on this resource yet.' in place of the scope chips (portal: 'No scopes available for this resource')."
+   ],
+   "motion": ["Push 300 ms; chips 150 ms; new row fades/opens 200 ms, removed row 250 ms; Passcode confirm as unlock."],
+   "accessibility": ["Radiogroups 'Policy type', 'Role {n}'/'User {n}'; scope group 'Permissions for {who}' with checkbox semantics; the disabled button reads as dimmed with hint 'Pick a different policy type'. Chips wrap at the largest text size."],
+   "gates": ["UPDATE on /administration/permissions."]
+  },
+  {
+   "id": "resourceDelete",
+   "name": "Delete resource (passcode)",
+   "boards": "ResDelete (Purchases, 2 digits entered).",
+   "purpose": "Confirm a permanent delete.",
+   "layout": ["Shared passcode sheet: title 22/28 700 centred, text 15/20 #52525B, 4 dots (14, gap 18), error line #B91C1C, 3×4 keypad (76 keys), 'Forgot passcode?' + 'Cancel' text buttons."],
+   "copy": [
+    "Delete {name}?",
+    "With children: 'Its {n} child resources go too. This can’t be undone. Enter your passcode.' Inferred singular: 'Its 1 child resource goes too. …'. Without: 'This can’t be undone. Enter your passcode.'",
+    "Wrong passcode. Please try again.", "Resource deleted successfully."
+   ],
+   "dataBindings": ["n = descendants count from the tree (dataContract.resourceList.derived.kidsForDelete)."],
+   "interactions": ["Right code → DELETE /access/resource/{id} in the sheet (busy 'Deleting') → sheet closes, row and its children leave the tree, toast, afterWrite. Cancel → back to resourceSheet. Forgot passcode? → the forgot-passcode flow."],
+   "states": ["Wrong: dots shake 3× and clear, message; Reduce Motion: no shake. Server refusal: its message under the dots."],
+   "motion": ["Passcode confirm (Canvas 9); row leaves 250 ms."],
+   "accessibility": ["Dots 'n of 4 digits entered'; result announced."],
+   "gates": ["DELETE."]
+  },
+  {
+   "id": "permissionTypes",
+   "name": "Role / user permissions screen — staff section 'Only on {resource}' (Canvas 7 screen, staff addition)",
+   "boards": "PermissionTypes (Cashier on Purchases); Canvas 7 Permissions {screen:subject} = PermSubject is the same screen without the section.",
+   "purpose": "Where permission types show: on Canvas 7's role-permissions screen (Administration › Permissions › a menu › a role or user), staff additionally see and manage the permission types that belong to that resource alone.",
+   "layout": [
+    "Pushed screen (tab bar stays): large title = role/user name 34/41 700, sub = resource name 15/20 #52525B; card of scope rows (.scrow min-h 64, pad 12 12 12 16): name 17/22 + description 13/18 #52525B, UmoSwitch right — this part is M7's.",
+    "STAFF SECTION (margin-top 10, gap 8): header .sech caps 'Only on {resource}' + chip 'Umo staff' (#F4F4F5 / #3F3F46, sentence case, no tracking); card of the resource-specific scopes, rows min-h 60: title 17/22 + code 13/18 #52525B tnum, rmbtn 'Remove {Title}'; empty → 'None yet.' (pad 16, 15/20 #52525B); tlink '+ New permission type'."
+   ],
+   "copy": ["Only on {resource}", "Umo staff", "None yet.", "New permission type", "Remove {Title}", "Permission assigned successfully.", "Permission unassigned successfully."],
+   "dataBindings": [
+    "lookups.scopes for the resource. Upper card: every scope (global + own), switch on when this subject holds it (dataContract.assignments). Staff card: scopes with resource set, in API order.",
+    "scopeTitle(code) = lowercase, split '_', capitalise the FIRST word only, join ' ' (PRINT_SLIP → 'Print slip').",
+    "Descriptions: the API gives only name. Global scopes use the app's fixed description map shared with Canvas 7 (READ 'Open the page and see its data', CREATE 'Add new records', UPDATE 'Edit existing records', DELETE 'Delete records, with the passcode', EXPORT 'Export the list as PDF, Excel or CSV', VIEW_ACTIVITY_LOGS 'See who changed a record and when'); Inferred: resource-specific and unknown scopes show 'Only on {resource}' (the board's sample descriptions 'Print the goods received slip' are not in the API)."
+   ],
+   "interactions": [
+    "Remove → permTypeDelete passcode for that scope.",
+    "New permission type → permTypeNew sheet.",
+    "Switches: M7 behaviour (immediate POST/DELETE + toast)."
+   ],
+   "states": ["Section loading shares the screen's skeleton; a failed scopes call shows the screen's error."],
+   "motion": ["Removed row 250 ms; new row appears 200 ms in both cards."],
+   "accessibility": ["Section labelled 'Permission types only on {resource}'; remove buttons named per scope; switches named by scope title."],
+   "gates": [
+    "Section shown only when UserConfig.superAdministrator || supportStaff.",
+    "New permission type: ADD_PERMISSION; Remove: REMOVE_PERMISSION — on /administration/permissions; hidden, not dimmed. Remove only on scopes with resource set (global ones never).",
+    "See openQuestions 1: the staff shell has no route to this screen today."
+   ]
+  },
+  {
+   "id": "permTypeNew",
+   "name": "New permission type sheet",
+   "boards": "PermTypeNew ('Complete pending purchases' → 'Saved as COMPLETE_PENDING_PURCHASES').",
+   "purpose": "Create a scope that exists only on this resource.",
+   "layout": ["White sheet; header 'New permission type' + sub 'On {resource}' 14/19 #52525B; body gap 8: Name fld (autocapitalize sentences, no autocorrect, enterkeyhint done); error line; help 'Saved as {CODE}' (tnum) while the code is non-empty; footer btn pri 'Add permission type'."],
+   "copy": ["New permission type", "On {resource}", "Name", "Name is required.", "Saved as {CODE}", "Add permission type", "Permission type created successfully."],
+   "dataBindings": ["CODE = name.trim().toUpperCase(), every run of characters outside A–Z/0–9 → '_', leading/trailing '_' removed. POST /access/scope {name: CODE, resourceId}."],
+   "interactions": ["Add: empty CODE → 'Name is required.' (field red) and stay. Success → sheet closes, toast, the new scope appears in the staff card AND the upper card (switch off for this subject). Return key = Add."],
+   "states": ["Saving spinner in the button. Server error (e.g. duplicate) → Inferred inline error under the field with the message; the sheet stays."],
+   "motion": ["Sheet 350 ms; inline error 150 ms."],
+   "accessibility": ["The 'Saved as' line is read after the field (live region polite)."],
+   "gates": ["Staff + ADD_PERMISSION."]
+  },
+  {
+   "id": "permTypeDelete",
+   "name": "Remove permission type (passcode)",
+   "boards": "PermTypeDelete (PRINT_SLIP, 2 digits).",
+   "purpose": "Confirm deleting a resource-specific scope for everyone.",
+   "layout": ["Shared passcode sheet."],
+   "copy": ["Remove {Title}?", "Every role and user loses it on {resource}. Enter your passcode.", "Wrong passcode. Please try again.", "Permission type deleted successfully."],
+   "dataBindings": ["DELETE /access/scope/{id}; then refetch scopes and assignments."],
+   "interactions": ["Right code → delete in the sheet (busy 'Removing') → closes, row leaves both cards, toast. Cancel → back to the screen."],
+   "states": ["Wrong code shake; server refusal under the dots."],
+   "motion": ["Passcode confirm; row leaves 250 ms."],
+   "accessibility": ["As resourceDelete."],
+   "gates": ["Staff + REMOVE_PERMISSION; only scopes with resource set."]
+  }
+ ],
+ "routes": {
+  "resources": "Routes.staffResources '/staff/resources' — replace the PlaceholderTabRoot (staff branch 5).",
+  "policy": "/staff/resources/:id/policy — full screen on the root navigator (covers the tab bar); extra = the resource row.",
+  "sheets": "Details, form, period, passcodes are sheets over the tab root (runSheetFlow for sheet→sheet hops).",
+  "permissionTypes": "No route of its own: a widget (StaffPermissionTypesSection) M7's subject screen renders under its scope card when the viewer is staff.",
+  "guard": "Without MANAGE_UI_ELEMENTS + READ on /administration/permissions, /staff/resources* redirects to /staff/home and the tab is not built (Inferred)."
+ },
+ "conflictsResolved": [
+  "Entry: Settings › Umo staff rows (Canvas 8 paragraph) → staff tab root (later 'own app shell' paragraph).",
+  "Add child gate: portal UPDATE vs Specs CREATE → CREATE (Specs, later).",
+  "Policy label case: portal 'Role Based' → canvas 'Role based'.",
+  "Policy switch confirmation: portal none → passcode (Specs 'Safety').",
+  "Scope code: portal spaces→'_' only → canvas strips every non-alphanumeric run (Specs 'shown as it will be saved').",
+  "Scope remove: portal no confirm, no staff check → passcode + staff gate (Specs, decisions 'shown … for staff').",
+  "Toast punctuation: portal '!' / missing keys → canvas full sentences with a period (Specs 'full English text').",
+  "Period preset order: PeriodPreset.lists ends with All time → Resources board puts All time first."
+ ],
+ "reuse": {
+  "asIs": [
+   "TabRootScaffold, UmoTopBar, UmoMark, UmoCircleButton (+), UmoSearchField (300 ms), PeriodButton + showDatePickerSheet(range), ListSkeleton, ErrorStateView, StateCard, UmoTextButton.",
+   "ExpandableRow (or AnimatedSize + AnimatedRotation) for parents; UmoListRow/RowIcon/UmoChevron; StatusChip (policy chip).",
+   "showUmoSheet, runSheetFlow, UmoSheetHeader/Body/Footer, DetailCard + KeyValueRow, UmoDestructiveLink, UmoButton (saving spinner), showUmoToast.",
+   "InlineTextField/SolidFieldFrame floating fields, UmoTextArea, OptionChipGroup/ChipScroller/OptionChipWrap/OptionChipPlaceholders, UmoCheckbox-style chip (OptionChip with check), RemoveButton + HitSlop, UmoSwitch/SwitchRow, InlineError/InlineErrorReveal, FormErrors, sheet_guards discard prompt.",
+   "PushedScaffold + FullScreenFormScaffold (policy screen, sticky bar), UmoBackButton.",
+   "confirmWithPasscode / verifyPasscodeThen (busy labels), onForgot flow.",
+   "routeScopesProvider, Gate/allowsProvider, menuTreeProvider (invalidate after writes), UserConfig staff flags, Lookups kit for /access/lookup/*."
+  ],
+  "new": [
+   "Scope.manageUiElements = 'MANAGE_UI_ELEMENTS'.",
+   "AccessResource model (recursive) + resourcesRequest (URL params), resource create/update/delete/switch requests, scope list/create/delete requests.",
+   "lookupLabel formatter (UPPER_SNAKE → 'Sentence case') and isRoleBased/isUserBased keyword helpers.",
+   "scopeTitle(code) and scopeCode(name) helpers, shared with M7's subject screen.",
+   "ResourcesController (load all pages, tree build, expand set, search/period), ResourceFormSheet, PolicySwitchScreen, StaffPermissionTypesSection + NewPermissionTypeSheet.",
+   "Period preset list [allTime, today, yesterday, thisWeek, thisMonth]."
+  ]
+ },
+ "motionSummary": "Push 300 ms (policy screen, permissions screen); sheets 350 ms rise / 250 ms close; expand 200 ms; chips 150 ms, switch 200 ms; inline errors 150 ms; saving spinner 150 ms; passcode dots/shake as unlock; toast 200 in · 2.8 s · 200 out above the tab bar; rows leave 250 ms; search cross-fade after 300 ms idle. Reduce Motion: cross-fades 150 ms, no shake, no sliding.",
+ "gaps": [
+  "Access service source not on disk: whether GET /access/resource is paged over top-level rows, how search and startDate/endDate treat children (match a child → parent returned? flat rows?), and whether DELETE cascades to children are all unverified. Build: load every page at size 100 and render the tree as returned; verify on the dev API during the build (not from this spec).",
+  "createdOn on resources is assumed (the portal's date filter implies it).",
+  "Canvas tree draws two levels while the portal and 'Add child resource' on a child create deeper ones; deeper rendering is Inferred.",
+  "Iconify icon names (iconUri) can't be rendered in Flutter; the app shows them as text only (sheet) and uses the type tile in the list.",
+  "/auth/role and /administration/user depend on the viewer's active business; staff run without one in the staff shell, so subject lists for a policy switch may be empty or refused.",
+  "User-based switch on a big user list: wrapping chips get long (no search drawn)."
+ ],
+ "openQuestions": [
+  "1. Permission types live on Canvas 7's role-permissions screen, but staff land in the staff shell (Home · Customers · Plans · Apps · Resources) with no Administration tab, so they can't reach that screen today. Add an entry (e.g. a 'Permissions' row in the resource sheet opening the resource's roles/users → that screen), or keep the section for staff who reach Administration some other way?",
+  "2. Does deleting a resource delete its children on the server (the passcode text promises it)?",
+  "3. Real values of /access/lookup/resource-type and /access/lookup/policy-type (code shows MENU, LABEL; ROLE…/USER…). More than two policy types?",
+  "4. For a user-based switch, which users should be offered (all users, the viewer's business only?), and is a search needed when there are many?",
+  "5. Scope descriptions: the API has only names. Keep the fixed English map for global scopes and 'Only on {resource}' for the rest (shared with M7)?"
+ ]
+}

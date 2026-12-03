@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/utils/number_input.dart';
@@ -27,7 +28,25 @@ class UmoTextArea extends StatefulWidget {
     this.hasError = false,
     this.enabled = true,
     this.onChanged,
-  });
+  }) : inline = false;
+
+  /// The in-card look (Canvas 8 ".tarea": tier and add-on descriptions):
+  /// no label inside (the card shows it above), radius 12, #F4F4F5, padding
+  /// 10 12, two 17/24 lines at least; focused white with a 2 pt blue ring,
+  /// [hasError] a 2 pt red one. Placeholder #71717A.
+  const UmoTextArea.inline({
+    super.key,
+    required String this.semanticLabel,
+    required this.controller,
+    this.placeholder,
+    this.focusNode,
+    this.maxLength,
+    this.hasError = false,
+    this.enabled = true,
+    this.onChanged,
+  }) : label = semanticLabel,
+       minLines = 2,
+       inline = true;
 
   final String label;
   final TextEditingController controller;
@@ -44,6 +63,7 @@ class UmoTextArea extends StatefulWidget {
   final bool hasError;
   final bool enabled;
   final ValueChanged<String>? onChanged;
+  final bool inline;
 
   @override
   State<UmoTextArea> createState() => _UmoTextAreaState();
@@ -119,6 +139,64 @@ class _UmoTextAreaState extends State<UmoTextArea> {
         ),
       ),
     );
+    final counter = max == null
+        ? null
+        : ExcludeSemantics(
+            child: Text(
+              '${groupDigits(widget.controller.text.characters.length)}'
+              '/${groupDigits(max)}',
+              textAlign: TextAlign.right,
+              style: UmoType.footnote,
+            ),
+          );
+    if (widget.inline) {
+      final focused = _focus.hasFocus;
+      final ring = widget.hasError
+          ? UmoColors.danger
+          : focused
+          ? UmoColors.primary
+          : null;
+      final shape = BorderRadius.circular(UmoRadius.control);
+      return MergeSemantics(
+        child: Semantics(
+          label: widget.semanticLabel ?? widget.label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: widget.enabled ? _focus.requestFocus : null,
+            child: AnimatedContainer(
+              duration: UmoMotion.reduced(context)
+                  ? Duration.zero
+                  : UmoMotion.select,
+              curve: UmoMotion.ease,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: focused ? UmoColors.surface : UmoColors.tile,
+                borderRadius: shape,
+              ),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: shape,
+                border: Border.all(
+                  color: ring ?? const Color(0x00000000),
+                  width: 2,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: text,
+                  ),
+                  ?counter,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return MergeSemantics(
       child: Semantics(
         label: widget.semanticLabel ?? widget.label,
@@ -154,15 +232,7 @@ class _UmoTextAreaState extends State<UmoTextArea> {
                     ),
                     child: text,
                   ),
-                  if (max != null)
-                    ExcludeSemantics(
-                      child: Text(
-                        '${groupDigits(widget.controller.text.characters.length)}'
-                        '/${groupDigits(max)}',
-                        textAlign: TextAlign.right,
-                        style: UmoType.footnote,
-                      ),
-                    ),
+                  ?counter,
                 ],
               ),
             ),

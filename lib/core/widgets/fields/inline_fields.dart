@@ -5,6 +5,7 @@ import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/utils/number_input.dart';
 import 'package:umo_bars_portal/core/widgets/controls/remove_button.dart';
+import 'package:umo_bars_portal/core/widgets/fields/money_field.dart';
 import 'package:umo_bars_portal/core/widgets/form/form_scaffold.dart';
 
 /// The amount in a row (.pfield: variant and portion prices, a purchase
@@ -13,8 +14,11 @@ import 'package:umo_bars_portal/core/widgets/form/form_scaffold.dart';
 /// right; focused: white with a 2 pt blue ring; [hasError]: a 2 pt red ring.
 /// [width] 128 by default; null fills the width it is given (wrap it in
 /// `Expanded` inside a row). [textAlign] puts the amount at the right by
-/// default; a particular's full-width Amount (Canvas 5) starts it at the
-/// left. The 44 pt box takes touches 2 pt above and below it ([HitSlop]).
+/// default; a particular's full-width Amount (Canvas 5) and Canvas 8's plan
+/// cards start it at the left. The 44 pt box takes touches 2 pt above and
+/// below it ([HitSlop]). [decimals] as on `MoneyField` (read with
+/// `parseTypedAmount` or [onAmountChanged]), and [placeholder] ("amount",
+/// #71717A).
 class InlinePriceField extends StatelessWidget {
   const InlinePriceField({
     super.key,
@@ -28,6 +32,9 @@ class InlinePriceField extends StatelessWidget {
     this.maxDigits = 9,
     this.textAlign = TextAlign.right,
     this.onChanged,
+    this.decimals = 0,
+    this.placeholder,
+    this.onAmountChanged,
   });
 
   final TextEditingController controller;
@@ -41,7 +48,12 @@ class InlinePriceField extends StatelessWidget {
   final bool enabled;
   final int maxDigits;
   final TextAlign textAlign;
+
+  /// Whole units; called only when [decimals] is 0.
   final ValueChanged<int?>? onChanged;
+  final int decimals;
+  final String? placeholder;
+  final ValueChanged<num?>? onAmountChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +78,15 @@ class InlinePriceField extends StatelessWidget {
               controller: controller,
               focusNode: focus,
               enabled: enabled,
-              keyboardType: TextInputType.number,
+              keyboardType: amountKeyboard(decimals),
               textAlign: textAlign,
               style: UmoType.amount,
-              formatters: [GroupedDigitsFormatter(maxDigits: maxDigits)],
-              onChanged: (text) => onChanged?.call(parseDigits(text)),
+              placeholder: placeholder,
+              formatters: [amountFormatter(decimals, maxDigits)],
+              onChanged: (text) {
+                if (decimals == 0) onChanged?.call(parseDigits(text));
+                onAmountChanged?.call(parseTypedAmount(text));
+              },
             ),
           ),
         ],

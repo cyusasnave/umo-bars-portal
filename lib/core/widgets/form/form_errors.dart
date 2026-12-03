@@ -110,6 +110,34 @@ class FormErrors<F extends Object> {
       }
     });
   }
+
+  /// [fail] for a form split into parts (Canvas 8's plan form): when the
+  /// first failing field (by [order]) is in another part than [current],
+  /// [show] switches to that part (call setState in it) and the field is
+  /// revealed once that part is drawn. [partOf] names each field's part.
+  void failIn<P>(
+    BuildContext context,
+    Map<F, String> errors, {
+    required P Function(F field) partOf,
+    required P current,
+    required void Function(P part) show,
+  }) {
+    if (errors.isEmpty) return;
+    final part = partOf(_first(errors));
+    if (part != current) show(part);
+    fail(context, errors);
+  }
+
+  /// The parts holding an error, for the segment dots; empty until [tried].
+  Set<P> partsWithErrors<P>(
+    Map<F, String> errors,
+    P Function(F field) partOf,
+  ) => tried ? {for (final f in errors.keys) partOf(f)} : const {};
+
+  F _first(Map<F, String> errors) => [
+    ...order.where(errors.containsKey),
+    ...errors.keys.where((f) => !order.contains(f)),
+  ].first;
 }
 
 /// Scrolls [target] fully into view, clear of the [FormScrollScope] padding

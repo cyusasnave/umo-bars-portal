@@ -31,7 +31,8 @@ typedef UmoSheetBuilder = Widget Function(
 /// from [builder]. [headerAction] sits between the title and Close ("Clear
 /// all", see [UmoSheetTextAction]). With [onBack] the header leads with a
 /// back chevron named [backLabel] and has no Close (a sheet one step into a
-/// [runSheetFlow], "Pick a group").
+/// [runSheetFlow], "Pick a group"). [subtitle] goes under the title
+/// (Canvas 8: "Under Inventory", "On Purchases", "3 invoices").
 ///
 /// One sheet at a time: to open another from this one, close it with a result
 /// and open the next from a [runSheetFlow].
@@ -49,6 +50,7 @@ Future<T?> showUmoSheet<T>(
   Widget? headerAction,
   bool grey = false,
   String? semanticLabel,
+  String? subtitle,
   VoidCallback? onBack,
   String? backLabel,
 }) {
@@ -61,6 +63,7 @@ Future<T?> showUmoSheet<T>(
     semanticLabel: semanticLabel ?? title,
     build: (context, controller) => UmoSheetFrame(
       title: title,
+      subtitle: subtitle,
       headerAction: headerAction,
       grey: grey,
       onBack: onBack,
@@ -151,6 +154,7 @@ class UmoSheetFrame extends StatelessWidget {
     required this.child,
     this.grey = false,
     this.headerAction,
+    this.subtitle,
     this.onBack,
     this.backLabel,
   });
@@ -159,6 +163,7 @@ class UmoSheetFrame extends StatelessWidget {
   final Widget child;
   final bool grey;
   final Widget? headerAction;
+  final String? subtitle;
   final VoidCallback? onBack;
   final String? backLabel;
 
@@ -187,6 +192,7 @@ class UmoSheetFrame extends StatelessWidget {
                 UmoSheetHeader(
                   title: title!,
                   action: headerAction,
+                  subtitle: subtitle,
                   onBack: onBack,
                   backLabel: backLabel,
                 ),
@@ -228,6 +234,8 @@ class UmoSheetGrabber extends StatelessWidget {
 /// Close. A long title wraps (names are never cut) and the buttons stay at
 /// the top. [UmoSheetFrame] draws it from its title; a sheet whose header
 /// action follows its own state builds it at the top of its body instead.
+/// [subtitle] (14/19 #52525B tabular, wraps) sits under the title and the
+/// two are centred in the row together.
 ///
 /// With [onBack] (Canvas 5 "Pick a group") the row starts 4 pt in with a
 /// 48 pt back button (chevron_left 26 #09090B, named [backLabel], "Back" by
@@ -237,12 +245,14 @@ class UmoSheetHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.action,
+    this.subtitle,
     this.onBack,
     this.backLabel,
   });
 
   final String title;
   final Widget? action;
+  final String? subtitle;
   final VoidCallback? onBack;
 
   /// "Back to the account form".
@@ -252,7 +262,10 @@ class UmoSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     // One line sits centred in the 52 pt row, as before titles could wrap.
     final scaler = MediaQuery.textScalerOf(context);
-    final line = scaler.scale(20) * 25 / 20;
+    final subtitle = this.subtitle;
+    final line =
+        scaler.scale(20) * 25 / 20 +
+        (subtitle == null ? 0 : scaler.scale(14) * 19 / 14);
     final titleInset = math.max(0.0, (52 - line) / 2);
     // At the largest sizes the action takes its own row, so the title keeps
     // whole words.
@@ -288,10 +301,22 @@ class UmoSheetHeader extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: titleInset),
-                child: Semantics(
-                  header: true,
-                  child: Text(title, style: UmoType.sheetTitle),
-                ),
+                child: subtitle == null
+                    ? Semantics(
+                        header: true,
+                        child: Text(title, style: UmoType.sheetTitle),
+                      )
+                    : Semantics(
+                        header: true,
+                        container: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: UmoType.sheetTitle),
+                            Text(subtitle, style: _subtitleStyle),
+                          ],
+                        ),
+                      ),
               ),
             ),
             if (action != null && !stackAction)
@@ -342,6 +367,10 @@ class UmoSheetHeader extends StatelessWidget {
     );
   }
 }
+
+final _subtitleStyle = UmoType.hint.copyWith(
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
 
 /// A scrolling sheet body with an optional sticky [footer]. Without a footer
 /// the body carries the 34 pt bottom margin; with one it ends 8 pt above it.

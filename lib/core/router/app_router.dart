@@ -7,13 +7,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
-import 'package:umo_bars_portal/core/router/placeholder_screens.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/widgets/record_activity/record_activity_screen.dart';
 import 'package:umo_bars_portal/core/widgets/tab_shell.dart';
 import 'package:umo_bars_portal/core/widgets/toast.dart';
-import 'package:umo_bars_portal/core/widgets/top_bar.dart';
 import 'package:umo_bars_portal/features/admin/activity_logs/presentation/activity_logs_screen.dart';
 import 'package:umo_bars_portal/features/admin/business/presentation/business_form_screen.dart';
 import 'package:umo_bars_portal/features/admin/business/presentation/business_profile_screen.dart';
@@ -73,6 +71,19 @@ import 'package:umo_bars_portal/features/reports/statements/presentation/stateme
 import 'package:umo_bars_portal/features/reports/statements/presentation/trial_balance_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/change_password_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/settings_screen.dart';
+import 'package:umo_bars_portal/features/staff/apps/presentation/app_versions_screen.dart';
+import 'package:umo_bars_portal/features/staff/apps/presentation/applications_screen.dart';
+import 'package:umo_bars_portal/features/staff/apps/versions/version_form_screen.dart';
+import 'package:umo_bars_portal/features/staff/customers/presentation/customer_detail_screen.dart';
+import 'package:umo_bars_portal/features/staff/customers/presentation/customers_screen.dart';
+import 'package:umo_bars_portal/features/staff/home/presentation/staff_home_screen.dart';
+import 'package:umo_bars_portal/features/staff/permission_types/permission_types_screen.dart';
+import 'package:umo_bars_portal/features/staff/plans/form/plan_form_screen.dart';
+import 'package:umo_bars_portal/features/staff/plans/presentation/plan_detail_screen.dart';
+import 'package:umo_bars_portal/features/staff/plans/presentation/plans_screen.dart';
+import 'package:umo_bars_portal/features/staff/resources/presentation/resources_screen.dart';
+import 'package:umo_bars_portal/features/staff/resources/presentation/switch_policy_type_screen.dart';
+import 'package:umo_bars_portal/features/staff/shared/domain/version_kind.dart';
 
 part 'app_router.g.dart';
 
@@ -379,11 +390,61 @@ abstract final class Routes {
   /// Activity logs (READ on /administration/activity-logs).
   static const adminActivityLogs = '/admin/activity-logs';
 
+  // ---- Staff (M8) ----
+  // Drill-downs keep the tab bar with their tab selected (push them; from
+  // another tab `context.go` them). Full-screen forms rise over the tab bar
+  // on the root navigator: `context.push` them so they close to their
+  // opener. Each route needs its scopes (staffRedirect).
   static const staffHome = '/staff/home';
   static const staffCustomers = '/staff/customers';
   static const staffPlans = '/staff/plans';
   static const staffApps = '/staff/apps';
   static const staffResources = '/staff/resources';
+
+  /// An owner's details, pushed with the list's OwnerRow as `extra` (the
+  /// seed). Home's rows `context.go` it: the Customers tab is selected and
+  /// back returns to the Customers list.
+  static String staffCustomer(String accountId) =>
+      '$staffCustomers/${_segment(accountId)}';
+
+  /// New plan, full screen.
+  static const staffPlanNew = '/staff/plans/new';
+
+  /// A plan's details, pushed with the list's StaffPlan as `extra`.
+  static String staffPlan(String id) => '$staffPlans/${_segment(id)}';
+
+  /// Update plan, full screen.
+  static String staffPlanEdit(String id) => '${staffPlan(id)}/edit';
+
+  /// An application's versions, pushed with its name (a String) as `extra`;
+  /// [tab] opens Version policy (the default) or Version allowance.
+  static String staffAppVersions(String appId, {VersionKind? tab}) => Uri(
+    path: '$staffApps/${_segment(appId)}/versions',
+    queryParameters: tab == null ? null : {'tab': tab.segment},
+  ).toString();
+
+  /// New version policy / allowance, full screen.
+  static String staffVersionNew(String appId, VersionKind kind) =>
+      '$staffApps/${_segment(appId)}/versions/${kind.segment}/new';
+
+  /// Update version policy / allowance, full screen, with the VersionRule
+  /// as `extra`.
+  static String staffVersionEdit(
+    String appId,
+    VersionKind kind,
+    String versionId,
+  ) =>
+      '$staffApps/${_segment(appId)}/versions/${kind.segment}/'
+      '${_segment(versionId)}/edit';
+
+  /// Switch policy type, full screen, with the ResourceNode as `extra`.
+  static String staffResourcePolicyType(String id) =>
+      '$staffResources/${_segment(id)}/policy-type';
+
+  /// A resource's permission types, pushed with its name (a String) as
+  /// `extra`.
+  static String staffResourcePermissionTypes(String id) =>
+      '$staffResources/${_segment(id)}/permission-types';
 
   static const signedOutRoutes = {
     welcome,
@@ -680,14 +741,84 @@ List<UmoTab> _businessTabs(BuildContext context, {required bool admin}) {
   ];
 }
 
-List<UmoTab> _staffTabs(BuildContext context) {
+/// The staff gates the router checks; [StaffAccess.allows] is false for
+/// every other gate.
+final _staffRouteGates = <Gate>{
+  StaffGates.customers,
+  StaffGates.plans,
+  StaffGates.planCreate,
+  StaffGates.planUpdate,
+  StaffGates.apps,
+  StaffGates.appCreate,
+  StaffGates.appUpdate,
+  StaffGates.resourcesRead,
+  StaffGates.resourcesManage,
+  StaffGates.resourceUpdate,
+};
+
+/// The staff scopes granted right now, as the router and the staff tab bar
+/// read them.
+@immutable
+class StaffAccess {
+  const StaffAccess(this.granted);
+
+  static const none = StaffAccess({});
+
+  final Set<Gate> granted;
+
+  bool allows(Gate gate) => granted.contains(gate);
+
+  /// The Resources tab: READ and MANAGE_UI_ELEMENTS.
+  bool get resources =>
+      allows(StaffGates.resourcesRead) && allows(StaffGates.resourcesManage);
+
+  @override
+  bool operator ==(Object other) =>
+      other is StaffAccess && setEquals(other.granted, granted);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(granted);
+}
+
+/// What the staff routes may open (critic 49-50). Fails closed: nothing
+/// until known. Watched only in a staff session.
+final staffAccessProvider = Provider<StaffAccess>((ref) {
+  final staff = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.staff),
+  );
+  if (!staff) return StaffAccess.none;
+  return StaffAccess({
+    for (final gate in _staffRouteGates)
+      if (ref.watch(allowsProvider(gate)) == true) gate,
+  });
+});
+
+/// Five branches always (indexes stay stable); Home is always there and the
+/// other tabs appear once their scopes say so.
+List<UmoTab> _staffTabs(BuildContext context, StaffAccess access) {
   final l10n = context.l10n;
   return [
     UmoTab(icon: Symbols.home_rounded, label: l10n.tabHome),
-    UmoTab(icon: Symbols.group_rounded, label: l10n.tabCustomers),
-    UmoTab(icon: Symbols.workspace_premium_rounded, label: l10n.tabPlans),
-    UmoTab(icon: Symbols.apps_rounded, label: l10n.tabApps),
-    UmoTab(icon: Symbols.tune_rounded, label: l10n.tabResources),
+    UmoTab(
+      icon: Symbols.groups_rounded,
+      label: l10n.tabCustomers,
+      visible: access.allows(StaffGates.customers),
+    ),
+    UmoTab(
+      icon: Symbols.workspace_premium_rounded,
+      label: l10n.tabPlans,
+      visible: access.allows(StaffGates.plans),
+    ),
+    UmoTab(
+      icon: Symbols.apps_rounded,
+      label: l10n.tabApps,
+      visible: access.allows(StaffGates.apps),
+    ),
+    UmoTab(
+      icon: Symbols.tune_rounded,
+      label: l10n.tabResources,
+      visible: access.resources,
+    ),
   ];
 }
 
@@ -931,6 +1062,57 @@ String? inventoryRedirect(String location, InventoryAccess access) {
   return null;
 }
 
+/// Where a staff route without its scope goes, or null to stay (critic 50).
+/// Applied after [sessionRedirect] in a staff session:
+/// - a hidden tab's routes → [Routes.staffHome];
+/// - New plan / New version without CREATE → the list;
+/// - Update plan / Update version without UPDATE → the details or the list;
+/// - Switch policy type without UPDATE → [Routes.staffResources].
+String? staffRedirect(String location, StaffAccess access) {
+  final segments = Uri.parse(location).pathSegments;
+  // staff/<tab>/<id or new>/<action>/…
+  String? at(int i) => segments.length > i ? segments[i] : null;
+  final id = at(2);
+
+  if (_isUnder(location, Routes.staffCustomers)) {
+    return access.allows(StaffGates.customers) ? null : Routes.staffHome;
+  }
+  if (_isUnder(location, Routes.staffPlans)) {
+    if (!access.allows(StaffGates.plans)) return Routes.staffHome;
+    if (id == 'new') {
+      return access.allows(StaffGates.planCreate) ? null : Routes.staffPlans;
+    }
+    if (id != null &&
+        at(3) == 'edit' &&
+        !access.allows(StaffGates.planUpdate)) {
+      return Routes.staffPlan(id);
+    }
+    return null;
+  }
+  if (_isUnder(location, Routes.staffApps)) {
+    if (!access.allows(StaffGates.apps)) return Routes.staffHome;
+    // staff/apps/<appId>/versions/<kind>/<new | versionId>/edit
+    final kind = VersionKind.fromSegment(at(4));
+    if (id == null || at(3) != 'versions' || kind == null) return null;
+    final allowed = at(5) == 'new'
+        ? access.allows(StaffGates.appCreate)
+        : at(6) == 'edit'
+        ? access.allows(StaffGates.appUpdate)
+        : true;
+    return allowed ? null : Routes.staffAppVersions(id, tab: kind);
+  }
+  if (_isUnder(location, Routes.staffResources)) {
+    if (!access.resources) return Routes.staffHome;
+    if (id != null &&
+        at(3) == 'policy-type' &&
+        !access.allows(StaffGates.resourceUpdate)) {
+      return Routes.staffResources;
+    }
+    return null;
+  }
+  return null;
+}
+
 const _adminBranch = 3;
 
 /// One location per Administration gate, to tell whether a change took
@@ -1100,6 +1282,7 @@ GoRouter appRouter(Ref ref) {
   ref.listen(showAdminTabProvider, (_, _) => refresh.notify());
   ref.listen(ordersAccessProvider, (_, _) => refresh.notify());
   ref.listen(inventoryAccessProvider, (_, _) => refresh.notify());
+  ref.listen(staffAccessProvider, (_, _) => refresh.notify());
   ref.listen(reportsAccessProvider, (_, _) => refresh.notify());
   ref.listen(financeAccessProvider, (_, _) => refresh.notify());
 
@@ -1166,6 +1349,12 @@ GoRouter appRouter(Ref ref) {
             .hasSeenWelcome,
         adminAllowed: ref.read(showAdminTabProvider),
       );
+      if (target == null && session.stage == SessionStage.staff) {
+        return staffRedirect(
+          state.matchedLocation,
+          ref.read(staffAccessProvider),
+        );
+      }
       if (target != null || session.stage != SessionStage.ready) return target;
       final access = ref.read(ordersAccessProvider);
       return ordersRedirect(
@@ -1585,45 +1774,113 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => UmoTabShell(
-          navigationShell: shell,
-          tabs: _staffTabs(context),
-          observers: staff,
+        builder: (context, state, shell) => Consumer(
+          builder: (context, ref, _) => UmoTabShell(
+            navigationShell: shell,
+            tabs: _staffTabs(context, ref.watch(staffAccessProvider)),
+            observers: staff,
+          ),
         ),
         branches: [
-          _branch(
-            Routes.staffHome,
-            (c) => PlaceholderTabRoot(
-              title: c.l10n.tabHome,
-              trailing: [
-                UmoCircleButton(
-                  icon: Symbols.settings_rounded,
-                  label: c.l10n.settings,
-                  onTap: () => c.push(Routes.settings),
-                ),
-              ],
-            ),
-            staff[0],
-          ),
+          _branch(Routes.staffHome, (_) => const StaffHomeScreen(), staff[0]),
           _branch(
             Routes.staffCustomers,
-            (c) => PlaceholderTabRoot(title: c.l10n.tabCustomers),
+            (_) => const CustomersScreen(),
             staff[1],
+            routes: [
+              _pushed(
+                ':accountId',
+                (_, state) => CustomerDetailScreen(
+                  accountId: state.pathParameters['accountId']!,
+                  seed: state.extra,
+                ),
+              ),
+            ],
           ),
           _branch(
             Routes.staffPlans,
-            (c) => PlaceholderTabRoot(title: c.l10n.tabPlans),
+            (_) => const PlansScreen(),
             staff[2],
+            routes: [
+              // 'new' before ':id' so it wins.
+              _fullScreen(root, 'new', (_, _) => const PlanFormScreen()),
+              _pushed(
+                ':id',
+                (_, state) => PlanDetailScreen(
+                  id: state.pathParameters['id']!,
+                  seed: state.extra,
+                ),
+                routes: [
+                  _fullScreen(
+                    root,
+                    'edit',
+                    (_, state) =>
+                        PlanFormScreen(planId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
           ),
           _branch(
             Routes.staffApps,
-            (c) => PlaceholderTabRoot(title: c.l10n.tabApps),
+            (_) => const ApplicationsScreen(),
             staff[3],
+            routes: [
+              _pushed(
+                ':appId/versions',
+                (_, state) => AppVersionsScreen(
+                  appId: state.pathParameters['appId']!,
+                  tab: VersionKind.fromSegment(
+                    state.uri.queryParameters['tab'],
+                  ),
+                  appName: _title(state.extra),
+                ),
+                routes: [
+                  for (final kind in VersionKind.values) ...[
+                    _fullScreen(
+                      root,
+                      '${kind.segment}/new',
+                      (_, state) => VersionFormScreen(
+                        appId: state.pathParameters['appId']!,
+                        kind: kind,
+                      ),
+                    ),
+                    _fullScreen(
+                      root,
+                      '${kind.segment}/:versionId/edit',
+                      (_, state) => VersionFormScreen(
+                        appId: state.pathParameters['appId']!,
+                        kind: kind,
+                        versionId: state.pathParameters['versionId'],
+                        seed: state.extra,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ),
           _branch(
             Routes.staffResources,
-            (c) => PlaceholderTabRoot(title: c.l10n.tabResources),
+            (_) => const ResourcesScreen(),
             staff[4],
+            routes: [
+              _fullScreen(
+                root,
+                ':id/policy-type',
+                (_, state) => SwitchPolicyTypeScreen(
+                  resourceId: state.pathParameters['id']!,
+                  seed: state.extra,
+                ),
+              ),
+              _pushed(
+                ':id/permission-types',
+                (_, state) => PermissionTypesScreen(
+                  resourceId: state.pathParameters['id']!,
+                  resourceName: _title(state.extra),
+                ),
+              ),
+            ],
           ),
         ],
       ),

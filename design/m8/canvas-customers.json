@@ -1,0 +1,404 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8 'Staff only', approved 29/11; own staff shell decided 29/11).",
+  "scope": "The CUSTOMERS tab (staff only, read-only): tab root list grouped by accountId (owner), period ('Customer since'), search, filter sheet + applied chips, export sheet, no-results / error / loading states, and the pushed CUSTOMER DETAILS screen (balances, businesses, subscriptions, latest invoices, latest payments, contacts, payment methods, account). Staff Home's 'New customers' rows only push into the details defined here (Home itself is canvas-home.json).",
+  "frame": "393 x 852 pt. Status bar 54, top bar 56 (y 54-110), tab bar 84 incl. home indicator. Sample date Sun 29/11/2026 (T in the period sheet).",
+  "sources": [
+   "design/umo-canvas8/project/Customers.dc.html: the prototype. Props screen list|details, customer combined|single|suspended|noContact (= accounts a1|a2|a3|a5), variant live|noResults|error, openSheet none|filter|period|export. Details are a pushed region (a-push) inside the board.",
+   "State boards (one-line dc-imports of Customers): CustDetail {screen: details, customer: combined}, CustSingle {details, single}, CustSuspended {details, suspended}, CustNoContact {details, noContact}, CustFilter {openSheet: filter} (draft status pre-set to Active), CustPeriod {openSheet: period}, CustExport {openSheet: export}, CustNoResults {variant: noResults, q 'CUS-9'}, CustError {variant: error}.",
+   "design/umo-canvas8/project/staff.css (last rule wins), Specs.dc.html sections 'Staff navigation', 'Customers', 'Who sees what', 'Portal behaviours not copied', 'Open questions'.",
+   "design/umo-live/project/staff/Customers.dc.html (identical but the Umo logo blob id), staff/Main.dc.html (New customers rows link to CustDetail / CustSingle / CustSuspended; 'See all' and the Customers figure link to Customers).",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 8 paragraph; 'Staff ... own app shell'; tab bar round 3; navigation 29/11), umo-bars-portal-api-only.md.",
+   "umo-pos-bars-portal origin/main e6a6044: components/clients/ClientsStaffView.tsx (columns, filters, searchFields, sort, export), app/(dashboard)/orders/clients/page.tsx (staff flag switch), components/table/data-table-v2.tsx (query object), api/elements/crud.ts fetcherV2 (header 'query' = JSON), components/global/Export.tsx.",
+   "umo-pos-administration origin/main e2f724e: business/BusinessController GET /business/user/{userId} -> BusinessAssignmentService.getBusinessesForUser (404 'User with ID … does not exist' when the user is unknown), business/Business.java, business/currency/Currency.java.",
+   "NOT ON DISK: the subscription service (CustomerResponse, /subscription, /invoice, /payment, their lookups). umo-pos-service has none of it, and no other repo or branch (umo-pos-front, umo-pos-app, umo-pos-bars-app) calls those endpoints. Customer fields come from the portal's columns/filters; subscription, invoice, payment and payment-method field names come ONLY from Canvas 8 Specs ('Field names come from the services' own API descriptions') and are marked Unverified.",
+   "umo-bars-portal d629f22 lib/core: api/list_query.dart (ListQuery/ListFilter/FilterOperator), api/paged_controller.dart, export/*, widgets/{chips,avatar,filter_sheet,filter_bar,search_field,state_views,detail_rows,record_row,scaffolds,top_bar}.dart, widgets/date_picker/*, utils/period.dart, utils/initials.dart, router/app_router.dart (Routes.staffCustomers, _staffTabs)."
+  ],
+  "howToRead": "Same keys as design/m4/canvas-*.json plus routes and gaps. Sizes in pt. Where sources disagree the LATEST wins and the override is in conflictsResolved. 'Inferred' = not drawn; a recommendation. 'Unverified' = field/endpoint name not checked against backend code.",
+  "render": "Board PNG rendering is broken on this Mac; everything was read from the markup, staff.css and renderVals. Seed values below are computed from records()/businesses()/billing()."
+ },
+ "liveVsCanvas": [
+  "Live staff/Customers.dc.html is byte-identical except the Umo logo blob (/_blob/5c22452e… vs 6e7cd30d…): use the app's UmoMark.",
+  "Live has only CustDetail, CustSingle, CustSuspended as separate boards (link targets from Home's New customers)."
+ ],
+ "portalVsCanvas": [
+  "Portal (ClientsStaffView, shown on /orders/clients when userConfig.superAdministrator || supportStaff): a table, ONE ROW PER CUSTOMER RECORD: Customer code, Account ID, Currency, Balance '{currency} {n}', Credit limit, Note, Status badge (green only for ACTIVE). No detail screen, no row action.",
+  "App/canvas: one row per OWNER (records sharing accountId combined), name from the primary contact, business count, balances per record; tap opens a details screen the portal doesn't have (balances, businesses, subscriptions, invoices, payments, contacts, payment methods, account). Approved on Canvas 8 by the owner (later than api-only memory, see openQuestions 2).",
+  "Same filters as the portal: Account status (lookup), Currency (lookup), date range on createdOn (canvas names it 'Customer since' and uses the shared period sheet instead of the portal's date-range popover). Same search fields. Same sort createdOn DESC. Export: portal offers CSV/Excel/PDF/HTML with page-size choice; canvas offers PDF and Excel of everything matching."
+ ],
+ "dataContract": {
+  "list": {
+   "call": "GET /subscription/customer, header query = JSON (ListQuery.toHeaders): {\"page\":n,\"size\":20,\"sort\":{\"field\":\"createdOn\",\"direction\":\"DESC\"},\"filters\":[…]} → {data: CustomerResponse[], pagination{pageNumber 1-based, totalElements, last…}, metadata}. No query params.",
+   "search": "Trimmed text, sent 300 ms after typing stops, as FIVE filters, one per field, each {field, operator:'CONTAINS', value:text}: customerCode, accountId, notes, currency.code, billingAddress (portal searchFields, same order). Left out when empty. The portal relies on the server ORing CONTAINS filters (Unverified). Contact names are NOT searchable (not in the portal's fields).",
+   "accountStatus": "{field:'accountStatus.name', operator:'EQUALS', value:<status name as the lookup returns it, e.g. 'ACTIVE'>}.",
+   "currency": "{field:'currency.code', operator:'EQUALS', value:<code, e.g. 'RWF'>}.",
+   "period": "Customer since, on createdOn: {field:'createdOn', operator:'GREATER_THAN_OR_EQUAL', value:'YYYY-MM-DD' (from)} and {field:'createdOn', operator:'LESS_THAN_OR_EQUAL', value:'YYYY-MM-DD' (to)}; All time sends neither (portal dateRange format, dayjs YYYY-MM-DD).",
+   "countOnly": "Filter sheet's live total: same query with page 1, size 1 (ListQuery.countOnly) → pagination.totalElements = number of customer RECORDS (not owners)."
+  },
+  "CustomerResponse": {
+   "fields": "id (uuid), customerCode ('CUS-0124'), accountId (uuid = the owner's user id, confirmed by the owner 29/11), currency (STRING code in the response, e.g. 'RWF': the portal prints it straight into '{currency} {balance}'; filter path is currency.code), accountStatus (STRING, e.g. 'ACTIVE': the portal renders it as text; filter path accountStatus.name), billingAddress, shippingAddress (may be empty), accountBalance (number), creditLimit (number), notes (may be empty), contacts [{name, position, phone, email, isPrimary}], paymentMethods [ … ] (shape Unverified, see paymentMethods), createdOn (ISO datetime).",
+   "source": "Customer fields: portal columns + filters (shape of currency/accountStatus inferred from how the portal renders them). contacts/paymentMethods/createdOn and contact sub-fields: Canvas 8 Specs 'Customers › Real fields' (Unverified)."
+  },
+  "grouping": "Rows = owners. Accumulate every record loaded so far; group by accountId in order of first appearance (so owners sort by their newest record, createdOn DESC). Records from later pages join the existing owner row (row grows, never moves). Inside a row records sort by customerCode ascending. One shared helper with Staff Home's New customers (canvas-home.json reuse).",
+  "derived": {
+   "name": "Primary contact's name across the owner's records (first isPrimary in record order, else the first contact), else the customerCode of the LAST record in code order (prototype nameOf: recs[recs.length-1].code). Never truncated.",
+   "initials": "'#' when the name is a customer code; else first letters of the first two space-separated words ('Jean-Paul Habimana' → 'JH', not 'JP').",
+   "status": "The first record with accountStatus ACTIVE wins, else the first record's status (prototype statusOf). Shown title-cased: first letter upper, rest lower, '_' → space ('PAST_DUE' → 'Past due').",
+   "codes": "Every customerCode, ascending, joined ' · '.",
+   "balance": "'Balance ' + each record's '{currency} {accountBalance}' in code order, joined ' · '. Money in full with grouping (formatMoney), each record in its OWN currency; never summed.",
+   "businessCount": "data.length of GET /administration/business/user/{accountId} (one call per owner; see businesses)."
+  },
+  "businesses": "GET /administration/business/user/{accountId} (gateway prefix /administration; admin BusinessController) → {data: Business[]} (plain list, no pagination). Fields used: name, address, currency.code (Currency {id, code, name, isDefault}). 404 when accountId isn't a user ('User with ID … does not exist').",
+  "detailRecords": "Details load the owner's records themselves (needed when opened from Home): GET /subscription/customer, query {page, size:200, sort createdOn DESC, filters:[{field:'accountId', operator:'EQUALS', value:accountId}]}, every page via fetchAllPages. When pushed from the list, show the rows already held at once and replace them when this lands.",
+  "subscriptions": "Unverified (Specs): GET /subscription filtered by the owner's record ids (customerId; with several records send one IN entry per id via FilterOperator.inList; the filter field name is Unverified). Fields: plan name, status, quantity (businesses), amount, currency, billing cycle, nextBillingDate, endDate (trial end / ended), autoRenew. Statuses from GET /subscription/lookup/subscription-statuses.",
+  "invoices": "Unverified (Specs): GET /invoice filtered by customer, sort invoiceDate DESC, size 3 (Inferred: the canvas shows up to 3 and no 'See all'). Fields: invoice number, invoiceDate, dueDate, status, total, amountDue, currency.",
+  "payments": "Unverified (Specs): GET /payment filtered by customer, sort paymentDate DESC, size 3 (Inferred; canvas shows up to 2). Fields: payment number, amount, currency, paymentDate, method, status (failedReason exists per Home Specs; not shown here).",
+  "paymentMethods": "Unverified: from CustomerResponse.paymentMethods. Needed: type (mobile money | card), provider/brand (MTN, Airtel, Visa, Mastercard), masked number (shown exactly as returned; the app never unmasks), card expiry month/year, isDefault, isVerified. Masked numbers only (Specs).",
+  "lookups": {
+   "accountStatuses": "GET /subscription/lookup/customer-account-statuses → data[] {id, name}; chip label = title-cased name, value sent = name. Canvas values Active/Suspended/Closed are SAMPLES.",
+   "currencies": "GET /subscription/lookup/currencies → data[] {code, name, symbol}; chip label = code (canvas), value = code. Canvas RWF/USD are SAMPLES. (Not the business currency lookup /core/lookup/currency.)",
+   "when": "Fetched when the filter sheet first opens (and kept for the tab's life); a failure shows the section's inline retry (FilterSheet's existing behaviour)."
+  },
+  "gate": "Customers tab and details: staff flag only (userConfig.superAdministrator || supportStaff), Specs 'Who sees what'. No CRUD anywhere (read-only)."
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 + the two rotated shapes (UmoPage), on the list and again on the details page.",
+  "card": ".card: white, radius 20, no border, shadow 0 0 0 1 rgba(16,24,40,.04), 0 2 4 rgba(16,24,40,.04), 0 8 24 rgba(16,24,40,.07); rows clip; 1 pt #E4E4E7 line above every row but the first.",
+  "text": "Inter #09090B; secondary #52525B; meta #3F3F46 with #71717A icons; chevron 20 #A1A1AA; tabular figures on codes, money, dates, counts.",
+  "sectionHeader": ".sech.caps: 12/18 600 #52525B, uppercase, 0.06 em tracking, padding 0 4, min-height 22 (UmoSectionHeader caps; source text stays mixed case for screen readers).",
+  "chip": ".chip: 22 tall, radius 11, padding 0 8, 12/22 600, no wrap (StatusChip).",
+  "statusTones": {
+   "account (list + details header + balances)": "Active #166534 on #ECFDF3 (ChipTone.success); Suspended #92400E on #FFFBEB (ChipTone.caution); Closed #3F3F46 on #F4F4F5 (ChipTone.muted); any other lookup value → muted (Inferred).",
+   "billing (subscriptions, invoices, payments)": "Active, Paid, Completed → success; Trial → info (#1D4ED8 on #EFF6FF); Past due, Overdue, Failed → danger (#B91C1C on #FEF2F2); Pending → caution; Cancelled → muted; unknown → muted (Inferred). Map by the API's status name, not the translated label.",
+   "primary contact": "'Primary' info tone (#1D4ED8 on #EFF6FF).",
+   "payment-method tags": "Default, Verified: muted (#3F3F46 on #F4F4F5)."
+  },
+  "accent": "#2563EB: period button text, export icon, filter icon + badge, tlink, primary buttons, current tab. Applied chip (.gchip): 40 tall r10, #EFF6FF, text #1D4ED8 15/20 600, inset 1 #BFDBFE, padding 0 8 0 12, 'close' 18.",
+  "fieldShadow": "Search field and filter button: 0 0 0 1 rgba(16,24,40,.04), 0 4 14 rgba(16,24,40,.07), radius 12, 44 tall."
+ },
+ "screens": [
+  {
+   "name": "Customers tab root: frame, header row, search row",
+   "boards": "Customers.dc.html (screen list), Live staff/Customers.dc.html",
+   "purpose": "Staff browse every Umo customer (owner) read-only.",
+   "layout": [
+    "Route Routes.staffCustomers '/staff/customers', staff shell branch 2 (tab 'Customers', icon groups, filled when current).",
+    "TabRootScaffold: top bar (y 54-110) = UmoMark (40 tall) left in a 100 pt column, centred title 'Customers' 19/24 600 −0.01 em, empty right column (no gear: Settings stays on Home's gear). Top fade 132 tall (#EEF1F9 to 82%, then transparent).",
+    "Scroll content padding 124 16 124 16, blocks 14 apart.",
+    "Header row (margin −6 0, so 44 tall at y 118-162): PeriodButton left (text 17/22 600 #2563EB, 'expand_more' 20 #71717A, padding 0 8 0 0); Export icon button right (ios_share 24 #2563EB, 44x44, margin-right −10), ONLY while rows are on screen.",
+    "Search row (y 170-214): UmoSearchField flex 1 (44 tall r12 white, 'search' 22 #71717A, placeholder 'Search customers', 17 pt text, keyboard action Search) + FilterButton 44x44 r12 white ('tune' 22 #2563EB) with a 20 pt blue count badge at top −5 right −5 (2 pt page-colour ring) when filters are applied; gap 8.",
+    "Applied chips row (only with filters; y 228-268): .gchip per applied filter, wrap, gap 8.",
+    "Then the list card (y 228, or 282 with chips) or a state card; under the list the count line.",
+    "Tab bar (Customers current) + 130 pt bottom fade."
+   ],
+   "copy": [
+    "Customers",
+    "Search customers",
+    "Export customers (export button label)",
+    "Filter / Filter, {n} applied (filter button label)",
+    "Customer since, {period}. Change (period button label)"
+   ],
+   "dataBindings": [
+    "Period button text: 'All time' (default); preset 'Today · Sun 29/11', 'Yesterday · Sat 28/11', 'This week · 29/11 – 5/12', 'This month · November' (preset name · span); custom '1/11 – 29/11' (year added only when not the current year; one day → '1/11').",
+    "Badge = number of applied filters (0-2).",
+    "Gate: staff flag; the tab only exists in the staff shell."
+   ],
+   "interactions": [
+    "Period button → 'Customer since' sheet. Export → export sheet. Filter → filter sheet (draft = applied). Typing → debounced search (300 ms), old rows dim to 70% until page 1 lands (PagedController).",
+    "Tap the current tab → scroll to top (Canvas 9). Pull to refresh → page 1 again, regroup, business counts refetched (Inferred).",
+    "Search, period, filters and scroll are kept while details are pushed and across tab switches (tab root state)."
+   ],
+   "motion": [
+    "Period/export/filter buttons press 0.94 (120 ms). Sheets: Canvas 9 'Open a sheet'. Reduce Motion: fades only."
+   ],
+   "accessibility": [
+    "'Customers' is a header. Export and filter buttons are 44 drawn, 48 pt hit targets. Search field labelled 'Search customers'."
+   ]
+  },
+  {
+   "name": "Customer row (owner)",
+   "boards": "Customers.dc.html rows[]",
+   "layout": [
+    "One button per owner (.orow): padding 12 10 12 16, gap 12, top-aligned; pressed fill #F4F4F5.",
+    "Leading avatar 40x40 circle, #EFF6FF fill, #1D4ED8 15 pt 600 tabular initials (see gaps: AvatarTone.client is #DBEAFE/700).",
+    "Texts column, 4 pt between lines: line 1 = name 17/22 500 WRAPPING + status chip on the right (baseline row, gap 12, chip never wraps); lines 2-4 = meta 14/19 #3F3F46, each with a 16 pt #71717A icon 6 pt before it, icon top-aligned: 'tag' + codes (tabular), 'storefront' + business count, 'account_balance_wallet' + balance (tabular). Meta lines wrap.",
+    "Chevron 20 #A1A1AA, vertically centred on the row."
+   ],
+   "dataBindings": [
+    "name/initials/status/codes/balance per dataContract.derived.",
+    "Business line: '1 business' / '{n} businesses' / 'No businesses' (n = 0 or a 404). While that owner's call is out: a 14 pt-tall skeleton bar 90 wide in place of the text (Inferred). On failure: 'Businesses unavailable' #71717A (Inferred copy), retried on pull to refresh.",
+    "Seed (All time, no filters): 1) Jean-Paul Habimana · Active · 'CUS-0124 · CUS-0131' · 3 businesses · 'Balance RWF 30,000 · USD 0' (JH); 2) Aline Uwase · Active · CUS-0123 · 1 business · Balance RWF 0 (AU); 3) Patrick Nshimiyimana · Suspended · CUS-0119 · 1 business · Balance RWF 75,000 (PN); 4) Claire Mukeshimana · Active · CUS-0102 · 2 businesses · Balance USD 120 (CM); 5) CUS-0087 · Closed · CUS-0087 · No businesses · Balance RWF 15,000 (#). Count '5 customers'."
+   ],
+   "interactions": [
+    "Tap → push customer details for that accountId (passing the records already held)."
+   ],
+   "accessibility": [
+    "One button; label '{name}, {status}, {codes}, {n} businesses, balance {balances}'. Avatar decorative. At accessibility sizes the chip drops under the name (RecordRow behaviour)."
+   ]
+  },
+  {
+   "name": "List body: paging, count, loading, empty, no results, error",
+   "boards": "Customers.dc.html; CustNoResults (q 'CUS-9'); CustError (variant error)",
+   "layout": [
+    "Rows in one .card; infinite scroll 20 records a page, load-ahead, LoadingMoreRow + its retry (PagedCardSliver).",
+    "Count line under the card, centred, 13/18 #71717A tabular, padding 2 0 8: '{n} customer' / '{n} customers' = number of OWNER rows; shown only once the last page has loaded (Specs 'the count at the end').",
+    "First load: ListSkeleton (6 rows, avatar variant) (Inferred: not drawn).",
+    "No results card (.card padding 32 24, centred, gap 10): 'search_off' 44 #A1A1AA; title 20/25 600 'No results for “{q}”' when a search is typed, else 'No customers match'; tlink 'Clear search, filters and date' (15/20 600 #2563EB, 44 tall). No separate 'no customers at all' state is drawn: with nothing typed or set the same card reads 'No customers match' (Inferred: hide the link when nothing is set).",
+    "Error card: 'cloud_off' 44 #B91C1C; 'Couldn’t load customers' 20/25 600; 'Something went wrong while loading the customers.' 15/20 #52525B; secondary button 44 tall, padding 0 18, 'refresh' + 'Try again', 4 pt lower. Offline uses the shared offline StateCard (Inferred). Export button hidden in both states."
+   ],
+   "interactions": [
+    "Clear search, filters and date → q '', status none, currency none, period All time (one reload). Try again → PagedController.refresh."
+   ],
+   "copy": [
+    "No results for “{query}”",
+    "No customers match",
+    "Clear search, filters and date",
+    "Couldn’t load customers",
+    "Something went wrong while loading the customers.",
+    "Try again",
+    "{n} customer(s)"
+   ]
+  },
+  {
+   "name": "Filter sheet: 'Filter customers'",
+   "boards": "CustFilter (openSheet filter, draft Active)",
+   "layout": [
+    "White sheet r28 top, grab 20, header 52 ('Filter customers' 20/25 600, close button 48 with a 32 #E4E4E7 circle). Body padding 4 16 8 16, sections 22 apart.",
+    "Section 'Account status' (caps header, 8 pt gap) then a radiogroup row of option chips (.opt in a sheet: 40 tall r20, #F4F4F5, 15/20 500; on: #EFF6FF, #1D4ED8 600, inset 1.5 #2563EB), horizontal scroll with 16 pt bleed.",
+    "Section 'Currency' the same.",
+    "Footer (padding 12 16 34, gap 10): 'Clear all' secondary button (56 tall r16, white, #1D4ED8, inset 1 #E4E4E7, auto width, padding 0 18) + primary button flex 1: 'Show {n} customers' / 'Show 1 customer'; off (#E4E4E7 / #52525B, inert) reading 'No customers match' at 0. NOTE the footer Clear all (the shared sheet puts it in the header: see conflictsResolved)."
+   ],
+   "dataBindings": [
+    "Options from the two lookups (dataContract.lookups). Single choice per section; tapping the selected chip clears it.",
+    "Live count 250 ms after each change via ListQuery.countOnly with the draft filters + current search + period. The canvas counts OWNERS ('Show 3 customers' for Active); the API counts RECORDS: see conflictsResolved."
+   ],
+   "interactions": [
+    "Apply → applied = draft, sheet closes, list reloads (rows dim). Clear all → draft empty, sheet stays open. Close/scrim/drag down → draft dropped."
+   ],
+   "accessibility": [
+    "Each section is a radiogroup labelled by its header; chips are radios with checked state."
+   ]
+  },
+  {
+   "name": "Applied filter chips",
+   "boards": "Customers.dc.html chips[]",
+   "layout": [
+    "Under the search row: one .gchip per applied filter, status first then currency; label = the chip label (title-cased status, currency code) + 'close' 18."
+   ],
+   "interactions": [
+    "Tap a chip → removes that filter, reloads."
+   ],
+   "accessibility": [
+    "Label 'Remove filter {label}'."
+   ]
+  },
+  {
+   "name": "Period sheet: 'Customer since'",
+   "boards": "CustPeriod (openSheet period)",
+   "layout": [
+    "showDatePickerSheet(mode range, title 'Customer since'). Tiles 2 columns, gap 8 (60 tall r14 #F4F4F5; on #EFF6FF + 1.5 #2563EB ring + check_circle 20): All time 'Any day', Today 'Sun 29/11', Yesterday 'Sat 28/11', This week '29/11 – 5/12', This month 'November' — All time FIRST (Canvas 8 order).",
+    "'Custom range' caps section: From / To rows (52 tall, pill 34 r8 #F4F4F5 '1 Nov 2026', blue while editing) with day/month/year wheels under the row being edited; wheels 1 Jan 2024 … T, later dates greyed and spring back; From after To pulls To along (and vice versa).",
+    "CTA appears only after a wheel change: 'Show 1/11 – 29/11 · 29 days' (primary, padding 12 16 34)."
+   ],
+   "dataBindings": [
+    "Default All time. T = today's date (staff may have no active business: device date, see gaps). Sends createdOn bounds per dataContract.list.period."
+   ],
+   "interactions": [
+    "A tile applies and closes. The CTA applies the custom range and closes. The applied custom range rings the card."
+   ]
+  },
+  {
+   "name": "Export sheet: 'Export customers'",
+   "boards": "CustExport (openSheet export)",
+   "layout": [
+    "showExportSheet: title 'Export customers'; subtitle 15/20 #52525B tabular '{n} customers · {period name}[ · {status}][ · {currency}]' (seed '5 customers · All time').",
+    "Format radio card (r16, inset 1 #E4E4E7): PDF ('picture_as_pdf'), Excel ('table_view'); 22 pt #2563EB check on the chosen one. Only these two (no CSV, see conflictsResolved).",
+    "Button (padding 20 16 34): primary full width, 'ios_share' + 'Export PDF' / 'Export Excel'."
+   ],
+   "dataBindings": [
+    "Rows: every record matching the current search + filters + period (fetchAllPages, 200 a page, idOf id), grouped as the list (owner order, codes ascending).",
+    "Columns (Inferred, the portal's columns plus the app's name): Name (owner name), Customer code, Account ID, Currency, Balance ('RWF 30,000'), Credit limit, Note, Status (title-cased). One line per record, so balances stay in their own currency. No per-owner business calls.",
+    "Subtitle n: owner rows when every page is loaded, else '{totalElements} customer records' (Inferred)."
+   ],
+   "interactions": [
+    "Export → fetch, write in an isolate ('Preparing'), close, system share sheet (the prototype's toast is a stand-in). Failure keeps the sheet with the inline notice."
+   ]
+  },
+  {
+   "name": "Customer details (pushed)",
+   "boards": "CustDetail (combined, a1), CustSingle (a2), CustSuspended (a3), CustNoContact (a5); Customers.dc.html isDetails region",
+   "purpose": "Everything about one owner, read-only.",
+   "layout": [
+    "PushedScaffold (tab bar kept, Customers selected): page + shapes, scroll padding 114 16 124 16 (board 48 → 124 with the tab bar), blocks 12 apart, top .edge mask (transparent 40 → opaque 112). Pushbar: UmoBackButton 'Back to Customers' at x 14. No ⋯ (read-only).",
+    "Header (padding 0 4 4, gap 8): large title = owner name 34/41 700 −0.022 em, WRAPS; then a wrap row (gap 6): account status chip + sub 15/20 #52525B tabular. Small title fades into the bar on scroll (Canvas 9 'Large title').",
+    "Sections, each a caps header then a .card, 8 pt extra above each header after the first: Balance(s) · Businesses · {n} · Subscription(s) · Latest invoices · Latest payments · Contacts · Payment methods · Account.",
+    "Balance rows (.drow padding 12 16, gap 3): line 1 code 17/22 500 + balance 17/22 600 right (no wrap); line 2 14/19 #52525B: title-cased status left, 'Limit {currency} {creditLimit}' right.",
+    "Business rows (.orow, not tappable): tile 36 r10 #F4F4F5 'storefront' 20 #3F3F46 (margin-top 2) + name 17/22 500 wrapping + meta 15/20 #52525B wrapping '{address} · {currency.code}'.",
+    "Subscription rows (.drow): plan name 17/22 500 + status chip; line 2 14/19 #3F3F46 '{customerCode} · {quantity} business(es) · {currency} {amount} every {cycle}'; line 3 14/19 #52525B: Active 'Next billing {Ddd d/m} · Auto-renew on|off'; Trial 'Trial ends {date} · Auto-renew on|off'; Cancelled 'Ended {date}'; Past due drawn 'Payment failed {date} · Auto-renew on' (no such subscription field: openQuestions 4).",
+    "Invoice rows: number 17/22 500 + total 17/22 600; line 2 #52525B '{invoiceDate} · due {dueDate}' + status chip right; line 3 only when amountDue > 0: '{currency} {amountDue} due' 14/19 600 #B45309.",
+    "Payment rows: number + amount; line 2 '{paymentDate} · {method}' + status chip.",
+    "Contact rows (.drow): name 17/22 500 + 'Primary' chip when isPrimary; position 14/19 #52525B; 'call' + phone (tabular); 'mail' + email (breaks anywhere). Not tappable (drawn as plain rows).",
+    "Payment-method rows (.orow): tile 36 'phone_iphone' (mobile money) / 'credit_card' (card); title '{type} · {provider}' wrapping; detail 15/20 tabular (masked number '078•••0120', card '•••• 4242 · expires 08/2028'); tags row (gap 6, margin-top 2) of muted chips Default / Verified.",
+    "Account rows (.kv padding 13 16, 17/22, gap 16): label #52525B left (no shrink), value right-aligned, breaks anywhere.",
+    "Empty card text (padding 16, 15/20 #52525B): 'No businesses on this account.', 'No subscriptions.', 'No invoices yet.', 'No payments yet.', 'No contacts saved.', 'No payment methods saved.'"
+   ],
+   "dataBindings": [
+    "Route param accountId → detailRecords (dataContract). Header name/status per derived rules over ALL the owner's records (not only the ones matching the list's filters).",
+    "Sub: >1 record '{n} customer records, one owner'; 1 record with any contact → its customerCode; 1 record, no contacts → 'No contact saved'.",
+    "Balance header 'Balance' (1 record) / 'Balances' (>1). Businesses header 'Businesses · {n}' (0 allowed). Subscriptions header 'Subscription' (0-1) / 'Subscriptions · {n}' (>1).",
+    "Contacts = every record's contacts, in record (code) order. Payment methods = every record's paymentMethods.",
+    "Account rows: Account ID (full uuid); Currency (distinct record currencies in code order, ', '); Billing address (first record's); Shipping address (first non-empty, else 'Same as billing'); Customer since (EARLIEST createdOn, 'Ddd d/m/yyyy'); then one 'Note · {customerCode}' row per record with notes.",
+    "Dates: in lines 'Thu 24/12' (year only when not the current year); Customer since always with the year.",
+    "Each section loads on its own: a 2-row skeleton inside its card while loading; a failure shows an inline retry row in that card ('Couldn’t load {section}.' + Try again) (Inferred). The whole screen shows the error card only when detailRecords fails.",
+    "Seed combined (a1): 'Jean-Paul Habimana', Active, '2 customer records, one owner'; BALANCES CUS-0124 RWF 30,000 / Active · Limit RWF 100,000; CUS-0131 USD 0 / Active · Limit USD 500; BUSINESSES · 3 Kigali Heights Lounge 'KG 7 Ave, Kacyiru · RWF', Kigali Heights Rooftop 'KG 7 Ave, 6th floor · USD', Kigali Heights Nyamirambo 'KN 2 St, Nyamirambo · RWF'; SUBSCRIPTIONS · 2 Growth Active 'CUS-0124 · 2 businesses · RWF 60,000 every month' / 'Next billing Thu 24/12 · Auto-renew on', Hotel and restaurant chains Trial 'CUS-0131 · 1 business · USD 1,200 every year' / 'Trial ends Thu 10/12 · Auto-renew off'; invoices INV-2026-0318 USD 1,200 Pending 'USD 1,200 due', INV-2026-0311 / 0274 RWF 60,000 Paid; payments PAY-0451, PAY-0409 RWF 60,000 'Mobile money' Completed; contacts Jean-Paul Habimana (Owner, Primary), Claudine Mukamana (Manager); methods 'Mobile money · MTN' 078•••0120 [Default, Verified], 'Card · Visa' '•••• 4242 · expires 08/2028' [Verified]; Account: ID 3f9c2e71-8a4d-4b6e-9d21-5c0a7e1b42f8, Currency 'RWF, USD', addresses KG 7 Ave, Kacyiru, Kigali, Customer since Tue 24/11/2026 (the prototype shows Thu 26/11 by sorting strings: a bug), Note · CUS-0131 'Rooftop billed in dollars'.",
+    "Seed single (a2): Aline Uwase, Active, sub 'CUS-0123'; 'BALANCE'; Businesses · 1 Inzozi Bar; 'SUBSCRIPTION' Starter Active; 1 invoice Paid; 1 payment; 'Mobile money · Airtel' [Default]; Shipping 'Same as billing'; Customer since Mon 23/11/2026.",
+    "Seed suspended (a3): Patrick Nshimiyimana, Suspended (amber), sub 'CUS-0119'; RWF 75,000, Limit RWF 50,000 (over the limit: no highlight drawn); Starter Past due; INV-2026-0297 Overdue 'RWF 15,000 due'; two Failed card payments; 'Card · Mastercard' '•••• 5521 · expires 02/2027' [Default]; Note · CUS-0119 'Card payment failed twice in November'.",
+    "Seed noContact (a5): title 'CUS-0087', Closed, sub 'No contact saved'; Businesses · 0 'No businesses on this account.'; Starter Cancelled 'Ended Thu 12/11'; INV-2026-0233 Overdue; 'No payments yet.', 'No contacts saved.', 'No payment methods saved.'; Customer since Sat 12/9/2026."
+   ],
+   "interactions": [
+    "Back / edge swipe / Android back → Customers (or Home when pushed from there). Pull to refresh reloads every section (Inferred). Nothing else is tappable."
+   ],
+   "motion": [
+    "Push 300 ms cubic(0.2,0.8,0.2,1) from the right; back 250 ms or finger-driven; Reduce Motion: 200 ms fade (staff.css)."
+   ],
+   "accessibility": [
+    "Name is the screen header; section headers are headers. Each data row reads as one node ('CUS-0124, RWF 30,000, Active, limit RWF 100,000'). Amounts drop under their label at accessibility sizes, never cut."
+   ],
+   "copy": [
+    "Back to Customers",
+    "{n} customer records, one owner",
+    "No contact saved",
+    "Balance",
+    "Balances",
+    "Businesses · {n}",
+    "Subscription",
+    "Subscriptions · {n}",
+    "Latest invoices",
+    "Latest payments",
+    "Contacts",
+    "Payment methods",
+    "Account",
+    "Limit {amount}",
+    "Next billing {date}",
+    "Trial ends {date}",
+    "Ended {date}",
+    "Auto-renew on",
+    "Auto-renew off",
+    "{amount} every {cycle}",
+    "due {date}",
+    "{amount} due",
+    "Primary",
+    "Default",
+    "Verified",
+    "expires {mm/yyyy}",
+    "Account ID",
+    "Currency",
+    "Billing address",
+    "Shipping address",
+    "Same as billing",
+    "Customer since",
+    "Note · {code}",
+    "No businesses on this account.",
+    "No subscriptions.",
+    "No invoices yet.",
+    "No payments yet.",
+    "No contacts saved.",
+    "No payment methods saved."
+   ]
+  }
+ ],
+ "routes": [
+  "'/staff/customers' tab root (exists as a placeholder: Routes.staffCustomers).",
+  "'/staff/customers/:accountId' pushed in the Customers branch (extra: the records already held).",
+  "Inferred: the same details screen also under the Home branch ('/staff/home/customers/:accountId') so Home's New customers rows keep Home selected (M3 decision: drill-downs keep the current tab)."
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Tab bar on details",
+   "sources": "Board region inset 0 z-index 4 covers the tab bar (padding bottom 48) vs Canvas 9 'Push to a detail … the tab bar stays' and M3/M4 resolution.",
+   "resolution": "Tab bar kept, Customers selected; bottom padding 124."
+  },
+  {
+   "topic": "Names truncated",
+   "sources": ".ot nowrap/ellipsis vs owner rule.",
+   "resolution": "Rows override white-space normal already; every name and business name wraps."
+  },
+  {
+   "topic": "Filter 'Show N' counts owners vs records",
+   "sources": "Prototype draftCount = grouped owners; the API's size=1 totalElements = records (an owner with 2 records counts 2).",
+   "resolution": "Use totalElements and word it as records only if the owner agrees (openQuestions 6). Until then: 'Show {n} customers' with n = totalElements is WRONG for multi-record owners, so build the button as 'Show customers' when > 0 and 'No customers match' (off) at 0 (exact: 0 records ⇔ 0 owners)."
+  },
+  {
+   "topic": "Filter sheet Clear all position",
+   "sources": "Canvas 8 draws 'Clear all' as a footer secondary button beside Show; the shared FilterSheet (Canvas 3/0) has Clear all in the header.",
+   "resolution": "Canvas 8 is later: add a footer-clear variant to showFilterSheet for the staff sheets (reuse gap)."
+  },
+  {
+   "topic": "Export formats",
+   "sources": "Canvas 8 draws PDF + Excel (prototype default Excel); the shared export sheet offers PDF/Excel/CSV, defaulting to the last choice (PDF).",
+   "resolution": "Pass formats [pdf, excel]; start on the remembered choice, PDF when it is CSV. CTA keeps the shared sheet's wording if it differs from 'Export Excel' (one sheet app-wide)."
+  },
+  {
+   "topic": "Period tile order",
+   "sources": "Canvas 8 Customers and Resources put All time FIRST; PeriodPreset.lists puts it last (and Staff Home draws it last).",
+   "resolution": "Customers passes [allTime, today, yesterday, thisWeek, thisMonth]."
+  },
+  {
+   "topic": "Customer since value",
+   "sources": "Prototype sorts 'Ddd d/m/yyyy' strings (picks Thu 26/11 over Tue 24/11).",
+   "resolution": "Earliest createdOn by date."
+  },
+  {
+   "topic": "Initials of hyphenated names",
+   "sources": "Prototype splits on spaces ('JH'); clientInitials splits on hyphens too ('JP').",
+   "resolution": "Space split, first two words: 'JH'."
+  },
+  {
+   "topic": "Combined status under a status filter",
+   "sources": "The server filters records, the row combines records.",
+   "resolution": "Rows built only from the records the query returned; details always load all the owner's records, so the details chip can differ from the filtered row (accepted)."
+  },
+  {
+   "topic": "Show only what the portal shows",
+   "sources": "api-only memory (28-29/11) vs Canvas 8 approved 29/11 with details the portal lacks (subscriptions, invoices, payments, methods).",
+   "resolution": "Built as approved (later statement); flagged in openQuestions 2."
+  }
+ ],
+ "reuse": {
+  "asIs": [
+   "TabRootScaffold + UmoTopBar + UmoMark; PushedScaffold.slivers (collapsingTitle) + UmoBackButton; staff UmoTabShell branch.",
+   "ListQuery/ListFilter/FilterOperator (contains, equals, inList, atLeast, atMost) for the header query; fetchAllPages; showExportSheet + ExportTable.",
+   "UmoSearchField (300 ms), FilterButton + AppliedFilterChips, OptionChipGroup, showDatePickerSheet(range, presets, title) + PeriodButton, StatusChip (success, caution, muted, info, danger), StateCard(list) / ErrorStateView, ListSkeleton, LoadingMoreRow, DetailSection/DetailCard/KeyValueRow, InitialsAvatar, formatMoney, UmoDateFormat."
+  ],
+  "new": [
+   "features/staff/customers: CustomerRecord model (CustomerResponse), CustomerGroup (accountId, records, derived name/initials/status/codes/balances) + groupCustomers() shared with Staff Home.",
+   "StaffCustomersController (paged records + grouping), ownerBusinessesProvider.family(accountId), customerDetailsProvider.family(accountId) with per-section providers (subscriptions, invoices, payments).",
+   "CustomerRow (avatar + name/chip + three icon meta lines), CustomerDetailsScreen, staff lookups (customer-account-statuses, subscription currencies)."
+  ],
+  "gaps": [
+   "PagedController is keyed by activeBusinessIdProvider and stays hidden while it is null; staff may have no active business: needs a non-business-keyed mode (keyed by user id) for every staff list.",
+   "Date picker T comes from businessDateProvider (needs a business): staff use the device date (shared with canvas-home.json's gap).",
+   "CountRequest takes ListParams; needs a header-query (ListQuery.countOnly) variant.",
+   "showFilterSheet: footer 'Clear all' variant; showExportSheet: a formats list.",
+   "AvatarTone: a 'customer' tone #EFF6FF / #1D4ED8 15 pt 600 (client is #DBEAFE / 700).",
+   "Icon meta line (16 pt icon + 14/19 text, wrapping) is not in RecordRow: CustomerRow is its own widget."
+  ]
+ },
+ "motionSummary": [
+  "Push/back to details (300/250 ms; RM fade 200).",
+  "Sheets open/drag/close per Canvas 9; scrim fade.",
+  "Rows FadeInRise on first load; 70% dim while a new query loads; LoadingMoreRow.",
+  "Filter badge pop on count change (FilterButton).",
+  "Buttons press 0.94; rows pressed fill only."
+ ],
+ "openQuestions": [
+  "1. The subscription service isn't on disk: confirm /subscription, /invoice and /payment take the query header and their customer filter field (customerId? customer.id?), field names (planName, quantity, amount, billingCycle, nextBillingDate, endDate, autoRenew; invoiceNumber, invoiceDate, dueDate, total, amountDue; paymentNumber, paymentDate, method), and the paymentMethods shape. Also that CustomerResponse.currency/accountStatus are plain strings.",
+  "2. The portal has no customer details screen; Canvas 8 (approved) adds subscriptions, invoices, payments and payment methods. Keep them (as approved) despite the 'show only what the portal shows' rule?",
+  "3. Row business counts cost one GET /administration/business/user/{accountId} per owner (up to 20 a page). Accept, or drop the business line from list rows (keep it in details)?",
+  "4. Past-due subscriptions are drawn 'Payment failed {date}': no subscription field gives that date. Use the latest failed payment's date, or show 'Next billing {date}' like Active?",
+  "5. Which account/subscription/invoice/payment status names exist (canvas values are samples), and which map to the amber/red tones?",
+  "6. Filter button: show 'Show {n} customer records' (exact, records) or just 'Show customers' (recommended above)?",
+  "7. createdOn LESS_THAN_OR_EQUAL 'YYYY-MM-DD' on a datetime: does the server include the whole end day? (The portal sends the same.)",
+  "8. Search: confirm the server ORs the five CONTAINS filters; owner names (contacts) can't be searched, though the list leads with them."
+ ]
+}

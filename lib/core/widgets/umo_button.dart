@@ -114,6 +114,25 @@ class UmoButton extends StatelessWidget {
        _bigIcon = true,
        _regularType = false;
 
+  /// The 48 pt button with the regular button's 17/22 600 label, radius 16,
+  /// 22 pt [icon] and 8 pt gap: staff state cards' "Try again", sheet
+  /// actions.
+  const UmoButton.short({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.kind = UmoButtonKind.primary,
+    this.expand = false,
+    this.semanticLabel,
+  }) : size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       trailingIcon = null,
+       radius = UmoRadius.button,
+       _bigIcon = true,
+       _regularType = true;
+
   /// A 48 pt secondary button with the regular 17 pt label, 22 pt [icon]
   /// and 8 pt gap (Activity logs' "Try again"). Hugs its label.
   const UmoButton.compactSecondary({

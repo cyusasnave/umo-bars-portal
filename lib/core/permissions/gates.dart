@@ -119,6 +119,9 @@ final menuCanReadProvider = Provider.autoDispose.family<bool?, String>((
 /// The four scopes a portal alias grants, as gates.
 typedef AliasGates = ({Gate read, Gate create, Gate update, Gate delete});
 
+/// READ / CREATE / UPDATE / DELETE on [route].
+AliasGates aliasGates(String route) => _aliasGates(route);
+
 AliasGates _aliasGates(String route) => (
   read: (route: route, scope: Scope.read),
   create: (route: route, scope: Scope.create),
@@ -286,6 +289,94 @@ abstract final class InventoryGates {
   /// `InventoryGates.on(kind.route).delete`.
   static AliasGates on(String route) => _aliasGates(route);
 }
+
+/// What gates the staff shell (critic 49): hidden, never dimmed, failing
+/// closed. No staff service checks scopes, so these and the router's
+/// staffRedirect are the only protection. Home needs only the staff stage.
+abstract final class StaffGates {
+  static const customersRoute = '/orders/clients';
+  static const plansRoute = '/administration/plans-billing/plans';
+  static const appsRoute = '/administration/system-settings/applications';
+  static const permissionsRoute = '/administration/permissions';
+
+  /// The Customers tab, its details and everything on Home that opens them
+  /// (the Customers chevron, See all, Open Customers, New customers rows).
+  static const Gate customers = (route: customersRoute, scope: Scope.read);
+
+  /// Customers' Export, only while the list has a row.
+  static const Gate customersExport = (
+    route: customersRoute,
+    scope: Scope.export,
+  );
+
+  /// The Plans tab and plan details.
+  static const Gate plans = (route: plansRoute, scope: Scope.read);
+  static const Gate planCreate = (route: plansRoute, scope: Scope.create);
+  static const Gate planUpdate = (route: plansRoute, scope: Scope.update);
+  static const Gate planDelete = (route: plansRoute, scope: Scope.delete);
+
+  /// The Apps tab, the application sheet and the versions screen.
+  static const Gate apps = (route: appsRoute, scope: Scope.read);
+
+  /// + New application, + New version policy / allowance.
+  static const Gate appCreate = (route: appsRoute, scope: Scope.create);
+
+  /// Edit application and versions, Activate / Deactivate.
+  static const Gate appUpdate = (route: appsRoute, scope: Scope.update);
+
+  /// Delete application and versions.
+  static const Gate appDelete = (route: appsRoute, scope: Scope.delete);
+
+  /// The Resources tab needs both [resourcesRead] and [resourcesManage]: use
+  /// [staffResourcesAllowedProvider].
+  static const Gate resourcesRead = (
+    route: permissionsRoute,
+    scope: Scope.read,
+  );
+  static const Gate resourcesManage = (
+    route: permissionsRoute,
+    scope: Scope.manageUiElements,
+  );
+
+  /// + New resource and Add child resource.
+  static const Gate resourceCreate = (
+    route: permissionsRoute,
+    scope: Scope.create,
+  );
+
+  /// Edit resource and Switch policy type.
+  static const Gate resourceUpdate = (
+    route: permissionsRoute,
+    scope: Scope.update,
+  );
+  static const Gate resourceDelete = (
+    route: permissionsRoute,
+    scope: Scope.delete,
+  );
+
+  /// New permission type.
+  static const Gate permTypeAdd = (
+    route: permissionsRoute,
+    scope: Scope.addPermission,
+  );
+
+  /// Remove a permission type (only scopes that carry a resource).
+  static const Gate permTypeRemove = (
+    route: permissionsRoute,
+    scope: Scope.removePermission,
+  );
+}
+
+/// READ and MANAGE_UI_ELEMENTS on /administration/permissions: the
+/// Resources tab and its routes. Null (hide) while either loads or after it
+/// failed.
+final staffResourcesAllowedProvider = Provider.autoDispose<bool?>((ref) {
+  final read = ref.watch(allowsProvider(StaffGates.resourcesRead));
+  final manage = ref.watch(allowsProvider(StaffGates.resourcesManage));
+  if (read == false || manage == false) return false;
+  if (read == null || manage == null) return null;
+  return true;
+});
 
 /// What gates Reports (M6, critic 2 and 45): hidden, never dimmed, failing
 /// closed. Core checks no scopes on /report/** or /loan-charge/**, so hiding

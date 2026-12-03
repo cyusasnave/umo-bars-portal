@@ -323,6 +323,8 @@ class FlowLine extends StatelessWidget {
 /// (18 pt coloured glyph, 15/20 #71717A label, and a 20 pt chevron at the far
 /// right only when it opens something) over a 20/26 500 value that never
 /// wraps (it shrinks to fit rather than abbreviate). Pressed #F4F4F5.
+/// Canvas 8 adds [sub] (14/19 #52525B, 4 pt under the value, wraps:
+/// "12 new", "3 on trial") and [valueStyle] (staff Home's 24/30 600).
 class FigureTile extends StatelessWidget {
   const FigureTile({
     super.key,
@@ -333,6 +335,8 @@ class FigureTile extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.index = 0,
+    this.sub,
+    this.valueStyle,
   });
 
   final IconData icon;
@@ -340,6 +344,8 @@ class FigureTile extends StatelessWidget {
   final String label;
   final String value;
   final VoidCallback? onTap;
+  final String? sub;
+  final TextStyle? valueStyle;
 
   /// "Total sales, RWF 1,284,500. Show breakdown"; defaults to "label, value".
   final String? semanticLabel;
@@ -376,11 +382,13 @@ class FigureTile extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: ChangingText(
               value,
-              style: UmoType.figureValue,
+              style: valueStyle ?? UmoType.figureValue,
               index: index,
               softWrap: false,
             ),
           ),
+          if (sub case final sub?)
+            ChangingText(sub, style: UmoType.hint, index: index),
         ],
       ),
     );
@@ -392,7 +400,7 @@ class FigureTile extends StatelessWidget {
       container: true,
       button: tappable ? true : null,
       enabled: tappable ? true : null,
-      label: semanticLabel ?? '$label, $value',
+      label: semanticLabel ?? [label, value, ?sub].join(', '),
       onTap: onTap,
       excludeSemantics: true,
       child: Pressable(

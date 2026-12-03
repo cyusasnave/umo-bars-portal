@@ -94,6 +94,7 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
   String? applyLabel,
   String? clearedApplyLabel,
   bool showClearAll = true,
+  bool clearAllInFooter = false,
 }) {
   assert(
     (sections == null) != (body == null),
@@ -131,6 +132,7 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
       applyLabel: applyLabel,
       clearedApplyLabel: clearedApplyLabel,
       showClearAll: showClearAll,
+      clearAllInFooter: clearAllInFooter,
     ),
   );
 }
@@ -154,6 +156,7 @@ class _FilterSheet<F> extends StatefulWidget {
     required this.applyLabel,
     required this.clearedApplyLabel,
     required this.showClearAll,
+    required this.clearAllInFooter,
   });
 
   final ScrollController controller;
@@ -174,6 +177,10 @@ class _FilterSheet<F> extends StatefulWidget {
   final String? clearedApplyLabel;
   final bool showClearAll;
 
+  /// Canvas 8's Customers filter: Clear all sits beside the button instead
+  /// of in the header.
+  final bool clearAllInFooter;
+
   @override
   State<_FilterSheet<F>> createState() => _FilterSheetState<F>();
 }
@@ -187,6 +194,19 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
     if (ModalRoute.of(context)?.isCurrent ?? false) {
       Navigator.of(context).pop(result);
     }
+  }
+
+  Widget _withFooterClear(BuildContext context, Widget show) {
+    if (!widget.clearAllInFooter) return show;
+    return _FooterWithClear(
+      clear: UmoButton(
+        label: widget.clearAllLabel ?? context.l10n.clearAll,
+        kind: UmoButtonKind.secondary,
+        expand: umoLargeText(context),
+        onPressed: () => _update(widget.cleared),
+      ),
+      show: show,
+    );
   }
 
   @override
@@ -204,7 +224,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
       children: [
         UmoSheetHeader(
           title: widget.title,
-          action: widget.showClearAll
+          action: widget.showClearAll && !widget.clearAllInFooter
               ? UmoSheetTextAction(
                   label: widget.clearAllLabel ?? context.l10n.clearAll,
                   onPressed: cleared ? null : () => _update(widget.cleared),
@@ -216,7 +236,9 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
           child: UmoSheetBody(
             controller: widget.controller,
             padding: widget.bodyPadding,
-            footer: FilterSheetButton<F>(
+            footer: _withFooterClear(
+              context,
+              FilterSheetButton<F>(
               draft: _draft,
               initial: widget.initial,
               initialCount: widget.initialCount,
@@ -228,6 +250,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
                   ? widget.clearedApplyLabel
                   : widget.applyLabel,
               onApply: () => _close(FilterApplied<F>(_draft)),
+              ),
             ),
             child: widget.body(context, scope),
           ),
@@ -417,6 +440,32 @@ class FilterPickerRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FooterWithClear extends StatelessWidget {
+  const _FooterWithClear({required this.clear, required this.show});
+
+  final Widget clear;
+  final Widget show;
+
+  @override
+  Widget build(BuildContext context) {
+    if (umoLargeText(context)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [show, clear],
+      );
+    }
+    return Row(
+      spacing: 10,
+      children: [
+        clear,
+        Expanded(child: show),
+      ],
     );
   }
 }
