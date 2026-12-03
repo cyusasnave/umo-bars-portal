@@ -402,3 +402,109 @@ abstract final class ReportsGates {
     _ => null,
   };
 }
+
+/// Every scope a portal alias can grant, as gates.
+typedef FullAliasGates = ({
+  Gate read,
+  Gate create,
+  Gate update,
+  Gate delete,
+  Gate export,
+  Gate activity,
+});
+
+/// What gates Finance (critic 32): hidden, never dimmed, failing closed.
+/// Core checks no scopes, so hiding and financeRedirect are the only
+/// protection. Each route is the portal alias the MENU tree uses.
+abstract final class FinanceGates {
+  static const paymentsMadeRoute = '/finance/payments-made';
+  static const paymentsReceivedRoute = '/finance/payments-received';
+  static const moneyTransfersRoute = '/finance/money-transfers';
+  static const accountsRoute = '/finance/financial-accounts';
+
+  /// The six scopes on any finance alias, e.g. a voucher kind's:
+  /// `FinanceGates.on(kind.route).delete`.
+  static FullAliasGates on(String route) => (
+    read: (route: route, scope: Scope.read),
+    create: (route: route, scope: Scope.create),
+    update: (route: route, scope: Scope.update),
+    delete: (route: route, scope: Scope.delete),
+    export: (route: route, scope: Scope.export),
+    activity: (route: route, scope: Scope.viewActivityLogs),
+  );
+
+  /// READ + CREATE on [route]: every button that opens a create form (hub
+  /// quick actions, list +, first-use buttons). Watch it with
+  /// [allowsCreateProvider].
+  static CreateGates newOn(String route) => (
+    read: (route: route, scope: Scope.read),
+    create: (route: route, scope: Scope.create),
+  );
+
+  static const Gate paymentsMade = (
+    route: paymentsMadeRoute,
+    scope: Scope.read,
+  );
+
+  /// The hub's and Home's Payment made, the list's +.
+  static const CreateGates paymentMadeCreate = (
+    read: paymentsMade,
+    create: (route: paymentsMadeRoute, scope: Scope.create),
+  );
+
+  static const Gate paymentsReceived = (
+    route: paymentsReceivedRoute,
+    scope: Scope.read,
+  );
+  static const CreateGates paymentReceivedCreate = (
+    read: paymentsReceived,
+    create: (route: paymentsReceivedRoute, scope: Scope.create),
+  );
+
+  static const Gate moneyTransfers = (
+    route: moneyTransfersRoute,
+    scope: Scope.read,
+  );
+  static const CreateGates moneyTransferCreate = (
+    read: moneyTransfers,
+    create: (route: moneyTransfersRoute, scope: Scope.create),
+  );
+
+  /// Financial accounts: the list, search and filters.
+  static const Gate accounts = (route: accountsRoute, scope: Scope.read);
+
+  /// The list's + and the hub's New account.
+  static const CreateGates accountCreate = (
+    read: accounts,
+    create: (route: accountsRoute, scope: Scope.create),
+  );
+
+  /// The editable sheet and "Update account"; without it, DELETE or
+  /// VIEW_ACTIVITY_LOGS still open the sheet read-only.
+  static const Gate accountUpdate = (route: accountsRoute, scope: Scope.update);
+  static const Gate accountDelete = (route: accountsRoute, scope: Scope.delete);
+
+  /// Export, only while the list has a row.
+  static const Gate accountExport = (route: accountsRoute, scope: Scope.export);
+  static const Gate accountActivity = (
+    route: accountsRoute,
+    scope: Scope.viewActivityLogs,
+  );
+
+  /// "New account" inside a picker (voucher forms, the purchase form's Paid
+  /// from): CREATE on Financial accounts only, as the portal's + buttons
+  /// (no route opens, so READ isn't needed). Both members are CREATE, so
+  /// `allowsCreateProvider(FinanceGates.newAccount)` checks CREATE alone.
+  static const CreateGates newAccount = (
+    read: (route: accountsRoute, scope: Scope.create),
+    create: (route: accountsRoute, scope: Scope.create),
+  );
+
+  /// The hub rows in the portal menu's order.
+  static const hubRoutes = [
+    paymentsMadeRoute,
+    paymentsReceivedRoute,
+    moneyTransfersRoute,
+    accountsRoute,
+  ];
+}

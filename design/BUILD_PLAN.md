@@ -181,9 +181,13 @@ Each milestone is its own branch and PR (`feature/<name>`). Before each one, per
 - **Supplier returns:** with lookup by voucher number and the return window.
 
 **M5 — Finance (Canvas 5)**
-- **Vouchers:** payment, receipt and contra through one list, one detail and one form (`/core/voucher/{type}`).
+- **Hub:** navigation only, with no Balances tab. Payments made, Payments received, Money transfers and Financial accounts, plus four quick actions with + badges.
+- **Vouchers:** payment, receipt and contra through one list, one detail and one form (`/core/voucher/{type}`). No journal vouchers.
+  - The lists open on All, as the portal does; the other period presets stay.
+  - Receipts the server created for another record (credit sales, supplier-return refunds) keep Edit and Delete; Delete adds a warning line.
+- **Slips:** the server's A4 PDF, shown with Share and Print. It stays English.
 - **Balance preview:** pickers show balances from `/core/ledger/accounts`, plus "before → after".
-- **Accounts:** financial accounts (`/core/ledger`, ledger groups).
+- **Accounts:** financial accounts at `/finance/financial-accounts` (`/core/ledger`, ledger groups), with the portal's group and created-date filters.
 - **Attachments:** `POST /storage/upload`.
 
 **M6 — Reports (Canvas 6)**

@@ -25,6 +25,12 @@ import 'package:umo_bars_portal/features/auth/presentation/unlock/unlock_screen.
 import 'package:umo_bars_portal/features/auth/presentation/welcome/welcome_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/widgets/auth_tokens.dart';
 import 'package:umo_bars_portal/features/clients/presentation/clients_screen.dart';
+import 'package:umo_bars_portal/features/finance/accounts/presentation/accounts_screen.dart';
+import 'package:umo_bars_portal/features/finance/hub/finance_hub_screen.dart';
+import 'package:umo_bars_portal/features/finance/shared/domain/voucher_kind.dart';
+import 'package:umo_bars_portal/features/finance/voucher_form/presentation/voucher_form_screen.dart';
+import 'package:umo_bars_portal/features/finance/vouchers/presentation/voucher_detail_screen.dart';
+import 'package:umo_bars_portal/features/finance/vouchers/presentation/voucher_list_screen.dart';
 import 'package:umo_bars_portal/features/home/presentation/home_screen.dart';
 import 'package:umo_bars_portal/features/inventory/hub/inventory_hub_screen.dart';
 import 'package:umo_bars_portal/features/inventory/movements/presentation/movement_list_screen.dart';
@@ -211,9 +217,43 @@ abstract final class Routes {
 
   static String _segment(String id) => Uri.encodeComponent(id);
 
-  /// Payment made, a full-screen form (over the tab bar): push it.
-  /// Placeholder until M5.
+  // ---- Finance (M5) ----
+  // Drill-downs keep the tab bar with Finance selected. Voucher forms slide
+  // up over the tab bar on the root navigator: `context.push` them, so
+  // Cancel and Save slide back down to whatever opened them. Each route
+  // needs its scopes (financeRedirect).
+
+  /// Payments made, Payments received or Money transfers.
+  static String vouchers(VoucherKind kind) => kind.route;
+
+  /// New voucher of [kind], full screen (the hub, the list's +, Home).
+  static String voucherNew(VoucherKind kind) => '${kind.route}/new';
+
+  /// Payment made, full screen: [voucherNew] of payments (Home, the hub).
   static const paymentMadeNew = '/finance/payments-made/new';
+
+  /// A voucher's details, pushed with the list row (a Voucher) as `extra`.
+  static String voucher(VoucherKind kind, String id) =>
+      '${kind.route}/${_segment(id)}';
+
+  /// Edit voucher, full screen, pushed with the details' Voucher as `extra`.
+  static String voucherEdit(VoucherKind kind, String id) =>
+      '${voucher(kind, id)}/edit';
+
+  /// The voucher's activity, pushed with its number as `extra` (a String).
+  static String voucherActivity(VoucherKind kind, String id) =>
+      '${voucher(kind, id)}/activity';
+
+  /// Financial accounts.
+  static const accounts = '/finance/financial-accounts';
+
+  /// Financial accounts opening its New account sheet once (the hub's New
+  /// account).
+  static const accountsNew = '$accounts?new=1';
+
+  /// An account's activity, pushed with its name as `extra` (a String).
+  static String accountActivity(String id) =>
+      '$accounts/${_segment(id)}/activity';
 
   // ---- Reports (M6) ----
   // Every route is its portal alias. Drill-downs keep the tab bar with
@@ -418,6 +458,53 @@ final inventoryAccessProvider = Provider<InventoryAccess>((ref) {
   });
 });
 
+/// The finance gates the router checks; [FinanceAccess.allows] is false for
+/// every other gate.
+final _financeRouteGates = <Gate>{
+  for (final kind in VoucherKind.values) ...[
+    kind.gates.read,
+    kind.gates.create,
+    kind.gates.update,
+    kind.gates.activity,
+  ],
+  FinanceGates.accounts,
+  FinanceGates.accountCreate.create,
+  FinanceGates.accountActivity,
+};
+
+/// The finance scopes granted right now, as the router reads them.
+@immutable
+class FinanceAccess {
+  const FinanceAccess(this.granted);
+
+  static const none = FinanceAccess({});
+
+  final Set<Gate> granted;
+
+  bool allows(Gate gate) => granted.contains(gate);
+
+  @override
+  bool operator ==(Object other) =>
+      other is FinanceAccess && setEquals(other.granted, granted);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(granted);
+}
+
+/// What the Finance routes may open (critic 32). Fails closed: nothing
+/// until known; a gate keeps its last answer while the scopes reload after
+/// a business switch. Watched only in a business session.
+final financeAccessProvider = Provider<FinanceAccess>((ref) {
+  final ready = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.ready),
+  );
+  if (!ready) return FinanceAccess.none;
+  return FinanceAccess({
+    for (final gate in _financeRouteGates)
+      if (ref.watch(allowsProvider(gate)) == true) gate,
+  });
+});
+
 /// Five branches always (indexes stay stable); without Admin its bar item is
 /// hidden and /admin redirects to Home.
 List<UmoTab> _businessTabs(BuildContext context, {required bool admin}) {
@@ -544,17 +631,6 @@ List<RouteBase> _overProductForm(GlobalKey<NavigatorState> root) => [
 ];
 
 String? _title(Object? extra) => extra is String ? extra : null;
-
-/// A placeholder pushed onto the root navigator, over the tab bar.
-GoRoute _fullScreenPlaceholder(
-  GlobalKey<NavigatorState> root,
-  String path,
-  String Function(AppLocalizations) title,
-) => _pushed(
-  path,
-  (context, _) => PlaceholderPushed(title: title(context.l10n)),
-  parentNavigatorKey: root,
-);
 
 /// Auth screens replace each other with a cross-fade (the splash hand-off is
 /// a fade on the same blue). They keep Canvas 1's slate palette: the shared
@@ -768,6 +844,50 @@ String? reportsRedirect(String location, ReportsAccess access) {
   return null;
 }
 
+/// Where a Finance route without its scope goes, or null to stay
+/// (critic 32). Applied after [inventoryRedirect] in a business session:
+/// - a route without READ on its alias → [Routes.finance];
+/// - a voucher's new form without CREATE → its list;
+/// - its edit form without UPDATE, its activity without VIEW_ACTIVITY_LOGS
+///   → the voucher's details;
+/// - an account's activity without VIEW_ACTIVITY_LOGS → Financial accounts;
+/// - Financial accounts' `?new=1` without CREATE → the list without it.
+String? financeRedirect(Uri uri, FinanceAccess access) {
+  final location = uri.path;
+  final segments = uri.pathSegments;
+  // finance/<list>/<id or new>/<action>
+  String? at(int i) => segments.length > i ? segments[i] : null;
+  final id = at(2);
+
+  if (_isUnder(location, Routes.accounts)) {
+    if (!access.allows(FinanceGates.accounts)) return Routes.finance;
+    if (at(3) == 'activity' && !access.allows(FinanceGates.accountActivity)) {
+      return Routes.accounts;
+    }
+    if (id == null &&
+        uri.queryParameters['new'] == '1' &&
+        !access.allows(FinanceGates.accountCreate.create)) {
+      return Routes.accounts;
+    }
+    return null;
+  }
+
+  for (final kind in VoucherKind.values) {
+    if (!_isUnder(location, kind.route)) continue;
+    final gates = kind.gates;
+    if (!access.allows(gates.read)) return Routes.finance;
+    if (id == null) return null;
+    if (id == 'new') return access.allows(gates.create) ? null : kind.route;
+    final allowed = switch (at(3)) {
+      'edit' => access.allows(gates.update),
+      'activity' => access.allows(gates.activity),
+      _ => true,
+    };
+    return allowed ? null : Routes.voucher(kind, id);
+  }
+  return null;
+}
+
 bool _isUnder(String location, String root) =>
     location == root || location.startsWith('$root/');
 
@@ -783,6 +903,7 @@ GoRouter appRouter(Ref ref) {
   ref.listen(ordersAccessProvider, (_, _) => refresh.notify());
   ref.listen(inventoryAccessProvider, (_, _) => refresh.notify());
   ref.listen(reportsAccessProvider, (_, _) => refresh.notify());
+  ref.listen(financeAccessProvider, (_, _) => refresh.notify());
 
   final root = GlobalKey<NavigatorState>(debugLabel: 'root');
   final business = List.generate(5, (_) => TabStackObserver());
@@ -816,7 +937,8 @@ GoRouter appRouter(Ref ref) {
           reportsRedirect(
             state.matchedLocation,
             ref.read(reportsAccessProvider),
-          );
+          ) ??
+          financeRedirect(state.uri, ref.read(financeAccessProvider));
     },
     routes: [
       _authRoute(Routes.splash, (_) => const SplashScreen()),
@@ -1002,13 +1124,64 @@ GoRouter appRouter(Ref ref) {
           ),
           _branch(
             Routes.finance,
-            (c) => PlaceholderTabRoot(title: c.l10n.tabFinance),
+            (c) => const FinanceHubScreen(),
             business[2],
             routes: [
-              _fullScreenPlaceholder(
-                root,
-                'payments-made/new',
-                (l10n) => l10n.titlePaymentMade,
+              for (final kind in VoucherKind.values)
+                _pushed(
+                  kind.segment,
+                  (_, _) => VoucherListScreen(kind: kind),
+                  routes: [
+                    // Static 'new' before ':id' so it wins.
+                    _fullScreen(
+                      root,
+                      'new',
+                      (_, _) => VoucherFormScreen(kind: kind),
+                    ),
+                    _pushed(
+                      ':id',
+                      (_, state) => VoucherDetailScreen(
+                        kind: kind,
+                        id: state.pathParameters['id']!,
+                        seed: state.extra,
+                      ),
+                      routes: [
+                        _fullScreen(
+                          root,
+                          'edit',
+                          (_, state) => VoucherFormScreen(
+                            kind: kind,
+                            voucherId: state.pathParameters['id']!,
+                            seed: state.extra,
+                          ),
+                        ),
+                        _pushed(
+                          'activity',
+                          (_, state) => RecordActivityScreen(
+                            table: 'voucher',
+                            id: state.pathParameters['id']!,
+                            title: _title(state.extra),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              _pushed(
+                'financial-accounts',
+                (_, state) => AccountsScreen(
+                  openNew: state.uri.queryParameters['new'] == '1',
+                ),
+                routes: [
+                  _pushed(
+                    ':id/activity',
+                    (_, state) => RecordActivityScreen(
+                      table: 'ledger',
+                      id: state.pathParameters['id']!,
+                      title: _title(state.extra),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
 import 'package:umo_bars_portal/core/theme/type.dart';
@@ -202,6 +203,10 @@ class MoneyHero extends StatelessWidget {
 /// resizes smoothly when chips or the alert come and go. One node for screen
 /// readers: "Total, RWF 9,500, Credit, Partially paid, RWF 5,500 still to
 /// pay".
+///
+/// [footer] sits under the hero, before the chips (Canvas 5 transfer
+/// details: a [FlowLine]); screen readers hear [footerLabel], or a
+/// [FlowLine]'s own "From {from} to {to}".
 class TotalCard extends StatelessWidget {
   const TotalCard({
     super.key,
@@ -210,6 +215,8 @@ class TotalCard extends StatelessWidget {
     this.currency = 'RWF',
     this.chips = const [],
     this.alert,
+    this.footer,
+    this.footerLabel,
   });
 
   final String label;
@@ -217,15 +224,22 @@ class TotalCard extends StatelessWidget {
   final String currency;
   final List<StatusChip> chips;
   final String? alert;
+  final Widget? footer;
+  final String? footerLabel;
 
   @override
   Widget build(BuildContext context) {
     final alert = this.alert;
+    final footer = this.footer;
+    final footerLabel =
+        this.footerLabel ??
+        (footer is FlowLine ? footer.spokenLabel(context) : null);
     return Semantics(
       container: true,
       label: [
         label,
         formatMoney(amount, currency: currency),
+        ?footerLabel,
         for (final chip in chips) chip.label,
         ?alert,
       ].join(', '),
@@ -244,6 +258,7 @@ class TotalCard extends StatelessWidget {
             children: [
               Text(label, style: UmoType.meta),
               MoneyHero(amount: amount, currency: currency),
+              ?footer,
               if (chips.isNotEmpty)
                 Wrap(spacing: 6, runSpacing: 6, children: chips),
               if (alert != null)
@@ -258,6 +273,47 @@ class TotalCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "{from} → {to}" (Canvas 5 transfer details): 17/22 500 names with an
+/// arrow_forward 20 #71717A 8 pt either side; it wraps like a sentence,
+/// names whole. Screen readers hear "From {from} to {to}".
+class FlowLine extends StatelessWidget {
+  const FlowLine({super.key, required this.from, required this.to});
+
+  final String from;
+  final String to;
+
+  String spokenLabel(BuildContext context) =>
+      context.l10n.finTransferLineA11y(from, to);
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: spokenLabel(context),
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: from),
+            const WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Icon(
+                  Symbols.arrow_forward_rounded,
+                  size: 20,
+                  color: UmoColors.textTertiary,
+                ),
+              ),
+            ),
+            TextSpan(text: to),
+          ],
+        ),
+        style: UmoType.bodyStrong,
       ),
     );
   }

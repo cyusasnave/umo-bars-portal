@@ -7,7 +7,6 @@ import 'package:umo_bars_portal/core/api/api_run.dart';
 import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
 import 'package:umo_bars_portal/core/exception/offline.dart';
 import 'package:umo_bars_portal/core/permissions/gates.dart';
-import 'package:umo_bars_portal/core/permissions/menu_resource.dart';
 import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
@@ -32,10 +31,9 @@ abstract final class HomeGates {
   /// Open tabs (and its count).
   static const HomeGate orders = OrdersGates.orders;
 
-  static const HomeGate paymentMade = (
-    route: '/finance/payments-made',
-    scope: Scope.create,
-  );
+  /// Payment made (READ + CREATE, so the router never bounces it). Watch it
+  /// with [allowsCreateProvider].
+  static const CreateGates paymentMade = FinanceGates.paymentMadeCreate;
 
   /// Client loans, and "All client loans" in the Credits sheet.
   static const HomeGate clientLoans = ReportsGates.clientLoans;
@@ -46,7 +44,7 @@ abstract final class HomeGates {
 
   static const all = <HomeGate>[
     orders,
-    paymentMade,
+    FinanceGates.paymentsMade,
     clientLoans,
     InventoryGates.purchases,
     InventoryGates.purchaseCreate,

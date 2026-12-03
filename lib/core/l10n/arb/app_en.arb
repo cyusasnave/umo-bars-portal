@@ -5229,5 +5229,781 @@
         "example": "Assets"
       }
     }
+  },
+  "finPaymentsMade": "Payments made",
+  "@finPaymentsMade": {
+    "description": "Hub row, list title, export file title."
+  },
+  "finPaymentsReceived": "Payments received",
+  "finMoneyTransfers": "Money transfers",
+  "finFinancialAccounts": "Financial accounts",
+  "finQuickPaymentReceivedFirst": "Payment",
+  "@finQuickPaymentReceivedFirst": {
+    "description": "Hub quick action, first line."
+  },
+  "finQuickPaymentReceivedSecond": "received",
+  "@finQuickPaymentReceivedSecond": {
+    "description": "Hub quick action, second line (blue)."
+  },
+  "finQuickMoneyTransferFirst": "Money",
+  "finQuickMoneyTransferSecond": "transfer",
+  "finQuickNewAccountFirst": "New",
+  "finQuickNewAccountSecond": "account",
+  "finNewPaymentMadeA11y": "New payment made",
+  "@finNewPaymentMadeA11y": {
+    "description": "Hub quick action and list + label."
+  },
+  "finNewPaymentReceivedA11y": "New payment received",
+  "finNewMoneyTransferA11y": "New money transfer",
+  "finNewAccountA11y": "New financial account",
+  "finNoAccessTitle": "No finance access",
+  "finNoAccessBody": "Ask the business owner to give your role access to payments or accounts.",
+  "finSearchPayments": "Search payments",
+  "finSearchTransfers": "Search transfers",
+  "finExportPaymentsMade": "Export payments made",
+  "@finExportPaymentsMade": {
+    "description": "Export button label and export sheet title."
+  },
+  "finExportPaymentsReceived": "Export payments received",
+  "finExportMoneyTransfers": "Export money transfers",
+  "finPeriodA11y": "Period, {period}. Change",
+  "@finPeriodA11y": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "finPaymentsCount": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "@finPaymentsCount": {
+    "description": "Count line under the list; export subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finTransfersCount": "{count, plural, =1{1 transfer} other{{count} transfers}}",
+  "@finTransfersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finParticularsMore": "{names} +{count} more",
+  "@finParticularsMore": {
+    "description": "Row line 3 for payments made with more than two particulars.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finVoucherRowA11y": "{title}, {no}, {date}, {amount}",
+  "@finVoucherRowA11y": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "no": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finEmptyPaymentsMade": "No payments made yet",
+  "finEmptyPaymentsReceived": "No payments received yet",
+  "finEmptyMoneyTransfers": "No money transfers yet",
+  "finEmptyBody": "They show here once you add one.",
+  "finAddPayment": "Add payment",
+  "@finAddPayment": {
+    "description": "First-use button; Save without a figure."
+  },
+  "finAddTransfer": "Add transfer",
+  "finNoResultsBody": "Try another word, or a longer period.",
+  "finNothingInPeriod": "Nothing in this period",
+  "finNothingInPeriodBody": "Try a longer period or fewer filters.",
+  "finShowAll": "Show all",
+  "finFilterPaymentsMade": "Filter payments made",
+  "finFilterPaymentsReceived": "Filter payments received",
+  "finFilterMoneyTransfers": "Filter money transfers",
+  "finAnyLedger": "Any ledger",
+  "finFilterPickA11y": "{title}, {value}",
+  "@finFilterPickA11y": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "finFilterPickAnyA11y": "{title}, any",
+  "@finFilterPickAnyA11y": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "finShowPayments": "{count, plural, =1{Show 1 payment} other{Show {count} payments}}",
+  "@finShowPayments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finShowTransfers": "{count, plural, =1{Show 1 transfer} other{Show {count} transfers}}",
+  "@finShowTransfers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finShowPaymentsNoCount": "Show payments",
+  "@finShowPaymentsNoCount": {
+    "description": "Filter button when the count is unknown."
+  },
+  "finShowTransfersNoCount": "Show transfers",
+  "finNothingMatches": "Nothing matches",
+  "finBackToFilters": "Back to filters",
+  "finSearchLedgers": "Search ledgers",
+  "finExportFiltered": "filtered",
+  "@finExportFiltered": {
+    "description": "Export subtitle part."
+  },
+  "finExportSearch": "“{query}”",
+  "@finExportSearch": {
+    "description": "Export subtitle part.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "finExportColPaymentFor": "Payment For",
+  "finExportColPaymentFrom": "Payment From",
+  "finExportColFromAccount": "From Account",
+  "finExportColToAccount": "To Account",
+  "finExportColAmount": "Amount",
+  "finExportColCode": "Code",
+  "finExportColName": "Name",
+  "finExportColGroup": "Group",
+  "finPaymentFor": "Payment for",
+  "@finPaymentFor": {
+    "description": "Payment made ledger label (form, details, filter)."
+  },
+  "finPaymentFrom": "Payment from",
+  "finPaymentMode": "Payment mode",
+  "finFromAccount": "From account",
+  "finToAccount": "To account",
+  "finAmount": "Amount",
+  "finDate": "Date",
+  "finDescription": "Description",
+  "finDetails": "Details",
+  "finPartyName": "Party name",
+  "finAttachments": "Attachments",
+  "finCreditSalePayment": "Credit sale payment",
+  "finAmountValueA11y": "Amount, {amount}",
+  "@finAmountValueA11y": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finTransferLineA11y": "From {from} to {to}",
+  "@finTransferLineA11y": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "finParticularsCount": "Particulars ({count})",
+  "@finParticularsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finSlip": "Slip",
+  "finDeletePayment": "Delete payment",
+  "finDeleteTransfer": "Delete transfer",
+  "finSlipPaymentReceipt": "Payment receipt",
+  "@finSlipPaymentReceipt": {
+    "description": "Server slip name, stays English."
+  },
+  "finSlipReceipt": "Receipt",
+  "@finSlipReceipt": {
+    "description": "Server slip name, stays English."
+  },
+  "finSlipTransfer": "Internal transfer slip",
+  "@finSlipTransfer": {
+    "description": "Server slip name, stays English."
+  },
+  "finSlipA11y": "{slip} {no}, {amount}",
+  "@finSlipA11y": {
+    "placeholders": {
+      "slip": {
+        "type": "String"
+      },
+      "no": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finSlipNotReady": "This slip isn’t ready yet.",
+  "finSlipLoadFailed": "Couldn’t load the slip.",
+  "finDeleteMadeLine": "{amount} goes back into {account}.",
+  "@finDeleteMadeLine": {
+    "description": "Delete passcode consequence line, payment made.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finDeleteReceivedLine": "{amount} comes back out of {account}.",
+  "@finDeleteReceivedLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finDeleteTransferLine": "{amount} moves back from {to} to {from}.",
+  "@finDeleteTransferLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "finDeleteCreditSaleLine": "{party}’s unpaid amount on {sale} won’t change.",
+  "@finDeleteCreditSaleLine": {
+    "description": "Owner 2/12: the one warning line on a credit-sale payment delete.",
+    "placeholders": {
+      "party": {
+        "type": "String"
+      },
+      "sale": {
+        "type": "String"
+      }
+    }
+  },
+  "finDeleteCreditSaleNoSaleLine": "{party}’s unpaid amount won’t change.",
+  "@finDeleteCreditSaleNoSaleLine": {
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
+  },
+  "finEnterPasscode": "Enter your passcode.",
+  "@finEnterPasscode": {
+    "description": "Ends the delete passcode subtitle."
+  },
+  "finDeletedTransactionToast": "Transaction deleted successfully.",
+  "finDeletedTransferToast": "Money transfer deleted successfully.",
+  "finAlreadyDeleted": "Already deleted.",
+  "finPaymentNotFound": "This payment is no longer available.",
+  "finTransferNotFound": "This transfer is no longer available.",
+  "finPaymentLoadingA11y": "Loading the payment",
+  "finTransferLoadingA11y": "Loading the transfer",
+  "finNewPaymentMade": "New payment made",
+  "finEditPaymentMade": "Edit payment made",
+  "finNewPaymentReceived": "New payment received",
+  "finEditPaymentReceived": "Edit payment received",
+  "finNewTransfer": "New transfer",
+  "finEditTransfer": "Edit transfer",
+  "finAmountInA11y": "Amount in {currency}",
+  "@finAmountInA11y": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finSelectPaymentFor": "Select payment for",
+  "finSelectPaymentFrom": "Select payment from",
+  "finBalance": "Balance {money}",
+  "@finBalance": {
+    "description": "Balance line under a money account picker.",
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "finPickerFieldA11y": "{label}, {value}",
+  "@finPickerFieldA11y": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "finPickerNoneSelected": "none selected",
+  "finPickerBalanceA11y": "balance {money}",
+  "@finPickerBalanceA11y": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "finPickerAfterA11y": "after this {money}",
+  "@finPickerAfterA11y": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "finCodeLine": "Code {code}",
+  "@finCodeLine": {
+    "description": "Ledger picker row subtitle.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "finParticulars": "Particulars",
+  "finParticularName": "Name",
+  "finParticularNamePlaceholder": "e.g. Ice",
+  "finParticularDescription": "Description · optional",
+  "finAddDetails": "Add details",
+  "finAddParticular": "Add particular",
+  "finTotalAmount": "Total amount",
+  "finParticularNameA11y": "Particular {index} name",
+  "@finParticularNameA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "finParticularAmountA11y": "Particular {index} amount in {currency}",
+  "@finParticularAmountA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finParticularDescriptionA11y": "Particular {index} description",
+  "@finParticularDescriptionA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "finRemoveNamedA11y": "Remove {name}",
+  "@finRemoveNamedA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finRemoveParticularA11y": "Remove particular {index}",
+  "@finRemoveParticularA11y": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "finCtaAddPayment": "Add payment · {amount}",
+  "@finCtaAddPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finCtaUpdatePayment": "Update payment · {amount}",
+  "@finCtaUpdatePayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finCtaAddTransfer": "Add transfer · {amount}",
+  "@finCtaAddTransfer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finCtaUpdateTransfer": "Update transfer · {amount}",
+  "@finCtaUpdateTransfer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finUpdatePayment": "Update payment",
+  "finUpdateTransfer": "Update transfer",
+  "finToastPaymentAddedFrom": "Payment added · {amount} from {account}",
+  "@finToastPaymentAddedFrom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finToastPaymentAddedInto": "Payment added · {amount} into {account}",
+  "@finToastPaymentAddedInto": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finToastTransferAdded": "Transfer added · {amount} to {account}",
+  "@finToastTransferAdded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finToastPaymentUpdatedFrom": "Payment updated · {amount} from {account}",
+  "@finToastPaymentUpdatedFrom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finToastPaymentUpdatedInto": "Payment updated · {amount} into {account}",
+  "@finToastPaymentUpdatedInto": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finToastTransferUpdated": "Transfer updated · {amount} to {account}",
+  "@finToastTransferUpdated": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "finAmountRequired": "Amount is required.",
+  "finAmountAboveZero": "Enter an amount above 0.",
+  "finPaymentForRequired": "Payment for is required.",
+  "finPaymentFromRequired": "Payment from is required.",
+  "finPaymentModeRequired": "Payment mode is required.",
+  "finFromAccountRequired": "From account is required.",
+  "finToAccountRequired": "To account is required.",
+  "finNameRequired": "Name is required.",
+  "finFromToSame": "From and To must be different accounts.",
+  "finInsufficientBalance": "Insufficient balance for {name} account. Available: {available}, Requested: {requested}.",
+  "@finInsufficientBalance": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "finCreateTimeout": "Check {list} before trying again.",
+  "@finCreateTimeout": {
+    "description": "After a create timed out; list = the list title.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "finLookupsFailed": "Couldn’t load the accounts.",
+  "finNoAccountsYet": "No accounts yet",
+  "finAccountName": "Name",
+  "finAccountNamePlaceholder": "Enter account name",
+  "finGroup": "Group",
+  "finGroupRequired": "Group is required.",
+  "finLedgerGroupsLink": "Ledger groups",
+  "finLedgerGroupsGuide": "Accounting ledger groups",
+  "@finLedgerGroupsGuide": {
+    "description": "Guide link and its PDF sheet title."
+  },
+  "finAddAccount": "Add account",
+  "finAccountNameTaken": "{name} already exists. Use another name.",
+  "@finAccountNameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finAccountCreatedToast": "Financial account created successfully.",
+  "finAccountUpdatedToast": "Financial account updated successfully.",
+  "finAccountDeletedToast": "Financial account deleted successfully.",
+  "finEditAccount": "Edit account",
+  "finAccountGroupPlaceholder": "Select account group",
+  "finGroupFieldA11y": "Group, {value}",
+  "@finGroupFieldA11y": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "finUpdateAccount": "Update account",
+  "finDeleteAccount": "Delete account",
+  "finBackToAccountForm": "Back to the account form",
+  "finConfirmPasscode": "Enter your 4-digit passcode to confirm.",
+  "finExportFinancialAccounts": "Export financial accounts",
+  "finSearchNameOrCode": "Search name or code",
+  "finAccountRowMeta": "{group} · Code {code}",
+  "@finAccountRowMeta": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "finAccountRowA11y": "{name}, {group}, code {code}. Edit",
+  "@finAccountRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "finAccountRowPlainA11y": "{name}, {group}, code {code}",
+  "@finAccountRowPlainA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "finAccountsCount": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@finAccountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finAccountsNoMatch": "No accounts match",
+  "finClearSearchAndFilter": "Clear search and filter",
+  "finAccountsEmptyTitle": "No financial accounts yet",
+  "finAccountsEmptyBody": "Accounts you add show here.",
+  "finFilterByGroup": "Filter by group",
+  "finSearchGroups": "Search groups",
+  "finAnyGroup": "Any group",
+  "finGroupTypeExpenses": "Expenses",
+  "@finGroupTypeExpenses": {
+    "description": "Group section header (drawn in capitals)."
+  },
+  "finGroupTypeIncome": "Income",
+  "finGroupTypeEquity": "Equity",
+  "finGroupTypeLiabilities": "Liabilities",
+  "finGroupTypeAssets": "Assets",
+  "finShowAccounts": "{count, plural, =1{Show 1 account} other{Show {count} accounts}}",
+  "@finShowAccounts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finShowAccountsNoCount": "Show accounts",
+  "finNoAccountsInGroup": "No accounts in this group",
+  "finNoGroupsMatch": "No groups match “{query}”",
+  "@finNoGroupsMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "finDateCreated": "Date created",
+  "@finDateCreated": {
+    "description": "Owner 2/12: the accounts filter date range section."
+  },
+  "finDateCreatedA11y": "Date created, {span}",
+  "@finDateCreatedA11y": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "finFilterAccounts": "Filter accounts",
+  "@finFilterAccounts": {
+    "description": "Financial accounts filter sheet title (group and created date)."
+  },
+  "finCreatedChip": "Created {span}",
+  "@finCreatedChip": {
+    "description": "Applied filter chip for the created-date range on Financial accounts.",
+    "placeholders": {
+      "span": {
+        "type": "String",
+        "example": "1/11 – 28/11"
+      }
+    }
+  },
+  "finAccountsOfflineBody": "Financial accounts need a connection. Nothing is kept on this phone.",
+  "@finAccountsOfflineBody": {
+    "description": "Financial accounts offline card body."
+  },
+  "finAccountDeleteOffline": "No internet connection. The account isn’t deleted.",
+  "@finAccountDeleteOffline": {
+    "description": "Passcode sheet line when the account delete had no connection."
+  },
+  "finPaymentsOfflineBody": "Payments need a connection. Nothing is kept on this phone.",
+  "@finPaymentsOfflineBody": {
+    "description": "Voucher list offline card body, payments made and received."
+  },
+  "finTransfersOfflineBody": "Money transfers need a connection. Nothing is kept on this phone.",
+  "@finTransfersOfflineBody": {
+    "description": "Voucher list offline card body, money transfers."
+  },
+  "finPaymentsErrorTitle": "Couldn’t load payments",
+  "@finPaymentsErrorTitle": {
+    "description": "Voucher list error card title, payments made and received."
+  },
+  "finTransfersErrorTitle": "Couldn’t load transfers",
+  "@finTransfersErrorTitle": {
+    "description": "Voucher list error card title, money transfers."
+  },
+  "finFilterChipFrom": "From {name}",
+  "@finFilterChipFrom": {
+    "description": "Applied filter chip on Money transfers: the From account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finFilterChipTo": "To {name}",
+  "@finFilterChipTo": {
+    "description": "Applied filter chip on Money transfers: the To account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finPaymentDetailOfflineBody": "Payments need a connection. Nothing is kept on this phone.",
+  "@finPaymentDetailOfflineBody": {
+    "description": "Voucher details offline card body, payments made and received."
+  },
+  "finTransferDetailOfflineBody": "Money transfers need a connection. Nothing is kept on this phone.",
+  "@finTransferDetailOfflineBody": {
+    "description": "Voucher details offline card body, money transfers."
+  },
+  "finPaymentStaleBody": "This payment may be out of date.",
+  "@finPaymentStaleBody": {
+    "description": "Inline notice body when re-reading a payment failed."
+  },
+  "finTransferStaleBody": "This transfer may be out of date.",
+  "@finTransferStaleBody": {
+    "description": "Inline notice body when re-reading a transfer failed."
+  },
+  "finPaymentDeleteOffline": "No internet connection. The payment isn’t deleted.",
+  "@finPaymentDeleteOffline": {
+    "description": "Passcode sheet line when the payment delete had no connection."
+  },
+  "finTransferDeleteOffline": "No internet connection. The transfer isn’t deleted.",
+  "@finTransferDeleteOffline": {
+    "description": "Passcode sheet line when the transfer delete had no connection."
+  },
+  "finCantUpdateTitle": "Can’t update {no}",
+  "@finCantUpdateTitle": {
+    "description": "Voucher form: error sheet title when the server refuses an edit (409, e.g. a voucher behind an active loan charge). The body is the server's message.",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
   }
 }

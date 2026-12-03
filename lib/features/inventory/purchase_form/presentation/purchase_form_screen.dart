@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/router/app_router.dart';
+import 'package:umo_bars_portal/core/router/opener.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 import 'package:umo_bars_portal/core/theme/haptics.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
@@ -105,7 +105,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _opener ??= _openerLocation(context) ?? '';
+    _opener ??= openerLocation(context) ?? '';
   }
 
   @override
@@ -208,8 +208,15 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
     if (picked != null && mounted) _form.setSupplier(picked);
   }
 
-  Future<void> _pickAccount(PurchaseFormState s) async {
-    final picked = await showAccountPicker(context, selected: s.account);
+  Future<void> _pickAccount(
+    PurchaseFormState s, {
+    required bool canCreate,
+  }) async {
+    final picked = await showAccountPicker(
+      context,
+      selected: s.account,
+      canCreate: canCreate,
+    );
     if (picked != null && mounted) _form.setAccount(picked);
   }
 
@@ -407,6 +414,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
     final currency = ref.watch(currencyCodeProvider);
     final canCreateSupplier =
         ref.watch(allowsProvider(InventoryGates.supplierCreate)) == true;
+    final canCreateAccount =
+        ref.watch(allowsCreateProvider(FinanceGates.newAccount)) == true;
     final messages = _errors.tried ? _messages(s) : const <Object, String>{};
     final f = UmoDateFormat(l10n, currentYear: today.year);
     final saving = s.saving;
@@ -476,7 +485,9 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
             hasError:
                 messages.containsKey(PurchaseFormField.account) ||
                 s.accountRefusal != null,
-            onTap: saving ? null : () => _pickAccount(s),
+            onTap: saving
+                ? null
+                : () => _pickAccount(s, canCreate: canCreateAccount),
           ),
         ),
         ?_errors.shown(
@@ -605,28 +616,3 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
     );
   }
 }
-
-/// Where the form was pushed from ("/inventory/purchases" for Purchases'
-/// +), for the back chevron's label; null when it can't be told.
-String? _openerLocation(BuildContext context) {
-  try {
-    final matches = GoRouter.of(context)
-        .routerDelegate
-        .currentConfiguration
-        .matches;
-    if (matches.length < 2 || matches.last is! ImperativeRouteMatch) {
-      return null;
-    }
-    return _leafLocation(matches[matches.length - 2]);
-  } catch (_) {
-    return null;
-  }
-}
-
-String _leafLocation(RouteMatchBase match) => switch (match) {
-  ImperativeRouteMatch() => match.matchedLocation,
-  ShellRouteMatch(:final matches) when matches.isNotEmpty => _leafLocation(
-    matches.last,
-  ),
-  _ => match.matchedLocation,
-};

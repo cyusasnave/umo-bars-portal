@@ -67,6 +67,11 @@ class FilterSheetScope<F> {
 /// [showClearAll] false drops the header's "Clear all" (single-choice
 /// sheets, where "Any …" clears).
 ///
+/// For a sheet that isn't a list of sections (Canvas 5 "Filter by group"):
+/// [top] sits pinned under the header (an in-sheet search), and [body]
+/// replaces [sections] inside the scrolling body, padded by [bodyPadding].
+/// Pass exactly one of [sections] and [body].
+///
 /// Resolves to [FilterApplied] with the draft, [FilterHandOff] when a
 /// section handed off, or null when closed.
 Future<FilterSheetResult<F>?> showFilterSheet<F>(
@@ -75,11 +80,11 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
   required F initial,
   required F cleared,
   bool Function(F draft)? isCleared,
-  required List<Widget> Function(
-    BuildContext context,
-    FilterSheetScope<F> scope,
-  )
+  List<Widget> Function(BuildContext context, FilterSheetScope<F> scope)?
   sections,
+  Widget Function(BuildContext context, FilterSheetScope<F> scope)? body,
+  Widget Function(BuildContext context, FilterSheetScope<F> scope)? top,
+  EdgeInsets bodyPadding = UmoSheetBody.defaultPadding,
   Future<int> Function(F draft, CancelToken cancelToken)? count,
   String Function(int count)? showLabel,
   String? noMatchLabel,
@@ -90,6 +95,10 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
   String? clearedApplyLabel,
   bool showClearAll = true,
 }) {
+  assert(
+    (sections == null) != (body == null),
+    'Pass exactly one of sections or body.',
+  );
   assert(
     count == null ||
         (showLabel != null && noMatchLabel != null && fallbackLabel != null),
@@ -104,7 +113,15 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
       initial: initial,
       cleared: cleared,
       isCleared: isCleared ?? (draft) => draft == cleared,
-      sections: sections,
+      body:
+          body ??
+          (context, scope) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 22,
+            children: sections!(context, scope),
+          ),
+      top: top,
+      bodyPadding: bodyPadding,
       count: count,
       showLabel: showLabel,
       noMatchLabel: noMatchLabel,
@@ -125,7 +142,9 @@ class _FilterSheet<F> extends StatefulWidget {
     required this.initial,
     required this.cleared,
     required this.isCleared,
-    required this.sections,
+    required this.body,
+    required this.top,
+    required this.bodyPadding,
     required this.count,
     required this.showLabel,
     required this.noMatchLabel,
@@ -142,8 +161,9 @@ class _FilterSheet<F> extends StatefulWidget {
   final F initial;
   final F cleared;
   final bool Function(F draft) isCleared;
-  final List<Widget> Function(BuildContext context, FilterSheetScope<F> scope)
-  sections;
+  final Widget Function(BuildContext context, FilterSheetScope<F> scope) body;
+  final Widget Function(BuildContext context, FilterSheetScope<F> scope)? top;
+  final EdgeInsets bodyPadding;
   final Future<int> Function(F draft, CancelToken cancelToken)? count;
   final String Function(int count)? showLabel;
   final String? noMatchLabel;
@@ -177,6 +197,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
       handOff: ([reason]) => _close(FilterHandOff<F>(_draft, reason)),
     );
     final cleared = widget.isCleared(_draft);
+    final top = widget.top;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,9 +211,11 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
                 )
               : null,
         ),
+        ?top?.call(context, scope),
         Flexible(
           child: UmoSheetBody(
             controller: widget.controller,
+            padding: widget.bodyPadding,
             footer: FilterSheetButton<F>(
               draft: _draft,
               initial: widget.initial,
@@ -206,11 +229,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
                   : widget.applyLabel,
               onApply: () => _close(FilterApplied<F>(_draft)),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 22,
-              children: widget.sections(context, scope),
-            ),
+            child: widget.body(context, scope),
           ),
         ),
       ],
@@ -255,7 +274,9 @@ class FilterSheetButton<F> extends StatefulWidget {
 class _FilterSheetButtonState<F> extends State<FilterSheetButton<F>> {
   static const _debounce = Duration(milliseconds: 250);
 
-  late int? _count = widget.initialCount;
+  late int? _count = widget.draft == widget.initial
+      ? widget.initialCount
+      : null;
   bool _failed = false;
   Timer? _timer;
   CancelToken? _token;

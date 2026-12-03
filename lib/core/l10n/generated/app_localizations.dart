@@ -10273,6 +10273,1252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reserve {category}'**
   String repGroupReserve(String category);
+
+  /// Hub row, list title, export file title.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments made'**
+  String get finPaymentsMade;
+
+  /// No description provided for @finPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get finPaymentsReceived;
+
+  /// No description provided for @finMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers'**
+  String get finMoneyTransfers;
+
+  /// No description provided for @finFinancialAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial accounts'**
+  String get finFinancialAccounts;
+
+  /// Hub quick action, first line.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get finQuickPaymentReceivedFirst;
+
+  /// Hub quick action, second line (blue).
+  ///
+  /// In en, this message translates to:
+  /// **'received'**
+  String get finQuickPaymentReceivedSecond;
+
+  /// No description provided for @finQuickMoneyTransferFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get finQuickMoneyTransferFirst;
+
+  /// No description provided for @finQuickMoneyTransferSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'transfer'**
+  String get finQuickMoneyTransferSecond;
+
+  /// No description provided for @finQuickNewAccountFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get finQuickNewAccountFirst;
+
+  /// No description provided for @finQuickNewAccountSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'account'**
+  String get finQuickNewAccountSecond;
+
+  /// Hub quick action and list + label.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment made'**
+  String get finNewPaymentMadeA11y;
+
+  /// No description provided for @finNewPaymentReceivedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment received'**
+  String get finNewPaymentReceivedA11y;
+
+  /// No description provided for @finNewMoneyTransferA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New money transfer'**
+  String get finNewMoneyTransferA11y;
+
+  /// No description provided for @finNewAccountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'New financial account'**
+  String get finNewAccountA11y;
+
+  /// No description provided for @finNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No finance access'**
+  String get finNoAccessTitle;
+
+  /// No description provided for @finNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the business owner to give your role access to payments or accounts.'**
+  String get finNoAccessBody;
+
+  /// No description provided for @finSearchPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search payments'**
+  String get finSearchPayments;
+
+  /// No description provided for @finSearchTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transfers'**
+  String get finSearchTransfers;
+
+  /// Export button label and export sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Export payments made'**
+  String get finExportPaymentsMade;
+
+  /// No description provided for @finExportPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Export payments received'**
+  String get finExportPaymentsReceived;
+
+  /// No description provided for @finExportMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Export money transfers'**
+  String get finExportMoneyTransfers;
+
+  /// No description provided for @finPeriodA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Period, {period}. Change'**
+  String finPeriodA11y(String period);
+
+  /// Count line under the list; export subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
+  String finPaymentsCount(int count);
+
+  /// No description provided for @finTransfersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transfer} other{{count} transfers}}'**
+  String finTransfersCount(int count);
+
+  /// Row line 3 for payments made with more than two particulars.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} +{count} more'**
+  String finParticularsMore(String names, int count);
+
+  /// No description provided for @finVoucherRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {no}, {date}, {amount}'**
+  String finVoucherRowA11y(String title, String no, String date, String amount);
+
+  /// No description provided for @finEmptyPaymentsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments made yet'**
+  String get finEmptyPaymentsMade;
+
+  /// No description provided for @finEmptyPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments received yet'**
+  String get finEmptyPaymentsReceived;
+
+  /// No description provided for @finEmptyMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'No money transfers yet'**
+  String get finEmptyMoneyTransfers;
+
+  /// No description provided for @finEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They show here once you add one.'**
+  String get finEmptyBody;
+
+  /// First-use button; Save without a figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment'**
+  String get finAddPayment;
+
+  /// No description provided for @finAddTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transfer'**
+  String get finAddTransfer;
+
+  /// No description provided for @finNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or a longer period.'**
+  String get finNoResultsBody;
+
+  /// No description provided for @finNothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get finNothingInPeriod;
+
+  /// No description provided for @finNothingInPeriodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period or fewer filters.'**
+  String get finNothingInPeriodBody;
+
+  /// No description provided for @finShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get finShowAll;
+
+  /// No description provided for @finFilterPaymentsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter payments made'**
+  String get finFilterPaymentsMade;
+
+  /// No description provided for @finFilterPaymentsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter payments received'**
+  String get finFilterPaymentsReceived;
+
+  /// No description provided for @finFilterMoneyTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter money transfers'**
+  String get finFilterMoneyTransfers;
+
+  /// No description provided for @finAnyLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Any ledger'**
+  String get finAnyLedger;
+
+  /// No description provided for @finFilterPickA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {value}'**
+  String finFilterPickA11y(String title, String value);
+
+  /// No description provided for @finFilterPickAnyA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, any'**
+  String finFilterPickAnyA11y(String title);
+
+  /// No description provided for @finShowPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 payment} other{Show {count} payments}}'**
+  String finShowPayments(int count);
+
+  /// No description provided for @finShowTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 transfer} other{Show {count} transfers}}'**
+  String finShowTransfers(int count);
+
+  /// Filter button when the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show payments'**
+  String get finShowPaymentsNoCount;
+
+  /// No description provided for @finShowTransfersNoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show transfers'**
+  String get finShowTransfersNoCount;
+
+  /// No description provided for @finNothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get finNothingMatches;
+
+  /// No description provided for @finBackToFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to filters'**
+  String get finBackToFilters;
+
+  /// No description provided for @finSearchLedgers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ledgers'**
+  String get finSearchLedgers;
+
+  /// Export subtitle part.
+  ///
+  /// In en, this message translates to:
+  /// **'filtered'**
+  String get finExportFiltered;
+
+  /// Export subtitle part.
+  ///
+  /// In en, this message translates to:
+  /// **'“{query}”'**
+  String finExportSearch(String query);
+
+  /// No description provided for @finExportColPaymentFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment For'**
+  String get finExportColPaymentFor;
+
+  /// No description provided for @finExportColPaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment From'**
+  String get finExportColPaymentFrom;
+
+  /// No description provided for @finExportColFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From Account'**
+  String get finExportColFromAccount;
+
+  /// No description provided for @finExportColToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To Account'**
+  String get finExportColToAccount;
+
+  /// No description provided for @finExportColAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get finExportColAmount;
+
+  /// No description provided for @finExportColCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get finExportColCode;
+
+  /// No description provided for @finExportColName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get finExportColName;
+
+  /// No description provided for @finExportColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get finExportColGroup;
+
+  /// Payment made ledger label (form, details, filter).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment for'**
+  String get finPaymentFor;
+
+  /// No description provided for @finPaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment from'**
+  String get finPaymentFrom;
+
+  /// No description provided for @finPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode'**
+  String get finPaymentMode;
+
+  /// No description provided for @finFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From account'**
+  String get finFromAccount;
+
+  /// No description provided for @finToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To account'**
+  String get finToAccount;
+
+  /// No description provided for @finAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get finAmount;
+
+  /// No description provided for @finDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get finDate;
+
+  /// No description provided for @finDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get finDescription;
+
+  /// No description provided for @finDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get finDetails;
+
+  /// No description provided for @finPartyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Party name'**
+  String get finPartyName;
+
+  /// No description provided for @finAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get finAttachments;
+
+  /// No description provided for @finCreditSalePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale payment'**
+  String get finCreditSalePayment;
+
+  /// No description provided for @finAmountValueA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, {amount}'**
+  String finAmountValueA11y(String amount);
+
+  /// No description provided for @finTransferLineA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}'**
+  String finTransferLineA11y(String from, String to);
+
+  /// No description provided for @finParticularsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Particulars ({count})'**
+  String finParticularsCount(int count);
+
+  /// No description provided for @finSlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Slip'**
+  String get finSlip;
+
+  /// No description provided for @finDeletePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete payment'**
+  String get finDeletePayment;
+
+  /// No description provided for @finDeleteTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transfer'**
+  String get finDeleteTransfer;
+
+  /// Server slip name, stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment receipt'**
+  String get finSlipPaymentReceipt;
+
+  /// Server slip name, stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get finSlipReceipt;
+
+  /// Server slip name, stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal transfer slip'**
+  String get finSlipTransfer;
+
+  /// No description provided for @finSlipA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{slip} {no}, {amount}'**
+  String finSlipA11y(String slip, String no, String amount);
+
+  /// No description provided for @finSlipNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This slip isn’t ready yet.'**
+  String get finSlipNotReady;
+
+  /// No description provided for @finSlipLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the slip.'**
+  String get finSlipLoadFailed;
+
+  /// Delete passcode consequence line, payment made.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back into {account}.'**
+  String finDeleteMadeLine(String amount, String account);
+
+  /// No description provided for @finDeleteReceivedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} comes back out of {account}.'**
+  String finDeleteReceivedLine(String amount, String account);
+
+  /// No description provided for @finDeleteTransferLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} moves back from {to} to {from}.'**
+  String finDeleteTransferLine(String amount, String to, String from);
+
+  /// Owner 2/12: the one warning line on a credit-sale payment delete.
+  ///
+  /// In en, this message translates to:
+  /// **'{party}’s unpaid amount on {sale} won’t change.'**
+  String finDeleteCreditSaleLine(String party, String sale);
+
+  /// No description provided for @finDeleteCreditSaleNoSaleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{party}’s unpaid amount won’t change.'**
+  String finDeleteCreditSaleNoSaleLine(String party);
+
+  /// Ends the delete passcode subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passcode.'**
+  String get finEnterPasscode;
+
+  /// No description provided for @finDeletedTransactionToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted successfully.'**
+  String get finDeletedTransactionToast;
+
+  /// No description provided for @finDeletedTransferToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfer deleted successfully.'**
+  String get finDeletedTransferToast;
+
+  /// No description provided for @finAlreadyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Already deleted.'**
+  String get finAlreadyDeleted;
+
+  /// No description provided for @finPaymentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is no longer available.'**
+  String get finPaymentNotFound;
+
+  /// No description provided for @finTransferNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer is no longer available.'**
+  String get finTransferNotFound;
+
+  /// No description provided for @finPaymentLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the payment'**
+  String get finPaymentLoadingA11y;
+
+  /// No description provided for @finTransferLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the transfer'**
+  String get finTransferLoadingA11y;
+
+  /// No description provided for @finNewPaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment made'**
+  String get finNewPaymentMade;
+
+  /// No description provided for @finEditPaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment made'**
+  String get finEditPaymentMade;
+
+  /// No description provided for @finNewPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment received'**
+  String get finNewPaymentReceived;
+
+  /// No description provided for @finEditPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment received'**
+  String get finEditPaymentReceived;
+
+  /// No description provided for @finNewTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'New transfer'**
+  String get finNewTransfer;
+
+  /// No description provided for @finEditTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit transfer'**
+  String get finEditTransfer;
+
+  /// No description provided for @finAmountInA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in {currency}'**
+  String finAmountInA11y(String currency);
+
+  /// No description provided for @finSelectPaymentFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Select payment for'**
+  String get finSelectPaymentFor;
+
+  /// No description provided for @finSelectPaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Select payment from'**
+  String get finSelectPaymentFrom;
+
+  /// Balance line under a money account picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {money}'**
+  String finBalance(String money);
+
+  /// No description provided for @finPickerFieldA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String finPickerFieldA11y(String label, String value);
+
+  /// No description provided for @finPickerNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'none selected'**
+  String get finPickerNoneSelected;
+
+  /// No description provided for @finPickerBalanceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'balance {money}'**
+  String finPickerBalanceA11y(String money);
+
+  /// No description provided for @finPickerAfterA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'after this {money}'**
+  String finPickerAfterA11y(String money);
+
+  /// Ledger picker row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String finCodeLine(String code);
+
+  /// No description provided for @finParticulars.
+  ///
+  /// In en, this message translates to:
+  /// **'Particulars'**
+  String get finParticulars;
+
+  /// No description provided for @finParticularName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get finParticularName;
+
+  /// No description provided for @finParticularNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ice'**
+  String get finParticularNamePlaceholder;
+
+  /// No description provided for @finParticularDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description · optional'**
+  String get finParticularDescription;
+
+  /// No description provided for @finAddDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details'**
+  String get finAddDetails;
+
+  /// No description provided for @finAddParticular.
+  ///
+  /// In en, this message translates to:
+  /// **'Add particular'**
+  String get finAddParticular;
+
+  /// No description provided for @finTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get finTotalAmount;
+
+  /// No description provided for @finParticularNameA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Particular {index} name'**
+  String finParticularNameA11y(int index);
+
+  /// No description provided for @finParticularAmountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Particular {index} amount in {currency}'**
+  String finParticularAmountA11y(int index, String currency);
+
+  /// No description provided for @finParticularDescriptionA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Particular {index} description'**
+  String finParticularDescriptionA11y(int index);
+
+  /// No description provided for @finRemoveNamedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String finRemoveNamedA11y(String name);
+
+  /// No description provided for @finRemoveParticularA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove particular {index}'**
+  String finRemoveParticularA11y(int index);
+
+  /// No description provided for @finCtaAddPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment · {amount}'**
+  String finCtaAddPayment(String amount);
+
+  /// No description provided for @finCtaUpdatePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Update payment · {amount}'**
+  String finCtaUpdatePayment(String amount);
+
+  /// No description provided for @finCtaAddTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transfer · {amount}'**
+  String finCtaAddTransfer(String amount);
+
+  /// No description provided for @finCtaUpdateTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Update transfer · {amount}'**
+  String finCtaUpdateTransfer(String amount);
+
+  /// No description provided for @finUpdatePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Update payment'**
+  String get finUpdatePayment;
+
+  /// No description provided for @finUpdateTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Update transfer'**
+  String get finUpdateTransfer;
+
+  /// No description provided for @finToastPaymentAddedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment added · {amount} from {account}'**
+  String finToastPaymentAddedFrom(String amount, String account);
+
+  /// No description provided for @finToastPaymentAddedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment added · {amount} into {account}'**
+  String finToastPaymentAddedInto(String amount, String account);
+
+  /// No description provided for @finToastTransferAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer added · {amount} to {account}'**
+  String finToastTransferAdded(String amount, String account);
+
+  /// No description provided for @finToastPaymentUpdatedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated · {amount} from {account}'**
+  String finToastPaymentUpdatedFrom(String amount, String account);
+
+  /// No description provided for @finToastPaymentUpdatedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated · {amount} into {account}'**
+  String finToastPaymentUpdatedInto(String amount, String account);
+
+  /// No description provided for @finToastTransferUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer updated · {amount} to {account}'**
+  String finToastTransferUpdated(String amount, String account);
+
+  /// No description provided for @finAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount is required.'**
+  String get finAmountRequired;
+
+  /// No description provided for @finAmountAboveZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above 0.'**
+  String get finAmountAboveZero;
+
+  /// No description provided for @finPaymentForRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment for is required.'**
+  String get finPaymentForRequired;
+
+  /// No description provided for @finPaymentFromRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment from is required.'**
+  String get finPaymentFromRequired;
+
+  /// No description provided for @finPaymentModeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode is required.'**
+  String get finPaymentModeRequired;
+
+  /// No description provided for @finFromAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'From account is required.'**
+  String get finFromAccountRequired;
+
+  /// No description provided for @finToAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'To account is required.'**
+  String get finToAccountRequired;
+
+  /// No description provided for @finNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get finNameRequired;
+
+  /// No description provided for @finFromToSame.
+  ///
+  /// In en, this message translates to:
+  /// **'From and To must be different accounts.'**
+  String get finFromToSame;
+
+  /// No description provided for @finInsufficientBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient balance for {name} account. Available: {available}, Requested: {requested}.'**
+  String finInsufficientBalance(
+    String name,
+    String available,
+    String requested,
+  );
+
+  /// After a create timed out; list = the list title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {list} before trying again.'**
+  String finCreateTimeout(String list);
+
+  /// No description provided for @finLookupsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the accounts.'**
+  String get finLookupsFailed;
+
+  /// No description provided for @finNoAccountsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get finNoAccountsYet;
+
+  /// No description provided for @finAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get finAccountName;
+
+  /// No description provided for @finAccountNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter account name'**
+  String get finAccountNamePlaceholder;
+
+  /// No description provided for @finGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get finGroup;
+
+  /// No description provided for @finGroupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Group is required.'**
+  String get finGroupRequired;
+
+  /// No description provided for @finLedgerGroupsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger groups'**
+  String get finLedgerGroupsLink;
+
+  /// Guide link and its PDF sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounting ledger groups'**
+  String get finLedgerGroupsGuide;
+
+  /// No description provided for @finAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get finAddAccount;
+
+  /// No description provided for @finAccountNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already exists. Use another name.'**
+  String finAccountNameTaken(String name);
+
+  /// No description provided for @finAccountCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial account created successfully.'**
+  String get finAccountCreatedToast;
+
+  /// No description provided for @finAccountUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial account updated successfully.'**
+  String get finAccountUpdatedToast;
+
+  /// No description provided for @finAccountDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial account deleted successfully.'**
+  String get finAccountDeletedToast;
+
+  /// No description provided for @finEditAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit account'**
+  String get finEditAccount;
+
+  /// No description provided for @finAccountGroupPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select account group'**
+  String get finAccountGroupPlaceholder;
+
+  /// No description provided for @finGroupFieldA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Group, {value}'**
+  String finGroupFieldA11y(String value);
+
+  /// No description provided for @finUpdateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Update account'**
+  String get finUpdateAccount;
+
+  /// No description provided for @finDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get finDeleteAccount;
+
+  /// No description provided for @finBackToAccountForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the account form'**
+  String get finBackToAccountForm;
+
+  /// No description provided for @finConfirmPasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 4-digit passcode to confirm.'**
+  String get finConfirmPasscode;
+
+  /// No description provided for @finExportFinancialAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Export financial accounts'**
+  String get finExportFinancialAccounts;
+
+  /// No description provided for @finSearchNameOrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or code'**
+  String get finSearchNameOrCode;
+
+  /// No description provided for @finAccountRowMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} · Code {code}'**
+  String finAccountRowMeta(String group, String code);
+
+  /// No description provided for @finAccountRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {group}, code {code}. Edit'**
+  String finAccountRowA11y(String name, String group, String code);
+
+  /// No description provided for @finAccountRowPlainA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {group}, code {code}'**
+  String finAccountRowPlainA11y(String name, String group, String code);
+
+  /// No description provided for @finAccountsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
+  String finAccountsCount(int count);
+
+  /// No description provided for @finAccountsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts match'**
+  String get finAccountsNoMatch;
+
+  /// No description provided for @finClearSearchAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filter'**
+  String get finClearSearchAndFilter;
+
+  /// No description provided for @finAccountsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No financial accounts yet'**
+  String get finAccountsEmptyTitle;
+
+  /// No description provided for @finAccountsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts you add show here.'**
+  String get finAccountsEmptyBody;
+
+  /// No description provided for @finFilterByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by group'**
+  String get finFilterByGroup;
+
+  /// No description provided for @finSearchGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Search groups'**
+  String get finSearchGroups;
+
+  /// No description provided for @finAnyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Any group'**
+  String get finAnyGroup;
+
+  /// Group section header (drawn in capitals).
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get finGroupTypeExpenses;
+
+  /// No description provided for @finGroupTypeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get finGroupTypeIncome;
+
+  /// No description provided for @finGroupTypeEquity.
+  ///
+  /// In en, this message translates to:
+  /// **'Equity'**
+  String get finGroupTypeEquity;
+
+  /// No description provided for @finGroupTypeLiabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Liabilities'**
+  String get finGroupTypeLiabilities;
+
+  /// No description provided for @finGroupTypeAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get finGroupTypeAssets;
+
+  /// No description provided for @finShowAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 account} other{Show {count} accounts}}'**
+  String finShowAccounts(int count);
+
+  /// No description provided for @finShowAccountsNoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show accounts'**
+  String get finShowAccountsNoCount;
+
+  /// No description provided for @finNoAccountsInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts in this group'**
+  String get finNoAccountsInGroup;
+
+  /// No description provided for @finNoGroupsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups match “{query}”'**
+  String finNoGroupsMatch(String query);
+
+  /// Owner 2/12: the accounts filter date range section.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created'**
+  String get finDateCreated;
+
+  /// No description provided for @finDateCreatedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created, {span}'**
+  String finDateCreatedA11y(String span);
+
+  /// Financial accounts filter sheet title (group and created date).
+  ///
+  /// In en, this message translates to:
+  /// **'Filter accounts'**
+  String get finFilterAccounts;
+
+  /// Applied filter chip for the created-date range on Financial accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {span}'**
+  String finCreatedChip(String span);
+
+  /// Financial accounts offline card body.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial accounts need a connection. Nothing is kept on this phone.'**
+  String get finAccountsOfflineBody;
+
+  /// Passcode sheet line when the account delete had no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The account isn’t deleted.'**
+  String get finAccountDeleteOffline;
+
+  /// Voucher list offline card body, payments made and received.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments need a connection. Nothing is kept on this phone.'**
+  String get finPaymentsOfflineBody;
+
+  /// Voucher list offline card body, money transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers need a connection. Nothing is kept on this phone.'**
+  String get finTransfersOfflineBody;
+
+  /// Voucher list error card title, payments made and received.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load payments'**
+  String get finPaymentsErrorTitle;
+
+  /// Voucher list error card title, money transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load transfers'**
+  String get finTransfersErrorTitle;
+
+  /// Applied filter chip on Money transfers: the From account.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String finFilterChipFrom(String name);
+
+  /// Applied filter chip on Money transfers: the To account.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String finFilterChipTo(String name);
+
+  /// Voucher details offline card body, payments made and received.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments need a connection. Nothing is kept on this phone.'**
+  String get finPaymentDetailOfflineBody;
+
+  /// Voucher details offline card body, money transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers need a connection. Nothing is kept on this phone.'**
+  String get finTransferDetailOfflineBody;
+
+  /// Inline notice body when re-reading a payment failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment may be out of date.'**
+  String get finPaymentStaleBody;
+
+  /// Inline notice body when re-reading a transfer failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer may be out of date.'**
+  String get finTransferStaleBody;
+
+  /// Passcode sheet line when the payment delete had no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The payment isn’t deleted.'**
+  String get finPaymentDeleteOffline;
+
+  /// Passcode sheet line when the transfer delete had no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The transfer isn’t deleted.'**
+  String get finTransferDeleteOffline;
+
+  /// Voucher form: error sheet title when the server refuses an edit (409, e.g. a voucher behind an active loan charge). The body is the server's message.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t update {no}'**
+  String finCantUpdateTitle(String no);
 }
 
 class _AppLocalizationsDelegate

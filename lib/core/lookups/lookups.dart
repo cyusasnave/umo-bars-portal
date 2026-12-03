@@ -7,6 +7,7 @@ import 'package:umo_bars_portal/core/api/api_providers.dart';
 import 'package:umo_bars_portal/core/api/api_run.dart';
 import 'package:umo_bars_portal/core/api/paged.dart';
 import 'package:umo_bars_portal/core/exception/api_exception.dart';
+import 'package:umo_bars_portal/core/ledger/ledger_models.dart';
 import 'package:umo_bars_portal/core/lookups/lookup_requests.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 
@@ -21,6 +22,8 @@ export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
         ProductPick,
         Supplier,
         LedgerAccount;
+export 'package:umo_bars_portal/core/ledger/ledger_models.dart'
+    show LedgerGroup, LedgerGroupScope, LedgerGroupType;
 
 final lookupRepositoryProvider = Provider<LookupRepository>(
   (ref) => LookupRepository(ref.watch(apiClientProvider)),
@@ -56,6 +59,15 @@ class LookupRepository {
 
   Future<List<Employee>> employees({CancelToken? cancelToken}) =>
       _api.runRetrying(() => EmployeesRequest(cancelToken: cancelToken));
+  Future<List<LedgerAccount>> ledgers({CancelToken? cancelToken}) =>
+      _api.runRetrying(() => LedgersRequest(cancelToken: cancelToken));
+
+  Future<List<LedgerGroup>> ledgerGroups(
+    LedgerGroupScope scope, {
+    CancelToken? cancelToken,
+  }) => _api.runRetrying(
+    () => LedgerGroupsRequest(scope, cancelToken: cancelToken),
+  );
 
   Future<Paged<ProductOption>> products({
     String? search,
@@ -166,3 +178,24 @@ final allCategoriesProvider = _lookup<ProductCategory>(
 final employeesProvider = _lookup<Employee>(
   (repo, cancel) => repo.employees(cancelToken: cancel),
 );
+
+/// The Payment for / Payment from ledgers (GET /core/ledger/list), server
+/// order, no balances. Watched once per picker opening; invalidate it after
+/// a ledger is added, renamed or deleted (`ref.ledgersChanged()`).
+final ledgersProvider = _lookup<LedgerAccount>(
+  (repo, cancel) => repo.ledgers(cancelToken: cancel),
+);
+
+/// The ledger groups of [LedgerGroupScope], without inventory groups, in the
+/// fixed order (sortLedgerGroups). Per active business like every lookup,
+/// dropped when nobody watches it.
+final ledgerGroupsProvider = FutureProvider.autoDispose
+    .family<List<LedgerGroup>, LedgerGroupScope>((ref, scope) {
+      final businessId = ref.watch(activeBusinessIdProvider);
+      if (businessId == null) return Completer<List<LedgerGroup>>().future;
+      final cancel = CancelToken();
+      ref.onDispose(cancel.cancel);
+      return ref
+          .read(lookupRepositoryProvider)
+          .ledgerGroups(scope, cancelToken: cancel);
+    }, retry: noProviderRetry);

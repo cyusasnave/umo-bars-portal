@@ -6404,4 +6404,792 @@ class AppLocalizationsEn extends AppLocalizations {
   String repGroupReserve(String category) {
     return 'Reserve $category';
   }
+
+  @override
+  String get finPaymentsMade => 'Payments made';
+
+  @override
+  String get finPaymentsReceived => 'Payments received';
+
+  @override
+  String get finMoneyTransfers => 'Money transfers';
+
+  @override
+  String get finFinancialAccounts => 'Financial accounts';
+
+  @override
+  String get finQuickPaymentReceivedFirst => 'Payment';
+
+  @override
+  String get finQuickPaymentReceivedSecond => 'received';
+
+  @override
+  String get finQuickMoneyTransferFirst => 'Money';
+
+  @override
+  String get finQuickMoneyTransferSecond => 'transfer';
+
+  @override
+  String get finQuickNewAccountFirst => 'New';
+
+  @override
+  String get finQuickNewAccountSecond => 'account';
+
+  @override
+  String get finNewPaymentMadeA11y => 'New payment made';
+
+  @override
+  String get finNewPaymentReceivedA11y => 'New payment received';
+
+  @override
+  String get finNewMoneyTransferA11y => 'New money transfer';
+
+  @override
+  String get finNewAccountA11y => 'New financial account';
+
+  @override
+  String get finNoAccessTitle => 'No finance access';
+
+  @override
+  String get finNoAccessBody =>
+      'Ask the business owner to give your role access to payments or accounts.';
+
+  @override
+  String get finSearchPayments => 'Search payments';
+
+  @override
+  String get finSearchTransfers => 'Search transfers';
+
+  @override
+  String get finExportPaymentsMade => 'Export payments made';
+
+  @override
+  String get finExportPaymentsReceived => 'Export payments received';
+
+  @override
+  String get finExportMoneyTransfers => 'Export money transfers';
+
+  @override
+  String finPeriodA11y(String period) {
+    return 'Period, $period. Change';
+  }
+
+  @override
+  String finPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finTransfersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfers',
+      one: '1 transfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finParticularsMore(String names, int count) {
+    return '$names +$count more';
+  }
+
+  @override
+  String finVoucherRowA11y(
+    String title,
+    String no,
+    String date,
+    String amount,
+  ) {
+    return '$title, $no, $date, $amount';
+  }
+
+  @override
+  String get finEmptyPaymentsMade => 'No payments made yet';
+
+  @override
+  String get finEmptyPaymentsReceived => 'No payments received yet';
+
+  @override
+  String get finEmptyMoneyTransfers => 'No money transfers yet';
+
+  @override
+  String get finEmptyBody => 'They show here once you add one.';
+
+  @override
+  String get finAddPayment => 'Add payment';
+
+  @override
+  String get finAddTransfer => 'Add transfer';
+
+  @override
+  String get finNoResultsBody => 'Try another word, or a longer period.';
+
+  @override
+  String get finNothingInPeriod => 'Nothing in this period';
+
+  @override
+  String get finNothingInPeriodBody => 'Try a longer period or fewer filters.';
+
+  @override
+  String get finShowAll => 'Show all';
+
+  @override
+  String get finFilterPaymentsMade => 'Filter payments made';
+
+  @override
+  String get finFilterPaymentsReceived => 'Filter payments received';
+
+  @override
+  String get finFilterMoneyTransfers => 'Filter money transfers';
+
+  @override
+  String get finAnyLedger => 'Any ledger';
+
+  @override
+  String finFilterPickA11y(String title, String value) {
+    return '$title, $value';
+  }
+
+  @override
+  String finFilterPickAnyA11y(String title) {
+    return '$title, any';
+  }
+
+  @override
+  String finShowPayments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count payments',
+      one: 'Show 1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finShowTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count transfers',
+      one: 'Show 1 transfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finShowPaymentsNoCount => 'Show payments';
+
+  @override
+  String get finShowTransfersNoCount => 'Show transfers';
+
+  @override
+  String get finNothingMatches => 'Nothing matches';
+
+  @override
+  String get finBackToFilters => 'Back to filters';
+
+  @override
+  String get finSearchLedgers => 'Search ledgers';
+
+  @override
+  String get finExportFiltered => 'filtered';
+
+  @override
+  String finExportSearch(String query) {
+    return '“$query”';
+  }
+
+  @override
+  String get finExportColPaymentFor => 'Payment For';
+
+  @override
+  String get finExportColPaymentFrom => 'Payment From';
+
+  @override
+  String get finExportColFromAccount => 'From Account';
+
+  @override
+  String get finExportColToAccount => 'To Account';
+
+  @override
+  String get finExportColAmount => 'Amount';
+
+  @override
+  String get finExportColCode => 'Code';
+
+  @override
+  String get finExportColName => 'Name';
+
+  @override
+  String get finExportColGroup => 'Group';
+
+  @override
+  String get finPaymentFor => 'Payment for';
+
+  @override
+  String get finPaymentFrom => 'Payment from';
+
+  @override
+  String get finPaymentMode => 'Payment mode';
+
+  @override
+  String get finFromAccount => 'From account';
+
+  @override
+  String get finToAccount => 'To account';
+
+  @override
+  String get finAmount => 'Amount';
+
+  @override
+  String get finDate => 'Date';
+
+  @override
+  String get finDescription => 'Description';
+
+  @override
+  String get finDetails => 'Details';
+
+  @override
+  String get finPartyName => 'Party name';
+
+  @override
+  String get finAttachments => 'Attachments';
+
+  @override
+  String get finCreditSalePayment => 'Credit sale payment';
+
+  @override
+  String finAmountValueA11y(String amount) {
+    return 'Amount, $amount';
+  }
+
+  @override
+  String finTransferLineA11y(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String finParticularsCount(int count) {
+    return 'Particulars ($count)';
+  }
+
+  @override
+  String get finSlip => 'Slip';
+
+  @override
+  String get finDeletePayment => 'Delete payment';
+
+  @override
+  String get finDeleteTransfer => 'Delete transfer';
+
+  @override
+  String get finSlipPaymentReceipt => 'Payment receipt';
+
+  @override
+  String get finSlipReceipt => 'Receipt';
+
+  @override
+  String get finSlipTransfer => 'Internal transfer slip';
+
+  @override
+  String finSlipA11y(String slip, String no, String amount) {
+    return '$slip $no, $amount';
+  }
+
+  @override
+  String get finSlipNotReady => 'This slip isn’t ready yet.';
+
+  @override
+  String get finSlipLoadFailed => 'Couldn’t load the slip.';
+
+  @override
+  String finDeleteMadeLine(String amount, String account) {
+    return '$amount goes back into $account.';
+  }
+
+  @override
+  String finDeleteReceivedLine(String amount, String account) {
+    return '$amount comes back out of $account.';
+  }
+
+  @override
+  String finDeleteTransferLine(String amount, String to, String from) {
+    return '$amount moves back from $to to $from.';
+  }
+
+  @override
+  String finDeleteCreditSaleLine(String party, String sale) {
+    return '$party’s unpaid amount on $sale won’t change.';
+  }
+
+  @override
+  String finDeleteCreditSaleNoSaleLine(String party) {
+    return '$party’s unpaid amount won’t change.';
+  }
+
+  @override
+  String get finEnterPasscode => 'Enter your passcode.';
+
+  @override
+  String get finDeletedTransactionToast => 'Transaction deleted successfully.';
+
+  @override
+  String get finDeletedTransferToast => 'Money transfer deleted successfully.';
+
+  @override
+  String get finAlreadyDeleted => 'Already deleted.';
+
+  @override
+  String get finPaymentNotFound => 'This payment is no longer available.';
+
+  @override
+  String get finTransferNotFound => 'This transfer is no longer available.';
+
+  @override
+  String get finPaymentLoadingA11y => 'Loading the payment';
+
+  @override
+  String get finTransferLoadingA11y => 'Loading the transfer';
+
+  @override
+  String get finNewPaymentMade => 'New payment made';
+
+  @override
+  String get finEditPaymentMade => 'Edit payment made';
+
+  @override
+  String get finNewPaymentReceived => 'New payment received';
+
+  @override
+  String get finEditPaymentReceived => 'Edit payment received';
+
+  @override
+  String get finNewTransfer => 'New transfer';
+
+  @override
+  String get finEditTransfer => 'Edit transfer';
+
+  @override
+  String finAmountInA11y(String currency) {
+    return 'Amount in $currency';
+  }
+
+  @override
+  String get finSelectPaymentFor => 'Select payment for';
+
+  @override
+  String get finSelectPaymentFrom => 'Select payment from';
+
+  @override
+  String finBalance(String money) {
+    return 'Balance $money';
+  }
+
+  @override
+  String finPickerFieldA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get finPickerNoneSelected => 'none selected';
+
+  @override
+  String finPickerBalanceA11y(String money) {
+    return 'balance $money';
+  }
+
+  @override
+  String finPickerAfterA11y(String money) {
+    return 'after this $money';
+  }
+
+  @override
+  String finCodeLine(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get finParticulars => 'Particulars';
+
+  @override
+  String get finParticularName => 'Name';
+
+  @override
+  String get finParticularNamePlaceholder => 'e.g. Ice';
+
+  @override
+  String get finParticularDescription => 'Description · optional';
+
+  @override
+  String get finAddDetails => 'Add details';
+
+  @override
+  String get finAddParticular => 'Add particular';
+
+  @override
+  String get finTotalAmount => 'Total amount';
+
+  @override
+  String finParticularNameA11y(int index) {
+    return 'Particular $index name';
+  }
+
+  @override
+  String finParticularAmountA11y(int index, String currency) {
+    return 'Particular $index amount in $currency';
+  }
+
+  @override
+  String finParticularDescriptionA11y(int index) {
+    return 'Particular $index description';
+  }
+
+  @override
+  String finRemoveNamedA11y(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String finRemoveParticularA11y(int index) {
+    return 'Remove particular $index';
+  }
+
+  @override
+  String finCtaAddPayment(String amount) {
+    return 'Add payment · $amount';
+  }
+
+  @override
+  String finCtaUpdatePayment(String amount) {
+    return 'Update payment · $amount';
+  }
+
+  @override
+  String finCtaAddTransfer(String amount) {
+    return 'Add transfer · $amount';
+  }
+
+  @override
+  String finCtaUpdateTransfer(String amount) {
+    return 'Update transfer · $amount';
+  }
+
+  @override
+  String get finUpdatePayment => 'Update payment';
+
+  @override
+  String get finUpdateTransfer => 'Update transfer';
+
+  @override
+  String finToastPaymentAddedFrom(String amount, String account) {
+    return 'Payment added · $amount from $account';
+  }
+
+  @override
+  String finToastPaymentAddedInto(String amount, String account) {
+    return 'Payment added · $amount into $account';
+  }
+
+  @override
+  String finToastTransferAdded(String amount, String account) {
+    return 'Transfer added · $amount to $account';
+  }
+
+  @override
+  String finToastPaymentUpdatedFrom(String amount, String account) {
+    return 'Payment updated · $amount from $account';
+  }
+
+  @override
+  String finToastPaymentUpdatedInto(String amount, String account) {
+    return 'Payment updated · $amount into $account';
+  }
+
+  @override
+  String finToastTransferUpdated(String amount, String account) {
+    return 'Transfer updated · $amount to $account';
+  }
+
+  @override
+  String get finAmountRequired => 'Amount is required.';
+
+  @override
+  String get finAmountAboveZero => 'Enter an amount above 0.';
+
+  @override
+  String get finPaymentForRequired => 'Payment for is required.';
+
+  @override
+  String get finPaymentFromRequired => 'Payment from is required.';
+
+  @override
+  String get finPaymentModeRequired => 'Payment mode is required.';
+
+  @override
+  String get finFromAccountRequired => 'From account is required.';
+
+  @override
+  String get finToAccountRequired => 'To account is required.';
+
+  @override
+  String get finNameRequired => 'Name is required.';
+
+  @override
+  String get finFromToSame => 'From and To must be different accounts.';
+
+  @override
+  String finInsufficientBalance(
+    String name,
+    String available,
+    String requested,
+  ) {
+    return 'Insufficient balance for $name account. Available: $available, Requested: $requested.';
+  }
+
+  @override
+  String finCreateTimeout(String list) {
+    return 'Check $list before trying again.';
+  }
+
+  @override
+  String get finLookupsFailed => 'Couldn’t load the accounts.';
+
+  @override
+  String get finNoAccountsYet => 'No accounts yet';
+
+  @override
+  String get finAccountName => 'Name';
+
+  @override
+  String get finAccountNamePlaceholder => 'Enter account name';
+
+  @override
+  String get finGroup => 'Group';
+
+  @override
+  String get finGroupRequired => 'Group is required.';
+
+  @override
+  String get finLedgerGroupsLink => 'Ledger groups';
+
+  @override
+  String get finLedgerGroupsGuide => 'Accounting ledger groups';
+
+  @override
+  String get finAddAccount => 'Add account';
+
+  @override
+  String finAccountNameTaken(String name) {
+    return '$name already exists. Use another name.';
+  }
+
+  @override
+  String get finAccountCreatedToast =>
+      'Financial account created successfully.';
+
+  @override
+  String get finAccountUpdatedToast =>
+      'Financial account updated successfully.';
+
+  @override
+  String get finAccountDeletedToast =>
+      'Financial account deleted successfully.';
+
+  @override
+  String get finEditAccount => 'Edit account';
+
+  @override
+  String get finAccountGroupPlaceholder => 'Select account group';
+
+  @override
+  String finGroupFieldA11y(String value) {
+    return 'Group, $value';
+  }
+
+  @override
+  String get finUpdateAccount => 'Update account';
+
+  @override
+  String get finDeleteAccount => 'Delete account';
+
+  @override
+  String get finBackToAccountForm => 'Back to the account form';
+
+  @override
+  String get finConfirmPasscode => 'Enter your 4-digit passcode to confirm.';
+
+  @override
+  String get finExportFinancialAccounts => 'Export financial accounts';
+
+  @override
+  String get finSearchNameOrCode => 'Search name or code';
+
+  @override
+  String finAccountRowMeta(String group, String code) {
+    return '$group · Code $code';
+  }
+
+  @override
+  String finAccountRowA11y(String name, String group, String code) {
+    return '$name, $group, code $code. Edit';
+  }
+
+  @override
+  String finAccountRowPlainA11y(String name, String group, String code) {
+    return '$name, $group, code $code';
+  }
+
+  @override
+  String finAccountsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finAccountsNoMatch => 'No accounts match';
+
+  @override
+  String get finClearSearchAndFilter => 'Clear search and filter';
+
+  @override
+  String get finAccountsEmptyTitle => 'No financial accounts yet';
+
+  @override
+  String get finAccountsEmptyBody => 'Accounts you add show here.';
+
+  @override
+  String get finFilterByGroup => 'Filter by group';
+
+  @override
+  String get finSearchGroups => 'Search groups';
+
+  @override
+  String get finAnyGroup => 'Any group';
+
+  @override
+  String get finGroupTypeExpenses => 'Expenses';
+
+  @override
+  String get finGroupTypeIncome => 'Income';
+
+  @override
+  String get finGroupTypeEquity => 'Equity';
+
+  @override
+  String get finGroupTypeLiabilities => 'Liabilities';
+
+  @override
+  String get finGroupTypeAssets => 'Assets';
+
+  @override
+  String finShowAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count accounts',
+      one: 'Show 1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finShowAccountsNoCount => 'Show accounts';
+
+  @override
+  String get finNoAccountsInGroup => 'No accounts in this group';
+
+  @override
+  String finNoGroupsMatch(String query) {
+    return 'No groups match “$query”';
+  }
+
+  @override
+  String get finDateCreated => 'Date created';
+
+  @override
+  String finDateCreatedA11y(String span) {
+    return 'Date created, $span';
+  }
+
+  @override
+  String get finFilterAccounts => 'Filter accounts';
+
+  @override
+  String finCreatedChip(String span) {
+    return 'Created $span';
+  }
+
+  @override
+  String get finAccountsOfflineBody =>
+      'Financial accounts need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finAccountDeleteOffline =>
+      'No internet connection. The account isn’t deleted.';
+
+  @override
+  String get finPaymentsOfflineBody =>
+      'Payments need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finTransfersOfflineBody =>
+      'Money transfers need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finPaymentsErrorTitle => 'Couldn’t load payments';
+
+  @override
+  String get finTransfersErrorTitle => 'Couldn’t load transfers';
+
+  @override
+  String finFilterChipFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String finFilterChipTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String get finPaymentDetailOfflineBody =>
+      'Payments need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finTransferDetailOfflineBody =>
+      'Money transfers need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finPaymentStaleBody => 'This payment may be out of date.';
+
+  @override
+  String get finTransferStaleBody => 'This transfer may be out of date.';
+
+  @override
+  String get finPaymentDeleteOffline =>
+      'No internet connection. The payment isn’t deleted.';
+
+  @override
+  String get finTransferDeleteOffline =>
+      'No internet connection. The transfer isn’t deleted.';
+
+  @override
+  String finCantUpdateTitle(String no) {
+    return 'Can’t update $no';
+  }
 }

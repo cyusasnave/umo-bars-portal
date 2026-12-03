@@ -12,8 +12,9 @@ import 'package:umo_bars_portal/core/widgets/form/form_scaffold.dart';
 /// "RWF" 13/18 600 #71717A then the grouped amount 17 600 tabular at the
 /// right; focused: white with a 2 pt blue ring; [hasError]: a 2 pt red ring.
 /// [width] 128 by default; null fills the width it is given (wrap it in
-/// `Expanded` inside a row). The 44 pt box takes touches 2 pt above and
-/// below it ([HitSlop]).
+/// `Expanded` inside a row). [textAlign] puts the amount at the right by
+/// default; a particular's full-width Amount (Canvas 5) starts it at the
+/// left. The 44 pt box takes touches 2 pt above and below it ([HitSlop]).
 class InlinePriceField extends StatelessWidget {
   const InlinePriceField({
     super.key,
@@ -25,6 +26,7 @@ class InlinePriceField extends StatelessWidget {
     this.hasError = false,
     this.enabled = true,
     this.maxDigits = 9,
+    this.textAlign = TextAlign.right,
     this.onChanged,
   });
 
@@ -38,6 +40,7 @@ class InlinePriceField extends StatelessWidget {
   final bool hasError;
   final bool enabled;
   final int maxDigits;
+  final TextAlign textAlign;
   final ValueChanged<int?>? onChanged;
 
   @override
@@ -64,7 +67,7 @@ class InlinePriceField extends StatelessWidget {
               focusNode: focus,
               enabled: enabled,
               keyboardType: TextInputType.number,
-              textAlign: TextAlign.right,
+              textAlign: textAlign,
               style: UmoType.amount,
               formatters: [GroupedDigitsFormatter(maxDigits: maxDigits)],
               onChanged: (text) => onChanged?.call(parseDigits(text)),
@@ -141,6 +144,68 @@ class InlineTextField extends StatelessWidget {
   }
 }
 
+/// The filled text area in a card (.tarea: a particular's "Description ·
+/// optional"): radius 12, #F4F4F5, padding 10 12, 17/24 text over at
+/// least [minLines] lines (then it grows), placeholder #71717A; focused:
+/// white with a 2 pt blue ring. Sentence capitals; return adds a line.
+class InlineTextArea extends StatelessWidget {
+  const InlineTextArea({
+    super.key,
+    required this.controller,
+    this.placeholder,
+    this.semanticLabel,
+    this.focusNode,
+    this.hasError = false,
+    this.enabled = true,
+    this.minLines = 2,
+    this.maxLength = 255,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+
+  /// "Add details".
+  final String? placeholder;
+
+  /// "Particular 1 description"; defaults to [placeholder].
+  final String? semanticLabel;
+  final FocusNode? focusNode;
+  final bool hasError;
+  final bool enabled;
+  final int minLines;
+  final int? maxLength;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return _InlineBox(
+      focusNode: focusNode,
+      hasError: hasError,
+      width: null,
+      minHeight: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      alignment: Alignment.topLeft,
+      semanticLabel: semanticLabel ?? placeholder,
+      builder: (context, focus) => _InlineText(
+        controller: controller,
+        focusNode: focus,
+        enabled: enabled,
+        placeholder: placeholder,
+        keyboardType: TextInputType.multiline,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: TextInputAction.newline,
+        minLines: minLines,
+        maxLines: null,
+        style: UmoType.bodyParagraph,
+        formatters: [
+          if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+        ],
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
+
 class _InlineBox extends StatefulWidget {
   const _InlineBox({
     required this.focusNode,
@@ -148,6 +213,9 @@ class _InlineBox extends StatefulWidget {
     required this.width,
     required this.semanticLabel,
     required this.builder,
+    this.minHeight = 44,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.alignment = Alignment.centerLeft,
   });
 
   final FocusNode? focusNode;
@@ -155,6 +223,9 @@ class _InlineBox extends StatefulWidget {
   final double? width;
   final String? semanticLabel;
   final Widget Function(BuildContext context, FocusNode focus) builder;
+  final double minHeight;
+  final EdgeInsetsGeometry padding;
+  final AlignmentGeometry alignment;
 
   @override
   State<_InlineBox> createState() => _InlineBoxState();
@@ -204,9 +275,9 @@ class _InlineBoxState extends State<_InlineBox> {
       duration: UmoMotion.reduced(context) ? Duration.zero : UmoMotion.select,
       curve: UmoMotion.ease,
       width: widget.width,
-      constraints: const BoxConstraints(minHeight: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      alignment: Alignment.centerLeft,
+      constraints: BoxConstraints(minHeight: widget.minHeight),
+      padding: widget.padding,
+      alignment: widget.alignment,
       decoration: BoxDecoration(
         color: focused ? UmoColors.surface : UmoColors.tile,
         borderRadius: shape,
@@ -246,6 +317,8 @@ class _InlineText extends StatelessWidget {
     this.autofocus = false,
     this.textCapitalization = TextCapitalization.none,
     this.textInputAction,
+    this.minLines,
+    this.maxLines = 1,
     this.formatters = const [],
     this.onChanged,
     this.onSubmitted,
@@ -261,6 +334,8 @@ class _InlineText extends StatelessWidget {
   final bool autofocus;
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
+  final int? minLines;
+  final int? maxLines;
   final List<TextInputFormatter> formatters;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -278,6 +353,8 @@ class _InlineText extends StatelessWidget {
         textAlign: textAlign,
         textCapitalization: textCapitalization,
         textInputAction: textInputAction,
+        minLines: minLines,
+        maxLines: maxLines,
         inputFormatters: formatters,
         style: style,
         cursorColor: UmoColors.primary,

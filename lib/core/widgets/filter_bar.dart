@@ -192,18 +192,20 @@ class AppliedFilterChips extends StatelessWidget {
     required this.filters,
     required this.onClearAll,
     this.clearAllLabel,
-    this.padding = EdgeInsets.zero,
     this.showClearAll = true,
+    this.padding = EdgeInsets.zero,
   });
 
   final List<AppliedFilter> filters;
   final VoidCallback onClearAll;
 
-  /// False on lists with a single filter (Canvas 6): the chip stands alone.
+  /// False on lists with a single filter (Canvas 6) and lists whose board
+  /// draws only the chips (Financial accounts).
   final bool showClearAll;
 
   /// Defaults to "Clear all".
   final String? clearAllLabel;
+
   final EdgeInsets padding;
 
   static const hitSlop = 4.0;
