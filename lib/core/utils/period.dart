@@ -68,6 +68,12 @@ enum PeriodPreset {
   /// The four movement lists (Canvas 4): no All.
   static const movements = [today, yesterday, thisWeek, thisMonth];
 
+  /// Canvas 6's range screens: All time first (critic 33).
+  static const reports = [allTime, today, yesterday, thisWeek, thisMonth];
+
+  /// The balance sheet's "As of" tiles (one-date mode).
+  static const asOf = [today, yesterday];
+
   bool get isOpenEnded => this == allTime || this == all;
 
   /// The inclusive dates for business date [today]; null for open-ended

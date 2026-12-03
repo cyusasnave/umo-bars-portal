@@ -277,3 +277,128 @@ abstract final class InventoryGates {
   /// `InventoryGates.on(kind.route).delete`.
   static AliasGates on(String route) => _aliasGates(route);
 }
+
+/// What gates Reports (M6, critic 2 and 45): hidden, never dimmed, failing
+/// closed. Core checks no scopes on /report/** or /loan-charge/**, so hiding
+/// and the router's redirects are the only protection. Each route is the
+/// portal alias the MENU tree uses; charged loans, the charge form and the
+/// ledger transactions translate to their parent's alias, as the portal does.
+abstract final class ReportsGates {
+  static const inventoryReportRoute = '/reports/inventory-report';
+  static const businessLoansRoute = '/reports/business-loans';
+  static const clientLoansRoute = '/reports/client-loans';
+  static const balanceSheetRoute = '/reports/financial-reports/balance-sheet';
+  static const incomeStatementRoute =
+      '/reports/financial-reports/income-statement';
+  static const cashFlowRoute = '/reports/financial-reports/cash-flow-statement';
+  static const trialBalanceRoute = '/reports/financial-reports/trial-balance';
+  static const generalLedgerRoute = '/reports/financial-reports/general-ledger';
+
+  /// The hub's rows in the portal sidebar's order: three, then the five
+  /// under "Financial reports".
+  static const stockAndLoansAliases = [
+    inventoryReportRoute,
+    clientLoansRoute,
+    businessLoansRoute,
+  ];
+  static const financialAliases = [
+    balanceSheetRoute,
+    incomeStatementRoute,
+    cashFlowRoute,
+    generalLedgerRoute,
+    trialBalanceRoute,
+  ];
+
+  static const Gate inventoryReport = (
+    route: inventoryReportRoute,
+    scope: Scope.read,
+  );
+  static const Gate inventoryReportExport = (
+    route: inventoryReportRoute,
+    scope: Scope.export,
+  );
+
+  static const Gate businessLoans = (
+    route: businessLoansRoute,
+    scope: Scope.read,
+  );
+  static const Gate businessLoansExport = (
+    route: businessLoansRoute,
+    scope: Scope.export,
+  );
+
+  /// Client loans, Home's Client loans action and "All client loans".
+  static const Gate clientLoans = (route: clientLoansRoute, scope: Scope.read);
+  static const Gate clientLoansExport = (
+    route: clientLoansRoute,
+    scope: Scope.export,
+  );
+
+  /// Charged loans and its details (the Client loans row needs nothing more).
+  static const Gate chargedLoans = clientLoans;
+  static const Gate chargedLoansExport = clientLoansExport;
+
+  /// "+ Charge to employee" and the charge form's route. Portal parity
+  /// (owner, 2/12): reading Client loans is enough.
+  static const Gate charge = clientLoans;
+
+  /// "Revert charge" on an active charge. Portal parity (owner, 2/12).
+  static const Gate revert = clientLoans;
+
+  static const Gate balanceSheet = (
+    route: balanceSheetRoute,
+    scope: Scope.read,
+  );
+  static const Gate balanceSheetExport = (
+    route: balanceSheetRoute,
+    scope: Scope.export,
+  );
+
+  static const Gate incomeStatement = (
+    route: incomeStatementRoute,
+    scope: Scope.read,
+  );
+  static const Gate incomeStatementExport = (
+    route: incomeStatementRoute,
+    scope: Scope.export,
+  );
+
+  static const Gate cashFlow = (route: cashFlowRoute, scope: Scope.read);
+  static const Gate cashFlowExport = (
+    route: cashFlowRoute,
+    scope: Scope.export,
+  );
+
+  /// No export at all.
+  static const Gate trialBalance = (
+    route: trialBalanceRoute,
+    scope: Scope.read,
+  );
+
+  static const Gate generalLedger = (
+    route: generalLedgerRoute,
+    scope: Scope.read,
+  );
+  static const Gate generalLedgerExport = (
+    route: generalLedgerRoute,
+    scope: Scope.export,
+  );
+
+  /// A ledger's transactions and their PDF use the general ledger's alias.
+  static const Gate ledgerTransactions = generalLedger;
+  static const Gate ledgerTransactionsExport = generalLedgerExport;
+
+  /// The READ gate of one of the eight aliases (the hub's rows); null for
+  /// any other route.
+  static Gate? readOn(String alias) => switch (alias) {
+    inventoryReportRoute => inventoryReport,
+    businessLoansRoute => businessLoans,
+    clientLoansRoute => clientLoans,
+    balanceSheetRoute => balanceSheet,
+    incomeStatementRoute => incomeStatement,
+    cashFlowRoute => cashFlow,
+    trialBalanceRoute => trialBalance,
+    generalLedgerRoute => generalLedger,
+    _ => null,
+  };
+}

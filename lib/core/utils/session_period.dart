@@ -111,3 +111,51 @@ abstract final class InventoryPeriods {
     defaultPreset: PeriodPreset.thisWeek,
   );
 }
+
+/// Canvas 6's report periods (critic 8): one per screen, kept for the session
+/// per (user, business), separate from every other screen's. Each starts on
+/// All time; the balance sheet starts on As of today (one-date mode, which
+/// sends no date). Ledger transactions keep their own, not the list's, and
+/// both Charged loans tabs share one.
+abstract final class ReportPeriods {
+  static const inventory = PeriodScope(
+    'reports.inventory',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const businessLoans = PeriodScope(
+    'reports.business-loans',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const clientLoans = PeriodScope(
+    'reports.client-loans',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const chargedLoans = PeriodScope(
+    'reports.charged-loans',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const balanceSheet = PeriodScope(
+    'reports.balance-sheet',
+    defaultPreset: PeriodPreset.today,
+  );
+  static const incomeStatement = PeriodScope(
+    'reports.income-statement',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const cashFlow = PeriodScope(
+    'reports.cash-flow-statement',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const trialBalance = PeriodScope(
+    'reports.trial-balance',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const generalLedger = PeriodScope(
+    'reports.general-ledger',
+    defaultPreset: PeriodPreset.allTime,
+  );
+  static const ledgerTransactions = PeriodScope(
+    'reports.ledger-transactions',
+    defaultPreset: PeriodPreset.allTime,
+  );
+}

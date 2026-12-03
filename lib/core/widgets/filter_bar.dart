@@ -193,10 +193,14 @@ class AppliedFilterChips extends StatelessWidget {
     required this.onClearAll,
     this.clearAllLabel,
     this.padding = EdgeInsets.zero,
+    this.showClearAll = true,
   });
 
   final List<AppliedFilter> filters;
   final VoidCallback onClearAll;
+
+  /// False on lists with a single filter (Canvas 6): the chip stands alone.
+  final bool showClearAll;
 
   /// Defaults to "Clear all".
   final String? clearAllLabel;
@@ -223,10 +227,11 @@ class AppliedFilterChips extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final f in filters) _Chip(filter: f),
-                    _ClearAll(
-                      label: clearAllLabel ?? l10n.clearAll,
-                      onTap: onClearAll,
-                    ),
+                    if (showClearAll)
+                      _ClearAll(
+                        label: clearAllLabel ?? l10n.clearAll,
+                        onTap: onClearAll,
+                      ),
                   ],
                 ),
               ),

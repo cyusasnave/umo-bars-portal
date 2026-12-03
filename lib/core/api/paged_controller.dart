@@ -52,6 +52,10 @@ class PagedState<T, Q> {
 
   /// `pagination.totalElements` of the last page read.
   int? get total => page?.total;
+
+  /// Page 1's raw metadata (the list's totals); empty until it arrives. It
+  /// belongs to [page], so it dims with the rows while [dimmed].
+  Map<String, Object?> get metadata => page?.metadata ?? const {};
   bool get hasMore => page?.hasMore ?? false;
   bool get loadingMore => page?.loadingMore ?? false;
   Object? get loadMoreError => page?.loadMoreError;
@@ -324,6 +328,7 @@ abstract class PagedController<T, Q> extends Notifier<PagedState<T, Q>> {
     nextPage: items.nextPage,
     hasMore: items.hasMore,
     total: items.total,
+    metadata: items.metadata,
   );
 }
 

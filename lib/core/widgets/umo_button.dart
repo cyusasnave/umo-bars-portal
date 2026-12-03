@@ -17,7 +17,12 @@ enum UmoButtonKind {
 
   /// #EFF6FF / #1D4ED8: "Purchase", "All client loans".
   tinted,
+
+  /// #B91C1C / white, pressed #991B1B (".btn.red": "Revert charge").
+  destructive,
 }
+
+const _destructivePressed = Color(0xFF991B1B);
 
 enum UmoButtonSize {
   /// 56 pt, radius 16, 17 pt, icon 22; fills the width.
@@ -152,6 +157,11 @@ class UmoButton extends StatelessWidget {
         UmoColors.spinnerTrack,
         UmoColors.primaryPressed,
       ),
+      UmoButtonKind.destructive => (
+        UmoColors.danger,
+        _destructivePressed,
+        UmoColors.onPrimary,
+      ),
     };
     var (
       double height,
@@ -218,7 +228,7 @@ class UmoButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 10,
       children: [
-        kind == UmoButtonKind.primary
+        kind == UmoButtonKind.primary || kind == UmoButtonKind.destructive
             ? const UmoSpinner.onBlue()
             : UmoSpinner(size: size == UmoButtonSize.regular ? 20 : 16),
         if (loadingLabel != null)
@@ -250,7 +260,8 @@ class UmoButton extends StatelessWidget {
       );
     }
 
-    final haptic = kind == UmoButtonKind.primary
+    final haptic =
+        kind == UmoButtonKind.primary || kind == UmoButtonKind.destructive
         ? UmoHaptic.light
         : UmoHaptic.none;
     // Its own node with its own tap: excludeSemantics drops the detector's,

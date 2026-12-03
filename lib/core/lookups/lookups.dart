@@ -15,6 +15,7 @@ export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
         PaymentMode,
         ProductCategory,
         Seller,
+        Employee,
         ProductOption,
         ProductVariantOption,
         ProductPick,
@@ -49,6 +50,13 @@ class LookupRepository {
   Future<List<LedgerAccount>> ledgerAccounts({CancelToken? cancelToken}) =>
       _api.runRetrying(() => LedgerAccountsRequest(cancelToken: cancelToken));
 
+  /// Product and other-income categories, by id (`kind=ALL`).
+  Future<List<ProductCategory>> allCategories({CancelToken? cancelToken}) =>
+      _api.runRetrying(() => AllCategoriesRequest(cancelToken: cancelToken));
+
+  Future<List<Employee>> employees({CancelToken? cancelToken}) =>
+      _api.runRetrying(() => EmployeesRequest(cancelToken: cancelToken));
+
   Future<Paged<ProductOption>> products({
     String? search,
     required int page,
@@ -78,6 +86,29 @@ class LookupRepository {
     );
     return Paged(
       items: [for (final p in products.items) ...p.picks],
+      pagination: products.pagination,
+    );
+  }
+
+  /// A page of products, one row per product (never a variant), for a
+  /// paged choice list: the inventory report's product filter sends the
+  /// product's name, which the server compares exactly. Nameless products
+  /// are skipped; the pagination is the products'.
+  Future<Paged<ProductOption>> productOptions(
+    String search,
+    int page,
+    CancelToken cancelToken,
+  ) async {
+    final products = await this.products(
+      search: search,
+      page: page,
+      cancelToken: cancelToken,
+    );
+    return Paged(
+      items: [
+        for (final p in products.items)
+          if (p.name.isNotEmpty) p,
+      ],
       pagination: products.pagination,
     );
   }
@@ -122,4 +153,16 @@ final suppliersProvider = _lookup<Supplier>(
 /// to, with their current balance. Watched once per picker opening.
 final ledgerAccountsProvider = _lookup<LedgerAccount>(
   (repo, cancel) => repo.ledgerAccounts(cancelToken: cancel),
+);
+
+/// The financial reports' Category options: product and other-income
+/// categories by id, in server order. Watched once per filter sheet.
+final allCategoriesProvider = _lookup<ProductCategory>(
+  (repo, cancel) => repo.allCategories(cancelToken: cancel),
+);
+
+/// Every user of the business, one per id, in server order: the charge
+/// form's employee picker and the charged loans' user names.
+final employeesProvider = _lookup<Employee>(
+  (repo, cancel) => repo.employees(cancelToken: cancel),
 );

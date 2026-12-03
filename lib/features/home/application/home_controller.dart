@@ -38,10 +38,7 @@ abstract final class HomeGates {
   );
 
   /// Client loans, and "All client loans" in the Credits sheet.
-  static const HomeGate clientLoans = (
-    route: '/reports/client-loans',
-    scope: Scope.read,
-  );
+  static const HomeGate clientLoans = ReportsGates.clientLoans;
 
   /// "Add your products" on the empty card. Watch it with
   /// [allowsCreateProvider].

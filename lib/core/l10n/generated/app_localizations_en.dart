@@ -5371,4 +5371,982 @@ class AppLocalizationsEn extends AppLocalizations {
   String purchaseRecordedQuantity(String quantity) {
     return 'Saved as $quantity';
   }
+
+  @override
+  String get repFinancialReports => 'Financial reports';
+
+  @override
+  String get repInventoryReport => 'Inventory report';
+
+  @override
+  String get repBusinessLoans => 'Business loans';
+
+  @override
+  String get repChargedLoans => 'Charged loans';
+
+  @override
+  String get repBalanceSheet => 'Balance sheet';
+
+  @override
+  String get repIncomeStatement => 'Income statement';
+
+  @override
+  String get repCashFlow => 'Cash flow statement';
+
+  @override
+  String get repGeneralLedger => 'General ledger';
+
+  @override
+  String get repTrialBalance => 'Trial balance';
+
+  @override
+  String get repTransactions => 'Transactions';
+
+  @override
+  String get repStockAndLoansA11y => 'Stock and loans';
+
+  @override
+  String get repNoAccessTitle => 'No reports access';
+
+  @override
+  String get repNoAccessBody =>
+      'Ask the business owner to give your role access to reports.';
+
+  @override
+  String get repSearchLedgers => 'Search ledgers';
+
+  @override
+  String get repSearchClients => 'Search clients';
+
+  @override
+  String get repSearchClientOrEmployee => 'Search client or employee';
+
+  @override
+  String get repSearchNameOrCode => 'Search name or code';
+
+  @override
+  String get repSearchTransactions => 'Search transactions';
+
+  @override
+  String get repSearchEmployees => 'Search employees';
+
+  @override
+  String get repFilter => 'Filter';
+
+  @override
+  String get repFilterByProduct => 'Filter by product';
+
+  @override
+  String get repFilterByYear => 'Filter by year';
+
+  @override
+  String get repFilterByServer => 'Filter by server';
+
+  @override
+  String get repFilterBalanceSheet => 'Filter balance sheet';
+
+  @override
+  String get repFilterIncomeStatement => 'Filter income statement';
+
+  @override
+  String get repFilterCashFlow => 'Filter cash flow statement';
+
+  @override
+  String get repFilterTrialBalance => 'Filter trial balance';
+
+  @override
+  String get repAnyServer => 'Any server';
+
+  @override
+  String get repAllCategories => 'All categories';
+
+  @override
+  String get repCategory => 'Category';
+
+  @override
+  String get repApplyFilter => 'Apply filter';
+
+  @override
+  String get repShowEverything => 'Show everything';
+
+  @override
+  String get repNothingMatches => 'Nothing matches';
+
+  @override
+  String get repNoLoansByServer => 'No loans by this server';
+
+  @override
+  String repChipYear(String year) {
+    return 'Year: $year';
+  }
+
+  @override
+  String repChipCategory(String name) {
+    return 'Category: $name';
+  }
+
+  @override
+  String repChipServer(String name) {
+    return 'Server: $name';
+  }
+
+  @override
+  String repChipProduct(String name) {
+    return 'Product: $name';
+  }
+
+  @override
+  String repShowMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count movements',
+      one: 'Show 1 movement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowLedgers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count ledgers',
+      one: 'Show 1 ledger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count clients',
+      one: 'Show 1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowCharges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count charges',
+      one: 'Show 1 charge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repShowMovementsNoCount => 'Show movements';
+
+  @override
+  String get repShowLedgersNoCount => 'Show ledgers';
+
+  @override
+  String get repShowClientsNoCount => 'Show clients';
+
+  @override
+  String get repShowChargesNoCount => 'Show charges';
+
+  @override
+  String repCountMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movements',
+      one: '1 movement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountLedgers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ledgers',
+      one: '1 ledger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clients',
+      one: '1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountCharges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count charges',
+      one: '1 charge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repTotalLoanBalance => 'Total loan balance';
+
+  @override
+  String get repTotalCharged => 'Total charged';
+
+  @override
+  String get repOpeningBalance => 'Opening balance';
+
+  @override
+  String get repClosingBalance => 'Closing balance';
+
+  @override
+  String get repTotalDebits => 'Total debits';
+
+  @override
+  String get repTotalCredits => 'Total credits';
+
+  @override
+  String get repTotalAssets => 'Total assets';
+
+  @override
+  String get repLiabilitiesEquity => 'Liabilities + equity';
+
+  @override
+  String get repTotalToCharge => 'Total to charge';
+
+  @override
+  String repFigureA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get repIn => 'In';
+
+  @override
+  String get repOut => 'Out';
+
+  @override
+  String repRemaining(String quantity) {
+    return 'Remaining $quantity';
+  }
+
+  @override
+  String get repOpSold => 'Sold';
+
+  @override
+  String get repOpPurchased => 'Purchased';
+
+  @override
+  String get repOpCorrection => 'Correction';
+
+  @override
+  String get repOpConsumption => 'Consumption';
+
+  @override
+  String get repOpDamaged => 'Damaged';
+
+  @override
+  String get repOpSample => 'Sample';
+
+  @override
+  String get repOpLost => 'Lost';
+
+  @override
+  String get repOpStockCountIn => 'Stock count (in)';
+
+  @override
+  String get repOpStockCountOut => 'Stock count (out)';
+
+  @override
+  String get repOpStockReturn => 'Stock return';
+
+  @override
+  String get repOpOpeningStock => 'Opening stock';
+
+  @override
+  String repBusinessLoanMeta(String total, String paid) {
+    return 'Total $total · Paid $paid';
+  }
+
+  @override
+  String repBusinessLoanA11y(
+    String name,
+    String balance,
+    String total,
+    String paid,
+  ) {
+    return '$name, remaining $balance, Total $total, Paid $paid';
+  }
+
+  @override
+  String get repShowLess => 'Show less';
+
+  @override
+  String repMoreLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repMoreLoansA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count more loans',
+      one: 'Show 1 more loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repLoansOfA11y(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans of $name',
+      one: '1 loan of $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repClientTotalA11y(String name, String total) {
+    return '$name, total $total';
+  }
+
+  @override
+  String get repNoClientLoansMatch => 'No client loans match';
+
+  @override
+  String get repClearSearchAndFilter => 'Clear search and filter';
+
+  @override
+  String get repNoClientLoansPeriod => 'No client loans in this period';
+
+  @override
+  String get repNoClientLoans => 'No client loans';
+
+  @override
+  String get repNothingInPeriod => 'Nothing in this period';
+
+  @override
+  String get repTryLongerPeriod => 'Try a longer period.';
+
+  @override
+  String get repShowAllTime => 'Show all time';
+
+  @override
+  String get repShowAsOfToday => 'Show as of today';
+
+  @override
+  String get repTryAnotherWord => 'Try another word, or a longer period.';
+
+  @override
+  String get repTryCategoryOrYear => 'Try another category or year.';
+
+  @override
+  String get repTryPeriodOrServer => 'Try a longer period or another server.';
+
+  @override
+  String get repNoMovementsYet => 'No stock movements yet';
+
+  @override
+  String get repNoBusinessLoans => 'No business loans';
+
+  @override
+  String get repRemoveFilter => 'Remove filter';
+
+  @override
+  String get repNoActiveCharges => 'No active charges';
+
+  @override
+  String get repNoRevertedCharges => 'No reverted charges';
+
+  @override
+  String get repCategoryGone => 'That category no longer exists.';
+
+  @override
+  String get repLedgerGone => 'This ledger is no longer available.';
+
+  @override
+  String get repLoadingInventoryA11y => 'Loading the inventory report';
+
+  @override
+  String get repLoadingBusinessLoansA11y => 'Loading business loans';
+
+  @override
+  String get repLoadingClientLoansA11y => 'Loading client loans';
+
+  @override
+  String get repLoadingChargedLoansA11y => 'Loading charged loans';
+
+  @override
+  String get repLoadingBalanceSheetA11y => 'Loading the balance sheet';
+
+  @override
+  String get repLoadingIncomeStatementA11y => 'Loading the income statement';
+
+  @override
+  String get repLoadingCashFlowA11y => 'Loading the cash flow statement';
+
+  @override
+  String get repLoadingTrialBalanceA11y => 'Loading the trial balance';
+
+  @override
+  String get repLoadingGeneralLedgerA11y => 'Loading the general ledger';
+
+  @override
+  String get repLoadingTransactionsA11y => 'Loading transactions';
+
+  @override
+  String get repLoadingLoansA11y => 'Loading loans';
+
+  @override
+  String get repLoadingEmployeesA11y => 'Loading employees';
+
+  @override
+  String get repExportInventory => 'Export inventory report';
+
+  @override
+  String get repExportBusinessLoans => 'Export business loans';
+
+  @override
+  String get repExportClientLoans => 'Export client loans';
+
+  @override
+  String get repExportChargedLoans => 'Export charged loans';
+
+  @override
+  String get repExportBalanceSheet => 'Export balance sheet';
+
+  @override
+  String get repExportIncomeStatement => 'Export income statement';
+
+  @override
+  String get repExportCashFlow => 'Export cash flow statement';
+
+  @override
+  String get repExportGeneralLedger => 'Export general ledger';
+
+  @override
+  String get repExportTransactions => 'Export transactions';
+
+  @override
+  String repExportSubtitle(String count, String period) {
+    return '$count · $period';
+  }
+
+  @override
+  String repExportSubtitleFiltered(String count, String period, String filter) {
+    return '$count · $period · $filter';
+  }
+
+  @override
+  String repStatementExportSub(String period) {
+    return '$period · laid out as on the screen';
+  }
+
+  @override
+  String repStatementExportSubFiltered(String period) {
+    return '$period · filtered · laid out as on the screen';
+  }
+
+  @override
+  String get repCreatingPdf => 'Creating PDF…';
+
+  @override
+  String get repPdfFailed => 'Couldn’t create the PDF. Try again.';
+
+  @override
+  String repTransactionsFile(String ledger) {
+    return 'Transactions for $ledger';
+  }
+
+  @override
+  String get repColDate => 'Date';
+
+  @override
+  String get repColProductName => 'Product name';
+
+  @override
+  String get repColProductCode => 'Product code';
+
+  @override
+  String get repColAction => 'Action';
+
+  @override
+  String get repColOperation => 'Operation';
+
+  @override
+  String get repColQuantity => 'Quantity';
+
+  @override
+  String get repColRemainingStock => 'Remaining stock quantity';
+
+  @override
+  String get repColLedger => 'Ledger';
+
+  @override
+  String get repColTotalLoan => 'Total loan';
+
+  @override
+  String get repColPaidLoan => 'Paid loan';
+
+  @override
+  String get repColRemainingLoan => 'Remaining loan';
+
+  @override
+  String get repColClient => 'Client';
+
+  @override
+  String get repColPhone => 'Phone';
+
+  @override
+  String get repColLoans => 'Loans';
+
+  @override
+  String get repColDateCharged => 'Date charged';
+
+  @override
+  String get repColEmployee => 'Employee';
+
+  @override
+  String get repColSale => 'Sale';
+
+  @override
+  String get repColSaleDate => 'Sale date';
+
+  @override
+  String get repColAmountCharged => 'Amount charged';
+
+  @override
+  String get repColBalance => 'Balance';
+
+  @override
+  String get repTabActive => 'Active';
+
+  @override
+  String get repTabReverted => 'Reverted';
+
+  @override
+  String get repDateCharged => 'Date charged';
+
+  @override
+  String repDateChargedA11y(String period) {
+    return 'Date charged, $period. Change';
+  }
+
+  @override
+  String get repChargeToEmployee => 'Charge to employee';
+
+  @override
+  String repChargedRowA11y(String client, String amount, String employee) {
+    return '$client, $amount charged to $employee. Details';
+  }
+
+  @override
+  String repChargedOn(String day) {
+    return 'Charged $day';
+  }
+
+  @override
+  String repPaidAmount(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String get repChargedLoanDetails => 'Charged loan details';
+
+  @override
+  String get repDetailClient => 'Client';
+
+  @override
+  String get repDetailPhone => 'Phone number';
+
+  @override
+  String get repDetailEmployee => 'Employee';
+
+  @override
+  String get repDetailSale => 'Sale';
+
+  @override
+  String get repDetailSaleDate => 'Sale date';
+
+  @override
+  String get repDetailSaleAmount => 'Sale amount';
+
+  @override
+  String get repDetailPaidBefore => 'Paid before charge';
+
+  @override
+  String get repDetailAmountCharged => 'Amount charged';
+
+  @override
+  String get repDetailNote => 'Note';
+
+  @override
+  String get repDetailChargedBy => 'Charged by';
+
+  @override
+  String get repDetailChargedOn => 'Charged on';
+
+  @override
+  String get repDetailRevertedBy => 'Reverted by';
+
+  @override
+  String get repDetailRevertedOn => 'Reverted on';
+
+  @override
+  String get repDetailReason => 'Reason';
+
+  @override
+  String get repRevertCharge => 'Revert charge';
+
+  @override
+  String get repRevertTitle => 'Revert this charge?';
+
+  @override
+  String get repRevertBody =>
+      'The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept under Reverted.';
+
+  @override
+  String get repReasonOptional => 'Reason · optional';
+
+  @override
+  String get repReasonPlaceholder => 'Why it’s reverted';
+
+  @override
+  String get repReasonA11y => 'Reason';
+
+  @override
+  String repRevertPasscodeBody(String amount, String employee) {
+    return 'Revert $amount charged to $employee. Enter your 4-digit passcode.';
+  }
+
+  @override
+  String get repReverting => 'Reverting';
+
+  @override
+  String get repRevertedToast => 'Charge reverted successfully.';
+
+  @override
+  String get repEmployee => 'Employee';
+
+  @override
+  String get repSelectEmployee => 'Select employee';
+
+  @override
+  String repEmployeeA11y(String name) {
+    return 'Employee, $name';
+  }
+
+  @override
+  String get repEmployeeNoneA11y => 'Employee, none selected';
+
+  @override
+  String get repStartDate => 'Start date';
+
+  @override
+  String get repEndDate => 'End date';
+
+  @override
+  String get repPickDate => 'Pick a date';
+
+  @override
+  String repDateFieldA11y(String field, String date) {
+    return '$field, $date';
+  }
+
+  @override
+  String repLoansCount(int count) {
+    return 'Loans ($count)';
+  }
+
+  @override
+  String get repSelectAll => 'Select all';
+
+  @override
+  String repLoanRowA11y(String client, String sale, String balance) {
+    return '$client, $sale, $balance';
+  }
+
+  @override
+  String get repChooseEmployeeAndPeriod =>
+      'Choose the employee and the period to see the loans';
+
+  @override
+  String get repNoOpenLoans => 'No open loans found';
+
+  @override
+  String get repNotesOptional => 'Notes · optional';
+
+  @override
+  String get repNotesPlaceholder => 'Enter notes';
+
+  @override
+  String get repNotesA11y => 'Notes';
+
+  @override
+  String repChargeCta(String amount) {
+    return 'Charge to employee · $amount';
+  }
+
+  @override
+  String repChargePasscodeBody(String total, String employee) {
+    return 'Charge $total to $employee. Enter your 4-digit passcode.';
+  }
+
+  @override
+  String get repCharging => 'Charging';
+
+  @override
+  String repLoansCharged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Loans charged: $count',
+      one: 'Loans charged: 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repNoLoansCharged => 'No loans charged';
+
+  @override
+  String repLoansNotCharged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Loans not charged: $count',
+      one: 'Loans not charged: 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repSkippedLine(String client, String sale, String amount) {
+    return '$client · $sale · $amount';
+  }
+
+  @override
+  String get repViewChargedLoans => 'View charged loans';
+
+  @override
+  String get repNothingCharged => 'Nothing was charged.';
+
+  @override
+  String get repLoanBalance => 'Loan balance';
+
+  @override
+  String get repExpandAll => 'Expand all';
+
+  @override
+  String get repCollapseAll => 'Collapse all';
+
+  @override
+  String get repGroupHint => 'Shows its accounts';
+
+  @override
+  String get repGrossProfit => 'Gross profit';
+
+  @override
+  String get repGrossLoss => 'Gross loss';
+
+  @override
+  String get repOperatingProfit => 'Operating profit';
+
+  @override
+  String get repOperatingLoss => 'Operating loss';
+
+  @override
+  String get repNetProfit => 'Net profit';
+
+  @override
+  String get repNetLoss => 'Net loss';
+
+  @override
+  String get repNetIncrease => 'Net increase in cash';
+
+  @override
+  String get repNetDecrease => 'Net decrease in cash';
+
+  @override
+  String get repCatAssets => 'Assets';
+
+  @override
+  String get repCatLiabilities => 'Liabilities';
+
+  @override
+  String get repCatEquity => 'Equity';
+
+  @override
+  String get repCatIncome => 'Income';
+
+  @override
+  String get repCatExpense => 'Expense';
+
+  @override
+  String get repCatInflows => 'Cash Inflows';
+
+  @override
+  String get repCatOutflows => 'Cash Outflows';
+
+  @override
+  String get repRetainedEarnings => 'Retained Earnings';
+
+  @override
+  String get repAccumulatedProfit => 'Accumulated Profit';
+
+  @override
+  String get repAccumulatedLoss => 'Accumulated Loss';
+
+  @override
+  String get repProfitLossAccount => 'Profit / Loss A/C';
+
+  @override
+  String get repUncategorized => 'Uncategorized';
+
+  @override
+  String get repAsOfSheet => 'As of';
+
+  @override
+  String repAsOfToday(String day) {
+    return 'As of today · $day';
+  }
+
+  @override
+  String repAsOfYesterday(String day) {
+    return 'As of yesterday · $day';
+  }
+
+  @override
+  String repAsOfDay(String day) {
+    return 'As of $day';
+  }
+
+  @override
+  String repAsOfCta(String day) {
+    return 'Show as of $day';
+  }
+
+  @override
+  String repAsOfA11y(String name) {
+    return 'As of $name. Change';
+  }
+
+  @override
+  String get repDate => 'Date';
+
+  @override
+  String get repDebit => 'Debit';
+
+  @override
+  String get repCredit => 'Credit';
+
+  @override
+  String get repTotal => 'Total';
+
+  @override
+  String get repDebitNone => 'Debit none';
+
+  @override
+  String get repCreditNone => 'Credit none';
+
+  @override
+  String repDebitA11y(String amount) {
+    return 'Debit $amount';
+  }
+
+  @override
+  String repCreditA11y(String amount) {
+    return 'Credit $amount';
+  }
+
+  @override
+  String repLedgerCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String repDebitsCredits(String debits, String credits) {
+    return 'Debits $debits · Credits $credits';
+  }
+
+  @override
+  String repLedgerRowA11y(String name, String balance) {
+    return '$name, balance $balance. Transactions';
+  }
+
+  @override
+  String repBalanceAmount(String amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String get repVoucherPayment => 'Payment made';
+
+  @override
+  String get repVoucherReceipt => 'Payment received';
+
+  @override
+  String get repVoucherContra => 'Money transfer';
+
+  @override
+  String get repVoucherSale => 'Sale';
+
+  @override
+  String get repVoucherCreditSale => 'Credit sale';
+
+  @override
+  String get repVoucherPurchase => 'Purchase';
+
+  @override
+  String get repVoucherJournal => 'Journal';
+
+  @override
+  String get repChargePasscodeTitle => 'Confirm your passcode';
+
+  @override
+  String get repRevertPasscodeTitle => 'Confirm your passcode';
+
+  @override
+  String get repLedgersEmpty => 'No ledger entries yet';
+
+  @override
+  String get repTransactionsEmpty => 'No transactions yet';
 }
