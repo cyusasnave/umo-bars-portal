@@ -8649,6 +8649,1631 @@ abstract class AppLocalizations {
   /// **'Saved as {quantity}'**
   String purchaseRecordedQuantity(String quantity);
 
+  /// Reports hub section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial reports'**
+  String get repFinancialReports;
+
+  /// Hub row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory report'**
+  String get repInventoryReport;
+
+  /// Hub row and screen title (accounts payable).
+  ///
+  /// In en, this message translates to:
+  /// **'Business loans'**
+  String get repBusinessLoans;
+
+  /// Client loans summary row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged loans'**
+  String get repChargedLoans;
+
+  /// No description provided for @repBalanceSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance sheet'**
+  String get repBalanceSheet;
+
+  /// No description provided for @repIncomeStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Income statement'**
+  String get repIncomeStatement;
+
+  /// No description provided for @repCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow statement'**
+  String get repCashFlow;
+
+  /// No description provided for @repGeneralLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'General ledger'**
+  String get repGeneralLedger;
+
+  /// No description provided for @repTrialBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial balance'**
+  String get repTrialBalance;
+
+  /// Ledger transactions title and subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get repTransactions;
+
+  /// Screen-reader name of the hub’s first group.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and loans'**
+  String get repStockAndLoansA11y;
+
+  /// No description provided for @repNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports access'**
+  String get repNoAccessTitle;
+
+  /// No description provided for @repNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the business owner to give your role access to reports.'**
+  String get repNoAccessBody;
+
+  /// Business loans search placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ledgers'**
+  String get repSearchLedgers;
+
+  /// No description provided for @repSearchClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Search clients'**
+  String get repSearchClients;
+
+  /// Charged loans search placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search client or employee'**
+  String get repSearchClientOrEmployee;
+
+  /// General ledger search placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or code'**
+  String get repSearchNameOrCode;
+
+  /// No description provided for @repSearchTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transactions'**
+  String get repSearchTransactions;
+
+  /// Charge form employee picker search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employees'**
+  String get repSearchEmployees;
+
+  /// General ledger and transactions filter sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get repFilter;
+
+  /// No description provided for @repFilterByProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by product'**
+  String get repFilterByProduct;
+
+  /// No description provided for @repFilterByYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by year'**
+  String get repFilterByYear;
+
+  /// No description provided for @repFilterByServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by server'**
+  String get repFilterByServer;
+
+  /// No description provided for @repFilterBalanceSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter balance sheet'**
+  String get repFilterBalanceSheet;
+
+  /// No description provided for @repFilterIncomeStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter income statement'**
+  String get repFilterIncomeStatement;
+
+  /// No description provided for @repFilterCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter cash flow statement'**
+  String get repFilterCashFlow;
+
+  /// No description provided for @repFilterTrialBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter trial balance'**
+  String get repFilterTrialBalance;
+
+  /// No description provided for @repAnyServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Any server'**
+  String get repAnyServer;
+
+  /// No description provided for @repAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get repAllCategories;
+
+  /// Filter sheet section.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get repCategory;
+
+  /// Single-filter sheet button without a count.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filter'**
+  String get repApplyFilter;
+
+  /// Statement filter button when the draft has no filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything'**
+  String get repShowEverything;
+
+  /// Filter sheet button when the live count is 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get repNothingMatches;
+
+  /// Server filter button when the live count is 0.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans by this server'**
+  String get repNoLoansByServer;
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Year: {year}'**
+  String repChipYear(String year);
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Category: {name}'**
+  String repChipCategory(String name);
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Server: {name}'**
+  String repChipServer(String name);
+
+  /// Applied filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Product: {name}'**
+  String repChipProduct(String name);
+
+  /// No description provided for @repShowMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 movement} other{Show {count} movements}}'**
+  String repShowMovements(int count);
+
+  /// No description provided for @repShowLedgers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 ledger} other{Show {count} ledgers}}'**
+  String repShowLedgers(int count);
+
+  /// No description provided for @repShowClients.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 client} other{Show {count} clients}}'**
+  String repShowClients(int count);
+
+  /// No description provided for @repShowCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 charge} other{Show {count} charges}}'**
+  String repShowCharges(int count);
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show movements'**
+  String get repShowMovementsNoCount;
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ledgers'**
+  String get repShowLedgersNoCount;
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show clients'**
+  String get repShowClientsNoCount;
+
+  /// Filter button while the count is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show charges'**
+  String get repShowChargesNoCount;
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 movement} other{{count} movements}}'**
+  String repCountMovements(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ledger} other{{count} ledgers}}'**
+  String repCountLedgers(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 client} other{{count} clients}}'**
+  String repCountClients(int count);
+
+  /// No description provided for @repCountLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan} other{{count} loans}}'**
+  String repCountLoans(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 charge} other{{count} charges}}'**
+  String repCountCharges(int count);
+
+  /// List footer (totalElements).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
+  String repCountTransactions(int count);
+
+  /// metadata.totalLoanBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total loan balance'**
+  String get repTotalLoanBalance;
+
+  /// metadata.totalCharged and the charge result.
+  ///
+  /// In en, this message translates to:
+  /// **'Total charged'**
+  String get repTotalCharged;
+
+  /// metadata.openingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get repOpeningBalance;
+
+  /// metadata.closingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get repClosingBalance;
+
+  /// metadata.totalDebits and the ledger export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debits'**
+  String get repTotalDebits;
+
+  /// metadata.totalCredits and the ledger export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Total credits'**
+  String get repTotalCredits;
+
+  /// Balance sheet check figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Total assets'**
+  String get repTotalAssets;
+
+  /// Balance sheet check figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Liabilities + equity'**
+  String get repLiabilitiesEquity;
+
+  /// Charge form total of the ticked loans.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to charge'**
+  String get repTotalToCharge;
+
+  /// One screen-reader node for a figure, a statement line or a detail row.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String repFigureA11y(String label, String value);
+
+  /// Inventory movement chip (type IN).
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get repIn;
+
+  /// Inventory movement chip (type OUT).
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get repOut;
+
+  /// Inventory row detail, e.g. "Remaining 74 pc".
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining {quantity}'**
+  String repRemaining(String quantity);
+
+  /// Inventory operation "Sold".
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get repOpSold;
+
+  /// Inventory operation "Purchased".
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased'**
+  String get repOpPurchased;
+
+  /// Inventory operation "Correction".
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get repOpCorrection;
+
+  /// Inventory operation "Consumption".
+  ///
+  /// In en, this message translates to:
+  /// **'Consumption'**
+  String get repOpConsumption;
+
+  /// Inventory operation "Damaged".
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get repOpDamaged;
+
+  /// Inventory operation "Sample".
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get repOpSample;
+
+  /// Inventory operation "Lost".
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get repOpLost;
+
+  /// Inventory operation "Stock Count (In)".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count (in)'**
+  String get repOpStockCountIn;
+
+  /// Inventory operation "Stock Count (Out)".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count (out)'**
+  String get repOpStockCountOut;
+
+  /// Inventory operation "Stock Return".
+  ///
+  /// In en, this message translates to:
+  /// **'Stock return'**
+  String get repOpStockReturn;
+
+  /// Inventory operation "Opening Stock".
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get repOpOpeningStock;
+
+  /// Business loans row meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total} · Paid {paid}'**
+  String repBusinessLoanMeta(String total, String paid);
+
+  /// No description provided for @repBusinessLoanA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, remaining {balance}, Total {total}, Paid {paid}'**
+  String repBusinessLoanA11y(
+    String name,
+    String balance,
+    String total,
+    String paid,
+  );
+
+  /// No description provided for @repShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get repShowLess;
+
+  /// Client loans row link under the first two loans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{+{count} more}}'**
+  String repMoreLoans(int count);
+
+  /// No description provided for @repMoreLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 more loan} other{Show {count} more loans}}'**
+  String repMoreLoansA11y(int count);
+
+  /// Screen-reader name of a client’s loans list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan of {name}} other{{count} loans of {name}}}'**
+  String repLoansOfA11y(int count, String name);
+
+  /// Client loans row head.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, total {total}'**
+  String repClientTotalA11y(String name, String total);
+
+  /// No description provided for @repNoClientLoansMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No client loans match'**
+  String get repNoClientLoansMatch;
+
+  /// No description provided for @repClearSearchAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filter'**
+  String get repClearSearchAndFilter;
+
+  /// No description provided for @repNoClientLoansPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No client loans in this period'**
+  String get repNoClientLoansPeriod;
+
+  /// Client loans empty at All time.
+  ///
+  /// In en, this message translates to:
+  /// **'No client loans'**
+  String get repNoClientLoans;
+
+  /// No description provided for @repNothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get repNothingInPeriod;
+
+  /// No description provided for @repTryLongerPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period.'**
+  String get repTryLongerPeriod;
+
+  /// No description provided for @repShowAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all time'**
+  String get repShowAllTime;
+
+  /// Balance sheet empty card link.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as of today'**
+  String get repShowAsOfToday;
+
+  /// No description provided for @repTryAnotherWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or a longer period.'**
+  String get repTryAnotherWord;
+
+  /// No description provided for @repTryCategoryOrYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another category or year.'**
+  String get repTryCategoryOrYear;
+
+  /// No description provided for @repTryPeriodOrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period or another server.'**
+  String get repTryPeriodOrServer;
+
+  /// No description provided for @repNoMovementsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock movements yet'**
+  String get repNoMovementsYet;
+
+  /// No description provided for @repNoBusinessLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No business loans'**
+  String get repNoBusinessLoans;
+
+  /// No description provided for @repRemoveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter'**
+  String get repRemoveFilter;
+
+  /// No description provided for @repNoActiveCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'No active charges'**
+  String get repNoActiveCharges;
+
+  /// No description provided for @repNoRevertedCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'No reverted charges'**
+  String get repNoRevertedCharges;
+
+  /// Toast after a stale category filter (404).
+  ///
+  /// In en, this message translates to:
+  /// **'That category no longer exists.'**
+  String get repCategoryGone;
+
+  /// Transactions opened for an unknown ledger.
+  ///
+  /// In en, this message translates to:
+  /// **'This ledger is no longer available.'**
+  String get repLedgerGone;
+
+  /// No description provided for @repLoadingInventoryA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the inventory report'**
+  String get repLoadingInventoryA11y;
+
+  /// No description provided for @repLoadingBusinessLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading business loans'**
+  String get repLoadingBusinessLoansA11y;
+
+  /// No description provided for @repLoadingClientLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading client loans'**
+  String get repLoadingClientLoansA11y;
+
+  /// No description provided for @repLoadingChargedLoansA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading charged loans'**
+  String get repLoadingChargedLoansA11y;
+
+  /// No description provided for @repLoadingBalanceSheetA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the balance sheet'**
+  String get repLoadingBalanceSheetA11y;
+
+  /// No description provided for @repLoadingIncomeStatementA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the income statement'**
+  String get repLoadingIncomeStatementA11y;
+
+  /// No description provided for @repLoadingCashFlowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the cash flow statement'**
+  String get repLoadingCashFlowA11y;
+
+  /// No description provided for @repLoadingTrialBalanceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the trial balance'**
+  String get repLoadingTrialBalanceA11y;
+
+  /// No description provided for @repLoadingGeneralLedgerA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the general ledger'**
+  String get repLoadingGeneralLedgerA11y;
+
+  /// No description provided for @repLoadingTransactionsA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading transactions'**
+  String get repLoadingTransactionsA11y;
+
+  /// Charge form loans card.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading loans'**
+  String get repLoadingLoansA11y;
+
+  /// No description provided for @repLoadingEmployeesA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading employees'**
+  String get repLoadingEmployeesA11y;
+
+  /// Export button label and sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Export inventory report'**
+  String get repExportInventory;
+
+  /// No description provided for @repExportBusinessLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Export business loans'**
+  String get repExportBusinessLoans;
+
+  /// No description provided for @repExportClientLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Export client loans'**
+  String get repExportClientLoans;
+
+  /// No description provided for @repExportChargedLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Export charged loans'**
+  String get repExportChargedLoans;
+
+  /// No description provided for @repExportBalanceSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Export balance sheet'**
+  String get repExportBalanceSheet;
+
+  /// No description provided for @repExportIncomeStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Export income statement'**
+  String get repExportIncomeStatement;
+
+  /// No description provided for @repExportCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cash flow statement'**
+  String get repExportCashFlow;
+
+  /// No description provided for @repExportGeneralLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Export general ledger'**
+  String get repExportGeneralLedger;
+
+  /// No description provided for @repExportTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Export transactions'**
+  String get repExportTransactions;
+
+  /// Export sheet subtitle, e.g. "5 movements · All time".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {period}'**
+  String repExportSubtitle(String count, String period);
+
+  /// Export sheet subtitle with the applied filter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {period} · {filter}'**
+  String repExportSubtitleFiltered(String count, String period, String filter);
+
+  /// No description provided for @repStatementExportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{period} · laid out as on the screen'**
+  String repStatementExportSub(String period);
+
+  /// No description provided for @repStatementExportSubFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'{period} · filtered · laid out as on the screen'**
+  String repStatementExportSubFiltered(String period);
+
+  /// Transactions export sheet while the server builds the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating PDF…'**
+  String get repCreatingPdf;
+
+  /// Transactions PDF server failure toast.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t create the PDF. Try again.'**
+  String get repPdfFailed;
+
+  /// Transactions PDF file name (without .pdf).
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions for {ledger}'**
+  String repTransactionsFile(String ledger);
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get repColDate;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get repColProductName;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Product code'**
+  String get repColProductCode;
+
+  /// Export column (In / Out).
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get repColAction;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get repColOperation;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get repColQuantity;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining stock quantity'**
+  String get repColRemainingStock;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get repColLedger;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Total loan'**
+  String get repColTotalLoan;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid loan'**
+  String get repColPaidLoan;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining loan'**
+  String get repColRemainingLoan;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get repColClient;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get repColPhone;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get repColLoans;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged'**
+  String get repColDateCharged;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get repColEmployee;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get repColSale;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale date'**
+  String get repColSaleDate;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount charged'**
+  String get repColAmountCharged;
+
+  /// Export column.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get repColBalance;
+
+  /// Charged loans tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get repTabActive;
+
+  /// Charged loans tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted'**
+  String get repTabReverted;
+
+  /// Charged loans period sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged'**
+  String get repDateCharged;
+
+  /// Charged loans period button.
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged, {period}. Change'**
+  String repDateChargedA11y(String period);
+
+  /// Charged loans + label, form title and button.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge to employee'**
+  String get repChargeToEmployee;
+
+  /// No description provided for @repChargedRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{client}, {amount} charged to {employee}. Details'**
+  String repChargedRowA11y(String client, String amount, String employee);
+
+  /// Charged loans row line 3, e.g. "Charged Sun 29/11".
+  ///
+  /// In en, this message translates to:
+  /// **'Charged {day}'**
+  String repChargedOn(String day);
+
+  /// Charged and charge-form rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String repPaidAmount(String amount);
+
+  /// No description provided for @repChargedLoanDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged loan details'**
+  String get repChargedLoanDetails;
+
+  /// No description provided for @repDetailClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get repDetailClient;
+
+  /// No description provided for @repDetailPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get repDetailPhone;
+
+  /// No description provided for @repDetailEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get repDetailEmployee;
+
+  /// No description provided for @repDetailSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get repDetailSale;
+
+  /// No description provided for @repDetailSaleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale date'**
+  String get repDetailSaleDate;
+
+  /// No description provided for @repDetailSaleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale amount'**
+  String get repDetailSaleAmount;
+
+  /// No description provided for @repDetailPaidBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid before charge'**
+  String get repDetailPaidBefore;
+
+  /// No description provided for @repDetailAmountCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount charged'**
+  String get repDetailAmountCharged;
+
+  /// No description provided for @repDetailNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get repDetailNote;
+
+  /// No description provided for @repDetailChargedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged by'**
+  String get repDetailChargedBy;
+
+  /// No description provided for @repDetailChargedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged on'**
+  String get repDetailChargedOn;
+
+  /// No description provided for @repDetailRevertedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted by'**
+  String get repDetailRevertedBy;
+
+  /// No description provided for @repDetailRevertedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted on'**
+  String get repDetailRevertedOn;
+
+  /// No description provided for @repDetailReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get repDetailReason;
+
+  /// No description provided for @repRevertCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert charge'**
+  String get repRevertCharge;
+
+  /// No description provided for @repRevertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert this charge?'**
+  String get repRevertTitle;
+
+  /// No description provided for @repRevertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept under Reverted.'**
+  String get repRevertBody;
+
+  /// No description provided for @repReasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason · optional'**
+  String get repReasonOptional;
+
+  /// No description provided for @repReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it’s reverted'**
+  String get repReasonPlaceholder;
+
+  /// Revert reason field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get repReasonA11y;
+
+  /// No description provided for @repRevertPasscodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert {amount} charged to {employee}. Enter your 4-digit passcode.'**
+  String repRevertPasscodeBody(String amount, String employee);
+
+  /// Passcode sheet busy line.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverting'**
+  String get repReverting;
+
+  /// No description provided for @repRevertedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge reverted successfully.'**
+  String get repRevertedToast;
+
+  /// Charge form field and picker title.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get repEmployee;
+
+  /// No description provided for @repSelectEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Select employee'**
+  String get repSelectEmployee;
+
+  /// No description provided for @repEmployeeA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee, {name}'**
+  String repEmployeeA11y(String name);
+
+  /// No description provided for @repEmployeeNoneA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee, none selected'**
+  String get repEmployeeNoneA11y;
+
+  /// No description provided for @repStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get repStartDate;
+
+  /// No description provided for @repEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get repEndDate;
+
+  /// No description provided for @repPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get repPickDate;
+
+  /// Date row, e.g. "Start date, 1 Nov 2026".
+  ///
+  /// In en, this message translates to:
+  /// **'{field}, {date}'**
+  String repDateFieldA11y(String field, String date);
+
+  /// Charge form card title (ticked loans).
+  ///
+  /// In en, this message translates to:
+  /// **'Loans ({count})'**
+  String repLoansCount(int count);
+
+  /// No description provided for @repSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get repSelectAll;
+
+  /// No description provided for @repLoanRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{client}, {sale}, {balance}'**
+  String repLoanRowA11y(String client, String sale, String balance);
+
+  /// No description provided for @repChooseEmployeeAndPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the employee and the period to see the loans'**
+  String get repChooseEmployeeAndPeriod;
+
+  /// No description provided for @repNoOpenLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No open loans found'**
+  String get repNoOpenLoans;
+
+  /// No description provided for @repNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes · optional'**
+  String get repNotesOptional;
+
+  /// No description provided for @repNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter notes'**
+  String get repNotesPlaceholder;
+
+  /// No description provided for @repNotesA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get repNotesA11y;
+
+  /// No description provided for @repChargeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge to employee · {amount}'**
+  String repChargeCta(String amount);
+
+  /// No description provided for @repChargePasscodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge {total} to {employee}. Enter your 4-digit passcode.'**
+  String repChargePasscodeBody(String total, String employee);
+
+  /// Passcode sheet busy line.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging'**
+  String get repCharging;
+
+  /// Toast and result sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Loans charged: 1} other{Loans charged: {count}}}'**
+  String repLoansCharged(int count);
+
+  /// No description provided for @repNoLoansCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans charged'**
+  String get repNoLoansCharged;
+
+  /// No description provided for @repLoansNotCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Loans not charged: 1} other{Loans not charged: {count}}}'**
+  String repLoansNotCharged(int count);
+
+  /// Result sheet line of a loan not charged.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} · {sale} · {amount}'**
+  String repSkippedLine(String client, String sale, String amount);
+
+  /// No description provided for @repViewChargedLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'View charged loans'**
+  String get repViewChargedLoans;
+
+  /// Added after the server’s refusal on the charge form.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was charged.'**
+  String get repNothingCharged;
+
+  /// No description provided for @repLoanBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan balance'**
+  String get repLoanBalance;
+
+  /// No description provided for @repExpandAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand all'**
+  String get repExpandAll;
+
+  /// No description provided for @repCollapseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse all'**
+  String get repCollapseAll;
+
+  /// Statement accordion row hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows its accounts'**
+  String get repGroupHint;
+
+  /// API "Gross Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit'**
+  String get repGrossProfit;
+
+  /// API "Gross Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Gross loss'**
+  String get repGrossLoss;
+
+  /// API "Operating Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Operating profit'**
+  String get repOperatingProfit;
+
+  /// API "Operating Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Operating loss'**
+  String get repOperatingLoss;
+
+  /// API "Net Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Net profit'**
+  String get repNetProfit;
+
+  /// API "Net Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Net loss'**
+  String get repNetLoss;
+
+  /// API "Net Increase in Cash".
+  ///
+  /// In en, this message translates to:
+  /// **'Net increase in cash'**
+  String get repNetIncrease;
+
+  /// API "Net Decrease in Cash".
+  ///
+  /// In en, this message translates to:
+  /// **'Net decrease in cash'**
+  String get repNetDecrease;
+
+  /// API category "Assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get repCatAssets;
+
+  /// API category "Liabilities".
+  ///
+  /// In en, this message translates to:
+  /// **'Liabilities'**
+  String get repCatLiabilities;
+
+  /// API category "Equity".
+  ///
+  /// In en, this message translates to:
+  /// **'Equity'**
+  String get repCatEquity;
+
+  /// API category "Income".
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get repCatIncome;
+
+  /// API category "Expense".
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get repCatExpense;
+
+  /// API category "Cash Inflows".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Inflows'**
+  String get repCatInflows;
+
+  /// API category "Cash Outflows".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Outflows'**
+  String get repCatOutflows;
+
+  /// API group "Retained Earnings".
+  ///
+  /// In en, this message translates to:
+  /// **'Retained Earnings'**
+  String get repRetainedEarnings;
+
+  /// API line "Accumulated Profit".
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated Profit'**
+  String get repAccumulatedProfit;
+
+  /// API line "Accumulated Loss".
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated Loss'**
+  String get repAccumulatedLoss;
+
+  /// API line "Profit / Loss A/C".
+  ///
+  /// In en, this message translates to:
+  /// **'Profit / Loss A/C'**
+  String get repProfitLossAccount;
+
+  /// API group "Uncategorized".
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get repUncategorized;
+
+  /// Balance sheet period sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'As of'**
+  String get repAsOfSheet;
+
+  /// Balance sheet period button.
+  ///
+  /// In en, this message translates to:
+  /// **'As of today · {day}'**
+  String repAsOfToday(String day);
+
+  /// Balance sheet period button.
+  ///
+  /// In en, this message translates to:
+  /// **'As of yesterday · {day}'**
+  String repAsOfYesterday(String day);
+
+  /// Balance sheet period button for a picked day or a year.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {day}'**
+  String repAsOfDay(String day);
+
+  /// Balance sheet period sheet button.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as of {day}'**
+  String repAsOfCta(String day);
+
+  /// Balance sheet period button.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {name}. Change'**
+  String repAsOfA11y(String name);
+
+  /// Balance sheet period sheet row.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get repDate;
+
+  /// No description provided for @repDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit'**
+  String get repDebit;
+
+  /// No description provided for @repCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get repCredit;
+
+  /// Trial balance total row (API "Total").
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get repTotal;
+
+  /// Trial balance empty side, screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit none'**
+  String get repDebitNone;
+
+  /// Trial balance empty side, screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit none'**
+  String get repCreditNone;
+
+  /// No description provided for @repDebitA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit {amount}'**
+  String repDebitA11y(String amount);
+
+  /// No description provided for @repCreditA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit {amount}'**
+  String repCreditA11y(String amount);
+
+  /// General ledger row meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String repLedgerCode(String code);
+
+  /// General ledger row meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Debits {debits} · Credits {credits}'**
+  String repDebitsCredits(String debits, String credits);
+
+  /// No description provided for @repLedgerRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, balance {balance}. Transactions'**
+  String repLedgerRowA11y(String name, String balance);
+
+  /// Transactions row running balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
+  String repBalanceAmount(String amount);
+
+  /// Voucher type PAYMENT.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment made'**
+  String get repVoucherPayment;
+
+  /// Voucher type RECEIPT.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get repVoucherReceipt;
+
+  /// Voucher type CONTRA.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfer'**
+  String get repVoucherContra;
+
+  /// Voucher type SALES.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get repVoucherSale;
+
+  /// Voucher type CREDIT_SALES.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale'**
+  String get repVoucherCreditSale;
+
+  /// Voucher type PURCHASE.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get repVoucherPurchase;
+
+  /// Voucher type JOURNAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get repVoucherJournal;
+
+  /// Charge to employee: the passcode sheet's title (Canvas 6 ChargePasscode).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your passcode'**
+  String get repChargePasscodeTitle;
+
+  /// Charged loans: the revert passcode sheet's title (Canvas 6 ChargedPasscode).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your passcode'**
+  String get repRevertPasscodeTitle;
+
+  /// General ledger empty card at All time with no search or filter: no ledger has an entry yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ledger entries yet'**
+  String get repLedgersEmpty;
+
+  /// Ledger transactions empty card at All time with no search or filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get repTransactionsEmpty;
+
+  /// A statement group the server names 'Current <category>' ("Current Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Current {category}'**
+  String repGroupCurrent(String category);
+
+  /// A statement group the server names 'Non Current <category>' ("Non Current Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Current {category}'**
+  String repGroupNonCurrent(String category);
+
+  /// A statement group the server names 'Operating <category>' ("Operating Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating {category}'**
+  String repGroupOperating(String category);
+
+  /// A statement group the server names 'Non Operating <category>' ("Non Operating Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Operating {category}'**
+  String repGroupNonOperating(String category);
+
+  /// A statement group the server names 'Direct <category>' ("Direct Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct {category}'**
+  String repGroupDirect(String category);
+
+  /// A statement group the server names 'Indirect <category>' ("Indirect Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Indirect {category}'**
+  String repGroupIndirect(String category);
+
+  /// A statement group the server names 'Fixed <category>' ("Fixed Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {category}'**
+  String repGroupFixed(String category);
+
+  /// A statement group the server names 'Variable <category>' ("Variable Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable {category}'**
+  String repGroupVariable(String category);
+
+  /// A statement group the server names 'Intangible <category>' ("Intangible Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Intangible {category}'**
+  String repGroupIntangible(String category);
+
+  /// A statement group the server names 'Contingent <category>' ("Contingent Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Contingent {category}'**
+  String repGroupContingent(String category);
+
+  /// A statement group the server names 'Reserve <category>' ("Reserve Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve {category}'**
+  String repGroupReserve(String category);
+
   /// Hub row, list title, export file title.
   ///
   /// In en, this message translates to:

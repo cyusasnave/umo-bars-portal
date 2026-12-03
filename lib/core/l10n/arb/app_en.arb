@@ -4053,6 +4053,1183 @@
       }
     }
   },
+  "repFinancialReports": "Financial reports",
+  "@repFinancialReports": {
+    "description": "Reports hub section title."
+  },
+  "repInventoryReport": "Inventory report",
+  "@repInventoryReport": {
+    "description": "Hub row and screen title."
+  },
+  "repBusinessLoans": "Business loans",
+  "@repBusinessLoans": {
+    "description": "Hub row and screen title (accounts payable)."
+  },
+  "repChargedLoans": "Charged loans",
+  "@repChargedLoans": {
+    "description": "Client loans summary row and screen title."
+  },
+  "repBalanceSheet": "Balance sheet",
+  "repIncomeStatement": "Income statement",
+  "repCashFlow": "Cash flow statement",
+  "repGeneralLedger": "General ledger",
+  "repTrialBalance": "Trial balance",
+  "repTransactions": "Transactions",
+  "@repTransactions": {
+    "description": "Ledger transactions title and subtitle."
+  },
+  "repStockAndLoansA11y": "Stock and loans",
+  "@repStockAndLoansA11y": {
+    "description": "Screen-reader name of the hub’s first group."
+  },
+  "repNoAccessTitle": "No reports access",
+  "repNoAccessBody": "Ask the business owner to give your role access to reports.",
+  "repSearchLedgers": "Search ledgers",
+  "@repSearchLedgers": {
+    "description": "Business loans search placeholder."
+  },
+  "repSearchClients": "Search clients",
+  "repSearchClientOrEmployee": "Search client or employee",
+  "@repSearchClientOrEmployee": {
+    "description": "Charged loans search placeholder."
+  },
+  "repSearchNameOrCode": "Search name or code",
+  "@repSearchNameOrCode": {
+    "description": "General ledger search placeholder."
+  },
+  "repSearchTransactions": "Search transactions",
+  "repSearchEmployees": "Search employees",
+  "@repSearchEmployees": {
+    "description": "Charge form employee picker search."
+  },
+  "repFilter": "Filter",
+  "@repFilter": {
+    "description": "General ledger and transactions filter sheet title."
+  },
+  "repFilterByProduct": "Filter by product",
+  "repFilterByYear": "Filter by year",
+  "repFilterByServer": "Filter by server",
+  "repFilterBalanceSheet": "Filter balance sheet",
+  "repFilterIncomeStatement": "Filter income statement",
+  "repFilterCashFlow": "Filter cash flow statement",
+  "repFilterTrialBalance": "Filter trial balance",
+  "repAnyServer": "Any server",
+  "repAllCategories": "All categories",
+  "repCategory": "Category",
+  "@repCategory": {
+    "description": "Filter sheet section."
+  },
+  "repApplyFilter": "Apply filter",
+  "@repApplyFilter": {
+    "description": "Single-filter sheet button without a count."
+  },
+  "repShowEverything": "Show everything",
+  "@repShowEverything": {
+    "description": "Statement filter button when the draft has no filter."
+  },
+  "repNothingMatches": "Nothing matches",
+  "@repNothingMatches": {
+    "description": "Filter sheet button when the live count is 0."
+  },
+  "repNoLoansByServer": "No loans by this server",
+  "@repNoLoansByServer": {
+    "description": "Server filter button when the live count is 0."
+  },
+  "repChipYear": "Year: {year}",
+  "@repChipYear": {
+    "description": "Applied filter chip.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "repChipCategory": "Category: {name}",
+  "@repChipCategory": {
+    "description": "Applied filter chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repChipServer": "Server: {name}",
+  "@repChipServer": {
+    "description": "Applied filter chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repChipProduct": "Product: {name}",
+  "@repChipProduct": {
+    "description": "Applied filter chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repShowMovements": "{count, plural, =1{Show 1 movement} other{Show {count} movements}}",
+  "@repShowMovements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repShowLedgers": "{count, plural, =1{Show 1 ledger} other{Show {count} ledgers}}",
+  "@repShowLedgers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repShowClients": "{count, plural, =1{Show 1 client} other{Show {count} clients}}",
+  "@repShowClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repShowCharges": "{count, plural, =1{Show 1 charge} other{Show {count} charges}}",
+  "@repShowCharges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repShowMovementsNoCount": "Show movements",
+  "@repShowMovementsNoCount": {
+    "description": "Filter button while the count is unknown."
+  },
+  "repShowLedgersNoCount": "Show ledgers",
+  "@repShowLedgersNoCount": {
+    "description": "Filter button while the count is unknown."
+  },
+  "repShowClientsNoCount": "Show clients",
+  "@repShowClientsNoCount": {
+    "description": "Filter button while the count is unknown."
+  },
+  "repShowChargesNoCount": "Show charges",
+  "@repShowChargesNoCount": {
+    "description": "Filter button while the count is unknown."
+  },
+  "repCountMovements": "{count, plural, =1{1 movement} other{{count} movements}}",
+  "@repCountMovements": {
+    "description": "List footer (totalElements).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repCountLedgers": "{count, plural, =1{1 ledger} other{{count} ledgers}}",
+  "@repCountLedgers": {
+    "description": "List footer (totalElements).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repCountClients": "{count, plural, =1{1 client} other{{count} clients}}",
+  "@repCountClients": {
+    "description": "List footer (totalElements).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repCountLoans": "{count, plural, =1{1 loan} other{{count} loans}}",
+  "@repCountLoans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repCountCharges": "{count, plural, =1{1 charge} other{{count} charges}}",
+  "@repCountCharges": {
+    "description": "List footer (totalElements).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repCountTransactions": "{count, plural, =1{1 transaction} other{{count} transactions}}",
+  "@repCountTransactions": {
+    "description": "List footer (totalElements).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repTotalLoanBalance": "Total loan balance",
+  "@repTotalLoanBalance": {
+    "description": "metadata.totalLoanBalance."
+  },
+  "repTotalCharged": "Total charged",
+  "@repTotalCharged": {
+    "description": "metadata.totalCharged and the charge result."
+  },
+  "repOpeningBalance": "Opening balance",
+  "@repOpeningBalance": {
+    "description": "metadata.openingBalance."
+  },
+  "repClosingBalance": "Closing balance",
+  "@repClosingBalance": {
+    "description": "metadata.closingBalance."
+  },
+  "repTotalDebits": "Total debits",
+  "@repTotalDebits": {
+    "description": "metadata.totalDebits and the ledger export column."
+  },
+  "repTotalCredits": "Total credits",
+  "@repTotalCredits": {
+    "description": "metadata.totalCredits and the ledger export column."
+  },
+  "repTotalAssets": "Total assets",
+  "@repTotalAssets": {
+    "description": "Balance sheet check figure."
+  },
+  "repLiabilitiesEquity": "Liabilities + equity",
+  "@repLiabilitiesEquity": {
+    "description": "Balance sheet check figure."
+  },
+  "repTotalToCharge": "Total to charge",
+  "@repTotalToCharge": {
+    "description": "Charge form total of the ticked loans."
+  },
+  "repFigureA11y": "{label}, {value}",
+  "@repFigureA11y": {
+    "description": "One screen-reader node for a figure, a statement line or a detail row.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repIn": "In",
+  "@repIn": {
+    "description": "Inventory movement chip (type IN)."
+  },
+  "repOut": "Out",
+  "@repOut": {
+    "description": "Inventory movement chip (type OUT)."
+  },
+  "repRemaining": "Remaining {quantity}",
+  "@repRemaining": {
+    "description": "Inventory row detail, e.g. \"Remaining 74 pc\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "repOpSold": "Sold",
+  "@repOpSold": {
+    "description": "Inventory operation \"Sold\"."
+  },
+  "repOpPurchased": "Purchased",
+  "@repOpPurchased": {
+    "description": "Inventory operation \"Purchased\"."
+  },
+  "repOpCorrection": "Correction",
+  "@repOpCorrection": {
+    "description": "Inventory operation \"Correction\"."
+  },
+  "repOpConsumption": "Consumption",
+  "@repOpConsumption": {
+    "description": "Inventory operation \"Consumption\"."
+  },
+  "repOpDamaged": "Damaged",
+  "@repOpDamaged": {
+    "description": "Inventory operation \"Damaged\"."
+  },
+  "repOpSample": "Sample",
+  "@repOpSample": {
+    "description": "Inventory operation \"Sample\"."
+  },
+  "repOpLost": "Lost",
+  "@repOpLost": {
+    "description": "Inventory operation \"Lost\"."
+  },
+  "repOpStockCountIn": "Stock count (in)",
+  "@repOpStockCountIn": {
+    "description": "Inventory operation \"Stock Count (In)\"."
+  },
+  "repOpStockCountOut": "Stock count (out)",
+  "@repOpStockCountOut": {
+    "description": "Inventory operation \"Stock Count (Out)\"."
+  },
+  "repOpStockReturn": "Stock return",
+  "@repOpStockReturn": {
+    "description": "Inventory operation \"Stock Return\"."
+  },
+  "repOpOpeningStock": "Opening stock",
+  "@repOpOpeningStock": {
+    "description": "Inventory operation \"Opening Stock\"."
+  },
+  "repBusinessLoanMeta": "Total {total} · Paid {paid}",
+  "@repBusinessLoanMeta": {
+    "description": "Business loans row meta.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "repBusinessLoanA11y": "{name}, remaining {balance}, Total {total}, Paid {paid}",
+  "@repBusinessLoanA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "repShowLess": "Show less",
+  "repMoreLoans": "{count, plural, other{+{count} more}}",
+  "@repMoreLoans": {
+    "description": "Client loans row link under the first two loans.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repMoreLoansA11y": "{count, plural, =1{Show 1 more loan} other{Show {count} more loans}}",
+  "@repMoreLoansA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repLoansOfA11y": "{count, plural, =1{1 loan of {name}} other{{count} loans of {name}}}",
+  "@repLoansOfA11y": {
+    "description": "Screen-reader name of a client’s loans list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repClientTotalA11y": "{name}, total {total}",
+  "@repClientTotalA11y": {
+    "description": "Client loans row head.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "repNoClientLoansMatch": "No client loans match",
+  "repClearSearchAndFilter": "Clear search and filter",
+  "repNoClientLoansPeriod": "No client loans in this period",
+  "repNoClientLoans": "No client loans",
+  "@repNoClientLoans": {
+    "description": "Client loans empty at All time."
+  },
+  "repNothingInPeriod": "Nothing in this period",
+  "repTryLongerPeriod": "Try a longer period.",
+  "repShowAllTime": "Show all time",
+  "repShowAsOfToday": "Show as of today",
+  "@repShowAsOfToday": {
+    "description": "Balance sheet empty card link."
+  },
+  "repTryAnotherWord": "Try another word, or a longer period.",
+  "repTryCategoryOrYear": "Try another category or year.",
+  "repTryPeriodOrServer": "Try a longer period or another server.",
+  "repNoMovementsYet": "No stock movements yet",
+  "repNoBusinessLoans": "No business loans",
+  "repRemoveFilter": "Remove filter",
+  "repNoActiveCharges": "No active charges",
+  "repNoRevertedCharges": "No reverted charges",
+  "repCategoryGone": "That category no longer exists.",
+  "@repCategoryGone": {
+    "description": "Toast after a stale category filter (404)."
+  },
+  "repLedgerGone": "This ledger is no longer available.",
+  "@repLedgerGone": {
+    "description": "Transactions opened for an unknown ledger."
+  },
+  "repLoadingInventoryA11y": "Loading the inventory report",
+  "repLoadingBusinessLoansA11y": "Loading business loans",
+  "repLoadingClientLoansA11y": "Loading client loans",
+  "repLoadingChargedLoansA11y": "Loading charged loans",
+  "repLoadingBalanceSheetA11y": "Loading the balance sheet",
+  "repLoadingIncomeStatementA11y": "Loading the income statement",
+  "repLoadingCashFlowA11y": "Loading the cash flow statement",
+  "repLoadingTrialBalanceA11y": "Loading the trial balance",
+  "repLoadingGeneralLedgerA11y": "Loading the general ledger",
+  "repLoadingTransactionsA11y": "Loading transactions",
+  "repLoadingLoansA11y": "Loading loans",
+  "@repLoadingLoansA11y": {
+    "description": "Charge form loans card."
+  },
+  "repLoadingEmployeesA11y": "Loading employees",
+  "repExportInventory": "Export inventory report",
+  "@repExportInventory": {
+    "description": "Export button label and sheet title."
+  },
+  "repExportBusinessLoans": "Export business loans",
+  "repExportClientLoans": "Export client loans",
+  "repExportChargedLoans": "Export charged loans",
+  "repExportBalanceSheet": "Export balance sheet",
+  "repExportIncomeStatement": "Export income statement",
+  "repExportCashFlow": "Export cash flow statement",
+  "repExportGeneralLedger": "Export general ledger",
+  "repExportTransactions": "Export transactions",
+  "repExportSubtitle": "{count} · {period}",
+  "@repExportSubtitle": {
+    "description": "Export sheet subtitle, e.g. \"5 movements · All time\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "repExportSubtitleFiltered": "{count} · {period} · {filter}",
+  "@repExportSubtitleFiltered": {
+    "description": "Export sheet subtitle with the applied filter.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "repStatementExportSub": "{period} · laid out as on the screen",
+  "@repStatementExportSub": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "repStatementExportSubFiltered": "{period} · filtered · laid out as on the screen",
+  "@repStatementExportSubFiltered": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "repCreatingPdf": "Creating PDF…",
+  "@repCreatingPdf": {
+    "description": "Transactions export sheet while the server builds the PDF."
+  },
+  "repPdfFailed": "Couldn’t create the PDF. Try again.",
+  "@repPdfFailed": {
+    "description": "Transactions PDF server failure toast."
+  },
+  "repTransactionsFile": "Transactions for {ledger}",
+  "@repTransactionsFile": {
+    "description": "Transactions PDF file name (without .pdf).",
+    "placeholders": {
+      "ledger": {
+        "type": "String"
+      }
+    }
+  },
+  "repColDate": "Date",
+  "@repColDate": {
+    "description": "Export column."
+  },
+  "repColProductName": "Product name",
+  "@repColProductName": {
+    "description": "Export column."
+  },
+  "repColProductCode": "Product code",
+  "@repColProductCode": {
+    "description": "Export column."
+  },
+  "repColAction": "Action",
+  "@repColAction": {
+    "description": "Export column (In / Out)."
+  },
+  "repColOperation": "Operation",
+  "@repColOperation": {
+    "description": "Export column."
+  },
+  "repColQuantity": "Quantity",
+  "@repColQuantity": {
+    "description": "Export column."
+  },
+  "repColRemainingStock": "Remaining stock quantity",
+  "@repColRemainingStock": {
+    "description": "Export column."
+  },
+  "repColLedger": "Ledger",
+  "@repColLedger": {
+    "description": "Export column."
+  },
+  "repColTotalLoan": "Total loan",
+  "@repColTotalLoan": {
+    "description": "Export column."
+  },
+  "repColPaidLoan": "Paid loan",
+  "@repColPaidLoan": {
+    "description": "Export column."
+  },
+  "repColRemainingLoan": "Remaining loan",
+  "@repColRemainingLoan": {
+    "description": "Export column."
+  },
+  "repColClient": "Client",
+  "@repColClient": {
+    "description": "Export column."
+  },
+  "repColPhone": "Phone",
+  "@repColPhone": {
+    "description": "Export column."
+  },
+  "repColLoans": "Loans",
+  "@repColLoans": {
+    "description": "Export column."
+  },
+  "repColDateCharged": "Date charged",
+  "@repColDateCharged": {
+    "description": "Export column."
+  },
+  "repColEmployee": "Employee",
+  "@repColEmployee": {
+    "description": "Export column."
+  },
+  "repColSale": "Sale",
+  "@repColSale": {
+    "description": "Export column."
+  },
+  "repColSaleDate": "Sale date",
+  "@repColSaleDate": {
+    "description": "Export column."
+  },
+  "repColAmountCharged": "Amount charged",
+  "@repColAmountCharged": {
+    "description": "Export column."
+  },
+  "repColBalance": "Balance",
+  "@repColBalance": {
+    "description": "Export column."
+  },
+  "repTabActive": "Active",
+  "@repTabActive": {
+    "description": "Charged loans tab."
+  },
+  "repTabReverted": "Reverted",
+  "@repTabReverted": {
+    "description": "Charged loans tab."
+  },
+  "repDateCharged": "Date charged",
+  "@repDateCharged": {
+    "description": "Charged loans period sheet title."
+  },
+  "repDateChargedA11y": "Date charged, {period}. Change",
+  "@repDateChargedA11y": {
+    "description": "Charged loans period button.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "repChargeToEmployee": "Charge to employee",
+  "@repChargeToEmployee": {
+    "description": "Charged loans + label, form title and button."
+  },
+  "repChargedRowA11y": "{client}, {amount} charged to {employee}. Details",
+  "@repChargedRowA11y": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "employee": {
+        "type": "String"
+      }
+    }
+  },
+  "repChargedOn": "Charged {day}",
+  "@repChargedOn": {
+    "description": "Charged loans row line 3, e.g. \"Charged Sun 29/11\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "repPaidAmount": "Paid {amount}",
+  "@repPaidAmount": {
+    "description": "Charged and charge-form rows.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repChargedLoanDetails": "Charged loan details",
+  "repDetailClient": "Client",
+  "repDetailPhone": "Phone number",
+  "repDetailEmployee": "Employee",
+  "repDetailSale": "Sale",
+  "repDetailSaleDate": "Sale date",
+  "repDetailSaleAmount": "Sale amount",
+  "repDetailPaidBefore": "Paid before charge",
+  "repDetailAmountCharged": "Amount charged",
+  "repDetailNote": "Note",
+  "repDetailChargedBy": "Charged by",
+  "repDetailChargedOn": "Charged on",
+  "repDetailRevertedBy": "Reverted by",
+  "repDetailRevertedOn": "Reverted on",
+  "repDetailReason": "Reason",
+  "repRevertCharge": "Revert charge",
+  "repRevertTitle": "Revert this charge?",
+  "repRevertBody": "The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept under Reverted.",
+  "repReasonOptional": "Reason · optional",
+  "repReasonPlaceholder": "Why it’s reverted",
+  "repReasonA11y": "Reason",
+  "@repReasonA11y": {
+    "description": "Revert reason field label."
+  },
+  "repRevertPasscodeBody": "Revert {amount} charged to {employee}. Enter your 4-digit passcode.",
+  "@repRevertPasscodeBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "employee": {
+        "type": "String"
+      }
+    }
+  },
+  "repReverting": "Reverting",
+  "@repReverting": {
+    "description": "Passcode sheet busy line."
+  },
+  "repRevertedToast": "Charge reverted successfully.",
+  "repEmployee": "Employee",
+  "@repEmployee": {
+    "description": "Charge form field and picker title."
+  },
+  "repSelectEmployee": "Select employee",
+  "repEmployeeA11y": "Employee, {name}",
+  "@repEmployeeA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repEmployeeNoneA11y": "Employee, none selected",
+  "repStartDate": "Start date",
+  "repEndDate": "End date",
+  "repPickDate": "Pick a date",
+  "repDateFieldA11y": "{field}, {date}",
+  "@repDateFieldA11y": {
+    "description": "Date row, e.g. \"Start date, 1 Nov 2026\".",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repLoansCount": "Loans ({count})",
+  "@repLoansCount": {
+    "description": "Charge form card title (ticked loans).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repSelectAll": "Select all",
+  "repLoanRowA11y": "{client}, {sale}, {balance}",
+  "@repLoanRowA11y": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "sale": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "repChooseEmployeeAndPeriod": "Choose the employee and the period to see the loans",
+  "repNoOpenLoans": "No open loans found",
+  "repNotesOptional": "Notes · optional",
+  "repNotesPlaceholder": "Enter notes",
+  "repNotesA11y": "Notes",
+  "repChargeCta": "Charge to employee · {amount}",
+  "@repChargeCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repChargePasscodeBody": "Charge {total} to {employee}. Enter your 4-digit passcode.",
+  "@repChargePasscodeBody": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "employee": {
+        "type": "String"
+      }
+    }
+  },
+  "repCharging": "Charging",
+  "@repCharging": {
+    "description": "Passcode sheet busy line."
+  },
+  "repLoansCharged": "{count, plural, =1{Loans charged: 1} other{Loans charged: {count}}}",
+  "@repLoansCharged": {
+    "description": "Toast and result sheet title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repNoLoansCharged": "No loans charged",
+  "repLoansNotCharged": "{count, plural, =1{Loans not charged: 1} other{Loans not charged: {count}}}",
+  "@repLoansNotCharged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repSkippedLine": "{client} · {sale} · {amount}",
+  "@repSkippedLine": {
+    "description": "Result sheet line of a loan not charged.",
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "sale": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repViewChargedLoans": "View charged loans",
+  "repNothingCharged": "Nothing was charged.",
+  "@repNothingCharged": {
+    "description": "Added after the server’s refusal on the charge form."
+  },
+  "repLoanBalance": "Loan balance",
+  "repExpandAll": "Expand all",
+  "repCollapseAll": "Collapse all",
+  "repGroupHint": "Shows its accounts",
+  "@repGroupHint": {
+    "description": "Statement accordion row hint."
+  },
+  "repGrossProfit": "Gross profit",
+  "@repGrossProfit": {
+    "description": "API \"Gross Profit\"."
+  },
+  "repGrossLoss": "Gross loss",
+  "@repGrossLoss": {
+    "description": "API \"Gross Loss\"."
+  },
+  "repOperatingProfit": "Operating profit",
+  "@repOperatingProfit": {
+    "description": "API \"Operating Profit\"."
+  },
+  "repOperatingLoss": "Operating loss",
+  "@repOperatingLoss": {
+    "description": "API \"Operating Loss\"."
+  },
+  "repNetProfit": "Net profit",
+  "@repNetProfit": {
+    "description": "API \"Net Profit\"."
+  },
+  "repNetLoss": "Net loss",
+  "@repNetLoss": {
+    "description": "API \"Net Loss\"."
+  },
+  "repNetIncrease": "Net increase in cash",
+  "@repNetIncrease": {
+    "description": "API \"Net Increase in Cash\"."
+  },
+  "repNetDecrease": "Net decrease in cash",
+  "@repNetDecrease": {
+    "description": "API \"Net Decrease in Cash\"."
+  },
+  "repCatAssets": "Assets",
+  "@repCatAssets": {
+    "description": "API category \"Assets\"."
+  },
+  "repCatLiabilities": "Liabilities",
+  "@repCatLiabilities": {
+    "description": "API category \"Liabilities\"."
+  },
+  "repCatEquity": "Equity",
+  "@repCatEquity": {
+    "description": "API category \"Equity\"."
+  },
+  "repCatIncome": "Income",
+  "@repCatIncome": {
+    "description": "API category \"Income\"."
+  },
+  "repCatExpense": "Expense",
+  "@repCatExpense": {
+    "description": "API category \"Expense\"."
+  },
+  "repCatInflows": "Cash Inflows",
+  "@repCatInflows": {
+    "description": "API category \"Cash Inflows\"."
+  },
+  "repCatOutflows": "Cash Outflows",
+  "@repCatOutflows": {
+    "description": "API category \"Cash Outflows\"."
+  },
+  "repRetainedEarnings": "Retained Earnings",
+  "@repRetainedEarnings": {
+    "description": "API group \"Retained Earnings\"."
+  },
+  "repAccumulatedProfit": "Accumulated Profit",
+  "@repAccumulatedProfit": {
+    "description": "API line \"Accumulated Profit\"."
+  },
+  "repAccumulatedLoss": "Accumulated Loss",
+  "@repAccumulatedLoss": {
+    "description": "API line \"Accumulated Loss\"."
+  },
+  "repProfitLossAccount": "Profit / Loss A/C",
+  "@repProfitLossAccount": {
+    "description": "API line \"Profit / Loss A/C\"."
+  },
+  "repUncategorized": "Uncategorized",
+  "@repUncategorized": {
+    "description": "API group \"Uncategorized\"."
+  },
+  "repAsOfSheet": "As of",
+  "@repAsOfSheet": {
+    "description": "Balance sheet period sheet title."
+  },
+  "repAsOfToday": "As of today · {day}",
+  "@repAsOfToday": {
+    "description": "Balance sheet period button.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "repAsOfYesterday": "As of yesterday · {day}",
+  "@repAsOfYesterday": {
+    "description": "Balance sheet period button.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "repAsOfDay": "As of {day}",
+  "@repAsOfDay": {
+    "description": "Balance sheet period button for a picked day or a year.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "repAsOfCta": "Show as of {day}",
+  "@repAsOfCta": {
+    "description": "Balance sheet period sheet button.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "repAsOfA11y": "As of {name}. Change",
+  "@repAsOfA11y": {
+    "description": "Balance sheet period button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repDate": "Date",
+  "@repDate": {
+    "description": "Balance sheet period sheet row."
+  },
+  "repDebit": "Debit",
+  "repCredit": "Credit",
+  "repTotal": "Total",
+  "@repTotal": {
+    "description": "Trial balance total row (API \"Total\")."
+  },
+  "repDebitNone": "Debit none",
+  "@repDebitNone": {
+    "description": "Trial balance empty side, screen readers."
+  },
+  "repCreditNone": "Credit none",
+  "@repCreditNone": {
+    "description": "Trial balance empty side, screen readers."
+  },
+  "repDebitA11y": "Debit {amount}",
+  "@repDebitA11y": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repCreditA11y": "Credit {amount}",
+  "@repCreditA11y": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repLedgerCode": "Code {code}",
+  "@repLedgerCode": {
+    "description": "General ledger row meta.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "repDebitsCredits": "Debits {debits} · Credits {credits}",
+  "@repDebitsCredits": {
+    "description": "General ledger row meta.",
+    "placeholders": {
+      "debits": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "repLedgerRowA11y": "{name}, balance {balance}. Transactions",
+  "@repLedgerRowA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "repBalanceAmount": "Balance {amount}",
+  "@repBalanceAmount": {
+    "description": "Transactions row running balance.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repVoucherPayment": "Payment made",
+  "@repVoucherPayment": {
+    "description": "Voucher type PAYMENT."
+  },
+  "repVoucherReceipt": "Payment received",
+  "@repVoucherReceipt": {
+    "description": "Voucher type RECEIPT."
+  },
+  "repVoucherContra": "Money transfer",
+  "@repVoucherContra": {
+    "description": "Voucher type CONTRA."
+  },
+  "repVoucherSale": "Sale",
+  "@repVoucherSale": {
+    "description": "Voucher type SALES."
+  },
+  "repVoucherCreditSale": "Credit sale",
+  "@repVoucherCreditSale": {
+    "description": "Voucher type CREDIT_SALES."
+  },
+  "repVoucherPurchase": "Purchase",
+  "@repVoucherPurchase": {
+    "description": "Voucher type PURCHASE."
+  },
+  "repVoucherJournal": "Journal",
+  "@repVoucherJournal": {
+    "description": "Voucher type JOURNAL."
+  },
+  "repChargePasscodeTitle": "Confirm your passcode",
+  "@repChargePasscodeTitle": {
+    "description": "Charge to employee: the passcode sheet's title (Canvas 6 ChargePasscode)."
+  },
+  "repRevertPasscodeTitle": "Confirm your passcode",
+  "@repRevertPasscodeTitle": {
+    "description": "Charged loans: the revert passcode sheet's title (Canvas 6 ChargedPasscode)."
+  },
+  "repLedgersEmpty": "No ledger entries yet",
+  "@repLedgersEmpty": {
+    "description": "General ledger empty card at All time with no search or filter: no ledger has an entry yet."
+  },
+  "repTransactionsEmpty": "No transactions yet",
+  "@repTransactionsEmpty": {
+    "description": "Ledger transactions empty card at All time with no search or filter."
+  },
+  "repGroupCurrent": "Current {category}",
+  "@repGroupCurrent": {
+    "description": "A statement group the server names 'Current <category>' (\"Current Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupNonCurrent": "Non Current {category}",
+  "@repGroupNonCurrent": {
+    "description": "A statement group the server names 'Non Current <category>' (\"Non Current Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupOperating": "Operating {category}",
+  "@repGroupOperating": {
+    "description": "A statement group the server names 'Operating <category>' (\"Operating Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupNonOperating": "Non Operating {category}",
+  "@repGroupNonOperating": {
+    "description": "A statement group the server names 'Non Operating <category>' (\"Non Operating Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupDirect": "Direct {category}",
+  "@repGroupDirect": {
+    "description": "A statement group the server names 'Direct <category>' (\"Direct Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupIndirect": "Indirect {category}",
+  "@repGroupIndirect": {
+    "description": "A statement group the server names 'Indirect <category>' (\"Indirect Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupFixed": "Fixed {category}",
+  "@repGroupFixed": {
+    "description": "A statement group the server names 'Fixed <category>' (\"Fixed Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupVariable": "Variable {category}",
+  "@repGroupVariable": {
+    "description": "A statement group the server names 'Variable <category>' (\"Variable Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupIntangible": "Intangible {category}",
+  "@repGroupIntangible": {
+    "description": "A statement group the server names 'Intangible <category>' (\"Intangible Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupContingent": "Contingent {category}",
+  "@repGroupContingent": {
+    "description": "A statement group the server names 'Contingent <category>' (\"Contingent Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupReserve": "Reserve {category}",
+  "@repGroupReserve": {
+    "description": "A statement group the server names 'Reserve <category>' (\"Reserve Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
   "finPaymentsMade": "Payments made",
   "@finPaymentsMade": {
     "description": "Hub row, list title, export file title."

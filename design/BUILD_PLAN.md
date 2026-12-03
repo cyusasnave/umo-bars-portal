@@ -191,12 +191,13 @@ Each milestone is its own branch and PR (`feature/<name>`). Before each one, per
 - **Attachments:** `POST /storage/upload`.
 
 **M6 — Reports (Canvas 6)**
+- **Hub:** the portal's Reports sidebar order; each row shows only with READ on its route, as the sidebar does.
 - **Inventory report.**
 - **Client loans:** `/core/report/accounts-receivable`.
 - **Charged loans:** `/core/loan-charge`, charge and revert, both with a passcode.
 - **Business loans.**
 - **Statements:** balance sheet, income statement, cash flow, trial balance, general ledger (`/core/report/*`), plus transactions with the PDF from `…/export-to-pdf`.
-- **Exports:** built on the device.
+- **Exports:** the transactions export is the server's PDF (downloaded, then shared); every other export is built on the device. Trial balance has none.
 
 **M7 — Administration (Canvas 7)**
 - **Hub:** the Admin tab hub with the New employee and Edit business quick actions.

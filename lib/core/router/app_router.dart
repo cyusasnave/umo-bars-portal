@@ -50,6 +50,15 @@ import 'package:umo_bars_portal/features/inventory/supplier_returns/presentation
 import 'package:umo_bars_portal/features/inventory/suppliers/presentation/suppliers_screen.dart';
 import 'package:umo_bars_portal/features/orders/presentation/orders_screen.dart';
 import 'package:umo_bars_portal/features/orders/presentation/sale/sale_screen.dart';
+import 'package:umo_bars_portal/features/reports/charge_form/presentation/charge_form_screen.dart';
+import 'package:umo_bars_portal/features/reports/charged/presentation/charged_loans_screen.dart';
+import 'package:umo_bars_portal/features/reports/hub/reports_hub_screen.dart';
+import 'package:umo_bars_portal/features/reports/ledger/presentation/general_ledger_screen.dart';
+import 'package:umo_bars_portal/features/reports/ledger/presentation/ledger_transactions_screen.dart';
+import 'package:umo_bars_portal/features/reports/lists/presentation/client_loans_screen.dart';
+import 'package:umo_bars_portal/features/reports/lists/presentation/report_list_screen.dart';
+import 'package:umo_bars_portal/features/reports/statements/presentation/statement_screen.dart';
+import 'package:umo_bars_portal/features/reports/statements/presentation/trial_balance_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/change_password_screen.dart';
 import 'package:umo_bars_portal/features/settings/presentation/settings_screen.dart';
 
@@ -246,9 +255,48 @@ abstract final class Routes {
   static String accountActivity(String id) =>
       '$accounts/${_segment(id)}/activity';
 
-  /// Reports › Client loans, a drill-down that keeps the tab bar with
-  /// Reports selected: `context.go` it. Placeholder until M6.
+  // ---- Reports (M6) ----
+  // Every route is its portal alias. Drill-downs keep the tab bar with
+  // Reports selected; only the charge form covers it (root navigator). Each
+  // route needs READ on its alias (reportsRedirect).
+
+  static const inventoryReport = '/reports/inventory-report';
+  static const businessLoans = '/reports/business-loans';
+
+  /// Client loans: `context.go` it from outside the Reports tab (Home's
+  /// Client loans action, "All client loans"), so the stack is [hub, Client
+  /// loans].
   static const clientLoans = '/reports/client-loans';
+
+  /// Charged loans, pushed from Client loans. Query `tab`:
+  /// [chargedTabActive] (the default) or [chargedTabReverted].
+  static const chargedLoansPath = '/reports/client-loans/charged';
+  static const chargedTabActive = 'active';
+  static const chargedTabReverted = 'reverted';
+
+  /// Charged loans on its Active tab, or Reverted with [reverted].
+  static String chargedLoans({bool reverted = false}) => reverted
+      ? Uri(
+          path: chargedLoansPath,
+          queryParameters: {'tab': chargedTabReverted},
+        ).toString()
+      : chargedLoansPath;
+
+  /// Charge to employee, full screen over the tab bar: `context.push` it
+  /// from Charged loans' + (Cancel slides back to the list).
+  static const chargeNew = '/reports/client-loans/charged/new';
+
+  static const balanceSheet = '/reports/financial-reports/balance-sheet';
+  static const incomeStatement = '/reports/financial-reports/income-statement';
+  static const cashFlowStatement =
+      '/reports/financial-reports/cash-flow-statement';
+  static const trialBalance = '/reports/financial-reports/trial-balance';
+  static const generalLedger = '/reports/financial-reports/general-ledger';
+
+  /// A ledger's transactions, pushed from the general ledger with the row's
+  /// name and code as `extra` (the seed).
+  static String ledgerTransactions(String ledgerId) =>
+      '$generalLedger/transactions/${_segment(ledgerId)}';
 
   /// New purchase prefilled with one product (query parameters `productId`
   /// and `productVariantId`: one line at quantity 1), or completing the
@@ -728,6 +776,74 @@ String? inventoryRedirect(String location, InventoryAccess access) {
   return null;
 }
 
+/// The report routes the router checks, each with the READ gate of its
+/// alias (charged loans and transactions sit under their parent's).
+const _reportRoutes = <(String, Gate)>[
+  (Routes.inventoryReport, ReportsGates.inventoryReport),
+  (Routes.businessLoans, ReportsGates.businessLoans),
+  (Routes.clientLoans, ReportsGates.clientLoans),
+  (Routes.balanceSheet, ReportsGates.balanceSheet),
+  (Routes.incomeStatement, ReportsGates.incomeStatement),
+  (Routes.cashFlowStatement, ReportsGates.cashFlow),
+  (Routes.trialBalance, ReportsGates.trialBalance),
+  (Routes.generalLedger, ReportsGates.generalLedger),
+];
+
+/// The report scopes granted right now, as the router reads them.
+@immutable
+class ReportsAccess {
+  const ReportsAccess(this.granted);
+
+  static const none = ReportsAccess({});
+
+  final Set<Gate> granted;
+
+  bool allows(Gate gate) => granted.contains(gate);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReportsAccess && setEquals(other.granted, granted);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(granted);
+}
+
+/// What the Reports routes may open (critic 45). Fails closed: nothing until
+/// known; a gate keeps its last answer while the scopes reload after a
+/// business switch. Watched only in a business session. The hub opens a row
+/// once `allows` says yes (openWhenGranted).
+final reportsAccessProvider = Provider<ReportsAccess>((ref) {
+  final ready = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.ready),
+  );
+  if (!ready) return ReportsAccess.none;
+  return ReportsAccess({
+    for (final gate in {
+      for (final (_, read) in _reportRoutes) read,
+      ReportsGates.charge,
+    })
+      if (ref.watch(allowsProvider(gate)) == true) gate,
+  });
+});
+
+/// Where a Reports route without its scope goes, or null to stay
+/// (critic 45). Applied after [inventoryRedirect] in a business session:
+/// - a route without READ on its alias (charged loans and the charge form:
+///   Client loans'; transactions: the general ledger's) → [Routes.reports];
+/// - the charge form without [ReportsGates.charge] → Charged loans.
+String? reportsRedirect(String location, ReportsAccess access) {
+  for (final (root, read) in _reportRoutes) {
+    if (!_isUnder(location, root)) continue;
+    if (!access.allows(read)) return Routes.reports;
+    if (_isUnder(location, Routes.chargeNew) &&
+        !access.allows(ReportsGates.charge)) {
+      return Routes.chargedLoans();
+    }
+    return null;
+  }
+  return null;
+}
+
 /// Where a Finance route without its scope goes, or null to stay
 /// (critic 32). Applied after [inventoryRedirect] in a business session:
 /// - a route without READ on its alias → [Routes.finance];
@@ -786,6 +902,7 @@ GoRouter appRouter(Ref ref) {
   ref.listen(showAdminTabProvider, (_, _) => refresh.notify());
   ref.listen(ordersAccessProvider, (_, _) => refresh.notify());
   ref.listen(inventoryAccessProvider, (_, _) => refresh.notify());
+  ref.listen(reportsAccessProvider, (_, _) => refresh.notify());
   ref.listen(financeAccessProvider, (_, _) => refresh.notify());
 
   final root = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -816,6 +933,10 @@ GoRouter appRouter(Ref ref) {
           inventoryRedirect(
             state.matchedLocation,
             ref.read(inventoryAccessProvider),
+          ) ??
+          reportsRedirect(
+            state.matchedLocation,
+            ref.read(reportsAccessProvider),
           ) ??
           financeRedirect(state.uri, ref.read(financeAccessProvider));
     },
@@ -1069,14 +1190,69 @@ GoRouter appRouter(Ref ref) {
             (c) => PlaceholderTabRoot(title: c.l10n.titleAdministration),
             business[3],
           ),
+          // Reports (M6): every drill-down keeps the tab bar; the charge
+          // form slides up over it on the root navigator.
           _branch(
             Routes.reports,
-            (c) => PlaceholderTabRoot(title: c.l10n.tabReports),
+            (_) => const ReportsHubScreen(),
             business[4],
             routes: [
               _pushed(
+                'inventory-report',
+                (_, _) =>
+                    const ReportListScreen(kind: ReportListKind.inventory),
+              ),
+              _pushed(
+                'business-loans',
+                (_, _) => const ReportListScreen(kind: ReportListKind.business),
+              ),
+              _pushed(
                 'client-loans',
-                (c, _) => PlaceholderPushed(title: c.l10n.titleClientLoans),
+                (_, _) => const ClientLoansScreen(),
+                routes: [
+                  _pushed(
+                    'charged',
+                    (_, state) => ChargedLoansScreen(
+                      tab: state.uri.queryParameters['tab'],
+                    ),
+                    routes: [
+                      _fullScreen(
+                        root,
+                        'new',
+                        (_, _) => const ChargeFormScreen(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              _pushed(
+                'financial-reports/balance-sheet',
+                (_, _) => const StatementScreen(kind: StatementKind.balance),
+              ),
+              _pushed(
+                'financial-reports/income-statement',
+                (_, _) => const StatementScreen(kind: StatementKind.income),
+              ),
+              _pushed(
+                'financial-reports/cash-flow-statement',
+                (_, _) => const StatementScreen(kind: StatementKind.cashflow),
+              ),
+              _pushed(
+                'financial-reports/trial-balance',
+                (_, _) => const TrialBalanceScreen(),
+              ),
+              _pushed(
+                'financial-reports/general-ledger',
+                (_, _) => const GeneralLedgerScreen(),
+                routes: [
+                  _pushed(
+                    'transactions/:ledgerId',
+                    (_, state) => LedgerTransactionsScreen(
+                      ledgerId: state.pathParameters['ledgerId']!,
+                      seed: state.extra,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

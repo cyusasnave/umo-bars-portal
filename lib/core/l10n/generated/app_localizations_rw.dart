@@ -5416,6 +5416,1046 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
+  String get repFinancialReports => 'Raporo z’imari';
+
+  @override
+  String get repInventoryReport => 'Raporo y’ububiko';
+
+  @override
+  String get repBusinessLoans => 'Amadeni y’ubucuruzi';
+
+  @override
+  String get repChargedLoans => 'Amadeni yishyujwe abakozi';
+
+  @override
+  String get repBalanceSheet => 'Ishusho y’umutungo';
+
+  @override
+  String get repIncomeStatement => 'Raporo y’inyungu n’igihombo';
+
+  @override
+  String get repCashFlow => 'Raporo y’amafaranga yinjiye n’ayasohotse';
+
+  @override
+  String get repGeneralLedger => 'Igitabo rusange cya konti';
+
+  @override
+  String get repTrialBalance => 'Iringaniza rya konti';
+
+  @override
+  String get repTransactions => 'Ibikorwa';
+
+  @override
+  String get repStockAndLoansA11y => 'Ububiko n’amadeni';
+
+  @override
+  String get repNoAccessTitle => 'Nta burenganzira kuri raporo';
+
+  @override
+  String get repNoAccessBody =>
+      'Saba nyir’ubucuruzi guha uruhare rwawe uburenganzira kuri raporo.';
+
+  @override
+  String get repSearchLedgers => 'Shakisha konti';
+
+  @override
+  String get repSearchClients => 'Shakisha abakiriya';
+
+  @override
+  String get repSearchClientOrEmployee => 'Shakisha umukiriya cyangwa umukozi';
+
+  @override
+  String get repSearchNameOrCode => 'Shakisha izina cyangwa kode';
+
+  @override
+  String get repSearchTransactions => 'Shakisha ibikorwa';
+
+  @override
+  String get repSearchEmployees => 'Shakisha abakozi';
+
+  @override
+  String get repFilter => 'Yungurura';
+
+  @override
+  String get repFilterByProduct => 'Yungurura ukurikije igicuruzwa';
+
+  @override
+  String get repFilterByYear => 'Yungurura ukurikije umwaka';
+
+  @override
+  String get repFilterByServer => 'Yungurura ukurikije umuseriveri';
+
+  @override
+  String get repFilterBalanceSheet => 'Yungurura ishusho y’umutungo';
+
+  @override
+  String get repFilterIncomeStatement =>
+      'Yungurura raporo y’inyungu n’igihombo';
+
+  @override
+  String get repFilterCashFlow => 'Yungurura raporo y’amafaranga';
+
+  @override
+  String get repFilterTrialBalance => 'Yungurura iringaniza rya konti';
+
+  @override
+  String get repAnyServer => 'Umuseriveri uwo ari we wese';
+
+  @override
+  String get repAllCategories => 'Ibyiciro byose';
+
+  @override
+  String get repCategory => 'Icyiciro';
+
+  @override
+  String get repApplyFilter => 'Shyiraho iyungurura';
+
+  @override
+  String get repShowEverything => 'Erekana byose';
+
+  @override
+  String get repNothingMatches => 'Nta gihuye';
+
+  @override
+  String get repNoLoansByServer => 'Nta madeni y’uyu museriveri';
+
+  @override
+  String repChipYear(String year) {
+    return 'Umwaka: $year';
+  }
+
+  @override
+  String repChipCategory(String name) {
+    return 'Icyiciro: $name';
+  }
+
+  @override
+  String repChipServer(String name) {
+    return 'Umuseriveri: $name';
+  }
+
+  @override
+  String repChipProduct(String name) {
+    return 'Igicuruzwa: $name';
+  }
+
+  @override
+  String repShowMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana ibikorwa $count',
+      one: 'Erekana igikorwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowLedgers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana konti $count',
+      one: 'Erekana konti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana abakiriya $count',
+      one: 'Erekana umukiriya 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowCharges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana amadeni $count yishyujwe',
+      one: 'Erekana ideni 1 ryishyujwe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repShowMovementsNoCount => 'Erekana ibikorwa';
+
+  @override
+  String get repShowLedgersNoCount => 'Erekana konti';
+
+  @override
+  String get repShowClientsNoCount => 'Erekana abakiriya';
+
+  @override
+  String get repShowChargesNoCount => 'Erekana amadeni yishyujwe';
+
+  @override
+  String repCountMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibikorwa $count',
+      one: 'Igikorwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountLedgers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Konti $count',
+      one: 'Konti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abakiriya $count',
+      one: 'Umukiriya 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amadeni $count',
+      one: 'Ideni 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountCharges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amadeni $count yishyujwe',
+      one: 'Ideni 1 ryishyujwe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibikorwa $count',
+      one: 'Igikorwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repTotalLoanBalance => 'Igiteranyo cy’amadeni asigaye';
+
+  @override
+  String get repTotalCharged => 'Igiteranyo cyishyujwe';
+
+  @override
+  String get repOpeningBalance => 'Umutungo wo gutangira';
+
+  @override
+  String get repClosingBalance => 'Umutungo wo gusoza';
+
+  @override
+  String get repTotalDebits => 'Igiteranyo cya debit';
+
+  @override
+  String get repTotalCredits => 'Igiteranyo cya credit';
+
+  @override
+  String get repTotalAssets => 'Igiteranyo cy’umutungo';
+
+  @override
+  String get repLiabilitiesEquity => 'Imyenda + imari shingiro';
+
+  @override
+  String get repTotalToCharge => 'Igiteranyo cyo kwishyuza';
+
+  @override
+  String repFigureA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get repIn => 'Byinjiye';
+
+  @override
+  String get repOut => 'Byasohotse';
+
+  @override
+  String repRemaining(String quantity) {
+    return 'Hasigaye $quantity';
+  }
+
+  @override
+  String get repOpSold => 'Byagurishijwe';
+
+  @override
+  String get repOpPurchased => 'Byaranguwe';
+
+  @override
+  String get repOpCorrection => 'Ikosora';
+
+  @override
+  String get repOpConsumption => 'Ibyakoreshejwe';
+
+  @override
+  String get repOpDamaged => 'Byangiritse';
+
+  @override
+  String get repOpSample => 'Icyitegererezo';
+
+  @override
+  String get repOpLost => 'Byabuze';
+
+  @override
+  String get repOpStockCountIn => 'Ibarura (byinjiye)';
+
+  @override
+  String get repOpStockCountOut => 'Ibarura (byasohotse)';
+
+  @override
+  String get repOpStockReturn => 'Ibyasubijwe';
+
+  @override
+  String get repOpOpeningStock => 'Ububiko bwo gutangira';
+
+  @override
+  String repBusinessLoanMeta(String total, String paid) {
+    return 'Byose $total · Byishyuwe $paid';
+  }
+
+  @override
+  String repBusinessLoanA11y(
+    String name,
+    String balance,
+    String total,
+    String paid,
+  ) {
+    return '$name, hasigaye $balance, byose $total, byishyuwe $paid';
+  }
+
+  @override
+  String get repShowLess => 'Erekana bike';
+
+  @override
+  String repMoreLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count andi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repMoreLoansA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana andi madeni $count',
+      one: 'Erekana irindi deni 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repLoansOfA11y(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amadeni $count ya $name',
+      one: 'Ideni 1 rya $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repClientTotalA11y(String name, String total) {
+    return '$name, byose $total';
+  }
+
+  @override
+  String get repNoClientLoansMatch => 'Nta madeni y’abakiriya ahuye';
+
+  @override
+  String get repClearSearchAndFilter => 'Siba ibyo washakishije n’iyungurura';
+
+  @override
+  String get repNoClientLoansPeriod => 'Nta madeni y’abakiriya muri iki gihe';
+
+  @override
+  String get repNoClientLoans => 'Nta madeni y’abakiriya';
+
+  @override
+  String get repNothingInPeriod => 'Nta kiri muri iki gihe';
+
+  @override
+  String get repTryLongerPeriod => 'Gerageza igihe kirekire.';
+
+  @override
+  String get repShowAllTime => 'Erekana ibihe byose';
+
+  @override
+  String get repShowAsOfToday => 'Erekana kugeza uyu munsi';
+
+  @override
+  String get repTryAnotherWord =>
+      'Gerageza irindi jambo, cyangwa igihe kirekire.';
+
+  @override
+  String get repTryCategoryOrYear =>
+      'Gerageza ikindi cyiciro cyangwa undi mwaka.';
+
+  @override
+  String get repTryPeriodOrServer =>
+      'Gerageza igihe kirekire cyangwa undi museriveri.';
+
+  @override
+  String get repNoMovementsYet => 'Nta mihindagurikire y’ububiko iraboneka';
+
+  @override
+  String get repNoBusinessLoans => 'Nta madeni y’ubucuruzi';
+
+  @override
+  String get repRemoveFilter => 'Kuraho iyungurura';
+
+  @override
+  String get repNoActiveCharges => 'Nta madeni yishyujwe ari mu bikorwa';
+
+  @override
+  String get repNoRevertedCharges => 'Nta madeni yishyujwe yasubijwe';
+
+  @override
+  String get repCategoryGone => 'Icyo cyiciro ntikikibaho.';
+
+  @override
+  String get repLedgerGone => 'Iyi konti ntikiboneka.';
+
+  @override
+  String get repLoadingInventoryA11y => 'Turimo kuzana raporo y’ububiko';
+
+  @override
+  String get repLoadingBusinessLoansA11y => 'Turimo kuzana amadeni y’ubucuruzi';
+
+  @override
+  String get repLoadingClientLoansA11y => 'Turimo kuzana amadeni y’abakiriya';
+
+  @override
+  String get repLoadingChargedLoansA11y =>
+      'Turimo kuzana amadeni yishyujwe abakozi';
+
+  @override
+  String get repLoadingBalanceSheetA11y => 'Turimo kuzana ishusho y’umutungo';
+
+  @override
+  String get repLoadingIncomeStatementA11y =>
+      'Turimo kuzana raporo y’inyungu n’igihombo';
+
+  @override
+  String get repLoadingCashFlowA11y => 'Turimo kuzana raporo y’amafaranga';
+
+  @override
+  String get repLoadingTrialBalanceA11y => 'Turimo kuzana iringaniza rya konti';
+
+  @override
+  String get repLoadingGeneralLedgerA11y => 'Turimo kuzana igitabo rusange';
+
+  @override
+  String get repLoadingTransactionsA11y => 'Turimo kuzana ibikorwa';
+
+  @override
+  String get repLoadingLoansA11y => 'Turimo kuzana amadeni';
+
+  @override
+  String get repLoadingEmployeesA11y => 'Turimo kuzana abakozi';
+
+  @override
+  String get repExportInventory => 'Sohora raporo y’ububiko';
+
+  @override
+  String get repExportBusinessLoans => 'Sohora amadeni y’ubucuruzi';
+
+  @override
+  String get repExportClientLoans => 'Sohora amadeni y’abakiriya';
+
+  @override
+  String get repExportChargedLoans => 'Sohora amadeni yishyujwe abakozi';
+
+  @override
+  String get repExportBalanceSheet => 'Sohora ishusho y’umutungo';
+
+  @override
+  String get repExportIncomeStatement => 'Sohora raporo y’inyungu n’igihombo';
+
+  @override
+  String get repExportCashFlow =>
+      'Sohora raporo y’amafaranga yinjiye n’ayasohotse';
+
+  @override
+  String get repExportGeneralLedger => 'Sohora igitabo rusange';
+
+  @override
+  String get repExportTransactions => 'Sohora ibikorwa';
+
+  @override
+  String repExportSubtitle(String count, String period) {
+    return '$count · $period';
+  }
+
+  @override
+  String repExportSubtitleFiltered(String count, String period, String filter) {
+    return '$count · $period · $filter';
+  }
+
+  @override
+  String repStatementExportSub(String period) {
+    return '$period · biteguye nk’uko biri kuri ecran';
+  }
+
+  @override
+  String repStatementExportSubFiltered(String period) {
+    return '$period · byayunguruwe · biteguye nk’uko biri kuri ecran';
+  }
+
+  @override
+  String get repCreatingPdf => 'Turimo gukora PDF…';
+
+  @override
+  String get repPdfFailed => 'Ntibyashobotse gukora PDF. Ongera ugerageze.';
+
+  @override
+  String repTransactionsFile(String ledger) {
+    return 'Ibikorwa bya $ledger';
+  }
+
+  @override
+  String get repColDate => 'Itariki';
+
+  @override
+  String get repColProductName => 'Izina ry’igicuruzwa';
+
+  @override
+  String get repColProductCode => 'Kode y’igicuruzwa';
+
+  @override
+  String get repColAction => 'Igikorwa';
+
+  @override
+  String get repColOperation => 'Icyakozwe';
+
+  @override
+  String get repColQuantity => 'Ingano';
+
+  @override
+  String get repColRemainingStock => 'Ingano isigaye mu bubiko';
+
+  @override
+  String get repColLedger => 'Konti';
+
+  @override
+  String get repColTotalLoan => 'Ideni ryose';
+
+  @override
+  String get repColPaidLoan => 'Ideni ryishyuwe';
+
+  @override
+  String get repColRemainingLoan => 'Ideni risigaye';
+
+  @override
+  String get repColClient => 'Umukiriya';
+
+  @override
+  String get repColPhone => 'Telefoni';
+
+  @override
+  String get repColLoans => 'Amadeni';
+
+  @override
+  String get repColDateCharged => 'Itariki yishyurijweho';
+
+  @override
+  String get repColEmployee => 'Umukozi';
+
+  @override
+  String get repColSale => 'Igurisha';
+
+  @override
+  String get repColSaleDate => 'Itariki y’igurisha';
+
+  @override
+  String get repColAmountCharged => 'Amafaranga yishyujwe';
+
+  @override
+  String get repColBalance => 'Asigaye';
+
+  @override
+  String get repTabActive => 'Biri mu bikorwa';
+
+  @override
+  String get repTabReverted => 'Byasubijwe';
+
+  @override
+  String get repDateCharged => 'Itariki yishyurijweho';
+
+  @override
+  String repDateChargedA11y(String period) {
+    return 'Itariki yishyurijweho, $period. Hindura';
+  }
+
+  @override
+  String get repChargeToEmployee => 'Kwishyuza umukozi';
+
+  @override
+  String repChargedRowA11y(String client, String amount, String employee) {
+    return '$client, $amount byishyujwe $employee. Ibisobanuro';
+  }
+
+  @override
+  String repChargedOn(String day) {
+    return 'Byishyujwe $day';
+  }
+
+  @override
+  String repPaidAmount(String amount) {
+    return 'Byishyuwe $amount';
+  }
+
+  @override
+  String get repChargedLoanDetails => 'Ibisobanuro by’ideni ryishyujwe';
+
+  @override
+  String get repDetailClient => 'Umukiriya';
+
+  @override
+  String get repDetailPhone => 'Nimero ya telefoni';
+
+  @override
+  String get repDetailEmployee => 'Umukozi';
+
+  @override
+  String get repDetailSale => 'Igurisha';
+
+  @override
+  String get repDetailSaleDate => 'Itariki y’igurisha';
+
+  @override
+  String get repDetailSaleAmount => 'Amafaranga y’igurisha';
+
+  @override
+  String get repDetailPaidBefore => 'Byishyuwe mbere yo kwishyuza';
+
+  @override
+  String get repDetailAmountCharged => 'Amafaranga yishyujwe';
+
+  @override
+  String get repDetailNote => 'Icyitonderwa';
+
+  @override
+  String get repDetailChargedBy => 'Byishyujwe na';
+
+  @override
+  String get repDetailChargedOn => 'Byishyujwe ku wa';
+
+  @override
+  String get repDetailRevertedBy => 'Byasubijwe na';
+
+  @override
+  String get repDetailRevertedOn => 'Byasubijwe ku wa';
+
+  @override
+  String get repDetailReason => 'Impamvu';
+
+  @override
+  String get repRevertCharge => 'Subiza ideni';
+
+  @override
+  String get repRevertTitle => 'Gusubiza iri deni?';
+
+  @override
+  String get repRevertBody =>
+      'Ideni risubira ku mukiriya n’amafaranga asigaye, kandi umukozi ntakishyuzwa. Inyandiko ibikwa muri Byasubijwe.';
+
+  @override
+  String get repReasonOptional => 'Impamvu · si ngombwa';
+
+  @override
+  String get repReasonPlaceholder => 'Impamvu risubijwe';
+
+  @override
+  String get repReasonA11y => 'Impamvu';
+
+  @override
+  String repRevertPasscodeBody(String amount, String employee) {
+    return 'Subiza $amount byishyujwe $employee. Andika umubare w’ibanga w’imibare 4.';
+  }
+
+  @override
+  String get repReverting => 'Turimo gusubiza';
+
+  @override
+  String get repRevertedToast => 'Ideni ryasubijwe neza.';
+
+  @override
+  String get repEmployee => 'Umukozi';
+
+  @override
+  String get repSelectEmployee => 'Hitamo umukozi';
+
+  @override
+  String repEmployeeA11y(String name) {
+    return 'Umukozi, $name';
+  }
+
+  @override
+  String get repEmployeeNoneA11y => 'Umukozi, nta wahiswemo';
+
+  @override
+  String get repStartDate => 'Itariki yo gutangira';
+
+  @override
+  String get repEndDate => 'Itariki yo gusoza';
+
+  @override
+  String get repPickDate => 'Hitamo itariki';
+
+  @override
+  String repDateFieldA11y(String field, String date) {
+    return '$field, $date';
+  }
+
+  @override
+  String repLoansCount(int count) {
+    return 'Amadeni ($count)';
+  }
+
+  @override
+  String get repSelectAll => 'Hitamo byose';
+
+  @override
+  String repLoanRowA11y(String client, String sale, String balance) {
+    return '$client, $sale, $balance';
+  }
+
+  @override
+  String get repChooseEmployeeAndPeriod =>
+      'Hitamo umukozi n’igihe kugira ngo ubone amadeni';
+
+  @override
+  String get repNoOpenLoans => 'Nta madeni atarishyurwa yabonetse';
+
+  @override
+  String get repNotesOptional => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get repNotesPlaceholder => 'Andika ibisobanuro';
+
+  @override
+  String get repNotesA11y => 'Ibisobanuro';
+
+  @override
+  String repChargeCta(String amount) {
+    return 'Kwishyuza umukozi · $amount';
+  }
+
+  @override
+  String repChargePasscodeBody(String total, String employee) {
+    return 'Kwishyuza $employee $total. Andika umubare w’ibanga w’imibare 4.';
+  }
+
+  @override
+  String get repCharging => 'Turimo kwishyuza';
+
+  @override
+  String repLoansCharged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amadeni yishyujwe: $count',
+      one: 'Amadeni yishyujwe: 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repNoLoansCharged => 'Nta deni ryishyujwe';
+
+  @override
+  String repLoansNotCharged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amadeni atishyujwe: $count',
+      one: 'Amadeni atishyujwe: 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repSkippedLine(String client, String sale, String amount) {
+    return '$client · $sale · $amount';
+  }
+
+  @override
+  String get repViewChargedLoans => 'Reba amadeni yishyujwe';
+
+  @override
+  String get repNothingCharged => 'Nta cyishyujwe.';
+
+  @override
+  String get repLoanBalance => 'Ideni risigaye';
+
+  @override
+  String get repExpandAll => 'Fungura byose';
+
+  @override
+  String get repCollapseAll => 'Funga byose';
+
+  @override
+  String get repGroupHint => 'Yerekana konti zayo';
+
+  @override
+  String get repGrossProfit => 'Inyungu mbumbe';
+
+  @override
+  String get repGrossLoss => 'Igihombo mbumbe';
+
+  @override
+  String get repOperatingProfit => 'Inyungu y’ibikorwa';
+
+  @override
+  String get repOperatingLoss => 'Igihombo cy’ibikorwa';
+
+  @override
+  String get repNetProfit => 'Inyungu nyayo';
+
+  @override
+  String get repNetLoss => 'Igihombo nyacyo';
+
+  @override
+  String get repNetIncrease => 'Iyongera ry’amafaranga';
+
+  @override
+  String get repNetDecrease => 'Igabanuka ry’amafaranga';
+
+  @override
+  String get repCatAssets => 'Umutungo';
+
+  @override
+  String get repCatLiabilities => 'Imyenda';
+
+  @override
+  String get repCatEquity => 'Imari shingiro';
+
+  @override
+  String get repCatIncome => 'Ibyinjiye';
+
+  @override
+  String get repCatExpense => 'Ibyasohotse';
+
+  @override
+  String get repCatInflows => 'Amafaranga yinjiye';
+
+  @override
+  String get repCatOutflows => 'Amafaranga yasohotse';
+
+  @override
+  String get repRetainedEarnings => 'Inyungu zabitswe';
+
+  @override
+  String get repAccumulatedProfit => 'Inyungu yegeranyijwe';
+
+  @override
+  String get repAccumulatedLoss => 'Igihombo cyegeranyijwe';
+
+  @override
+  String get repProfitLossAccount => 'Konti y’inyungu / igihombo';
+
+  @override
+  String get repUncategorized => 'Bitari mu cyiciro';
+
+  @override
+  String get repAsOfSheet => 'Kugeza ku wa';
+
+  @override
+  String repAsOfToday(String day) {
+    return 'Kugeza uyu munsi · $day';
+  }
+
+  @override
+  String repAsOfYesterday(String day) {
+    return 'Kugeza ejo hashize · $day';
+  }
+
+  @override
+  String repAsOfDay(String day) {
+    return 'Kugeza ku wa $day';
+  }
+
+  @override
+  String repAsOfCta(String day) {
+    return 'Erekana kugeza ku wa $day';
+  }
+
+  @override
+  String repAsOfA11y(String name) {
+    return 'Kugeza $name. Hindura';
+  }
+
+  @override
+  String get repDate => 'Itariki';
+
+  @override
+  String get repDebit => 'Debit';
+
+  @override
+  String get repCredit => 'Credit';
+
+  @override
+  String get repTotal => 'Igiteranyo';
+
+  @override
+  String get repDebitNone => 'Debit nta na kimwe';
+
+  @override
+  String get repCreditNone => 'Credit nta na kimwe';
+
+  @override
+  String repDebitA11y(String amount) {
+    return 'Debit $amount';
+  }
+
+  @override
+  String repCreditA11y(String amount) {
+    return 'Credit $amount';
+  }
+
+  @override
+  String repLedgerCode(String code) {
+    return 'Kode $code';
+  }
+
+  @override
+  String repDebitsCredits(String debits, String credits) {
+    return 'Debit $debits · Credit $credits';
+  }
+
+  @override
+  String repLedgerRowA11y(String name, String balance) {
+    return '$name, asigaye $balance. Ibikorwa';
+  }
+
+  @override
+  String repBalanceAmount(String amount) {
+    return 'Asigaye $amount';
+  }
+
+  @override
+  String get repVoucherPayment => 'Ubwishyu bwatanzwe';
+
+  @override
+  String get repVoucherReceipt => 'Ubwishyu bwakiriwe';
+
+  @override
+  String get repVoucherContra => 'Kohereza amafaranga';
+
+  @override
+  String get repVoucherSale => 'Igurisha';
+
+  @override
+  String get repVoucherCreditSale => 'Igurisha ku ideni';
+
+  @override
+  String get repVoucherPurchase => 'Irangura';
+
+  @override
+  String get repVoucherJournal => 'Ikinyamakuru';
+
+  @override
+  String get repChargePasscodeTitle => 'Emeza umubare w’ibanga wawe';
+
+  @override
+  String get repRevertPasscodeTitle => 'Emeza umubare w’ibanga wawe';
+
+  @override
+  String get repLedgersEmpty => 'Nta byanditswe kuri konti biraboneka';
+
+  @override
+  String get repTransactionsEmpty => 'Nta bikorwa biraboneka';
+
+  @override
+  String repGroupCurrent(String category) {
+    return '$category (by\'igihe gito)';
+  }
+
+  @override
+  String repGroupNonCurrent(String category) {
+    return '$category (by\'igihe kirekire)';
+  }
+
+  @override
+  String repGroupOperating(String category) {
+    return '$category (by\'ibikorwa)';
+  }
+
+  @override
+  String repGroupNonOperating(String category) {
+    return '$category (bitari iby\'ibikorwa)';
+  }
+
+  @override
+  String repGroupDirect(String category) {
+    return '$category (bitaziguye)';
+  }
+
+  @override
+  String repGroupIndirect(String category) {
+    return '$category (biziguye)';
+  }
+
+  @override
+  String repGroupFixed(String category) {
+    return '$category (bihoraho)';
+  }
+
+  @override
+  String repGroupVariable(String category) {
+    return '$category (bihindagurika)';
+  }
+
+  @override
+  String repGroupIntangible(String category) {
+    return '$category (bitagaragara)';
+  }
+
+  @override
+  String repGroupContingent(String category) {
+    return '$category (bishoboka)';
+  }
+
+  @override
+  String repGroupReserve(String category) {
+    return '$category (by\'ingoboka)';
+  }
+
+  @override
   String get finPaymentsMade => 'Ubwishyu bwatanzwe';
 
   @override

@@ -7,7 +7,6 @@ import 'package:umo_bars_portal/core/api/api_run.dart';
 import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
 import 'package:umo_bars_portal/core/exception/offline.dart';
 import 'package:umo_bars_portal/core/permissions/gates.dart';
-import 'package:umo_bars_portal/core/permissions/menu_resource.dart';
 import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
@@ -37,10 +36,7 @@ abstract final class HomeGates {
   static const CreateGates paymentMade = FinanceGates.paymentMadeCreate;
 
   /// Client loans, and "All client loans" in the Credits sheet.
-  static const HomeGate clientLoans = (
-    route: '/reports/client-loans',
-    scope: Scope.read,
-  );
+  static const HomeGate clientLoans = ReportsGates.clientLoans;
 
   /// "Add your products" on the empty card. Watch it with
   /// [allowsCreateProvider].

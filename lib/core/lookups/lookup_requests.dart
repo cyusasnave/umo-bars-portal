@@ -363,6 +363,81 @@ class LedgerAccountsRequest extends ApiRequest<List<LedgerAccount>> {
       );
 }
 
+/// GET /core/product-category?kind=ALL, unpaged: every category of the
+/// business, product and other-income ones, in server order (the financial
+/// reports' Category filter, which sends the [ProductCategory.id]). Rows are
+/// kept by id, so two categories with one name both show.
+class AllCategoriesRequest extends ApiRequest<List<ProductCategory>> {
+  AllCategoriesRequest({super.cancelToken})
+    : super(
+        path: '/core/product-category',
+        method: HttpMethod.get,
+        queryParameters: const {'kind': 'ALL'},
+        decoder: (body) => _dedupe(
+          decodeList(
+            body,
+            ProductCategory.fromJson,
+          ).where((c) => c.id.isNotEmpty && c.name.isNotEmpty),
+          (c) => c.id,
+        ),
+      );
+}
+
+/// A user of the business keyed by id (GET /administration/user): the
+/// charge form's employee and the charged loans' "Charged by" / "Reverted
+/// by". [name] is "First Last", else the username; show [username] under
+/// it when two employees share a name.
+@immutable
+class Employee {
+  const Employee({required this.id, required this.name, this.username});
+
+  factory Employee.fromJson(JsonMap json) {
+    final full = [
+      _text(json['firstName']),
+      _text(json['lastName']),
+    ].whereType<String>().join(' ');
+    final username = _text(json['username']);
+    return Employee(
+      id: _id(json['id']),
+      name: full.isNotEmpty ? full : (username ?? ''),
+      username: username,
+    );
+  }
+
+  final String id;
+  final String name;
+  final String? username;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Employee &&
+      other.id == id &&
+      other.name == name &&
+      other.username == username;
+
+  @override
+  int get hashCode => Object.hash(id, name, username);
+}
+
+/// GET /administration/user?size=10000, as the portal asks: every user of
+/// the business, in server order, one row per id. Unlike [SellersRequest]
+/// nothing is merged by name (critic 3).
+class EmployeesRequest extends ApiRequest<List<Employee>> {
+  EmployeesRequest({super.cancelToken})
+    : super(
+        path: '/administration/user',
+        method: HttpMethod.get,
+        queryParameters: const {'size': 10000},
+        decoder: (body) => _dedupe(
+          decodeList(
+            body,
+            Employee.fromJson,
+          ).where((e) => e.id.isNotEmpty && e.name.isNotEmpty),
+          (e) => e.id,
+        ),
+      );
+}
+
 /// GET /core/ledger/list: not paged, no order. The Payment for / Payment
 /// from ledgers (NOT_ACCOUNT_GROUP and BOTH groups, never inventory ones),
 /// balance always 0.

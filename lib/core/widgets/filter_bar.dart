@@ -199,11 +199,13 @@ class AppliedFilterChips extends StatelessWidget {
   final List<AppliedFilter> filters;
   final VoidCallback onClearAll;
 
+  /// False on lists with a single filter (Canvas 6) and lists whose board
+  /// draws only the chips (Financial accounts).
+  final bool showClearAll;
+
   /// Defaults to "Clear all".
   final String? clearAllLabel;
 
-  /// False for lists whose board draws only the chips (Financial accounts).
-  final bool showClearAll;
   final EdgeInsets padding;
 
   static const hitSlop = 4.0;

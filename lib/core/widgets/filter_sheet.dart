@@ -53,15 +53,24 @@ class FilterSheetScope<F> {
 /// otherwise; empties the draft and keeps the sheet open) · Close; the
 /// [sections] 22 pt apart (body padding 4 16 8 16); a pinned button.
 ///
-/// The button is a [FilterCountButton] over the draft: it recounts with
-/// [count] after every change and reads [showLabel], [noMatchLabel] or
-/// [fallbackLabel]. [initialCount] is the list's own total for [initial], so
-/// the sheet opens without a request.
+/// The button recounts after every change: [count] runs 250 ms after the
+/// last change with a fresh [CancelToken] (the previous call is cancelled)
+/// and should be a size=1 request reading `totalElements`. It reads
+/// [showLabel] (`Show 6 sales`), is off at 0 with [noMatchLabel] (`No sales
+/// match`), and reads [fallbackLabel] (`Show sales`) and still applies when
+/// the count failed or hasn't landed yet. [initialCount] is the list's own
+/// total for [initial], so the sheet opens without a request.
+///
+/// Without [count] (Canvas 6 statements and ledgers) the button never
+/// counts: it reads [applyLabel] ("Apply filters", the default), or
+/// [clearedApplyLabel] ("Show everything") while the draft is cleared.
+/// [showClearAll] false drops the header's "Clear all" (single-choice
+/// sheets, where "Any …" clears).
 ///
 /// For a sheet that isn't a list of sections (Canvas 5 "Filter by group"):
-/// [showClearAll] false drops Clear all, [top] sits pinned under the header
-/// (an in-sheet search), and [body] replaces [sections] inside the scrolling
-/// body, padded by [bodyPadding]. Pass exactly one of [sections] and [body].
+/// [top] sits pinned under the header (an in-sheet search), and [body]
+/// replaces [sections] inside the scrolling body, padded by [bodyPadding].
+/// Pass exactly one of [sections] and [body].
 ///
 /// Resolves to [FilterApplied] with the draft, [FilterHandOff] when a
 /// section handed off, or null when closed.
@@ -76,17 +85,24 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
   Widget Function(BuildContext context, FilterSheetScope<F> scope)? body,
   Widget Function(BuildContext context, FilterSheetScope<F> scope)? top,
   EdgeInsets bodyPadding = UmoSheetBody.defaultPadding,
-  bool showClearAll = true,
-  required Future<int> Function(F draft, CancelToken cancelToken) count,
-  required String Function(int count) showLabel,
-  required String noMatchLabel,
-  required String fallbackLabel,
+  Future<int> Function(F draft, CancelToken cancelToken)? count,
+  String Function(int count)? showLabel,
+  String? noMatchLabel,
+  String? fallbackLabel,
   int? initialCount,
   String? clearAllLabel,
+  String? applyLabel,
+  String? clearedApplyLabel,
+  bool showClearAll = true,
 }) {
   assert(
     (sections == null) != (body == null),
     'Pass exactly one of sections or body.',
+  );
+  assert(
+    count == null ||
+        (showLabel != null && noMatchLabel != null && fallbackLabel != null),
+    'A counted sheet needs showLabel, noMatchLabel and fallbackLabel.',
   );
   return showUmoSheet<FilterSheetResult<F>>(
     context,
@@ -106,13 +122,15 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
           ),
       top: top,
       bodyPadding: bodyPadding,
-      showClearAll: showClearAll,
       count: count,
       showLabel: showLabel,
       noMatchLabel: noMatchLabel,
       fallbackLabel: fallbackLabel,
       initialCount: initialCount,
       clearAllLabel: clearAllLabel,
+      applyLabel: applyLabel,
+      clearedApplyLabel: clearedApplyLabel,
+      showClearAll: showClearAll,
     ),
   );
 }
@@ -127,13 +145,15 @@ class _FilterSheet<F> extends StatefulWidget {
     required this.body,
     required this.top,
     required this.bodyPadding,
-    required this.showClearAll,
     required this.count,
     required this.showLabel,
     required this.noMatchLabel,
     required this.fallbackLabel,
     required this.initialCount,
     required this.clearAllLabel,
+    required this.applyLabel,
+    required this.clearedApplyLabel,
+    required this.showClearAll,
   });
 
   final ScrollController controller;
@@ -144,13 +164,15 @@ class _FilterSheet<F> extends StatefulWidget {
   final Widget Function(BuildContext context, FilterSheetScope<F> scope) body;
   final Widget Function(BuildContext context, FilterSheetScope<F> scope)? top;
   final EdgeInsets bodyPadding;
-  final bool showClearAll;
-  final Future<int> Function(F draft, CancelToken cancelToken) count;
-  final String Function(int count) showLabel;
-  final String noMatchLabel;
-  final String fallbackLabel;
+  final Future<int> Function(F draft, CancelToken cancelToken)? count;
+  final String Function(int count)? showLabel;
+  final String? noMatchLabel;
+  final String? fallbackLabel;
   final int? initialCount;
   final String? clearAllLabel;
+  final String? applyLabel;
+  final String? clearedApplyLabel;
+  final bool showClearAll;
 
   @override
   State<_FilterSheet<F>> createState() => _FilterSheetState<F>();
@@ -174,6 +196,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
       update: _update,
       handOff: ([reason]) => _close(FilterHandOff<F>(_draft, reason)),
     );
+    final cleared = widget.isCleared(_draft);
     final top = widget.top;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -184,9 +207,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
           action: widget.showClearAll
               ? UmoSheetTextAction(
                   label: widget.clearAllLabel ?? context.l10n.clearAll,
-                  onPressed: widget.isCleared(_draft)
-                      ? null
-                      : () => _update(widget.cleared),
+                  onPressed: cleared ? null : () => _update(widget.cleared),
                 )
               : null,
         ),
@@ -195,7 +216,7 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
           child: UmoSheetBody(
             controller: widget.controller,
             padding: widget.bodyPadding,
-            footer: FilterCountButton<F>(
+            footer: FilterSheetButton<F>(
               draft: _draft,
               initial: widget.initial,
               initialCount: widget.initialCount,
@@ -203,7 +224,10 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
               showLabel: widget.showLabel,
               noMatchLabel: widget.noMatchLabel,
               fallbackLabel: widget.fallbackLabel,
-              onApply: (draft) => _close(FilterApplied<F>(draft)),
+              applyLabel: cleared && widget.clearedApplyLabel != null
+                  ? widget.clearedApplyLabel
+                  : widget.applyLabel,
+              onApply: () => _close(FilterApplied<F>(_draft)),
             ),
             child: widget.body(context, scope),
           ),
@@ -213,41 +237,41 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
   }
 }
 
-/// A filter sheet's live "Show N" button. It recounts whenever [draft]
-/// changes: [count] runs 250 ms after the last change with a fresh
-/// [CancelToken] (the previous call is cancelled) and should be a size=1
-/// request reading `totalElements`. It reads [showLabel] (`Show 6 sales`),
-/// is off at 0 with [noMatchLabel] (`No sales match`), and reads
-/// [fallbackLabel] (`Show sales`) and still applies when the count failed
-/// or hasn't landed yet. Back on [initial] it shows [initialCount] (the
-/// list's own total) without a request. Announced as it changes.
-class FilterCountButton<F> extends StatefulWidget {
-  const FilterCountButton({
+/// A filter sheet's pinned button, also for sheets built around their own
+/// body (the choice-list sheet). With [count] it recounts [draft] 250 ms
+/// after each change (the previous call cancelled): [showLabel] once known,
+/// off with [noMatchLabel] at 0, [fallbackLabel] while unknown or failed
+/// (still applies); back on [initial] it shows [initialCount] at once.
+/// Without [count] it reads [applyLabel] (default "Apply filters").
+class FilterSheetButton<F> extends StatefulWidget {
+  const FilterSheetButton({
     super.key,
     required this.draft,
     required this.initial,
-    this.initialCount,
-    required this.count,
-    required this.showLabel,
-    required this.noMatchLabel,
-    required this.fallbackLabel,
     required this.onApply,
+    this.initialCount,
+    this.count,
+    this.showLabel,
+    this.noMatchLabel,
+    this.fallbackLabel,
+    this.applyLabel,
   });
 
   final F draft;
   final F initial;
+  final VoidCallback onApply;
   final int? initialCount;
-  final Future<int> Function(F draft, CancelToken cancelToken) count;
-  final String Function(int count) showLabel;
-  final String noMatchLabel;
-  final String fallbackLabel;
-  final ValueChanged<F> onApply;
+  final Future<int> Function(F draft, CancelToken cancelToken)? count;
+  final String Function(int count)? showLabel;
+  final String? noMatchLabel;
+  final String? fallbackLabel;
+  final String? applyLabel;
 
   @override
-  State<FilterCountButton<F>> createState() => _FilterCountButtonState<F>();
+  State<FilterSheetButton<F>> createState() => _FilterSheetButtonState<F>();
 }
 
-class _FilterCountButtonState<F> extends State<FilterCountButton<F>> {
+class _FilterSheetButtonState<F> extends State<FilterSheetButton<F>> {
   static const _debounce = Duration(milliseconds: 250);
 
   late int? _count = widget.draft == widget.initial
@@ -260,13 +284,13 @@ class _FilterCountButtonState<F> extends State<FilterCountButton<F>> {
   @override
   void initState() {
     super.initState();
-    if (_count == null) _recount();
+    if (widget.count != null && _count == null) _recount();
   }
 
   @override
-  void didUpdateWidget(FilterCountButton<F> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.draft == oldWidget.draft) return;
+  void didUpdateWidget(FilterSheetButton<F> old) {
+    super.didUpdateWidget(old);
+    if (widget.count == null || old.draft == widget.draft) return;
     _timer?.cancel();
     _token?.cancel();
     _token = null;
@@ -286,10 +310,12 @@ class _FilterCountButtonState<F> extends State<FilterCountButton<F>> {
   }
 
   Future<void> _recount() async {
+    final count = widget.count;
+    if (count == null) return;
     final token = CancelToken();
     _token = token;
     try {
-      final n = await widget.count(widget.draft, token);
+      final n = await count(widget.draft, token);
       if (!mounted || !identical(token, _token)) return;
       setState(() {
         _count = n;
@@ -303,19 +329,25 @@ class _FilterCountButtonState<F> extends State<FilterCountButton<F>> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.count == null) {
+      return UmoButton(
+        label: widget.applyLabel ?? context.l10n.periodApplyFilters,
+        onPressed: widget.onApply,
+      );
+    }
     final count = _count;
     final noMatch = !_failed && count == 0;
     final label = _failed || count == null
-        ? widget.fallbackLabel
+        ? widget.fallbackLabel!
         : noMatch
-        ? widget.noMatchLabel
-        : widget.showLabel(count);
+        ? widget.noMatchLabel!
+        : widget.showLabel!(count);
     return Semantics(
       container: true,
       liveRegion: true,
       child: UmoButton(
         label: label,
-        onPressed: noMatch ? null : () => widget.onApply(widget.draft),
+        onPressed: noMatch ? null : widget.onApply,
       ),
     );
   }

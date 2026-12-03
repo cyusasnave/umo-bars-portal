@@ -1,0 +1,705 @@
+{
+ "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal/.claude/worktrees/reports-9ac850",
+ "readFrom": "feature/reports at d629f22, the same commit as main ('M4: Inventory (#4)', M0–M4 merged). Paths below are relative to root. Nothing exists under lib/features/reports. The Reports branch root is PlaceholderTabRoot(title: tabReports) (lib/core/router/placeholder_screens.dart) with one child, 'client-loans' → PlaceholderPushed(titleClientLoans). Routes.reports = '/reports' and Routes.clientLoans = '/reports/client-loans' exist; Home's Client loans quick action and the Credits sheet's 'All client loans' already context.go(Routes.clientLoans) behind HomeGates.clientLoans (READ on /reports/client-loans). Since M4 the core has: solid fields, PickerField, UmoTextArea, UmoCheckbox/CheckCard, ChipScroller, OptionChip page tone, UmoSegmentedControl, FullScreenFormScaffold + _fullScreen route, showUmoMessageSheet, InfoCard, sheet guards, PdfPreviewSheet/pdf_download, the hand-written XLSX writer and the date picker's one-date and year modes. Only two report strings exist in the ARBs (tabReports, titleClientLoans). Verified again against the code at d629f22 (signatures grepped): every widget below exists with the public API stated. Report-adjacent ARB keys today: tabReports, titleClientLoans, homeQuickClientLoansFirst/Second, homeAllClientLoans, currentBalance.",
+ "designSources": [
+  "design/umo-canvas6/project/*.dc.html: 11 interactive prototypes (Main, ReportList kind inventory|business, BusinessLoans wrapper, ClientLoans, ChargedLoans, ChargeForm, Statement kind balance|income|cashflow, IncomeStatement/CashFlow wrappers, TrialBalance, GeneralLedger with an in-board transactions screen) + 24 dc-import state boards that only set props, all on rep.css (= Canvas 5 fin.css + .ck checkbox, .sum summary, .acc/.lrow/.hlrow statement, .lchip loan chip, .hfld). Board-local <helmet> styles: .subh (Statement), .tbr (TrialBalance), .lrowck (ChargeForm), .btn.red (ChargedLoans).",
+  "design/umo-live/project/reports/*: the 11 prototypes only; identical to umo-canvas6 except blob ids, tab-bar links and 'Forgot passcode?' linking to auth/Unlock.",
+  "design/umo-canvas6/project/Specs.dc.html (field/endpoint/state rules; open questions: Ledger balance total, CREATE/UPDATE for charge/revert). Superseded by the owner's 1/12 rule: boards draw drill-downs with a 48 pt bottom and no tab bar; drill-downs keep the tab bar, only Charge to employee covers it.",
+  "design/memory/umo-bars-portal-decisions.md Canvas 6 paragraph + navigation bullets (29/11: tab bar Home · Inventory · Finance · Admin · Reports; Client loans quick action has no + badge), umo-bars-portal-api-only.md (portal shows → app shows).",
+  "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/reports/data.ts (menu order + permissions inventory_report / client_loans_report / shop_loans_report checked by Authorizer on /reports), */page.tsx (Authorizer read, enableExport, isHtmlViewExport on statements, customPdfExportUrl on transactions), hooks/useProductCategoryFilter.ts (/core/product-category?kind=ALL → categoryId), lib/permissions/path-translations.ts (charged + charged/new → /reports/client-loans; transactions/:id → /reports/financial-reports/general-ledger).",
+  "umo-pos-service origin/main a31d158: reporting/ReportingController.java (all /report endpoints and their metadata keys), reporting/service/GeneralLedger.java (rows and transaction metadata are FORMATTED STRINGS 'RWF 1,234'), BalanceSheet/CashFlowStatement (formatted amounts), voucher/loan_charge/LoanChargeController.java (metadata.totalCharged numeric; POST returns LoanChargeResultResponse), inventory/InventoryRepository.java (productName = LOWER(product.name) exact, the parent product, not a variant).",
+  "Board PNG rendering is broken on this Mac; everything here comes from markup, rep.css and renderVals."
+ ],
+ "widgets": [
+  {
+   "name": "Design tokens: UmoColors, UmoRadius, UmoSpace, UmoShadow",
+   "file": "lib/core/theme/tokens.dart",
+   "publicApi": "page #EEF1F9, surface, surfacePressed/tile #F4F4F5, tileIcon #3F3F46, text, textSecondary #52525B, textTertiary #71717A, chevron #A1A1AA, hairline #E4E4E7, fieldBorder #A1A1AA, controlBorder #71717A, primary #2563EB, primaryPressed, primarySubtle #EFF6FF, spinnerTrack/profileAvatar #DBEAFE, danger #B91C1C, dangerSubtle, success #166534, successSubtle #ECFDF3, warning #92400E, warningSubtle #FFFBEB, badgeAmber #FEF3C7, errorCardRing/Text, chipMuted. UmoRadius card 20, field 16, search/control 12, tile 10, presetTile 14, rangeCard 16, datePill 8, figure 12, notice 12, toast 16. UmoShadow.card/field/circleButton/quickAction.",
+   "implements": "Every Canvas 6 surface: page + shapes, .card, .search/.gbtn (field shadow), .tbtn/.navback (circleButton), .rcard/.rrow/.dpill, .ptile, .gchip, .neg (= danger), .mtile, the Trial balance total row's key text #DBEAFE (= spinnerTrack), the In chip #ECFDF3/#166534 (= successSubtle/success).",
+   "fidelity": "Exact for everything Canvas 4/5 already used.",
+   "gaps": [
+    "Out / Credit chip: #FFF7ED / #9A3412 (inventory report Out, ledger transaction Credit) — no colour.",
+    "Highlighted result row (.hlrow): primary fill with shadow 0 1 2 rgba(16,24,40,.06) + 0 6 16 rgba(16,24,40,.10) — no token (UmoShadow.card differs).",
+    "Skipped-loans panel: #FFFBEB with a 1 pt #FDE68A ring, title #92400E (= warning), reason 14/19 #78350F — ring and reason colours missing.",
+    "rep.css .ck checkbox ring is 1.5 pt #A1A1AA (fieldBorder); UmoCheckbox draws 2 pt #71717A (controlBorder, Canvas 4 .ckb).",
+    "Statement ledger lines and loan chips use #3F3F46 text (= tileIcon) as a text colour; give it a name (textQuaternary/onTileMuted)."
+   ],
+   "reuseAdvice": "Keep. Add UmoColors.outSubtle #FFF7ED / onOut #9A3412, warningRing #FDE68A, warningText #78350F, textMuted #3F3F46 (alias of tileIcon) and UmoShadow.highlight in the core-plumbing unit."
+  },
+  {
+   "name": "Text styles: UmoType",
+   "file": "lib/core/theme/type.dart",
+   "publicApi": "largeTitle 34/41, sectionTitle 26/32 600 −0.02, cardTitle 20/25 600, keypadTitle 22/28 700, body/bodyStrong/bodySemibold 17/22, bodyParagraph 17/24, amount 17/22 600 tabular, meta/metaTabular 15/20 #52525B, figureLabel 15/20 #71717A, figureValue 20/26 500 tabular, sectionHeader(Caps), hint 14/19 #52525B, footnote 13/18 #52525B tabular, caption 12/16 #71717A, chip 12/16 600, link 15/20 600 blue, period 17/22 600 blue.",
+   "implements": "Main .h2 'Financial reports' (= sectionTitle), .bigtitle, .ot/.amt/.om, .fig .l/.v, statement category name (cardTitle), revert/result sheet title (keypadTitle), revert body (bodyParagraph + textSecondary), .tlink (link).",
+   "fidelity": "Exact for the listed styles.",
+   "gaps": [
+    "List end count '5 movements': 13/18 #71717A tabular (footnote is #52525B).",
+    "Summary figure value 20/26 600 (.sum .fig .v / client-loans total) — figureValue is 500.",
+    "Statement: category total 17/22 700 tabular; .subh 13/18 600 caps +0.04 em #52525B with a #3F3F46 tabular total; .lrow 15/20 #3F3F46 with a tabular amount.",
+    "Trial balance: key 13/20 #71717A ('Debit', 'Credit'), amount 15/20 tabular right-aligned; total row 17/22 700 white.",
+    "Loan chips (.lchip) 14/19 #3F3F46 tabular, amount 600 #09090B; rows' third line 14/19 #71717A (RecordRow.detail already draws it).",
+    "Charge form: 'Total to charge' value 20/25 600 tabular; loans header 17/22 600 tabular."
+   ],
+   "reuseAdvice": "Keep. Add listCount, figureValueStrong, statementTotal, statementSubhead, statementLine, tbKey, tbAmount, loanChip, totalFigure (20/25 600 tabular)."
+  },
+  {
+   "name": "Motion and haptics: UmoMotion, UmoHaptic",
+   "file": "lib/core/theme/motion.dart, lib/core/theme/haptics.dart",
+   "publicApi": "press 100, select 150, expand 200, close 250, push 300, sheetOpen 350, formOpen/formClose, reducedFade 150, badgePop, stagger 30, ease/easeIn; UmoMotion.reduced(context); UmoHaptic.selection/light/success/warning/error.",
+   "implements": "Accordion chevron turn (.acc .ms transition 150 ms = select) and body reveal (expand 200), '+2 more' reveal (expand), checkbox tick (select), Charge form rise (formOpen), passcode, toasts, filter chips leaving (expand).",
+   "fidelity": "All durations M6 needs exist.",
+   "gaps": [],
+   "reuseAdvice": "Reuse unchanged; every new expand/collapse widget honours reduced() (open at once, no turn)."
+  },
+  {
+   "name": "TabRootScaffold",
+   "file": "lib/core/widgets/scaffolds.dart",
+   "publicApi": "TabRootScaffold({title, children, leading, trailing, onRefresh, controller}): Umo mark, centred title, list from top + 78, 16 pt gutters, 124 pt bottom, 132 pt top fade after 24 pt scroll.",
+   "implements": "Reports hub (Main.dc.html): Umo mark, centred 'Reports', nothing at the right, top fade on scroll.",
+   "fidelity": "Bar and fade exact.",
+   "gaps": [
+    "Main's .scroll padding-top is 128 (content starts 4 pt higher than Inventory's 132); one value for every hub, say which.",
+    "Groups are 28 pt apart (not the 32 Inventory uses between quick actions and the card)."
+   ],
+   "reuseAdvice": "Reuse with children [group1 HubList, SizedBox(28), UmoSectionTitle('Financial reports'), SizedBox(10), group2 HubList]. No onRefresh (the hub fetches nothing)."
+  },
+  {
+   "name": "UmoCard, HubList/HubItem, UmoSectionTitle",
+   "file": "lib/core/widgets/hub.dart",
+   "publicApi": "UmoCard({child, padding}); UmoSectionTitle(text) 26/32 600 header, padding 0 4; HubItem({icon, title, onTap, note}); HubList({items}) in a UmoCard: rows min 56, padding 16 10 10 10, 36 pt #F4F4F5 r10 tile with 20 pt #3F3F46 glyph, 17/22 500 title (WholeWordsText), chevron, hairlines.",
+   "implements": "Main: group 1 (no title, aria 'Stock and loans'): Inventory report (inventory), Client loans (person), Business loans (storefront); group 2 'Financial reports': Balance sheet (account_balance), Income statement (show_chart), Cash flow statement (swap_vert), General ledger (menu_book), Trial balance (balance). Rows carry no note.",
+   "fidelity": "Pixel-exact to the board's .row + .mtile + .ot + chev.",
+   "gaps": [
+    "_HubRow is private: Client loans puts a 'Charged loans' hub row (badge icon) inside the same card as the Total loan balance figure, under a hairline.",
+    "No grouping helper: each group is its own Semantics container labelled with the group's name (board <nav aria-label>)."
+   ],
+   "reuseAdvice": "Reuse. Make the row public as HubRow(item) (HubList builds from it) so the Client loans summary card can hold [SummaryFigure, Divider, HubRow]."
+  },
+  {
+   "name": "InventoryHubScreen pattern (menu-driven rows, open once the router lets it through)",
+   "file": "lib/features/inventory/hub/inventory_hub_screen.dart",
+   "publicApi": "Rows built from menuCanReadProvider(alias) (MENU tree, so rows never pop in one by one); _open(gate, location) waits for routeScopesProvider(gate.route) when the router's access isn't granted yet, toasts listRefreshOfflineLead/FailedLead on failure, then context.go; _retryFailedScopes() invalidates failed scopes on first frame; 'No access' StateCard.compact when every row answered false.",
+   "implements": "The Reports hub needs exactly this: navigation only, rows hidden without access, a tap while scopes load waits instead of bouncing.",
+   "fidelity": "n/a (behaviour).",
+   "gaps": [
+    "_open/_retryFailedScopes are private to the Inventory hub; the Reports hub would copy them.",
+    "The first three Reports rows are not menu READ: they need the custom scopes INVENTORY_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT on '/reports' (allowsProvider with route '/reports'), while the financial ones need READ on their own alias."
+   ],
+   "reuseAdvice": "Promote the open-when-granted helper (see promote) and write ReportsHubScreen on HubList; do not generalise InventoryHubScreen itself (quick actions, Orders note)."
+  },
+  {
+   "name": "PushedScaffold (+ .slivers), UmoBackButton, UmoCircleButton.compact, UmoIconButton",
+   "file": "lib/core/widgets/scaffolds.dart, lib/core/widgets/top_bar.dart, lib/core/widgets/umo_button.dart",
+   "publicApi": "PushedScaffold.slivers({title, slivers, actions, subtitle, subtitleGap, tabBar = true, backLabel, onBack, spacing, controller, bottomBar, onRefresh, collapsingTitle = true, titleStyle, titleFooter, bottomBarBacking, animateBottomBar}); UmoCircleButton.compact({icon, label, onTap}) = .tbtn; UmoIconButton({icon, label, onTap}) = .ibtn (ios_share 24 blue, margin-right −10).",
+   "implements": "Every M6 drill-down: Inventory report, Business loans, Client loans, Charged loans ('+' → Charge to employee), the three statements, Trial balance, General ledger, Ledger transactions (title = ledger name, subtitle 'Transactions', gap 4). Back labels 'Back to Reports', 'Back to Client loans', 'Back to General ledger'. Export = UmoIconButton at the right of the period row.",
+   "fidelity": "Bar geometry, large title, collapsing small title and 124 pt bottom over the tab bar as M3/M4.",
+   "gaps": [
+    "Transactions' subtitle is 15/20 4 pt under the title: pass subtitleGap: 4."
+   ],
+   "reuseAdvice": "Reuse with spacing: 0 and the header block built like MovementListScreen (period row, search row, chips, summary, card)."
+  },
+  {
+   "name": "FullScreenFormScaffold + router _fullScreen",
+   "file": "lib/core/widgets/form/form_scaffold.dart, lib/core/router/app_router.dart (_fullScreen)",
+   "publicApi": "FullScreenFormScaffold({title, children, subtitle, bottomBar, dirty, saving, keyboardBars, backLabel, spacing = 24, actions, controller}); chevron = Cancel (asks with showUmoDiscardPrompt when dirty), sticky bottomBar over a page fade, closes on a business switch; _fullScreen(root, path, build) slides up 350 / down 250, Reduce Motion 150 fade.",
+   "implements": "Charge to employee (ChargeForm.dc.html: pushbar back 'Back to Charged loans', .bigtitle, gap 20, .stickybar with the figure-carrying button).",
+   "fidelity": "Matches the board's chrome (frosted back chevron, sticky bar).",
+   "gaps": [],
+   "reuseAdvice": "Reuse with spacing: 20, dirty = employee picked or a loan unticked or notes typed, saving while the passcode sheet runs the POST."
+  },
+  {
+   "name": "UmoButton, UmoTextButton, UmoDestructiveLink, UmoSpinner",
+   "file": "lib/core/widgets/umo_button.dart",
+   "publicApi": "UmoButton({label, onPressed, kind primary|secondary|tinted, size regular|compact|pill, loading, loadingLabel, icon, trailingIcon, expand}); UmoTextButton({label, onPressed, fontSize, weight, icon, padding}); UmoDestructiveLink({label, onPressed, icon}).",
+   "implements": "'Charge to employee · RWF 34,000' (label string, off = onPressed null until employee, dates and one loan), 'View charged loans', 'Close', 'Cancel', export 'Export PDF' with ios_share icon, .tlink 'Expand all'/'Collapse all'/'Show all time'/'Clear search', the details sheet's 'Revert charge' (UmoDestructiveLink with undo).",
+   "fidelity": "All but the red filled button.",
+   "gaps": [
+    "No filled destructive kind: the revert sheet's 'Revert charge' is .btn.red (#B91C1C fill, white text, 56 pt)."
+   ],
+   "reuseAdvice": "Add UmoButtonKind.destructive (#B91C1C / white, pressed #991B1B). The figure in the charge button is just the label (formatMoney of the ticked loans' balances)."
+  },
+  {
+   "name": "UmoTextTabs",
+   "file": "lib/core/widgets/text_tabs.dart",
+   "publicApi": "UmoTextTabs<T>({tabs: List<(T, String)>, selected, onChanged, semanticLabel, badges}): .gseg equal columns, 3 pt indicator sliding 250 ms, 48 pt targets.",
+   "implements": "Charged loans Active | Reverted (reverted=false|true).",
+   "fidelity": "Exact (.gseg identical to Canvas 3).",
+   "gaps": [],
+   "reuseAdvice": "Reuse; no badges."
+  },
+  {
+   "name": "UmoSearchField + Debouncer",
+   "file": "lib/core/widgets/search_field.dart, lib/core/utils/debouncer.dart",
+   "publicApi": "UmoSearchField({placeholder, controller, onQuery, debounce = 300 ms, tone page|sheet, clearLabel}).",
+   "implements": "Search products / ledgers / clients / 'client or employee' / 'name or code' / transactions; 300 ms debounce; the trimmed query goes to ListParams.search (Dio encodes it).",
+   "fidelity": "Exact (.search).",
+   "gaps": [],
+   "reuseAdvice": "Reuse; search + FilterButton in one Row (gap 8)."
+  },
+  {
+   "name": "FilterButton, AppliedFilterChips, showFilterSheet/FilterSheetScope/FilterApplied/FilterHandOff, FilterPickerRow, UmoSheetTextAction",
+   "file": "lib/core/widgets/filter_bar.dart, lib/core/widgets/filter_sheet.dart, lib/core/widgets/umo_sheet.dart",
+   "publicApi": "FilterButton({count, onTap, semanticLabel}) .gbtn with the blue count badge; AppliedFilterChips({filters: [AppliedFilter(label, onRemove)], onClearAll}); showFilterSheet<F>({title, initial, cleared, sections, count: (draft, cancel) → int, showLabel, noMatchLabel, fallbackLabel, initialCount}) → FilterApplied|FilterHandOff|null, recount 250 ms after a change; FilterPickerRow for a hand-off picker field. Exact: showFilterSheet requires count, showLabel, noMatchLabel, fallbackLabel; optional isCleared, clearAllLabel, initialCount. AppliedFilterChips requires onClearAll.",
+   "implements": "Inventory report 'Filter by product' (Show N movements), Business loans 'Filter by year' (Show N ledgers), Client loans 'Filter by server' (Show N clients), Charged loans 'Filter by server' (Apply filter), statements 'Filter <name>' and General ledger 'Filter' (Year + Category, Clear all, Apply filters / Show everything), chips 'Primus 72 cl', '2026', 'Bar' under the search.",
+   "fidelity": "Button, badge, chips and the counted sheet are the boards' .gbtn/.badge/.gchip/.sfoot.",
+   "gaps": [
+    "No count-less mode: Charged loans ('Apply filter'), the statements and the General ledger ('Apply filters', 'Show everything' when the draft is empty) never count; count is required.",
+    "Header 'Clear all' is always drawn; the boards show it only on the Year + Category sheets, not on the single-choice sheets (server, product, year).",
+    "AppliedFilterChips always appends 'Clear all' after the chips; Canvas 6 rows show the chips alone.",
+    "Inventory report's product filter is the sheet itself (in-sheet search, 'Any product' + product rows with a blue check, Show N footer), not a FilterPickerRow hand-off to a picker."
+   ],
+   "reuseAdvice": "Extend: count optional (with applyLabel/emptyApplyLabel), showClearAll flag on the sheet header, showClearAll on AppliedFilterChips (default true for Canvas 3/4). Build the product filter as a filter-sheet section with a paged searchable choice list (see missing ChoiceListSection)."
+  },
+  {
+   "name": "OptionChip (page/sheet tone), ChipScroller, OptionChipGroup/Section",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "OptionChip({label, selected, onTap, icon, tone, count}); OptionChip.action; ChipScroller<T>({options, value, onChanged, …}) one sideways row bleeding to the screen edges (.qchips); OptionChipGroup<T>({title, options, value, onChanged, toggleOff}).",
+   "implements": "Statement/ledger filter 'CATEGORY' row: All categories + each category (.qchips of .opt, white page tone even inside the sheet), Charge form's 'Last month' / 'This month' chips under the dates.",
+   "fidelity": "The .opt/.opt.on and .qchips look exist.",
+   "gaps": [
+    "Inside a sheet the boards draw the WHITE .opt (1 pt ring), not the grey sheet chip: pass tone page explicitly."
+   ],
+   "reuseAdvice": "Reuse ChipScroller with OptionChipTone.page."
+  },
+  {
+   "name": "UmoChoiceRow, DividedRows, UmoGroupedCard, UmoListRow, UmoSectionHeader",
+   "file": "lib/core/widgets/rows.dart",
+   "publicApi": "UmoChoiceRow({title, selected, onTap, leading, subtitle, minHeight = 56, gap, titleWeight}) radio row with a 24 pt blue check; DividedRows(children); UmoSectionHeader(text, caps, padding).",
+   "implements": "Server filter rows ('Any server', then each user), Year/Product choice rows, Employee rows (if not using the picker sheet), 'YEAR'/'CATEGORY' caps headers.",
+   "fidelity": "Close.",
+   "gaps": [
+    "Board choice rows: min 52 (56 for employees), padding-left 4, title 17/22 500 on every row (UmoChoiceRow goes 600 when selected), check 22."
+   ],
+   "reuseAdvice": "Reuse with minHeight 52 and titleWeight w500; accept the 24 vs 22 pt check or add a checkSize."
+  },
+  {
+   "name": "PagedController/PagedState, PagedItems, PagedCardSliver, ListSkeleton, StateCard(list|compact), ErrorStateView, InlineNotice, DimWhileLoading, FadeInRise",
+   "file": "lib/core/api/paged_controller.dart, lib/core/widgets/paged_list.dart, lib/core/widgets/state_views.dart, lib/core/widgets/inline_notice.dart, lib/core/widgets/async_body.dart",
+   "publicApi": "PagedController<T, Q> (initialQuery, fetch(q, page, cancel), idOf, gate, watchQuery, isReady, blockedBy, prepare; setQuery/updateQuery/refresh/loadMore/retryMore), PagedState (page, dimmed, loading, error, allowed, total, isEmpty, refreshError, showSkeleton, showError, offline); PagedCardSliver({page, itemBuilder, onLoadMore, onRetry, dimmed}); ListSkeleton({label, rows}); StateCard(variant list, icon, title, body, actionLabel, onAction, liveRegion); ErrorStateView({error, onRetry, offlineBody, errorTitle}). StateCardAction is tinted|primary only; StateCard also has bare, actionIcon, iconFill. state_views.dart already holds a private _FadeIn, duplicated in 7 feature screens.",
+   "implements": "Every paged report: Inventory report, Business loans, Client loans, Charged loans (one controller per tab), General ledger, Ledger transactions; skeleton (ListLoading), 'No results for “heineken”' + Clear search (ListNoResults), 'Nothing in this period' + Show all time (ListEmpty), offline/error, dimmed rows during a query change, 'Couldn’t refresh' notice. Unpaged statements and trial balance use PagedCardSliver(PagedItems(items, hasMore: false)) or plain cards.",
+   "fidelity": "Same behaviour as Canvas 3/4 lists.",
+   "gaps": [
+    "No metadata on PagedItems/PagedState: 'Totals only from metadata' needs page 1's metadata of the current query (totalLoanBalance, totalCharged, opening/closing balance, total debits/credits) kept with the rows and dimmed with them.",
+    "No end-of-list count: every Canvas 6 list ends with '5 movements' / '3 ledgers' / '4 clients' (13/18 #71717A, centred, padding 2 0 8 0) from pagination.totalElements.",
+    "StateCard.list's action is a 48 pt tinted button; Canvas 6 empty cards use a .tlink text button ('Show all time', 'Clear search', 'Clear search and filter')."
+   ],
+   "reuseAdvice": "Reuse. Add PagedItems.metadata + PagedState.metadata (page 1's, replaced on each page 1), a ListEndCount widget, and StateCardAction.link."
+  },
+  {
+   "name": "Paged/Pagination, ListParams, CountRequest/decodeTotal, LiveCountsNotifier",
+   "file": "lib/core/api/paged.dart, lib/core/api/list_params.dart, lib/core/api/count.dart, lib/core/api/live_counts.dart",
+   "publicApi": "Paged.fromJson(body, fromJson) → items, pagination (1-based), metadata Map<String, num>; ListParams({page, size, search, startDate, endDate, filters}).toQuery() (yyyy-MM-dd, list values repeat the key); CountRequest(path, params) = size=1 → totalElements.",
+   "implements": "All report lists (page/size/search/startDate/endDate + seller, year, categoryId, productName, reverted as filters) and every filter sheet's 'Show N' count.",
+   "fidelity": "Wire format matches the portal.",
+   "gaps": [
+    "Paged.metadata keeps numbers only (_numbers drops strings): /core/report/{ledgerId}/transactions sends totalDebits, totalCredits, openingBalance, closingBalance as formatted strings ('RWF 516,000') and /core/report/general-ledger sends ledgerBalance as a string — they would silently vanish. accounts-receivable/-payable totalLoanBalance and loan-charge totalCharged are numbers."
+   ],
+   "reuseAdvice": "Add Paged.rawMetadata (Map<String, Object?>) next to metadata, or a metadataText(key) accessor; keep metadata for numbers."
+  },
+  {
+   "name": "RecordRow",
+   "file": "lib/core/widgets/record_row.dart",
+   "publicApi": "RecordRow({title, amount, meta, chip, chipLabel, detail, metaTrailing, onTap, semanticLabel, lineGap, minHeight, amountColor, leading, earlier}): .orow, names wrap, chevron only with onTap, amount drops under the title at accessibility sizes.",
+   "implements": "Inventory report row (product · '+48 pc'/'−12 pc', 'Purchase · Sat 28/11 17:40' + In/Out chip, '6009801230015 · Remaining 86 pc', no tap), Business loans row (ledger · remaining, 'Total RWF … · Paid RWF …'), Charged loans row (client · amount, 'employee · sale · sale date', 'Charged … · Paid before …', chevron), General ledger row (name · balance, 'Code 015', 'Debits … · Credits …', chevron).",
+   "fidelity": "Exact .orow/.ogrid/.oline; boards' padding-right 16 on rows without a chevron matches RecordRow without onTap.",
+   "gaps": [
+    "Ledger transaction row line 3 holds the item at the left and 'Balance RWF 420,000' (14/19 #52525B, nowrap) at the right: no detailTrailing."
+   ],
+   "reuseAdvice": "Reuse; add detailTrailing (14/19 #52525B tabular, right, baseline-aligned, under the detail at accessibility sizes)."
+  },
+  {
+   "name": "StatusChip, ChipTone",
+   "file": "lib/core/widgets/chips.dart",
+   "publicApi": "StatusChip({label, icon, tone}) 22 pt r11 12/16 600; ChipTone neutral, danger, warning, info, success (#ECFDF3/#166534), caution, successSoft, muted, pending.",
+   "implements": "Inventory report 'In' and ledger transaction 'Debit' (success).",
+   "fidelity": "Exact for In/Debit.",
+   "gaps": [
+    "'Out' and 'Credit' are #FFF7ED / #9A3412 (orange): no tone."
+   ],
+   "reuseAdvice": "Add ChipTone.out."
+  },
+  {
+   "name": "FigureTile, FigureGrid",
+   "file": "lib/core/widgets/figures.dart",
+   "publicApi": "FigureTile({icon, iconColor, label, value, onTap, semanticLabel, index}) .fig padding 8 r12, label row with an 18 pt glyph, value 20/26 500 FittedBox; FigureGrid(children) 2 columns gap 4, one column at accessibility sizes.",
+   "implements": "The summary cards' look (.card.sum: padding 8, 2-column grid gap 4).",
+   "fidelity": "Geometry matches .fig.",
+   "gaps": [
+    "Canvas 6 figures have no icon (icon is required) and a 600 value.",
+    "One figure spans the card (sumCols 1fr: Business loans' Total loan balance); Client loans/Charged loans draw a lone figure with padding 16 16 14 16 / 16.",
+    "Values are never tappable here."
+   ],
+   "reuseAdvice": "Don't bend FigureTile; build SummaryFigures on the same metrics (see missing)."
+  },
+  {
+   "name": "DetailCard, KeyValueRow, DetailSection, SummaryLine",
+   "file": "lib/core/widgets/detail_rows.dart",
+   "publicApi": "DetailCard(children) white card with hairlines; KeyValueRow({label, value, hint, valueColor, strongValue, dense, small, semanticLabel}) .kv 13 16, value right-aligned and wrapping, stacks at large text.",
+   "implements": "Charged loan details sheet rows (Client, Phone number, Employee, Sale, Sale date, Sale amount, Paid before charge, Amount charged, Note, Charged by, Charged on, + Reverted by, Reverted on, Reason); Income statement results card (Gross profit/loss, Operating profit/loss: value 600 = strongValue).",
+   "fidelity": "Exact .kv.",
+   "gaps": [],
+   "reuseAdvice": "Reuse in showUmoSheet(grey: true, title: 'Charged loan details')."
+  },
+  {
+   "name": "SummaryLine, LineItemRow, DetailSubheader (in-card figure lines)",
+   "file": "lib/core/widgets/detail_rows.dart",
+   "publicApi": "SummaryLine({label, amount (String), hint, emphasis (600 label), muted, amountColor, dividerAbove, semanticLabel}) .line padding 12 16, amount 17/22 600 never wrapping, drops under the label at accessibility sizes, leading +/− read as plus/minus; LineItemRow({name, hint, amount, chip}); DetailSubheader(text) 12/16 600 caps.",
+   "implements": "Charge form 'Total to charge · RWF 34,000' card (UmoCard > SummaryLine(emphasis)) and the result sheet's 'Total charged' line; the Income statement results card could use it instead of KeyValueRow.",
+   "fidelity": "Label/amount layout matches the boards' flex rows (padding 14 16 there vs 12 16).",
+   "gaps": [
+    "Charge form total: padding 14 16 and the amount 20/25 600 tabular (SummaryLine amount is 17/22).",
+    "Result sheet 'Total charged': regular 17/22 label, card ring inset 1 pt #E4E4E7 instead of the card shadow (sheet surface)."
+   ],
+   "reuseAdvice": "Add amountStyle (or a large flag) and a padding override to SummaryLine; wrap in UmoCard (or a ringed variant) for both total cards. Don't build a new TotalLine widget."
+  },
+  {
+   "name": "TotalCard, MoneyHero, MoneyText, ChangingText",
+   "file": "lib/core/widgets/figures.dart",
+   "publicApi": "ChangingText(text, {style, index, textAlign, maxLines, softWrap}) cross-fades a changed value; MoneyText(amount, {currency, style}); MoneyHero({amount, currency}); TotalCard({label, amount, chips, alert}) stacked label + hero.",
+   "implements": "ChangingText for every summary/metadata value that changes with a query (SummaryFigures, the charge total as loans are ticked).",
+   "fidelity": "n/a (behaviour).",
+   "gaps": [
+    "TotalCard is the stacked Canvas 3 hero (label over a large amount); no Canvas 6 total uses that layout."
+   ],
+   "reuseAdvice": "Reuse ChangingText inside SummaryFigures and the charge total; don't use TotalCard/MoneyHero in M6."
+  },
+  {
+   "name": "InfoCard (note / error / .tile)",
+   "file": "lib/core/widgets/info_card.dart",
+   "publicApi": "InfoCard({icon, text, tone note|error, iconColor}) padding 12 14, icon 10 pt before text; InfoCard.tile({icon, title, body, tileColor, tileIconColor, bodyStyle, padding}).",
+   "implements": "Nearest base for the result sheet's amber 'Loans not charged' panel.",
+   "fidelity": "Padding 12 14 matches the panel.",
+   "gaps": [
+    "No warning tone (#FFFBEB fill, 1 pt #FDE68A ring, #92400E title, #78350F reason) and no title + list body: the panel has a 'warning' glyph + 'Loans not charged: 1' title row, then per loan a 15/20 500 #09090B line over a 14/19 #78350F reason, gap 10."
+   ],
+   "reuseAdvice": "Build the panel as a small private widget in the charge result sheet (or InfoCardTone.warning with a children slot); one use only, so don't over-generalise."
+  },
+  {
+   "name": "showUmoAlert (destructive), showUmoDiscardPrompt",
+   "file": "lib/core/widgets/umo_alert.dart",
+   "publicApi": "showUmoAlert(context, {title, message, cancelLabel, actionLabel, destructive}) → bool centred card; showUmoDiscardPrompt(context).",
+   "implements": "Charge form Cancel with unsaved input (via FullScreenFormScaffold dirty).",
+   "fidelity": "Exact for discard.",
+   "gaps": [
+    "Not for 'Revert this charge?': the board draws a bottom sheet with a summary panel and a Reason text area, not a centred alert."
+   ],
+   "reuseAdvice": "Reuse only through FullScreenFormScaffold's discard prompt."
+  },
+  {
+   "name": "Sheets: showUmoSheet, UmoSheetFrame/Body, runSheetFlow/SheetStep, showWhileSameBusiness, CloseOnBusinessSwitch, PopFormOnBusinessSwitch",
+   "file": "lib/core/widgets/umo_sheet.dart, lib/core/widgets/sheet_guards.dart",
+   "publicApi": "showUmoSheet<T>({title, child | builder, footer, padding, footerPadding, headerAction, grey, semanticLabel}); runSheetFlow<S, R>({initial, step}) one sheet at a time; showWhileSameBusiness; CloseOnBusinessSwitch(child).",
+   "implements": "Period, filter, export, Employee, details (grey), revert, passcode and result sheets; details → revert → passcode → back to details on Cancel (runSheetFlow).",
+   "fidelity": "Exact sheet chrome (.sheet, .grab, .shead, .xbtn, .sfoot).",
+   "gaps": [],
+   "reuseAdvice": "Reuse; copy runMovementFlow's step pattern for the charged-loan flow."
+  },
+  {
+   "name": "showUmoMessageSheet, MessageTone, MessageToneTile",
+   "file": "lib/core/widgets/message_sheet.dart",
+   "publicApi": "showUmoMessageSheet<T>({tone success|blocked, title, body, primary: (label, value), secondary}) header-less: grabber, 36 pt tile, 22/28 700 title, 17/24 body, 56 pt primary, secondary.",
+   "implements": "Closest base for 'Revert this charge?' and the charge result sheet.",
+   "fidelity": "Shell (padding 0 16 34 16, gap 12, keypadTitle) matches both boards.",
+   "gaps": [
+    "Revert: no slot for the #F4F4F5 r14 summary panel (client 17/22 600 + 'RWF 9,500 · Sun 29/11 · Jean Niyonzima' 15/20) and the Reason · optional text area (255), no destructive primary, no tile.",
+    "Result: the tile sits LEFT of the title on one row (mtile 36 + 22/28 title), then a ringed 'Total charged' card, the amber 'Loans not charged' panel listing client · sale · amount + reason, then 'View charged loans' (primary) and 'Close'; 'none charged' hides the total and the primary. No warning tone."
+   ],
+   "reuseAdvice": "Add content (List<Widget> between body and buttons), primaryKind (destructive), MessageTone.warning (#FFFBEB tile, warning glyph #92400E) and a titleRow layout flag; then both sheets are thin wrappers."
+  },
+  {
+   "name": "Passcode: showPasscodeSheet, verifyPasscodeThen, PasscodeCheck, confirmWithPasscode, showUmoKeypadSheet",
+   "file": "lib/core/widgets/passcode/passcode_sheet.dart",
+   "publicApi": "showPasscodeSheet<T>({title, subtitle, onSubmit: passcode → Future<PasscodeCheck<T>>, onForgot, busyLabel}); verifyPasscodeThen<T>(ref, passcode, action, busyLabel) verifies POST /auth/passcode/verify/{userId} then runs action in the same sheet; PasscodeCheck.accepted/wrong/offline/failed(message)/handOff.",
+   "implements": "Charge ('Confirm your passcode', 'Charge 3 loans · RWF 34,000 to Jean Niyonzima'): POST /core/loan-charge in the sheet, accepted(result) → toast or result sheet; Revert: POST /core/loan-charge/revert in the sheet, a refusal → PasscodeCheck.failed(server message) keeps it open ('a failure keeps the sheet open with the server's message').",
+   "fidelity": "Exact keypad sheet (dots, shake, Forgot passcode?, Cancel).",
+   "gaps": [],
+   "reuseAdvice": "Reuse exactly like confirmDeleteMovement (delete_movement.dart), including the 'business switch closed the sheet while the POST was out' fallback on the pending check."
+  },
+  {
+   "name": "showUmoToast / dismissUmoToast",
+   "file": "lib/core/widgets/toast.dart",
+   "publicApi": "showUmoToast(context, message, {error, bottom}); 2.8 s.",
+   "implements": "'Loans charged: 3', 'Charge reverted successfully.', export/share failures, hub scope failures.",
+   "fidelity": "Exact (.toast; bottom 104 over the tab bar on ChargeForm's board = the form's root height).",
+   "gaps": [],
+   "reuseAdvice": "Reuse."
+  },
+  {
+   "name": "Date picker: showDatePickerSheet, showYearPickerSheet, YearPickerSection, PeriodButton(.label), Period/PeriodPreset/YearPick, RangeCard/DatePillRow/WheelReveal/DateWheels/YearWheel, PresetTile(Grid), screenPeriodProvider/PeriodScope",
+   "file": "lib/core/widgets/date_picker/*.dart, lib/core/utils/period.dart, lib/core/utils/session_period.dart",
+   "publicApi": "showDatePickerSheet({current, today, mode range|single, presets, title, min, max, allowFuture, singleCta}) → Period (tiles apply at once; wheels + 'Show 3/11 – 9/11 · 7 days' / singleCta('Show as of {date}')); showYearPickerSheet({current: YearPick, currentYear, title, minYear = 2024, allowAny, applyLabel}); YearPickerSection({value, onChanged, maxYear, minYear, allowAny, initiallyOpen}) for filter sheets; PeriodButton({period, onTap, placement leading, fieldLabel}) and PeriodButton.label({label, semanticLabel, onTap}); Period.dateQuery / applyTo(params) → startDate/endDate (empty for open-ended); PeriodPreset.allTime ('All time', no dates), lastMonth, thisMonth, oneDate [today, yesterday, dayBefore]; screenPeriodProvider(PeriodScope(key, defaultPreset)) per (user, business). Exact names: mode is UmoDatePickerMode.range|single; PeriodButton({period, onTap, placement = PeriodButtonPlacement.trailing, fieldLabel, currentYear}); PeriodScope(key, {defaultPreset = today}); existing scope groups InventoryPeriods.* (add ReportPeriods beside it). PeriodPreset.lists = [today, yesterday, thisWeek, thisMonth, allTime]; PeriodPreset.purchases ends with 'all'; .movements has no All.",
+   "implements": "Every report's one blue period button (default All time) mapped to startDate/endDate; 'Date charged' title on Charged loans; balance sheet 'As of' in one-date mode with 'Show as of Thu 19/11'; Business loans/statements/ledger Year wheel ('Any year', current year back); Charge form Start/End date rows on wheels and the Last month / This month shortcuts.",
+   "fidelity": "The sheet, tiles, wheels and year wheel are the boards' .ptiles/.rcard/.rrow/.dpill/.wheel.",
+   "gaps": [
+    "Preset order: Canvas 6 lists are [All time, Today, Yesterday, This week, This month]; PeriodPreset.lists puts allTime last.",
+    "Balance sheet tiles are [Today, Yesterday] only (oneDate adds the day before) and Today is its default; the sheet title is 'As of'.",
+    "Balance sheet trigger reads 'As of today · Sun 29/11' / 'As of yesterday · Sat 28/11' / 'As of Thu 19/11' (lower-cased preset after 'As of'); fieldLabel would give 'As of · Today · Sun 29/11'.",
+    "The balance sheet sends only the date that matters (API ignores startDate): Period.day/today sends startDate = endDate = that day — fine, but name it (asOfQuery → endDate) so it reads intentionally.",
+    "The range editor (From/To rows opening one wheel at a time, clamping, 'dirty') lives in the private _DatePickerBody; the Charge form needs the same card INLINE on the page, labelled 'Start date'/'End date', disabled at 50% until an employee is picked.",
+    "Year wheel minimum: 2024 by default (matching kFirstPickerDate and the boards' wheel MIN 2024), but the boards' year list runs 2026 → 2022 and the portal's to 1570."
+   ],
+   "reuseAdvice": "Reuse. Add PeriodPreset.reports (allTime first) and .asOf ([today, yesterday]); PeriodButton.label for the 'As of …' text; ReportPeriods scopes (allTime default, balance sheet today); extract the range editor into a public DateRangeEditor (see missing)."
+  },
+  {
+   "name": "Export kit: showExportSheet, ExportTable, ExportFormat, fetchAllPages, buildExportFile, exportFormatProvider, shareFile/shareOriginOf, xlsxBytes, csvBytes, pdfTableBytes/loadPdfTableFonts, exportItemLine/exportItemsCell, exportNumber",
+   "file": "lib/core/export/*.dart",
+   "publicApi": "showExportSheet(context, {title, subtitle, build: cancel → Future<ExportTable>}) → PDF/Excel/CSV choice (kept per user), 'Export as PDF', rows fetched with fetchAllPages (200 a page, 3 parallel, idOf dedupe), file written in a cancellable isolate, then the system share sheet anchored at the button (iPad popover). ExportTable({title, headers, rows, moneyColumns}). XLSX is a hand-written minimal OOXML zip (archive + xml packages) because the excel package clashes with flutter_native_splash; CSV is UTF-8 BOM, CRLF; PDF is an A4 portal-style grid with Inter embedded and money in full. Exact signature today: showExportSheet(context, {required String title, required String subtitle, required ExportTableBuilder build}); ExportFile({title, format, bytes}); buildExportFile(table, format, …) loads Inter only for PDF; ExportCancelled on cancel.",
+   "implements": "Inventory report, Business loans, Client loans (loans cell joined like the portal's exportValue: 'RWF 9,500 · 2026-11-08 · Steve …, …'), Charged loans and General ledger exports — PDF, Excel or CSV of every row of the current query; hidden when the list is empty (and while dimmed); sheet subtitle '5 movements · All time · Primus 72 cl'.",
+   "fidelity": "The sheet is the boards' export sheet (.rcard format rows, ios_share CTA). The excel/flutter_native_splash clash is already solved (no package needed).",
+   "gaps": [
+    "Formats are always all three: the statements' sheet offers PDF only ('Export PDF'), and Ledger transactions' too (the server's PDF).",
+    "build must return an ExportTable: the statements need a PDF laid out like the screen (cards, groups, sub-heads, ledger lines, results, net row), and transactions need the server PDF bytes — neither is a table.",
+    "subtitle is required: Charged loans' sheet has none; the statements' reads 'As of Sun 29/11 · laid out as on the screen' (+ ' · filtered')."
+   ],
+   "reuseAdvice": "Reuse for the five table exports. Add formats (subset) and a buildFile (cancel → Future<ExportFile>) alternative to build, subtitle optional; add a statement PDF writer next to pdf_table_writer.dart."
+  },
+  {
+   "name": "Server PDFs: pdfHttpProvider, downloadPdf, absoluteHttpUri, PdfUnreadable, pdfIssueOf, showPdfPreviewSheet; fileNameFromUrl",
+   "file": "lib/core/widgets/pdf_preview/pdf_download.dart, lib/core/widgets/pdf_preview/pdf_preview_sheet.dart, lib/core/utils/text.dart",
+   "publicApi": "pdfHttpProvider: Dio without interceptors (file host is outside the gateway, no token); downloadPdf(dio, url, cancelToken) → bytes, checks %PDF-; showPdfPreviewSheet({title, url, fileTitle, documentLabel, emptyTitle}) draws pages with Share + Print.",
+   "implements": "Ledger transactions export: GET /core/report/{ledgerId}/transactions/export-to-pdf (same period/search/filters) → data = PDF URL → downloadPdf → ExportFile(format pdf) → shareFile.",
+   "fidelity": "Download/validation/sharing pieces exist; the board hands the file straight to the share sheet (no preview).",
+   "gaps": [
+    "No request for the export-to-pdf URL (ApiResponse<String>; a 500 carries 'Failed to generate PDF: …')."
+   ],
+   "reuseAdvice": "Reuse downloadPdf + shareFile through the export sheet's buildFile; keep the server's PDF untouched (English, not redrawn)."
+  },
+  {
+   "name": "Lookups: LookupRepository, sellersProvider, productCategoriesProvider, LookupRepository.products/productPicks, showPickerSheet",
+   "file": "lib/core/lookups/lookups.dart, lib/core/lookups/lookup_requests.dart, lib/core/widgets/picker_sheet.dart",
+   "publicApi": "sellersProvider → List<Seller(id, name 'First Last' else username)> from /administration/user?size=10000, de-duplicated by name; productCategoriesProvider → ProductCategory(id, name) from /core/product-category (other income excluded, filters send the NAME); LookupRepository.products({search, page, size}) → Paged<ProductOption>; productPicks splits variants; showPickerSheet({title, searchPlaceholder, fetch | loadAll, titleOf, subtitleOf, isSelected, …}).",
+   "implements": "Server filter (seller = name) on Client loans and Charged loans; Charge form Employee ('all users', matched EXACTLY against each loan's server name on the phone); Inventory report product filter (searches every product, not the portal's first 10).",
+   "fidelity": "Users list and paged product search are what the portal uses.",
+   "gaps": [
+    "Financial reports' Category is /core/product-category?kind=ALL (other income included) sent as categoryId (UUID); productCategoriesProvider drops other income and keys by name. M4's inventoryCategoriesProvider (kind=ALL, with ids) is in features/inventory and must not be imported from reports.",
+    "Inventory report productName is compared to the PARENT product name (LOWER(product.name) = LOWER(:productName)); productPicks lists variants, so use ProductOption rows (one per product), not ProductPick."
+   ],
+   "reuseAdvice": "Reuse sellersProvider and LookupRepository.products. Promote a kind=ALL category lookup to core (see promote)."
+  },
+  {
+   "name": "UmoCheckbox, CheckCard",
+   "file": "lib/core/widgets/controls/checkbox.dart",
+   "publicApi": "UmoCheckbox({required bool value}) 24 pt r7, 2 pt controlBorder ring when off, decorative; CheckCard({checked, title, onChanged, lines, enabled, expanded}) one card per item.",
+   "implements": "The tick inside the charge form's loan rows and 'Select all'.",
+   "fidelity": "Shape matches .ck (24, r7, blue fill + white check).",
+   "gaps": [
+    "No mixed state (.ck.mix: blue fill + 'remove' glyph) for 'Select all' when some loans are unticked.",
+    "Ring 2 pt #71717A vs .ck 1.5 pt #A1A1AA.",
+    "CheckCard is a card per item; the charge form needs rows inside ONE card (.lrowck padding 12 16, gap 12, hairlines, three text lines)."
+   ],
+   "reuseAdvice": "Add UmoCheckbox.tristate (bool? value) and a ring parameter; build CheckRow + SelectAllToggle (see missing)."
+  },
+  {
+   "name": "ExpandableRow",
+   "file": "lib/core/widgets/expandable_row.dart",
+   "publicApi": "ExpandableRow({header, details, leading, expanded, onToggle, initiallyExpanded, minHeight, detailsPadding}) trailing expand_more turning 180°.",
+   "implements": "Nothing in Canvas 6 as is.",
+   "fidelity": "n/a",
+   "gaps": [
+    "Statement groups (.acc) put chevron_right 20 #71717A FIRST and turn it 90° in 150 ms, name 500 + total 600 tabular, padding 12 12 12 16; client loans' reveal is a '+2 more'/'Show less' text link under the list."
+   ],
+   "reuseAdvice": "Don't reuse; use its AnimatedSize + reduced-motion recipe in StatementGroup and ClientLoanRow."
+  },
+  {
+   "name": "PickerField, UmoTextArea",
+   "file": "lib/core/widgets/fields/picker_field.dart, lib/core/widgets/fields/text_area.dart",
+   "publicApi": "PickerField({icon, label, value, placeholder, detail, hasError, onTap}) .pick 60 pt; UmoTextArea({label, controller, placeholder, semanticLabel, maxLength, hasError, enabled, onChanged}) .area with a '12/255' counter.",
+   "implements": "Charge form 'Employee' (person icon, 'Select employee'), 'Notes · optional' (255, 'Enter notes'); revert sheet 'Reason · optional' (255, 'Why it’s reverted').",
+   "fidelity": "Exact .pick/.area on the page.",
+   "gaps": [
+    "In the revert sheet the area is min 76 (2 rows) instead of 88."
+   ],
+   "reuseAdvice": "Reuse; add minLines or a compact flag for the sheet."
+  },
+  {
+   "name": "Permissions: Gate, Scope, allowsProvider, allowsCreateProvider, menuCanReadProvider, routeScopesProvider, AliasGates, Can",
+   "file": "lib/core/permissions/gates.dart, lib/core/permissions/permissions_providers.dart, lib/core/permissions/menu_resource.dart",
+   "publicApi": "Gate = (route, scope); allowsProvider(gate) → bool? (null hides, keeps last answer while reloading); menuCanReadProvider(alias); routeScopesProvider(alias) (scopes upper-cased); Scope.read/create/update/delete/export.",
+   "implements": "Hub rows, routes, Export (EXPORT on each report's alias), Charge '+' and Revert (READ on /reports/client-loans until the owner decides).",
+   "fidelity": "Fail-closed, hidden-never-dimmed as M3/M4.",
+   "gaps": [
+    "No ReportsGates; no Scope constants for INVENTORY_REPORT, CLIENT_LOANS_REPORT, SHOP_LOANS_REPORT (checked on '/reports' by the portal's ReportCard Authorizer).",
+    "HomeGates.clientLoans is READ on /reports/client-loans only; the hub row needs CLIENT_LOANS_REPORT on /reports as well (decide whether Home's shortcut should require both)."
+   ],
+   "reuseAdvice": "Reuse; add ReportsGates (see missing)."
+  },
+  {
+   "name": "Router: Routes, _branch, _pushed, _fullScreen, ordersRedirect/inventoryRedirect + access providers",
+   "file": "lib/core/router/app_router.dart, lib/core/router/placeholder_screens.dart",
+   "publicApi": "Routes.reports, Routes.clientLoans (+ Routes._segment for ids); _branch(path, root, observer, routes); _pushed(path, build, {parentNavigatorKey, routes}) keeps the tab bar; _fullScreen(root, path, build) covers it; redirect chain sessionRedirect → ordersRedirect → inventoryRedirect, each fed by a fail-closed access Provider listened to by refreshListenable.",
+   "implements": "The Reports branch (business[4]) and its drill-downs.",
+   "fidelity": "n/a",
+   "gaps": [
+    "Reports branch root is PlaceholderTabRoot and only 'client-loans' exists (PlaceholderPushed).",
+    "No reportsAccessProvider / reportsRedirect."
+   ],
+   "reuseAdvice": "Replace the placeholder; add the routes, access provider and redirect listed under missing. PlaceholderTabRoot stays for Finance/Admin/staff until M5/M7/M8."
+  },
+  {
+   "name": "Session and business day: activeBusinessIdProvider, currencyCodeProvider, businessDateProvider",
+   "file": "lib/core/session/active_business.dart, lib/core/business_day/business_day_provider.dart",
+   "publicApi": "Active business id (lists key on it), currency code (formatMoney), business date T (presets anchor on it; null until known).",
+   "implements": "Period presets on the business date, currency on totals the app formats (client loans, charged, business loans, charge total), lists reloading on a business switch.",
+   "fidelity": "n/a",
+   "gaps": [],
+   "reuseAdvice": "Reuse."
+  },
+  {
+   "name": "Utilities: formatMoney/formatSignedMoney/parseAmount, formatQuantity, UmoDateFormat (day, dayTime, dayLabelWithTime, range, pill, time), optionalText, isoDate",
+   "file": "lib/core/utils/money.dart, lib/core/utils/quantity.dart, lib/core/utils/dates.dart, lib/core/utils/text.dart",
+   "publicApi": "formatMoney(n, currency) 'RWF 1,284,500' / '−RWF 2,200'; formatQuantity(q, unit, alwaysUnit, signed) '+48 pc'; UmoDateFormat.dayTime(date, at, today) 'Sat 28/11 17:40'; day 'Sun 29/11'. Also: spokenSignedText(l10n, text) (reads a leading +/−/- as plus/minus), formatCount(n) '1,240', formatMoneyFigure(n), parseAmount(Object?) (tolerates strings); UmoDateFormat.of(context, {currentYear}); parseIsoDate / parseApiDateTime for the API's dates; clampDay.",
+   "implements": "Money in full everywhere the app formats numbers, signed quantities with U+2212, 'Sat 28/11 17:40' instead of raw timestamps, 'Sun 29/11' sale/charge dates.",
+   "fidelity": "Matches the boards' strings.",
+   "gaps": [
+    "Statements, trial balance and general ledger amounts arrive pre-formatted ('RWF 5,860,500', possibly '-RWF 50,000'): shown as given. spokenSignedText already handles their screen-reader text; only the red .neg colour needs an isNegativeAmountText(String) check (leading '-' or '−' after trimming).",
+    "No voucher-type words ('Payment made', 'Payment received', 'Money transfer', 'Sale', 'Purchase'… for PAYMENT/RECEIPT/CONTRA/SALES/…); M5 (Finance) may add them in its own worktree."
+   ],
+   "reuseAdvice": "Reuse; add isNegativeAmountText(String) and a voucherTypeLabel(l10n, wire) (coordinate with M5 so one copy lands in core)."
+  },
+  {
+   "name": "API core: ApiRequest, ApiRun.run / runRetrying, envelope decoders, ApiException family",
+   "file": "lib/core/api/*.dart, lib/core/exception/*.dart",
+   "publicApi": "ApiRequest<T>({path, method, queryParameters, body, decoder, cancelToken}); run (no retry: POST /core/loan-charge and /revert are not idempotent), runRetrying (GETs, connection errors twice); decodeObject/decodeList/decodeAck/envelopeData; BadRequest/Conflict/Forbidden/NotFoundException(message), isOfflineError.",
+   "implements": "Every M6 request.",
+   "fidelity": "n/a",
+   "gaps": [],
+   "reuseAdvice": "Reuse; paths are '/core/report/…' and '/core/loan-charge…' (gateway prefix as in orders_requests.dart)."
+  },
+  {
+   "name": "Orders/Inventory feature patterns",
+   "file": "lib/features/orders/data/*, lib/features/orders/application/orders_export.dart, lib/features/inventory/movements/** (list screen, delete_movement.dart, movement_details_sheet.dart), lib/features/inventory/purchases/application/purchases_export.dart, lib/features/inventory/shared/application/inventory_changed.dart",
+   "publicApi": "data: *_requests.dart (ApiRequest per endpoint with _safe page/size ≥ 1) → *_repository.dart (Provider + methods) → *_models.dart (fromJson tolerant); application: PagedController per list keyed on a value-equality query record; presentation: PushedScaffold.slivers + _body(state) (skeleton / error / notice / empty / PagedCardSliver) with a 150 ms _FadeIn; export functions build the subtitle from state.total + period + ' · filtered'; confirmDelete* = showPasscodeSheet + verifyPasscodeThen + handOff; inventoryChangedProvider(topic).bump() → lists watch it.",
+   "implements": "The template for every M6 list, the charge/revert passcode flows and the after-write refresh.",
+   "fidelity": "n/a",
+   "gaps": [
+    "inventoryChanged is inventory-only; charge and revert must refresh Client loans and both Charged loans tabs (and Home's credits on its next load)."
+   ],
+   "reuseAdvice": "Copy the shape into lib/features/reports/<report>/{data,application,presentation}; add a reportsChanged signal (see missing)."
+  }
+ ],
+ "missing": [
+  {
+   "name": "ReportsHubScreen",
+   "path": "lib/features/reports/hub/reports_hub_screen.dart (replaces PlaceholderTabRoot on the Reports branch)",
+   "api": "ReportsHubScreen() : ConsumerStatefulWidget → TabRootScaffold(title: l10n.tabReports, children: [Semantics(label 'Stock and loans', HubList([Inventory report (inventory) if allows(ReportsGates.inventoryReportCard) && reads('/reports/inventory-report'), Client loans (person) … clientLoansCard, Business loans (storefront) … businessLoansCard])), SizedBox(28), UmoSectionTitle(l10n.reportsFinancial), SizedBox(10), HubList([Balance sheet (account_balance), Income statement (show_chart), Cash flow statement (swap_vert), General ledger (menu_book), Trial balance (balance)] each with READ on its alias)]). A group with no rows is left out with its title; 'No reports access' StateCard.compact when every row answered no. Rows open with openWhenGranted(gate, location) (context.go). No fetch, no quick actions, no notes.",
+   "implements": "Main.dc.html + Specs 'The Reports tab'; portal data.ts order; decisions (Sales and Business overview left out).",
+   "usedBy": "Reports tab root."
+  },
+  {
+   "name": "Reports routes",
+   "path": "lib/core/router/app_router.dart (Routes + Reports branch routes)",
+   "api": "Under _branch(Routes.reports, …): _pushed 'inventory-report' (InventoryReportScreen), 'business-loans', 'client-loans' (ClientLoansScreen; Routes.clientLoans kept) → children _pushed 'charged' (?tab=active|reverted) → _fullScreen(root, 'new') (ChargeFormScreen), 'financial-reports/balance-sheet' | 'income-statement' | 'cash-flow-statement' (StatementScreen(kind)), 'financial-reports/trial-balance', 'financial-reports/general-ledger' → _pushed 'transactions/:id' (LedgerTransactionsScreen(id, seed: extra ledger name/code)). Helpers: Routes.inventoryReport, businessLoans, chargedLoans({tab}), chargeLoansNew, statement(kind), trialBalance, generalLedger, ledgerTransactions(id). Portal paths kept so gates and path translations read the same.",
+   "implements": "Portal routes + path-translations (charged and charged/new → /reports/client-loans, transactions/:id → general-ledger); owner 1/12 tab-bar rule (only the charge form covers the bar).",
+   "usedBy": "Hub, Home (Client loans quick action, Credits sheet), Client loans' Charged loans row, Charged loans '+', the result sheet's 'View charged loans', General ledger rows."
+  },
+  {
+   "name": "ReportsGates + Scope constants",
+   "path": "lib/core/permissions/gates.dart (ReportsGates), lib/core/permissions/menu_resource.dart (Scope)",
+   "api": "Scope.inventoryReport = 'INVENTORY_REPORT', clientLoansReport = 'CLIENT_LOANS_REPORT', shopLoansReport = 'SHOP_LOANS_REPORT'. ReportsGates: inventoryReportCard/clientLoansCard/businessLoansCard (route '/reports', those scopes); inventoryReport/clientLoans/businessLoans/balanceSheet/incomeStatement/cashFlow/generalLedger/trialBalance (READ on '/reports/…' aliases); exports (EXPORT on each alias; trial balance none); chargedLoans = clientLoans (path translation); charge = clientLoans READ and revert = clientLoans READ until the open question is answered (then CREATE / UPDATE on '/reports/client-loans'); ledgerTransactions = generalLedger.",
+   "implements": "Specs 'Who sees which row' and 'Who sees what'; portal data.ts + Authorizer.",
+   "usedBy": "Hub, router, every Export button, Charged loans '+', details 'Revert charge'."
+  },
+  {
+   "name": "reportsAccessProvider + reportsRedirect",
+   "path": "lib/core/router/app_router.dart",
+   "api": "final reportsAccessProvider = Provider<ReportsAccess> (fail-closed, same shape as InventoryAccess, watched only in a business session) over the route gates above; String? reportsRedirect(location, access): a route without READ on its alias → Routes.reports; charged/new without the charge gate → charged list; transactions without general-ledger READ → Routes.reports. Chained after inventoryRedirect; ref.listen(reportsAccessProvider) notifies the router.",
+   "implements": "Portal Authorizer read on each page; 'the app hides them instead of bouncing'.",
+   "usedBy": "Router."
+  },
+  {
+   "name": "openWhenGranted (promoted from the Inventory hub)",
+   "path": "lib/core/permissions/open_when_granted.dart",
+   "api": "Future<void> openWhenGranted(BuildContext context, WidgetRef ref, {required Gate gate, required bool Function() granted, required String location, bool push = false}) + void retryFailedScopes(WidgetRef ref, Iterable<String> aliases); one in-flight open at a time, toasts listRefreshOfflineLead/FailedLead on failure.",
+   "implements": "Hub taps that wait for the router's scopes instead of bouncing (critic 49 behaviour).",
+   "usedBy": "ReportsHubScreen; InventoryHubScreen refactored onto it (optional, separate commit)."
+  },
+  {
+   "name": "Report data layer",
+   "path": "lib/features/reports/<report>/data/{*_requests.dart, *_repository.dart, *_models.dart}",
+   "api": "InventoryReportRequest(params incl. productName) GET /core/report/inventory; BusinessLoansRequest(params incl. year) /core/report/accounts-payable; ClientLoansRequest(params incl. seller) /core/report/accounts-receivable; ChargedLoansRequest(params incl. seller, reverted) /core/loan-charge; ChargeLoansRequest({voucherIds, note}) POST /core/loan-charge → LoanChargeResult; RevertChargeRequest({ids, reason}) POST /core/loan-charge/revert; StatementRequest(kind, {startDate, endDate, year, categoryId}) GET /core/report/balance-sheet|income-statement|cash-flow-statement (unpaged, formatted strings); TrialBalanceRequest; GeneralLedgerRequest(params incl. year, categoryId); LedgerTransactionsRequest(ledgerId, params); LedgerTransactionsPdfRequest(ledgerId, query) → String url. Each list decodes Paged with rawMetadata.",
+   "implements": "Every Canvas 6 endpoint (contract units define fields).",
+   "usedBy": "Report controllers, exports, filter counts."
+  },
+  {
+   "name": "Paged metadata (raw) + PagedState.metadata",
+   "path": "lib/core/api/paged.dart, lib/core/widgets/paged_list.dart (PagedItems), lib/core/api/paged_controller.dart (PagedState)",
+   "api": "Paged.rawMetadata: Map<String, Object?> (keeps strings); PagedItems.metadata (page 1's raw metadata, carried by append from page 1 only, copied by loadingNext/failedNext); PagedState.metadata getter; num? metaNumber(key) / String? metaText(key) helpers.",
+   "implements": "'Totals only from metadata': totalLoanBalance (client/business loans), totalCharged, opening/closing balance and total debits/credits (strings), dimmed with the rows on a query change.",
+   "usedBy": "Client loans, Business loans, Charged loans, Ledger transactions summary cards; exports' subtitles."
+  },
+  {
+   "name": "SummaryFigures + SummaryFigure",
+   "path": "lib/core/widgets/summary_figures.dart",
+   "api": "SummaryFigures({figures: List<({String label, String value})>, semanticLabel}) → UmoCard(padding 8) with a 2-column grid gap 4 (1 column for one figure or at accessibility sizes) of .fig cells (padding 8, label 15/20 #71717A, value 20/26 600 tabular, ChangingText, FittedBox scale-down, never wraps or abbreviates); SummaryFigure.single({label, value, padding 16 16 14 16}) for a lone figure at the top of a card; a skeleton value while page 1 loads; each cell one Semantics node 'label, value'.",
+   "implements": ".card.sum on Business loans (Total loan balance), Ledger transactions (Opening balance, Closing balance, Total debits, Total credits), Balance sheet check (Total assets, Liabilities + equity); Client loans 'Total loan balance' + Charged loans row; Charged loans 'Total charged'.",
+   "usedBy": "Business loans, Client loans, Charged loans, Ledger transactions, Balance sheet."
+  },
+  {
+   "name": "HubRow (public)",
+   "path": "lib/core/widgets/hub.dart",
+   "api": "class HubRow extends StatelessWidget { const HubRow({required HubItem item}) } — today's _HubRow made public; HubList builds from it.",
+   "implements": "Client loans summary card's 'Charged loans' row (badge icon, chevron) under the total.",
+   "usedBy": "ClientLoansScreen."
+  },
+  {
+   "name": "ListEndCount",
+   "path": "lib/core/widgets/paged_list.dart",
+   "api": "ListEndCount(text) centred 13/18 #71717A tabular, padding 2 0 8 0, live region off; shown under PagedCardSliver once !hasMore (or always from state.total, as the boards draw it), e.g. l10n.reportsMovementCount(total).",
+   "implements": "countText on every Canvas 6 list ('5 movements', '3 ledgers', '4 clients', '5 transactions').",
+   "usedBy": "Inventory report, Business loans, Client loans, Charged loans, General ledger, Ledger transactions."
+  },
+  {
+   "name": "ClientLoanRow (nested loans with +N more)",
+   "path": "lib/features/reports/client_loans/presentation/client_loan_row.dart",
+   "api": "ClientLoanRow({client: ClientLoans(name, phone, total, loans: [ (amount, date, server) ]), expanded, onToggle, currency, dates}): padding 12 16 10 16, gap 8; name 17/22 500 WRAPPING + total amount; phone 15/20 #52525B; then a #F4F4F5 r12 panel (padding 10 12, gap 10, role list 'N loans of {name}') with each loan as amount 600 #09090B + calendar_today 16 #71717A + 'Sun 29/11', then person 16 + server (wraps anywhere); the first two shown, then a 32 pt .tlink '+2 more' / 'Show less' (aria-expanded) revealing the rest with AnimatedSize 200 ms (at once under Reduce Motion). The row itself is not tappable (the portal has no target). Expanded ids kept in the screen state, cleared on a new query.",
+   "implements": "ClientLoans.dc.html rows, LoansExpanded state board; Specs 'Client loans › Rows'.",
+   "usedBy": "ClientLoansScreen (inside PagedCardSliver)."
+  },
+  {
+   "name": "Statement accordion: StatementCategoryCard, StatementGroup, StatementSubhead, StatementLine, ExpandAllButton, ResultRows, HighlightRow",
+   "path": "lib/features/reports/statements/presentation/statement_widgets.dart",
+   "api": "StatementCategoryCard({name, total, groups}) UmoCard section (Semantics label name): header padding 14 16 10 16, name cardTitle + total 17/22 700 tabular; each group under a hairline: StatementGroup({name?, total?, expanded, onToggle, subs}) — header .acc (min 48, padding 12 12 12 16, gap 8, LEADING chevron_right 20 #71717A turning 90° in 150 ms, name 17/22 500, total 600 tabular, aria-expanded), body padding-bottom 10 with StatementSubhead(name, total) (padding 10 16 4 32, 13/18 600 caps +0.04 em, total #3F3F46 tabular) and StatementLine(name, amount) (padding 8 16 8 44, 15/20 #3F3F46, amount tabular nowrap, red when negative); a group with no name (cash flow) is always open with no header. ExpandAllButton (.tlink right-aligned, 'Expand all' / 'Collapse all', margin −6 0 −8 0, hidden on cash flow). ResultRows (DetailCard of KeyValueRow strongValue: Gross / Operating profit/loss). HighlightRow({label, value}) .hlrow: primary fill r20, padding 14 16, 17/22 600 white, tabular value, highlight shadow. Open state: Set<String> of 'category|group' keys; default first group open; Expand all opens all. Amounts are the API's strings.",
+   "implements": "Statement.dc.html (kind balance/income/cashflow), StatementAll board, Specs 'Financial statements › Layout / Checks and results'.",
+   "usedBy": "StatementScreen (balance, income, cash flow) and the statement PDF writer's structure."
+  },
+  {
+   "name": "TrialBalanceRow + TrialBalanceTotalRow",
+   "path": "lib/features/reports/trial_balance/presentation/trial_balance_rows.dart",
+   "api": "TrialBalanceRow({name, debit?, credit?}) .tbr: padding 12 16, gap 12, name 17/22 500 wrapping, then a 2×2 grid (48 pt key column, 124 pt amount column, col gap 8, row gap 2): 'Debit'/'Credit' 13/20 #71717A, amounts 15/20 tabular right-aligned, '–' (#A1A1AA) for an empty side; at accessibility sizes the grid drops under the name. One Semantics row 'Cash, debit RWF 4,850,000, credit none'. TrialBalanceTotalRow({debit, credit}): same grid on #2563EB, 'Total' 700 white, keys #DBEAFE, amounts 700. All rows in one UmoCard (role table 'Trial balance'), total last.",
+   "implements": "TrialBalance.dc.html; Specs 'Trial balance' (empty sides show '–', not 'RWF 0'; no export).",
+   "usedBy": "TrialBalanceScreen."
+  },
+  {
+   "name": "CheckRow + SelectAllToggle + tri-state UmoCheckbox",
+   "path": "lib/core/widgets/controls/checkbox.dart",
+   "api": "UmoCheckbox({bool? value, ring}) — null = mixed (blue fill, 'remove' glyph); CheckRow({checked, onChanged, title, amount, meta, detail, divider}) (.lrowck: padding 12 16, gap 12, checkbox centred, RecordRow-like three lines: client 17/22 500 + loan balance 600, 'sale · date · phone' 15/20, 'Paid RWF …' 14/19 #71717A; pressed #F4F4F5; Semantics checkbox with the row's text; selection haptic); SelectAllToggle({value: bool?, onChanged, label 'Select all'}) 44 pt text + checkbox, role checkbox, tri-state.",
+   "implements": "ChargeForm.dc.html loan list (all ticked by default), ChargeSome board (one unticked → Select all mixed).",
+   "usedBy": "ChargeFormScreen."
+  },
+  {
+   "name": "DateRangeEditor (inline range card)",
+   "path": "lib/core/widgets/date_picker/date_range_editor.dart (logic extracted from date_picker_sheet.dart _DatePickerBody)",
+   "api": "DateRangeEditor({from, to, onChanged: (from, to), fromLabel, toLabel, min, max, enabled = true, applied = false}) → RangeCard with two DatePillRows ('Start date'/'End date' pills '1 Nov 2026'), one wheel open at a time (WheelReveal + DateWheels), clamping from ≤ to; disabled = 50% opacity, no taps, Semantics disabled. _DatePickerBody reuses it.",
+   "implements": "Charge form's Start date / End date 'on day, month and year wheels (locked until an employee is picked)'; the Last month / This month ChipScroller sets both ends (PeriodPreset.lastMonth/thisMonth.rangeFor(T)).",
+   "usedBy": "ChargeFormScreen; the date picker sheet."
+  },
+  {
+   "name": "Report period presets and scopes",
+   "path": "lib/core/utils/period.dart (PeriodPreset.reports, PeriodPreset.asOf), lib/core/utils/session_period.dart (ReportPeriods)",
+   "api": "PeriodPreset.reports = [allTime, today, yesterday, thisWeek, thisMonth]; PeriodPreset.asOf = [today, yesterday]; ReportPeriods.inventory, businessLoans, clientLoans, chargedLoans, incomeStatement, cashFlow, trialBalance, generalLedger, ledgerTransactions (own, not the list's) — defaultPreset allTime; ReportPeriods.balanceSheet defaultPreset today (one-date mode). A balance-sheet label helper: asOfLabel(period, f) → 'As of today · Sun 29/11' | 'As of Thu 19/11' for PeriodButton.label; Period.asOfQuery → {endDate}.",
+   "implements": "Specs 'Shared list behaviour › Period' (All time default) and 'Financial statements › Filters' (balance sheet 'as of', API ignores startDate).",
+   "usedBy": "Every report screen and its export subtitle."
+  },
+  {
+   "name": "Filter sheet extensions + ChoiceListSection",
+   "path": "lib/core/widgets/filter_sheet.dart, lib/core/widgets/filter_bar.dart",
+   "api": "showFilterSheet: count optional; applyLabel / clearedApplyLabel ('Apply filters' / 'Show everything', 'Apply filter') when uncounted; showClearAll (header) default true. AppliedFilterChips.showClearAll default true (Canvas 6 passes false). ChoiceListSection<T>({options, value, onChanged, anyLabel, search?: (query, page, cancel) → Paged<T>, titleOf}) — rows .row min 52 padding-left 4, 17/22 500, 22 pt blue check, hairlines, 'Any …' first; with search, an in-sheet UmoSearchField(tone sheet) on top and paged rows.",
+   "implements": "Filter by product (search every product), Filter by server, Filter by year (with YearPickerSection instead), Statement/ledger filters (YearPickerSection + ChipScroller category).",
+   "usedBy": "All six filter sheets."
+  },
+  {
+   "name": "kind=ALL category lookup with ids",
+   "path": "lib/core/lookups/lookup_requests.dart + lookups.dart",
+   "api": "AllCategoriesRequest GET /core/product-category?kind=ALL → List<ProductCategory(id, name, otherIncome)>; allCategoriesProvider (_lookup, autoDispose). Filters send categoryId = id, chips show the name.",
+   "implements": "Portal useProductCategoryFilter (financial reports' Category).",
+   "usedBy": "Statements, Trial balance, General ledger, Ledger transactions filters."
+  },
+  {
+   "name": "Product filter source (one row per product)",
+   "path": "lib/core/lookups/lookups.dart",
+   "api": "LookupRepository.productOptions(String search, int page, CancelToken) → Paged<ProductOption> (adapter of products() for the paged choice list / showPickerSheet). The filter sends productName = ProductOption.name.",
+   "implements": "Inventory report 'Filter by product searches every product'; backend compares to the parent product name exactly.",
+   "usedBy": "InventoryReportScreen filter + its Show N count."
+  },
+  {
+   "name": "Export sheet extensions + statement PDF writer + server-PDF export",
+   "path": "lib/core/export/export_sheet.dart, lib/core/export/statement_pdf_writer.dart",
+   "api": "showExportSheet(…, subtitle optional, formats = ExportFormat.values, build | buildFile: cancel → Future<ExportFile>); with one format the choice card shows the single checked row and the CTA reads 'Export PDF'. statementPdfBytes(StatementDocument{title, periodLabel, filters, categories → groups → subs → lines, check figures, results, net}, PdfTableFonts) → A4 PDF laid out like the screen (English strings as the API gives amounts), written in the existing cancellable isolate. exportServerPdf(ref, request) = LedgerTransactionsPdfRequest → downloadPdf(pdfHttpProvider) → ExportFile(title from fileNameFromUrl or 'Transactions-<ledger>', pdf).",
+   "implements": "Statement export ('laid out as on the screen', PDF only, portal isHtmlViewExport), Ledger transactions export (the server's PDF), Charged loans export without a subtitle.",
+   "usedBy": "StatementScreen ×3, LedgerTransactionsScreen, ChargedLoansScreen."
+  },
+  {
+   "name": "Message sheet extensions (revert confirm, charge result)",
+   "path": "lib/core/widgets/message_sheet.dart (+ UmoButtonKind.destructive in umo_button.dart)",
+   "api": "showUmoMessageSheet gains content: List<Widget> (between body and buttons), primaryKind, MessageTone.warning, tileBesideTitle. RevertChargeSheet = message sheet (no tile) 'Revert this charge?' + portal body text + #F4F4F5 r14 summary panel + UmoTextArea(Reason · optional, 255, min 76) + destructive 'Revert charge' + 'Cancel' → returns the reason, then the passcode step. ChargeResultSheet({charged, total, skipped: [(client, sale, amount, reason)]}) = tile beside title ('2 loans charged' / 'No loans charged'), ringed 'Total charged' card (hidden when none), amber panel (#FFFBEB, 1 pt #FDE68A, r16, padding 12 14, gap 10: warning 20 + 'Loans not charged: 1' 15/20 600 #92400E, rows 15/20 500 #09090B + 14/19 #78350F reason), 'View charged loans' (primary, only when some were charged) and 'Close' (secondary). The amber skipped panel is a private widget of ChargeResultSheet (InfoCard has no warning tone); the total line is SummaryLine in a ringed card.",
+   "implements": "ChargedRevert, ChargeResult, ChargeNone boards; Specs 'Revert' and 'Save'.",
+   "usedBy": "Charged loans details flow, Charge form."
+  },
+  {
+   "name": "reportsChanged signal",
+   "path": "lib/features/reports/shared/application/reports_changed.dart",
+   "api": "enum ReportTopic { clientLoans, chargedLoans }; reportsChangedProvider(topic) counter with bump(); ref.reportsChanged({…}) after POST /core/loan-charge (both topics) and /revert (both). Client loans and both Charged loans tab controllers watch it in build/watchQuery.",
+   "implements": "Lists stay true after a charge or revert without pull to refresh (inventoryChanged pattern, critic 57: no feature imports another's providers).",
+   "usedBy": "ChargeFormScreen, revert flow, ClientLoans/ChargedLoans controllers."
+  },
+  {
+   "name": "Small shared additions",
+   "path": "lib/core/theme/tokens.dart, lib/core/theme/type.dart, lib/core/widgets/chips.dart, lib/core/widgets/record_row.dart, lib/core/widgets/state_views.dart, lib/core/utils/money.dart",
+   "api": "UmoColors.outSubtle/onOut/warningRing/warningText/textMuted, UmoShadow.highlight; UmoType.listCount/figureValueStrong/statementTotal/statementSubhead/statementLine/tbKey/tbAmount/loanChip/totalFigure; ChipTone.out; RecordRow.detailTrailing; StateCardAction.link (.tlink action); isNegativeAmountText; voucherTypeLabel (shared with M5). SummaryLine.amountStyle + padding (charge totals). isNegativeAmountText only for colour (speech via existing spokenSignedText).",
+   "implements": "The gaps listed per widget above. Plus the SummaryLine gaps (Total to charge / Total charged).",
+   "usedBy": "All M6 screens."
+  },
+  {
+   "name": "M6 strings",
+   "path": "lib/core/l10n/arb/app_en.arb (+ fr, rw drafts), then flutter gen-l10n",
+   "api": "Titles (Inventory report, Business loans, Charged loans, Charge to employee, Balance sheet, Income statement, Cash flow statement, General ledger, Trial balance, Transactions, Financial reports, Stock and loans a11y); search placeholders; counts (movements, ledgers, clients, loans, charges, transactions plurals); filter titles/labels (Filter by product/server/year, Any product/server/year, All categories, Apply filter(s), Show everything, Show N …, Nothing matches); summary labels (Total loan balance, Total charged, Opening/Closing balance, Total debits/credits, Total assets, Liabilities + equity, Gross/Operating/Net profit/loss, Net increase/decrease in cash, Total to charge); In/Out/Debit/Credit; As of …, Date charged, Start date, End date, Last month; Active/Reverted; details labels (14); revert copy; charge copy ('Charge to employee · {amount}', 'Loans charged: {n}', 'Loans not charged: {n}', 'View charged loans', 'Select all'); export titles/subtitles ('laid out as on the screen', 'filtered'); empty/no-results copy; Expand all/Collapse all; '+{n} more'/'Show less'; voucher types in words; a11y labels. Exports and the server PDF stay English.",
+   "implements": "All Canvas 6 copy.",
+   "usedBy": "Every M6 screen."
+  }
+ ],
+ "promote": [
+  {
+   "from": "lib/features/inventory/hub/inventory_hub_screen.dart `_open`, `_retryFailedScopes`",
+   "to": "lib/core/permissions/open_when_granted.dart (openWhenGranted, retryFailedScopes)",
+   "why": "The Reports hub needs the same 'wait for the router's scopes, then go' behaviour; a copy would drift."
+  },
+  {
+   "from": "lib/features/inventory/product_setup/data/category_requests.dart `CategoriesRequest` (kind=ALL) / `inventoryCategoriesProvider`",
+   "to": "lib/core/lookups (AllCategoriesRequest, allCategoriesProvider returning ProductCategory with id + otherIncome)",
+   "why": "Financial reports filter by categoryId over every category incl. other income; reports must not import inventory features."
+  },
+  {
+   "from": "lib/core/widgets/date_picker/date_picker_sheet.dart `_DatePickerBody` range logic",
+   "to": "lib/core/widgets/date_picker/date_range_editor.dart (DateRangeEditor)",
+   "why": "The Charge form shows the same From/To wheels inline on the page; one implementation keeps clamping and wheel behaviour identical (one reusable date picker everywhere)."
+  },
+  {
+   "from": "lib/core/widgets/hub.dart `_HubRow`",
+   "to": "lib/core/widgets/hub.dart `HubRow`",
+   "why": "Client loans' summary card embeds one hub row ('Charged loans')."
+  },
+  {
+   "from": "private `_FadeIn` copies in lib/core/widgets/state_views.dart, clients_screen, out_of_stock_sheet, products_screen, suppliers_screen, movement_list_screen, supplier_returns_screen, categories_screen",
+   "to": "lib/core/widgets/state_views.dart `StateFadeIn`",
+   "why": "Every M6 list fades its state cards in 150 ms the same way."
+  }
+ ],
+ "dependencies": [
+  "No new package. pdf ^3.12.0, printing ^5.14.3, share_plus ^13.3.1, archive 4.7.1, xml 7.0.1, csv ^8.0.0 cover the PDF/Excel/CSV exports, the statement PDF and sharing the server PDF.",
+  "XLSX stays on core/export/xlsx_writer.dart (hand-written OOXML with archive + xml): the excel package clashes with flutter_native_splash, so never add it.",
+  "After adding providers: dart run build_runner build --delete-conflicting-outputs (only if @Riverpod is used; the existing reports code paths use plain Providers). After ARB changes: flutter gen-l10n."
+ ],
+ "rules": [
+  "Hub = the portal's Reports sidebar order, navigation only: Inventory report, Client loans, Business loans; then 'Financial reports': Balance sheet, Income statement, Cash flow statement, General ledger, Trial balance. No Sales, no Business overview, no quick actions, no notes, no figures.",
+  "Hub row access: the first three need INVENTORY_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT on '/reports' (portal ReportCard Authorizer) and the route needs READ on its own alias; financial rows need READ on their alias and are hidden (the portal shows then bounces).",
+  "Tab bar: every report drill-down keeps it with Reports selected (owner 1/12), incl. Charged loans and Ledger transactions; only Charge to employee is a full-screen form over it. The boards' 48 pt bottoms are superseded; use PushedScaffold's 124.",
+  "One period button per screen, default All time (balance sheet: Today, as of one date), mapped to startDate/endDate on the business date; Ledger transactions keep their own period, search and filters (not carried from the list).",
+  "Totals come only from API metadata (or the statements' own totals); no client-side sums except the Charge form's 'Total to charge' of ticked loans (arithmetic on returned values, as the portal does). Keep the general ledger's 'Ledger balance' out unless the owner says otherwise.",
+  "Money the app formats is in full with currency ('RWF 1,284,500'); statement/ledger/trial-balance amounts are shown exactly as the API formats them; names wrap, never truncate.",
+  "Exports are built on the device from every page of the current query (fetchAllPages), hidden when the list is empty; statements export one PDF laid out as the screen; Trial balance has no export; Ledger transactions export the server's PDF untouched.",
+  "Charge and revert both go through the passcode sheet, POST runs inside it (ApiRun.run, never retried); refusals stay in the sheet with the server's message; success refreshes Client loans and both Charged loans tabs.",
+  "The charge form keeps only loans whose server equals the picked employee exactly (the API matches with contains).",
+  "Filter chips use the filter's own value ('Primus 72 cl', '2026', 'Bar', 'Jean Niyonzima') and remove with a tap; years run from the current one down, 'Any year' first.",
+  "Rows without a detail page have no chevron and don't react to taps (Inventory report, Business loans, Client loans, Trial balance, Ledger transactions).",
+  "Reports code lives in lib/features/reports/** and imports only core (no orders/inventory providers); shared pieces move to core first (see promote)."
+ ],
+ "openQuestions": [
+  "Specs open question: keep the general ledger's 'Ledger balance' total out (it sums every kind of ledger)? Recommendation: out.",
+  "Specs open question: should Charge to employee need CREATE and Revert need UPDATE on /reports/client-loans, instead of the portal's READ?",
+  "Home's Client loans quick action and 'All client loans' check only READ on /reports/client-loans; the hub row also needs CLIENT_LOANS_REPORT on /reports. Require both on Home too?",
+  "Year wheel range: the app's date wheels stop at 2024 (boards' MIN), the boards' year list shows 2026 → 2022, the portal's goes to 1570. Which first year?",
+  "Hub top inset: Reports board content starts at 128 pt, Inventory's at 132 (TabRootScaffold). Keep the shared 132?",
+  "Checkbox ring: rep.css .ck (1.5 pt #A1A1AA) vs Canvas 4 .ckb (2 pt #71717A, built). One look for both, or a ring parameter?",
+  "Voucher types in words ('Payment made', 'Money transfer', 'Sale'…) are needed by Ledger transactions and probably by M5 Finance: which milestone lands the shared helper in core?"
+ ]
+}
