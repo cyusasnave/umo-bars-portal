@@ -1,0 +1,464 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8): customers, subscriptions, invoices, payments and plans",
+  "written": "2026-12-02",
+  "sources": [
+   "portal = umo-pos-bars-portal at origin/main e6a6044. Every 'portal:' file:line is relative to its root.",
+   "admin = umo-pos-administration at origin/main e2f724e. 'admin:' paths are relative to src/main/java/com/umopos/administration/ unless they start with src/.",
+   "subscription-service: NOT ON DISK (no repo under Umo POS/, no OpenAPI dump, umo-pos-service and umo-pos-administration have no copy). Everything about /subscription/* is derived from the portal's calls and types, admin's integration DTOs (admin: common/integration/subscription/**) and Canvas 8 Specs. Each field is tagged VERIFIED (seen in portal/admin code) or CANVAS (named only on Canvas 8 Specs/boards, which say they come from 'the services' own API descriptions'; not re-checkable here).",
+   "app = umo-bars-portal feature/staff (main d629f22, M0-M4). 'app:' paths are relative to lib/.",
+   "Canvas 8 = design/umo-canvas8/project (Specs, Main, Customers, Plans, PlanForm boards). Decisions = design/memory/umo-bars-portal-decisions.md (Canvas 8 and staff-shell paragraphs, latest wins); api-only = design/memory/umo-bars-portal-api-only.md."
+  ],
+  "scope": "Every call the staff Home, Customers and Plans tabs make: customer list/count/details (/subscription/customer, JSON query header), owner businesses (/administration/business/user/{accountId}), the Businesses count (/administration/business), subscriptions/invoices/payments for Home figures, Needs attention and customer details, plan list/details/create/update/delete (/subscription/plan, /with-details), the six /subscription/lookup/* lists, customer export, and staff gating. Applications (/device/*), Resources and permission types (/access/*) are other contracts. Shared calls already in design/m2/contract.json (userConfiguration, routeScopes, verifyPasscode, error/envelope conventions) and design/m1/contract.json (plan list for onboarding, /plan/{id}/balance) are referenced, not repeated."
+ },
+ "conventions": [
+  "Gateway prefix /subscription -> subscription-service (same pattern as /core, /administration; one API_BASE_URL). umo-pos-front (older portal) calls the same service as /subscriptionService/* (umo-pos-front: components/clients/ClientsStaffView.tsx:17-20); the bars portal and the app use /subscription/*.",
+  "Headers: Authorization + Accept-Language as everywhere (design/m2/contract.json conventions). Whether subscription-service reads Accept-Language is unknown; treat its messages as English.",
+  "Lists on subscription-service take NO query-string params. Page, size, sort, filters and search travel in ONE request header named `query` holding JSON.stringify(queryObject) (portal: api/elements/crud.ts:63-72, hooks.ts:231-256). Shape: {page:int 1-based, size:int, sort:{field, direction:'ASC'|'DESC'}, filters?:[{field, operator, value}]} (portal: components/table/data-table-v2.tsx:211-390). Operators the portal sends: CONTAINS, EQUALS, IN (one entry per value), GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL. `filters` is omitted when empty (data-table-v2.tsx:386-388); `sort` is always sent (default {field:'id', direction:'ASC'} unless the page sets defaultSortField: data-table-v2.tsx:171-172, 222-232). Every filter value is a STRING (String(value) at 263, 379; dates as 'YYYY-MM-DD' at 357-374).",
+  "Filter `field` names are entity paths, not response names: 'accountStatus.name', 'currency.code' (ClientsStaffView.tsx:93, 107) while the response carries flat strings accountStatus/currency. Use exactly the portal's paths; an unknown path behaviour is unverified (likely 400/500).",
+  "Search = one CONTAINS filter per search field with the same term (data-table-v2.tsx:238-246). Whether the service ORs or ANDs them is unverified (the portal relies on OR: a term rarely matches all five customer fields). Without searchFields the portal sends field 'search' (247-254); no staff page uses that.",
+  "Success envelope (VERIFIED by portal reads): {message, data, pagination?}. pagination has pageNumber (1-based: data-table-v2.tsx:515), pageSize, totalPages (521), totalElements (1247), empty (857). Counts = size 1 + pagination.totalElements (owner rule).",
+  "Lookups (/subscription/lookup/*) are read as data[] of {id, name} (plan-types, billing-cycles, plan-statuses, plan-feature-types, customer-account-statuses) or {id, code, name, symbol} (currencies) (portal: AddOrUpdatePlanForm.tsx:383-387 tolerates both body.data and a bare array; ClientsStaffView.tsx:96-115). Ids are UUID strings (UUIDv7: admin: event/ProcessMasterEventListener.java:133 hard-codes subscription status '019bfadf-6332-7264-80f8-c6e0c284ad1f'). Lookup VALUES on Canvas 8 are samples; render whatever the lookups return, never hard-code names.",
+  "Admin endpoints here (/administration/business*) follow design/m2/contract.json: NON_NULL (admin: src/main/resources/application.yml:31), query-string page/size, PaginationUtils sort createdOn DESC (admin: common/utils/PaginationUtils.java:8-10), page < 1 -> 500 'Page index must not be less than zero'.",
+  "Error body: admin {status, error, message} (m2). subscription-service error shape unverified; the portal only shows error.message (axiosInstance.ts errorHandler: body.message, else body string, else axios message, else 'Something went wrong'). Map the same way.",
+  "Staff are NOT business-scoped: no active business is needed or implied (portal: provider/user.config.checker.tsx:40-43 lets staff through before any business check). Staff providers must not watch activeBusinessIdProvider nor use LiveCounts' businessId pairing."
+ ],
+ "endpoints": [
+  {
+   "id": "customersList",
+   "use": "Customers tab rows (grouped by accountId), search, Account status / Currency filter sheet, 'Customer since' period, infinite scroll; staff Home 'New customers' (3 newest) and the Customers figure.",
+   "method": "GET",
+   "path": "/subscription/customer",
+   "query": "none (all in the header)",
+   "headers": {
+    "query": "{page, size, sort:{field:'createdOn', direction:'DESC'}, filters?} (portal: ClientsStaffView.tsx:144-145 default sort). Filters the portal builds:",
+    "search": "5 x {field, operator:'CONTAINS', value:term} for fields customerCode, accountId, notes, currency.code, billingAddress (ClientsStaffView.tsx:134-140). Canvas: 300 ms debounce.",
+    "accountStatus": "{field:'accountStatus.name', operator:'EQUALS', value:<lookup name>} (ClientsStaffView.tsx:89-102; options = /subscription/lookup/customer-account-statuses names).",
+    "currency": "{field:'currency.code', operator:'EQUALS', value:<code>} (ClientsStaffView.tsx:103-116; options = /subscription/lookup/currencies codes, label 'CODE - Name').",
+    "createdOn": "{field:'createdOn', operator:'GREATER_THAN_OR_EQUAL', value:'YYYY-MM-DD'} and {field:'createdOn', operator:'LESS_THAN_OR_EQUAL', value:'YYYY-MM-DD'} (ClientsStaffView.tsx:117-122; data-table-v2.tsx:357-374). Whether LESS_THAN_OR_EQUAL on a timestamp includes the whole end day is unverified (see gotchas)."
+   },
+   "body": "none",
+   "response": {
+    "envelope": "{message, data: CustomerResponse[], pagination}",
+    "fields": {
+     "id": "uuid. VERIFIED: admin reads `id` from the create-customer response and stores it as the owner's externalReferenceId (admin: event/UserRegistrationEventListener.java:64-71, 83-89). Used as customerId when filtering subscriptions/invoices/payments.",
+     "customerCode": "string, e.g. 'CUS-0124'. VERIFIED (ClientsStaffView.tsx:28).",
+     "accountId": "string = the owner's auth user id (uuid). VERIFIED: created with accountId = String(user.getId()) for business owners only (UserRegistrationEventListener.java:49-60); owner confirmed. Several records can share one accountId: combine them into one row (Canvas 8).",
+     "currency": "string code, e.g. 'RWF'. VERIFIED (ClientsStaffView.tsx:36, 44 prints `${currency} ${balance}`).",
+     "accountBalance": "number. VERIFIED (ClientsStaffView.tsx:40-50). Portal prints toLocaleString or 0 when null.",
+     "creditLimit": "number. VERIFIED (ClientsStaffView.tsx:53-63).",
+     "notes": "string, nullable. VERIFIED (ClientsStaffView.tsx:66).",
+     "accountStatus": "string name, e.g. 'ACTIVE' (portal paints only 'ACTIVE' green: ClientsStaffView.tsx:71-84). VERIFIED. Other values come from customer-account-statuses (canvas samples SUSPENDED, CLOSED).",
+     "billingAddress": "string. VERIFIED as a searchable field (ClientsStaffView.tsx:139).",
+     "createdOn": "timestamp. VERIFIED as sort/filter field. Format unverified (admin-style 'yyyy-MM-dd HH:mm:ss' or ISO); parse both.",
+     "shippingAddress": "string, nullable. CANVAS.",
+     "contacts": "array of {name, position, phone, email, isPrimary}. CANVAS. Display name = primary contact's name, else first contact, else customerCode.",
+     "paymentMethods": "array; CANVAS draws type/provider, masked number, expiry, Default/Verified tags. Exact keys unverified: show only masked values the API returns."
+    },
+    "rules": [
+     "Rows on later pages can belong to an accountId already shown: merge into the existing owner row, never duplicate (Canvas 8 'One owner, one row'). De-duplicate records by id.",
+     "Owner row status = ACTIVE if any record is ACTIVE, else the first record's status (Customers board statusOf)."
+    ]
+   },
+   "errors": [
+    "Unverified. Show the message with Retry (CustError board). A bad filter path is likely a 4xx/5xx with a raw message."
+   ],
+   "portalCalls": [
+    "components/clients/ClientsStaffView.tsx:125-146 (DataTablev2, page size 10, enableSearch, enablePagination, enableExport, enableColumnSorting).",
+    "Mounted only for staff on /orders/clients: app/(dashboard)/orders/clients/page.tsx:11-20 (userConfig.superAdministrator || supportStaff, inside Authorizer READ)."
+   ],
+   "server": "subscription-service (not on disk).",
+   "permission": "Portal: READ on /orders/clients (proxy + page Authorizer). See permissions.",
+   "app": "MISSING: CustomersRequest with ListQuery header, CustomerRecord/CustomerContact models, owner grouping. ListQuery exists (core/api/list_query.dart)."
+  },
+  {
+   "id": "customersCount",
+   "use": "Staff Home figure 'Customers' (all time) and its sub-line 'N new' (period on createdOn); Needs attention 'Suspended customers'.",
+   "method": "GET",
+   "path": "/subscription/customer",
+   "headers": {
+    "query": "{page:1, size:1, sort:{field:'createdOn',direction:'DESC'}, filters?}. Total: no filters. New: the two createdOn filters for the Home period. Suspended: {field:'accountStatus.name', operator:'EQUALS', value:<the suspended name from customer-account-statuses>}."
+   },
+   "response": "pagination.totalElements.",
+   "rules": [
+    "Counts RECORDS, not owners: an owner with two customer records counts twice. The Customers tab counts grouped owners. Canvas Home shows '48'; label it 'Customers' and accept the record count (no other endpoint), or raise it (openQuestions).",
+    "Which status means 'suspended' is not knowable from code: match the lookup name case-insensitively against 'SUSPENDED'; hide the row if no such lookup value exists."
+   ],
+   "portalCalls": "none (the portal has no staff Home).",
+   "app": "MISSING: a header-based count (CountRequest only takes ListParams: core/api/count.dart:32-39). Add QueryCountRequest(path, ListQuery) using ListQuery.countOnly() + decodeTotal."
+  },
+  {
+   "id": "ownerBusinesses",
+   "use": "Customers row 'N businesses', details 'Businesses' (name, address, currency).",
+   "method": "GET",
+   "path": "/administration/business/user/{accountId}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Businesses retrieved successfully', data: Business[]} (admin: business/BusinessController.java:95-100). Unpaged.",
+    "fields": "Business as in design/m2/contract.json businessesForUser: id, name, address, currency {id, code, name, isDefault}, businessType?, registrationNumber, contactEmail, contactPhone, logo?, cutoffTime, deleted, audit fields. Canvas shows name, address and currency.code only.",
+    "rules": [
+     "Every assignment of that user, INCLUDING soft-deleted businesses (no isDeleted filter: admin: business/assignment/BusinessAssignmentService.java:66-73). Drop rows with deleted == true.",
+     "Includes businesses the owner was merely assigned to (employees of other owners are not customers, so in practice = owned)."
+    ]
+   },
+   "errors": [
+    "404 'User with ID {accountId} does not exist' when the auth service has no such user (BusinessAssignmentService.java:120-124). Show 'No businesses' for that owner, not an error screen.",
+    "accountId not a UUID -> 400/500 (path variable UUID)."
+   ],
+   "portalCalls": "none: the portal's staff Customers table never shows businesses. Canvas 8 addition (owner-approved).",
+   "permission": "No server check.",
+   "app": "MISSING: the call with a path parameter (existing BusinessesForUserRequest is the caller's own /administration/business/user). One call per owner row, lazily as rows appear; cache per accountId for the list's life only (online only)."
+  },
+  {
+   "id": "businessesCount",
+   "use": "Staff Home figure 'Businesses'.",
+   "method": "GET",
+   "path": "/administration/business",
+   "query": {
+    "page": "1",
+    "size": "1",
+    "search": "optional; not used."
+   },
+   "response": "{message: 'Businesses retrieved successfully', data, count, pagination} -> pagination.totalElements (admin: business/BusinessController.java:64-72).",
+   "rules": [
+    "superAdministrator: all non-deleted businesses (admin: business/BusinessService.java:83-87; BusinessRepository.java:17-26).",
+    "supportStaff: ONLY the businesses assigned to that staff user (BusinessService.java:89-107). A support person usually has none, so the figure reads 0. Show the figure only for superAdministrator, or label it per openQuestions."
+   ],
+   "errors": [
+    "500 if page < 1. 401 -> session expired."
+   ],
+   "app": "CountRequest('/administration/business', ListParams()) works as is (query-string list)."
+  },
+  {
+   "id": "subscriptionsList",
+   "use": "Home 'Subscriptions' figure (Active + 'N on trial'), 'Subscriptions' by-status rows, Needs attention 'Renewals by <date>' and 'Trials ending by <date>', customer details 'Subscriptions'.",
+   "method": "GET",
+   "path": "/subscription/subscription (UNVERIFIED; Canvas Specs write 'GET /subscription'. Gateway prefix + service path. Confirm before building.)",
+   "headers": {
+    "query": "Same header format as customersList. CANVAS filters: status -> {field:'status.name' (guess by analogy with accountStatus.name), operator:'EQUALS', value:<subscription-statuses name>}; per customer -> {field:'customerId' or 'customer.id', operator:'EQUALS', value:<customer id>}; renewals -> nextBillingDate GREATER_THAN_OR_EQUAL today AND LESS_THAN_OR_EQUAL today+6 days (Canvas: 'by a week from today', Sun 29/11 - Sat 5/12); trials -> endDate in the same window plus the trial status."
+   },
+   "response": {
+    "fields": "CANVAS only: plan (name), status, quantity (businesses), amount + currency, billing cycle, nextBillingDate, endDate (trial end / ended), autoRenew ('auto-renew off' is called out), customerId/customerCode. VERIFIED only on the create side: {planId, isFreeTrial, quantity, statusId} (admin: common/integration/subscription/dto/SubscriptionCreationRequest.java; event/dto/ProcessSubscriptionRequest.java)."
+   },
+   "rules": [
+    "Status rows: one count per value of /subscription/lookup/subscription-statuses (UNVERIFIED path) with size=1 calls. Canvas samples: Active, Trial, Past due, Cancelled, Expired.",
+    "Subscriptions are created by admin when onboarding completes, with the owner's token, quantity = business count, default statusId 019bfadf-6332-7264-80f8-c6e0c284ad1f (admin: event/ProcessMasterEventListener.java:45-66, 115-133). Whether trials are a status or an isFreeTrial flag is unknown."
+   ],
+   "portalCalls": "NONE. The portal never lists subscriptions.",
+   "app": "MISSING. Build behind a feature flag until the path, field names and status names are confirmed."
+  },
+  {
+   "id": "invoicesList",
+   "use": "Needs attention 'Overdue invoices' (count + list sheet), customer details 'Latest invoices'.",
+   "method": "GET",
+   "path": "/subscription/invoice (UNVERIFIED; Canvas 'GET /invoice').",
+   "headers": {
+    "query": "CANVAS: overdue -> status EQUALS the 'Overdue' invoice status; per customer -> customer filter; period -> invoiceDate range; sort invoiceDate DESC."
+   },
+   "response": {
+    "fields": "CANVAS only: invoiceNumber ('INV-2026-0297'), invoiceDate, dueDate, status (Pending/Paid/Overdue samples), total, amountDue, currency, customerCode. The only VERIFIED invoice fact: admin's create request is {subscriptionId} (admin: common/integration/subscription/dto/InvoiceCreationRequest.java) and it is never called; onboarding invoices are IremboPay invoices, not subscription-service invoices (admin: onboarding/CustomerOnboardingService.java:24-43)."
+   },
+   "rules": [
+    "'Overdue' may be a stored status or 'dueDate < today and amountDue > 0'. Unknown: if no Overdue status exists in the invoice-status lookup, hide the row (never compute client-side on one page)."
+   ],
+   "portalCalls": "NONE.",
+   "app": "MISSING; flag-gated like subscriptionsList."
+  },
+  {
+   "id": "paymentsList",
+   "use": "Home 'Payments' figure (in the period) + 'N failed', Needs attention 'Failed payments', 'Latest payments' (4), customer details 'Latest payments'.",
+   "method": "GET",
+   "path": "/subscription/payment (UNVERIFIED; Canvas 'GET /payment').",
+   "headers": {
+    "query": "CANVAS: period -> paymentDate GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL 'YYYY-MM-DD'; failed -> status EQUALS the 'Failed' payment status; latest -> page 1 size 4 sort paymentDate DESC; per customer -> customer filter."
+   },
+   "response": {
+    "fields": "CANVAS only: paymentNumber ('PAY-0451'), paymentDate, paymentMethod (Mobile money / Card), amount + currency, status (Completed/Failed/Pending samples), failedReason, customer name/code."
+   },
+   "portalCalls": "NONE.",
+   "app": "MISSING; flag-gated."
+  },
+  {
+   "id": "lookups",
+   "use": "Customers filter sheet; plan form toggle rows; plan list chips; Home status rows.",
+   "method": "GET",
+   "paths": {
+    "/subscription/lookup/customer-account-statuses": "{id, name}[] (VERIFIED: ClientsStaffView.tsx:19-21, 96-101). Filter sends name.",
+    "/subscription/lookup/currencies": "{id, code, name, symbol}[] (VERIFIED: ClientsStaffView.tsx:22-24, 110-114; AddOrUpdatePlanForm.tsx:124-126, 491, 500). Customer filter sends code; plan form sends id.",
+    "/subscription/lookup/plan-types": "{id, name}[] (VERIFIED: AddOrUpdatePlanForm.tsx:117-119).",
+    "/subscription/lookup/billing-cycles": "{id, name}[] (AddOrUpdatePlanForm.tsx:121-122).",
+    "/subscription/lookup/plan-statuses": "{id, name}[] (AddOrUpdatePlanForm.tsx:131-133). Portal colours by lower-cased name: active green, inactive/disabled red, draft grey, else blue (plans/page.tsx:157-175).",
+    "/subscription/lookup/plan-feature-types": "{id, name}[] (AddOrUpdatePlanForm.tsx:128-129).",
+    "/subscription/lookup/subscription-statuses": "UNVERIFIED (Canvas Specs only). Invoice/payment status lookups: not named anywhere."
+   },
+   "headers": "Authorization only; the portal sends no query header (useFetchData). Paging of lookups unknown: treat data as the full list.",
+   "app": "MISSING for all but currencies: CurrenciesRequest exists but calls /core/lookup/currency (app: features/auth/data/onboarding_requests.dart:59-66), a different list. Add a SubscriptionLookups repository."
+  },
+  {
+   "id": "plansList",
+   "use": "Plans tab list, search.",
+   "method": "GET",
+   "path": "/subscription/plan",
+   "headers": {
+    "query": "{page, size, sort:{field:'id', direction:'ASC'} (portal default; plans/page.tsx sets no defaultSortField -> data-table-v2.tsx:171-172), filters?}. Search: 2 x CONTAINS on 'name' and 'planType' (plans/page.tsx:253-254). 'planType' is a relation on the entity side, so CONTAINS on it may fail or be ignored: verify; if it errors, search name only."
+   },
+   "response": {
+    "envelope": "{message, data: Plan[], pagination}",
+    "fields": {
+     "id": "uuid",
+     "name": "string",
+     "planType": "string NAME (plans/page.tsx:97-106), nullable -> '—'",
+     "billingCycle": "string NAME (110-120)",
+     "basePrice": "number (123-136)",
+     "currency": "string code (Intl currency: 129-131). app: auth_models.dart _currencyCode also accepts {code}.",
+     "trialPeriodDays": "int; 0/null -> 'No trial', else 'N days' (139-152)",
+     "status": "string name, nullable (155-175)",
+     "list rows also carry": "planCode, description, setupFee, maxUsers, maxStorageGb, isPublic, ordering, isHighlighted, features[], pricingTiers[] (the onboarding form reads features/pricingTiers/isHighlighted from this list: CustomerOnboardingForm.tsx:47-71, 1103-1108)."
+    }
+   },
+   "rules": [
+    "Staff list shows ALL plans incl. zero-priced ones; only onboarding hides basePrice 0 and sorts by ordering (CustomerOnboardingForm.tsx:335-336; app Plan.visible). Do not reuse Plan.visible here."
+   ],
+   "portalCalls": "app/(dashboard)/administration/plans-billing/plans/page.tsx:223-258 (DataTablev2, size 10).",
+   "permission": "READ on /administration/plans-billing/plans (page Authorizer plans/page.tsx:224 + proxy).",
+   "app": "PARTIAL: PlansRequest (features/auth/data/onboarding_requests.dart:69-77) sends ListQuery(size 100) without sort; Plan model (auth_models.dart:299+) lacks status, planCode, setupFee, maxUsers, maxStorageGb, isPublic, termsAndConditions, addOns, feature typeId/typeName. Add a staff PlanDetail model; keep the onboarding one."
+  },
+  {
+   "id": "planDetails",
+   "use": "Plan details screen; also the edit form's source.",
+   "method": "GET",
+   "path": "/subscription/plan/{id}",
+   "headers": "Authorization (no query header)",
+   "response": {
+    "envelope": "{message, data: PlanData}",
+    "fields": {
+     "id, planCode, name, description, planType (name), billingCycle (name), basePrice, setupFee, currency (code), trialPeriodDays, maxUsers, maxStorageGb, status (name), isPublic, ordering, termsAndConditions": "portal: plans/details/[id]/page.tsx:55-75",
+     "features[]": "{id, planId, name, typeId, typeName, value (string), ordering, isHighlighted} (page.tsx:25-34)",
+     "pricingTiers[]": "{id, planId, minQuantity, maxQuantity (number|null = no limit), unitPrice, description} (36-43)",
+     "addOns[]": "{id, planId, name, description, price, isRecurring, isActive} (45-53)"
+    },
+    "display": "Hide empty strings/null; hide trialPeriodDays, maxUsers, maxStorageGb, ordering when 0 (page.tsx:89-94, 227-279). Public plan always shown Yes/No (281-297). Portal formats money with the ACTIVE BUSINESS currency (page.tsx:83-84, 103): wrong for staff; Canvas 8 uses the plan's own currency."
+   },
+   "errors": "404/other -> DataChecker error (message).",
+   "permission": "READ on /administration/plans-billing/plans (path-translations.ts:105-108).",
+   "app": "MISSING."
+  },
+  {
+   "id": "planCreate",
+   "use": "New plan (Details/Features/Tiers/Add-ons segments).",
+   "method": "POST",
+   "path": "/subscription/plan/with-details",
+   "body": {
+    "name": "string, required ('Plan name is required')",
+    "description": "string, required ('Description is required')",
+    "planTypeId": "lookup id, required ('Plan type is required')",
+    "billingCycleId": "lookup id, required ('Billing cycle is required')",
+    "basePrice": "number >= 0, required. Empty -> zod default 'Required' (portal); Canvas: 'Base price is required.'",
+    "setupFee": "number; sent 0 when empty (server's PlanCompositeRequest requires it: AddOrUpdatePlanForm.tsx:365-372)",
+    "currencyId": "lookup id, required ('Currency is required')",
+    "trialPeriodDays": "int; sent 0 when empty (required server-side)",
+    "maxUsers": "int, omitted when empty",
+    "maxStorageGb": "number, omitted when empty",
+    "statusId": "lookup id, omitted when empty (statusId || undefined)",
+    "isPublic": "bool, default true",
+    "ordering": "int; sent 0 when empty (required server-side)",
+    "termsAndConditions": "string, '' when empty",
+    "features": "array (always sent, may be []): {name (req 'Feature name is required'), typeId (req 'Feature type is required'), value string (req 'Feature value is required'), ordering int >= 0 (new row default = rows+1), isHighlighted bool}",
+    "pricingTiers": "array (default []): {minQuantity int >= 1 (input clamps to 1; 'Min quantity must be at least 1'; empty -> 'Required'), maxQuantity int >= 0 | null (no limit), unitPrice number >= 0 (empty -> 'Required'; Canvas 'Unit price is required.'), description string}",
+    "addOns": "array (default []): {name (req 'Add-on name is required'), description string, price number >= 0 (empty -> 'Required'; Canvas 'Price is required.'), isRecurring bool default true, isActive bool default true}"
+   },
+   "source": "portal: components/forms/subscription/AddOrUpdatePlanForm.tsx:30-71 (zod), 91-110 (defaults), 263-361 (row defaults), 364-378 (payload); messages app/dictionaries/en.json:618, 927, 1550-1600.",
+   "response": "Success -> toast 'Plan created successfully!' (en.json:1550; Canvas drops the '!': 'Plan created successfully.') and back to the list (AddOrUpdatePlanForm.tsx:251-260). Response body unused.",
+   "errors": [
+    "Server validation messages unknown; portal shows error.message under the form (AddOrUpdatePlanForm.tsx:1160-1163). Keep everything typed on failure.",
+    "Not validated anywhere client-side: maxQuantity < minQuantity, overlapping tiers, duplicate feature names. Do not add rules the portal lacks."
+   ],
+   "permission": "CREATE on /administration/plans-billing/plans (plans/page.tsx:247; path-translations.ts:97-100).",
+   "app": "MISSING."
+  },
+  {
+   "id": "planUpdate",
+   "use": "Edit plan.",
+   "method": "PUT",
+   "path": "/subscription/plan/{id}/with-details",
+   "body": "Same as planCreate. Child rows are sent WITHOUT ids (AddOrUpdatePlanForm.tsx:201-239 copy name/typeId/value/... only), so the server replaces features/tiers/add-ons wholesale.",
+   "prefill": "From GET /subscription/plan/{id}: the response has NAMES (planType, billingCycle, status) and a currency CODE, the body needs ids. Portal matches by name/code against the lookups (AddOrUpdatePlanForm.tsx:165-194: planType by name, billingCycle by name, currency by code or name, status by name); an unmatched value leaves the field empty. Zero values for setupFee, trialPeriodDays, maxUsers, maxStorageGb, ordering prefill as empty (|| undefined) and are re-sent as 0 or omitted. Canvas: 'edit keeps the lookup ids instead of matching names' -> if the details response also carries planTypeId/billingCycleId/currencyId/statusId use them, else match like the portal.",
+   "response": "Toast 'Plan updated successfully!' (en.json:1551; Canvas 'Plan updated successfully.').",
+   "permission": "UPDATE on /administration/plans-billing/plans (plans/page.tsx:192-199).",
+   "app": "MISSING."
+  },
+  {
+   "id": "planDelete",
+   "use": "Plan details ⋯ > Delete plan (passcode first).",
+   "method": "DELETE",
+   "path": "/subscription/plan/{id}",
+   "flow": "Passcode modal (usePassword.toggleModal) -> on isTruePassword remove() (plans/page.tsx:41-48, 201-206). Passcode check = verifyPasscode in design/m2/contract.json.",
+   "response": "Toast 'Plan deleted successfully' (plans/page.tsx:52; en.json:1549); list revalidates. Error -> toast error.message (54-56). Whether a plan with live subscriptions can be deleted is unknown (show the server message).",
+   "permission": "DELETE on /administration/plans-billing/plans (plans/page.tsx:209).",
+   "app": "MISSING."
+  },
+  {
+   "id": "planBalance",
+   "use": "Not on Canvas 8. Listed for completeness: GET /subscription/plan/{id}/balance?quantity=N -> {quantity, basePrice, setupFee, totalAmount, currency} (admin: common/integration/subscription/dto/PlanBalanceResponse.java). Already in M1 (app: onboarding_requests.dart:79-90).",
+   "method": "GET",
+   "path": "/subscription/plan/{id}/balance"
+  }
+ ],
+ "permissions": {
+  "rule": "Staff = userConfig.superAdministrator || userConfig.supportStaff from GET /administration/user/configuration (portal: contexts/UserConfigProvider.tsx:45-46; provider/user.config.checker.tsx:33-43). Admin sets them by role NAME, case-insensitive: 'System Administrator' -> superAdministrator, 'Customer Support' -> supportStaff (admin: common/integration/user/configuration/UserConfigurationService.java:66-76; src/main/resources/application.yml:113-117). No server-side check on subscription-service is visible; admin only special-cases superAdministrator in GET /administration/business. Scopes come from GET /access/resource/alias/scopes?alias=<route> (design/m2/contract.json routeScopes; portal: lib/permissions/fetch-route-permissions.ts:14, proxy.ts:30-47).",
+  "routes": [
+   {
+    "route": "/orders/clients",
+    "covers": "Customers tab (the portal swaps in ClientsStaffView for staff on the same route: app/(dashboard)/orders/clients/page.tsx:13-19).",
+    "READ": "page gate (proxy + Authorizer at page.tsx:17). Canvas 8 'Who sees what' says 'the staff flag for Home and Customers'; the portal ALSO needs READ here. Use staff flag AND READ (fail closed); app gate exists: core/permissions/gates.dart:70.",
+    "EXPORT": "the Export button (components/global/Export.tsx:980, permission 'export'). Hide Export without it."
+   },
+   {
+    "route": "/administration/plans-billing/plans",
+    "covers": "Plans list, details (/details/:id), new, edit (path-translations.ts:97-108).",
+    "READ": "tab + details (plans/page.tsx:188, 224).",
+    "CREATE": "+ New plan (247).",
+    "UPDATE": "Edit plan (197).",
+    "DELETE": "Delete plan (209)."
+   },
+   {
+    "route": "none",
+    "covers": "Staff Home: the portal has no staff dashboard (/dashboard skips permission checks: lib/permissions/route-config.ts SKIP_PERMISSION_ROUTES). Gate on the staff flag only. Each Home figure that opens a list follows that list's gate (Customers -> /orders/clients READ)."
+   }
+  ],
+  "appGates": "Add StaffGates: customers = (route '/orders/clients', READ), customersExport = (same, EXPORT), plans = ('/administration/plans-billing/plans', READ), planCreate/planUpdate/planDelete = same route with CREATE/UPDATE/DELETE. Hidden, not dimmed (Canvas 8). Scope matching: the app uses exact upper-case membership (m2 routeScopes)."
+ },
+ "notUsed": [
+  {
+   "call": "Reset cache (portal: lib/pricing/clear-pricing-cache.ts via plans/page.tsx:64-74)",
+   "why": "A Next.js server action that clears the marketing site's pricing cache; no API. Left out (Canvas 8, owner)."
+  },
+  {
+   "call": "Server-side customer export",
+   "why": "None exists. The portal builds CSV/Excel/PDF in the browser (components/global/Export.tsx:487-560)."
+  },
+  {
+   "call": "POST customer / subscription / invoice (admin: common/integration/subscription/SubscriptionIntegrationService.java)",
+   "why": "Server-to-server only (admin creates them during registration and onboarding). Customers are read-only on Canvas 8."
+  },
+  {
+   "call": "Column sorting on Customers/Plans",
+   "why": "The portal table sorts by any column id (data-table-v2.tsx:222-226); Canvas 8 has no sort control. The app sends the default sort only."
+  }
+ ],
+ "exports": {
+  "canvas": "Customers > Export: PDF or Excel 'of what the list shows', keeping search, filters and period (CustExport board; 'exports keep the filters' under 'Portal behaviours not copied').",
+  "portal": "Client-side. It fetches GET /subscription/customer?page=<p>&size=1000000000[&search=<term>] as URL QUERY PARAMS (Export.tsx:64-70, 715-731; queryString from data-table-v2.tsx:393-408) and NO query header, so subscription-service ignores page/size/search/filters there and returns its no-header default page. Field discovery uses ?size=1 the same way (Export.tsx:865-876). Requires EXPORT scope (Export.tsx:980).",
+  "app": "Do not copy the portal's call. Page through GET /subscription/customer with the SAME ListQuery header and filters (e.g. size 100 until pagination.last / numberOfElements < size), group by accountId exactly like the list, then build the file on the phone and open the share sheet. Excel: the `excel` package clashes with flutter_native_splash (CLAUDE.md); use the approach M6 settles on (or CSV/XLSX writer without that package)."
+ },
+ "clientRules": [
+  {
+   "rule": "Owner grouping",
+   "source": "Canvas 8 Specs 'One owner, one row'; owner confirmation 2026-11-29 (decisions.md).",
+   "logic": "Group records by accountId. Name = primary contact name across the group's contacts, else first contact, else the newest record's customerCode (Customers board nameOf). Codes listed sorted. Balance per record in its own currency ('RWF 30,000 · USD 0'), never summed across currencies."
+  },
+  {
+   "rule": "Search and filters",
+   "source": "ClientsStaffView.tsx:88-140; data-table-v2.tsx:238-246, 343-382.",
+   "logic": "Search 300 ms debounced, trimmed, sent as the 5 CONTAINS filters; account status and currency single-select from lookups; 'Customer since' period -> createdOn GTE/LTE. 'Show N customers' in the filter sheet = a size=1 count with the draft filters (counts records; see gotchas)."
+  },
+  {
+   "rule": "Home period",
+   "source": "Canvas 8 Specs 'Staff home'.",
+   "logic": "Default This month. The period feeds createdOn (new customers), paymentDate (payments) and invoiceDate filters. 'All time' sends no date filters. Needs attention renewals/trials use a fixed window today..today+6, independent of the period."
+  },
+  {
+   "rule": "Counts never derived",
+   "source": "Owner rule; api-only.",
+   "logic": "Every Home number is its own size=1 call with totalElements. A failed count hides that figure (never 0). No money totals (none of these endpoints return one)."
+  },
+  {
+   "rule": "Plan form segments",
+   "source": "Canvas 8 Specs 'New and update plan'; AddOrUpdatePlanForm.tsx:684-696 tabs.",
+   "logic": "Validate all four parts on Create/Update; a part with an error gets a red dot and the control jumps to the first failing part. Use the portal's messages with a trailing full stop; replace the portal's bare 'Required' with the field-specific Canvas text."
+  },
+  {
+   "rule": "Plan money",
+   "source": "Canvas 8 'Plan details in the plan's currency'; owner money rule.",
+   "logic": "Format basePrice, setupFee, tier unitPrice and add-on price with the plan's currency code, full digits ('RWF 15,000'), never the active business currency."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Staff shell entry",
+   "steps": [
+    "After sign-in, GET /administration/user/configuration. superAdministrator || supportStaff -> staff tabs Home · Customers · Plans · Apps · Resources; skip the business checks (no-business / complete-setup) exactly as the portal does (user.config.checker.tsx:40-43).",
+    "Load route scopes for /orders/clients and /administration/plans-billing/plans; drop a tab without READ."
+   ]
+  },
+  {
+   "name": "Staff Home",
+   "steps": [
+    "Parallel size=1 calls: customers total, customers new in period, businesses (superAdministrator only), subscriptions by each subscription-status, payments in period, failed payments in period, overdue invoices, suspended customers, renewals window, trials window.",
+    "Lists: customers page 1 size ~10 sorted createdOn DESC, grouped, first 3 owners; payments page 1 size 4 sorted paymentDate DESC.",
+    "Pull to refresh reruns all; each part fails on its own with Retry (HomeError board)."
+   ]
+  },
+  {
+   "name": "Customer details",
+   "steps": [
+    "From the grouped row: records already in hand; GET /administration/business/user/{accountId}; per record id, subscriptions / latest invoices / latest payments (unverified endpoints, customer filter).",
+    "Read-only: no actions."
+   ]
+  },
+  {
+   "name": "Plans",
+   "steps": [
+    "List (header query, default sort id ASC) -> details GET /subscription/plan/{id} -> ⋯ Edit (UPDATE) / Delete (DELETE, passcode).",
+    "New (CREATE): lookups loaded first (six calls); POST /with-details; toast; back to list and refresh.",
+    "Edit: GET details + lookups; map names/codes to ids; PUT /{id}/with-details; toast; back to details and refresh."
+   ]
+  }
+ ],
+ "formatting": [
+  "Money in full with the record's or plan's own currency code ('USD 1,200'), never abbreviated (owner rule). accountBalance/creditLimit null -> 0 as the portal prints.",
+  "Statuses come as API names (often upper case, e.g. 'ACTIVE'): display in sentence case ('Active'), colour by the canvas map, unknown names in neutral grey.",
+  "Dates: parse 'yyyy-MM-dd HH:mm:ss' and ISO-8601; show as the app's date style (Sat 28/11). Filters send 'yyyy-MM-dd'.",
+  "Names never truncated (owner rule); customer codes and invoice/payment numbers as sent."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api/list_query.dart: ListQuery {page=1, size=20, sortField?, descending=true, filters} with ListFilter(field, FilterOperator, Object value) and FilterOperator wires CONTAINS/EQUALS/IN/GREATER_THAN_OR_EQUAL/LESS_THAN_OR_EQUAL; toHeaders() -> {'query': jsonEncode(...)}; countOnly() -> page 1 size 1; IN with an Iterable expands to one entry per value like the portal. Used today by FindProcessesRequest and PlansRequest (features/auth/data/onboarding_requests.dart:15-18, 74). ApiRequest passes `headers` through NetworkRequest (core/api/request/network_request.dart:17, 32, 55).",
+   "core/api/count.dart decodeTotal (pagination.totalElements), core/api/paged.dart Pagination (pageNumber 1-based, falls back to number), PagedController.",
+   "core/session/user_config.dart: superAdministrator, supportStaff (default false).",
+   "core/permissions: routeScopesProvider, Scope.read/create/update/delete/export, Gate clients = ('/orders/clients', READ) (gates.dart:70).",
+   "features/auth: Plan, PricingTier, PlanFeature, PlanBalance, CurrencyOption models (auth_models.dart:284-440) for onboarding."
+  ],
+  "missing": [
+   "ListQuery differs from the portal in four ways; fix before M8 lists: (1) `sort` is omitted when sortField is null, the portal always sends one (plans 'id' ASC, customers 'createdOn' DESC); (2) `filters: []` is always sent, the portal omits the key when empty; (3) values are sent as given (num/bool stay JSON numbers/bools), the portal sends strings; (4) no search helper: add e.g. ListQuery.withSearch(term, fields) producing one CONTAINS filter per field.",
+   "Non-ASCII in the header: jsonEncode leaves 'é' or 'ü' as raw UTF-8, which HTTP header values (and the browser's setRequestHeader) do not accept. Escape every char > 0x7E as \\uXXXX inside the JSON string before setting the header (still valid JSON for the server).",
+   "QueryCountRequest(path, ListQuery): CountRequest takes ListParams only.",
+   "Staff-level count provider not tied to activeBusinessIdProvider (LiveCounts pairs every count with a businessId: core/api/live_counts.dart).",
+   "Requests/models: Customers, owner businesses by accountId, subscription lookups (6), plan details/create/update/delete, staff PlanDetail (status, planCode, setupFee, maxUsers, maxStorageGb, isPublic, termsAndConditions, features with typeId/typeName, addOns), subscriptions/invoices/payments (after confirmation).",
+   "StaffGates (see permissions.appGates) and the staff shell switch on userConfig flags."
+  ]
+ },
+ "gotchas": [
+  "Subscriptions, invoices and payments: the portal NEVER calls them and the subscription-service source is not on disk. Their paths (/subscription/subscription, /subscription/invoice, /subscription/payment), filter fields (status.name?, customerId?, nextBillingDate, endDate, invoiceDate, paymentDate) and status names are Canvas 8 assumptions. Confirm with the backend (or its /v3/api-docs) before building Home's Subscriptions, Payments and four of five Needs-attention rows.",
+  "Business count for supportStaff is NOT system-wide: GET /administration/business returns only that staff user's own assignments (admin: business/BusinessService.java:89-107). Only superAdministrator sees every business.",
+  "Customers counts are records, the Customers list shows owners. 'Show N customers' and the Home figure will not match the number of rows when owners have several records.",
+  "createdOn LESS_THAN_OR_EQUAL 'YYYY-MM-DD': if the service compares a timestamp to midnight, the end day itself is excluded (Today shows 0). Unverified; if it bites, send the next day with LESS_THAN_OR_EQUAL as a deliberate deviation, or ask the backend.",
+  "Owner businesses include soft-deleted businesses (BusinessAssignmentService.java:66-73): filter deleted == true. Unknown accountId -> 404 'User with ID … does not exist'.",
+  "Plans search sends CONTAINS on 'planType', which is a relation on the entity; may be rejected. Plans sort defaults to 'id' ASC (UUIDv7 ids, so roughly oldest first), not by ordering.",
+  "Plan edit prefill matches lookup NAMES; a renamed lookup value silently blanks the field and the form then fails 'X is required'. Prefer ids if the details response carries them.",
+  "PUT with-details sends child rows without ids: features/tiers/add-ons get new ids on every save.",
+  "Portal plan details format money with the ACTIVE BUSINESS currency (details/[id]/page.tsx:83-84); staff may have no active business. Use the plan's currency.",
+  "The portal's customer export sends URL params the service ignores (Export.tsx:715-731): its file is whatever the default page is. Do not port.",
+  "Empty numeric inputs in the portal fail with zod's generic 'Required' (basePrice, tier minQuantity/unitPrice, add-on price); typed 0 in min quantity is clamped to 1 (AddOrUpdatePlanForm.tsx:918).",
+  "Canvas lookup values (plan types, statuses, account statuses, currencies RWF/USD) are samples; the dev DB query was refused during design (decisions.md Canvas 8)."
+ ],
+ "openQuestions": [
+  "Backend: exact paths, header filter field names, response fields and status lookups for subscriptions, invoices and payments; which statuses mean overdue, failed, suspended, trial (Canvas 8 open question 'Status names'). Until answered, build Home with Customers + Businesses + Suspended only behind a flag for the rest, or ask the owner whether to ship Home without them.",
+  "Are multiple CONTAINS filters ORed by subscription-service? The portal's 5-field search only works if they are.",
+  "Does createdOn LESS_THAN_OR_EQUAL 'YYYY-MM-DD' include that day?",
+  "supportStaff Businesses figure: hide it for support staff, or does the backend give support staff a system-wide count?",
+  "Home 'Customers' figure: record count (only option today) vs owner count (needs a distinct-accountId count the API lacks)."
+ ]
+}

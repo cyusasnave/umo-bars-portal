@@ -161,9 +161,9 @@ class OptionChip extends StatelessWidget {
     required this.semanticLabel,
     required this.tone,
     required this.count,
+    this._quietWhenSelected = true,
   }) : singleLine = true,
-       _action = false,
-       _quietWhenSelected = true;
+       _action = false;
 
   final String label;
   final bool selected;
@@ -291,6 +291,11 @@ class OptionChip extends StatelessWidget {
 ///
 /// Laid out at the board's 44 pt (40 pt chips + 2 + 2) while each chip keeps
 /// its 48 pt target, reaching 2 pt into the gaps above and below.
+///
+/// Canvas 8: with [onCleared], tapping the chosen chip clears the choice
+/// ("Status · optional"); [bleed] sets how far the row reaches past its
+/// box on each side (and pads its ends by as much): [cardBleed] inside the
+/// plan form's feature cards.
 class ChipScroller<T> extends StatefulWidget {
   const ChipScroller({
     super.key,
@@ -301,7 +306,15 @@ class ChipScroller<T> extends StatefulWidget {
     this.semanticLabel,
     this.semanticLabelOf,
     this.tone = OptionChipTone.page,
+    this.onCleared,
+    this.bleed = pageBleed,
   });
+
+  /// To the screen edges past the 16 pt gutters.
+  static const pageBleed = EdgeInsets.symmetric(horizontal: 16);
+
+  /// To a card's edges past its 16 / 12 pt padding.
+  static const cardBleed = EdgeInsets.only(left: 16, right: 12);
 
   final List<ChipOption<T>> options;
   final T? value;
@@ -310,6 +323,8 @@ class ChipScroller<T> extends StatefulWidget {
   final String? semanticLabel;
   final String Function(ChipOption<T> option, int? count)? semanticLabelOf;
   final OptionChipTone tone;
+  final VoidCallback? onCleared;
+  final EdgeInsets bleed;
 
   @override
   State<ChipScroller<T>> createState() => _ChipScrollerState<T>();
@@ -319,7 +334,6 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
   final _controller = ScrollController();
   final _keys = <T, GlobalKey>{};
 
-  static const _edge = 16.0;
   static const _overhang =
       (OptionChip.hitSlop * 2 + OptionChip.height - 44) / 2;
 
@@ -350,8 +364,9 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
     final viewport = RenderAbstractViewport.maybeOf(box);
     if (viewport == null) return;
     final position = _controller.position;
-    final lead = viewport.getOffsetToReveal(box, 0).offset - _edge;
-    final trail = viewport.getOffsetToReveal(box, 1).offset + _edge;
+    final lead = viewport.getOffsetToReveal(box, 0).offset - widget.bleed.left;
+    final trail =
+        viewport.getOffsetToReveal(box, 1).offset + widget.bleed.right;
     var target = position.pixels;
     if (target > lead) {
       target = lead;
@@ -374,6 +389,7 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
   @override
   Widget build(BuildContext context) {
     final changed = widget.onChanged;
+    final cleared = widget.onCleared;
     final live = {for (final o in widget.options) o.value};
     _keys.removeWhere((value, _) => !live.contains(value));
     return Semantics(
@@ -382,12 +398,16 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
       role: SemanticsRole.radioGroup,
       label: widget.semanticLabel,
       child: _Overhang(
-        horizontal: _edge,
+        horizontal: widget.bleed.left,
+        right: widget.bleed.right,
         vertical: _overhang,
         child: SingleChildScrollView(
           controller: _controller,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: _edge),
+          padding: EdgeInsets.only(
+            left: widget.bleed.left,
+            right: widget.bleed.right,
+          ),
           child: Row(
             spacing: 8,
             children: [
@@ -403,11 +423,14 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
                     option,
                     widget.counts?[option.value],
                   ),
+                  quietWhenSelected: cleared == null,
                   onTap: changed == null
                       ? null
                       : () {
                           if (option.value != widget.value) {
                             changed(option.value);
+                          } else {
+                            cleared?.call();
                           }
                         },
                 ),
@@ -419,7 +442,8 @@ class _ChipScrollerState<T> extends State<ChipScroller<T>> {
   }
 }
 
-/// Lays [child] out [horizontal] pt wider on each side and [vertical] pt
+/// Lays [child] out [horizontal] pt wider on each side ([right] on the right
+/// when given) and [vertical] pt
 /// taller above and below than the room it is given, reports the given width
 /// and the trimmed height, and still paints and hit-tests the whole child
 /// (as far as the parents pass taps on).
@@ -428,28 +452,40 @@ class _Overhang extends SingleChildRenderObjectWidget {
     required this.horizontal,
     required this.vertical,
     required super.child,
+    this.right,
   });
 
   final double horizontal;
   final double vertical;
+  final double? right;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderOverhang(horizontal, vertical);
+      _RenderOverhang(horizontal, vertical, right);
 
   @override
   void updateRenderObject(BuildContext context, _RenderOverhang renderObject) {
     renderObject
       ..horizontal = horizontal
-      ..vertical = vertical;
+      ..vertical = vertical
+      ..right = right;
   }
 }
 
 class _RenderOverhang extends RenderShiftedBox {
-  _RenderOverhang(this._horizontal, this._vertical) : super(null);
+  _RenderOverhang(this._horizontal, this._vertical, this._right) : super(null);
 
   double _horizontal;
   double _vertical;
+  double? _right;
+
+  double get _sides => _horizontal + (_right ?? _horizontal);
+
+  set right(double? value) {
+    if (value == _right) return;
+    _right = value;
+    markNeedsLayout();
+  }
 
   set horizontal(double value) {
     if (value == _horizontal) return;
@@ -464,7 +500,7 @@ class _RenderOverhang extends RenderShiftedBox {
   }
 
   BoxConstraints _childConstraints(BoxConstraints constraints) {
-    final width = constraints.maxWidth + _horizontal * 2;
+    final width = constraints.maxWidth + _sides;
     return BoxConstraints(
       minWidth: width,
       maxWidth: width,
@@ -496,20 +532,24 @@ class _RenderOverhang extends RenderShiftedBox {
 
   @override
   double computeMinIntrinsicHeight(double width) =>
-      (super.computeMinIntrinsicHeight(width + _horizontal * 2) - _vertical * 2)
-          .clamp(0, double.infinity);
+      (super.computeMinIntrinsicHeight(width + _sides) - _vertical * 2).clamp(
+        0,
+        double.infinity,
+      );
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
-      (super.computeMaxIntrinsicHeight(width + _horizontal * 2) - _vertical * 2)
-          .clamp(0, double.infinity);
+      (super.computeMaxIntrinsicHeight(width + _sides) - _vertical * 2).clamp(
+        0,
+        double.infinity,
+      );
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     final area = Rect.fromLTRB(
       -_horizontal,
       -_vertical,
-      size.width + _horizontal,
+      size.width + (_right ?? _horizontal),
       size.height + _vertical,
     );
     if (!area.contains(position)) return false;

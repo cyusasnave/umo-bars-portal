@@ -1,0 +1,582 @@
+{
+ "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal/.claude/worktrees/staff-3687ed",
+ "readFrom": "feature/staff at d629f22 (= main, 'M4: Inventory (#4)'). Paths are relative to root. Nothing exists under lib/features/staff. The staff shell is already wired: Routes.staffHome/staffCustomers/staffPlans/staffApps/staffResources ('/staff/home' … '/staff/resources'), a second StatefulShellRoute.indexedStack with five _branch()es whose roots are PlaceholderTabRoot (Home's carries the Settings gear → Routes.settings), _staffTabs() (Symbols.home/group/workspace_premium/apps/tune) and five staff TabStackObservers. sessionRedirect sends SessionStage.staff to Routes.staffHome unless the location is under /staff or /settings, and sends a business session away from /staff. Session: _resolve() routes superAdministrator || supportStaff to SessionStage.staff BEFORE any business check (config.activeBusiness may be null; no activateBusiness call). Settings (lib/features/settings) has NO Umo staff rows any more: nothing to remove; the screen already serves both gears. Every data primitive (PagedController, LiveCountsNotifier, _lookup providers, businessDateProvider, export sheet) is keyed to activeBusinessIdProvider, which is null for a staff user without an active business: as built, no staff list or count would ever load. ListQuery (JSON `query` header) exists but only onboarding uses it (FindProcessesRequest, PlansRequest); there is no count, paging or search helper for it. M5 Finance, M6 Reports, M7 Admin are built in parallel and also edit app_router.dart, placeholder_screens.dart, gates.dart and the ARBs: keep M8 edits to those files small and in their own blocks. Settings nuance: business_sheet.dart already routes a staff business switch to Routes.staffHome and toasts the result there (staff assigned to businesses can still switch; activeBusinessIdProvider is non-null for SessionStage.staff with an active business), so staff providers must key on the staff scope, not on that id. Core pieces Canvas 8 does NOT need (no matching class on any staff board): UmoTextTabs (no .ttabs; AppVersions uses .seg), UmoStepper, OptionCardScroller, SelectionCard/SelectionCardGroup, showBarcodeScanner, AttachmentsField, RecordActivityScreen, ShareBar, showPdfPreviewSheet, InfoCard.",
+ "designSources": [
+  "design/umo-canvas8/project/*.dc.html: 8 interactive prototypes (Main, Customers, Plans, PlanForm, Applications, AppVersions, Resources, PermissionTypes) + staff.css (= adm.css) + 43 dc-import state boards (props only: variant, open-sheet, screen, customer, part, tab). Per-board <helmet> styles: Main (.h2 22/28 700, .fig .v 24/30 600 + .s 14/19, .atile 36 r11 tinted, .cnt 28 tinted count pill, .av 40 blue initials), Customers (.cmeta icon+text lines, .drow, .fsec), Plans (.wrapname, .txt pre-line), PlanForm (.edot 7 pt red dot, .swrow, .lbl), Applications (.apptile 40 r12 blue, .urlrow, .ulink 36 r10 blue Open), AppVersions (.vmeta, .swrow), Resources (.rmeta, .warn amber notice), PermissionTypes (.scrow).",
+  "design/umo-canvas8/project/Specs.dc.html renderVals: Staff navigation, Staff home, Plans, New and update plan, Applications, Versions, Resources, Permission types, Customers, Who sees what, Portal behaviours not copied, Open questions.",
+  "design/umo-live/project/staff/*: same boards; differences are links only: Home gear → /home/SheetAccount (Settings), Forgot passcode → /auth/Unlock, PermissionTypes back → /admin/PermSubject (Canvas 7 role permissions screen).",
+  "design/memory/umo-bars-portal-decisions.md: Canvas 8 paragraph (Plans segments with error dots, Reset cache left out, versions one-date picker + Time row with future dates, permission types on Canvas 7's role screen, Customers read-only, lookups are samples), the 'Staff … own app shell' paragraph (tabs, counts-only Home, CustomerResponse fields, accountId = owner user id), tab bar round 3, 29/11 navigation bullets ('Staff Home does the same for Customers and Payments': chevron after figures that open something). design/memory/umo-bars-portal-api-only.md.",
+  "design/umo-canvas9 Motion: full-screen form rise/fall, sheet, push, inline errors, list row in/out, switch 200 ms, toast; all already in lib/core/theme/motion.dart.",
+  "Portal origin/main e6a6044: app/(dashboard)/administration/plans-billing/plans/** (Authorizer read/update/delete/create, /subscription/plan), administration/system-settings/applications/** (/device/application, configure/[id] VersionPolicyTab/VersionAllowanceTab), administration/permissions/page.tsx (Authorizer manage_ui_elements) + components/ui-element/ResourcesPage.tsx, PermissionPage.tsx (add_permission/remove_permission), orders/clients/page.tsx → ClientsStaffView for superAdministrator/supportStaff, components/table/data-table-v2.tsx (query header: page, size, sort {field,direction}, filters[]; search = one CONTAINS filter per searchFields entry, else field 'search').",
+  "Backend: umo-pos-administration origin/main has BusinessController (GET /business?page&size&search paged; GET /business/user/{userId} unpaged list). The subscription and device services are NOT on disk (only administration's SubscriptionIntegrationService DTOs); their contracts come from the portal's calls and types.",
+  "Board PNG rendering is broken on this Mac; everything here comes from markup, staff.css and renderVals."
+ ],
+ "widgets": [
+  {
+   "name": "Staff shell routes (Routes.staff*, staff StatefulShellRoute, _staffTabs)",
+   "file": "lib/core/router/app_router.dart",
+   "publicApi": "Routes.staffHome '/staff/home', staffCustomers '/staff/customers', staffPlans '/staff/plans', staffApps '/staff/apps', staffResources '/staff/resources'. Second StatefulShellRoute.indexedStack(builder: UmoTabShell(tabs: _staffTabs(context), observers: staff)), branches via _branch(path, root, observer, routes:), children via _pushed(path, build, parentNavigatorKey:, routes:) and _fullScreen(root, path, build, routes:). sessionRedirect case SessionStage.staff: allows /settings/** and /staff/**, else Routes.staffHome.",
+   "implements": "Specs 'Staff navigation': Home · Customers · Plans · Apps · Resources on their own shell.",
+   "fidelity": "Branch order, labels (tabHome, tabCustomers, tabPlans, tabApps, tabResources exist in all three ARBs) and the plain tab bar match.",
+   "gaps": [
+    "Customers icon is Symbols.group_rounded; every board draws 'groups' → Symbols.groups_rounded.",
+    "Every root is PlaceholderTabRoot; no child routes at all.",
+    "No per-tab READ gating: Specs says a tab after Home without READ on its route is left out (UmoTab.visible exists; nothing computes it for staff).",
+    "redirect(): `if (target != null || session.stage != SessionStage.ready) return target;` so staff never get a scope redirect; add a staffRedirect step for SessionStage.staff.",
+    "appRouter only listens to showAdminTab/orders/inventory access; a staffAccessProvider must be listened too."
+   ],
+   "reuseAdvice": "Keep the five branches and indexes; replace each PlaceholderTabRoot with the feature root. Put every staff child under its branch path ('/staff/plans/…') so sessionRedirect keeps allowing it; full-screen forms via _fullScreen(root, …) under the branch route (root navigator, over the tab bar). Do not touch the business shell or the Finance/Admin/Reports placeholders (M5–M7)."
+  },
+  {
+   "name": "SessionStage.staff, UserConfig, session resolve",
+   "file": "lib/core/session/session_controller.dart, lib/core/session/user_config.dart",
+   "publicApi": "SessionStage.staff; SessionState.config (UserConfig: superAdministrator, supportStaff, activeBusiness?, assignedToMultipleBusinesses), SessionState.user (LoggedInUser.id). _resolve(): staff before any business check. _apply(): _preloadMenu(owner) only when resolved.route == _Route.ready. lockNow(), signOut() shared.",
+   "implements": "Specs 'Who gets it' (configuration flags decide the shell).",
+   "fidelity": "Matches the portal's provider/user.config.checker.tsx.",
+   "gaps": [
+    "_preloadMenu is skipped for staff, so a menu- or scope-gated staff tab bar would pop in after Home opens; extend the preload (or a scopes preload for the four staff routes) to _Route.staff.",
+    "No provider says 'this is a staff session' for data scoping: add one (see missing staffScopeProvider)."
+   ],
+   "reuseAdvice": "Read the flags from sessionControllerProvider.select((s) => s.stage == SessionStage.staff). Staff Settings already works (PushedScaffold, Business group only when activeBusiness != null, its _back() goes to Routes.home which redirects to staffHome)."
+  },
+  {
+   "name": "placeholder_screens.dart (PlaceholderTabRoot, PlaceholderPushed)",
+   "file": "lib/core/router/placeholder_screens.dart",
+   "publicApi": "PlaceholderTabRoot({title, extra, trailing}), PlaceholderPushed({title}).",
+   "implements": "Nothing in Canvas 8; stand-ins only.",
+   "fidelity": "-",
+   "gaps": [
+    "Still used by Finance/Admin/Reports roots and two placeholders (payments-made/new, client-loans) owned by M5/M6."
+   ],
+   "reuseAdvice": "Stop using it for the five staff roots; do NOT delete the file or classes in this branch (parallel milestones still use them; the last one to merge removes it)."
+  },
+  {
+   "name": "TabRootScaffold (+ .slivers) and UmoTopBar / UmoMark / UmoCircleButton",
+   "file": "lib/core/widgets/scaffolds.dart, lib/core/widgets/top_bar.dart",
+   "publicApi": "TabRootScaffold({title, children, leading, trailing, onRefresh, controller}); TabRootScaffold.slivers({title, body, header, bodyKey, leading, trailing, onRefresh, controller, contentTop = 56}). UmoTopBar: UmoMark left (40 pt), centred 19/24 600 title, 104 pt side columns. UmoCircleButton({icon, label, onTap, count}) = .wbtn 48 white circle.",
+   "implements": "Every staff tab root (.topbar img + centred h1 + .wbtn): Home (gear), Customers (none), Plans (+ New plan), Applications (+ New application), Resources (+ New resource). Lists use .slivers (period/search header + PagedCardSliver body).",
+   "fidelity": "Bar, top fade, 124 pt bottom for the tab bar, pull to refresh, tap-tab scroll-to-top all match .scroll padding 124/16/124.",
+   "gaps": [
+    "The Apps tab's screen title is 'Applications' (tab label 'Apps'), like Admin/Administration: needs its own title key.",
+    "'+' buttons on Plans/Applications/Resources are plain UmoCircleButton(icon: Symbols.add_rounded); they are not quick actions, so no + badge."
+   ],
+   "reuseAdvice": "Use .slivers for Customers, Plans, Applications, Resources (search + infinite scroll); the plain constructor for Staff Home."
+  },
+  {
+   "name": "PushedScaffold (+ .slivers)",
+   "file": "lib/core/widgets/scaffolds.dart",
+   "publicApi": "PushedScaffold({title, children, actions, subtitle, tabBar = true, backLabel, onBack, spacing, controller, bottomBar, subtitleGap, onRefresh, titleStyle, titleFooter, bottomBarBacking, animateBottomBar, collapsingTitle}); .slivers({…, collapsingTitle = true}).",
+   "implements": "Drill-downs that keep the tab bar: Customer details (title + chip/sub titleFooter), Plan details (⋯ action, price card), Application versions (+ action, segmented Policy/Allowance, sliver lists), Switch policy type (tabBar: false + bottomBar, or FullScreenFormScaffold).",
+   "fidelity": "Pushbar (.navback frosted chevron), 34/41 bigtitle, subtitle, titleFooter for the status chip row, 124 pt bottom all match.",
+   "gaps": [
+    "Customer details title wraps a long owner name: fine (WholeWordsText)."
+   ],
+   "reuseAdvice": "titleFooter for Customer details' chip + 'since' line; actions: [UmoCircleButton-like .tbtn ⋯ / +] as Canvas 4 product details does."
+  },
+  {
+   "name": "FullScreenFormScaffold, FormReveal, FormSectionHeader, FormErrors, InlineError(Reveal), LineList",
+   "file": "lib/core/widgets/form/*.dart",
+   "publicApi": "FullScreenFormScaffold({title, children, subtitle, bottomBar, dirty, saving, keyboardBars, backLabel, spacing = 24, actions, controller}) on the router's _fullScreen route (rise 350 / fall 250, Cancel asks with showUmoDiscardPrompt when dirty). FormErrors<F>(order): tried, fieldKey(f), shown(f, message), fail(context, errors). InlineError(message, anchorKey, announce). LineList<T>({items, keyOf, itemBuilder, inCard, gap}) with Canvas 9 add/remove motion. FormSectionHeader({title, subtitle, optional, action}) + .link.",
+   "implements": "PlanForm (New/Update plan: Details, Features, Tiers, Add-ons), version policy / allowance forms (AppVersions screen='form', .a-push + .bigtitle + .stickybar), Switch policy type (.stickybar).",
+   "fidelity": "Back chevron, 34 pt title, 18 pt gaps (pass spacing: 18), sticky 56 pt primary over the page fade (.stickybar 12 16 34 16) match. Feature/tier/add-on cards = LineList items with RemoveButton.",
+   "gaps": [
+    "FormErrors.fail() scrolls to fieldKey(first).currentContext: a field in a segment that is not built has no context, so nothing scrolls. Specs: 'Create plan jumps to the first part with an error'. Needs a part-aware step (see missing SegmentedFormParts).",
+    "No 'saving keeps everything typed' issue: FullScreenFormScaffold keeps state; fine."
+   ],
+   "reuseAdvice": "Model the plan form like ProductFormController (ChangeNotifier holding TextEditingControllers + line lists with int keys) and one FormErrors<PlanField> where PlanField carries its part; switch part, then call fail()."
+  },
+  {
+   "name": "Form fields: BigInputField(FieldStyle.solid), SolidFieldFrame, MoneyField, PickerField, UmoTextArea, InlineTextField, InlinePriceField, KeyboardBar",
+   "file": "lib/core/widgets/fields/*.dart",
+   "publicApi": "BigInputField({label, controller, icon, placeholder, keyboardType, inputFormatters, hasError, trailing, tabularFigures, maxLength, style: FieldStyle.solid …}); MoneyField({label, controller, currency = 'RWF', hasError, maxDigits, onChanged}); PickerField({icon, label, onTap, value, placeholder, detail, hasError}); UmoTextArea({label, controller, placeholder, maxLength, hasError}); InlineTextField({controller, placeholder, semanticLabel, hasError, …}) (.tfield 44 r12 #F4F4F5); GroupedDigitsFormatter/parseDigits/groupDigits (utils/number_input.dart).",
+   "implements": ".fld (Plan name, Trial period · optional + suffix 'days', Max users, Max storage + 'GB', Ordering, Min acceptable version, Version expression, resource Name/Alias/Icon/Ordering, app Name/Code, permission type Name), .mfld (Base price, Setup fee · optional, add-on Price, tier Unit price with the plan's currency), .pick (Effective from/to, Device or User), .area (Description, Terms and conditions, Notes · optional, Reason · optional, resource Description), .tfield with a .lbl above (feature Name/Value/Order, tier Min/Max).",
+   "fidelity": "Solid ring 1 pt #A1A1AA / 2 pt blue focus / 2 pt red error, floating label, money label-first with currency then 20/28 600 amount all match staff.css.",
+   "gaps": [
+    "BigInputField trailing is an action slot (4 pt right padding): the .suf unit text ('days', 'GB', 15 #52525B) needs a `suffixText` (or a Text passed as trailing with the .fld gap 10).",
+    "MoneyField is whole RWF digits only (maxDigits, grouped): plan prices in other currencies (USD) may need decimals — check the plan-currencies lookup; if decimals exist, add `decimals: 2`.",
+    "No labelled InlineTextField (.lbl 13/18 600 #52525B above a .tfield): compose Column(label, InlineTextField) or add `label:`.",
+    "Link fields (Applications 'Link', https://) need keyboardType url + autocorrect off: BigInputField supports both."
+   ],
+   "reuseAdvice": "Use FieldStyle.solid everywhere in Canvas 8 (not the onboarding glass field). Integers (trial days, max users, storage, ordering, quantities) use digitsOnly formatters on BigInputField."
+  },
+  {
+   "name": "Controls: UmoSegmentedControl, UmoSwitch/SwitchRow, RemoveButton, UmoCheckbox, OptionChip/ChipScroller/OptionChipGroup",
+   "file": "lib/core/widgets/controls/*.dart, lib/core/widgets/chips.dart",
+   "publicApi": "UmoSegmentedControl<T>({segments: List<(T, String)>, value, onChanged, trackColor, width, semanticLabel}); UmoSwitch({value, onChanged, semanticLabel}); SwitchRow({title, value, onChanged, subtitle, card = true}); RemoveButton({semanticLabel, onTap, icon, compact}); ChipScroller<T>({options: List<ChipOption<T>>, value (nullable), onChanged, counts, tone}); OptionChip({label, selected, onTap, icon, tone, count, singleLine}); OptionChipGroup<T>({title, options, value, onChanged, toggleOff}).",
+   "implements": ".seg (PlanForm parts; AppVersions Version policy | Version allowance), .tgl/.swrow (Public plan, Highlighted, Recurring, Active, Mandatory, role-permission scopes in PermissionTypes .scrow), .rmbtn (feature/tier/add-on/link/policy-row remove, permission type remove), .qchips/.opt single-choice toggle rows (Plan type, Billing cycle, Currency, Status, feature Type, Platform, Scope, resource Type, Policy type, policy subjects), filter chips (Account status, Currency).",
+   "fidelity": "Track, thumb, 150 ms slide; switch 51×31 200 ms; remove 40 r12 #FEF2F2 with 48 pt slop; .opt page tone 40 pt with 1.5 pt blue inset when on — all match.",
+   "gaps": [
+    "UmoSegmentedControl has no per-segment error dot (.edot 7 pt #B91C1C, 5 pt after the label) and no 4-segment label shrink (PlanForm .seg button 14 px, padding 0 2): add `errorSegments: Set<T>` + `compact`.",
+    "OptionChip is radio only: Switch policy type's Permissions row is a multi-select (role=checkbox, a 'check' glyph before the label when on). Add OptionChip.check / a `multi` mode.",
+    "SwitchRow is min 60 with card; PlanForm/AppVersions .swrow is 52 pt, padding 0 4, inside a card or a line card: pass card: false and accept 60 pt, or add `dense`.",
+    "ChipScroller requires options to be loaded: lookups load async → use OptionChipPlaceholders while loading and InlineRetry on failure (as the product form does)."
+   ],
+   "reuseAdvice": "Toggle rows come from live lookups (values on the canvas are samples): never hard-code plan types, cycles, currencies, statuses, platforms, scope types, resource types or policy types."
+  },
+  {
+   "name": "Date picker kit: showDatePickerSheet (range/single), PeriodButton, PresetTileGrid/PresetTile, RangeCard/DatePillRow/WheelReveal, DateWheels, Period/PeriodPreset",
+   "file": "lib/core/widgets/date_picker/*.dart, lib/core/utils/period.dart, lib/core/utils/dates.dart",
+   "publicApi": "showDatePickerSheet(context, {current, today, mode: range|single, presets, title, min, max, allowFuture, singleCta}) → Period?; PeriodButton({period, onTap, placement, fieldLabel, currentYear}); PeriodPreset.lists = [today, yesterday, thisWeek, thisMonth, allTime]; Period.preset/custom/day, rebase(today); DateWheels({value, onChanged, semanticLabel, min, max}); DatePillRow({label, value, open, onTap, divider}); RangeCard({children, applied}); PresetTileGrid({children, semanticLabel}); PresetTile; UmoDateFormat (day, short, pill, time, range).",
+   "implements": "Staff Home period (This month default; tiles Today, Yesterday, This week, This month, All time), Customers 'Customer since' and Resources 'Date added' periods (All time default and FIRST in the tile order), the versions' Effective from/to one-date sheets.",
+   "fidelity": "Tiles, custom range card, wheels, 'Show … · N days' button, blue period text button match .ptiles/.rcard/.rrow/.dpill/.wheel/.periodbtn.",
+   "gaps": [
+    "No time of day anywhere: the versions sheet needs a second 'Time' DatePillRow with hour (00–23) and minute (5-minute steps) wheels; the private _WheelColumn in date_wheels.dart is the piece to reuse.",
+    "Versions tiles are Today and Tomorrow (+ 'No end date' / 'Keeps applying' for Effective to); PeriodPreset has no tomorrow and no open-end tile, and single mode returns a day (Period.day) not a DateTime with time. In this sheet a tile only sets the date; the CTA ('Use Mon 30/11, 09:00' / 'Use no end date') applies.",
+    "today defaults to the business date T (businessDateProvider) and PeriodButton reads its year from it; staff have no business day → pass DateTime.now() as today and currentYear explicitly.",
+    "Customers/Resources want All time first: PeriodPreset.lists puts it last; add a staff list order.",
+    "allowFuture lifts only the upper bound; wheels still start at kFirstPickerDate (2024): fine for versions."
+   ],
+   "reuseAdvice": "Range/single sheets as is for the three periods (presets: staff order, today: device date). Build the version date-time sheet from the same parts (see missing showDateTimePickerSheet) instead of a third picker."
+  },
+  {
+   "name": "Lists: PagedController / PagedState, PagedCardSliver, PagedItems, LoadingMoreRow, ListSkeleton, StateCard(list/compact), InlineNotice, DimWhileLoading, FadeInRise",
+   "file": "lib/core/api/paged_controller.dart, lib/core/widgets/paged_list.dart, lib/core/widgets/state_views.dart, lib/core/widgets/inline_notice.dart, lib/core/widgets/async_body.dart",
+   "publicApi": "PagedController<T, Q> (initialQuery, fetch(q, page, cancel), idOf, gate, watchQuery, isReady, setQuery/updateQuery/refresh/loadMore/retryMore) → PagedState (showSkeleton, showError, offline, isEmpty, dimmed, refreshError, total, items). PagedCardSliver<T>({page, itemBuilder, onLoadMore, onRetry, dimmed, footerGap}). StateCard({icon, title, body, variant, actionLabel, onAction, actionKind}).",
+   "implements": "Customers, Plans, Applications, version policies/allowances, Resources: infinite scroll, rows dimmed while a new search/filter/period loads, 'Loading more', the count at the end, no-results card ('Clear search, filters and date'), error card with Try again.",
+   "fidelity": "Card of rows with hairlines, 20 per page, staggered first fade, end footer all match.",
+   "gaps": [
+    "build() keys on activeBusinessIdProvider: `businessId == null` → hidden, nothing fetched. Staff often have no active business, so every staff list would stay empty. Needs an overridable scope key (see missing).",
+    "idOf() DROPS rows already shown; Customers must MERGE a later page's records into the owner row already shown (grouped by accountId). Needs a combine hook (see missing).",
+    "No shared 'N customers' end-of-list footnote widget: each screen writes its own (clients_screen does). Fine, but note total counts records, not owners."
+   ],
+   "reuseAdvice": "One controller per list; Q = a small value class (search, filters, period). fetch() builds a ListQuery header."
+  },
+  {
+   "name": "Counts: CountRequest, decodeTotal, LiveCountsNotifier/LiveCounts",
+   "file": "lib/core/api/count.dart, lib/core/api/live_counts.dart",
+   "publicApi": "CountRequest(path, ListParams) → int (size=1 → pagination.totalElements); LiveCountsNotifier<K> (query() → LiveCountsQuery(path, params: Map<K, ListParams>)), counts in parallel with runRetrying, missing key = hide.",
+   "implements": "Staff Home figures (Customers + 'N new', Businesses, Subscriptions Active + 'on trial', Payments + 'failed'), Needs attention counts (Overdue invoices, Failed payments, Suspended customers, Renewals within a week, Trials ending within a week), Subscriptions-by-status counts, filter sheet 'Show N customers'.",
+   "fidelity": "decodeTotal and the 'hide, never 0' rule match the owner rule (counts from size=1 + totalElements).",
+   "gaps": [
+    "Query-string only: /subscription*, /payment, /invoice take the JSON `query` header (ListQuery); /administration/business takes query params. Needs a header variant.",
+    "LiveCountsNotifier is keyed to activeBusinessIdProvider and to ONE path; staff Home counts hit five paths."
+   ],
+   "reuseAdvice": "Generalise rather than copy: a QueryCountRequest + a counts notifier whose entries carry their own request (see missing)."
+  },
+  {
+   "name": "ListQuery / ListFilter / FilterOperator (JSON query header)",
+   "file": "lib/core/api/list_query.dart",
+   "publicApi": "ListQuery({page = 1, size = 20, sortField, descending = true, filters}) .countOnly(), .toHeaders() → {'query': json}; ListFilter(field, FilterOperator.contains|equals|inList|atLeast|atMost, value); IN expands to one entry per value (portal behaviour).",
+   "implements": "Every Canvas 8 list on /subscription/plan, /subscription/customer, /subscription, /invoice, /payment, /device/application, /device/application/version-policy|allowance (Specs: 'page, size, sort, filters and search as the JSON query header').",
+   "fidelity": "Matches data-table-v2's shape (page, size, sort {field, direction}, filters[]).",
+   "gaps": [
+    "No search helper: the portal sends one CONTAINS filter per searchFields entry (or field 'search').",
+    "No copyWith/nextPage, no ==/hashCode (cannot be a PagedController Q or a provider family key directly).",
+    "Portal always sends a sort (defaultSortField/direction); ListQuery omits sort when sortField is null — fine unless a service requires it (check per contract).",
+    "Dates: the portal sends GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL on createdOn etc.; a helper for a Period → two filters is missing."
+   ],
+   "reuseAdvice": "Extend in place (it is core) rather than wrapping."
+  },
+  {
+   "name": "Permissions: Gate, allowsProvider, allowsCreateProvider, Can, menuCanReadProvider, Scope, routeScopesProvider",
+   "file": "lib/core/permissions/*.dart",
+   "publicApi": "typedef Gate = ({route, scope}); allowsProvider(gate) → bool? (null hides); allowsCreateProvider((read, create)); AliasGates via InventoryGates.on(route)-style _aliasGates; Scope.read/create/update/delete/export/viewActivityLogs/lockAndUnlock/addPermission/removePermission; PermissionsOwner = (userId, businessId?) works with businessId null.",
+   "implements": "Specs 'Who sees what': READ on /administration/plans-billing/plans and /administration/system-settings/applications; MANAGE_UI_ELEMENTS on /administration/permissions for Resources; CREATE/UPDATE/DELETE per action (also on application and version actions the portal leaves open); ADD_PERMISSION / REMOVE_PERMISSION for permission types; Home and Customers: the staff flag only (the portal's Customers is the staff view of /orders/clients).",
+   "fidelity": "Fail-closed, hidden-not-dimmed semantics match.",
+   "gaps": [
+    "Scope has no MANAGE_UI_ELEMENTS constant.",
+    "No StaffGates class; _aliasGates is private (InventoryGates.on is the public entry) — expose a generic `aliasGates(route)`."
+   ],
+   "reuseAdvice": "Add StaffGates next to OrdersGates/InventoryGates in gates.dart (own block; M7 adds AdminGates in the same file)."
+  },
+  {
+   "name": "Rows and cards: UmoCard, UmoGroupedCard, DividedRows, UmoListRow, RowIcon, RecordRow, StatusChip/ChipTone, InitialsAvatar, UmoSectionHeader, UmoSectionTitle, HubList",
+   "file": "lib/core/widgets/hub.dart, rows.dart, record_row.dart, chips.dart, avatar.dart",
+   "publicApi": "UmoListRow({title, leading, subtitle, value, actionWord, amount, trailing, chevron, onTap, minHeight}); RowIcon.plain/.circle/.tile(icon, size); RecordRow({title, amount, meta, chip, chipLabel, leading, onTap, lineGap, minHeight, metaTrailing, detail}); StatusChip({label, icon, tone: neutral|danger|warning|info|success|caution|successSoft|muted|pending}); InitialsAvatar({initials, size, tone}); initialsOf()/clientInitials().",
+   "implements": "Home Subscriptions rows (status chip · count · chevron), New customers (40 pt blue initials + name/date + meta), Latest payments (name + amount / meta + status chip), Plans rows (name wraps, price, type · cycle, status + trial chips), Applications rows (.apptile + name + code · platforms), version rows (.vmeta), Resources rows (.mtile + name + meta + policy chip), sheet action cards (Edit / Activate / Add child / Switch policy type rows with grey 22 pt icons).",
+   "fidelity": "Row paddings, 17/22 500 titles that wrap, 600 amounts, chip pill 22 r11 12/16 600, hairlines match.",
+   "gaps": [
+    "RowIcon.tile/.circle are #F4F4F5/#3F3F46 only: Needs attention .atile (36 r11, tinted bg/fg per item: danger, warning, info, success for 'All caught up') and .apptile (40 r12 #EFF6FF/#1D4ED8) need a tone/colours option.",
+    "No count pill (.cnt 28 pt, r14, 15/700, same tint as its tile): CountPill exists (count_pill.dart) — check its size/tones before adding one.",
+    "RecordRow puts the chip on line 2; Customers rows put the status chip on line 1 beside the name and then 2–3 icon meta lines (.cmeta: 16 pt #71717A glyph + 14/19 #3F3F46 text: tag codes, storefront businesses, wallet balances). Needs an icon-line slot (`lines: List<(IconData, String)>`, titleChip).",
+    "Plans rows carry two chips (status + trial): RecordRow takes one Widget chip → pass a Wrap.",
+    "InitialsAvatar tone for the blue .av (#EFF6FF / #1D4ED8 15/600): check AvatarTone has it (profileAvatar is #DBEAFE)."
+   ],
+   "reuseAdvice": "Prefer RecordRow + small additions over new row widgets."
+  },
+  {
+   "name": "Detail kit: DetailCard, DetailSection, KeyValueRow, LineItemRow, SummaryLine, DetailSubheader, MoneyHero/TotalCard, ExpandableRow",
+   "file": "lib/core/widgets/detail_rows.dart, figures.dart, expandable_row.dart",
+   "publicApi": "DetailSection({title (caps), child}); DetailCard({children}); KeyValueRow({label, value, hint, valueColor, strongValue, dense}); MoneyHero({amount, currency}); TotalCard({label, amount, currency, chips, alert}); ExpandableRow({header, details, leading, expanded, onToggle}).",
+   "implements": "Plan details (price card in the plan's currency with cycle + setup fee; Plan code, Plan type, Billing cycle, Currency, Trial period, Max users, Max storage, Ordering, Public plan; Description; Terms; Features/Tiers/Add-ons with counts), Customer details sections (Balances, Businesses, Subscriptions, Latest invoices, Latest payments, Contacts, Payment methods, Account), the app/version/resource sheets' .kv cards.",
+   "fidelity": "Caps section header, kv 13 16 padding, right-aligned wrapping values match.",
+   "gaps": [
+    "Customer details .drow (12 16, two .dline lines: left text + right amount/chip, then optional lines) is not a KeyValueRow: a small 'two-line record' row for balances/subscriptions/invoices/payments/contacts — RecordRow (no onTap) inside DetailCard fits if it implements DetailCardRow or is wrapped.",
+    "Long text blocks (.txt 17/24 #3F3F46 pre-line: Description, Terms) have no widget: a padded Text in DetailCard.",
+    "ExpandableRow toggles on the whole header; the Resources tree needs the row to OPEN the sheet and a separate 48 pt disclosure button (.tbtn expand_more) to open/close children (see missing)."
+   ],
+   "reuseAdvice": "Hide zero/empty values as the portal does (Specs: 'zero values hidden')."
+  },
+  {
+   "name": "Figures: FigureTile, FigureGrid, ChangingText",
+   "file": "lib/core/widgets/figures.dart",
+   "publicApi": "FigureTile({icon, iconColor, label, value, onTap, semanticLabel, index}) — label row with chevron only when onTap; FigureGrid({children}) 2 columns, one at accessibility sizes.",
+   "implements": "Staff Home card (no title): Customers (chevron → Customers tab), Businesses, Subscriptions, Payments (chevron → payments sheet/list).",
+   "fidelity": "Card padding 12, grid gaps 6/4, label 15/20 #71717A with 18 pt coloured glyph, chevron rule match.",
+   "gaps": [
+    "Staff .fig value is 24/30 600 (owner Home 20/26 500) and has a sub line .s 14/19 #52525B ('6 new this month', '2 on trial', '3 failed'): add `sub` and a value style override.",
+    "Counts not money: use formatCount(); never abbreviate."
+   ],
+   "reuseAdvice": "Reuse FigureTile/FigureGrid with the two additions; no SalesCard (it is the daily report)."
+  },
+  {
+   "name": "Sheets: showUmoSheet, UmoSheetBody/Footer, runSheetFlow, showUmoMessageSheet, showUmoAlert/showUmoDiscardPrompt, showUmoToast, UmoDestructiveLink, showWhileSameBusiness/CloseOnBusinessSwitch/PopFormOnBusinessSwitch",
+   "file": "lib/core/widgets/umo_sheet.dart, message_sheet.dart, umo_alert.dart, toast.dart, umo_button.dart, sheet_guards.dart",
+   "publicApi": "showUmoSheet<T>(context, {title, child | builder, footer, padding, footerPadding, headerAction, grey, semanticLabel}); runSheetFlow (one sheet at a time, hand-offs); UmoDestructiveLink({label, onPressed, icon}) = .dlink; showUmoToast(context, message, {aboveTabBar, error}).",
+   "implements": "Home Needs-attention list sheets (grey, rows + 'Open Customers' secondary button), App sheet (Code, Links, Versions row, Edit, Delete), version item sheet (kv + Edit/Activate-Deactivate + Delete), Resource sheet (kv + Edit/Add child/Switch policy + Delete), Resource and child form sheets, App form sheet, New permission type sheet, Device/User picker (top 64, search), toasts after every save.",
+   "fidelity": "Grabber, header with Close, 34 pt bottom margin, hug-content heights, grey variant match.",
+   "gaps": [
+    "UmoSheetHeader has no subtitle: Home list sheets ('3 overdue · RWF …'?) and form sheets ('Under Settings', 'On Purchases') draw a 15/20 line under the title. Add `subtitle`.",
+    "The business-switch guards close sheets when activeBusinessId changes; staff records are not business data. For staff sheets/forms use plain showUmoSheet (or guard on the staff scope key), not showWhileSameBusiness."
+   ],
+   "reuseAdvice": "Copy Canvas 4's record-sheet flow (supplier_sheet.dart runSupplierFlow: sheet → form sheet → passcode, Cancel returns to the sheet) for Applications, versions and Resources."
+  },
+  {
+   "name": "Passcode: confirmWithPasscode, showPasscodeSheet + verifyPasscodeThen, PasscodeCheck",
+   "file": "lib/core/widgets/passcode/passcode_sheet.dart",
+   "publicApi": "confirmWithPasscode(context, {title, message, onForgot, verify}) → bool; showPasscodeSheet<T>(context, {title, subtitle, onSubmit, onForgot, busyLabel}); verifyPasscodeThen<T>(ref, passcode, action, {busyLabel}) → PasscodeCheck.accepted/wrong/offline/failed.",
+   "implements": "Delete plan, Delete application, version Activate/Deactivate/Delete, Delete resource (children named in the text), Switch policy type, Remove permission type ('Every role and user loses it on Purchases. Enter your passcode.').",
+   "fidelity": "Keypad, dots, shake, 'Forgot passcode?' + Cancel match the staff boards.",
+   "gaps": [
+    "Server verify is POST /auth/passcode/verify/{userId}: works for staff (userId only)."
+   ],
+   "reuseAdvice": "Use the delete_supplier.dart pattern (showPasscodeSheet + verifyPasscodeThen running the DELETE/PATCH inside the sheet, 404 → gone)."
+  },
+  {
+   "name": "Pickers and filters: showPickerSheet (fetch | loadAll), showFilterSheet, FilterButton, AppliedFilterChips, UmoSearchField, FilterPickerRow",
+   "file": "lib/core/widgets/picker_sheet.dart, filter_sheet.dart, filter_bar.dart, search_field.dart",
+   "publicApi": "showPickerSheet<T>(context, {title, searchPlaceholder, fetch | loadAll, matches, titleOf, subtitleOf, isSelected, idOf, noResults, emptyTitle, rowSize}); showFilterSheet<F>(context, {title, initial, cleared, sections, count, showLabel, noMatchLabel, fallbackLabel, initialCount}); FilterButton({count, onTap}); AppliedFilterChips({filters, onClearAll}); UmoSearchField({placeholder, onQuery, debounce 300 ms}).",
+   "implements": "Allowance Device / User picker (search over GET /device/device or GET /administration/user, 'all pages, not only the first' → loadAll looping fetchAllPages), Customers filter (Account status, Currency chips from lookups) with 'Show N customers', search fields on every list (300 ms debounce).",
+   "fidelity": "Search 44 r12, filter button + badge, applied chips + Clear all match .search/.gbtn/.gchip.",
+   "gaps": [
+    "showFilterSheet count runs per draft: for Customers the count is records (totalElements), not owners — wording is an open question.",
+    "Picker rows draw a blue check for isSelected: matches the who-list (role=radio + check)."
+   ],
+   "reuseAdvice": "loadAll: () => fetchAllPages(...) from export_fetch.dart for the device/user pickers."
+  },
+  {
+   "name": "Export kit: showExportSheet, fetchAllPages, ExportTable, buildExportFile (PDF / Excel / CSV)",
+   "file": "lib/core/export/*.dart",
+   "publicApi": "showExportSheet(context, {title, subtitle, build: (cancel) → ExportTable}); fetchAllPages<T>(fetch(page, size, cancel), {idOf, parallel}); ExportTable({title, headers, rows, moneyColumns}).",
+   "implements": "Customers Export ('PDF or Excel of what the list shows', filters kept).",
+   "fidelity": "Sheet, Preparing state, share sheet match Canvas 3.",
+   "gaps": [
+    "The sheet offers PDF / Excel / CSV; the Customers board shows only PDF and Excel. Add an optional `formats` list.",
+    "moneyColumns format with ONE currency; customer balances are per record in their own currency → export them as preformatted text cells ('RWF 12,000 · USD 40').",
+    "_ExportSheetBody pops when activeBusinessId changes: harmless for staff."
+   ],
+   "reuseAdvice": "Group by accountId after fetchAllPages, as the list does."
+  },
+  {
+   "name": "Lookups pattern",
+   "file": "lib/core/lookups/lookups.dart, lookup_requests.dart",
+   "publicApi": "_lookup<T>(load) → FutureProvider.autoDispose (waits forever while activeBusinessId is null), LookupRepository with runRetrying; SellersRequest GET /administration/user?size=10000 (dedupes by name).",
+   "implements": "Staff lookups: /subscription/lookup/plan-types, billing-cycles, currencies, plan-statuses, plan-feature-types, subscription-statuses (+ invoice/payment/account statuses for Home and filters), /device/lookup/platform, /device/lookup/scope-type, /access/lookup/resource-type, /access/lookup/policy-type.",
+   "fidelity": "Server order, load once per sheet/form opening match.",
+   "gaps": [
+    "Business-keyed: a staff user without a business would wait forever.",
+    "Lookup item shape (id/name/code?) of the subscription/device/access lookups is unknown on disk (services absent): read from the portal's types.",
+    "SellersRequest dedupes by NAME and drops id-less users: unusable for the allowance User picker (needs every user with id + phone)."
+   ],
+   "reuseAdvice": "Add a staff lookups file in the feature (not core/lookups) keyed on the staff scope."
+  },
+  {
+   "name": "Plan / PlanFeature / PricingTier models, PlansRequest",
+   "file": "lib/features/auth/data/auth_models.dart, onboarding_requests.dart",
+   "publicApi": "Plan({id, name, description, planType, billingCycle, basePrice, currency, ordering, trialPeriodDays, isHighlighted, features, pricingTiers}); PlanFeature({id, name, typeName, value, ordering, isHighlighted}); PricingTier({id, planId, minQuantity, maxQuantity?, unitPrice}); PlansRequest GET /subscription/plan with ListQuery(size 100) header.",
+   "implements": "Plans list rows and the plan details/form shapes.",
+   "fidelity": "Field names match the portal's plan payload for these fields.",
+   "gaps": [
+    "Missing for staff: code, status, setupFee, maxUsers, maxStorage, isPublic, termsAndConditions, addOns, lookup ids (planTypeId/billingCycleId/currencyId/statusId: 'edit keeps the lookup ids'), feature type id.",
+    "Plan.visible() hides zero-price plans: onboarding-only behaviour; staff list shows every plan."
+   ],
+   "reuseAdvice": "Do not extend the auth model; write a staff PlanDetail model in features/staff and keep onboarding's Plan untouched."
+  },
+  {
+   "name": "Business model (user_config.dart) and BusinessSummary",
+   "file": "lib/core/session/user_config.dart, lib/features/auth/data/auth_models.dart",
+   "publicApi": "Business.fromJson: id, name, businessType, registrationNumber, address, contactEmail, contactPhone, logo, currency (Currency: id, code, name), …; BusinessSummary: id, name, logo only.",
+   "implements": "Customer businesses via GET /administration/business/user/{accountId}: 'each business's name, address and currency'.",
+   "fidelity": "Business has every field the board shows.",
+   "gaps": [
+    "BusinessSummary lacks address/currency: use Business.fromJson."
+   ],
+   "reuseAdvice": "Decode /administration/business/user/{accountId} with decodeList(body, Business.fromJson)."
+  },
+  {
+   "name": "Utilities: formatMoney, formatCount, parseDigits/groupDigits, initialsOf, matchesSearch, maskPhone, UmoDateFormat, parseApiDateTime, isoDate, Debouncer",
+   "file": "lib/core/utils/*.dart",
+   "publicApi": "formatMoney(amount, {currency}) 'RWF 1,284,500'; formatCount; initialsOf(name); matchesSearch(query, fields); maskPhone; UmoDateFormat(l10n, currentYear).day/short/time/range; parseApiDateTime; isoDate (yyyy-MM-dd).",
+   "implements": "Money in the plan's/record's own currency, counts, initials, client-side search in pickers, masked phone numbers (Payment methods: 'masked numbers only'), dates.",
+   "fidelity": "Money always in full, never abbreviated.",
+   "gaps": [
+    "No 'yyyy-MM-dd HH:mm:00' formatter (versions: 'Sent as YYYY-MM-DD HH:mm:00, as the portal').",
+    "No masked card/account number helper (maskPhone is phone-specific)."
+   ],
+   "reuseAdvice": "Add the two formatters to utils/dates.dart and utils/text.dart."
+  },
+  {
+   "name": "Theme tokens and type",
+   "file": "lib/core/theme/tokens.dart, type.dart, motion.dart, haptics.dart",
+   "publicApi": "UmoColors (primarySubtle #EFF6FF, profileInitials #1D4ED8, dangerSubtle #FEF2F2, danger #B91C1C, warningSubtle #FFFBEB, warning #92400E, successSubtle #ECFDF3, success #166534, glyphAmber, glyphGreen, …); UmoType (largeTitle, detailTitle, sectionTitle 26/32 600, cardTitle, figureLabel, figureValue 20/26 500, hint 14/19, chip); UmoMotion (formOpen/formClose, push, select, close, tabIn, reduced); UmoHaptic.",
+   "implements": "Every Canvas 8 surface.",
+   "fidelity": "staff.css = adm.css: same tokens as Canvases 4–7.",
+   "gaps": [
+    "Staff Home section titles .h2 are 22/28 700 −0.015 em (owner Home sectionTitle 26/32 600): add UmoType.staffSectionTitle (or confirm with the owner that 26/32 600 is acceptable).",
+    "Staff figure value 24/30 600 and sub 14/19 #52525B: add UmoType.staffFigureValue (hint already = 14/19 #52525B).",
+    ".warn notice (#FFFBEB / #92400E, r16, padding 14 16, warning 20 glyph): check InlineNotice/InfoCard tones before adding one."
+   ],
+   "reuseAdvice": "No new colours needed; reuse the subtle/strong pairs for status chips and attention tiles."
+  }
+ ],
+ "missing": [
+  {
+   "name": "staffScopeProvider + scope-keyed data primitives",
+   "path": "lib/core/session/active_business.dart (staffScopeProvider), lib/core/api/paged_controller.dart, lib/core/api/live_counts.dart",
+   "api": "final staffScopeProvider = Provider<String?>((ref) => stage == SessionStage.staff ? user.id : null) (null while signed out/locked). PagedController: `Object? watchScope() => ref.watch(activeBusinessIdProvider);` used instead of the hard-coded businessId (rename _businessId → _scope); staff controllers override `watchScope() => ref.watch(staffScopeProvider)`. Same hook on LiveCountsNotifier (LiveCounts.businessId → scope).",
+   "implements": "Staff lists and counts must load without an active business and must reset on sign-out/another staff user, not on a business switch.",
+   "usedBy": "Every staff PagedController and count provider; staff lookups."
+  },
+  {
+   "name": "ListQuery additions",
+   "path": "lib/core/api/list_query.dart",
+   "api": "ListQuery.copyWith({page, size, sortField, descending, filters}); nextPage(); ==/hashCode (filters compared by field/operator/value); static List<ListFilter> search(String? term, List<String> fields) → one CONTAINS per field (field 'search' when fields is empty), trimmed, none when blank; static List<ListFilter> between(String field, DateTime? from, DateTime? to) → GREATER_THAN_OR_EQUAL from 00:00 / LESS_THAN_OR_EQUAL to 23:59:59 in the format the services take (check the portal's date filter strings).",
+   "implements": "Specs 'Lists' (search 300 ms, filters, sort in the query header), Customer since / Date added periods, Home's createdOn/paymentDate/invoiceDate filters.",
+   "usedBy": "Every staff list request and count."
+  },
+  {
+   "name": "QueryCountRequest + multi-source counts notifier",
+   "path": "lib/core/api/count.dart, lib/core/api/live_counts.dart",
+   "api": "class QueryCountRequest extends ApiRequest<int> { QueryCountRequest(String path, ListQuery query, {cancelToken}) : headers: query.countOnly().toHeaders(), decoder: decodeTotal }. A `CountSpec = ({String path, ListParams? params, ListQuery? query})`; LiveCountsQuery<K>.specs: Map<K, CountSpec> (keep `path + params` as a convenience constructor so Products' chips are untouched).",
+   "implements": "Staff Home figures, Needs attention, subscriptions by status, filter-sheet counts (Specs: 'Counts only, each from size=1 and totalElements').",
+   "usedBy": "StaffHomeController, Customers filter sheet."
+  },
+  {
+   "name": "Grouped paging (merge rows across pages)",
+   "path": "lib/core/api/paged_controller.dart (+ lib/core/widgets/paged_list.dart PagedItems.append)",
+   "api": "PagedController: `Object? groupOf(T item) => null; T combine(T shown, T incoming) => shown;` — when groupOf is non-null, PagedItems.append merges an incoming row into the shown row with the same group (position kept) instead of dropping it. Or keep core as is and let the Customers controller hold CustomerRecord pages and expose combined OwnerRow items (CustomerGroups.fromRecords). Pick one; the core hook is smaller.",
+   "implements": "Specs 'One owner, one row': records sharing accountId are one row; 'Records that arrive on a later page join their owner's row'.",
+   "usedBy": "CustomersController, Customers export, Home 'New customers' (three newest owners)."
+  },
+  {
+   "name": "staffAccessProvider + staffRedirect + staff tab visibility",
+   "path": "lib/core/router/app_router.dart, lib/core/permissions/gates.dart (StaffGates)",
+   "api": "abstract final class StaffGates { plansRoute '/administration/plans-billing/plans'; applicationsRoute '/administration/system-settings/applications'; permissionsRoute '/administration/permissions'; plans/planCreate/planUpdate/planDelete; applications/appCreate/appUpdate/appDelete (version actions reuse the applications gates); resources = (permissionsRoute, Scope.manageUiElements); resourceCreate/Update/Delete on permissionsRoute; permissionTypeAdd/Remove = ADD_PERMISSION/REMOVE_PERMISSION on permissionsRoute }. Scope.manageUiElements = 'MANAGE_UI_ELEMENTS'. final staffAccessProvider = Provider<StaffAccess>(…watch allowsProvider for the route gates while stage == staff…). String? staffRedirect(location, access): /staff/plans/** without READ → staffHome, /staff/plans/new without CREATE → staffPlans, …/edit without UPDATE → the details; same for apps and resources. _staffTabs(context, access) sets UmoTab.visible for Plans/Apps/Resources (Home and Customers always). appRouter listens to staffAccessProvider; redirect() runs staffRedirect when stage == staff. Session _apply(): preload the staff scopes (or menu) for _Route.staff so the bar does not jump.",
+   "implements": "Specs 'Staff navigation' (a tab the person can't read is left out) and 'Who sees what'.",
+   "usedBy": "Router, staff tab bar, every staff action button."
+  },
+  {
+   "name": "Staff routes",
+   "path": "lib/core/router/app_router.dart (Routes + staff branch routes)",
+   "api": "Routes.staffCustomer(accountId) '/staff/customers/:accountId' (pushed, extra: OwnerRow seed); staffPlan(id) '/staff/plans/:id' (pushed); staffPlanNew '/staff/plans/new' and staffPlanEdit(id) '/staff/plans/:id/edit' (_fullScreen); staffAppVersions(appId) '/staff/apps/:id/versions' (pushed; query tab=policy|allowance); staffVersionPolicyNew/Edit and staffVersionAllowanceNew/Edit under versions (_fullScreen); staffResourcePolicy(id) '/staff/resources/:id/policy-type' (_fullScreen or pushed tabBar:false). Literal segments ('new') before ':id'. Home's Customers figure and 'See all' go(Routes.staffCustomers); 'New customers' rows go(staffCustomers) then push(staffCustomer).",
+   "implements": "Canvas 8 prototypes and their dc-import states; drill-downs keep the tab bar, forms cover it (owner 1/12).",
+   "usedBy": "All staff screens."
+  },
+  {
+   "name": "StaffHomeScreen + StaffHomeController",
+   "path": "lib/features/staff/home/presentation/staff_home_screen.dart, lib/features/staff/home/application/staff_home_controller.dart",
+   "api": "TabRootScaffold(title: tabHome, trailing: [Settings gear], onRefresh) → PeriodButton (staffHomePeriodProvider, default Period.preset(thisMonth, DateTime.now())) → figures card (FigureGrid of 4 FigureTile with sub) → 'Needs attention' (AttentionRow list or the 'All caught up' card) → 'Subscriptions' (one row per subscription-statuses lookup value with its count) → 'New customers' (+ See all) → 'Latest payments'. Controller: one state with skeleton/error/dimmed/refreshError like HomeState; counts via the multi-source notifier; lists via size=3/4 ListQuery fetches. Error card 'Couldn't load the figures' (HomeErrorCard pattern).",
+   "implements": "Main.dc.html + HomeOverdue/HomeRenewals/HomeTrials/HomeCaughtUp/HomePeriod/HomeError.",
+   "usedBy": "Staff Home branch root."
+  },
+  {
+   "name": "AttentionRow (tinted tile + count pill row) and CaughtUpCard",
+   "path": "lib/features/staff/home/presentation/widgets/attention_rows.dart (or RowIcon.tinted + CountPill tone in core)",
+   "api": "AttentionRow({icon, tone: danger|warning|info, label, count, onTap}) → .row min 60: 36 r11 tinted tile (21 pt glyph), wrapping label, 28 pt tinted count pill (15/700), chevron; label 'Overdue invoices, 3'. CaughtUpCard: success tile task_alt + 'All caught up' 17/22 600 + body 14/19.",
+   "implements": "Main 'Needs attention' (.atile, .cnt).",
+   "usedBy": "Staff Home."
+  },
+  {
+   "name": "Attention list sheet",
+   "path": "lib/features/staff/home/presentation/sheets/attention_sheet.dart",
+   "api": "showAttentionSheet(context, kind) → showUmoSheet(grey, title, subtitle) with a card of RecordRow rows (title, amount in its own currency, meta, optional note e.g. failedReason or 'Auto-renew off'), then UmoButton.secondary 'Open Customers' (groups icon) → go(Routes.staffCustomers).",
+   "implements": "HomeOverdue / HomeRenewals / HomeTrials states; Failed payments and Suspended customers use the same sheet.",
+   "usedBy": "Staff Home."
+  },
+  {
+   "name": "Customers list, filters, export, details",
+   "path": "lib/features/staff/customers/**",
+   "api": "CustomersController (PagedController<OwnerRow, CustomersQuery>, scope = staff, fetch GET /subscription/customer with ListQuery(search over the portal's searchFields, accountStatus/currency EQUALS, createdOn between), groupOf = accountId); OwnerRow(accountId, name = primary contact's name else first customerCode, codes, records[{customerCode, currency, accountStatus, accountBalance, creditLimit}], status); ownerBusinessesProvider(accountId) (GET /administration/business/user/{accountId}, cached for the session's scope); CustomerRow (40 pt blue initials, name + status chip, tag/storefront/wallet icon lines); filter sheet (Account status, Currency); export; CustomerDetailScreen (PushedScaffold: Balances, Businesses, Subscriptions GET /subscription filtered by customerId, Latest invoices GET /invoice, Latest payments GET /payment, Contacts, Payment methods masked, Account).",
+   "implements": "Customers.dc.html + CustDetail/CustSingle/CustSuspended/CustNoContact/CustFilter/CustExport/CustPeriod/CustNoResults/CustError; Specs 'Customers'.",
+   "usedBy": "Customers tab, Home New customers and figures."
+  },
+  {
+   "name": "IconLineRow / RecordRow icon lines",
+   "path": "lib/core/widgets/record_row.dart (add `titleChip` and `lines: List<(IconData, String)>`) or lib/features/staff/customers/presentation/customer_row.dart",
+   "api": "Line 1: title (wraps) + chip; then each line: 16 pt #71717A glyph, 6 pt, 14/19 #3F3F46 text (tabular where numeric), wrapping; lines 3 pt apart. One button label.",
+   "implements": "Customers .cmeta rows (codes, businesses, balances), AppVersions .vmeta lines.",
+   "usedBy": "Customers, version lists."
+  },
+  {
+   "name": "Plans list + PlanDetailScreen + plan actions",
+   "path": "lib/features/staff/plans/**",
+   "api": "PlansController (GET /subscription/plan, ListQuery search over name and plan type; scope = staff); PlanRow (name wraps, price in the plan's currency, 'type · cycle', status chip + trial chip '14-day trial' / 'No trial'); PlanDetailScreen (GET /subscription/plan/{id}; price card; KeyValueRows hiding zero values; Description; Terms; Features/Tiers/Add-ons with counts; ⋯ → sheet with Edit plan (UPDATE) and Delete plan (DELETE, red, passcode, DELETE /subscription/plan/{id}, toast 'Plan deleted successfully.')).",
+   "implements": "Plans.dc.html + PlanDetails/PlanActions/PlanDelete/PlanError/PlanNoResults.",
+   "usedBy": "Plans tab."
+  },
+  {
+   "name": "SegmentedFormParts (segmented form with error dots and jump to first error)",
+   "path": "lib/core/widgets/form/segmented_form.dart (+ UmoSegmentedControl errorSegments)",
+   "api": "UmoSegmentedControl gains `Set<T> errorSegments` (7 pt #B91C1C dot 5 pt after the label, read as '{label}, has errors') and `compact` (14 pt labels, padding 0 2, for four parts). FormErrors gains `void failIn<P>(context, errors, {required P Function(F) partOf, required P current, required void Function(P) show})`: when the first failing field is in another part it calls show(part) first and reveals after that frame. Parts keep their state when hidden (IndexedStack or keep controllers in the form controller, build only the shown part).",
+   "implements": "PlanForm .seg + .edot; Specs 'A part with an error gets a red dot, and Create plan jumps to the first part with an error'.",
+   "usedBy": "PlanFormScreen; any later multi-part form."
+  },
+  {
+   "name": "PlanFormScreen + PlanFormController",
+   "path": "lib/features/staff/plans/form/**",
+   "api": "FullScreenFormScaffold(title 'New plan' / 'Update plan', spacing 18, bottomBar 'Create plan' / 'Update plan') with SegmentedFormParts(Details, Features, Tiers, Add-ons). Details: Plan name; ChipScroller toggle rows for Plan type, Billing cycle, Currency, Status · optional (lookups); MoneyField Base price + Setup fee · optional in the chosen currency; Trial period · optional ('days'), Max users · optional, Max storage · optional ('GB'), Ordering; Public plan switch (on); Description; Terms and conditions · optional. Features/Tiers/Add-ons: LineList cards with RemoveButton, AddLink, empty card 'No features yet.'. Rules and messages from Specs. POST /subscription/plan/with-details or PUT /subscription/plan/{id}/with-details (portal body; edit keeps lookup ids). Toasts 'Plan created successfully.' / 'Plan updated successfully.'; a failure keeps everything.",
+   "implements": "PlanForm.dc.html + PlanEdit/PlanErrors/PlanFeatures/PlanTiers/PlanAddOns.",
+   "usedBy": "Plans list + and plan details Edit."
+  },
+  {
+   "name": "Applications list, sheet, form sheet",
+   "path": "lib/features/staff/apps/**",
+   "api": "ApplicationsController (GET /device/application, search name); AppRow (.apptile 40 r12 blue apps glyph, name, 'code · platforms'); app sheet (Code; Links card of .urlrow: platform + link + .ulink 'Open' 36 r10 blue → launchUrl(externalApplication); Versions row → push(staffAppVersions); Edit application; Delete application (passcode, DELETE /device/application/{id})); form sheet (Name, Code, Links: platform ChipScroller from GET /device/lookup/platform + link field, Add link, RemoveButton when >1; validation messages from Specs; POST/PUT /device/application {name, code, urls}).",
+   "implements": "Applications.dc.html + AppSheet/AppForm/AppFormErrors/AppDelete.",
+   "usedBy": "Apps tab."
+  },
+  {
+   "name": "AppVersionsScreen (policies and allowances) + forms + item sheet",
+   "path": "lib/features/staff/apps/versions/**",
+   "api": "PushedScaffold.slivers(title app name, actions: [+]) with UmoSegmentedControl(Version policy | Version allowance), two PagedControllers filtered by the application. Policy row: Min version, effective from → to (or 'no end'), Active/Inactive, Mandatory/Not mandatory; allowance row adds the scope (Device/User + name). Item sheet: kv rows (Notes; Scope, Device or User, Reason), Edit, Activate/Deactivate (passcode, PATCH …/{id}/activate|deactivate), Delete (passcode). Forms (full screen, spacing 18): policy (Min acceptable version, Effective from, Effective to · optional, Mandatory switch, Notes · optional); allowance (Version expression, Scope chips from GET /device/lookup/scope-type, Device/User PickerField → showPickerSheet(loadAll: every page of GET /device/device or GET /administration/user), Effective from/to, Mandatory, Reason · optional; changing scope clears the pick). POST/PUT /device/application/version-policy | version-allowance.",
+   "implements": "AppVersions.dc.html + VerSheet/VerForm/VerDate/VerDeactivate/VerAllowance/VerAllowForm/VerEmpty.",
+   "usedBy": "App sheet's Versions row."
+  },
+  {
+   "name": "showDateTimePickerSheet (one-date + Time row) and TimeWheels",
+   "path": "lib/core/widgets/date_picker/date_time_picker_sheet.dart, lib/core/widgets/date_picker/date_wheels.dart (TimeWheels; make _WheelColumn reusable)",
+   "api": "Future<DateTimePick?> showDateTimePickerSheet(context, {required String title, DateTime? current, required DateTime today, bool allowNoEnd = false}) where DateTimePick = ({DateTime? at}) (at == null means 'No end date'). Tiles: Today, Tomorrow (+ 'No end date' / 'Keeps applying' when allowNoEnd); tiles set the date only. 'PICK A DATE AND TIME' RangeCard: DatePillRow 'Date' (pill '30 Nov 2026') → DateWheels(max: null); DatePillRow 'Time' (pill '09:00', divider) → TimeWheels(hour 0–23 looping, minute in 5-minute steps looping). One wheel open at a time. Sticky CTA 'Use Mon 30/11, 09:00' / 'Use no end date'. Future dates allowed; min kFirstPickerDate. Reduce Motion: wheels without motion as today. formatApiDateTime(DateTime) → 'yyyy-MM-dd HH:mm:00'.",
+   "implements": "AppVersions isDate sheet (VerDate); Specs 'Date and time'; decisions 'reusable picker in one-date mode plus an hour/minute Time row, future dates allowed'.",
+   "usedBy": "Version policy and allowance forms (Effective from, Effective to)."
+  },
+  {
+   "name": "Resources tree list, sheet, form sheets",
+   "path": "lib/features/staff/resources/**",
+   "api": "ResourcesController (GET /access/resource with encoded search + Date added period startDate/endDate as query params — check whether it is paged); ResourceTree from parentId/children: top-level in ordering; TreeRow({leading .mtile type icon, title, meta 'type · alias (\"No link\" for #) ', chip policy type, onTap → sheet, children?, expanded, onToggle}) with a separate 48 pt .tbtn expand_more disclosure (rotates 180°, aria-expanded) and children indented without tiles (chevron rows). Resource sheet: kv (Name, Parent, Type, Alias, Policy type, Icon, Ordering, Description), Edit resource, Add child resource, Switch policy type, Delete resource (passcode; children named). Form sheet (subtitle 'Under {parent}' for a child; alias starts with the parent's): Name, Type chips (/access/lookup/resource-type), Policy type on create only (/access/lookup/policy-type), Alias, Icon · optional, Ordering, Description · optional; POST /access/resource | PUT /access/resource/{id}; invalidate menuTreeProvider after saving ('The menus reload').",
+   "implements": "Resources.dc.html + ResSheet/ResForm/ResChildForm/ResDelete/ResPeriod.",
+   "usedBy": "Resources tab."
+  },
+  {
+   "name": "TreeRow / DisclosureRow",
+   "path": "lib/core/widgets/expandable_row.dart (DisclosureRow) or lib/features/staff/resources/presentation/resource_tree_row.dart",
+   "api": "Row tap opens the record; a trailing 48 pt button toggles the children (Semantics expanded, label 'Show children of {name}' / 'Hide …'); children AnimatedSize + fade 200 ms (Reduce Motion: no movement); rows without children show the chevron instead.",
+   "implements": "Resources tree (.orow + .tbtn expand_more + nested .orow).",
+   "usedBy": "Resources."
+  },
+  {
+   "name": "SwitchPolicyTypeScreen",
+   "path": "lib/features/staff/resources/policy/**",
+   "api": "Full-screen form (tabBar: false): title 'Switch policy type' + resource name subtitle; amber .warn notice (InlineNotice warning tone if it matches); Policy type ChipScroller; per role/user cards: who label + RemoveButton, subject single-choice chips, 'Permissions' multi-select check chips (scopes); AddLink 'Add role' / 'Add user'; sticky 'Switch policy type' disabled until the type changes, then passcode → PUT /access/resource/{id}/policy-type; toast 'Policy type switched successfully.'.",
+   "implements": "Resources screen='policy' (ResPolicy).",
+   "usedBy": "Resource sheet's Switch policy type."
+  },
+  {
+   "name": "Permission types section (staff-only part of Canvas 7's role permissions screen)",
+   "path": "lib/features/staff/permission_types/permission_types_section.dart (hosted by M7's role permissions screen)",
+   "api": "PermissionTypesSection({resourceId, resourceName}): caps header 'Only on {resource}' + StatusChip 'Umo staff'; card of .scrow rows (name + 'COMPLETE_PENDING_PURCHASES' code tabular + RemoveButton → passcode → DELETE /access/scope/{id}, toast 'Permission type deleted successfully.'), 'None yet.' empty row; AddLink 'New permission type' (ADD_PERMISSION) → sheet (subtitle 'On {resource}', Name field, live 'Saved as {CODE}' help, 'Add permission type' → POST /access/scope {name, resourceId}, toast 'Permission type created successfully.'). Shown only when stage == staff.",
+   "implements": "PermissionTypes.dc.html + PermTypeNew/PermTypeDelete; Specs 'Permission types'.",
+   "usedBy": "M7's role permissions screen (admin/PermSubject) — cross-milestone hook."
+  },
+  {
+   "name": "Sheet header subtitle",
+   "path": "lib/core/widgets/umo_sheet.dart (UmoSheetHeader/UmoSheetFrame/showUmoSheet `subtitle`)",
+   "api": "subtitle: 15/20 #52525B (tabular) 2 pt under the title, part of the header semantics.",
+   "implements": "Home list sheets (ls.sub), resource child form ('Under …'), permission type sheet ('On Purchases').",
+   "usedBy": "Staff sheets."
+  },
+  {
+   "name": "FigureTile sub line + value style",
+   "path": "lib/core/widgets/figures.dart",
+   "api": "FigureTile(… , String? sub, TextStyle? valueStyle) → .s 14/19 #52525B under the value, gap 4; valueStyle UmoType.staffFigureValue 24/30 600.",
+   "implements": "Main .fig (.v 24/30 600, .s 14/19).",
+   "usedBy": "Staff Home."
+  },
+  {
+   "name": "Staff period presets and device-date periods",
+   "path": "lib/core/utils/period.dart",
+   "api": "PeriodPreset.staffLists = [allTime, today, yesterday, thisWeek, thisMonth] (Customers, Resources); staff Home uses PeriodPreset.lists with thisMonth default. Staff period providers use dateOnly(DateTime.now()) as T (no business day) and pass currentYear to PeriodButton.",
+   "implements": "Main/Customers/Resources PER arrays.",
+   "usedBy": "Staff Home, Customers, Resources."
+  },
+  {
+   "name": "Staff lookups",
+   "path": "lib/features/staff/shared/data/staff_lookups.dart",
+   "api": "StaffLookup({id, name, code?}) list providers keyed on staffScopeProvider: planTypes, billingCycles, planCurrencies, planStatuses, planFeatureTypes (/subscription/lookup/*), subscriptionStatuses (/subscription/lookup/subscription-statuses) + the invoice/payment/account status lookups, platforms (/device/lookup/platform), scopeTypes (/device/lookup/scope-type), resourceTypes (/access/lookup/resource-type), policyTypes (/access/lookup/policy-type); staffUsersProvider (every page of /administration/user with id, name, phone) and devices (every page of /device/device).",
+   "implements": "Specs: 'lookup values on this canvas are samples, and the app shows whatever the lookups return'.",
+   "usedBy": "Plan form, Customers filter, Home subscriptions/attention, app form, versions, resources, policy switch."
+  },
+  {
+   "name": "Formatters: API date-time and masked account numbers",
+   "path": "lib/core/utils/dates.dart, lib/core/utils/text.dart",
+   "api": "String formatApiDateTime(DateTime d) → 'yyyy-MM-dd HH:mm:00'; DateTime? parseApiDateTime already exists for reading. String maskAccountNumber(String) → '•••• 4421'.",
+   "implements": "Versions 'Sent as YYYY-MM-DD HH:mm:00'; Customers 'Payment methods (masked numbers only)'.",
+   "usedBy": "Versions, Customer details."
+  },
+  {
+   "name": "ARB strings (en, fr, rw drafts)",
+   "path": "lib/core/l10n/arb/app_{en,fr,rw}.arb",
+   "api": "Prefix every key 'staff…' (staffHome…, staffCustomers…, staffPlan…, staffApp…, staffVersion…, staffResource…, staffPermType…) so the M5–M7 ARB edits merge cleanly; titleApplications for the Apps screen; status/lookup NAMES come from the API, never from the ARB. Run flutter gen-l10n.",
+   "implements": "Every Canvas 8 label, message and toast (full English text; the portal is missing several keys).",
+   "usedBy": "All staff screens."
+  }
+ ],
+ "promote": [
+  {
+   "from": "lib/features/inventory/product_form/presentation/variants_section.dart `AddLink`, `sectionHeaderWithLink`, `stackRowFields`",
+   "to": "lib/core/widgets/form/add_link.dart",
+   "why": "Plan features/tiers/add-ons, app links, policy rows and permission types all need the .tlink '+ Add …' link; today it lives in the product form."
+  },
+  {
+   "from": "lib/features/inventory/products/presentation/product_actions.dart `_ActionRow` (and the grey ⋯ sheet layout: kv card, actions card, UmoDestructiveLink)",
+   "to": "lib/core/widgets/record_sheet.dart (RecordActionRow + RecordSheetLayout)",
+   "why": "Plan actions, app sheet, version item sheet and resource sheet are the same grey sheet: details card, actions card (grey 22 pt icon, label, chevron), red delete link."
+  },
+  {
+   "from": "lib/features/inventory/suppliers/presentation/delete_supplier.dart (passcode → request in the sheet, 404 → gone, late answer still decides)",
+   "to": "lib/core/widgets/passcode/confirm_action.dart `runWithPasscode<R>({title, message, busyLabel, action, offlineMessage, goneMessage})`",
+   "why": "Six M8 passcode actions (delete plan/app/version/resource, activate/deactivate version, switch policy type, remove permission type) would copy the same 50 lines; Finance/Admin likely too."
+  },
+  {
+   "from": "lib/core/widgets/date_picker/date_wheels.dart private `_WheelColumn`",
+   "to": "same file, public `WheelColumn`",
+   "why": "TimeWheels (hour, 5-minute) reuse the looping, greyed, haptic column."
+  },
+  {
+   "from": "lib/core/permissions/gates.dart private `_aliasGates`",
+   "to": "public `aliasGates(String route)`",
+   "why": "StaffGates (and M7's AdminGates) need the four scopes per alias without going through InventoryGates.on."
+  }
+ ],
+ "dependencies": [
+  "No new packages: url_launcher (^6.3.3, used by attachments.dart) opens application links; share_plus/pdf/printing cover the Customers export.",
+  "Contracts: the subscription (/subscription/*, /invoice, /payment) and device (/device/*) services are not on disk; derive request/response shapes from the portal origin/main (AddOrUpdatePlanForm.tsx, plans pages, applications pages and tabs, ClientsStaffView.tsx, ResourcesPage.tsx, PermissionPage.tsx) and say so in the contract files. /administration/business and /business/user/{userId} are on disk (umo-pos-administration BusinessController).",
+  "build_runner after adding Riverpod providers with codegen (app_router.g.dart if staffAccess uses @Riverpod); flutter gen-l10n after ARB edits.",
+  "Parallel milestones (M5–M7) touch app_router.dart, gates.dart, placeholder_screens.dart, the ARBs and possibly scaffolds/sheets: core additions here (ListQuery, counts, PagedController scope hook, sheet subtitle, segmented error dots, FigureTile sub) must stay backward compatible (new optional params only) so their call sites keep compiling after the merge.",
+  "Permission types live on Canvas 7's role permissions screen (M7, other worktree): M8 ships the section widget; mounting it needs M7's screen on main (merge order) or a follow-up hook."
+ ],
+ "rules": [
+  "Latest decision wins: staff get their own shell (Home · Customers · Plans · Apps · Resources), Umo mark + centred title, the plain BK tab bar; Settings has no Umo staff rows (already true in code) and stays on Home's gear.",
+  "Show only what the portal shows: Home is counts only (size=1 + totalElements), no money totals; Customers read-only with real CustomerResponse fields; Reset cache left out; no field the API lacks.",
+  "Lookup values on the canvas are samples: plan types, cycles, currencies, statuses, feature types, platforms, scope types, resource types, policy types and every status name come from the lookups; which statuses mean overdue/failed/suspended is an open question, not a constant.",
+  "Money always in full in the record's own currency (plans in the plan's currency, balances per record, payments per payment): formatMoney(amount, currency:). Counts with formatCount.",
+  "Names never truncated: owner names, plan names (.wrapname), resource names, app names wrap.",
+  "Drill-downs keep the tab bar (customer details, plan details, versions); full-screen forms cover it (plan form, version forms, switch policy type); record forms that the board draws as sheets stay sheets (app form, resource/child form, new permission type).",
+  "Staff data is not business data: key staff providers on the staff scope (user id), not activeBusinessIdProvider; don't close staff sheets on a business switch; today = device date (no business day).",
+  "Every list sends the JSON query header (page, size, sort, filters, search as CONTAINS filters), search 300 ms after typing stops, infinite scroll with the count at the end.",
+  "Destructive or permission-changing actions ask for the passcode (delete plan/app/version/resource, activate/deactivate version, switch policy type, remove permission type); a toast after every save; forms never fail out of sight (error dots + jump to the first error).",
+  "Actions hidden, not dimmed, without CREATE/UPDATE/DELETE on their route (also where the portal leaves them open).",
+  "One reusable date picker: range mode for periods, one-date mode + Time row for versions; no device date picker.",
+  "UI work follows the Apple HIG and the ui-ux checklist: 48 pt targets (RemoveButton slop, disclosure button), screen-reader labels (error dots read 'has errors'), largest text size (rows stack), Reduce Motion fallbacks (segmented thumb, tree expand, wheels)."
+ ],
+ "openQuestions": [
+  "Status names (Specs open question): which subscription/invoice/payment/account statuses count as Overdue, Failed and Suspended, and which subscription status means 'on trial'? Real values come from the lookups; the dev DB query was refused.",
+  "Staff users without an active business: confirm GET /administration/user, /administration/business and /access/resource answer without one (the app must not call /administration/business/activate for staff).",
+  "Where do staff reach the role permissions screen (Canvas 7 Permissions › menu › role) to see 'Only on {resource}'? The staff shell has no Admin tab; the Live app only links back to admin/PermSubject. Options: from the Resource sheet, or keep it for staff who also open Administration.",
+  "Customers count: totalElements counts customer RECORDS, but rows are owners (combined by accountId). The end-of-list and 'Show N customers' wording should say records, or the count is approximate.",
+  "Home 'New customers' (three newest owners) needs enough records to fill three owners: fetch size 10 and combine, or accept fewer?",
+  "Plan prices in non-RWF currencies: does the plan-currencies lookup include currencies with decimals (MoneyField is whole digits)?",
+  "Is GET /access/resource paged (query params) or one tree? The tree view and 'count at the end' depend on it.",
+  "Staff section titles are 22/28 700 on the board vs the owner Home's 26/32 600 — keep the board's (new UmoType) or align?",
+  "Reset cache (Specs open question): left to the portal — confirm."
+ ]
+}

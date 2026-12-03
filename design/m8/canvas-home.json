@@ -1,0 +1,208 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8 'Umo Bars Portal · 8 Staff only', approved 29/11; staff shell added 29/11)",
+  "scope": "The STAFF SHELL (who gets it, the five tabs, tab bar, top bar on each root) and STAFF HOME: period button + period sheet, the four figures, Needs attention rows and their list sheets, Subscriptions by status, New customers, Latest payments, states (live, loading, caught up, error, partial failure, offline, refresh), and what Settings shows when opened from the staff gear. Customers, Plans, Apps and Resources screens are specified elsewhere; this file only says how Home opens them.",
+  "frame": "393 x 852 pt. Status bar 54, top bar 56 at y 54, content from y 124 (scroll padding 124 16 124 16), tab bar 84, home indicator 34. Canvas sample date: today = Sun 29/11/2026. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas8/project/Main.dc.html (the prototype; props variant live|caughtUp|error, openSheet none|period|overdue|failed|renewals|trials|suspended; renderVals arrays A (attention), F (figures), SB (statuses), NC (new customers), PY (payments), lists() (sheet rows)). Board helmet overrides staff.css: .h2 22/28 700 -0.015em, .fig .v 24/30 600, .fig .s 14/19 #52525B, .av, .atile, .cnt, .dline.",
+   "State boards (one-line dc-import wrappers of Main): HomeOverdue {openSheet: overdue}, HomeRenewals {openSheet: renewals}, HomeTrials {openSheet: trials}, HomeCaughtUp {variant: caughtUp}, HomePeriod {openSheet: period}, HomeError {variant: error}. 'failed' and 'suspended' sheets have no board but exist as props.",
+   "design/umo-canvas8/project/staff.css (last rule wins: .nav 84 pt bar + .btab at lines 281-286), Specs.dc.html sections 'Staff navigation', 'Staff home', 'Customers' (combine by accountId), 'Who sees what', 'Open questions'.",
+   "design/umo-live/project/staff/Main.dc.html: identical except the gear is a link to /home/SheetAccount.dc.html (the Canvas 2 Settings screen).",
+   "design/umo-canvas2/project/Main.dc.html Settings region (lines 305-356) + Specs 'account' rows ('Umo staff: staff open on their own tabs ... not through Settings'); SheetAccountStaff.dc.html exists in the folder but is NOT in canvas.json (orphan, superseded).",
+   "design/memory/umo-bars-portal-decisions.md: Canvas 8 paragraph, 'Staff ... get their own app shell' paragraph, tab bar round 3 (29/11), 'Navigation change' bullet 'Staff Home does the same for Customers and Payments' (chevrons). umo-bars-portal-api-only.md (counts via size=1 + totalElements, no sums).",
+   "umo-pos-bars-portal origin/main e6a6044: contexts/UserConfigProvider.tsx + provider/user.config.checker.tsx (staff = superAdministrator || supportStaff, skips business checks), components/clients/ClientsStaffView.tsx (GET /subscription/customer, lookups customer-account-statuses + currencies, filter field 'accountStatus.name' EQUALS, 'currency.code', 'createdOn' date range, sort createdOn DESC, accountStatus values compared to 'ACTIVE'), components/table/data-table-v2.tsx (query header {page, size, sort{field,direction}, filters[{field, operator, value}]}, dates 'YYYY-MM-DD' with GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL).",
+   "umo-pos-administration origin/main e2f724e: business/BusinessController GET /business (page 1-based, size, search; paginated) and BusinessService.getAll (ALL businesses only for superAdministrator; anyone else, supportStaff included, gets only their assigned businesses); GET /business/user/{userId}.",
+   "NOT ON DISK: the subscription service (subscriptions, invoices, payments, customers, lookups). Its list paths, filter field names and status values below come from Canvas 8 Specs ('field names come from the services' own API descriptions') and are UNVERIFIED. The portal never calls /subscription (list), /payment or /invoice.",
+   "App code read (feature/staff = main d629f22): lib/core/router/app_router.dart (_staffTabs, staff StatefulShellRoute with PlaceholderTabRoot branches, sessionRedirect staff case allows /settings), lib/core/session/session_controller.dart (_Route.staff), lib/features/settings/presentation/settings_screen.dart, lib/core/api/list_query.dart, count.dart, live_counts.dart, lib/core/utils/period.dart (PeriodPreset.lists), session_period.dart, business_day_provider.dart, date_picker/date_picker_sheet.dart.",
+   "Board PNG rendering is broken on this Mac; everything here comes from markup, staff.css and renderVals."
+  ]
+ },
+
+ "shell": {
+  "whoGetsIt": "GET /administration/user/configuration → superAdministrator || supportStaff ⇒ SessionStage.staff (already in session_controller._resolve, checked before any business logic, as the portal's UserConfigChecker). Staff skip needsSetup/noBusiness/activate-business entirely.",
+  "routes": "Existing: /staff/home, /staff/customers, /staff/plans, /staff/apps, /staff/resources (Routes.staff*). sessionRedirect(staff): anything outside /staff and /settings → /staff/home. Drill-downs live under their tab's branch and keep the tab bar; full-screen forms go on the root navigator (owner decision 1/12, Canvas 9).",
+  "tabBar": {
+   "widget": "UmoTabShell with _staffTabs (same bar as business: full width, 84 pt incl. home indicator, white 92% + blur, hairline top + 0 -6 18 rgba(16,24,40,.07); 5 equal tabs; 26 pt icon over 12/14 label, gap 4; inactive #64748B outline 500; active #2563EB FILLED icon + label 600; no pill, circle or underline; never hides on scroll; .botfade 130 pt under it).",
+   "tabs": [
+    {"label": "Home", "icon": "home", "title": "Home", "route": "/staff/home", "gate": "staff flag only"},
+    {"label": "Customers", "icon": "groups", "title": "Customers", "route": "/staff/customers", "gate": "staff flag only (Specs 'Who sees what')"},
+    {"label": "Plans", "icon": "workspace_premium", "title": "Plans", "route": "/staff/plans", "gate": "READ on /administration/plans-billing/plans"},
+    {"label": "Apps", "icon": "apps", "title": "Applications", "route": "/staff/apps", "gate": "READ on /administration/system-settings/applications"},
+    {"label": "Resources", "icon": "tune", "title": "Resources", "route": "/staff/resources", "gate": "MANAGE_UI_ELEMENTS on /administration/permissions"}
+   ],
+   "gating": "A tab whose gate fails is LEFT OUT (bar has fewer tabs; never dimmed), like the business Admin tab (UmoTab.visible). While route scopes load, show the tabs that need none (Home, Customers) and add the others when known; a deep link to a hidden tab's route redirects to /staff/home.",
+   "fixesInApp": [
+    "Customers icon: board uses Material 'groups'; app uses Symbols.group_rounded. Change to Symbols.groups_rounded.",
+    "_staffTabs has no visibility gates yet; add them (needs the route-scope provider used for the Admin tab, keyed to the staff user with no business)."
+   ],
+   "behaviour": "Canvas 9 'Switching tabs' (75 ms out, 150 ms in with 6 pt rise, selection haptic; Reduce Motion: instant swap; each tab keeps its own stack and scroll) and 'Tap the current tab' (scroll to top 300 ms, second tap pops to root)."
+  },
+  "topBarOnEveryRoot": "UmoTopBar via TabRootScaffold: Umo mark left (40 pt tall, decorative, excluded from semantics), centred screen title 19/24 600 -0.01em, right column 100 pt. Only Home has a right button (the gear). Page #EEF1F9 + the two rotated shapes; 132 pt top fade after 24 pt scroll."
+ },
+
+ "staffHome": {
+  "layout": "TabRootScaffold(title 'Home', trailing [gear]). Scroll column, gap 14 between the period row and the body; body sections gap 28: [period row] → figures card → Needs attention → Subscriptions → New customers → Latest payments. Pull to refresh.",
+  "topBar": {
+   "gear": "UmoCircleButton 48 pt white circle (0 3 10 rgba(16,24,40,.12)), icon 'settings' 22 pt, label 'Settings'. Pushes Routes.settings on the root navigator (over the tab bar). Already wired in the placeholder.",
+   "noOtherButtons": "No out-of-stock bell, no avatar, no greeting, no business switcher, no quick actions."
+  },
+
+  "period": {
+   "button": "Blue text button (.periodbtn): height 44, LEFT-aligned in its own row (margin -6 top/-4 bottom), text 17/22 600 #2563EB, then expand_more 20 pt #71717A. Label '{preset} · {span}' e.g. 'This month · November', 'Today · Sun 29/11', 'This week · 29/11 – 5/12'; All time shows just 'All time'; custom shows the range '1/11 – 29/11' (year added only when not the current year). Aria 'Period, {name}. Change'.",
+   "default": "This month.",
+   "sheet": "showDatePickerSheet(mode: range, presets: PeriodPreset.lists = Today 'Sun 29/11', Yesterday 'Sat 28/11', This week '29/11 – 5/12' (Sunday–Saturday), This month 'November', All time 'Any day'; title 'Period'; min 1 Jan 2024, max today, allowFuture false). Tile applies and closes; Custom range card (From/To rows, day/month/year wheels, future greyed) shows 'Show 1/11 – 29/11 · 29 days' after a change.",
+   "today": "Staff have no business, so T is the DEVICE date, not GET /core/business-day (businessDateProvider and screenPeriodProvider return null without an active business). Add a staff period provider: kept per user for the session, presets rebase at local midnight, custom stays as picked.",
+   "whatItFilters": "ONLY: Customers 'N new' (createdOn), Payments count + failed count (paymentDate), and the Failed payments sheet (sheet sub 'In this period'). Everything else is current state and ignores the period: Businesses, Subscriptions figure, every other Needs attention row, Subscriptions by status, New customers, Latest payments. Dates sent as 'YYYY-MM-DD' inclusive: field GREATER_THAN_OR_EQUAL from, LESS_THAN_OR_EQUAL to; All time sends no date filters.",
+   "boardHomePeriod": "HomePeriod = the sheet open on This month (tile checked, custom card plain)."
+  },
+
+  "figures": {
+   "card": "White card (20 pt, ring + layered shadow), padding 12, 2x2 grid, gaps 6 v / 4 h. NO visible title; semantics label 'Umo this month' / 'Umo today' / 'Umo so far' (All time) / 'Umo {custom range}'.",
+   "tile": "FigureTile: label row = 18 pt icon in its colour + label 15/20 #71717A (+ chevron_right 20 #71717A pushed to the right when it opens something); value 24/30 600 tabular, never abbreviated; sub 14/19 #52525B. Pressed #F4F4F5, 12 pt corners. Tile aria '{label}, {value}, {sub}'.",
+   "items": [
+    {
+     "label": "Customers", "icon": "groups", "color": "#2563EB",
+     "value": "GET /subscription/customer, query header {page 1, size 1, sort createdOn DESC, filters []} → pagination.totalElements (all customers, any period).",
+     "sub": "'{n} new': same call + createdOn ≥ from and ≤ to → totalElements. All time: sub reads 'All time' (no second call).",
+     "opens": "Chevron. Switches to the Customers tab (go /staff/customers; tab bar shows Customers). Carries no filter.",
+     "note": "Counts customer RECORDS. The Customers tab combines records by accountId, so its row count can be lower. See openQuestions."
+    },
+    {
+     "label": "Businesses", "icon": "storefront", "color": "#7C3AED",
+     "value": "GET /administration/business?page=1&size=1 → totalElements. Query params, not the JSON header.",
+     "sub": "'On Umo' (fixed text, no call).",
+     "opens": "Nothing: static, no chevron, not a button.",
+     "note": "BusinessService.getAll returns every business only for superAdministrator; supportStaff get only businesses assigned to them, so their figure is that smaller number. See openQuestions."
+    },
+    {
+     "label": "Subscriptions", "icon": "autorenew", "color": "#15803D",
+     "value": "Subscriptions list (path unverified, see contract) with status = the lookup's Active value, size 1 → totalElements.",
+     "sub": "'Active · {t} on trial': same list with status = Trial value → totalElements.",
+     "opens": "Nothing: static, no chevron."
+    },
+    {
+     "label": "Payments", "icon": "payments", "color": "#B45309",
+     "value": "Payments list with paymentDate in the period, size 1 → totalElements (all statuses).",
+     "sub": "'{f} failed' (same + status Failed) or 'None failed' when f = 0.",
+     "opens": "Only when f > 0: chevron, tap opens the Failed payments sheet. When f = 0: static, no chevron (HomeCaughtUp)."
+    }
+   ],
+   "noMoney": "No amounts on figures: none of these endpoints returns a metadata total."
+  },
+
+  "needsAttention": {
+   "header": "h2 'Needs attention' 22/28 700 -0.015em, 4 pt inset, 12 pt above the card.",
+   "card": "White card, rows separated by 1 pt #E4E4E7 (none above the first).",
+   "row": "Button, min height 60, padding 10 10 10 16, gap 12: 36 pt tile (11 pt corners, icon 21 pt) in the row's tint | label 17/22 flex | count pill (min 28 x 28, 14 pt radius, padding 0 9, 15 pt 700 tabular, same tint as the tile) | chevron_right 20 #A1A1AA. Aria '{label}, {count}'. Tap opens the row's list sheet.",
+   "showRule": "Each count is a size=1 call. Show only rows with count > 0, in this order. All five zero → the All caught up card instead of the list. A row whose count failed is hidden (never shown as 0); if every count failed, the section shows InlineRetry.",
+   "rows": [
+    {"id": "overdue", "label": "Overdue invoices", "icon": "receipt_long", "bg": "#FEF2F2", "fg": "#B91C1C", "count": "Invoices list, status = Overdue value, NO date filter, size 1 → totalElements."},
+    {"id": "failed", "label": "Failed payments", "icon": "credit_card_off", "bg": "#FEF2F2", "fg": "#B91C1C", "count": "Payments list, status = Failed value, paymentDate in the period → totalElements (same number as the Payments sub)."},
+    {"id": "suspended", "label": "Suspended customers", "icon": "pause_circle", "bg": "#FFFBEB", "fg": "#92400E", "count": "GET /subscription/customer, filter accountStatus.name EQUALS the suspended value from /subscription/lookup/customer-account-statuses → totalElements. No date filter."},
+    {"id": "renewals", "label": "Renewals by {T+6 'Sat 5/12'}", "rowLabel": "The row reads 'Renewals by Sat 5/12' (the sheet title text).", "icon": "event_repeat", "bg": "#EFF6FF", "fg": "#1D4ED8", "count": "Subscriptions list, status = Active value, nextBillingDate ≥ T and ≤ T+6 → totalElements. Fixed week from today; ignores the period."},
+    {"id": "trials", "label": "Trials ending by {T+6}", "icon": "hourglass_bottom", "bg": "#EFF6FF", "fg": "#1D4ED8", "count": "Subscriptions list, status = Trial value, endDate ≥ T and ≤ T+6 → totalElements."}
+   ],
+   "caughtUp": "Card padding 18 16, gap 12: 36 pt tile #ECFDF3/#166534 'task_alt' | title 'All caught up' 17/22 600 + body 14/19 #52525B 'No overdue invoices, failed payments, suspended customers or renewals this week.' (copy as drawn; it doesn't mention trials). Not tappable."
+  },
+
+  "listSheet": {
+   "used_by": "The five attention rows and the Payments figure (failed). Boards: HomeOverdue, HomeRenewals, HomeTrials (+ props failed, suspended).",
+   "frame": "Grey sheet (#EEF1F9 body, 28 pt top corners, grabber), hugs content + 34 pt, max 64 pt from the top then scrolls. Head: title 20/25 600 + sub 14/19 #52525B tabular '{sub} · {count}' | close (48 pt target, 32 pt #F4F4F5 disc). Body gap 12: white rows card, then 'Open Customers' secondary button (48 pt, white, #1D4ED8 text, groups icon, inset 1 pt #E4E4E7 ring) → closes the sheet and switches to the Customers tab.",
+   "row": "Not tappable (div). Padding 12 10 12 16, top-aligned. Line 1 (.dline, baseline, gap 12): title 17/22 500, wraps, never truncated | amount 17/22 600 tabular, in the record's OWN currency, full ('RWF 15,000', 'USD 100'). Line 2: meta 15/20 #52525B tabular, wraps. Optional line 3: note 14/19 500 in noteColor.",
+   "loading": "First page size 20, ListQuery header, infinite scroll inside the sheet, 'Loading more' spinner and the count at the end (staff list rule). Skeleton rows on first load; error → InlineRetry in the card.",
+   "titleRule": "Title = the customer's primary contact name (contacts[isPrimary].name), else the first contact's name, else the customer code (overdue sample 'CUS-0087').",
+   "sheets": [
+    {"id": "overdue", "title": "Overdue invoices", "sub": "Unpaid after their due date", "query": "invoices, status Overdue, sort dueDate ASC", "amount": "invoice total", "meta": "'{invoiceNumber} · {customerCode} · due {Fri 20/11}' (customer code omitted when it is the title)", "note": "'{amountDue} due' #B91C1C"},
+    {"id": "failed", "title": "Failed payments", "sub": "In this period", "query": "payments, status Failed, paymentDate in the period, sort paymentDate DESC", "amount": "payment amount", "meta": "'{paymentNumber} · {Sat 28/11} · {method}'", "note": "failedReason #B91C1C (hidden when empty)"},
+    {"id": "suspended", "title": "Suspended customers", "sub": "Accounts on hold", "query": "/subscription/customer, accountStatus.name EQUALS suspended value, sort createdOn DESC", "amount": "accountBalance in the record's currency", "meta": "'{customerCode} · {n} business(es) · limit {creditLimit}' (business count from GET /administration/business/user/{accountId}, one call per row, cached for the sheet)", "note": "notes #92400E (hidden when empty)"},
+    {"id": "renewals", "title": "Renewals by {Sat 5/12}", "sub": "'{T} – {T+6}' e.g. 'Sun 29/11 – Sat 5/12'", "query": "subscriptions, status Active, nextBillingDate in [T, T+6], sort nextBillingDate ASC", "amount": "subscription amount", "meta": "'{planName} · {Mon 30/11} · auto-renew on|off'", "note": "when autoRenew false: 'Will not renew on its own' #92400E"},
+    {"id": "trials", "title": "Trials ending by {Sat 5/12}", "sub": "'{T} – {T+6}'", "query": "subscriptions, status Trial, endDate in [T, T+6], sort endDate ASC", "amount": "subscription amount", "meta": "'{planName} · ends {Tue 1/12} · {Mobile money saved | no payment method}' (from the customer's paymentMethods)", "note": "no payment method: 'Add a payment method to keep it' #92400E"}
+   ],
+   "dates": "Short dates 'Fri 20/11'; add the year only when not the current year."
+  },
+
+  "subscriptionsByStatus": {
+   "header": "h2 'Subscriptions'.",
+   "rows": "One row per status from GET /subscription/lookup/subscription-statuses, in lookup order (sample: Active 41, Trial 6, Past due 3, Cancelled 2, Expired 4). Each count: subscriptions list, status = that value, size 1 → totalElements. Not period-filtered. A status whose count failed is hidden; all failed → InlineRetry.",
+   "row": "Button, min height 54: status chip (22 pt, 11 radius, 12/22 600) | spacer | count 17/22 600 tabular | chevron. Aria '{status} subscriptions, {n}'.",
+   "chipTones": "Match the lookup name case-insensitively: Active #ECFDF3/#166534; Trial #EFF6FF/#1D4ED8; Past due #FEF2F2/#B91C1C; Cancelled, Expired and any unknown name #F4F4F5/#3F3F46. Show the lookup's own name.",
+   "opens": "The list sheet (same frame/row as above) for that status: title '{Status} subscriptions', sub '{count}', rows as the renewals row (plan · next billing or end date · auto-renew). The prototype sends Trial → trials, Past due → overdue, others → renewals; that is a placeholder (Cancelled/Expired have no matching sheet). See openQuestions."
+  },
+
+  "newCustomers": {
+   "header": "Row: h2 'New customers' flex + 'See all' text link (15/20 600 #2563EB, 44 pt, no right padding) → switches to the Customers tab.",
+   "data": "GET /subscription/customer, sort createdOn DESC, size 20 (not period-filtered). Combine records by accountId (as Customers) and keep the first 3 owners. Businesses per owner: GET /administration/business/user/{accountId} (count only shown).",
+   "row": "Link row (.orow, padding 12 10 12 16, gap 12): 40 pt avatar #EFF6FF/#1D4ED8 initials 15/600 | line 1: name 17/22 500 wraps + date 14/19 #52525B tabular right ('Thu 26/11' = earliest createdOn among the owner's records = customer since) | line 2: '{CUS-0124 · CUS-0131} · {n} businesses' 15/20 #52525B wraps ('1 business' singular) | chevron. Aria '{name}, {meta}, since {date}'.",
+   "opens": "That owner's customer details (Canvas 8 CustDetail) inside the Customers branch: go the Customers tab and push details (tab bar shows Customers, back returns to the Customers list), as business Home's Open tabs opens Orders inside Inventory.",
+   "empty": "No customers at all: hide the section."
+  },
+
+  "latestPayments": {
+   "header": "h2 'Latest payments' (no See all: there is no payments screen).",
+   "data": "Payments list, sort paymentDate DESC, size 4, not period-filtered.",
+   "row": "Not tappable. Padding 12 10 12 16, top-aligned, gap 3: line 1: name 17/22 500 wraps | amount 17/22 600 tabular in the payment's currency. Line 2 (14/19 #52525B): '{PAY-0451} · {Tue 24/11} · {method}' | status chip: Completed #ECFDF3/#166534, Failed #FEF2F2/#B91C1C, Pending #FFFBEB/#92400E, other #F4F4F5/#3F3F46 (lookup's own name).",
+   "empty": "No payments: hide the section."
+  },
+
+  "states": {
+   "live": "Main default.",
+   "loading": "First load (not drawn on Canvas 8; same as business Home): skeletons in the real shapes (2x2 figure tiles, 3 attention rows, 5 status rows, 3 customer rows, 4 payment rows). Period button shows at once.",
+   "caughtUp": "HomeCaughtUp: attention card replaced by All caught up; Payments figure sub 'None failed', no chevron, not a button.",
+   "error": "HomeError: when the figures can't load (any of the figure counts failed on first load) the body below the period button is ONE card (padding 28 24, centred, gap 10): cloud_off 40 #B91C1C, 'Couldn’t load the figures' 20/25 600, 'The server didn’t answer. Nothing was changed.' 15/20 #52525B, 'Try again' primary 48 pt (padding 0 20) → reloads everything. Period button stays.",
+   "partial": "Figures loaded but a later section failed: that section keeps its header and shows InlineRetry inside its card; other sections render.",
+   "refresh": "Pull to refresh, a new period, coming back to the app: data stays on screen dimmed to 70% until the new answers land; amounts never count up (Canvas 9 'Figures change'). A failed refresh keeps the old data and shows an inline notice with Try again (never wipe).",
+   "offline": "Online only: no cached figures. No connection → the shared offline StateCard with Try again (not drawn on Canvas 8)."
+  },
+
+  "accessibility": "Figure tiles, attention rows, status rows and customer rows are single semantics nodes with the arias above; icons, tiles and chevrons excluded. 48 pt minimum targets (rows ≥ 54/60). Largest text: names, meta and amounts wrap (never truncated); figure grid stays 2 columns, values may wrap below the label. Reduce Motion: sheet fade instead of slide, no rise on tab switch.",
+  "motion": "Canvas 9: Push (customer details), Open/Drag a sheet (list and period sheets, 350 ms), First load, Pull to refresh, Figures change, Switching tabs (Customers figure, See all, Open Customers), Press (100 ms)."
+ },
+
+ "settingsForStaff": {
+  "opening": "Home gear → Routes.settings on the root navigator (sessionRedirect allows /settings for staff). Back chevron 'Back to Home'; if Settings is the only page, _back goes to Routes.home and the staff redirect turns that into /staff/home (works; cleaner to go Routes.staffHome when stage is staff).",
+  "shows": [
+   "Profile header: initials avatar, name, '{Super administrator | Support staff} · {phone}' (settingsRoleWords already maps both; phone omitted when none, staff often sign in with a username).",
+   "Settings group: Language (sheet), App version.",
+   "Security group: Change password, Change passcode, Lock now.",
+   "Sign out (alert, tokens removed, no server call)."
+  ],
+  "notShown": "No 'Umo staff' rows (moved into the staff tabs, Canvas 2 Specs), no Administration row, no Plans/Applications/Resources/Customers links.",
+  "businessGroup": "The current SettingsScreen shows a Business group when config.activeBusiness is set. A staff account normally has none. If one does, nothing in the staff shell uses it and a switch reloads nothing staff-facing. Recommend hiding the group in SessionStage.staff (open question)."
+ },
+
+ "contract": {
+  "verified": [
+   "GET /administration/user/configuration → {superAdministrator, supportStaff, ...}.",
+   "GET /subscription/customer with the JSON `query` header (ListQuery): sort createdOn DESC; filters accountStatus.name EQUALS, currency.code EQUALS, createdOn GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL 'YYYY-MM-DD'; response {data, pagination{pageNumber, totalElements}}.",
+   "GET /subscription/lookup/customer-account-statuses → [{id, name}] (portal filters by name; compares 'ACTIVE').",
+   "GET /administration/business?page&size&search → paginated; superAdministrator sees all, others only assigned.",
+   "GET /administration/business/user/{userId} → [Business] (name, address, currency)."
+  ],
+  "unverified": [
+   "Subscription, invoice and payment LIST paths. Specs write GET /subscription, /invoice, /payment. The gateway already uses /subscription as the subscription service's prefix (/subscription/plan, /subscription/customer, /subscription/lookup/*), so the real paths are probably /subscription/subscription, /subscription/invoice and /subscription/payment. Confirm in the M8 temporary API tests before building.",
+   "That these lists take the JSON query header (Specs: 'Every list sends ... as the JSON query header').",
+   "Filter field names: status (guess 'status.name' as accountStatus.name), nextBillingDate, endDate, paymentDate, dueDate, createdOn; response fields: subscription {customerId, plan name, status, amount, currency, autoRenew, nextBillingDate, endDate}, invoice {invoiceNumber, customerId, dueDate, total, amountDue, status, currency}, payment {paymentNumber, customerId, amount, currency, method, status, failedReason, paymentDate}. If rows carry only customerId, the name/code needs GET /subscription/customer filtered by id (one batched IN query per page).",
+   "Lookups /subscription/lookup/subscription-statuses (Specs), invoice and payment status lookups (not named anywhere).",
+   "Status VALUES: every name on the canvas is a sample. Which values mean Active, Trial, Overdue, Failed, Completed, Pending, Suspended must come from the lookups (Canvas 8 Specs open question). Match them case-insensitively and keep the mapping in one place."
+  ],
+  "countCalls": "Home makes 12 + one per status count calls on load (customers ×2, businesses, subscriptions ×2, payments ×2, overdue, suspended, renewals, trials, statuses lookup + N, new customers + N business calls, latest payments). Run them in parallel; cancel on refresh/period change; drop stale answers (same pattern as LiveCounts, keyed to the user, not a business)."
+ },
+
+ "reuse": [
+  "TabRootScaffold + UmoTopBar + UmoCircleButton (gear) – as is.",
+  "FigureGrid/FigureTile – needs the staff sizes (value 24/30 600, sub 14/19) and an optional chevron; check against business Home's tile (value 20/500 there).",
+  "showDatePickerSheet(range, PeriodPreset.lists) + PeriodButton – needs a device-date T and a per-user staff period provider (screenPeriodProvider is per business).",
+  "CountRequest/ListQuery.countOnly() – CountRequest takes ListParams (query params); add a header-query variant for the subscription service.",
+  "UmoSheet (grey variant), StatusChip, InitialsAvatar, CountPill (attention count pill uses the row's tint), InlineRetry, StateCard, ListSkeleton, UmoButton secondary.",
+  "Customer grouping by accountId must be shared with the Customers tab (one helper), so Home's new customers and the Customers list agree."
+ ],
+
+ "openQuestions": [
+  "Customers figure counts customer records; the Customers tab shows owners (records combined by accountId). Keep the record count (API-only) or label it differently?",
+  "Businesses for supportStaff: the API returns only their assigned businesses, so the figure is not 'on Umo' for them. Hide the Businesses figure for supportStaff, or keep it?",
+  "Subscriptions by status rows: the prototype maps Trial→trials, Past due→overdue, others→renewals. This spec uses one list sheet per status instead. Confirm.",
+  "Specs say the period also sets invoiceDate, but the overdue sample includes an invoice due 19/10 under 'This month'. This spec leaves overdue invoices unfiltered. Confirm.",
+  "Real status values for active/trial/past due/overdue/failed/suspended (Canvas 8 Specs open question, still open).",
+  "Business group in Settings for a staff account that has an active business: hide (recommended) or keep?"
+ ]
+}

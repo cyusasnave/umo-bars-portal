@@ -156,6 +156,74 @@ class YearWheel extends StatelessWidget {
   }
 }
 
+/// Hour and minute wheels (Canvas 8 version dates, "Time"): two equal
+/// columns in the date wheels' frame, hours 00–23 right-aligned 10 pt from
+/// the middle, minutes left-aligned 10 pt from it, both looping. Minutes
+/// move in [minuteStep]s; a stored minute off the step (08:07) stays on the
+/// wheel until the minute column moves. [onChanged] gets the new hour and
+/// minute once a column settles.
+class TimeWheels extends StatelessWidget {
+  const TimeWheels({
+    super.key,
+    required this.hour,
+    required this.minute,
+    required this.onChanged,
+    required this.semanticLabel,
+    this.minuteStep = 5,
+  });
+
+  final int hour;
+  final int minute;
+  final void Function(int hour, int minute) onChanged;
+
+  /// The group's name ("Time").
+  final String semanticLabel;
+  final int minuteStep;
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final minutes = [
+      for (var m = 0; m < 60; m += minuteStep) m,
+      if (minute % minuteStep != 0) minute,
+    ]..sort();
+    return _WheelFrame(
+      semanticLabel: semanticLabel,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: _WheelColumn(
+              count: 24,
+              looping: true,
+              selected: hour,
+              textOf: _two,
+              onSelected: (h) => onChanged(h, minute),
+              semanticLabel: l10n.staffDateTimeHour,
+              alignment: Alignment.centerRight,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: _WheelColumn(
+              count: minutes.length,
+              looping: true,
+              selected: minutes.indexOf(minute),
+              textOf: (i) => _two(minutes[i]),
+              onSelected: (i) => onChanged(hour, minutes[i]),
+              semanticLabel: l10n.staffDateTimeMinute,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// 1 pt hairline on top, then 180 pt (five 36 pt rows) with the #F4F4F5
 /// selection band behind the centre row, 12 pt in from each side.
 class _WheelFrame extends StatelessWidget {

@@ -1,0 +1,431 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8 'Umo Bars Portal · 8 Staff only', approved 29/11; staff shell decision 29/11; drill-downs keep the tab bar, owner 1/12 in design/m3/DESIGN.md)",
+  "scope": "The Plans tab of the staff shell: the Plans list (search, infinite scroll, count, no-results, error), Plan details (pushed), the ⋯ Plan actions sheet (Edit plan, Delete plan), the passcode delete, and the New plan / Update plan full-screen form with its Details / Features / Tiers / Add-ons segments, error dots and the three repeatable card editors. The shell itself (tab bar, staff routing, gates plumbing) is specified elsewhere; only its Plans tab is used here.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, top bar / push bar 56 pt (top 54), tab bar 84 pt, home indicator 34 pt.",
+  "extractedOn": "2026-12-02",
+  "sources": [
+   "design/umo-canvas8/project/Plans.dc.html (markup 19-154: list 22-68, details 70-118, actions sheet 122-131, passcode sheet 133-149, toast 151-153; props 156; logic 157-229: constructor 158-164, plans() sample data 168-177, renderVals 178-214, pressPc 215-228)",
+   "design/umo-canvas8/project/PlanForm.dc.html (helmet styles 15-19; markup 22-124: Details 32-51, Features 53-75, Tiers 77-95, Add-ons 97-118, sticky bar 120; props 126; logic 127-211: constructor 128-145, fmt 148, checks 149-157, renderVals 158-210, save 201-207)",
+   "design/umo-canvas8/project/{PlanDetails,PlanActions,PlanDelete,PlanError,PlanNoResults}.dc.html (one dc-import of Plans each) and {PlanEdit,PlanErrors,PlanFeatures,PlanTiers,PlanAddOns}.dc.html (one dc-import of PlanForm each)",
+   "design/umo-canvas8/project/staff.css (classes quoted in sharedTokens), Specs.dc.html sections 'Staff navigation', 'Plans', 'New and update plan', 'Who sees what', 'Portal behaviours not copied', 'Open questions'",
+   "design/umo-live/project/staff/{Plans,PlanForm,PlanEdit}.dc.html (diffed against the module boards)",
+   "design/umo-canvas9/project/Spec.dc.html rows 'Push to a detail', 'Full-screen form', 'Open a sheet', 'Inline errors', 'Saving', 'Toast', 'Row leaves a list', 'Passcode confirm', 'Search results', 'The tab bar'",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 8 paragraph, 'Staff … own app shell', tab bar round 3, navigation bullets), umo-bars-portal-api-only.md, design/BUILD_PLAN.md M8, design/m3/DESIGN.md item 4",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/administration/plans-billing/plans/{page.tsx, details/[id]/page.tsx, new/page.tsx, edit/[id]/page.tsx}, components/forms/subscription/AddOrUpdatePlanForm.tsx, components/table/data-table-v2.tsx (query object 211-260), api/elements/crud.ts fetcherV2 63-72 (JSON 'query' header), components/authentication/check-password/index.tsx (POST /auth/passcode/verify/{userId})",
+   "App code read for reuse: lib/core/api/list_query.dart, lib/core/widgets/** (scaffolds, form/*, fields/*, controls/*, chips.dart, passcode/*, state_views.dart, paged_list.dart, toast.dart, umo_alert.dart), lib/features/inventory/products/presentation/product_actions.dart (⋯ sheet + passcode delete pattern), lib/features/auth/data/auth_models.dart Plan/PlanFeature/PricingTier, lib/core/router/app_router.dart (Routes.staffPlans placeholder, _staffTabs, _fullScreen)",
+   "NOT ON DISK: the subscription service (umo-pos-service and umo-pos-administration have no plan code). The contract below is derived from the portal's calls and TypeScript types; server-side limits, refusal messages and lookup values are unknown."
+  ],
+  "boards": {
+   "Plans.dc.html": {"title": "Plans · list and details", "props": {"screen": "list | details", "variant": "live | noResults | error", "openSheet": "none | actions | delete"}, "note": "Interactive prototype. Sample plans (Starter, Growth, Growth yearly, Hotel and restaurant chains, Kigali bars pilot 2025) and the Growth details (5 features, 3 tiers, 2 add-ons) are demo data; prototype passcode 2580."},
+   "PlanDetails.dc.html": {"title": "Plan details", "props": {"screen": "details"}, "draws": "Growth details: title + Active / Public chips, price card RWF 30,000 'Monthly · Setup fee RWF 20,000', 9 key-value rows, Description, Terms, Features · 5, Pricing tiers · 3, Add-ons · 2."},
+   "PlanActions.dc.html": {"title": "Plan actions", "props": {"screen": "details", "openSheet": "actions"}, "draws": "Grey sheet titled 'Growth': card with 'Edit plan' row, red 'Delete plan' link under it."},
+   "PlanDelete.dc.html": {"title": "Delete plan", "props": {"screen": "details", "openSheet": "delete"}, "draws": "Passcode sheet 'Delete Growth?' with 2 of 4 dots filled (constructor seeds pc '25')."},
+   "PlanError.dc.html": {"title": "Plans · error", "props": {"variant": "error"}, "draws": "Search field + error card 'Couldn’t load plans' / 'Something went wrong while loading the plans.' / Try again."},
+   "PlanNoResults.dc.html": {"title": "No plans found", "props": {"variant": "noResults"}, "draws": "Search 'Platinum' + card 'No results for “Platinum”' + Clear search."},
+   "PlanForm.dc.html": {"title": "New plan", "props": {"screen": "new | edit", "variant": "live | errors", "part": "details | features | tiers | addons"}, "note": "Interactive prototype; the new-form seed (Lounge, Standard, 45,000, one Employees feature) is demo data."},
+   "PlanEdit.dc.html": {"title": "Update plan", "props": {"screen": "edit"}, "draws": "Update plan, Details part filled from Growth; segments 'Details · Features 5 · Tiers 3 · Add-ons 2'."},
+   "PlanErrors.dc.html": {"title": "Plan form · errors", "props": {"variant": "errors"}, "draws": "New plan after a failed Save: Details and Features carry red dots; Plan name, Plan type, Base price, Description errors; Billing cycle (seeded Monthly), Currency RWF, Trial 14, Ordering 0 show no error."},
+   "PlanFeatures.dc.html": {"title": "Plan form · features", "props": {"screen": "edit", "part": "features"}, "draws": "Five feature cards (Businesses/Limit/1, Employees/Limit/10 highlighted, Stock adjustments and damages/Included/Yes highlighted, Financial reports/Included/Yes, Support/Text/'WhatsApp, 08:00 – 22:00'), Add feature."},
+   "PlanTiers.dc.html": {"title": "Plan form · pricing tiers", "props": {"screen": "edit", "part": "tiers"}, "draws": "Three tier cards (1–5 RWF 30,000, 6–20 RWF 27,000, 21–no limit RWF 24,000) with descriptions, Add tier."},
+   "PlanAddOns.dc.html": {"title": "Plan form · add-ons", "props": {"screen": "edit", "part": "addons"}, "draws": "Two add-on cards (Extra POS device RWF 5,000 recurring active; On-site setup RWF 50,000 one-time active), Add add-on."}
+  },
+  "render": "Board PNG rendering is broken on this Mac; everything here was read from markup, CSS and renderVals."
+ },
+ "liveVsCanvas": {
+  "summary": "umo-live/project/staff/Plans.dc.html differs from the module board only in the Umo mark blob id (line 57) and 'Forgot passcode?' (line 147), which in the Live app is a link to /auth/Unlock.dc.html instead of a toast. PlanForm and PlanEdit are byte-identical. The state boards exist only on the module canvas.",
+  "entryPoints": [
+   "Staff tab bar 'Plans' (workspace_premium; filled when current) on every staff tab root (Main, Customers, Applications, Resources boards).",
+   "Plans top-right '+' (aria 'New plan') → PlanForm (new).",
+   "List row → details (in-board overlay).",
+   "Details ⋯ → Actions sheet → 'Edit plan' → PlanEdit (update form).",
+   "PlanForm back chevron → Plans (aria 'Back to Plans').",
+   "Passcode sheet 'Forgot passcode?' → Unlock (Live)."
+  ]
+ },
+ "portalVsCanvas": [
+  {"topic": "List layout", "portal": "Table: Name, Type badge, Billing Cycle badge, Price (Intl currency format, e.g. $1,200.00), Trial Period badge ('14 days' amber / 'No trial'), Status badge, eye/pencil/trash icons; 10 per page; column sorting.", "canvas": "One card of two-line rows: name + price, 'type · cycle', status chip + trial chip ('14-day trial' blue / 'No trial' grey), chevron; infinite scroll and count at the end.", "proposal": "canvas"},
+  {"topic": "Row actions", "portal": "View / Edit / Delete icons on each row (permission read/update/delete).", "canvas": "Tap opens details; Edit and Delete live in the details ⋯ sheet (Specs 'Actions').", "proposal": "canvas"},
+  {"topic": "Reset cache", "portal": "'reset cache' button (Next.js server action clearPricingCache, no API).", "canvas": "Left out (owner 29/11).", "proposal": "canvas"},
+  {"topic": "Delete confirmation", "portal": "Shared passcode modal (POST /auth/passcode/verify/{userId}) then DELETE; toast 'Plan deleted successfully' / server message.", "canvas": "Passcode sheet 'Delete {name}?' 'This can’t be undone. Enter your passcode.'; toast 'Plan deleted successfully.'", "proposal": "canvas"},
+  {"topic": "Details money", "portal": "Formats base price, setup fee, tier and add-on prices with the ACTIVE BUSINESS's money formatter (wrong currency for USD plans).", "canvas": "Everything in the plan's own currency (Specs 'Portal behaviours not copied').", "proposal": "canvas"},
+  {"topic": "Details rows", "portal": "Name, Plan code, Plan type, Billing cycle, Base price, Setup fee, Currency, Trial (only >0), Max users (>0), Max storage (>0), Status badge, Ordering (>0), Public plan Yes/No, Description, Terms; feature/tier/add-on tables shown only when non-empty.", "canvas": "Name as title, status + Public chips, price card with cycle + setup fee, 9 key-value rows (trial always, 'No trial' when 0), Description and Terms cards, Features/Tiers/Add-ons always drawn with counts.", "proposal": "canvas, with portal hiding: zero/blank rows hidden (Max storage too, which the board's filter misses), empty sections hidden"},
+  {"topic": "Form layout", "portal": "Basic information block (selects) above three tabs Features (n) / Pricing tiers (n) / Add-ons (n) with table editors; Cancel + Create/Update buttons.", "canvas": "Four segments Details / Features n / Tiers n / Add-ons n; chips instead of selects; card editors; red error dots; Save jumps to the first part with an error.", "proposal": "canvas"},
+  {"topic": "Edit lookups", "portal": "Matches planType / billingCycle / status names and currency code-or-name against the lookups to find ids.", "canvas": "Specs: 'edit keeps the lookup ids instead of matching names'.", "proposal": "Use *Id fields when the response carries them, else match like the portal (see dataContract.planDetails.idNote, openQuestions 1)"},
+  {"topic": "Required currency", "portal": "currencyId required ('currency is required').", "canvas": "No error drawn; currency always chosen (seed RWF).", "proposal": "Preselect RWF on a new plan (conflictsResolved 'Default currency')"},
+  {"topic": "Base price error", "portal": "Empty number → zod 'Required' (min-0 message never shows).", "canvas": "'Base price is required.'", "proposal": "canvas"},
+  {"topic": "Feature order on add", "portal": "ordering = features.length + 1.", "canvas": "order = features.length (collides with the last existing order).", "proposal": "portal"},
+  {"topic": "New tier min", "portal": "Empty min, max and price.", "canvas": "min = (last max or last min) + 1, else 1.", "proposal": "canvas"},
+  {"topic": "After save", "portal": "Toast 'plan created successfully!' / 'plan updated successfully!' and push to the Plans list.", "canvas": "Toast 'Plan created successfully.' / 'Plan updated successfully.' (the prototype stays on the form).", "proposal": "Close the form back to where it opened (gaps G2)"},
+  {"topic": "Search", "portal": "CONTAINS filters on name and planType, sent immediately on every keystroke.", "canvas": "Search plans (name and type), debounced 300 ms (Specs 'Lists', 'Portal behaviours not copied').", "proposal": "canvas"},
+  {"topic": "Status colours", "portal": "Inactive/disabled red, Active green, Draft grey, other blue; details status always blue.", "canvas": "Active green, Inactive amber everywhere, Draft grey ('one colour for Inactive everywhere').", "proposal": "canvas"}
+ ],
+ "dataContract": {
+  "envelope": "Lists: {data: [...], pagination: {pageNumber (1-based), totalElements, …}, metadata}. Single: {data: {...}}. Lookups: the portal reads `res.data || res` (array either wrapped or bare); decode both.",
+  "listPlans": {
+   "call": "GET /subscription/plan with header query = JSON {page, size: 20, sort: {field: 'id', direction: 'ASC'}, filters: [{field: 'name', operator: 'CONTAINS', value: q}, {field: 'planType', operator: 'CONTAINS', value: q}] (filters only when q is non-blank)}. ListQuery(sortField: 'id', descending: false, filters: …).toHeaders().",
+   "fieldsUsed": "id, name, planType (name string), billingCycle (name string), basePrice, currency (code; Map {code,name} tolerated like auth_models _currencyCode), trialPeriodDays, status (name string).",
+   "count": "pagination.totalElements → '{n} plans' at the end.",
+   "note": "The portal's default sort is id ASC (data-table-v2 defaultSortField). Whether the two CONTAINS filters are OR-ed or AND-ed is not visible without the service (openQuestions 2)."
+  },
+  "planDetails": {
+   "call": "GET /subscription/plan/{id}",
+   "fields": "id, planCode, name, description, planType, billingCycle, basePrice, setupFee, currency, trialPeriodDays, maxUsers, maxStorageGb, status, isPublic, ordering, termsAndConditions, features[{id, planId, name, typeId, typeName, value, ordering, isHighlighted}], pricingTiers[{id, planId, minQuantity, maxQuantity|null, unitPrice, description}], addOns[{id, planId, name, description, price, isRecurring, isActive}]. (A plan-level isHighlighted exists on the public list, used by the landing page; not shown.)",
+   "idNote": "The portal's PlanData type has no planTypeId / billingCycleId / currencyId / statusId. Decode them if present and prefer them; otherwise match the lookups the portal's way: planType ↔ lookup.name, billingCycle ↔ name, status ↔ name, currency ↔ code or name."
+  },
+  "lookups": {
+   "planTypes": "GET /subscription/lookup/plan-types → [{id, name}] (canvas samples Basic, Standard, Premium)",
+   "billingCycles": "GET /subscription/lookup/billing-cycles → [{id, name}] (samples Monthly, Quarterly, Yearly)",
+   "currencies": "GET /subscription/lookup/currencies → [{id, code, name, symbol}] (samples RWF, USD). Chips show code; the details Currency row shows 'code · name'. NOTE: this is not /core/lookup/currency used by onboarding.",
+   "planStatuses": "GET /subscription/lookup/plan-statuses → [{id, name}] (samples Active, Inactive, Draft)",
+   "featureTypes": "GET /subscription/lookup/plan-feature-types → [{id, name}] (samples Limit, Included, Text)",
+   "rule": "Values on the canvas are samples; chips render whatever each lookup returns, in server order. Real values were not retrievable (dev DB query refused 29/11; service not on disk)."
+  },
+  "create": {
+   "call": "POST /subscription/plan/with-details",
+   "body": "{name, description, planTypeId, billingCycleId, currencyId, basePrice, setupFee (empty → 0), trialPeriodDays (empty → 0), ordering (empty → 0), maxUsers (omit when empty), maxStorageGb (omit when empty), statusId (omit when none), isPublic, termsAndConditions (empty → ''), features: [{name, typeId, value, ordering (empty → 0), isHighlighted}], pricingTiers: [{minQuantity, maxQuantity (empty → null), unitPrice, description (empty → '')}], addOns: [{name, description (empty → ''), price, isRecurring, isActive}]}. Portal comment: PlanCompositeRequest requires setupFee, trialPeriodDays and ordering. Text fields are sent trimmed (the portal sends raw; trimming only removes edge spaces). Amounts are whole numbers (see openQuestions 4).",
+   "response": "Not read by the portal beyond success; refetch the list."
+  },
+  "update": {
+   "call": "PUT /subscription/plan/{id}/with-details",
+   "body": "Same body as create. Child rows are sent WITHOUT ids, as the portal does (the composite update replaces features, tiers and add-ons)."
+  },
+  "delete": {
+   "call": "DELETE /subscription/plan/{id} after POST /auth/passcode/verify/{userId} {passcode}",
+   "errors": "Server message shown under the passcode dots; 404 → the plan is gone (see gaps G5)."
+  },
+  "notUsed": "GET /subscription/plan/{id}/balance (onboarding only); the Reset cache server action; the plan-level isHighlighted flag."
+ },
+ "sharedTokens": {
+  "page": ".screen #EEF1F9 with .shape1 (left −120, top −60, 420 pt, 32°, #F4F6FC, r48) and .shape2 (right −170, top 220, 360 pt, 28°, #E8ECF7, r48); text #09090B Inter.",
+  "topBar": ".topbar top 54, h56, padding 0 16, grid 100 | 1fr | 100: Umo mark 40 pt high (alt 'Umo', decorative); title 19/24 600 −0.01em centred; right .wbtn 48 pt white circle, shadow 0 3px 10px rgba(16,24,40,.12), icon 22; pressed scale .95. .topfade 132 pt (#EEF1F9 to 82% then transparent).",
+  "tabBar": "Shared staff tab bar (84 pt, 92% white + blur, hairline + 0 −6px 18px shadow; inactive #64748B outline 26 pt icon, active #2563EB filled + 600 label) and .botfade 130 pt.",
+  "pushBar": ".pushbar top 54, h56, padding 0 8: .navback 48 pt hit with the 44 pt glass circle (chevron_left 30 pt wght 500); .tbtn 48 pt hit with a 44 pt white circle (more_horiz 22).",
+  "search": ".search h44 r12 white, shadow 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07), padding 0 6 0 12, search icon 22 #71717A, input 17 pt, placeholder #71717A.",
+  "card": ".card white r20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px .04, 0 8px 24px .07; rows separated by 1 px #E4E4E7 (none above the first).",
+  "row": ".orow padding 12 10 12 16, gap 10, pressed #F4F4F5; .ogrid gap 3; .oline baseline gap 12; .ot 17/22 500 (here with .wrapname: wraps, never truncated); .amt 17/22 600 tnum nowrap; .om 15/20 #52525B; .chev 20 #A1A1AA.",
+  "chip": ".chip h22 r11 padding 0 8, 12/22 600; status Active #ECFDF3/#166534, Inactive #FFFBEB/#92400E, Draft #F4F4F5/#3F3F46, unknown → Draft colours; trial '{n}-day trial' #EFF6FF/#1D4ED8, 'No trial' #F4F4F5/#3F3F46; Highlighted #EFF6FF/#1D4ED8 with filled star 14.",
+  "kv": ".kv padding 13 16, 17/22, label #52525B left, value right-aligned (wraps), gap 16.",
+  "sectionHeader": ".sech.caps padding 0 4, min 22; first span 12 pt 0.06em uppercase 600 #52525B (source text mixed case for screen readers); margin-top 6 in details.",
+  "bigTitle": "34/41 700 −0.022em, padding 0 4.",
+  "sheet": ".sheet r28 top, max-height 100% − 64, shadow 0 −8px 32px rgba(9,9,11,.10); .sheet.grey #EEF1F9; .grab 20 pt with 36×5 #D4D4D8; .shead min 52 padding 0 8 0 20; .stitle 20/25 600; .xbtn 48 hit with 32 pt #E4E4E7 circle; .sbody padding 4 16 8; .scrim rgba(9,9,11,.4).",
+  "dlink": ".dlink h48 #B91C1C 17/500, delete icon 22, full width (UmoDestructiveLink).",
+  "segmented": ".seg h44 here (base 40), r12 #E4E4E7, padding 3, gap 2, equal columns; buttons r9 14 pt (form override) 500 #52525B nowrap tnum; selected white, #09090B 600, shadow 0 1px 3px rgba(9,9,11,.10), 0 0 0 .5px rgba(9,9,11,.06). Error dot .edot 7×7 r4 #B91C1C, 5 pt after the label.",
+  "fieldFloating": ".fld min 56, padding 0 16, gap 10, r16 white, inset 1px #A1A1AA; focus inset 2px #2563EB; error inset 2px #B91C1C and red label; label 17 pt #52525B floats to 12/16 600 at top 8; value 17/24 500; .suf 15 #52525B ('days', 'GB').",
+  "moneyField": ".mfld min 64, padding 8 16, r16 white, inset 1px #A1A1AA (focus/err as .fld); .ml 13/18 600 #52525B (red on error); row: .mcur 17/24 600 #52525B + input 20/28 600 tnum, placeholder 'amount' #A1A1AA.",
+  "chipRow": ".qchips sideways, gap 8, bleeds to the screen edge (margin 0 −16, padding 2 16); .opt h40 r20 white, ring 1px #E4E4E7, 15/20 500; selected #EFF6FF/#1D4ED8, inset 1.5px #2563EB, 600. Inside feature cards it bleeds to the card edge (margin 0 −12 0 −16, padding 2 12 2 16).",
+  "groupLabel": ".lbl padding 0 4, 13/18 600 #52525B; .grp column gap 8 (6 inside cards).",
+  "switch": ".tgl 51×31 r16 #E4E4E7, on #2563EB, knob slides 20 pt in 200 ms; .swrow min 52 (44/48 in cards), gap 12, label 17/22 flex 1.",
+  "textArea": ".area min 88, r16 white, inset 1px #A1A1AA, padding 12 16, gap 2; label 13/18 600; textarea 17/24, min 52.",
+  "inlineFields": ".tfield h44 r12 #F4F4F5 padding 0 12, 17 pt, placeholder #71717A; focus white + inset 2px #2563EB; err inset 2px #B91C1C. .pfield (full width here) same box, .pre currency 13/18 600 #71717A, input 17 pt 600 tnum LEFT-aligned in these cards. .tarea r12 #F4F4F5 padding 10 12, textarea 17/24 min 48 (rows 2).",
+  "removeButton": ".rmbtn 40×40 r12 #FEF2F2, icon delete 20 #B91C1C, shadow 0 1px 2px rgba(16,24,40,.06), 0 4px 12px .10; pressed scale .95 (RemoveButton).",
+  "textLink": ".tlink h44 padding 0 8, #2563EB 15/20 600, icon 20, nowrap ('+ Add feature', 'Clear search').",
+  "help": ".help padding 0 4, 13/18; .err #B91C1C 500 with error icon 16; margin-top −4 inside cards.",
+  "stickyBar": ".stickybar padding 12 16 34 16, gradient #EEF1F9 0→100% by 22%; .btn.pri h56 r16 #2563EB white 17/600, full width.",
+  "toast": ".toast left/right 16, min 52, r16 #09090B white, padding 12 16, check_circle filled 22 #4ADE80, text 15/20 500; .toast.tab bottom 104 (above the tab bar).",
+  "passcode": "Shared passcode sheet: 22/28 700 centred title, 15/20 #52525B body, 4 dots 14 pt (filled #09090B, empty ring #A1A1AA), error line 15/20 #B91C1C (min 20, aria-live), 3×76 pt keys r38 #F4F4F5 28/600, gaps 12 × 28, backspace key (aria 'Delete last digit'), 'Forgot passcode?' 17/500 + 'Cancel' 17/600 in #2563EB, 48 pt."
+ },
+ "screens": [
+  {
+   "id": "plansList",
+   "name": "Plans (staff tab root)",
+   "boards": "Plans.dc.html screen=list; PlanError (variant=error), PlanNoResults (variant=noResults).",
+   "presentation": [
+    "Root of the staff Plans branch (Routes.staffPlans '/staff/plans'); TabRootScaffold with the Umo mark left, centred 'Plans', '+' right; tab bar with Plans current.",
+    "Scroll column: padding 124 16 124 16, gap 14; content scrolls under the top fade and above the bottom fade. Pull to refresh reloads page 1."
+   ],
+   "entry": ["Staff tab bar 'Plans'. Tab shown only with READ on /administration/plans-billing/plans (Specs 'Staff navigation')."],
+   "loads": [
+    "On open and on every settled search: GET /subscription/plan page 1 (dataContract.listPlans); next pages on scroll (PagedList, 20 per page).",
+    "Loading first page: the search field stays; ListSkeleton inside one card (5 two-line rows). Loading more: LoadingMoreRow under the card; a failed next page shows 'Couldn’t load more.' + Try again in that row.",
+    "Nothing is cached (online only)."
+   ],
+   "layout": [
+    "1 Search field .search: icon search, placeholder 'Search plans', aria 'Search plans', keyboard action Search, clear (×) when not empty (UmoSearchField).",
+    "2 With rows: one .card (overflow hidden) of .orow buttons, top-aligned, chevron centred: line 1 = name (.ot.wrapname, flex 1, wraps) + price (.amt, '{currency} {basePrice}' e.g. 'RWF 30,000', 'USD 1,200'); line 2 = .om '{planType} · {billingCycle}' (a missing part is left out; both missing → line hidden); line 3 = chips row (gap 6, wrap, margin-top 2): status chip, trial chip.",
+    "3 Under the card: count '{n} plans' / '1 plan' (13/18 #71717A tnum, centred, padding 2 0 8) from totalElements, shown once the last page is in.",
+    "4 No rows for a search: card padding 32 24, centred, gap 10: search_off 44 #A1A1AA, 'No results for “{q}”' 20/25 600, .tlink 'Clear search' (clears and reloads).",
+    "5 Error: same card: cloud_off 44 #B91C1C, 'Couldn’t load plans', 'Something went wrong while loading the plans.' 15/20 #52525B, .btn.sec h44 padding 0 18 with refresh icon 'Try again'. Offline → the shared offline card instead.",
+    "6 No plans at all and no search (not drawn): StateCard 'No plans yet' with 'New plan' (CREATE only); see gaps G1."
+   ],
+   "dataBindings": [
+    "name ← name (full). price ← currency code + basePrice formatted en-US with separators, no decimals unless the value has them (openQuestions 4). Never abbreviated.",
+    "meta ← planType · billingCycle.",
+    "status chip ← status (label as returned; colour by sharedTokens.chip; null → no status chip).",
+    "trial chip ← trialPeriodDays > 0 ? '{n}-day trial' : 'No trial'.",
+    "Row semantics (one button): '{name}, {planType}, {billingCycle}, {price}, {status}, {trial}' (board omits the trial part; added so the chip is read)."
+   ],
+   "interactions": [
+    "Typing: results reload 300 ms after the last keystroke; cross-fade 150 ms; the previous rows stay until the new page arrives. Search keeps its text when returning from details.",
+    "Row tap → push plan details (Routes.staffPlan(id)); press highlight #F4F4F5.",
+    "'+' → New plan full-screen form (CREATE only; hidden otherwise).",
+    "Returning from a deleted plan: its row collapses (250 ms) and the toast 'Plan deleted successfully.' shows above the tab bar; count drops by one. After create/update the list reloads page 1 (keeping the search)."
+   ],
+   "statesDrawn": ["live (5 rows, '5 plans')", "noResults ('Platinum')", "error"],
+   "statesNotDrawn": ["first-page loading skeleton", "loading more / load-more failed", "offline", "no plans at all (G1)", "unknown status value (neutral chip)"],
+   "motion": "Tab switch per Canvas 9 (no slide); results cross-fade 150 ms; row leaves 250 ms ease-in; toast 200 in / 2.8 s / 200 out, rises 12 pt. Reduce Motion: fades only.",
+   "accessibility": ["Title 'Plans' is the header.", "Umo mark is decorative.", "'+' aria 'New plan', 48 pt.", "Each row one button with the combined label; chips not read separately.", "No-results and error cards announce via live region.", "Largest text: names, meta and chips wrap; price stays on line 1 and wraps under the name when it no longer fits."],
+   "reuse": "TabRootScaffold, UmoSearchField, PagedList/PagedCardSliver, ListSkeleton, LoadingMoreRow, StatusChip (ChipTone success/caution/neutral/info), StateCard, ErrorStateView, showUmoToast, ListQuery."
+  },
+  {
+   "id": "planDetails",
+   "name": "Plan details (pushed)",
+   "boards": "Plans.dc.html screen=details (PlanDetails).",
+   "presentation": [
+    "Pushed in the Plans branch (Routes.staffPlan(id) '/staff/plans/{id}'); KEEPS the tab bar (owner 1/12; the board's overlay covers it — conflictsResolved 'Tab bar on details'). Push 300 ms, iOS edge swipe back.",
+    "Push bar: glass back (aria 'Back to Plans'); right ⋯ .tbtn (aria 'Plan actions') only when UPDATE or DELETE is granted.",
+    "Scroll padding 114 16 (tab bar + 24) 16, gap 14, .edge mask under the push bar."
+   ],
+   "loads": [
+    "GET /subscription/plan/{id}; GET /subscription/lookup/currencies for the currency name (optional: on failure show the code alone).",
+    "While loading: the title from the tapped row shows at once (proposal), then skeletons: chips row, price card (34 pt line + 15 pt line), a 6-row kv card. Failure → ErrorStateView under the title ('Couldn’t load this' + Try again); offline → offline card; 404 → gaps G5."
+   ],
+   "layout": [
+    "1 Header block (padding 0 4, gap 8): name as h1 34/41 700 (wraps); chips row: status chip + visibility chip ('Public' / 'Not public', #F4F4F5/#3F3F46).",
+    "2 Price card (padding 16, gap 2): '{currency}' 20/600 #52525B + space + basePrice 34/41 700 −0.02em tnum; line 15/20 #52525B '{billingCycle} · Setup fee {currency} {setupFee}' or '{billingCycle} · No setup fee' (setupFee 0/null).",
+    "3 Key-value card (.kv rows): Plan code · Plan type · Billing cycle · Currency ('RWF · Rwandan Franc' = code · lookup name) · Trial period ('{n} days' / '1 day' / 'No trial') · Max users · Max storage ('{n} GB') · Ordering · Public plan ('Yes'/'No'). Rows whose value is null/blank or numeric 0 are hidden (Trial and Public plan always show).",
+    "4 'Description' caps header + card .txt (padding 13 16, 17/24 #3F3F46, keeps line breaks). Hidden when blank.",
+    "5 'Terms and conditions' caps header + card .txt. Hidden when blank.",
+    "6 'Features · {n}' header + card: per feature an .orow (not tappable): name (.ot.wrapname) + value (.amt weight 500, right); meta .om tnum '{typeName} · Order {ordering}'; 'Highlighted' chip (filled star) when isHighlighted. Hidden when there are no features. API order.",
+    "7 'Pricing tiers · {n}' header + card: range '{min} – {max}' or '{min}+' (.ot tnum) + unit price '{currency} {unitPrice}'; description .om.wrapname (hidden when blank). Hidden when empty.",
+    "8 'Add-ons · {n}' header + card: name + price; description .om.wrapname (hidden when blank); chips 'Recurring' / 'One-time' (grey) and 'Active' (green) / 'Not active' (grey). Hidden when empty."
+   ],
+   "dataBindings": [
+    "All money in the plan's currency (Specs 'Portal behaviours not copied'), full amounts with separators.",
+    "Feature value is free text (may be long: 'WhatsApp, 08:00 – 22:00'): it wraps (conflictsResolved 'Long feature values')."
+   ],
+   "interactions": [
+    "⋯ → Plan actions sheet (planActions).",
+    "Back / edge swipe → Plans, search and scroll kept.",
+    "After 'Update plan' succeeds the details refetch and the toast 'Plan updated successfully.' shows above the tab bar.",
+    "After delete → pops to Plans (see plansList interactions)."
+   ],
+   "statesDrawn": ["Growth details (all sections filled)"],
+   "statesNotDrawn": ["loading", "error / offline", "404 gone", "plan with no features/tiers/add-ons (sections hidden)", "no description/terms", "no ⋯ (no UPDATE/DELETE)"],
+   "motion": "Push 300 ms ease, back 250 ms or finger-driven; Reduce Motion cross-fade 150 ms. Skeleton shimmer; content fades in.",
+   "accessibility": ["Title is the header; section headers are headers with mixed-case text.", "Each kv row read as 'label, value'.", "Feature row read as '{name}, {value}, {type}, order {n}, highlighted'.", "Tier row read as 'From {min} to {max}' / '{min} or more', price, description.", "⋯ aria 'Plan actions', 48 pt."],
+   "reuse": "PushedScaffold (tabBar stays), DetailCard/DetailSection/KeyValueRow, StatusChip, Skeleton, ErrorStateView; new PlanPriceCard (or the M5 figure card if one exists by then — check only after merge)."
+  },
+  {
+   "id": "planActions",
+   "name": "Plan actions sheet",
+   "boards": "Plans.dc.html openSheet=actions (PlanActions).",
+   "presentation": ["showUmoSheet grey (#EEF1F9) over the details with the scrim; hugs its content + 34 pt."],
+   "layout": [
+    "Header: plan name as the sheet title (20/25 600, WRAPS — the board's .stitle ellipsis breaks 'names are never truncated'), close × (aria 'Close').",
+    "Body (gap 12): a card with one UmoListRow: edit icon 22 #52525B, 'Edit plan', chevron — UPDATE only.",
+    "Footer (padding 0 16 34): UmoDestructiveLink 'Delete plan' with delete icon, full width — DELETE only.",
+    "Only one of the two granted: show just that one; neither: no ⋯ button at all."
+   ],
+   "interactions": [
+    "Edit plan → the sheet closes (umoSheetsClosed), then the Update plan form rises (Routes.staffPlanEdit(id)).",
+    "Delete plan → the sheet closes and the passcode sheet opens (runSheetFlow: sheet replaces sheet, never stacked).",
+    "Scrim tap, swipe down, × → close."
+   ],
+   "statesDrawn": ["Edit + Delete"],
+   "motion": "Sheet 350 ms up, scrim 250 ms; close 250 ms; Reduce Motion 150 ms fade.",
+   "accessibility": ["Dialog labelled with the plan name.", "Delete link read 'Delete plan, button'."],
+   "reuse": "runSheetFlow + SheetStep, showUmoSheet, UmoListRow, RowIcon.plain, UmoDestructiveLink (same as product_actions.dart _showMoreActions)."
+  },
+  {
+   "id": "planDelete",
+   "name": "Delete plan (passcode)",
+   "boards": "Plans.dc.html openSheet=delete (PlanDelete: 2 of 4 digits).",
+   "layout": [
+    "showPasscodeSheet: title 'Delete {name}?' (wraps), subtitle 'This can’t be undone. Enter your passcode.', 4 dots (aria '{n} of 4 digits entered'), error line, keypad, 'Forgot passcode?' + 'Cancel'."
+   ],
+   "interactions": [
+    "Fourth digit → verifyPasscodeThen (POST /auth/passcode/verify/{userId}); busy line 'Checking your passcode' then 'Deleting' while DELETE /subscription/plan/{id} runs in the same sheet.",
+    "Wrong passcode → dots shake, clear, 'Wrong passcode. Please try again.', error haptic; the sheet stays.",
+    "Success → sheet closes, details pop to Plans, the row leaves, toast 'Plan deleted successfully.', success haptic.",
+    "Refusal (plan in use, etc.) → the server message under the dots; offline → 'No internet connection. Nothing was deleted.' (proposal; see stringsNeeded) under the dots.",
+    "Cancel → back to the Plans actions sheet (board: Cancel calls openActions). Forgot passcode? → closes the sheet and opens the passcode reset flow (Live: Unlock).",
+    "404 → treat as deleted elsewhere: close, pop, toast 'This plan no longer exists.' (G5)."
+   ],
+   "statesDrawn": ["2 digits entered"],
+   "motion": "Canvas 9 'Passcode confirm': selection haptic per key, shake 380 ms on wrong, success haptic; Reduce Motion: no shake (dots flash red).",
+   "accessibility": ["Dialog 'Confirm with your passcode'.", "Error line is a polite live region.", "Backspace aria 'Delete last digit'."],
+   "reuse": "showPasscodeSheet + verifyPasscodeThen + PasscodeCheck (copy product_actions.dart _confirmDelete; no business-switch guard needed for staff)."
+  },
+  {
+   "id": "planForm",
+   "name": "New plan / Update plan (full-screen form)",
+   "boards": "PlanForm.dc.html (screen, variant, part); PlanEdit, PlanErrors, PlanFeatures, PlanTiers, PlanAddOns.",
+   "presentation": [
+    "FullScreenFormScaffold on the ROOT navigator: covers the tab bar; rises 350 ms ease, leaves 250 ms ease-in; Reduce Motion fades 150 ms.",
+    "Push bar: glass back only. aria 'Back to Plans' (new) / 'Back to {plan name}' (edit, opened from details — proposal; the board only has Plans). No title or Save in the bar.",
+    "Back, edge swipe, Android back with unsaved input → showUmoDiscardPrompt ('Discard changes' / 'Keep editing'). Unsaved = anything differing from the opening state (new: the defaults below; edit: what was loaded).",
+    "Keyboard: new → Plan name focused on open (the form starts with a text field, Canvas 0 rule); edit → keyboard down. Sticky bar rides the keyboard; drag closes it; number pads get the KeyboardBar (previous / next / Done) across all fields of the visible part."
+   ],
+   "entry": [
+    "New: Plans '+' (CREATE). Route Routes.staffPlanNew '/staff/plans/new'.",
+    "Edit: details ⋯ → Edit plan (UPDATE). Route Routes.staffPlanEdit(id) '/staff/plans/{id}/edit'."
+   ],
+   "loads": [
+    "Both: the five lookups in parallel (plan-types, billing-cycles, currencies, plan-statuses, plan-feature-types). Edit also GET /subscription/plan/{id} (fresh, not the details copy).",
+    "Loading: title and segments show; the Details part shows skeleton chip rows (three 40×96 r20 pills per row) and three 56 pt field skeletons; the sticky button is disabled. A lookup failure → ErrorStateView under the segments ('Couldn’t load this' + Try again reloads all); offline → offline card. The form never opens half-filled.",
+    "A lookup that returns no items: its chip row shows nothing and, if required, its error appears on Save (cannot be satisfied; server data issue)."
+   ],
+   "layout": [
+    "Scroll column padding 114 16 24 16, gap 18 (the segments scroll with the content).",
+    "1 Title .bigtitle 'New plan' | 'Update plan'.",
+    "2 Segmented control (tablist 'Plan form parts', h44): 'Details' · 'Features {n}' · 'Tiers {n}' · 'Add-ons {n}' (live counts of rows, 0 shown as 'Features 0'); red .edot after a label whose part has a problem, only after the first Save. Tab aria '{label}[, {n}][, has errors]'.",
+    "3 The chosen part (below). Sticky bar: one .btn.pri 'Create plan' | 'Update plan'."
+   ],
+   "parts": {
+    "details": [
+     "Plan name — floating .fld 'Plan name', words capitalised, return Next. Error 'Plan name is required.' (trimmed blank).",
+     "Plan type — .lbl 'Plan type' + sideways chip radiogroup from plan-types (label = name). Nothing chosen on new. Error 'Plan type is required.'",
+     "Billing cycle — .lbl 'Billing cycle' + chips from billing-cycles. Nothing chosen on new. Error 'Billing cycle is required.'",
+     "Currency — .lbl 'Currency' + chips from currencies (label = code; aria 'code, name'). Preselected RWF on new (or the first item when no RWF). No error drawn; fallback error 'Currency is required.' only if nothing could be chosen (edit with no match).",
+     "Base price — .mfld label 'Base price', currency prefix = chosen currency code (updates live), number pad, placeholder 'amount', aria 'Base price in {code}', digits only with en-US separators as typed. Error 'Base price is required.' (empty; 0 is allowed).",
+     "Setup fee · optional — .mfld, aria 'Setup fee in {code}'. Empty → 0 sent.",
+     "Trial period · optional — .fld number pad, suffix 'days'. Empty → 0 sent.",
+     "Max users · optional | Max storage · optional (suffix 'GB') — two .fld in a 2-column grid (gap 10), number pads; empty → omitted. At accessibility text sizes the grid becomes one column so the floating labels don't clip.",
+     "Status · optional — .lbl 'Status · optional' + chips from plan-statuses; nothing chosen on new; tapping the chosen chip clears it (board toggles off only for status). None → statusId omitted.",
+     "Ordering — .fld 'Ordering', number pad; new starts at '0' (board errors state); empty → 0 sent.",
+     "Public plan — card (padding 4 16) with a switch row 'Public plan' (role switch); on by default; edit loads isPublic.",
+     "Description — .area label 'Description' (red when in error, area ring 2px #B91C1C), placeholder 'What the plan is for', sentence caps, new-line return. Error 'Description is required.' (trimmed blank).",
+     "Terms and conditions · optional — .area, placeholder 'Enter terms and conditions'."
+    ],
+    "features": [
+     "List of feature cards (gap 10), card padding 12 12 12 16, gap 10:",
+     "Row: Name (.lbl 'Name' above a .tfield, placeholder 'e.g. Employees', aria 'Feature {i} name', sentence caps, Next) + remove square (aria 'Remove {name|feature i}'), bottom-aligned. Error 'Feature name is required.'",
+     "Type: .lbl 'Type' + chip radiogroup from plan-feature-types bleeding to the card edges (aria 'Type of {name|feature i}'). Nothing chosen on a new row. Error 'Feature type is required.'",
+     "Row: Value (.tfield flex 1, placeholder 'e.g. 10', aria 'Value of …', text keyboard) + Order (.tfield 88 pt, number pad, placeholder '0', aria 'Order of …', return Done). Error under the row: 'Feature value is required.' (trimmed blank). Order has no error; empty → 0.",
+     "Switch row (min 44, hairline above, padding-top 6): 'Highlighted' (aria 'Highlight {name|feature i}'), off by default.",
+     "Empty: card 'No features yet.' (padding 20, centred 15/20 #52525B).",
+     ".tlink '+ Add feature' (align start, padding-left 4): appends {name '', type none, value '', order = count + 1 (portal), highlighted off}, scrolls it into view and focuses its Name."
+    ],
+    "tiers": [
+     "Tier cards (padding 12 12 12 16, gap 10):",
+     "Row: Min quantity (.tfield number pad, placeholder '1', aria 'Tier {i} min quantity') + Max · optional (.tfield number pad, placeholder 'No limit', aria 'Tier {i} max quantity') + remove (aria 'Remove tier {i}'). Error 'Min quantity must be at least 1.' (empty or < 1). Empty max → null (no upper limit).",
+     "Unit price: .lbl + full-width .pfield with the currency code prefix, left-aligned, number pad with separators, aria 'Tier {i} unit price in {code}'. Error 'Unit price is required.'",
+     "Description · optional: .tarea 2 rows, placeholder 'Who this tier is for', aria 'Tier {i} description'.",
+     "Empty: card 'No pricing tiers yet.'",
+     "'+ Add tier': appends {min = (last max, or last min if no max) + 1, or 1 for the first; max ''; price ''; description ''} and focuses its Unit price.",
+     "No overlap or max ≥ min check (neither board nor portal); the server's refusal, if any, shows as the save notice."
+    ],
+    "addons": [
+     "Add-on cards (padding 12 12 8 16, gap 10):",
+     "Row: Name (.tfield, placeholder 'e.g. Extra POS device', aria 'Add-on {i} name') + remove (aria 'Remove {name|add-on i}'). Error 'Add-on name is required.'",
+     "Price: full-width .pfield with currency prefix, aria 'Price of {name|add-on i} in {code}'. Error 'Price is required.' (0 allowed).",
+     "Description · optional: .tarea 2 rows, placeholder 'What it adds', aria 'Description of …'.",
+     "Hairline, then two switch rows (min 48): 'Recurring' (aria '{name} is recurring') and 'Active' (aria '{name} is active'); both on for a new add-on.",
+     "Empty: card 'No add-ons yet.'",
+     "'+ Add add-on': appends {name '', description '', price '', recurring on, active on} and focuses its Name."
+    ]
+   },
+   "dataBindings": [
+    "Edit populate (portal): name, description, ids from response *Id or name matches, basePrice; setupFee / trialPeriodDays / maxUsers / maxStorageGb shown blank when 0 or null; ordering shown as its number; isPublic; termsAndConditions ('' when null); features {name, typeId, value, ordering, isHighlighted}; tiers {minQuantity, maxQuantity|'' , unitPrice, description}; add-ons {name, description, price, isRecurring, isActive}.",
+    "Feature type chip selected by typeId; a typeId missing from the lookup → none selected → 'Feature type is required.' on Save.",
+    "Plan code is not in the form (server-generated; portal has no field)."
+   ],
+   "interactions": [
+    "Segment tap: selection haptic, the part swaps (cross-fade 150 ms), keyboard closes; if the segmented control has scrolled off, the column scrolls so it sits just under the push bar; otherwise the scroll position stays.",
+    "Remove square: the card collapses (200 ms) with no confirm (board, portal); counts in the segment update.",
+    "Currency change relabels every currency prefix and aria at once; amounts are kept.",
+    "Save: closes the keyboard and validates all four parts. Problems → tried = true, error dots on every failing part, switch to the FIRST failing part in order Details, Features, Tiers, Add-ons, scroll to and announce its first failing field, error haptic once (FormErrors). Errors then follow the input live.",
+    "Valid → button spinner (label fades), form not editable, POST/PUT (dataContract.create/update). Success: the form slides down; new → Plans list reloads and toast 'Plan created successfully.'; edit → details + list reload and toast 'Plan updated successfully.'.",
+    "Failure: everything typed is kept; the server message as an InlineNotice (danger) right above the sticky bar until the next Save; offline → 'No internet connection. Nothing was saved.' in the same place; error haptic."
+   ],
+   "validation": {
+    "when": "Nothing is checked until the first Save (board s.tried). After it, every problem shows and re-evaluates as the user types; dots update live and disappear when a part is clean.",
+    "rules": [
+     "Details: name blank · no plan type · no billing cycle · base price empty · description blank (· no currency, fallback). Optional numbers accept digits only (no error states).",
+     "Features (per row): name blank · no type · value blank.",
+     "Tiers (per row): min empty or < 1 · unit price empty.",
+     "Add-ons (per row): name blank · price empty.",
+     "Lengths: unknown (service not on disk); fields cap at 255 characters (InlineTextField default), description/terms uncapped; server refusals show as the save notice."
+    ]
+   },
+   "statesDrawn": ["new (live seed)", "edit (Growth) Details", "edit Features", "edit Tiers", "edit Add-ons", "errors (Details + Features dots)"],
+   "statesNotDrawn": ["loading lookups / plan", "lookup or plan load failure", "saving", "server refusal / offline notice", "discard prompt", "empty Features/Tiers/Add-ons on edit (drawn only as the 'No … yet.' card markup)", "Tiers/Add-ons errors", "currency with no RWF in the lookup"],
+   "motion": "Full-screen rise/leave (Canvas 9); segment selection 150 ms + haptic; inline errors 150 ms slide-down fade, dots fade 150 ms; rows insert 200 ms fade + height, collapse 200 ms; switch knob 200 ms; saving spinner cross-fade 150 ms; toast over the screen below. Reduce Motion: fades only; haptics stay.",
+   "accessibility": [
+    "Segments are tabs with selected state; error state in the label ('Features, 1, has errors').",
+    "Every chip row is a radio group named by its label; Status allows unselecting (announce 'not selected').",
+    "Inline fields in cards have explicit aria labels with the row number or name (bound above); remove squares 40 pt drawn, 48 pt hit (HitSlop).",
+    "Money fields read '{label} in {code}'.",
+    "On a failed Save the screen reader moves to the first error line.",
+    "Largest text: chip rows scroll sideways (chips never wrap), card rows keep the remove square on the first line, the 2-column grid stacks."
+   ],
+   "reuse": "FullScreenFormScaffold, FormErrors + InlineError, KeyboardBarHost, BigInputField (suffix), MoneyField (currency param), UmoTextArea, ChipScroller (extend: allow toggle-off and in-card bleed), UmoSegmentedControl (extend: per-segment error dot + semantics), InlineTextField, InlinePriceField (full width, left-aligned), RemoveButton, LineList (insert/remove animation), SwitchRow/UmoSwitch, UmoButton(loading), InlineNotice, showUmoDiscardPrompt, showUmoToast."
+  }
+ ],
+ "gates": {
+  "route": "/administration/plans-billing/plans (portal Authorizer read on the page; Button permission create/update/delete). Proposed StaffGates in lib/core/permissions/gates.dart style.",
+  "list": [
+   {"gate": "plans", "scope": "READ", "covers": "the Plans tab (left out without it), details, form routes"},
+   {"gate": "planCreate", "scope": "CREATE", "covers": "Plans '+', 'New plan' in the empty state, Routes.staffPlanNew"},
+   {"gate": "planUpdate", "scope": "UPDATE", "covers": "Actions 'Edit plan', Routes.staffPlanEdit"},
+   {"gate": "planDelete", "scope": "DELETE", "covers": "Actions 'Delete plan' (+ passcode)"}
+  ],
+  "rule": "Fail closed (allowsProvider null hides); hidden, never dimmed. No UPDATE and no DELETE → no ⋯ on details. Staff have no active business, so routeScopesProvider must answer for staff (shell spec dependency)."
+ },
+ "routesProposed": [
+  "Routes.staffPlans '/staff/plans' — branch root (replace PlaceholderTabRoot).",
+  "Routes.staffPlan(id) '/staff/plans/{id}' — _pushed in the Plans branch (tab bar stays).",
+  "Routes.staffPlanNew '/staff/plans/new' and Routes.staffPlanEdit(id) '/staff/plans/{id}/edit' — _fullScreen on the root navigator (cover the tab bar). Declare 'new' before ':id'.",
+  "Final names belong to contract/units."
+ ],
+ "conflictsResolved": [
+  {"topic": "Tab bar on details", "sources": "Board: details overlay (z 4) covers the tab bar. Owner 1/12 (m3 DESIGN item 4) and Canvas 9: drill-downs keep it, only full-screen forms cover it.", "resolution": "Details keep the tab bar; bottom padding = tab bar + 24."},
+  {"topic": "Default selections on a new plan", "sources": "Board new seed (Lounge, Standard, Monthly, Draft…) and errors seed (Monthly, RWF, trial 14, order 0) are demo data; portal starts empty; required errors for type and cycle only make sense with nothing chosen.", "resolution": "Nothing chosen for Plan type, Billing cycle, Status; Currency RWF; Ordering '0'; Public on; every other field empty; no feature/tier/add-on rows."},
+  {"topic": "Default currency", "sources": "Portal requires currencyId with no default; board always has RWF and draws no currency error.", "resolution": "Preselect the lookup item with code RWF (else the first); keep a fallback 'Currency is required.'"},
+  {"topic": "Sheet title truncation", "sources": ".stitle nowrap + ellipsis vs 'names are never truncated'.", "resolution": "The Actions sheet title wraps (as product_actions does)."},
+  {"topic": "Long feature values", "sources": "Details feature value uses .amt (nowrap) but values are free text.", "resolution": "Value takes up to ~45% of the row and wraps, right-aligned; name wraps in the rest."},
+  {"topic": "Zero values in details", "sources": "Board filter hides only the string '0' (misses '0 GB'); portal hides 0 for trial, users, storage, ordering; board shows 'No trial'.", "resolution": "Hide Max users, Max storage, Ordering when 0/null; Trial shows 'No trial' when 0."},
+  {"topic": "Empty sections in details", "sources": "Board always draws Features/Tiers/Add-ons; portal shows them only when non-empty.", "resolution": "Hide an empty section (portal; show only what it shows)."},
+  {"topic": "Feature order for a new row", "sources": "Board = count; portal = count + 1.", "resolution": "count + 1."},
+  {"topic": "Back label for edit", "sources": "Board 'Back to Plans' for both.", "resolution": "Edit opened from details says 'Back to {plan name}'."},
+  {"topic": "Where the save toast shows", "sources": "Board toast sits in the form (bottom 110); portal navigates to the list.", "resolution": "Form closes; toast shows above the tab bar on the screen underneath."}
+ ],
+ "gaps": [
+  {"id": "G1", "issue": "No empty state for a system with no plans at all.", "recommendation": "StateCard (icon workspace_premium 44 #A1A1AA) 'No plans yet' + primary 'New plan' when CREATE is granted; new strings."},
+  {"id": "G2", "issue": "After save the prototype stays on the form.", "recommendation": "Close the form; new → list (reload page 1, keep search) with 'Plan created successfully.'; edit → details (refetch) with 'Plan updated successfully.'."},
+  {"id": "G3", "issue": "Save failure presentation not drawn.", "recommendation": "InlineNotice (danger) above the sticky bar with the server message (M4 convention); offline wording 'No internet connection. Nothing was saved.'."},
+  {"id": "G4", "issue": "Loading and load-failure states of the form and details not drawn.", "recommendation": "As in screens[].loads; nothing half-filled."},
+  {"id": "G5", "issue": "Plan deleted elsewhere (404 on details, edit or delete).", "recommendation": "Pop to Plans, remove the row, toast 'This plan no longer exists.' (new string)."},
+  {"id": "G6", "issue": "Edit of a plan whose lookup name no longer matches (renamed lookup) leaves a chip unselected.", "recommendation": "Show the required error on Save as usual; for Status (optional) say nothing — but sending no statusId on update may clear it (openQuestions 1)."}
+ ],
+ "stringsNeeded": {
+  "reuseExisting": ["tabPlans", "back", "cancel", "close", "search", "tryAgain", "errorTitle", "clearSearch", "listLoadMoreFailed", "yes", "no", "discardPrompt", "discardChanges", "keepEditing", "passcodeWrong", "deleteNameTitle ('Delete {name}?')", "deleting", "formOfflineNotSaved", "offline strings (noConnection*)"],
+  "plansList": ["Search plans", "New plan", "{n} plans / 1 plan (ICU plural)", "No results for “{query}”", "Couldn’t load plans", "Something went wrong while loading the plans.", "{n}-day trial (ICU plural: 1-day trial)", "No trial", "{name}, {type}, {cycle}, {price}, {status}, {trial} (row label)", "No plans yet (G1)"],
+  "planDetails": ["Back to Plans", "Plan actions", "Public", "Not public", "{cycle} · Setup fee {amount}", "{cycle} · No setup fee", "Plan code", "Plan type", "Billing cycle", "Currency", "{code} · {name}", "Trial period", "{n} days (ICU: 1 day)", "Max users", "Max storage", "{n} GB", "Ordering", "Public plan", "Description", "Terms and conditions", "Features · {n}", "{type} · Order {n}", "Highlighted", "Pricing tiers · {n}", "{min} – {max}", "{min}+", "From {min} to {max} / {min} or more (screen reader)", "Add-ons · {n}", "Recurring", "One-time", "Active", "Not active", "This plan no longer exists. (G5)"],
+  "planActions": ["Edit plan", "Delete plan", "This can’t be undone. Enter your passcode.", "Plan deleted successfully.", "No internet connection. Nothing was deleted."],
+  "planForm": ["New plan", "Update plan", "Back to {name}", "Plan form parts", "Details", "Features {n}", "Tiers {n}", "Add-ons {n}", "{part}, {n}, has errors / {part}, has errors", "Plan name", "Plan name is required.", "Plan type is required.", "Billing cycle is required.", "Currency is required. (fallback)", "Base price", "Base price in {code}", "Base price is required.", "Setup fee · optional", "Setup fee in {code}", "amount", "Trial period · optional", "days", "Max users · optional", "Max storage · optional", "GB", "Status · optional", "What the plan is for", "Description is required.", "Terms and conditions · optional", "Enter terms and conditions", "Name", "e.g. Employees", "Feature {i} name", "feature {i}", "Remove {name}", "Type", "Type of {name}", "Feature name is required.", "Feature type is required.", "Value", "e.g. 10", "Value of {name}", "Order", "Order of {name}", "Feature value is required.", "Highlight {name}", "No features yet.", "Add feature", "Min quantity", "Max · optional", "No limit", "Tier {i} min quantity", "Tier {i} max quantity", "Remove tier {i}", "Min quantity must be at least 1.", "Unit price", "Tier {i} unit price in {code}", "Unit price is required.", "Description · optional", "Who this tier is for", "Tier {i} description", "No pricing tiers yet.", "Add tier", "e.g. Extra POS device", "Add-on {i} name", "add-on {i}", "Price", "Price of {name} in {code}", "Price is required.", "What it adds", "Description of {name}", "{name} is recurring", "{name} is active", "No add-ons yet.", "Add add-on", "Create plan", "Plan created successfully.", "Plan updated successfully."]
+ },
+ "reuse": [
+  {"need": "Staff tab root with search and paged list", "use": "TabRootScaffold + UmoSearchField + PagedCardSliver + ListQuery (JSON query header already supported).", "status": "reuse"},
+  {"need": "Pushed details keeping the tab bar", "use": "PushedScaffold, DetailCard/KeyValueRow, StatusChip, Skeleton, ErrorStateView.", "status": "reuse"},
+  {"need": "⋯ sheet → edit / passcode delete flow", "use": "runSheetFlow, showUmoSheet, UmoListRow, UmoDestructiveLink, showPasscodeSheet + verifyPasscodeThen (pattern: features/inventory/products/presentation/product_actions.dart).", "status": "reuse"},
+  {"need": "Full-screen form with discard guard, keyboard bar and inline errors", "use": "FullScreenFormScaffold, FormErrors, InlineError, KeyboardBarHost, showUmoDiscardPrompt.", "status": "reuse"},
+  {"need": "Segmented control with error dots", "use": "UmoSegmentedControl: add an optional per-segment `hasError` (7 pt #B91C1C dot after the label) and semantics suffix; 14 pt labels at h44 for four parts.", "status": "extend"},
+  {"need": "Chip radio rows (lookups)", "use": "ChipScroller: add toggle-off (Status) and an in-card bleed (12/16 insets); value null = nothing chosen already supported.", "status": "extend"},
+  {"need": "Money with a changing currency", "use": "MoneyField(currency:) and InlinePriceField(prefix:, width: null, left-aligned option).", "status": "extend (alignment)"},
+  {"need": "Floating fields with suffix, text areas, switches", "use": "BigInputField(suffix:, style solid), UmoTextArea, SwitchRow/UmoSwitch.", "status": "reuse"},
+  {"need": "Repeatable card editors (features, tiers, add-ons)", "use": "LineList for insert/remove animation + a new PlanRowCard wrapper (card padding 12 12 12 16, RemoveButton top-right on the first row); InlineTextField, InlinePriceField, .tarea → UmoTextArea compact variant (new 'inline' look: #F4F4F5 fill, r12, 2 rows).", "status": "new/extend"},
+  {"need": "Plan models", "use": "auth_models.dart Plan is a trimmed onboarding model; add a staff PlanDetail with every field (do not widen the onboarding one).", "status": "new"}
+ ],
+ "motionSummary": {
+  "tokens": "UmoMotion: press 100, select 150, expand 200, close 250, push 300, sheetOpen 350, toast 200 in / 2.8 s / 200 out; ease cubic(0.2,0.8,0.2,1), easeIn cubic(0.4,0,1,1).",
+  "moments": [
+   "List: search results cross-fade 150 ms after the 300 ms debounce; deleted row collapses 250 ms ease-in; toast above the tab bar.",
+   "Details: push 300 ms / back 250 ms, tab bar stays.",
+   "Sheets: 350 ms up + scrim 250 ms; actions → passcode replaces (close then open).",
+   "Form: rises 350 ms over the tab bar, leaves 250 ms; segment change 150 ms cross-fade + selection haptic; error dots and inline errors 150 ms; rows insert/collapse 200 ms; switch 200 ms; Save spinner 150 ms; error haptic once per failed Save.",
+   "Passcode: shake 380 ms on wrong; success haptic on delete."
+  ],
+  "reduceMotion": "Pushes, rises and sheets become 150 ms fades; no shake, no slide; haptics stay.",
+  "neverAnimate": "Amounts and counts never count up."
+ },
+ "openQuestions": [
+  "1. Does GET /subscription/plan/{id} return planTypeId / billingCycleId / currencyId / statusId? Specs says edit keeps ids, but the portal matches names. And does PUT …/with-details without statusId clear the status? (Needs the subscription service, not on disk.)",
+  "2. Are multiple CONTAINS filters in the query header OR-ed? If AND-ed, the portal's name + planType search only matches plans where both contain the text; then send only name (or the generic 'search' field).",
+  "3. Real lookup values (plan types, cycles, currencies, statuses, feature types) — canvas values are samples; status colours assume Active/Inactive/Draft names.",
+  "4. Decimal amounts: the board takes whole numbers; the portal accepts decimals. USD plans may need cents (e.g. 9.99). Allow 2 decimals when the currency is not RWF?",
+  "5. Field length limits and server refusal messages for the composite request are unknown.",
+  "6. Sort order of the list: portal default id ASC (effectively arbitrary for UUIDs); keep, or sort by ordering?"
+ ]
+}

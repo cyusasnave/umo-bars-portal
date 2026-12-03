@@ -206,10 +206,13 @@ Each milestone is its own branch and PR (`feature/<name>`). Before each one, per
 
 **M8 — Staff (Canvas 8)**
 - **Shell and Home:** the staff shell; staff Home counts via `size=1` + `totalElements`.
-- **Customers:** grouped by `accountId` (`/subscription/customer`, `query` header).
+  - The Businesses figure shows to super administrators only.
+  - Needs attention keeps Overdue invoices, Failed payments and Suspended customers; the Payments figure and Failed payments share one count.
+- **Customers:** grouped by `accountId` (`/subscription/customer`, `query` header). List rows, Home sheets and Latest payments lead with the customer code(s); names, contacts and payment methods only on the details screen.
+- **Left out (owner, 2/12):** the subscription service's date filters are broken, so everything that needs one is left out: Customers' "Customer since" period and chips, Home's period button and "N new", the in-period payment counts, and the Renewals this week and Trials ending rows and sheets. The bug goes to the backend team in the PR.
 - **Plans:** list and form (`/subscription/plan/with-details`).
 - **Applications:** list, versions, policies and allowances (`/device/application*`).
-- **Resources and permission types.**
+- **Resources:** tree, forms, delete and switch policy type. Permission types live under each resource: a "Permission types" row in the resource sheet opens that resource's list with New and Remove (`resources/:id/permission-types`); nothing is added to Administration.
 
 **M9 — Polish and release prep**
 - **Accessibility:** largest text size, VoiceOver and TalkBack labels, Reduce Motion and Reduce Transparency.

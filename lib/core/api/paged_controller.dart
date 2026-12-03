@@ -136,6 +136,11 @@ abstract class PagedController<T, Q> extends Notifier<PagedState<T, Q>> {
   /// not throw.
   Future<void> prepare() async {}
 
+  /// What the rows belong to; nothing is fetched while it is null and a
+  /// change shows the skeleton and reloads. Staff lists override it with
+  /// `ref.watch(staffScopeProvider)`.
+  String? watchScope() => ref.watch(activeBusinessIdProvider);
+
   late Q _query;
   bool _hasQuery = false;
   String? _businessId;
@@ -151,7 +156,7 @@ abstract class PagedController<T, Q> extends Notifier<PagedState<T, Q>> {
 
   @override
   PagedState<T, Q> build() {
-    final businessId = ref.watch(activeBusinessIdProvider);
+    final businessId = watchScope();
     final gate = this.gate;
     final allowed = gate == null ? true : ref.watch(allowsProvider(gate));
     final query = watchQuery(_hasQuery ? _query : initialQuery);

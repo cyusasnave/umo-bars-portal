@@ -1,0 +1,465 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8 'Umo Bars Portal · 8 Staff only', approved 29/11; staff shell 29/11)",
+  "scope": "APPLICATIONS: the Apps tab root (Applications list + search), the application sheet, the new / update application sheet with its links, Delete application (passcode); the pushed Versions screen with its Version policy / Version allowance segments, the version sheet, Activate / Deactivate and Delete (passcode), the full-screen version policy and version allowance forms, the Device / User picker and the Effective from / Effective to date-and-time sheet (reusable picker, one-date mode + Time row, future allowed, 'No end date' tile). The staff shell, tab bar and other staff tabs are specified elsewhere; this file only says how they reach these screens.",
+  "frame": "393 x 852 pt. Status bar 54, home indicator 34. Board sample date: Sunday 29/11/2026. Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas8/project/Applications.dc.html: props variant live|errors|noResults, openSheet none|app|form|edit|delete. Sample apps bars/pos/portal; edit sample 'bars'.",
+   "design/umo-canvas8/project/AppVersions.dc.html: props tab policy|allowance, screen list|form, variant live|errors|empty, openSheet none|item|deactivate|delete|date|who. Samples p1–p3 (policies), a1–a2 (allowances); who lists DEVICE tab42/tab17/pos03, USER jean/claudine/eric.",
+   "State boards (one-line dc-import wrappers): AppSheet {openSheet:app}, AppForm {openSheet:form}, AppFormErrors {variant:errors}, AppDelete {openSheet:delete}, VerSheet {openSheet:item}, VerForm {screen:form}, VerDate {screen:form, openSheet:date}, VerEmpty {tab:allowance, variant:empty}, VerDeactivate {openSheet:deactivate}, VerAllowance {tab:allowance}, VerAllowForm {tab:allowance, screen:form}.",
+   "design/umo-canvas8/project/staff.css (where a class is defined twice the LAST rule wins: .rmbtn, .nav, .btab); Specs.dc.html sections Staff navigation, Applications, Versions, Who sees what, Portal behaviours not copied.",
+   "design/umo-live/project/staff/{Applications,AppVersions}.dc.html: identical to Canvas 8 except the Umo mark blob and 'Forgot passcode?' linking to Unlock.",
+   "design/umo-canvas0 (DatePicker, DatePickerOne, SheetPasscode), design/umo-canvas9/project/Spec.dc.html (motion rows), design/memory/umo-bars-portal-decisions.md (Canvas 8 + staff shell paragraphs, tab bar round 3, reusable date picker), umo-bars-portal-api-only.md.",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/administration/system-settings/applications/{page.tsx,_components/ViewApplicationModal.tsx,configure/[id]/page.tsx,configure/[id]/_components/{VersionPolicyTab,VersionAllowanceTab,ViewVersionPolicyModal,ViewVersionAllowanceModal}.tsx}, components/forms/applications/{AddOrUpdateApplicationForm,AddOrUpdateApplicationVersionPolicy,AddOrUpdateApplicationVersionAllowance}.tsx, components/table/data-table-v2.tsx, api/elements/crud.ts (fetcherV2), lib/permissions/path-translations.ts.",
+   "The device service is NOT on disk (no hits for version-policy / versionExpression / device/lookup in umo-pos-service or umo-pos-administration origin/main). Every field and endpoint below is derived from the portal's calls and reads; shapes the portal doesn't reveal are marked Inferred."
+  ]
+ },
+ "liveVsCanvas": {
+  "result": "Same markup and logic. Live adds: Apps tab in the staff tab bar links Applications; the sheet's 'Versions' row links AppVersions; Versions back links Applications; 'Forgot passcode?' opens Unlock.",
+  "use": "Canvas 8 for every screen; Live only for how screens connect."
+ },
+ "portalVsCanvas": [
+  {"portal": "Applications table/cards: Name, Code, buttons Preview, Edit, Delete, Configure.", "canvas": "Row (icon, name, 'code · platforms') opens a sheet with Code, Links, Versions (= Configure), Edit application, Delete application.", "build": "Canvas."},
+  {"portal": "Preview modal: Name, Code, URLs table (platform → 'Explore app' link when the URL is valid, else the raw text).", "canvas": "Sheet title = name; Code row; LINKS card: platform + full URL + 'Open' button.", "build": "Canvas. 'Open' only when the URL parses as http/https (portal isUrl rule); otherwise the URL text shows without the button."},
+  {"portal": "Form: Name, Code, URLs table (platform select from /device/lookup/platform, URL input, trash on every row, even the last); zod: 'Platform is required.', 'URL is required.', 'Please enter a valid URL.', 'At least one URL is required.'", "canvas": "Links as cards, platform chips, remove only when more than one, 'Link is required.' / 'Enter a link that starts with https://'.", "build": "Canvas. At least one link is guaranteed by the UI (remove hidden on the last), so the 'at least one' message never shows."},
+  {"portal": "Delete asks the passcode (usePassword) then DELETE; toast 'Application deleted successfully'.", "canvas": "Same with a passcode sheet titled 'Delete {name}?'.", "build": "Canvas."},
+  {"portal": "Configure page: tabs Version Policy / Version Allowance (?tab=version-policy|version-allowance); tables with raw effectiveFrom / effectiveTo strings, Status badge (Active green / Inactive red in the table, warning in the view), Mandatory Yes/No; ⋯ menu View, Edit, Activate|Deactivate, Delete, all after the passcode except View/Edit.", "canvas": "Pushed 'Versions' screen with a segmented control; rows with formatted dates and chips; tap → sheet with the view's fields + Edit, Activate/Deactivate, Delete.", "build": "Canvas. Dates formatted, Inactive always amber (Specs 'one colour for Inactive everywhere')."},
+  {"portal": "Allowance table/view show Scope as the raw value ('DEVICE') and 'Scope ID' as the raw id.", "canvas": "Scope 'Device'/'User' and the device or user NAME.", "build": "Canvas: scope label from /device/lookup/scope-type; the name is resolved from the same device / user lists the picker loads (dataContract.scopeTargets); fall back to the raw scopeId while loading or when not found."},
+  {"portal": "Forms: datetime-local inputs; mandatory as a checkbox; Notes / Reason textarea.", "canvas": "Date-and-time pickers using the reusable sheet + Time row; Mandatory switch; 'Notes · optional' / 'Reason · optional'.", "build": "Canvas."},
+  {"portal": "Device and user selects load only the first page of GET /device/device and GET /administration/user.", "canvas": "Searchable picker sheet.", "build": "Canvas; load every page (Specs 'device and user pickers load every page')."},
+  {"portal": "Gating: the page needs the route; add/edit/delete/configure are never permission-checked.", "canvas": "Specs 'Who sees what': CREATE / UPDATE / DELETE on the applications route for each action.", "build": "Canvas (hidden, not dimmed)."}
+ ],
+ "dataContract": {
+  "listQueryHeader": "All three lists use the JSON `query` header (portal fetcherV2; app ListQuery.toHeaders): {page (1-based), size, sort:{field, direction}, filters:[{field, operator, value}]}. Response {data:[…], pagination:{pageNumber, totalElements, …}, metadata}. Page size 20 (portal 10). Search 300 ms after typing stops, trimmed, omitted when empty.",
+  "applicationsList": {
+   "call": "GET /device/application, header query {page, size:20, sort:{field:'id', direction:'ASC'} (portal default), filters:[{field:'name', operator:'CONTAINS', value:q}] when searching}.",
+   "row": "ApplicationResponse: id, name, code, urls[{id, platform (lookup value), url}]. Inferred: list rows carry urls (portal cards view); if a row comes back without urls its meta is the code alone and the sheet fills the links from the detail call.",
+   "count": "pagination.totalElements → '{n} applications' / '1 application'."
+  },
+  "applicationDetail": "GET /device/application/{id} → data = ApplicationResponse. The sheet opens on the row (seed) and refreshes from this; the edit form prefills from it (portal).",
+  "platformLookup": "GET /device/lookup/platform → data [{value, label}]. Chips show label and send value. Canvas values (Android, iOS, Web, macOS, Windows) are SAMPLES. Displays elsewhere (row meta, sheet) map value → label, falling back to the raw value. Loaded once per form open (online only; no caching for display).",
+  "applicationCreate": "POST /device/application {name, code, urls:[{platform, url}]} (all trimmed). Portal toast 'Application created successfully!'; app 'Application created successfully.'",
+  "applicationUpdate": "PUT /device/application/{id} (same body; url ids not sent, as the portal). Note: Specs says 'POST or PUT /device/application'; the portal's PUT carries the id in the path.",
+  "applicationDelete": "DELETE /device/application/{id} after the passcode. 'Application deleted successfully.' Server refusal → its message under the passcode dots.",
+  "policiesList": {
+   "call": "GET /device/application/version-policy, header query {page, size:20, sort:{field:'effectiveFrom', direction:'DESC'} (Inferred: the board lists newest first; the portal sorts id ASC but lets every column sort, so effectiveFrom is a sortable field), filters:[{field:'applicationId', operator:'EQUALS', value:appId}, + {field:'minAcceptableVersion', operator:'CONTAINS', value:q} when searching]}.",
+   "row": "VersionPolicyResponse: id, applicationId, minAcceptableVersion, effectiveFrom, effectiveTo|null, isActive, mandatory, notes|null. Decode isActive tolerant of 'active' (Jackson boolean naming; Inferred)."
+  },
+  "policyDetail": "GET /device/application/version-policy/{id} (portal view and edit prefill). The app's sheet shows the row and refreshes from this.",
+  "policyCreate": "POST /device/application/version-policy {applicationId, minAcceptableVersion, mandatory, effectiveFrom, effectiveTo? (omitted when no end date), notes? (omitted when empty)}.",
+  "policyUpdate": "PUT /device/application/version-policy/{id} with the same body.",
+  "policyToggle": "PATCH /device/application/version-policy/{id}/activate or /deactivate, body {} — after the passcode.",
+  "policyDelete": "DELETE /device/application/version-policy/{id} — after the passcode.",
+  "allowancesList": {
+   "call": "GET /device/application/version-allowance, header query as policies with filters applicationId EQUALS + when searching BOTH {field:'versionExpression', operator:'CONTAINS'} and {field:'scope', operator:'CONTAINS'} (portal searchFields). Whether the server ORs or ANDs them is unknown (gaps 1).",
+   "row": "VersionAllowanceResponse: id, applicationId, versionExpression, scope (lookup value, 'DEVICE' | 'USER' — the portal compares these literals), scopeId (device id or user id as a string), effectiveFrom, effectiveTo|null, isActive, mandatory, reason|null."
+  },
+  "allowanceDetail": "GET /device/application/version-allowance/{id}.",
+  "allowanceCreate": "POST /device/application/version-allowance {applicationId, versionExpression, scope, scopeId, mandatory, effectiveFrom, effectiveTo?, reason?}.",
+  "allowanceUpdate": "PUT /device/application/version-allowance/{id}.",
+  "allowanceToggle": "PATCH /device/application/version-allowance/{id}/activate | /deactivate {}.",
+  "allowanceDelete": "DELETE /device/application/version-allowance/{id}.",
+  "scopeLookup": "GET /device/lookup/scope-type → data [{value, label}]. The app offers only values it can pick a target for: DEVICE (icon tablet_android) and USER (icon person); any other value returned is left out (gaps 3). Labels come from the lookup ('Device'/'User' on the board are samples).",
+  "scopeTargets": {
+   "devices": "GET /device/device. Portal reads data.content || data and labels d.name || d.fingerprint || d.id. Decode both shapes; when pagination is present keep fetching (query header page n, size 100) until totalElements is reached. Row name = name || fingerprint || id; sub = fingerprint when the name is shown, else nothing (Inferred: the board's 'Kigali Heights Lounge · TAB-0042' has no known field).",
+   "users": "GET /administration/user?size=10000 (as the app's SellersRequest; the administration service takes query params). Portal labels fullName || 'firstName lastName'; app name = fullName, else 'first last', else username; sub = username formatted with formatPhoneDigits (the portal's Employees table heads username as 'phone'). id sent as String(id).",
+   "use": "Loaded once when the Versions screen opens the allowance tab (and again on pull to refresh), shared by the row names, the sheet and the picker. Not cached between visits."
+  },
+  "dateTimeWire": "Sent as 'YYYY-MM-DD HH:mm:00' local wall-clock (portal: datetime-local value with 'T' → ' ' + ':00'). Read tolerant of 'YYYY-MM-DDTHH:mm[:ss]' and 'YYYY-MM-DD HH:mm[:ss]'; never converted between zones. Edit keeps the stored seconds unless the user changes the value.",
+  "passcode": "verifyPasscodeThen: POST /auth/passcode/verify/{userId}, then the action in the same sheet (M2 kit).",
+  "errors": "Non-2xx → the envelope message. Lists: ErrorStateView with Try again. Saves: the form stays with everything typed, error toast with the server message (Specs Plans 'A failure keeps everything typed'). 401 → refresh-and-replay (core)."
+ },
+ "sharedTokens": {
+  "page": "#EEF1F9 + .shape1 / .shape2 behind content (UmoPage).",
+  "tabRootTopBar": ".topbar: top 54, 56 tall, padding 0 16, grid 100 | 1fr | 100: Umo mark 40 tall (decorative, alt 'Umo') left; centred title 19/24 600 −0.01 em; right .wbtn 48 white circle, shadow 0 3 10 rgba(16,24,40,.12), icon 22 #09090B, pressed 0.95 (UmoTopBar + UmoCircleButton). .topfade 132 tall behind it; .botfade 130 over the tab bar.",
+  "pushbar": "top 54, 56 tall, padding 0 8: UmoBackButton (48 target, 44 glass circle, chevron_left 30 wght 500) left; .tbtn (44 white circle in a 48 target) right.",
+  "tabBar": "Staff tabs Home · Customers · Plans · Apps · Resources; Apps = 'apps' (filled when current), label 'Apps'; current #2563EB 600, others #64748B (UmoTabShell, round 3).",
+  "card": "white, r20, ring + layered soft shadow (UmoCard).",
+  "search": ".search 44 tall, r12, white, shadow 0 0 0 1 rgba(16,24,40,.04), 0 4 14 rgba(16,24,40,.07), search icon 22 #71717A, input 17 (UmoSearchField). In the picker sheet: #F4F4F5, no shadow.",
+  "row": ".orow padding 12 10 12 16, gap 10–12; .ot 17/22 500 (here wraps, never truncated), .om 15/20 #52525B; chevron_right 20 #A1A1AA; hairline 1 #E4E4E7 between rows; pressed #F4F4F5.",
+  "chip": ".chip 22 tall, r11, padding 0 8, 12/22 600. Active #ECFDF3/#166534, Inactive #FFFBEB/#92400E, Mandatory #EFF6FF/#1D4ED8, Not mandatory #F4F4F5/#3F3F46 (StatusChip).",
+  "countFooter": "13/18 #71717A tabular, centred, padding 2 0 8 under the card.",
+  "emptyCard": "card padding 32 24, centred, gap 10: icon 44 #A1A1AA, title 20/25 600, then the action (StateCard).",
+  "sheet": "r28 top, max height = screen − 64, grabber 36×5 #D4D4D8 in a 20 band, header 52 (title 20/25 600, close .xbtn 32 #E4E4E7 disc in 48), body padding 4 16 8, footer 12 16 34. Grey variant (.sheet.grey #EEF1F9) for the read sheets; white for forms and pickers. Sheets hug content; tall ones start 64 from the top (UmoSheetFrame grey:true).",
+  "kv": ".kv padding 13 16, 17/22, label #52525B left (no shrink), value right-aligned and wrapping (KeyValueRow).",
+  "actionRows": ".row min 60, padding 10 10 10 16, icon 22 #52525B, label 17, chevron (UmoListRow).",
+  "deleteLink": ".dlink 48 tall, full width, #B91C1C 17/500, delete icon 22 (UmoDestructiveLink), padding 0 16 34 under the sheet body.",
+  "field": ".fld 56 min, r16, inset 1 #A1A1AA, focus 2 #2563EB, error 2 #B91C1C; floating label 17 → 12/16 600 (BigInputField). Error line .help.err 13/18 500 #B91C1C with 'error' icon 16, 6 under the field (InlineError).",
+  "pick": ".pick 60 min, r16, inset 1 #A1A1AA, padding 8 12 8 16, leading icon 22 #71717A, label 12/16 600 #52525B over value 17/22 500 (placeholder #71717A 400), chevron; error ring 2 #B91C1C (PickerField).",
+  "chips": ".opt 40 tall, r20, padding 0 14, 15/20 500, icon 18; on #EFF6FF/#1D4ED8 + inset 1.5 #2563EB 600; inside sheets off = #F4F4F5. Horizontal scroll row gap 8 (OptionChips; Inferred name).",
+  "tfield": ".tfield 44, r12, #F4F4F5, padding 0 12, focus white + 2 #2563EB, error 2 #B91C1C (InlineTextField).",
+  "removeButton": ".rmbtn (last rule) 40×40, r12, #FEF2F2, #B91C1C delete 20, shadow 0 1 2 / 0 4 12, pressed 0.95 (RemoveButton).",
+  "switchRow": "card padding 0 16 with a 52 row: label 17 + 51×31 switch (#E4E4E7 / on #2563EB, knob 27) (SwitchRow).",
+  "textArea": ".area min 88, r16, inset 1 #A1A1AA, padding 12 16, label 13/18 600 #52525B, text 17/24 (UmoTextArea).",
+  "buttons": ".btn 56 tall r16 17/600; pri #2563EB/white; sec white/#1D4ED8 + inset 1 #E4E4E7 (UmoButton). .tlink 44, #2563EB 15/20 600, icon 20 (UmoTextButton).",
+  "segmented": ".seg 44 tall here (40 default), r12, #E4E4E7 track, padding 3, selected white r9 600 #09090B + shadow 0 1 3 / 0 0 0 0.5, others 15/20 500 #52525B (UmoSegmentedControl).",
+  "toast": "#09090B r16, 52 min, padding 12 16, check_circle filled 22 #4ADE80, text 15/20 500; 16 from the sides, above the tab bar (bottom 104 on tab roots and drill-downs; 34 when the full-screen form has closed onto a screen without a tab bar — n/a here) (showUmoToast).",
+  "passcode": "Shared passcode sheet: title 22/28 700 centred, sub 15/20 #52525B, four 14 pt dots, error line 15/20 #B91C1C, keypad 3 × 76 pt keys (#F4F4F5, 28/600), 'Forgot passcode?' 17/500 + 'Cancel' 17/600 #2563EB."
+ },
+ "screens": [
+  {
+   "id": "applicationsTab",
+   "name": "Applications (Apps tab root)",
+   "boards": "Applications.dc.html (variant live); variant noResults.",
+   "purpose": "Every application the device service knows; search by name; open one; add one.",
+   "entry": [
+    "Staff tab bar 'Apps' (each tab keeps its stack and scroll; tapping the current tab pops to this root, then scrolls to top).",
+    "Shown only when the staff shell is active AND the user has READ on /administration/system-settings/applications; without it the Apps tab is left out (Specs 'Staff navigation')."
+   ],
+   "layout": [
+    "TabRootScaffold: top bar = Umo mark · 'Applications' · + (New application). Tab bar visible.",
+    "Scroll body padding 124 16 124 16 (bottom clears the tab bar), blocks 14 apart:",
+    "1. Search field 'Search applications' (full width).",
+    "2. List card (overflow hidden), rows separated by hairlines, infinite scroll (PagedCardSliver, 20 a page, 'Loading more' row).",
+    "3. Count footer under the card.",
+    "Row (gap 12): 40×40 tile r12 #EFF6FF with icon 'apps' 22 #1D4ED8 (decorative) · two lines: name 17/22 500 (wraps) and meta 15/20 #52525B tabular '{code} · {platform labels joined ' · '}' · chevron."
+   ],
+   "copy": [
+    "Title: Applications. + label: New application.",
+    "Search placeholder and label: Search applications.",
+    "Row: 'Umo Bars' / 'UMO_BARS · Android · iOS · macOS'. Row label: '{name}, code {code}, {platforms}'.",
+    "Count: '{n} applications' / '1 application'.",
+    "No results: search_off · 'No results for “{q}”' · 'Clear search'.",
+    "Empty, no search (Inferred, not drawn): apps icon · 'No applications yet' · secondary button '+ New application' (CREATE only)."
+   ],
+   "dataBindings": [
+    "dataContract.applicationsList with {q}. Platform labels via platformLookup (fetched with the list; raw value until it arrives).",
+    "Search and scroll position kept while the sheet, Versions or the form are open; the list reloads after a save or delete."
+   ],
+   "interactions": [
+    "Row → applicationSheet with the row as seed.",
+    "+ → applicationForm (new). Hidden without CREATE.",
+    "Pull to refresh → reload page 1 and the count.",
+    "Clear search → empties the field and reloads."
+   ],
+   "states": [
+    "Loading: ListSkeleton in the card shape (3 rows: tile + two lines).",
+    "Error: ErrorStateView 'Couldn’t load applications' + Try again (Inferred copy, existing kit).",
+    "No results / Empty as copy. Loading more / end of list per PagedCardSliver."
+   ],
+   "gates": ["READ to see the tab; CREATE for +."],
+   "accessibility": ["Rows are buttons with the row label; tile and chevron hidden. Search is a search field. 48 pt targets. Names never truncated at largest text."]
+  },
+  {
+   "id": "applicationSheet",
+   "name": "Application sheet",
+   "boards": "AppSheet.dc.html (Applications openSheet:app).",
+   "purpose": "Read an application's code and links; go to its versions; edit or delete it.",
+   "layout": [
+    "Grey sheet hugging content; header = app name (20/25 600) + Close. Body gap 12:",
+    "1. Card: kv 'Code' · '{code}' (tabular).",
+    "2. Section header 'LINKS' (12 caps 0.06 em, #52525B).",
+    "3. Card: one .urlrow per link (min 56, padding 12 12 12 16, gap 12): left column platform label 17/22 over the URL 13/18 #52525B (wraps anywhere, never truncated); right 'Open' button 36 tall r10 #EFF6FF/#1D4ED8 15/600 + open_in_new 18.",
+    "4. Card: rows 'Versions' (icon tune) and 'Edit application' (icon edit), hairline between, chevrons.",
+    "Footer (padding 0 16 34): 'Delete application' red link."
+   ],
+   "copy": [
+    "Open button label: 'Open {name} for {platform}'.",
+    "Toast after edit: 'Application updated successfully.'"
+   ],
+   "dataBindings": [
+    "Seed = the row; then applicationDetail replaces it (no visible spinner; on error keep the seed and show nothing extra).",
+    "No links → the LINKS header and card are left out (portal hides an empty URLs table)."
+   ],
+   "interactions": [
+    "Open → url_launcher externalApplication. Shown only when the URL is a valid http/https URL; otherwise the URL text is shown without the button.",
+    "Versions → closes the sheet, pushes versionsScreen with {id, name} (tab bar stays, Apps selected).",
+    "Edit application → replaces the sheet with applicationForm (edit). Hidden without UPDATE.",
+    "Delete application → replaces the sheet with applicationDelete. Hidden without DELETE.",
+    "Close / drag / scrim → closes."
+   ],
+   "motion": ["Sheet up 350 ms ease, scrim 40 %, down 250 ms ease-in; Reduce Motion fade 150 ms. One sheet at a time."],
+   "accessibility": ["Dialog labelled with the app name. Links read 'Android, https://…' then the Open button."]
+  },
+  {
+   "id": "applicationForm",
+   "name": "New / update application sheet",
+   "boards": "AppForm.dc.html (new), Applications openSheet:edit (update), AppFormErrors.dc.html (variant errors).",
+   "purpose": "Create or edit an application: name, code and one or more platform links.",
+   "layout": [
+    "White tall sheet (top 64), header '{title}' + Close; scrolling body gap 16; footer with the primary button (full width).",
+    "1. Name (BigInputField, words capitalisation, Next).",
+    "2. Code (BigInputField, characters capitalisation, autocorrect off, Next).",
+    "3. Section 'Links' (caps header), gap 10: one card per link (white, inset 1 #E4E4E7, padding 12 12 12 16, gap 10): header row 'Platform' (13/18 600 #52525B) + RemoveButton at the right when there are 2+ links; platform chips (radiogroup, horizontal scroll bleeding to the card edges: margin −4 −12 0 −16); 'Link' label 13/18 600 over an InlineTextField (url keyboard, no autocapitalise / autocorrect, placeholder 'https://', Done).",
+    "4. 'Add link' text button (add icon), left-aligned, padding-left 4."
+   ],
+   "fields": [
+    {"name": "Name", "required": true, "rule": "trimmed non-empty", "error": "Name is required."},
+    {"name": "Code", "required": true, "rule": "trimmed non-empty; sent as typed (trimmed), no forced uppercase", "error": "Code is required."},
+    {"name": "Link · Platform", "required": true, "rule": "one lookup value picked", "error": "Platform is required."},
+    {"name": "Link · URL", "required": true, "rule": "trimmed; empty → 'Link is required.'; else must match ^https?://[^\\s.]+\\.[^\\s]+$ (board) → 'Enter a link that starts with https://'", "error": "Link is required. / Enter a link that starts with https://"}
+   ],
+   "copy": [
+    "Title / button: 'New application' / 'Add application'; edit: 'Update application' / 'Update application'.",
+    "Remove label 'Remove link {n}'; chip group label 'Platform for link {n}'; URL field label 'Link {n}'.",
+    "Toasts: 'Application created successfully.' / 'Application updated successfully.'"
+   ],
+   "dataBindings": [
+    "New: name '', code '', links [{platform:'', url:''}].",
+    "Edit: prefill from applicationDetail (name, code, urls → {platform, url}); while it loads the fields show the skeleton shimmer and the button is disabled.",
+    "Chips from platformLookup. While loading: three skeleton chips; on failure an inline 'Couldn’t load platforms · Try again' in place of the chips (Inferred).",
+    "A stored platform not in the lookup still shows as a selected chip with its raw value (Inferred)."
+   ],
+   "validation": [
+    "Nothing shows until the first Save. Save with errors → every failing field turns red with its message, the sheet scrolls to the first, error haptic once; after that, errors update live as the user types/picks.",
+    "Remove hidden on the only link, so at least one link always exists."
+   ],
+   "interactions": [
+    "Add link → appends an empty card and focuses nothing (board). Remove → the card leaves (250 ms size + fade).",
+    "Save → UmoButton spinner, inputs locked; POST or PUT. Success: new → sheet closes, list reloads, toast; edit → back to applicationSheet with the new data, list reloads, toast. Failure → stays, everything kept, error toast with the server message.",
+    "Close: new → closes; edit → back to applicationSheet. With unsaved changes, Close / drag / scrim ask first (showUmoDiscardPrompt; Inferred, Canvas 9 'With unsaved input, Cancel asks first')."
+   ],
+   "states": ["AppFormErrors: name and code empty, platform unpicked and URL 'play.google.com/umo' → Name, Code, Platform and 'Enter a link that starts with https://' errors."],
+   "gates": ["New: CREATE. Edit: UPDATE."],
+   "accessibility": ["Chips are radios in a radiogroup; the error line is announced (role alert). Every target ≥ 44/48 pt. Labels float, never truncated beyond the field width."]
+  },
+  {
+   "id": "applicationDelete",
+   "name": "Delete application (passcode)",
+   "boards": "AppDelete.dc.html (Applications openSheet:delete, two digits typed).",
+   "layout": ["Shared passcode sheet."],
+   "copy": [
+    "Title 'Delete {name}?'; sub 'This can’t be undone. Enter your passcode.'",
+    "Wrong: dots shake, 'Wrong passcode. Please try again.'; busy 'Deleting' (verifyPasscodeThen).",
+    "Success toast 'Application deleted successfully.'"
+   ],
+   "interactions": [
+    "Right passcode → DELETE in the same sheet → sheet closes, the row leaves (250 ms), count reloads, toast.",
+    "Server refusal → its message under the dots, sheet stays.",
+    "Cancel → back to applicationSheet. Forgot passcode? → closes, opens the Unlock / reset flow (Live: Unlock)."
+   ],
+   "gates": ["DELETE."]
+  },
+  {
+   "id": "versionsScreen",
+   "name": "Versions (policy and allowance lists)",
+   "boards": "AppVersions.dc.html (tab policy), VerAllowance.dc.html (tab allowance), VerEmpty.dc.html (tab allowance, empty).",
+   "purpose": "The minimum-version rules of one application (Version policy) and the exceptions for one device or user (Version allowance).",
+   "entry": ["applicationSheet 'Versions'. Deep link with tab=allowance opens the second segment (portal ?tab=version-allowance)."],
+   "layout": [
+    "PushedScaffold over the Apps tab; tab bar stays (Apps selected). Pushbar: Back ('Back to Applications') left, + right (label = the add label of the current segment).",
+    "Scroll body padding 114 16 + tab-bar clearance, .edge mask, blocks 14 apart:",
+    "1. Large title 'Versions' 34/41 700 −0.022 em, then the app name 15/20 #52525B 4 under it (padding 0 4).",
+    "2. Segmented control (44 tall, tablist 'Version rules'): 'Version policy' · 'Version allowance'.",
+    "3. Search 'Search versions'.",
+    "4. List card, infinite scroll; count footer.",
+    "Policy row (items top-aligned, chevron centred): title 'Min version {minAcceptableVersion}' 17/22 500 tabular (wraps); 'calendar_today' 16 #71717A + '{from} → {to | no end}' 14/19 #3F3F46 tabular; chips row (gap 6, wrap, margin-top 2): status + mandatory.",
+    "Allowance row: title '{versionExpression}'; then scope line: icon tablet_android (DEVICE) / person (USER) 16 #71717A + '{scope label} · {device or user name}' 14/19 #3F3F46; then the dates line; then chips."
+   ],
+   "copy": [
+    "Date format fmtDT: '{Mon} {d}/{m}' + '/{yyyy}' when not the current year + ' · HH:mm' → 'Tue 1/12 · 08:00 → no end', 'Thu 15/10 · 00:00 → Tue 1/12 · 08:00'.",
+    "Chips: 'Active' / 'Inactive'; 'Mandatory' / 'Not mandatory'.",
+    "Row label: policy 'Min version {v}, {active|inactive}, {when}'; allowance 'Version {expr}, {scope} {name}, {active|inactive}, {when}' (scope part Inferred).",
+    "Count: '{n} version policies' / '1 version policy'; '{n} version allowances' / '1 version allowance'.",
+    "Add labels: 'Add version policy' / 'Add version allowance'.",
+    "Empty (no search): icon 'rule' · 'No version policies yet' / 'No version allowances yet' · secondary button (44 tall, padding 0 18, add icon) '{add label}' (CREATE only).",
+    "No results: search_off · 'No results for “{q}”' · 'Clear search'."
+   ],
+   "dataBindings": [
+    "Each segment has its own PagedController (policiesList / allowancesList with the app id) and keeps its rows while the other is shown; switching segments clears the search (board) and closes any sheet.",
+    "Allowance names from dataContract.scopeTargets; until loaded (or not found) the name shows the raw scopeId.",
+    "'Current year' = the device's year (Inferred; staff have no business date)."
+   ],
+   "interactions": [
+    "Row → versionSheet. + → versionForm (new) for the current segment; hidden without CREATE.",
+    "Pull to refresh → reloads the current segment (and the target lists on the allowance segment).",
+    "Back / edge swipe → Applications with its sheet closed."
+   ],
+   "states": ["Loading skeleton (3 rows: title + two lines + chips), error view with Try again, empty, no results, loading more."],
+   "gates": ["READ on the applications route (same as the tab). Actions gated individually."],
+   "accessibility": ["Segments are tabs (aria-selected). Chips are read as part of the row label; icons hidden."]
+  },
+  {
+   "id": "versionSheet",
+   "name": "Version policy / allowance sheet",
+   "boards": "VerSheet.dc.html (AppVersions openSheet:item, policy p1).",
+   "layout": [
+    "Grey sheet hugging content; header 'Min version {v}' (policy) / 'Version {expr}' (allowance), tabular. Body gap 12:",
+    "1. Card of kv rows (tabular). Policy: Min acceptable version · Effective from · Effective to · Status · Mandatory · Notes (only when not empty). Allowance: Version expression · Scope · Device|User (the name) · Effective from · Effective to · Status · Mandatory · Reason (only when not empty).",
+    "2. Card: 'Edit' (icon edit) and 'Deactivate' (icon toggle_off) or 'Activate' (icon toggle_on), chevrons.",
+    "Footer: red 'Delete version policy' / 'Delete version allowance'."
+   ],
+   "copy": [
+    "Values: dates in fmtDT; Effective to empty → 'No end date'; Status 'Active'/'Inactive'; Mandatory 'Yes'/'No'; Scope = lookup label."
+   ],
+   "dataBindings": ["Seed = row; refreshed from policyDetail / allowanceDetail."],
+   "interactions": [
+    "Edit → closes the sheet, opens versionForm (edit) prefilled. UPDATE only.",
+    "Activate / Deactivate → versionToggle. UPDATE only (Inferred: the portal leaves it open; Specs gives no scope for it).",
+    "Delete → versionDelete. DELETE only.",
+    "Close / drag / scrim → closes."
+   ]
+  },
+  {
+   "id": "versionToggle",
+   "name": "Activate / Deactivate (passcode)",
+   "boards": "VerDeactivate.dc.html (AppVersions openSheet:deactivate, policy p1 active, two digits typed).",
+   "copy": [
+    "Deactivate: title 'Deactivate version policy {v}?' / 'Deactivate version allowance {expr}?'; sub 'It stops applying until you activate it again. Enter your passcode.'",
+    "Activate: title 'Activate version policy {v}?'; sub 'It applies again from its effective dates. Enter your passcode.'",
+    "Busy: 'Deactivating' / 'Activating'. Toasts: 'Version policy deactivated successfully.', 'Version policy activated successfully.', 'Version allowance deactivated successfully.', 'Version allowance activated successfully.'"
+   ],
+   "interactions": [
+    "Right passcode → PATCH …/{id}/deactivate|activate → back to versionSheet with the status flipped (from the refreshed detail), the row's chip updates, toast.",
+    "Server refusal → message under the dots. Cancel → back to versionSheet. Forgot passcode? → Unlock flow."
+   ]
+  },
+  {
+   "id": "versionDelete",
+   "name": "Delete version policy / allowance (passcode)",
+   "boards": "AppVersions openSheet:delete (no separate board).",
+   "copy": [
+    "Title 'Delete version policy {v}?' / 'Delete version allowance {expr}?'; sub 'This can’t be undone. Enter your passcode.' Busy 'Deleting'.",
+    "Toast 'Version policy deleted successfully.' / 'Version allowance deleted successfully.'"
+   ],
+   "interactions": ["Right passcode → DELETE → sheet closes, row leaves (250 ms), count reloads, toast. Refusal → message under the dots. Cancel → back to versionSheet."]
+  },
+  {
+   "id": "versionForm",
+   "name": "New / update version policy or allowance (full screen)",
+   "boards": "VerForm.dc.html (policy), VerAllowForm.dc.html (allowance), AppVersions variant errors.",
+   "layout": [
+    "FullScreenFormScaffold over the tab bar (rises 350 ms; chevron = Cancel, label 'Back to Versions'), spacing 18; big title '{title}'; sticky bar with the primary button.",
+    "Policy: 1. Min acceptable version (BigInputField, placeholder 'e.g. 2.4.0', decimal keyboard + KeyboardBar Done, autocorrect off).",
+    "Allowance: 1. Version expression (BigInputField, placeholder 'e.g. >=2.2.0 <2.3.0', text keyboard, no autocapitalise / autocorrect). 2. 'Scope' label (13/18 600, padding 0 4) + chips radiogroup (icon + label) + error. 3. Once a scope is picked: PickerField (icon tablet_android/person, label 'Device'/'User', value = name or placeholder 'Pick a device'/'Pick a user') + error.",
+    "Then (both), gap 10 between the two: Effective from PickerField (calendar_today, label 'Effective from', value fmtDT or placeholder 'Pick a date and time') + error; Effective to PickerField (event, label 'Effective to · optional', value fmtDT or 'No end date').",
+    "Card with SwitchRow 'Mandatory'.",
+    "Text area: 'Notes · optional' (placeholder 'Enter note') / 'Reason · optional' (placeholder 'Enter reason')."
+   ],
+   "fields": [
+    {"name": "Min acceptable version", "required": true, "rule": "trimmed non-empty; free text (no semver check: portal has none)", "error": "Min acceptable version is required."},
+    {"name": "Version expression", "required": true, "rule": "trimmed non-empty; free text", "error": "Version expression is required."},
+    {"name": "Scope", "required": true, "rule": "a scope-type value (DEVICE | USER); picking a different scope clears the device/user; re-picking the same keeps it", "error": "Scope is required."},
+    {"name": "Device / User", "required": true, "rule": "a scopeId from the picker", "error": "Device is required. / User is required."},
+    {"name": "Effective from", "required": true, "rule": "date + time; past or future", "error": "Effective from date is required."},
+    {"name": "Effective to", "required": false, "rule": "date + time or none; no 'after from' check on the board (server decides; gaps 4)"},
+    {"name": "Mandatory", "required": false, "rule": "switch, default off (portal default false)"},
+    {"name": "Notes / Reason", "required": false, "rule": "trimmed; omitted when empty"}
+   ],
+   "copy": [
+    "Titles: 'New version policy' / 'Update version policy' / 'New version allowance' / 'Update version allowance'.",
+    "Buttons: 'Add version policy' / 'Update version policy' / 'Add version allowance' / 'Update version allowance'.",
+    "Field labels for screen readers: 'Effective from, {value|not set}', 'Effective to, {value|no end date}', '{Device|User}, {name|not picked}'.",
+    "Toasts: 'Version policy created successfully.' / 'Version policy updated successfully.' / 'Version allowance created successfully.' / 'Version allowance updated successfully.'"
+   ],
+   "dataBindings": [
+    "New: all empty, mandatory off, no end date.",
+    "Edit: prefill from the detail call (fields, scope, scopeId, dates parsed per dateTimeWire, mandatory, notes/reason).",
+    "Scope chips from scopeLookup (skeleton chips while loading; inline retry on failure). Picker values from scopeTargets.",
+    "Save body per policyCreate/Update or allowanceCreate/Update; applicationId = the screen's app."
+   ],
+   "validation": ["As applicationForm: errors appear on the first Save and then update live; the form scrolls to the first error; error haptic once."],
+   "interactions": [
+    "Effective from / to → dateTimeSheet. Device/User → targetPicker.",
+    "Save → spinner, inputs locked; success → form closes (250 ms down), the segment reloads, toast above the tab bar; failure → stays, all kept, error toast with the server message.",
+    "Chevron / Android back: closes at once when clean, else showUmoDiscardPrompt."
+   ],
+   "states": ["Errors board (variant errors, policy): Min acceptable version empty → its error; Effective from empty → its error. Allowance errors add Scope or Device/User."],
+   "gates": ["New CREATE; edit UPDATE."]
+  },
+  {
+   "id": "targetPicker",
+   "name": "Device / User picker",
+   "boards": "AppVersions openSheet:who (no separate board).",
+   "layout": [
+    "White tall sheet (top 64), header 'Device' / 'User' + Close. Body gap 10: search field on #F4F4F5 'Search devices' / 'Search users'; then rows (radio; .row with padding-left 4, hairlines): name 17 over sub 13/18 #52525B; blue check 22 on the picked one."
+   ],
+   "dataBindings": ["scopeTargets list for the scope; filtered on the phone over name + sub (case-insensitive contains), all pages already loaded."],
+   "interactions": ["Row → picks and closes back to the form. Close / drag → no change."],
+   "states": [
+    "Loading: 4 skeleton rows. Error: inline 'Couldn’t load devices' / 'Couldn’t load users' + Try again (Inferred).",
+    "No match (Inferred): 'No devices match “{q}”' / 'No users match “{q}”'. None at all (Inferred): 'No devices yet' / 'No users yet'."
+   ],
+   "accessibility": ["Rows are radios with checked state; search labelled as its placeholder."]
+  },
+  {
+   "id": "dateTimeSheet",
+   "name": "Effective from / Effective to (date and time)",
+   "boards": "VerDate.dc.html (form, openSheet:date, field from, date wheel open on 7 Dec 2026 08:00).",
+   "layout": [
+    "White sheet hugging content, header 'Effective from' / 'Effective to' + Close. Body gap 24:",
+    "1. Quick tiles (2-column grid, gap 8, radiogroup 'Quick dates'): 'Today' · '{Sun 29/11}', 'Tomorrow' · '{Mon 30/11}'; Effective to adds 'No end date' · 'Keeps applying'. Checked tile: #EFF6FF + 1.5 #2563EB ring + check_circle.",
+    "2. Section 'PICK A DATE AND TIME' then a card (r16, inset 1 #E4E4E7): row 'Date' + pill '7 Dec 2026'; under it, when open, day/month/year wheels (DateWheels); row 'Time' (hairline above) + pill '08:00'; under it, when open, hour and minute wheels (two flex columns, hour right-aligned padding-right 10, minute left-aligned padding-left 10; same 180 pt frame and band). The open row's pill is blue. One wheel open at a time.",
+    "3. Footer (padding 12 16 34): primary button, always shown: 'Use {fmtDT}' ('Use Mon 7/12 · 08:00') or 'Use no end date'."
+   ],
+   "dataBindings": [
+    "Opens on: from = its value, else today 08:00 with the Date wheel open; to = its value, else from's date (or today) at 00:00, nothing open, and 'No end date' checked when there is no end.",
+    "Tiles set the date only (time kept) and do NOT close; Today/Tomorrow are checked when the date matches; 'No end date' closes any wheel and is unchecked as soon as a row is opened or a wheel moves.",
+    "Future allowed: no upper bound on days; years from 2024 to the current year + 4 (board 2024–2030). Day clamps to the month length.",
+    "Hours 00–23; minutes in 5-minute steps (board). An edit value off the step (08:07) is kept exactly until the minute wheel moves (Inferred).",
+    "'Today'/'Tomorrow' use the device date (Inferred)."
+   ],
+   "interactions": [
+    "Use → returns the value (or null for no end date) to the field and closes. Close / drag / scrim → no change.",
+    "Date / Time row tap toggles its wheel."
+   ],
+   "motion": ["Wheels finger-driven, snap 200 ms, selection haptic per row; wheel reveal 200 ms (WheelReveal); Reduce Motion: no slide."],
+   "accessibility": ["Rows announce 'Date, 7 December 2026' / 'Time, 08:00' and expanded state; each wheel column is one adjustable control."]
+  }
+ ],
+ "routes": {
+  "apps": "/staff/apps — Apps branch root of the staff StatefulShellRoute (Inferred path; align with the shell spec).",
+  "versions": "/staff/apps/:appId/versions?tab=allowance — pushed in the Apps branch (tab bar stays); extra = {name} seed for the subtitle (refetch the app by id on a cold deep link).",
+  "versionForms": "/staff/apps/:appId/versions/policy/new, …/policy/:id/edit, …/allowance/new, …/allowance/:id/edit — full screen on the root navigator (_fullScreen).",
+  "sheets": "Application sheet, application form, passcode, version sheet, picker and date sheets are modal sheets, not routes.",
+  "guard": "Without READ on /administration/system-settings/applications these routes go to the staff Home; new routes need CREATE, edit routes UPDATE, else back to Versions (Inferred, like M4)."
+ },
+ "conflictsResolved": [
+  {"topic": "Per-app row icons", "sources": "Board samples local_bar / point_of_sale / monitoring per app; API has no icon field; board's newly created app uses 'apps'.", "decision": "'apps' for every row."},
+  {"topic": "Update application endpoint", "sources": "Specs 'POST or PUT /device/application'; portal useUpdateData('/device/application/{id}').", "decision": "PUT /device/application/{id}. Same for version policy/allowance (PUT …/{id})."},
+  {"topic": "Link validation", "sources": "Portal zod .url() ('Please enter a valid URL.', any scheme); board regex accepts http and https but says 'starts with https://'.", "decision": "Board regex and wording."},
+  {"topic": "Remove on the last link", "sources": "Portal shows trash on every row + 'At least one URL is required.'; board hides remove when only one.", "decision": "Board."},
+  {"topic": "Version form presentation", "sources": "Board draws a pushed screen (a-push, back chevron 'Back to Versions'); Canvas 9 'Full-screen form rises over the tab bar'; M4's FullScreenFormScaffold = chevron + rise.", "decision": "FullScreenFormScaffold: chevron as drawn, rises over the tab bar, discard prompt when dirty."},
+  {"topic": "Date sheet tiles", "sources": "Shared picker: a tile applies and closes, button only after a change. VerDate board: tiles only set the date, button always shown.", "decision": "Board for this sheet: the time still has to be chosen, so tiles never close it; the 'Use …' button is always visible. Built as an option of the shared picker (reuse.extend)."},
+  {"topic": "Tab bar on Versions", "sources": "Board draws no tab bar (bottom padding 48); owner 1/12 and Canvas 9: drill-downs keep the tab bar.", "decision": "Versions keeps it (Apps selected); only the version forms cover it; toast above the tab bar."},
+  {"topic": "Inactive colour", "sources": "Portal table red, view amber; board amber.", "decision": "Amber #FFFBEB/#92400E everywhere."},
+  {"topic": "Scope ID display", "sources": "Portal shows the raw scopeId; board shows the device/user name.", "decision": "Name resolved from the loaded lists; raw id as fallback."},
+  {"topic": "Versions sort", "sources": "Portal default sort id ASC; board newest first.", "decision": "effectiveFrom DESC (Inferred; gaps 2)."},
+  {"topic": "Count footer", "sources": "M3/M4 lists have none; Canvas 8 Specs 'the count at the end' and the boards draw it.", "decision": "Count footer from totalElements on Applications and both version lists."}
+ ],
+ "reuse": {
+  "asIs": [
+   "TabRootScaffold + UmoTopBar + UmoMark + UmoCircleButton (Apps root); PushedScaffold + UmoBackButton (Versions); UmoTabShell staff variant.",
+   "ListQuery / ListFilter (query header; FilterOperator.contains / equals), PagedController + PagedCardSliver + ListSkeleton + LoadingMoreRow, StateCard, ErrorStateView, UmoSearchField (300 ms debounce).",
+   "showUmoSheet + UmoSheetFrame (grey: true for the read sheets), KeyValueRow / DetailCard, UmoListRow, UmoSectionHeader (caps), UmoDestructiveLink, UmoButton (primary / secondary, saving), UmoTextButton.",
+   "BigInputField, InlineTextField, PickerField, SwitchRow, UmoTextArea, RemoveButton, InlineError, FormErrors (scroll to first error), FullScreenFormScaffold, KeyboardBar, showUmoDiscardPrompt.",
+   "UmoSegmentedControl, StatusChip, showUmoToast, verifyPasscodeThen / showPasscodeSheet (+ onForgot), Gate / allowsProvider with a new AppsGates {read, create, update, delete} on /administration/system-settings/applications.",
+   "DateWheels, DatePillRow, WheelReveal, PresetTileGrid / PresetTile from the date picker kit; url_launcher; formatPhoneDigits."
+  ],
+  "extend": [
+   "showDatePickerSheet: a one-date-and-time mode (new UmoDatePickerMode.dateTime or a showDateTimePickerSheet wrapper) returning a DateTime? : tiles that set without closing, a 'No end date' tile (returns a 'cleared' result distinct from 'cancelled'), always-visible CTA, the Time row with hour/minute wheels (a public TimeWheels built on the existing _WheelColumn), allowFuture with years to current + 4. New presets: tomorrow ('Tomorrow'), noEnd ('No end date' · 'Keeps applying').",
+   "OptionChips (horizontal radio chips .opt, white or #F4F4F5 inside sheets) if no existing widget matches; check OptionCardScroller first.",
+   "A tolerant lookup decoder for /device/lookup/* ({value, label}) and a paged-all fetch for /device/device."
+  ],
+  "new": [
+   "features/staff/apps: data (ApplicationsRequest, ApplicationRequest, Create/Update/Delete, Policy*/Allowance* requests, PlatformLookup, ScopeTypeLookup, DevicesAll, UsersAll), models (Application, AppLink, VersionPolicy, VersionAllowance, ScopeTarget), presentation (ApplicationsScreen, ApplicationSheet, ApplicationFormSheet, VersionsScreen, VersionSheet, VersionFormScreen, TargetPickerSheet)."
+  ]
+ },
+ "motionSummary": {
+  "tabSwitch": "75 ms out · 150 ms in with 6 pt rise; Reduce Motion instant.",
+  "push": "Versions slides from the right 300 ms, back 250 ms + edge swipe; Reduce Motion cross-fade 150 ms.",
+  "fullScreenForm": "Version forms rise 350 ms over the tab bar, leave 250 ms ease-in; Reduce Motion fade 150 ms.",
+  "sheets": "Up 350 ms ease, scrim 250 ms, down 250 ms ease-in; one sheet at a time (form, passcode replace the app/version sheet); Reduce Motion fade.",
+  "rows": "Removed rows fade + close 250 ms; new rows appear on reload; first load skeleton pulse, rows fade in 30 ms apart (max six).",
+  "controls": "Chips 150 ms, switch 200 ms, selection haptic; wheels snap 200 ms with a haptic per row.",
+  "errors": "Field ring turns red and the message slides down 4 pt + fades 150 ms; error haptic once per failed save; fields never shake (only the passcode dots do).",
+  "saving": "Button label → spinner 150 ms, no double tap.",
+  "toast": "Rises 12 pt + fades 200 ms, stays 2.8 s, above the tab bar."
+ },
+ "gaps": [
+  "1. Allowance search sends two CONTAINS filters (versionExpression, scope) like the portal; if the device service ANDs filters, most searches return nothing. Confirm with backend (service not on disk).",
+  "2. Version list sort field effectiveFrom is assumed sortable (portal column sorting). If refused, fall back to the portal's id ASC.",
+  "3. Scope-type values other than DEVICE / USER have no target list; the app leaves them out (the portal would show them with an empty select).",
+  "4. No client check that Effective to is after Effective from (board and portal have none); the server's answer is shown.",
+  "5. Clearing an existing end date: the portal omits effectiveTo; if the server merges non-null fields on PUT, 'No end date' can't clear it. Same for clearing notes/reason.",
+  "6. /device/device fields beyond id, name, fingerprint are unknown; the board's 'business · device code' sub-line can't be built. Its pagination shape is unknown (data.content or data).",
+  "7. GET /administration/user is business-scoped for owners; for staff it may return only the active business's users, so a user outside it can't be picked and its allowance shows the raw id.",
+  "8. ApplicationResponse in the list may lack urls (portal list only shows name/code); then row meta is the code alone until the sheet's detail call.",
+  "9. isActive vs active JSON key unverified; decode both."
+ ],
+ "openQuestions": [
+  "1. Activate / Deactivate gate: UPDATE on the applications route (this spec) or something else? The portal checks nothing.",
+  "2. The board's device sub-line ('Kigali Heights Lounge · TAB-0042') needs fields the portal never reads. Show the fingerprint (this spec), nothing, or ask backend what /device/device returns?",
+  "3. Should staff be able to pick users from every business for a USER allowance? Needs an endpoint beyond /administration/user if so."
+ ]
+}

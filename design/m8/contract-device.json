@@ -1,0 +1,952 @@
+{
+ "meta": {
+  "milestone": "M8 Staff (Canvas 8): Applications (list, form, versions: policies and allowances), Resources (tree, child, policy type) and Permission types (scopes)",
+  "written": "2026-12-02",
+  "sources": [
+   "portal = umo-pos-bars-portal at origin/main e6a6044. 'portal:' file:line relative to its root.",
+   "dm = MANERA-CONNECT/device-manager main e72ca7b (2026-10-09), read read-only with gh api (not on disk). 'dm:' paths relative to src/main/java/com/maneraconnect/dm/ unless they start with src/. Gateway prefix /device = server.servlet.context-path (dm: src/main/resources/application.yml:19).",
+   "authz = MANERA-CONNECT/authorization-service main 4184946 (2026-10-09), gh api, read-only. 'authz:' paths relative to src/main/java/com/maneraconnect/authorization/. Gateway prefix /access = context-path (authz: src/main/resources/application.yml:19).",
+   "admin = umo-pos-administration origin/main e2f724e ('admin:' relative to src/main/java/com/umopos/administration/). bars-app = umo-pos-bars-app origin/main (device sync client).",
+   "app = umo-bars-portal feature/staff (main d629f22). 'app:' relative to lib/.",
+   "Canvas 8 = design/umo-canvas8/project (Applications, AppVersions, Ver*, App*, Resources, Res*, PermissionTypes, PermType*, Specs). Sibling specs: design/m8/canvas-apps.json, canvas-resources.json (their 'Inferred' data notes are superseded where this file cites server code).",
+   "Shared calls documented elsewhere are referenced: design/m2/contract.json (routeScopes GET /access/resource/alias/scopes, verifyPasscode, userConfiguration, menu tree), design/m8/contract-subscription.json (staff flag, query-header conventions for /subscription)."
+  ],
+  "scope": "Every call the Apps tab (applications list/sheet/form/delete, versions screen with Version policy and Version allowance segments, their sheets, forms, activate/deactivate/delete, device and user pickers) and the Resources tab (resource tree, sheet, form, child form, switch policy type, delete) and the permission-type add/remove make, as the portal makes them, with the servers' real field names, enums, formats, rules and messages."
+ },
+ "conventions": [
+  "Headers: Authorization + Accept-Language as everywhere (m2). dm ignores Accept-Language. authz uses it ONLY to translate resource `name` (fr/rw) on GET /access/resource, /resource/{id}, /resource/type/* (authz: resource/ResourceService.java:302, 332; resource/translation/ResourceTranslationService.java:42-49). app: AppHeadersInterceptor uses putIfAbsent, so a request may override it (core/api/interceptors/app_headers_interceptor.dart:11).",
+  "Success envelope (both services): {message, data, count?, pagination?, metadata?}. `count` = items on THIS page / list size, never a total. Pagination object = m2's (pageNumber 1-based, pageSize, totalPages, totalElements, ...) (dm: dto/response/PaginationResponse.java:11-23; authz: utils/PaginationUtils.java:25+).",
+  "Null handling: dm Jackson NON_NULL (null keys OMITTED; empty lists kept) (dm: src/main/resources/application.yml:31-39). authz NON_EMPTY: null AND empty lists/strings omitted, so a leaf resource has NO `children` key and a resource without grants has no `grantedScopes` (authz: src/main/resources/application.yml:30-37). Decode every list as optional.",
+  "Error body (both): {status, error, message}. ApiException keeps its status; bean-validation -> 400 with the FIRST violation's message; everything else -> its raw Java message, status 500 unless listed (dm: exceptions/GlobalExceptionHandler.java:22-75; authz: common/exception/GlobalExceptionHandler.java:34-69). dm-specific: jakarta EntityNotFoundException ('Application not found: <uuid>') is a 500, IllegalArgumentException a 400, a malformed body (bad date, unknown enum) a 400 with Jackson's long text. DB constraint violations come back as 500 with raw SQL text: map those to friendly copy (gotchas). Portal shows error.message as-is (portal: api/elements/axiosInstance.ts:34-53).",
+  "No server-side authorization in either service: no spring-security dependency in dm or authz pom.xml; no scope checks in any controller. Every gate is client-side (permissions).",
+  "Staff are not business-scoped here: dm and authz data are global (no business column anywhere: dm: src/main/resources/db/migration/V1__initial_db_migration.sql; authz: same). Providers must not watch activeBusinessIdProvider.",
+  "dm list endpoints (/device/application, /application/version-policy, /application/version-allowance, /device/device) take ONE header `query` = JSON ListQuery {page:int>=1 (default 1), size:int>=1 (default 10), sort?:{field, direction:'ASC'|'DESC'}, filters?:[{field, operator, value:string}]}; no query-string params (dm: utils/list/ListQuery.java:14-22, ListQueryConverter.java:19-30). Unparseable JSON -> 400 \"Invalid 'query' parameter: expected JSON for ListQuery\". No sort -> unsorted (DB order) (ListQueryExecutor.java:30-37). `filters: []` and a missing sort are both accepted, so app ListQuery works as is.",
+  "dm filter semantics (dm: utils/list/SpecificationBuilder.java): `field` is the JPA ENTITY attribute path, not the response name. An unknown field is SILENTLY IGNORED (resolveFieldMetadata returns null: 46-50, 297-318). An entity-reference field with a UUID value compares its id (69-75), so {field:'application', operator:'EQUALS', value:<appId>} filters by application. CONTAINS = case-insensitive LIKE %v% (223-250, 337-341). Combination (264-273): OR when there are 2+ filters and ALL their values are identical, otherwise AND (ignored filters still count in that test). So 'search name OR code' = two CONTAINS with the same term; 'app filter + search' = AND. IN takes ONE entry with a comma-separated value (132-147), unlike subscription-service's one-entry-per-value. Sort field must also be an entity attribute or the call fails with 500 (Spring PropertyReferenceException).",
+  "Values in the header: Filter.value is a String (dm: utils/list/Filter.java:14-16); send strings. Non-ASCII search text: escape chars > 0x7E as \\uXXXX inside the JSON string (header bytes are not UTF-8 safe), as contract-subscription.json appStatus says.",
+  "dm date-times (version policy/allowance effectiveFrom/effectiveTo): REQUEST 'yyyy-MM-dd HH:mm:ss' strictly (Jackson @JsonFormat on LocalDateTime: dm: dto/request/AppVersionPolicyRequest.java:21-24, AppVersionAllowanceRequest.java:26-29, utils/DateUtils.java:6), read as WALL-CLOCK time in the caller's JWT `timezone` claim (UTC when absent) (utils/TimezoneUtils.java:30-47, 77-79). RESPONSE the same 'yyyy-MM-dd HH:mm:ss' in the same zone (TimezoneUtils.DateTimeSerializer 88-98). No 'T', no offset, no ISO. Round-trips unchanged; never convert with the phone's zone. Minute precision in the app: always send seconds ':00' (portal: AddOrUpdateApplicationVersionPolicy.tsx:143-145). Parse leniently ('T' or space, with or without seconds).",
+  "authz dates: resource createdOn / lastUpdatedOn are 'yyyy-MM-dd HH:mm:ss' in the JWT zone (authz: common/BaseEntity.java:45-57; utils/TimezoneUtils.java:27, 86). Not shown on Canvas 8 except as the Date added filter.",
+  "Ids: UUID strings (UUIDv7) everywhere except policy types, whose ids are the strings 'role' and 'user' (authz: src/main/resources/db/migration/V1__initial_db_migration.sql:1-4, 76-78).",
+  "Lookup values on Canvas 8 are samples; the real ones are below (lookups). Render labels from the lookup responses; the only literals the app may compare are the enum VALUES documented here (DEVICE/USER, role/user)."
+ ],
+ "lookups": {
+  "platform": "GET /device/lookup/platform -> data [{value, label}], count 6, message 'Platforms fetched successfully'. Real values (enum order): WEB 'Web', ANDROID 'Android', IOS 'iOS', WINDOWS 'Windows', MACOS 'macOS', LINUX 'Linux' (dm: controller/LookupController.java:27-37; enums/PlatformEnum.java:3-10; enums/EnumMapper.java:6-12; DB enum platform_type V1:1). Canvas 8's Android/iOS/Web/macOS/Windows is missing Linux. Send `value`, show `label`. The bars app reports the same values on sync (bars-app: lib/services/device_sync_service.dart:134-141).",
+  "scopeType": "GET /device/lookup/scope-type -> data [{value, label}]: DEVICE 'Device', USER 'User' (dm: controller/LookupController.java:39-49; enums/ScopeTypeEnum.java:3-6; EnumMapper.java:14-16). Exactly two values; the portal compares the literals (portal: AddOrUpdateApplicationVersionAllowance.tsx:86, 91, 197, 204).",
+  "policyType": "GET /access/lookup/policy-type -> data [{id, name}], count 2: {id:'role', name:'Role policy'}, {id:'user', name:'User policy'} (authz: lookup/controller/LookupController.java:27-31; lookup/entity/PolicyType.java:20-30; V1:76-78). Portal label = formatPolicyTypeName(name) -> 'Role Policy' / 'User Policy' (portal: lib/permissions/policy-type.ts:19-25); role-based when id+name contains 'ROLE', user-based when 'USER' (8-16). Server constants PolicyType.ROLE='role', USER='user'.",
+  "resourceType": "GET /access/lookup/resource-type -> data [{id:uuid, name}], count 15. Seeded names (in this order): MENU, BUTTON, LINK, TEXT_FIELD, CHECKBOX, RADIO_BUTTON, DROPDOWN, LABEL, TABLE, FORM, MODAL, TAB, ICON, IMAGE, CARD (authz: lookup/controller/LookupController.java:34-38; V1:80-95). Ids are generated per database: never hard-code them; the portal sends the id and shows the name raw (portal: components/forms/AddUIElementForm.tsx:206-213). The app's menu code treats name 'LABEL' as a section header (app: core/permissions/menu_resource.dart:31).",
+  "globalScopes": "Seeded global scopes (resource_id NULL): CREATE 'Create a record', READ 'Read a record', UPDATE 'Edit a record', DELETE 'Delete a record' (authz: V1:97-101). Others (EXPORT, VIEW_ACTIVITY_LOGS, ADD_PERMISSION, ...) exist in the live data but whether as global or resource scopes is not knowable from code; render what GET /access/scope/resource/{id} returns."
+ },
+ "endpoints": [
+  {
+   "id": "applicationsList",
+   "use": "Apps tab rows, search, count line, infinite scroll.",
+   "method": "GET",
+   "path": "/device/application",
+   "query": "none",
+   "headers": {
+    "query": "{page, size:20, sort:{field:'id', direction:'ASC'} (portal default = creation order, UUIDv7), filters?:[{field:'name', operator:'CONTAINS', value:term}]} (portal: applications/page.tsx:151-166 searchFields ['name']; components/table/data-table-v2.tsx:171-172, 211-254). Canvas Specs: 'searching name'. Valid sort fields: id, name, code."
+   },
+   "body": "none",
+   "response": {
+    "envelope": "{message:'Applications retrieved successfully', data: ApplicationResponse[], count, pagination}",
+    "fields": {
+     "id": "uuid.",
+     "name": "string, non-null (DB varchar 255).",
+     "code": "string, non-null, unique case-insensitively (V1:10 casefold index).",
+     "urls": "array, ALWAYS present (may be []): [{id: uuid, platform: platform value e.g. 'ANDROID', url: string}] (dm: dto/response/ApplicationResponse.java:14-30, ApplicationUrlResponse.java:13-24). One url per platform per app (V1:18 UNIQUE(application_id, platform)). List rows carry urls too, so the row meta 'code . platforms' needs no detail call (resolves canvas-apps gap 8)."
+    },
+    "notReturned": "The entity's `active` flag (always true; never exposed or settable) (dm: models/Application.java:35-36)."
+   },
+   "errors": [
+    "400 \"Invalid 'query' parameter: expected JSON for ListQuery\" (malformed header).",
+    "500 on an unknown sort field."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/administration/system-settings/applications/page.tsx:151-166 (DataTablev2, cards view, page size 10)."
+   ],
+   "server": [
+    "dm: controller/ApplicationController.java:41-57; service/ApplicationService.java:57-64."
+   ],
+   "permission": "READ on /administration/system-settings/applications (tab visibility; portal proxy).",
+   "app": "MISSING: ApplicationsRequest(ListQuery) -> Paged<AppItem>; count via the same request countOnly() + totalElements."
+  },
+  {
+   "id": "applicationDetail",
+   "use": "Application sheet refresh and edit-form prefill.",
+   "method": "GET",
+   "path": "/device/application/{id}",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message:'Application retrieved successfully', data: ApplicationResponse}",
+    "fields": {
+     "same as applicationsList": "id, name, code, urls[]."
+    }
+   },
+   "errors": [
+    "500 'Application not found: <uuid>' (EntityNotFoundException is not mapped to 404) (dm: service/ApplicationService.java:66-70)."
+   ],
+   "portalCalls": [
+    "portal: applications/_components/ViewApplicationModal.tsx:75-77 (Name, Code, URLs table: platform raw value, 'Explore app' link when isUrl = starts with http:// or https://: 133-181; lib/checkers.ts:16-25).",
+    "portal: components/forms/applications/AddOrUpdateApplicationForm.tsx:62-68, 98-112 (prefill)."
+   ],
+   "server": [
+    "dm: controller/ApplicationController.java:59-64."
+   ],
+   "permission": "READ.",
+   "app": "MISSING. The sheet can open on the list row and need not call this; call it for edit prefill (portal parity)."
+  },
+  {
+   "id": "applicationCreate",
+   "use": "+ New application (form Save).",
+   "method": "POST",
+   "path": "/device/application",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string, required (@NotBlank 'Application name is required'). Max 255 (DB).",
+    "code": "string, required (@NotBlank 'Application code is required'). Max 255; unique case-insensitively.",
+    "urls": "[{platform: platform value, url: string}]. Optional on the server (null -> no urls); the portal requires >= 1 ('At least one URL is required.': AddOrUpdateApplicationForm.tsx:33). NOT validated server-side: the list has no @Valid, so 'Platform is required'/'URL is required' never fire (dm: dto/request/ApplicationRequest.java:13-17, ApplicationUrlRequest.java:13-16); a null platform or url is a 500 DB not-null error. url max 255."
+   },
+   "response": {
+    "envelope": "{message:'Application created successfully', data: ApplicationResponse}"
+   },
+   "errors": [
+    "400 'Application name is required' / 'Application code is required' (first violation only).",
+    "400 Jackson text for an unknown platform value.",
+    "500 raw SQL 'duplicate key value violates unique constraint \"uk_application_code\"' for a code already used (any case) (V1:10). Map to 'An application with this code already exists.'",
+    "500 raw SQL for two links with the same platform (V1:18 unique) or a value longer than 255."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationForm.tsx:74-84, 155-157 (body = form values {name, code, urls:[{platform, url}]}; not trimmed), toast 'Application created successfully!' (114-122)."
+   ],
+   "clientValidation": {
+    "portal": "AddOrUpdateApplicationForm.tsx:25-34: 'Name is required.', 'Code is required.', 'Platform is required.', 'URL is required.', 'Please enter a valid URL.' (zod url: any scheme), 'At least one URL is required.'",
+    "canvas": "Specs: 'Name is required.', 'Code is required.', 'Platform is required.', 'Link is required.', 'Enter a link that starts with https://'. Follow the canvas copy; also block picking a platform twice (server 500 otherwise) and trim values."
+   },
+   "server": [
+    "dm: controller/ApplicationController.java:32-39; service/ApplicationService.java:33-55 (sets active=true)."
+   ],
+   "permission": "CREATE on /administration/system-settings/applications (the portal gates its Add button with 'create': components/table/data-table-v2.tsx:753-756).",
+   "app": "MISSING: CreateApplicationRequest. Toast (Canvas): 'Application created successfully.'"
+  },
+  {
+   "id": "applicationUpdate",
+   "use": "Edit application (form Save).",
+   "method": "PUT",
+   "path": "/device/application/{id}",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "as create.",
+    "code": "as create.",
+    "urls": "the FULL desired list [{platform, url}] (url ids are not sent). Server semantics: urls null -> links untouched; a list -> replaces all links: same platform keeps its row id with the new url, new platforms are inserted, platforms left out are deleted (orphanRemoval) (dm: service/ApplicationService.java:80-82, 93-118; models/Application.java:38-39). [] deletes every link (the portal never sends it: min 1)."
+   },
+   "response": {
+    "envelope": "{message:'Application updated successfully', data: ApplicationResponse}"
+   },
+   "errors": [
+    "500 'Application not found: <uuid>'.",
+    "400 validation messages as create; 500 duplicate code / duplicate platform as create (two entries with the same platform in one request also break the update map)."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationForm.tsx:86-96, 124-132; toast 'Application updated successfully!' (114-122)."
+   ],
+   "server": [
+    "dm: controller/ApplicationController.java:66-74; service/ApplicationService.java:72-85."
+   ],
+   "permission": "UPDATE (portal: ungated, applications/page.tsx:106-114; Canvas: gate it).",
+   "app": "MISSING. Toast 'Application updated successfully.'"
+  },
+  {
+   "id": "applicationDelete",
+   "use": "Delete application (sheet, red, after the passcode).",
+   "method": "DELETE",
+   "path": "/device/application/{id}",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message:'Application deleted successfully'} (no data)"
+   },
+   "errors": [
+    "500 'Application not found: <uuid>'.",
+    "500 raw SQL foreign-key violation when the application has ANY version policy or allowance (even deleted ones: those are soft-deleted rows that still reference it), or any device has synced it (device_application/device_user rows) (dm: service/ApplicationService.java:87-91 hard delete; V1:42-117 FKs without ON DELETE; models/ApplicationVersionPolicy.java:24-25 soft delete). In practice only a never-used application can be deleted. Map to e.g. 'This application has versions or devices and can't be deleted.' and keep the sheet open."
+   ],
+   "portalCalls": [
+    "portal: applications/page.tsx:40-70 (passcode, then remove; toast 'Application deleted successfully'; error toast = server message)."
+   ],
+   "server": [
+    "dm: controller/ApplicationController.java:76-81."
+   ],
+   "permission": "DELETE (portal: ungated, page.tsx:115-130; Canvas: gate it). Passcode first (m2 verifyPasscode).",
+   "app": "MISSING. Toast 'Application deleted successfully.'"
+  },
+  {
+   "id": "versionPoliciesList",
+   "use": "Versions screen, 'Version policy' segment: rows, search, infinite scroll.",
+   "method": "GET",
+   "path": "/device/application/version-policy",
+   "headers": {
+    "query": "{page, size:20, sort:{field:'effectiveFrom', direction:'DESC'} (board: newest first; valid entity field), filters:[{field:'application', operator:'EQUALS', value:<applicationId>} + when searching {field:'minAcceptableVersion', operator:'CONTAINS', value:term}]}. The two values differ, so they AND (correct). Valid sort fields: id, effectiveFrom, effectiveTo, minAcceptableVersion, active, isMandatory, createdOn."
+   },
+   "body": "none",
+   "response": {
+    "envelope": "{message:'Policies retrieved successfully', data: VersionPolicy[], count, pagination}. Soft-deleted rows are excluded (@SQLRestriction is_deleted=false: dm: models/ApplicationVersionPolicy.java:24-25).",
+    "fields": {
+     "id": "uuid.",
+     "applicationId": "uuid.",
+     "minAcceptableVersion": "string, non-null, max 40 (V1:84).",
+     "effectiveFrom": "'yyyy-MM-dd HH:mm:ss' (JWT zone) or OMITTED when null (server allows null; portal always sets it).",
+     "effectiveTo": "same format, OMITTED when there is no end ('no end' / 'No end date').",
+     "isActive": "boolean (boxed Boolean -> key 'isActive').",
+     "mandatory": "boolean. JSON key is 'mandatory', NOT 'isMandatory' (Lombok boolean isMandatory -> getter isMandatory() -> Jackson 'mandatory'). Decode 'mandatory' and fall back to 'isMandatory'.",
+     "deleted": "boolean, always false here (boolean isDeleted -> 'deleted'). Ignore.",
+     "notes": "string max 255, OMITTED when null."
+    }
+   },
+   "errors": [
+    "500 on an unknown sort field (the portal's column sorts by 'mandatory' or 'isActive' would fail; it disables those two)."
+   ],
+   "portalCalls": [
+    "portal: configure/[id]/_components/VersionPolicyTab.tsx:264-280: extraQueryParams {applicationId} -> {field:'applicationId', operator:'EQUALS'} (data-table-v2.tsx:256-267) and searchFields ['minAcceptableVersion']. 'applicationId' is NOT an entity attribute (the attribute is 'application'), so the server IGNORES it: the portal shows every application's policies on every application's page. Do NOT copy; use field 'application'.",
+    "Columns: Min Acceptable Version, Effective From, Effective To (raw strings), Status Active/Inactive, Mandatory Yes/No (153-191)."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionPolicyController.java:42-58; service/ApplicationVersionPolicyService.java:45-52; dto/response/AppVersionPolicyResponse.java:17-42."
+   ],
+   "permission": "READ on /administration/system-settings/applications (the portal's Configure page translates to it: lib/permissions/path-translations.ts:110-111).",
+   "app": "MISSING: VersionPoliciesRequest(appId, ListQuery)."
+  },
+  {
+   "id": "versionPolicyDetail",
+   "use": "Policy sheet refresh, edit prefill.",
+   "method": "GET",
+   "path": "/device/application/version-policy/{id}",
+   "response": {
+    "envelope": "{message:'Policy retrieved successfully', data: VersionPolicy}"
+   },
+   "errors": [
+    "500 'Policy not found: <uuid>' (also for a deleted one)."
+   ],
+   "portalCalls": [
+    "portal: ViewVersionPolicyModal.tsx:30-31, 70-129 (Min Acceptable Version, Effective From/To via new Date(..).toLocaleString() or '-', Status, Mandatory Yes/No, Notes or '-'); AddOrUpdateApplicationVersionPolicy.tsx:64-70, 99-112 (prefill: effectiveFrom.slice(0,16))."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionPolicyController.java:60-65; service/ApplicationVersionPolicyService.java:54-58."
+   ],
+   "permission": "READ.",
+   "app": "MISSING. The row already has every field; the sheet can skip this call."
+  },
+  {
+   "id": "versionPolicyCreate",
+   "use": "New version policy (form Save).",
+   "method": "POST",
+   "path": "/device/application/version-policy",
+   "body": {
+    "applicationId": "uuid, required (@NotNull 'Application ID is required').",
+    "minAcceptableVersion": "string, required (@NotBlank 'Minimum acceptable version is required'), max 40. Compared numerically per dot segment, non-digits stripped ('1.10' > '1.9') (dm: utils/VersionUtils.java:17-38).",
+    "effectiveFrom": "'yyyy-MM-dd HH:mm:ss' wall-clock; optional on the server, required by the portal ('effective from date is required.') and the board. Past and future both accepted (no check).",
+    "effectiveTo": "same format; OMIT (or null) for no end. No server check that it is after effectiveFrom.",
+    "mandatory": "boolean (JSON key 'mandatory'; setter of field isMandatory). Missing -> false.",
+    "notes": "string, optional, max 255; omit when empty."
+   },
+   "response": {
+    "envelope": "{message:'Policy created successfully', data: VersionPolicy}. A new policy is ALWAYS created ACTIVE (isActive true), whatever the DB default (dm: service/ApplicationVersionPolicyService.java:30-43, line 38)."
+   },
+   "errors": [
+    "400 'Application ID is required' / 'Minimum acceptable version is required'.",
+    "400 Jackson parse text for a date not in 'yyyy-MM-dd HH:mm:ss' (e.g. ISO with 'T').",
+    "500 'Application not found: <uuid>'.",
+    "500 raw SQL for minAcceptableVersion > 40 or notes > 255 chars (enforce maxLength in the form)."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationVersionPolicy.tsx:17-28 (zod: 'min acceptable version is required.', 'effective from date is required.'), 136-148 (payload {applicationId, minAcceptableVersion, mandatory, effectiveFrom?, effectiveTo?, notes?}; empty optional fields omitted), toast 'Version policy created successfully!' (115-123)."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionPolicyController.java:33-40; dto/request/AppVersionPolicyRequest.java:17-26."
+   ],
+   "permission": "CREATE (portal: Add button gated 'create').",
+   "app": "MISSING. Toast (Canvas): 'Version policy created successfully.'"
+  },
+  {
+   "id": "versionPolicyUpdate",
+   "use": "Edit version policy.",
+   "method": "PUT",
+   "path": "/device/application/version-policy/{id}",
+   "body": {
+    "same as create": "FULL REPLACE: effectiveFrom, effectiveTo and notes are set to whatever is sent, so omitting effectiveTo CLEARS the end date and omitting notes clears them (dm: service/ApplicationVersionPolicyService.java:60-77). 'No end date' therefore works by omission (resolves canvas-apps gap 5). isActive is not touched by PUT."
+   },
+   "response": {
+    "envelope": "{message:'Policy updated successfully', data: VersionPolicy}"
+   },
+   "errors": [
+    "500 'Policy not found: <uuid>' / 'Application not found: <uuid>'; 400 as create."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationVersionPolicy.tsx:85-96, 126-134; toast 'Version policy updated successfully!'."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionPolicyController.java:67-75."
+   ],
+   "permission": "UPDATE (portal: ungated; Canvas: gate).",
+   "app": "MISSING."
+  },
+  {
+   "id": "versionPolicyActivate / versionPolicyDeactivate",
+   "use": "Sheet 'Activate' / 'Deactivate' (after the passcode).",
+   "method": "PATCH",
+   "path": "/device/application/version-policy/{id}/activate | /device/application/version-policy/{id}/deactivate",
+   "body": "none needed (the portal sends {}; the server reads no body).",
+   "response": {
+    "envelope": "{message:'Policy activated successfully' | 'Policy deactivated successfully', data: VersionPolicy} (updated row: use it to refresh the sheet/row)."
+   },
+   "errors": [
+    "500 'Policy not found: <uuid>'. Idempotent: activating an active policy is a 200."
+   ],
+   "portalCalls": [
+    "portal: VersionPolicyTab.tsx:55-83, 85-98 (passcode, then patch({})), toasts 'Version policy activated successfully' / 'deactivated' (110-136); menu shows Deactivate when isActive else Activate (217-244)."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionPolicyController.java:77-89; service/ApplicationVersionPolicyService.java:79-91."
+   ],
+   "permission": "UPDATE (portal: ungated; canvas-apps open question 1).",
+   "app": "MISSING. Toast 'Version policy activated successfully.' / 'deactivated'."
+  },
+  {
+   "id": "versionPolicyDelete",
+   "use": "Sheet 'Delete' (after the passcode).",
+   "method": "DELETE",
+   "path": "/device/application/version-policy/{id}",
+   "response": {
+    "envelope": "{message:'Policy deleted successfully'}"
+   },
+   "errors": [
+    "500 'Policy not found: <uuid>'."
+   ],
+   "portalCalls": [
+    "portal: VersionPolicyTab.tsx:43-53, 100-108 (toast 'Version policy deleted successfully')."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionPolicyController.java:91-96; SOFT delete (models/ApplicationVersionPolicy.java:24) - the row keeps blocking applicationDelete."
+   ],
+   "permission": "DELETE (portal: ungated; Canvas: gate).",
+   "app": "MISSING."
+  },
+  {
+   "id": "versionAllowancesList",
+   "use": "Versions screen, 'Version allowance' segment.",
+   "method": "GET",
+   "path": "/device/application/version-allowance",
+   "headers": {
+    "query": "{page, size:20, sort:{field:'effectiveFrom', direction:'DESC'}, filters:[{field:'application', operator:'EQUALS', value:<applicationId>} + when searching {field:'versionExpr', operator:'CONTAINS', value:term}]}. The entity attribute is 'versionExpr' (not 'versionExpression'). Valid sort fields: id, effectiveFrom, effectiveTo, versionExpr, scope, scopeId, active, isMandatory, createdOn."
+   },
+   "response": {
+    "envelope": "{message:'Allowances retrieved successfully', data: VersionAllowance[], count, pagination}. Soft-deleted rows excluded (dm: models/ApplicationVersionAllowance.java:26-27).",
+    "fields": {
+     "id": "uuid.",
+     "applicationId": "uuid.",
+     "versionExpression": "string, max 80. Syntax the server evaluates: an exact version '1.4.2' or a prefix wildcard ending in '.*' ('1.4.*' matches 1.4 and 1.4.x) (dm: utils/VersionUtils.java:7-15). Nothing else is understood (no ranges, no '>=').",
+     "scope": "'DEVICE' | 'USER'.",
+     "scopeId": "string (max 120): a device uuid for DEVICE, an auth user uuid for USER. Names are NOT returned: resolve with the device list / user list.",
+     "effectiveFrom": "as policies (omitted when null).",
+     "effectiveTo": "as policies (omitted when no end).",
+     "isActive": "boolean.",
+     "mandatory": "boolean (key 'mandatory'; decode 'isMandatory' too).",
+     "deleted": "false; ignore.",
+     "reason": "string max 255, omitted when null."
+    }
+   },
+   "errors": [
+    "500 on an unknown sort field (the portal's sortable 'versionExpression' and 'mandatory' columns both fail)."
+   ],
+   "portalCalls": [
+    "portal: VersionAllowanceTab.tsx:272-285: extraQueryParams {applicationId} (IGNORED by the server, as for policies) and searchFields ['versionExpression','scope'] -> 'versionExpression' is IGNORED too, so the portal's search only matches the scope text (DEVICE/USER) and lists every application's allowances. Do NOT copy.",
+    "Columns: Version Expression, Scope (raw DEVICE/USER), Effective From/To, Status, Mandatory (155-196)."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionAllowanceController.java:42-58; service/ApplicationVersionAllowanceService.java:55-62; dto/response/AppVersionAllowanceResponse.java:17-46; models/ApplicationVersionAllowance.java:33-61."
+   ],
+   "permission": "READ.",
+   "app": "MISSING: VersionAllowancesRequest(appId, ListQuery)."
+  },
+  {
+   "id": "versionAllowanceDetail",
+   "method": "GET",
+   "path": "/device/application/version-allowance/{id}",
+   "use": "Allowance sheet refresh, edit prefill.",
+   "response": {
+    "envelope": "{message:'Allowance retrieved successfully', data: VersionAllowance}"
+   },
+   "errors": [
+    "500 'Allowance not found: <uuid>'."
+   ],
+   "portalCalls": [
+    "portal: ViewVersionAllowanceModal.tsx:31, 72-140 (Version Expression, Scope, 'Scope ID' = raw id, Effective From/To, Status, Mandatory, Reason). Canvas shows the device/user NAME instead of the raw id."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionAllowanceController.java:60-65."
+   ],
+   "permission": "READ.",
+   "app": "MISSING."
+  },
+  {
+   "id": "versionAllowanceCreate",
+   "use": "New version allowance (form Save).",
+   "method": "POST",
+   "path": "/device/application/version-allowance",
+   "body": {
+    "applicationId": "uuid, required ('Application ID is required').",
+    "versionExpression": "string, required ('Version expression is required'), max 80; '1.4.2' or '1.4.*'.",
+    "scope": "'DEVICE' | 'USER', required ('Scope is required').",
+    "scopeId": "string uuid, required ('Scope ID is required'). Checked: DEVICE -> must be a UUID of an existing device; USER -> must be a UUID of an existing auth user (dm: service/ApplicationVersionAllowanceService.java:112-134; authentication/UserDirectory.java:28-30 reads authentication.users).",
+    "effectiveFrom": "'yyyy-MM-dd HH:mm:ss'; portal/board require it.",
+    "effectiveTo": "same; omit for no end.",
+    "mandatory": "boolean (key 'mandatory'). Missing -> false.",
+    "reason": "string optional, max 255; omit when empty."
+   },
+   "response": {
+    "envelope": "{message:'Allowance created successfully', data: VersionAllowance}. Always created ACTIVE (service:48)."
+   },
+   "errors": [
+    "400 'Application ID is required' / 'Version expression is required' / 'Scope is required' / 'Scope ID is required'.",
+    "400 'Device scope ID must be a valid UUID: <v>' / 'User scope ID must be a valid UUID: <v>' (IllegalArgumentException -> 400).",
+    "500 'Device with id <id> not found!' / 'User with id <id> not found!' (EntityNotFoundException -> 500).",
+    "500 'Application not found: <uuid>'; 500 raw SQL for over-long text."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationVersionAllowance.tsx:18-31 (zod: 'version expression is required.', 'scope is required.', 'scope id is required.', 'effective from date is required.'), 165-170 (changing scope clears scopeId), 172-186 (payload), toast 'Version allowance created successfully!' (144-152)."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionAllowanceController.java:33-39; service/ApplicationVersionAllowanceService.java:37-53; dto/request/AppVersionAllowanceRequest.java:17-31."
+   ],
+   "permission": "CREATE.",
+   "app": "MISSING. Toast 'Version allowance created successfully.'"
+  },
+  {
+   "id": "versionAllowanceUpdate",
+   "method": "PUT",
+   "path": "/device/application/version-allowance/{id}",
+   "use": "Edit version allowance.",
+   "body": {
+    "same as create": "FULL REPLACE (effectiveTo/reason cleared when omitted); scope re-validated (dm: service/ApplicationVersionAllowanceService.java:70-90)."
+   },
+   "response": {
+    "envelope": "{message:'Allowance updated successfully', data: VersionAllowance}"
+   },
+   "errors": [
+    "As create, plus 500 'Allowance not found: <uuid>'."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationVersionAllowance.tsx:107-118, 155-163."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionAllowanceController.java:67-74."
+   ],
+   "permission": "UPDATE.",
+   "app": "MISSING."
+  },
+  {
+   "id": "versionAllowanceActivate / versionAllowanceDeactivate / versionAllowanceDelete",
+   "method": "PATCH | PATCH | DELETE",
+   "path": "/device/application/version-allowance/{id}/activate | .../{id}/deactivate | /device/application/version-allowance/{id}",
+   "use": "Sheet actions after the passcode.",
+   "body": "none",
+   "response": {
+    "envelope": "{message:'Allowance activated successfully' | 'Allowance deactivated successfully', data: VersionAllowance} | {message:'Allowance deleted successfully'}"
+   },
+   "errors": [
+    "500 'Allowance not found: <uuid>'."
+   ],
+   "portalCalls": [
+    "portal: VersionAllowanceTab.tsx:43-85, 87-138 (toasts 'Version allowance activated/deactivated/deleted successfully')."
+   ],
+   "server": [
+    "dm: controller/ApplicationVersionAllowanceController.java:77-95; service/ApplicationVersionAllowanceService.java:92-110 (soft delete)."
+   ],
+   "permission": "UPDATE (activate/deactivate), DELETE (delete).",
+   "app": "MISSING."
+  },
+  {
+   "id": "devicesForPicker",
+   "use": "Allowance form, Device picker (scope DEVICE) and resolving a DEVICE allowance's name.",
+   "method": "GET",
+   "path": "/device/device",
+   "headers": {
+    "query": "{page, size:50, sort:{field:'registeredAt', direction:'DESC'}, filters?: [{field:'name', operator:'CONTAINS', value:t}, {field:'fingerprint', operator:'CONTAINS', value:t}]} (same value twice -> OR). Load more pages on scroll; resolve a single id with [{field:'id', operator:'EQUALS', value:<uuid>}]."
+   },
+   "response": {
+    "envelope": "{message, data: Device[], count, pagination} (a plain array in data, not data.content).",
+    "fields": {
+     "id": "uuid (the scopeId).",
+     "name": "string or omitted: the device name the app sent on sync (metadata.deviceName) (dm: service/DeviceService.java:107-108).",
+     "fingerprint": "string, non-null.",
+     "platform": "platform value string.",
+     "osVersion": "string or omitted (e.g. 'Android 14 (SDK 34)').",
+     "registeredAt": "'yyyy-MM-dd HH:mm:ss' (JWT zone)."
+    },
+    "notReturned": "No business, no device code, no last-seen: the board's 'Kigali Heights Lounge . TAB-0042' sub-line cannot be built. Row = name || fingerprint || id (portal parity), sub = '{platform label} . {osVersion}' if the canvas spec wants one (answers canvas-apps open question 2: name + platform/os, never business)."
+   },
+   "errors": [
+    "None specific."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationVersionAllowance.tsx:85-87 (GET /device/device with NO query header -> server default page 1 size 10: the portal can only pick among the first 10 devices), 196-203 (label d.name || d.fingerprint || d.id; reads data.content || data)."
+   ],
+   "server": [
+    "dm: controller/DeviceController.java:40-51; service/DeviceService.java:76-83; dto/response/DeviceResponse.java:18-36."
+   ],
+   "permission": "Same as the allowance form (CREATE/UPDATE on the applications route).",
+   "app": "MISSING: DevicesRequest(ListQuery)."
+  },
+  {
+   "id": "usersForPicker",
+   "use": "Allowance form, User picker (scope USER) and resolving a USER allowance's name.",
+   "method": "GET",
+   "path": "/administration/user",
+   "query": {
+    "page": "1-based (admin: common/utils/PaginationUtils.java:17-19).",
+    "size": "default 10 when omitted (PaginationUtils.java:21-23). Use 50 and page on scroll.",
+    "search": "optional, forwarded to the auth service (admin: common/integration/user/UserIntegrationController.java:55-70)."
+   },
+   "response": {
+    "envelope": "{message:'Users retrieved successfully', data: User[], pagination}",
+    "fields": {
+     "id": "uuid (send String(id) as scopeId).",
+     "firstName / lastName / username / email": "strings. There is NO fullName (admin: common/authentication/User.java:22-49); label = firstName + ' ' + lastName (portal falls back the same way)."
+    }
+   },
+   "scoping": "superAdministrator: every user. Anyone else (supportStaff): only users assigned to the caller's ACTIVE businesses; when the caller has no active business the filter is skipped and every user comes back (admin: common/integration/user/UserIntegrationService.java:264-306, isSuperAdmin 267, filter 278-291). Answers canvas-apps open question 3 for staff without a business: they see all users.",
+   "errors": [
+    "500 'Page index must not be less than zero' for page < 1 (m2)."
+   ],
+   "portalCalls": [
+    "portal: AddOrUpdateApplicationVersionAllowance.tsx:89-92 (no size -> first 10 users only), 204-208."
+   ],
+   "server": [
+    "admin: as above."
+   ],
+   "permission": "As the allowance form.",
+   "app": "PARTIAL: core/lookups/lookup_requests.dart:204-219 SellersRequest (size=10000, business users). Add a paged staff variant with search."
+  },
+  {
+   "id": "resourcesTree",
+   "use": "Resources tab: tree, search, Date added period, count line.",
+   "method": "GET",
+   "path": "/access/resource",
+   "query": {
+    "page": "default 1. page 0 -> 500 (PageRequest.of(-1)) (authz: utils/PaginationUtils.java:17-19).",
+    "size": "optional. OMITTED -> the whole tree in one response (unpaged) (authz: resource/ResourceService.java:151-153). The portal sends size=100 (portal: components/ui-element/ResourcesPage.tsx:234). Recommended: omit size and render the full tree; if sent, paging is over ROOTS only.",
+    "search": "optional; case-insensitive contains on name (in the request language), alias, description, iconUri, type name, policy type NAME ('Role policy'/'User policy') (ResourceService.java:143-146, 263-267). Note 'policy' matches every resource. URL-encode it (Dio does; the portal does not: components/table/data-table.tsx:188-190).",
+    "startDate / endDate": "'yyyy-MM-dd'. Applied ONLY when BOTH are present: createdOn in [start of startDate, start of endDate+1) in the JWT zone (ResourceController.java:54-60; ResourceService.java:139-142). One alone is ignored."
+   },
+   "headers": "Authorization, Accept-Language (see gotchas: send 'en' in the Resources tab).",
+   "body": "none",
+   "response": {
+    "envelope": "{message:'Resources retrieved successfully', data: Resource[] (roots), count, pagination}. pagination.totalElements = number of ROOTS, not resources.",
+    "treeRules": "Roots and every children list are sorted by ordering ASC (ResourceService.java:304-307, 324-326). With search/date filters only MATCHING resources are kept, and a match whose parent does not match is returned as a ROOT (ResourceService.java:296-310): the tree is flattened, not 'parent with matching child'. Soft-deleted resources are excluded; their surviving children appear as roots (see resourceDelete). Max 100 children per parent or the whole call fails 400 'Resource has too many children (n). Maximum allowed: 100' (320-323).",
+    "fields": {
+     "id": "uuid.",
+     "name": "string; the fr/rw translation when one exists for Accept-Language (ResourceService.java:302, 332; resource/cache/ResourceSnapshot.java:25-30).",
+     "alias": "string, non-null, unique across ALL resources including deleted ones (V1:28). '#' is used for no link (portal hides alias '#': components/ui-element/PermissionPage.tsx:203).",
+     "type": "{id: uuid, name} (lookup resourceType).",
+     "policyType": "{id: 'role'|'user', name: 'Role policy'|'User policy'}.",
+     "iconUri": "string (Iconify name e.g. 'heroicons:trash') or omitted.",
+     "ordering": "int, non-null.",
+     "description": "string or omitted.",
+     "children": "Resource[] recursive, OMITTED when empty (NON_EMPTY).",
+     "grantedScopes": "string[]: the CALLER's own scopes on this resource, omitted when none. Not the resource's available scopes; ignore on this screen.",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' (JWT zone); createdBy uuid; lastUpdatedOn/lastUpdatedBy when set; deleted: false.",
+     "parent": "NEVER present (@JsonBackReference: authz: resource/Resource.java:67-70). The parent is known only from the tree position."
+    }
+   },
+   "errors": [
+    "400 too-many-children (above); 500 'Maximum nesting depth exceeded while building the resource tree' (beyond 10 levels)."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/ResourcesPage.tsx:214-236 (DataTable: page, size=100, search raw, dateRange -> startDate/endDate 'YYYY-MM-DD': components/table/data-table.tsx:182-190, 255-280); columns name+icon, type.name, policyType (formatted) with switch icon, alias, child resources (NestedMenuRenderer), description (102-174).",
+    "PermissionPage.tsx:87 also loads it unpaged for the role-permissions screen (M7)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:49-65; resource/ResourceService.java:136-158, 291-347."
+   ],
+   "permission": "READ on /administration/permissions (ResourcesPage.tsx:223) AND MANAGE_UI_ELEMENTS on /administration/permissions (the portal shows the Resources tab switch only with it: app/(dashboard)/administration/permissions/page.tsx:22). Canvas Specs: MANAGE_UI_ELEMENTS for Resources.",
+   "app": "MISSING: ResourcesTreeRequest({search, period}); reuse MenuResource-like recursive decoding (core/permissions/menu_resource.dart) with type/policyType/iconUri/ordering/description/createdOn."
+  },
+  {
+   "id": "resourceDetail",
+   "use": "Not needed by the app (the tree row carries every sheet field). Documented because the portal uses it for edit prefill and the switch form.",
+   "method": "GET",
+   "path": "/access/resource/{id}",
+   "response": {
+    "envelope": "{message:'Resource retrieved successfully', data: Resource entity}",
+    "fields": {
+     "as resourcesTree": "plus `translations` [{id, languageCode, name}] and `children` loaded from the DB that INCLUDE soft-deleted children (deleted: true) (authz: resource/Resource.java:72-80; ResourceService.java:167-169). Never use its children; no parent either."
+    }
+   },
+   "errors": [
+    "404 'Resource with id <id> not found' (also when deleted) (ResourceService.java:192-195)."
+   ],
+   "portalCalls": [
+    "portal: AddUIElementForm.tsx:79-83, 105-118 (prefill; parentId from the caller or resource.parent?.id which is always undefined); AddSecurableForm.tsx:66-68, 76 (current policyType.id)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:101-108."
+   ],
+   "permission": "READ.",
+   "app": "Skip; prefill from the tree node and its tree parent."
+  },
+  {
+   "id": "resourceCreate",
+   "use": "+ New resource (top bar) and 'Add child resource' (sheet).",
+   "method": "POST",
+   "path": "/access/resource",
+   "body": {
+    "name": "string, required (@NotBlank 'Name is required'). Max 255.",
+    "alias": "string, required ('Alias is required'), max 255, unique across every resource ever created (deleted included). Child form pre-fills the parent's alias as a prefix (Canvas).",
+    "description": "string, optional; omit when empty.",
+    "iconUri": "string, optional; omit when empty.",
+    "ordering": "integer, required ('Ordering is required'). Portal: >= 0 ('ordering must be a non-negative number.'); server accepts any int.",
+    "typeId": "uuid from resourceType lookup, required ('Resource type is required').",
+    "parentId": "uuid, optional: the parent for a child resource.",
+    "policyTypeId": "'role' | 'user', required on create only ('Policy type is required'; unknown -> 'Unknown policy type').",
+    "permissions": "[{subjectId: uuid, scopeId: uuid}] optional; the portal sends [] (AddUIElementForm.tsx:165)."
+   },
+   "response": {
+    "envelope": "{message:'Resource saved successfully', data: Resource}"
+   },
+   "errors": [
+    "400 first validation message (list above).",
+    "409 \"Resource with alias '<alias>' already exists\" (also for a deleted resource's alias) (ResourceService.java:245-252).",
+    "404 \"Resource type with id <id> doesn't exist\" / \"Parent resource with id <id> doesn't exist\" (ResourceService.java:197-218). NOTE: the parent lookup does not exclude deleted resources.",
+    "400 'Maximum nesting depth of 10 levels exceeded' (225-228).",
+    "400 permission errors when permissions are sent: 'Each permission needs a subjectId and a scopeId', '<Role|User> with ID <id> does not exist', 'Scope with ID <id> does not exist' (authz: common/annotation/ValidPermissions.java:42-69)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/AddUIElementForm.tsx:21-32 (zod: 'name is required.', 'alias is required.', 'ordering must be a non-negative number.', 'resource type is required.'), 149-168 (payload; empty optionals -> undefined; missing policy type -> toast 'policy type is required.'), 120-134 (toast 'resource added successfully!', then refetch the MENU tree: provider/uiElements.provider.tsx:25-27)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:42-47; resource/ResourceService.java:53-75; resource/dto/CreateResourceRequest.java:17-25, ResourceRequest.java:15-31."
+   ],
+   "permission": "Top-level: CREATE on /administration/permissions (DataTable add button, and the row '+' child button: ResourcesPage.tsx:179-185). Child of a nested resource: UPDATE (NestedMenuRenderer.tsx:142-154). Canvas: CREATE for every 'Add'.",
+   "app": "MISSING. Afterwards invalidate the tree AND the viewer's menu tree (GET /access/resource/type/MENU, app: core/permissions/permissions_requests.dart:5-12) and route scopes. Toast (Canvas) 'Resource added successfully.'"
+  },
+  {
+   "id": "resourceUpdate",
+   "use": "Edit resource.",
+   "method": "PUT",
+   "path": "/access/resource/{id}",
+   "body": {
+    "name, alias, description, iconUri, ordering, typeId": "as create (policyTypeId is NOT accepted here; use resourceSwitchPolicyType).",
+    "parentId": "FULL REPLACE: send the resource's CURRENT parent id (from the tree) or it becomes a ROOT (ResourceService.java:82, 90). Omit only for a root."
+   },
+   "response": {
+    "envelope": "{message:'Resource updated successfully', data: Resource}"
+   },
+   "errors": [
+    "404 'Resource with id <id> not found'.",
+    "409 alias taken by another resource (existsByAliasAndIdNot).",
+    "400 'A resource cannot be its own parent' / 'A resource cannot be moved under itself or one of its descendants' / nesting depth (ResourceService.java:209-230)."
+   ],
+   "portalCalls": [
+    "portal: AddUIElementForm.tsx:92-103, 136-147; toast 'resource updated successfully!'. Top-level edit sends parentId from resource.parent?.id = undefined (fine for roots); NestedMenuRenderer passes the parent for children (NestedMenuRenderer.tsx:127-141; ResourcesPage.tsx:158-161)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:110-117; resource/ResourceService.java:77-94."
+   ],
+   "permission": "UPDATE on /administration/permissions (ResourcesPage.tsx:186-193; NestedMenuRenderer.tsx:127).",
+   "app": "MISSING. Toast 'Resource updated successfully.' Invalidate tree + MENU tree."
+  },
+  {
+   "id": "resourceSwitchPolicyType",
+   "use": "Switch policy type (sheet).",
+   "method": "PUT",
+   "path": "/access/resource/{id}/policy-type",
+   "body": {
+    "policyTypeId": "'role' | 'user', required, must DIFFER from the current one.",
+    "permissions": "[{subjectId, scopeId}] - one entry per (row with a subject) x (each ticked scope); rows without a subject dropped; [] allowed (resource left with no permissions). subjectId = a role id (role) or user id (user)."
+   },
+   "response": {
+    "envelope": "{message:'Resource policy type updated successfully', data: Resource}"
+   },
+   "semantics": "Drops EVERY existing permission on the resource, then grants the given ones (ResourceService.java:96-112). Not undoable: passcode first (Canvas).",
+   "errors": [
+    "400 'Resource with id <id> already uses policy type <id>' (same type) (101-104).",
+    "400 'Policy type is required' / 'Unknown policy type' / permission errors (ValidPermissions).",
+    "404 'Resource with id <id> not found'."
+   ],
+   "portalCalls": [
+    "portal: components/forms/AddSecurableForm.tsx:54-64, 134-148 (payload), 192-203 (warning 'switching the policy type replaces every permission on this resource with the ones below.'), 299 (button disabled until the type changes), 103-105 (closes with NO toast). Subjects: GET /auth/role (role) or GET /administration/user?size=1000000 (user), scopes GET /access/scope/resource/{id} (69-74)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:119-126; resource/dto/SwitchPolicyTypeRequest.java:20-28."
+   ],
+   "permission": "UPDATE on /administration/permissions (ResourcesPage.tsx:128; NestedMenuRenderer.tsx:155).",
+   "app": "MISSING. Toast (Canvas) 'Policy type switched successfully.' Invalidate tree + MENU tree + route scopes (the viewer may have lost access)."
+  },
+  {
+   "id": "resourceDelete",
+   "use": "Delete resource (sheet, red, passcode).",
+   "method": "DELETE",
+   "path": "/access/resource/{id}",
+   "response": {
+    "envelope": "{message:'Resource deleted successfully'}"
+   },
+   "semantics": "SOFT delete of THIS resource only (authz: resource/ResourceService.java:114-120; ResourceRepository.java:37-40). Children are NOT deleted: they stay live and come back as top-level roots in the tree (their parent is no longer in the catalog). Permissions and scopes stay. The alias stays reserved (409 on reuse). There is a PATCH /access/resource/{id}/recover the portal never calls.",
+   "errors": [
+    "404 'Resource with id <id> not found'."
+   ],
+   "portalCalls": [
+    "portal: ResourcesPage.tsx:43-69 (passcode then remove; toast 'resource deleted successfully'; error toast = message)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:128-133."
+   ],
+   "permission": "DELETE on /administration/permissions (ResourcesPage.tsx:194-202; NestedMenuRenderer.tsx:171).",
+   "app": "MISSING. Passcode copy must NOT say children are deleted: say they move to the top level (answers canvas-resources open question 2). Invalidate tree + MENU tree."
+  },
+  {
+   "id": "scopesForResource",
+   "use": "Permission types section ('Only on <resource>' list) and the switch-policy scope toggles.",
+   "method": "GET",
+   "path": "/access/scope/resource/{resourceId}",
+   "response": {
+    "envelope": "{message:'Scopes for resource fetched successfully', data: Scope[], count}. The resource's own scopes PLUS every global scope, in DB order (authz: scope/ScopeService.java:40-45; ScopeRepository.java:19-20).",
+    "fields": {
+     "id": "uuid.",
+     "name": "string, max 45 (e.g. 'READ', 'COMPLETE_PENDING_PURCHASES').",
+     "description": "string or omitted (seeded globals have one: 'Read a record'...; scopes created by the portal have none).",
+     "resource": "the owning Resource object when resource-specific, OMITTED for a global scope. Permission type = scope WITH `resource` (portal: PermissionPage.tsx:678-679)."
+    }
+   },
+   "errors": [
+    "404 'Resource with id <id> not found' (existsById: a deleted resource still passes)."
+   ],
+   "portalCalls": [
+    "portal: PermissionPage.tsx:97-99, 109; AddSecurableForm.tsx:70-72, 265-278."
+   ],
+   "server": [
+    "authz: scope/ScopeController.java:43-47; scope/Scope.java:39-47."
+   ],
+   "permission": "READ on /administration/permissions.",
+   "app": "MISSING (M7 may add it for role permissions; share one request)."
+  },
+  {
+   "id": "scopeCreate",
+   "use": "New permission type (Name, 'Saved as COMPLETE_PENDING_PURCHASES').",
+   "method": "POST",
+   "path": "/access/scope",
+   "body": {
+    "name": "string, required ('Name is required'), max 45 ('Name must be at most 45 characters'). The server stores it as sent: the CLIENT normalises with trim().toUpperCase() and runs of whitespace -> '_' (portal: PermissionPage.tsx:282-283). Validate length AFTER normalising.",
+    "resourceId": "uuid of the resource (omit = a GLOBAL scope on every resource; the app must always send it).",
+    "description": "optional; the portal never sends it."
+   },
+   "response": {
+    "envelope": "{message:'Scope created successfully', data: Scope}"
+   },
+   "errors": [
+    "400 'Name is required' / 'Name must be at most 45 characters'.",
+    "404 'Resource with id <id> not found' (resource deleted or unknown) (ScopeService.java:79-86).",
+    "500 raw SQL 'uk_scope_name' when the resource already has a scope with that name (V1:53). A resource scope MAY reuse a global name (e.g. 'READ'): the constraint is per (resource_id, name). Guard client-side: refuse a normalised name already in the list (global or own) with copy like 'This permission type already exists.'"
+   ],
+   "portalCalls": [
+    "portal: PermissionPage.tsx:285-308 (toasts 'scope name is required', 'scope created successfully', error message or 'failed to create scope'), 637-669 (input + plus button)."
+   ],
+   "server": [
+    "authz: scope/ScopeController.java:29-33; scope/ScopeService.java:25-32; scope/ScopeRequest.java:14-21."
+   ],
+   "permission": "ADD_PERMISSION on /administration/permissions (portal: PermissionPage.tsx:556 gates the assign/create tabs).",
+   "app": "MISSING. Toast (Canvas) 'Permission type created successfully.' Scope constant exists: core/permissions/menu_resource.dart Scope.addPermission."
+  },
+  {
+   "id": "scopeDelete",
+   "use": "Remove a permission type (passcode first, Canvas).",
+   "method": "DELETE",
+   "path": "/access/scope/{id}",
+   "response": {
+    "envelope": "{message:'Scope deleted successfully'}"
+   },
+   "semantics": "Hard delete; also deletes every permission that granted it, for every role/user (ScopeService.java:66-72). NO server guard against deleting a GLOBAL scope (READ, CREATE...): the client must only offer it on scopes that carry `resource`.",
+   "errors": [
+    "404 'Scope with id <id> not found'."
+   ],
+   "portalCalls": [
+    "portal: PermissionPage.tsx:310-323 (deletes on first tap, no passcode; toasts 'scope deleted successfully' / 'failed to delete scope'; refetches scopes and assignments), 678-697 (only scope.resource, REMOVE_PERMISSION)."
+   ],
+   "server": [
+    "authz: scope/ScopeController.java:64-68."
+   ],
+   "permission": "REMOVE_PERMISSION on /administration/permissions.",
+   "app": "MISSING. Toast 'Permission type deleted successfully.' Afterwards refetch scopes and the resource's permissions (M7 GET /access/resource/{id}/permission)."
+  }
+ ],
+ "permissions": {
+  "rule": "Staff flag from GET /administration/user/configuration (see contract-subscription.json permissions.rule). Scopes from GET /access/resource/alias/scopes?alias=<route> (m2 routeScopes; app: core/permissions/permissions_requests.dart:14-26). Neither dm nor authz checks anything server-side, so every gate below is the only protection. Hidden, not dimmed (Canvas).",
+  "routes": [
+   {
+    "route": "/administration/system-settings/applications",
+    "covers": "Apps tab, application sheet/form, versions screen (portal /configure/:id translates here: lib/permissions/path-translations.ts:110-111).",
+    "READ": "tab (portal: proxy.ts:30-47 page gate; Canvas Specs 'Pages').",
+    "CREATE": "+ New application, + New version policy / allowance (portal gates its Add buttons with 'create': components/table/data-table-v2.tsx:753-756).",
+    "UPDATE": "Edit application, Edit policy/allowance, Activate/Deactivate (portal: ungated; Canvas 'Actions': gate).",
+    "DELETE": "Delete application/policy/allowance (portal: ungated; Canvas: gate)."
+   },
+   {
+    "route": "/administration/permissions",
+    "covers": "Resources tab and permission types.",
+    "READ": "required (ResourcesPage.tsx:223).",
+    "MANAGE_UI_ELEMENTS": "required for the Resources tab (permissions/page.tsx:22; Canvas Specs). Tab = staff flag AND READ AND MANAGE_UI_ELEMENTS.",
+    "CREATE": "+ New resource, Add child resource (Canvas; the portal uses UPDATE for a nested child's add).",
+    "UPDATE": "Edit resource, Switch policy type.",
+    "DELETE": "Delete resource.",
+    "ADD_PERMISSION": "New permission type.",
+    "REMOVE_PERMISSION": "Remove permission type (resource-specific only)."
+   }
+  ],
+  "appGates": "Add StaffGates: apps=(appsRoute, READ), appCreate/appUpdate/appDelete=(appsRoute, CREATE/UPDATE/DELETE); resources=(permissionsRoute, READ) && (permissionsRoute, 'MANAGE_UI_ELEMENTS'), resourceCreate/Update/Delete, permTypeAdd=(permissionsRoute, Scope.addPermission), permTypeRemove=(permissionsRoute, Scope.removePermission). Add Scope.manageUiElements='MANAGE_UI_ELEMENTS' (missing in core/permissions/menu_resource.dart:3-13). App matching is exact upper-case membership; the portal uses substring includes (provider/permission.provider.tsx:103)."
+ },
+ "notUsed": [
+  {
+   "call": "GET /device/lookup/filter-operator",
+   "why": "Debug lookup of ListQuery operators (dm: controller/LookupController.java:51-61)."
+  },
+  {
+   "call": "POST /device/device/sync",
+   "why": "Device clients only (bars app). Explains the data: compliance = matching active allowance for the device/user first, else the strictest active policy in its window (dm: service/DeviceService.java:181-260; VersionUtils.java:44-52 window is from <= now <= to)."
+  },
+  {
+   "call": "PATCH /access/resource/{id}/recover",
+   "why": "Undelete; not in the portal or Canvas 8 (authz: resource/ResourceController.java:135-140)."
+  },
+  {
+   "call": "GET /access/resource/{id}, GET /device/application/version-policy/{id}, GET /device/application/version-allowance/{id}",
+   "why": "Optional: list/tree rows already carry every field the sheets and forms show (the portal fetches them; the app may, for freshness)."
+  },
+  {
+   "call": "GET /access/scope, PUT /access/scope/{id}, GET /access/scope/{id}",
+   "why": "Global scope list and rename exist (authz: scope/ScopeController.java:36-61) but nothing in the portal or Canvas uses them."
+  },
+  {
+   "call": "GET/POST/DELETE /access/resource/{id}/permission",
+   "why": "Role/user grants on a resource belong to M7 (Canvas 7 role permissions). Shapes: design/m8/canvas-resources.json dataContract.assignments."
+  }
+ ],
+ "clientRules": [
+  {
+   "rule": "Version filter by application",
+   "logic": "Always send {field:'application', operator:'EQUALS', value:appId}. Never 'applicationId' (silently ignored -> every app's rows).",
+   "source": "dm: utils/list/SpecificationBuilder.java:46-75; portal bug VersionPolicyTab.tsx:279, VersionAllowanceTab.tsx:284."
+  },
+  {
+   "rule": "Date-time fields (Effective from / Effective to)",
+   "logic": "Reusable date picker in one-date mode + Time row (Canvas VerDate); future and past allowed (no server limit). Compose 'yyyy-MM-dd HH:mm:00' from the picked wall clock; show received values without zone conversion. 'No end date' = omit effectiveTo (PUT clears it). Effective to before Effective from is accepted by the server: no client check drawn (canvas-apps gap 4).",
+   "source": "dm: utils/DateUtils.java:6; TimezoneUtils.java:77-79, 88-98; service/ApplicationVersionPolicyService.java:71-72."
+  },
+  {
+   "rule": "Platform links",
+   "logic": "One link per platform: once a platform is used in one row, it is not offered in the others (server unique; the portal lets you pick it twice and gets a 500).",
+   "source": "dm: V1:18; service/ApplicationService.java:93-118."
+  },
+  {
+   "rule": "Allowance target",
+   "logic": "Scope DEVICE -> pick from /device/device (send device id); USER -> pick from /administration/user (send String(user id)). Changing the scope clears the pick (portal: AddOrUpdateApplicationVersionAllowance.tsx:165-170). To show names on rows/sheet, resolve scopeIds with one filtered call per kind ({field:'id', operator:'IN', value:'id1,id2'} for devices); fall back to the raw id.",
+   "source": "dm: service/ApplicationVersionAllowanceService.java:112-134."
+  },
+  {
+   "rule": "Permission type name",
+   "logic": "normalise = trim, upper-case, whitespace runs -> '_'; preview 'Saved as {normalised}'; max 45 after normalising; refuse duplicates of names already returned for that resource.",
+   "source": "portal: PermissionPage.tsx:282-283; authz: scope/ScopeRequest.java:14-16; V1:53."
+  },
+  {
+   "rule": "Resource parent on edit",
+   "logic": "Keep the node's tree parent and send it as parentId on PUT (omit for roots). The API never returns parent.",
+   "source": "authz: resource/Resource.java:67-70; ResourceService.java:82, 90."
+  },
+  {
+   "rule": "Policy type label",
+   "logic": "Show the lookup name as the portal formats it ('Role Policy' / 'User Policy'), or the name as returned; role-based = id 'role'.",
+   "source": "portal: lib/permissions/policy-type.ts:8-25."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Apps tab",
+   "steps": [
+    "Tab visible when staff && READ on /administration/system-settings/applications.",
+    "GET /device/application (query header, size 20, sort id ASC, name CONTAINS when searching, 300 ms debounce). Count line from pagination.totalElements.",
+    "Row tap -> sheet from the row (code, links per platform with Open: url opened externally; Versions; Edit; Delete). Delete: passcode -> DELETE -> toast -> pop sheet -> refresh list; on the FK 500 show the friendly message.",
+    "Form: GET /device/lookup/platform once per open; POST or PUT with trimmed {name, code, urls}; toast; refresh list (and sheet)."
+   ]
+  },
+  {
+   "name": "Versions screen",
+   "steps": [
+    "Segments Version policy | Version allowance, each a paged list filtered by application (clientRules).",
+    "Allowance rows: resolve device/user names (devices by id IN, users via the paged user list or search).",
+    "Sheet: fields; Edit (UPDATE), Activate/Deactivate (UPDATE, passcode, PATCH, refresh row from data), Delete (DELETE, passcode, DELETE, remove row).",
+    "Forms: policy {minAcceptableVersion, effectiveFrom, effectiveTo?, mandatory, notes?}; allowance adds {versionExpression, scope, scopeId, reason?} (scope lookup GET /device/lookup/scope-type). New rows come back active."
+   ]
+  },
+  {
+   "name": "Resources tab",
+   "steps": [
+    "Tab visible when staff && READ && MANAGE_UI_ELEMENTS on /administration/permissions.",
+    "GET /access/resource (no size = whole tree; search; Date added -> startDate+endDate together, both or neither) with Accept-Language: en (gotchas).",
+    "Sheet from the node (Name, Parent = tree parent's name, Type, Alias ('No link' for '#'), Policy type, Icon (text), Ordering, Description). Actions: Edit, Add child resource, Switch policy type, Delete.",
+    "Form: GET /access/lookup/resource-type; on create also GET /access/lookup/policy-type. POST / PUT; toast; refetch tree and the viewer's MENU tree + route scopes.",
+    "Switch policy type: GET /access/lookup/policy-type, GET /access/scope/resource/{id}, subjects GET /auth/role or GET /administration/user (all pages); button enabled when the type differs; passcode; PUT .../policy-type; toast; refetch.",
+    "Delete: passcode (copy: children move to the top level) -> DELETE -> refetch."
+   ]
+  },
+  {
+   "name": "Permission types",
+   "steps": [
+    "Where Canvas 7's role-permissions screen shows a resource's scopes: list = GET /access/scope/resource/{id} entries WITH `resource` ('Only on {resource name}').",
+    "Add (ADD_PERMISSION): normalise, POST /access/scope {name, resourceId}, toast, refetch scopes.",
+    "Remove (REMOVE_PERMISSION, resource-specific only): passcode -> DELETE /access/scope/{id} -> toast -> refetch scopes and the resource's permissions."
+   ]
+  }
+ ],
+ "formatting": [
+  "Effective dates: Canvas fmtDT ('Tue 1/12 . 08:00', year added when not the current year; '-> no end' / 'No end date') from the server wall clock as-is (design/m8/canvas-apps.json).",
+  "Platforms by lookup label (iOS, macOS spelled as the server does). Scope by lookup label (Device/User).",
+  "Active/Inactive and Mandatory/Not mandatory chips from isActive/mandatory.",
+  "Resource names, aliases, scope names never truncated (owner rule). Iconify iconUri shown as text (Flutter cannot render Iconify names)."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api/list_query.dart ListQuery (query header) + FilterOperator; works with dm (accepts filters: [] and missing sort). Add an IN helper that joins values with ',' for dm (its IN takes one comma-separated value).",
+   "core/api/paged.dart Pagination / Paged<T>, PagedController; core/api/count.dart decodeTotal.",
+   "core/permissions: routeScopesProvider, allowsProvider(Gate), Scope.addPermission/removePermission, GetMenuRequest (MENU tree) to invalidate after resource writes.",
+   "core/widgets: passcode sheet (verifyPasscodeThen), date picker (one-date mode + wheels), picker sheet, record rows, toast, state views.",
+   "core/lookups/lookup_requests.dart SellersRequest (/administration/user?size=10000) as a pattern for the user picker."
+  ],
+  "missing": [
+   "Requests/models: AppItem/AppUrl, VersionPolicy, VersionAllowance (decode mandatory|isMandatory, isActive|active, optional effectiveTo/notes/reason), Device, ResourceNode (recursive, optional children), ResourceType/PolicyType/Scope lookups, PlatformOption/ScopeTypeOption ({value,label}).",
+   "Write requests: application POST/PUT/DELETE, policy and allowance POST/PUT/PATCH activate|deactivate/DELETE, resource POST/PUT/PUT policy-type/DELETE, scope POST/DELETE.",
+   "A wall-clock date-time codec 'yyyy-MM-dd HH:mm:ss' (no zone conversion).",
+   "Scope.manageUiElements and StaffGates (permissions.appGates).",
+   "Friendly mapping for dm/authz 500 constraint messages (gotchas)."
+  ]
+ },
+ "gotchas": [
+  "PORTAL FILTER BUGS, do not copy: (1) version lists filter by 'applicationId', which dm ignores, so every application's policies and allowances show on every application; use 'application'. (2) Allowance search field 'versionExpression' is ignored; the entity attribute is 'versionExpr'. (3) Sorting by 'versionExpression', 'mandatory' or 'isActive' is a 500.",
+  "dm OR/AND rule: filters OR only when every filter has the same value; adding the application filter makes everything AND. Search one field per list (name; minAcceptableVersion; versionExpr). For two-field search without another filter (devices: name + fingerprint) the same-value OR works.",
+  "JSON key names differ from Java names: 'mandatory' (not isMandatory), 'isActive', 'deleted'. Request uses 'mandatory' too. Decode defensively.",
+  "Application delete fails (500 FK) as soon as the app has any version policy/allowance (even deleted) or any synced device. Expect it to fail for real apps; show a clear message, keep the sheet. Ask backend for a guard or cascade (openQuestions).",
+  "Duplicate application code, duplicate platform link, duplicate scope name and over-long strings are 500s with raw SQL text. Map by substring ('uk_application_code', 'application_url_application_id_platform', 'uk_scope_name', 'value too long') to short copy; otherwise show a generic 'Something went wrong. Try again.' rather than SQL.",
+  "Accept-Language and resource names: with fr/rw, GET /access/resource returns translated names; editing then PUTs the translation over the base (English) name. In the Resources tab send Accept-Language: en on the tree request (staff tool shows base names) so edits never overwrite. Decision for the owner if translated names are wanted on screen.",
+  "Resource delete does not cascade: children become top-level roots, keep their permissions, and the alias stays taken forever (409 on reuse, even after delete).",
+  "Alias is unique across all resources: a second '#' (no link) resource is rejected with 409 \"Resource with alias '#' already exists\". Show the server message under Alias.",
+  "Tree filtering flattens: with a search or Date added range, a matching child of a non-matching parent is returned as a root. Render as returned; do not invent parents.",
+  "Date added filter needs BOTH startDate and endDate; one alone is ignored by authz.",
+  "Global scopes can be deleted by the API (with every grant of them, system-wide). Only offer Remove on scopes that have `resource`.",
+  "Devices: /device/device default page size is 10 and the portal never pages it; the app must page/search. Device rows have no business or code.",
+  "GET /administration/user is business-filtered for supportStaff who has an active business; superAdministrator sees all. Users have no fullName field.",
+  "Lists without a sort come back in DB order; always send a sort.",
+  "Gateway: this portal and the bars app use /device/*; the older umo-pos-front used /deviceManager/* (umo-pos-front: configurations/applications/...). Use /device."
+ ],
+ "openQuestions": [
+  "Backend: application delete is blocked by FKs from soft-deleted versions and device rows. Should DELETE cascade/soft-delete, or should the app hide Delete once the app has versions? Recommended for now: keep Delete (Canvas), map the 500 to 'This application has versions or devices and can't be deleted.'",
+  "Owner: Resources tab names in English base (Accept-Language: en, safe edits) vs the viewer's language (risk of overwriting the base name on edit). Recommended: English.",
+  "Owner: Activate/Deactivate gate = UPDATE on the applications route (portal checks nothing). Recommended: UPDATE.",
+  "Owner: resource delete leaves children as top-level items. Keep the portal behaviour with honest passcode copy (recommended), or block delete while it has children?",
+  "Backend: should POST /access/scope reject names equal to a global scope (READ...) and return 409 instead of a SQL 500 for duplicates?"
+ ]
+}

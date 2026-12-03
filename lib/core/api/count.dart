@@ -1,6 +1,7 @@
 import 'package:umo_bars_portal/core/api/api.dart';
 import 'package:umo_bars_portal/core/api/envelope.dart';
 import 'package:umo_bars_portal/core/api/list_params.dart';
+import 'package:umo_bars_portal/core/api/list_query.dart';
 import 'package:umo_bars_portal/core/api/paged.dart';
 
 /// A count read for one business. Compare [businessId] with the active one
@@ -35,6 +36,19 @@ class CountRequest extends ApiRequest<int> {
         path: path,
         method: HttpMethod.get,
         queryParameters: params.countOnly().toQuery(),
+        decoder: decodeTotal,
+      );
+}
+
+/// [CountRequest] for the lists that take the JSON `query` header
+/// (/subscription/*, /device/*): [query] cut to page 1, size 1 →
+/// `totalElements`.
+class QueryCountRequest extends ApiRequest<int> {
+  QueryCountRequest(String path, ListQuery query, {super.cancelToken})
+    : super(
+        path: path,
+        method: HttpMethod.get,
+        headers: query.countOnly().toHeaders(),
         decoder: decodeTotal,
       );
 }

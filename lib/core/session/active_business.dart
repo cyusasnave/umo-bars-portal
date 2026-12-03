@@ -35,6 +35,21 @@ String? activeBusinessId(Ref ref) {
   );
 }
 
+/// What staff data is keyed to (M8): the signed-in user's id while the
+/// session is a staff one, else null. Staff records aren't business data, so
+/// staff lists, counts and lookups watch this instead of [activeBusinessId]:
+/// they load without a business, keep their rows through a business switch
+/// and Lock, and reset for another user.
+final staffScopeProvider = Provider<String?>(
+  (ref) => ref.watch(
+    sessionControllerProvider.select((s) {
+      if (s.stage != SessionStage.staff) return null;
+      final id = s.user?.id;
+      return id == null || id.isEmpty ? null : id;
+    }),
+  ),
+);
+
 /// Prefix for every amount: `activeBusiness.currency.code`, RWF when absent.
 @Riverpod(keepAlive: true)
 String currencyCode(Ref ref) {

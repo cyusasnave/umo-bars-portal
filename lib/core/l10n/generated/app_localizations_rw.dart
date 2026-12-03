@@ -5414,4 +5414,1823 @@ class AppLocalizationsRw extends AppLocalizations {
   String purchaseRecordedQuantity(String quantity) {
     return 'Byanditswe: $quantity';
   }
+
+  @override
+  String get staffAppsTitle => 'Porogaramu';
+
+  @override
+  String get staffSomethingWrong => 'Habayeho ikibazo. Ongera ugerageze.';
+
+  @override
+  String get staffOfflineNothingDeleted => 'Nta murandasi. Nta cyasibwe.';
+
+  @override
+  String get staffOfflineNothingChanged => 'Nta murandasi. Nta cyahindutse.';
+
+  @override
+  String get staffPasscodeCantUndo =>
+      'Ntibishobora gusubizwa inyuma. Andika umubare w’ibanga.';
+
+  @override
+  String get staffValueTooLong => 'Kimwe mu byo wanditse ni kirekire cyane.';
+
+  @override
+  String get staffUnknownCustomer => 'Umukiriya utazwi';
+
+  @override
+  String staffBusinessCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ubucuruzi $count',
+      one: 'Ubucuruzi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Iminsi $count',
+      one: 'Umunsi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffRecordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inyandiko $count',
+      one: 'Inyandiko 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffSheetSub(String sub, int count) {
+    return '$sub · $count';
+  }
+
+  @override
+  String staffDueOn(String date) {
+    return 'ntarengwa $date';
+  }
+
+  @override
+  String staffAmountDue(String amount) {
+    return '$amount bisigaye kwishyurwa';
+  }
+
+  @override
+  String staffLimitLower(String amount) {
+    return 'imbibi $amount';
+  }
+
+  @override
+  String staffNextBilling(String date) {
+    return 'Kwishyuza gutaha $date';
+  }
+
+  @override
+  String staffEnded(String date) {
+    return 'Byarangiye $date';
+  }
+
+  @override
+  String get staffAutoRenewOn => 'Kwivugurura byikora birakora';
+
+  @override
+  String get staffAutoRenewOff => 'Kwivugurura byikora ntibikora';
+
+  @override
+  String get staffAutoRenewOnLower => 'kwivugurura byikora birakora';
+
+  @override
+  String get staffAutoRenewOffLower => 'kwivugurura byikora ntibikora';
+
+  @override
+  String staffRemoveName(String name) {
+    return 'Kuramo $name';
+  }
+
+  @override
+  String staffBackTo(String name) {
+    return 'Subira kuri $name';
+  }
+
+  @override
+  String staffDotJoin(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String get staffHomeFiguresA11y => 'Umo kugeza ubu';
+
+  @override
+  String get staffHomeFigCustomers => 'Abakiriya';
+
+  @override
+  String get staffHomeFigBusinesses => 'Ubucuruzi';
+
+  @override
+  String get staffHomeFigBusinessesSub => 'Kuri Umo';
+
+  @override
+  String get staffHomeFigSubscriptions => 'Ifatabuguzi';
+
+  @override
+  String staffHomeFigSubscriptionsSub(int count) {
+    return 'Arakora · $count mu igerageza';
+  }
+
+  @override
+  String get staffHomeFigPayments => 'Ubwishyu';
+
+  @override
+  String staffHomeFigFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count byanze',
+      one: '1 wanze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffHomeFigNoneFailed => 'Nta byanze';
+
+  @override
+  String staffHomeFigA11y(String label, String value, String sub) {
+    return '$label, $value, $sub';
+  }
+
+  @override
+  String get staffHomeLoadErrorTitle => 'Imibare ntiyabonetse';
+
+  @override
+  String get staffHomeNeedsAttention => 'Bikeneye kwitabwaho';
+
+  @override
+  String get staffHomeOverdueInvoices => 'Inyemezabuguzi zarengeje igihe';
+
+  @override
+  String get staffHomeFailedPayments => 'Ubwishyu bwanze';
+
+  @override
+  String get staffHomeSuspendedCustomers => 'Abakiriya bahagaritswe';
+
+  @override
+  String staffHomeAttentionA11y(String label, int count) {
+    return '$label, $count';
+  }
+
+  @override
+  String get staffHomeCaughtUpTitle => 'Byose biri ku murongo';
+
+  @override
+  String get staffHomeCaughtUpBody =>
+      'Nta nyemezabuguzi zarengeje igihe, nta bwishyu bwanze, nta mukiriya wahagaritswe.';
+
+  @override
+  String get staffHomeSubscriptions => 'Ifatabuguzi';
+
+  @override
+  String staffHomeStatusA11y(String status, int count) {
+    return 'Ifatabuguzi $status, $count';
+  }
+
+  @override
+  String staffHomeStatusSheetTitle(String status) {
+    return 'Ifatabuguzi: $status';
+  }
+
+  @override
+  String get staffHomeNewCustomers => 'Abakiriya bashya';
+
+  @override
+  String get staffHomeSeeAll => 'Reba byose';
+
+  @override
+  String staffHomeNewCustomerA11y(String name, String meta, String date) {
+    return '$name, $meta, kuva $date';
+  }
+
+  @override
+  String get staffHomeLatestPayments => 'Ubwishyu buheruka';
+
+  @override
+  String get staffHomeOverdueSub => 'Zitishyuwe nyuma y’itariki ntarengwa';
+
+  @override
+  String get staffHomeFailedSub => 'Ubwishyu butagezweho';
+
+  @override
+  String get staffHomeSuspendedSub => 'Konti zahagaritswe by’agateganyo';
+
+  @override
+  String get staffHomeOpenCustomers => 'Fungura Abakiriya';
+
+  @override
+  String get staffHomeWontRenew => 'Ntizivugurura yonyine';
+
+  @override
+  String get staffCustomersExport => 'Ohereza abakiriya';
+
+  @override
+  String get staffCustomersSearch => 'Shakisha abakiriya';
+
+  @override
+  String get staffCustomersNoMatch => 'Nta mukiriya uhuye';
+
+  @override
+  String get staffCustomersClearSearchFilters => 'Siba ishakisha n’iyungurura';
+
+  @override
+  String get staffCustomersEmptyTitle => 'Nta bakiriya barahari';
+
+  @override
+  String get staffCustomersErrorTitle => 'Abakiriya ntibabonetse';
+
+  @override
+  String get staffCustomersErrorBody => 'Habayeho ikibazo mu kuzana abakiriya.';
+
+  @override
+  String staffCustomersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abakiriya $count',
+      one: 'Umukiriya 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffCustomersNoBusinesses => 'Nta bucuruzi';
+
+  @override
+  String get staffCustomersBusinessesUnavailable => 'Ubucuruzi ntibubonetse';
+
+  @override
+  String staffCustomersBalance(String balances) {
+    return 'Asigaye $balances';
+  }
+
+  @override
+  String staffCustomerRowA11y(
+    String name,
+    String status,
+    String codes,
+    String businesses,
+    String balances,
+  ) {
+    return '$name, $status, $codes, $businesses, asigaye $balances';
+  }
+
+  @override
+  String get staffCustomersFilterTitle => 'Yungurura abakiriya';
+
+  @override
+  String get staffCustomersAccountStatus => 'Imiterere ya konti';
+
+  @override
+  String get staffCustomersCurrency => 'Ifaranga';
+
+  @override
+  String get staffCustomersShowResults => 'Erekana ibisubizo';
+
+  @override
+  String staffCustomerRecordsOneOwner(int count) {
+    return 'Inyandiko $count z’umukiriya, nyirazo umwe';
+  }
+
+  @override
+  String get staffCustomerNoContactSaved => 'Nta muntu wo kuvugisha wabitswe';
+
+  @override
+  String get staffCustomerBalances => 'Amafaranga asigaye';
+
+  @override
+  String get staffCustomerBalance => 'Asigaye';
+
+  @override
+  String staffCustomerLimit(String amount) {
+    return 'Imbibi $amount';
+  }
+
+  @override
+  String staffCustomerBusinessesTitle(int count) {
+    return 'Ubucuruzi · $count';
+  }
+
+  @override
+  String get staffCustomerNoBusinesses => 'Nta bucuruzi kuri iyi konti.';
+
+  @override
+  String staffCustomerSubscriptionsTitle(int count) {
+    return 'Ifatabuguzi · $count';
+  }
+
+  @override
+  String get staffCustomerSubscriptionTitle => 'Ifatabuguzi';
+
+  @override
+  String get staffCustomerNoSubscriptions => 'Nta fatabuguzi.';
+
+  @override
+  String get staffCustomerLatestInvoices => 'Inyemezabuguzi ziheruka';
+
+  @override
+  String get staffCustomerNoInvoices => 'Nta nyemezabuguzi irahari.';
+
+  @override
+  String get staffCustomerLatestPayments => 'Ubwishyu buheruka';
+
+  @override
+  String get staffCustomerNoPayments => 'Nta bwishyu burahari.';
+
+  @override
+  String get staffCustomerContacts => 'Abo kuvugisha';
+
+  @override
+  String get staffCustomerPrimary => 'Uw’ibanze';
+
+  @override
+  String get staffCustomerNoContacts => 'Nta bo kuvugisha babitswe.';
+
+  @override
+  String get staffCustomerPaymentMethods => 'Uburyo bwo kwishyura';
+
+  @override
+  String get staffCustomerNoPaymentMethods =>
+      'Nta buryo bwo kwishyura bwabitswe.';
+
+  @override
+  String get staffCustomerAccount => 'Konti';
+
+  @override
+  String get staffCustomerAccountId => 'Nimero ya konti';
+
+  @override
+  String get staffCustomerCurrency => 'Ifaranga';
+
+  @override
+  String get staffCustomerBillingAddress => 'Aderesi yo kwishyuriraho';
+
+  @override
+  String get staffCustomerShippingAddress => 'Aderesi yo kohererezaho';
+
+  @override
+  String get staffCustomerSameAsBilling => 'Ni imwe n’iyo kwishyuriraho';
+
+  @override
+  String get staffCustomerSince => 'Umukiriya kuva';
+
+  @override
+  String staffCustomerNoteFor(String code) {
+    return 'Icyitonderwa · $code';
+  }
+
+  @override
+  String get staffCustomerBack => 'Subira ku Bakiriya';
+
+  @override
+  String get staffMethodMobileMoney => 'Mobile money';
+
+  @override
+  String get staffMethodCard => 'Ikarita';
+
+  @override
+  String get staffMethodBankTransfer => 'Kohereza kuri banki';
+
+  @override
+  String staffMethodExpires(String date) {
+    return 'irangira $date';
+  }
+
+  @override
+  String get staffMethodDefault => 'Isanzwe';
+
+  @override
+  String get staffMethodVerified => 'Byemejwe';
+
+  @override
+  String get staffPlansSearch => 'Shakisha amapaki';
+
+  @override
+  String get staffPlansNew => 'Ipaki nshya';
+
+  @override
+  String staffPlansCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amapaki $count',
+      one: 'Ipaki 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffPlansErrorTitle => 'Amapaki ntiyabonetse';
+
+  @override
+  String get staffPlansErrorBody => 'Habayeho ikibazo mu kuzana amapaki.';
+
+  @override
+  String get staffPlansEmptyTitle => 'Nta mapaki arahari';
+
+  @override
+  String staffPlanTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Igerageza ry’iminsi $count',
+      one: 'Igerageza ry’umunsi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffPlanNoTrial => 'Nta gerageza';
+
+  @override
+  String staffPlanRowA11y(
+    String name,
+    String type,
+    String cycle,
+    String price,
+    String status,
+    String trial,
+  ) {
+    return '$name, $type, $cycle, $price, $status, $trial';
+  }
+
+  @override
+  String get staffPlanBack => 'Subira ku Mapaki';
+
+  @override
+  String get staffPlanActions => 'Ibikorwa ku ipaki';
+
+  @override
+  String get staffPlanPublic => 'Rusange';
+
+  @override
+  String get staffPlanNotPublic => 'Si rusange';
+
+  @override
+  String staffPlanCycleSetupFee(String cycle, String amount) {
+    return '$cycle · Amafaranga yo gutangiza $amount';
+  }
+
+  @override
+  String staffPlanCycleNoSetupFee(String cycle) {
+    return '$cycle · Nta mafaranga yo gutangiza';
+  }
+
+  @override
+  String get staffPlanCode => 'Kode y’ipaki';
+
+  @override
+  String get staffPlanType => 'Ubwoko bw’ipaki';
+
+  @override
+  String get staffPlanBillingCycle => 'Igihe cyo kwishyuza';
+
+  @override
+  String get staffPlanCurrency => 'Ifaranga';
+
+  @override
+  String get staffPlanTrialPeriod => 'Igihe cy’igerageza';
+
+  @override
+  String get staffPlanMaxUsers => 'Abakoresha ntarengwa';
+
+  @override
+  String get staffPlanMaxStorage => 'Ububiko ntarengwa';
+
+  @override
+  String staffPlanStorageGb(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String get staffPlanOrdering => 'Urutonde';
+
+  @override
+  String get staffPlanPublicPlan => 'Ipaki rusange';
+
+  @override
+  String get staffPlanDescription => 'Ibisobanuro';
+
+  @override
+  String get staffPlanTerms => 'Amabwiriza n’amategeko';
+
+  @override
+  String get staffPlanFeatures => 'Ibiranga';
+
+  @override
+  String get staffPlanTiers => 'Ibyiciro by’ibiciro';
+
+  @override
+  String get staffPlanAddOns => 'Inyongera';
+
+  @override
+  String staffPlanFeaturesTitle(int count) {
+    return 'Ibiranga · $count';
+  }
+
+  @override
+  String staffPlanFeatureMeta(String type, String order) {
+    return '$type · Umwanya $order';
+  }
+
+  @override
+  String get staffPlanHighlighted => 'Byagaragajwe';
+
+  @override
+  String staffPlanTiersTitle(int count) {
+    return 'Ibyiciro by’ibiciro · $count';
+  }
+
+  @override
+  String staffPlanTierRange(String min, String max) {
+    return '$min – $max';
+  }
+
+  @override
+  String staffPlanTierFrom(String min) {
+    return '$min+';
+  }
+
+  @override
+  String staffPlanTierRangeA11y(String min, String max) {
+    return 'Kuva kuri $min kugeza kuri $max';
+  }
+
+  @override
+  String staffPlanTierFromA11y(String min) {
+    return '$min cyangwa birenga';
+  }
+
+  @override
+  String staffPlanAddOnsTitle(int count) {
+    return 'Inyongera · $count';
+  }
+
+  @override
+  String get staffPlanRecurring => 'Bisubiramo';
+
+  @override
+  String get staffPlanOneTime => 'Rimwe gusa';
+
+  @override
+  String get staffPlanActive => 'Birakora';
+
+  @override
+  String get staffPlanNotActive => 'Ntibikora';
+
+  @override
+  String get staffPlanGone => 'Iyi paki ntikibaho.';
+
+  @override
+  String get staffPlanEdit => 'Hindura ipaki';
+
+  @override
+  String get staffPlanDelete => 'Siba ipaki';
+
+  @override
+  String get staffPlanDeletedToast => 'Ipaki yasibwe neza.';
+
+  @override
+  String get staffPlanFormUpdate => 'Vugurura ipaki';
+
+  @override
+  String get staffPlanFormParts => 'Ibice by’ifishi';
+
+  @override
+  String get staffPlanPartDetails => 'Ibisobanuro';
+
+  @override
+  String staffPlanPartFeatures(int count) {
+    return 'Ibiranga $count';
+  }
+
+  @override
+  String staffPlanPartTiers(int count) {
+    return 'Ibyiciro $count';
+  }
+
+  @override
+  String staffPlanPartAddOns(int count) {
+    return 'Inyongera $count';
+  }
+
+  @override
+  String staffPlanPartHasErrors(String part) {
+    return '$part, harimo amakosa';
+  }
+
+  @override
+  String get staffPlanName => 'Izina ry’ipaki';
+
+  @override
+  String get staffPlanNameRequired => 'Izina ry’ipaki rirakenewe.';
+
+  @override
+  String get staffPlanTypeRequired => 'Ubwoko bw’ipaki burakenewe.';
+
+  @override
+  String get staffPlanCycleRequired => 'Igihe cyo kwishyuza kirakenewe.';
+
+  @override
+  String get staffPlanCurrencyRequired => 'Ifaranga rirakenewe.';
+
+  @override
+  String get staffPlanBasePrice => 'Igiciro fatizo';
+
+  @override
+  String staffPlanBasePriceIn(String code) {
+    return 'Igiciro fatizo muri $code';
+  }
+
+  @override
+  String get staffPlanBasePriceRequired => 'Igiciro fatizo kirakenewe.';
+
+  @override
+  String get staffPlanSetupFeeOptional =>
+      'Amafaranga yo gutangiza · si ngombwa';
+
+  @override
+  String staffPlanSetupFeeIn(String code) {
+    return 'Amafaranga yo gutangiza muri $code';
+  }
+
+  @override
+  String get staffPlanAmountPlaceholder => 'amafaranga';
+
+  @override
+  String get staffPlanTrialOptional => 'Igihe cy’igerageza · si ngombwa';
+
+  @override
+  String get staffPlanDaysSuffix => 'iminsi';
+
+  @override
+  String get staffPlanMaxUsersOptional => 'Abakoresha ntarengwa · si ngombwa';
+
+  @override
+  String get staffPlanMaxStorageOptional => 'Ububiko ntarengwa · si ngombwa';
+
+  @override
+  String get staffPlanGbSuffix => 'GB';
+
+  @override
+  String get staffPlanStatusOptional => 'Imiterere · si ngombwa';
+
+  @override
+  String get staffPlanDescriptionPlaceholder => 'Icyo ipaki igenewe';
+
+  @override
+  String get staffPlanDescriptionRequired => 'Ibisobanuro birakenewe.';
+
+  @override
+  String get staffPlanTermsOptional => 'Amabwiriza n’amategeko · si ngombwa';
+
+  @override
+  String get staffPlanTermsPlaceholder => 'Andika amabwiriza n’amategeko';
+
+  @override
+  String get staffPlanFeatureName => 'Izina';
+
+  @override
+  String get staffPlanFeatureNamePlaceholder => 'urugero: Abakozi';
+
+  @override
+  String staffPlanFeatureNameA11y(int index) {
+    return 'Izina ry’ikiranga $index';
+  }
+
+  @override
+  String staffPlanFeatureFallback(int index) {
+    return 'ikiranga $index';
+  }
+
+  @override
+  String get staffPlanFeatureType => 'Ubwoko';
+
+  @override
+  String staffPlanFeatureTypeOf(String name) {
+    return 'Ubwoko bwa $name';
+  }
+
+  @override
+  String get staffPlanFeatureNameRequired => 'Izina ry’ikiranga rirakenewe.';
+
+  @override
+  String get staffPlanFeatureTypeRequired => 'Ubwoko bw’ikiranga burakenewe.';
+
+  @override
+  String get staffPlanFeatureValue => 'Agaciro';
+
+  @override
+  String get staffPlanFeatureValuePlaceholder => 'urugero: 10';
+
+  @override
+  String staffPlanFeatureValueOf(String name) {
+    return 'Agaciro ka $name';
+  }
+
+  @override
+  String get staffPlanFeatureOrder => 'Umwanya';
+
+  @override
+  String staffPlanFeatureOrderOf(String name) {
+    return 'Umwanya wa $name';
+  }
+
+  @override
+  String get staffPlanFeatureValueRequired => 'Agaciro k’ikiranga karakenewe.';
+
+  @override
+  String staffPlanHighlightName(String name) {
+    return 'Garagaza $name';
+  }
+
+  @override
+  String get staffPlanNoFeatures => 'Nta biranga birahari.';
+
+  @override
+  String get staffPlanAddFeature => 'Ongeraho ikiranga';
+
+  @override
+  String get staffPlanTierMin => 'Umubare muto';
+
+  @override
+  String get staffPlanTierMaxOptional => 'Ntarengwa · si ngombwa';
+
+  @override
+  String get staffPlanTierNoLimit => 'Nta mbibi';
+
+  @override
+  String staffPlanTierMinA11y(int index) {
+    return 'Umubare muto w’icyiciro $index';
+  }
+
+  @override
+  String staffPlanTierMaxA11y(int index) {
+    return 'Umubare ntarengwa w’icyiciro $index';
+  }
+
+  @override
+  String staffPlanTierRemove(int index) {
+    return 'Kuramo icyiciro $index';
+  }
+
+  @override
+  String get staffPlanTierMinError => 'Umubare muto ugomba kuba nibura 1.';
+
+  @override
+  String get staffPlanTierUnitPrice => 'Igiciro cy’imwe';
+
+  @override
+  String staffPlanTierUnitPriceA11y(int index, String code) {
+    return 'Igiciro cy’imwe cy’icyiciro $index muri $code';
+  }
+
+  @override
+  String get staffPlanTierUnitPriceRequired => 'Igiciro cy’imwe kirakenewe.';
+
+  @override
+  String get staffPlanDescriptionOptional => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get staffPlanTierDescriptionPlaceholder => 'Abo iki cyiciro kigenewe';
+
+  @override
+  String staffPlanTierDescriptionA11y(int index) {
+    return 'Ibisobanuro by’icyiciro $index';
+  }
+
+  @override
+  String get staffPlanNoTiers => 'Nta byiciro by’ibiciro birahari.';
+
+  @override
+  String get staffPlanAddTier => 'Ongeraho icyiciro';
+
+  @override
+  String get staffPlanAddOnNamePlaceholder =>
+      'urugero: Igikoresho cya POS cyiyongera';
+
+  @override
+  String staffPlanAddOnNameA11y(int index) {
+    return 'Izina ry’inyongera $index';
+  }
+
+  @override
+  String staffPlanAddOnFallback(int index) {
+    return 'inyongera $index';
+  }
+
+  @override
+  String get staffPlanAddOnNameRequired => 'Izina ry’inyongera rirakenewe.';
+
+  @override
+  String get staffPlanAddOnPrice => 'Igiciro';
+
+  @override
+  String staffPlanAddOnPriceA11y(String name, String code) {
+    return 'Igiciro cya $name muri $code';
+  }
+
+  @override
+  String get staffPlanAddOnPriceRequired => 'Igiciro kirakenewe.';
+
+  @override
+  String get staffPlanAddOnDescriptionPlaceholder => 'Icyo yongeraho';
+
+  @override
+  String staffPlanAddOnDescriptionA11y(String name) {
+    return 'Ibisobanuro bya $name';
+  }
+
+  @override
+  String staffPlanAddOnRecurringA11y(String name) {
+    return '$name irisubiramo';
+  }
+
+  @override
+  String staffPlanAddOnActiveA11y(String name) {
+    return '$name irakora';
+  }
+
+  @override
+  String get staffPlanNoAddOns => 'Nta nyongera irahari.';
+
+  @override
+  String get staffPlanAddAddOn => 'Ongeraho inyongera';
+
+  @override
+  String get staffPlanCreate => 'Kora ipaki';
+
+  @override
+  String get staffPlanCreatedToast => 'Ipaki yakozwe neza.';
+
+  @override
+  String get staffPlanUpdatedToast => 'Ipaki yavuguruwe neza.';
+
+  @override
+  String get staffAppsSearch => 'Shakisha porogaramu';
+
+  @override
+  String get staffAppsNew => 'Porogaramu nshya';
+
+  @override
+  String staffAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Porogaramu $count',
+      one: 'Porogaramu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffAppsErrorTitle => 'Porogaramu ntizabonetse';
+
+  @override
+  String get staffAppsErrorBody => 'Habayeho ikibazo mu kuzana porogaramu.';
+
+  @override
+  String get staffAppsEmptyTitle => 'Nta porogaramu irahari';
+
+  @override
+  String staffAppRowA11y(String name, String code, String platforms) {
+    return '$name, kode $code, $platforms';
+  }
+
+  @override
+  String get staffAppCode => 'Kode';
+
+  @override
+  String get staffAppLinks => 'Imiyoboro';
+
+  @override
+  String get staffAppOpenLink => 'Fungura';
+
+  @override
+  String get staffAppVersions => 'Verisiyo';
+
+  @override
+  String get staffAppEdit => 'Hindura porogaramu';
+
+  @override
+  String get staffAppDelete => 'Siba porogaramu';
+
+  @override
+  String get staffAppName => 'Izina';
+
+  @override
+  String get staffAppNameRequired => 'Izina rirakenewe.';
+
+  @override
+  String get staffAppCodeRequired => 'Kode irakenewe.';
+
+  @override
+  String get staffAppPlatform => 'Urubuga';
+
+  @override
+  String get staffAppPlatformRequired => 'Urubuga rurakenewe.';
+
+  @override
+  String staffAppPlatformForLinkA11y(int index) {
+    return 'Urubuga rw’umuyoboro $index';
+  }
+
+  @override
+  String get staffAppLink => 'Umuyoboro';
+
+  @override
+  String get staffAppLinkPlaceholder => 'https://';
+
+  @override
+  String get staffAppLinkRequired => 'Umuyoboro urakenewe.';
+
+  @override
+  String get staffAppLinkInvalid => 'Andika umuyoboro utangirwa na https://';
+
+  @override
+  String get staffAppAddLink => 'Ongeraho umuyoboro';
+
+  @override
+  String staffAppRemoveLinkA11y(int index) {
+    return 'Kuramo umuyoboro $index';
+  }
+
+  @override
+  String get staffAppFormUpdate => 'Vugurura porogaramu';
+
+  @override
+  String get staffAppFormAdd => 'Ongeraho porogaramu';
+
+  @override
+  String get staffAppCreatedToast => 'Porogaramu yakozwe neza.';
+
+  @override
+  String get staffAppUpdatedToast => 'Porogaramu yavuguruwe neza.';
+
+  @override
+  String get staffAppDeletedToast => 'Porogaramu yasibwe neza.';
+
+  @override
+  String get staffAppDeleteBlocked =>
+      'Iyi porogaramu ifite verisiyo cyangwa ibikoresho, ntishobora gusibwa.';
+
+  @override
+  String get staffAppCodeTaken => 'Hari porogaramu isanzwe ifite iyi kode.';
+
+  @override
+  String get staffAppPlatformTaken => 'Buri rubuga rugira umuyoboro umwe gusa.';
+
+  @override
+  String get staffVersionsSegmentsA11y => 'Amategeko ya verisiyo';
+
+  @override
+  String get staffVersionPolicy => 'Itegeko rya verisiyo';
+
+  @override
+  String get staffVersionAllowance => 'Uruhushya rwa verisiyo';
+
+  @override
+  String get staffVersionsSearch => 'Shakisha verisiyo';
+
+  @override
+  String get staffVersionsBack => 'Subira kuri Porogaramu';
+
+  @override
+  String get staffVersionBackToVersions => 'Subira kuri Verisiyo';
+
+  @override
+  String staffVersionPoliciesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Amategeko $count ya verisiyo',
+      one: 'Itegeko 1 rya verisiyo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffVersionAllowancesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impushya $count za verisiyo',
+      one: 'Uruhushya 1 rwa verisiyo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffVersionNoPolicies => 'Nta mategeko ya verisiyo arahari';
+
+  @override
+  String get staffVersionNoAllowances => 'Nta mpushya za verisiyo zirahari';
+
+  @override
+  String get staffVersionAddPolicy => 'Ongeraho itegeko rya verisiyo';
+
+  @override
+  String get staffVersionAddAllowance => 'Ongeraho uruhushya rwa verisiyo';
+
+  @override
+  String get staffVersionNewPolicy => 'Itegeko rishya rya verisiyo';
+
+  @override
+  String get staffVersionNewAllowance => 'Uruhushya rushya rwa verisiyo';
+
+  @override
+  String get staffVersionUpdatePolicy => 'Vugurura itegeko rya verisiyo';
+
+  @override
+  String get staffVersionUpdateAllowance => 'Vugurura uruhushya rwa verisiyo';
+
+  @override
+  String staffVersionMinVersion(String version) {
+    return 'Verisiyo nto $version';
+  }
+
+  @override
+  String staffVersionVersion(String version) {
+    return 'Verisiyo $version';
+  }
+
+  @override
+  String staffVersionPolicyLabel(String version) {
+    return 'itegeko rya verisiyo $version';
+  }
+
+  @override
+  String staffVersionAllowanceLabel(String version) {
+    return 'uruhushya rwa verisiyo $version';
+  }
+
+  @override
+  String staffVersionWhen(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get staffVersionNoEnd => 'nta herezo';
+
+  @override
+  String staffVersionRowA11y(String title, String status, String when) {
+    return '$title, $status, $when';
+  }
+
+  @override
+  String get staffVersionActiveLower => 'irakora';
+
+  @override
+  String get staffVersionInactiveLower => 'ntikora';
+
+  @override
+  String get staffVersionActive => 'Irakora';
+
+  @override
+  String get staffVersionInactive => 'Ntikora';
+
+  @override
+  String get staffVersionMandatory => 'Itegetswe';
+
+  @override
+  String get staffVersionNotMandatory => 'Ntitegetswe';
+
+  @override
+  String get staffVersionMinAcceptable => 'Verisiyo nto yemewe';
+
+  @override
+  String get staffVersionMinAcceptableRequired =>
+      'Verisiyo nto yemewe irakenewe.';
+
+  @override
+  String get staffVersionExpression => 'Imvugo ya verisiyo';
+
+  @override
+  String get staffVersionExpressionRequired => 'Imvugo ya verisiyo irakenewe.';
+
+  @override
+  String get staffVersionExpressionInvalid =>
+      'Koresha verisiyo nka 2.2.4 cyangwa 2.2.*.';
+
+  @override
+  String get staffVersionScope => 'Ikigenderwaho';
+
+  @override
+  String get staffVersionScopeRequired => 'Ikigenderwaho kirakenewe.';
+
+  @override
+  String get staffVersionDevice => 'Igikoresho';
+
+  @override
+  String get staffVersionUser => 'Ukoresha';
+
+  @override
+  String get staffVersionPickDevice => 'Hitamo igikoresho';
+
+  @override
+  String get staffVersionPickUser => 'Hitamo ukoresha';
+
+  @override
+  String get staffVersionDeviceRequired => 'Igikoresho kirakenewe.';
+
+  @override
+  String get staffVersionUserRequired => 'Ukoresha arakenewe.';
+
+  @override
+  String get staffVersionNotPicked => 'ntacyatoranyijwe';
+
+  @override
+  String get staffVersionSearchDevices => 'Shakisha ibikoresho';
+
+  @override
+  String get staffVersionSearchUsers => 'Shakisha abakoresha';
+
+  @override
+  String get staffVersionEffectiveFrom => 'Bitangira gukurikizwa';
+
+  @override
+  String get staffVersionEffectiveFromRequired =>
+      'Itariki yo gutangira irakenewe.';
+
+  @override
+  String get staffVersionEffectiveTo => 'Birangira gukurikizwa';
+
+  @override
+  String get staffVersionEffectiveToOptional =>
+      'Birangira gukurikizwa · si ngombwa';
+
+  @override
+  String get staffVersionPickDateTime => 'Hitamo itariki n’isaha';
+
+  @override
+  String get staffVersionNotSet => 'ntibyashyizweho';
+
+  @override
+  String get staffVersionNoEndDate => 'Nta tariki yo kurangira';
+
+  @override
+  String get staffVersionNoEndDateLower => 'nta tariki yo kurangira';
+
+  @override
+  String get staffVersionStatus => 'Imiterere';
+
+  @override
+  String get staffVersionNotes => 'Ibisobanuro';
+
+  @override
+  String get staffVersionReason => 'Impamvu';
+
+  @override
+  String get staffVersionNotesOptional => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get staffVersionReasonOptional => 'Impamvu · si ngombwa';
+
+  @override
+  String get staffVersionNotesPlaceholder => 'Andika ibisobanuro';
+
+  @override
+  String get staffVersionReasonPlaceholder => 'Andika impamvu';
+
+  @override
+  String get staffVersionActivate => 'Tangiza';
+
+  @override
+  String get staffVersionDeactivate => 'Hagarika';
+
+  @override
+  String get staffVersionDeletePolicy => 'Siba itegeko rya verisiyo';
+
+  @override
+  String get staffVersionDeleteAllowance => 'Siba uruhushya rwa verisiyo';
+
+  @override
+  String staffVersionActivateTitle(String label) {
+    return 'Gutangiza $label?';
+  }
+
+  @override
+  String staffVersionDeactivateTitle(String label) {
+    return 'Guhagarika $label?';
+  }
+
+  @override
+  String get staffVersionDeactivateBody =>
+      'Ntikurikizwa kugeza uyitangije bundi bushya. Andika umubare w’ibanga.';
+
+  @override
+  String get staffVersionActivateBody =>
+      'Yongera gukurikizwa guhera ku matariki yayo. Andika umubare w’ibanga.';
+
+  @override
+  String get staffVersionPolicyCreatedToast =>
+      'Itegeko rya verisiyo ryakozwe neza.';
+
+  @override
+  String get staffVersionPolicyUpdatedToast =>
+      'Itegeko rya verisiyo ryavuguruwe neza.';
+
+  @override
+  String get staffVersionPolicyDeletedToast =>
+      'Itegeko rya verisiyo ryasibwe neza.';
+
+  @override
+  String get staffVersionPolicyActivatedToast =>
+      'Itegeko rya verisiyo ryatangijwe neza.';
+
+  @override
+  String get staffVersionPolicyDeactivatedToast =>
+      'Itegeko rya verisiyo ryahagaritswe neza.';
+
+  @override
+  String get staffVersionAllowanceCreatedToast =>
+      'Uruhushya rwa verisiyo rwakozwe neza.';
+
+  @override
+  String get staffVersionAllowanceUpdatedToast =>
+      'Uruhushya rwa verisiyo rwavuguruwe neza.';
+
+  @override
+  String get staffVersionAllowanceDeletedToast =>
+      'Uruhushya rwa verisiyo rwasibwe neza.';
+
+  @override
+  String get staffVersionAllowanceActivatedToast =>
+      'Uruhushya rwa verisiyo rwatangijwe neza.';
+
+  @override
+  String get staffVersionAllowanceDeactivatedToast =>
+      'Uruhushya rwa verisiyo rwahagaritswe neza.';
+
+  @override
+  String get staffDateTimeQuickDates => 'Amatariki yihuse';
+
+  @override
+  String get staffDateTimeTomorrow => 'Ejo';
+
+  @override
+  String get staffDateTimeKeepsApplying => 'Bikomeza gukurikizwa';
+
+  @override
+  String get staffDateTimeDate => 'Itariki';
+
+  @override
+  String get staffDateTimeTime => 'Isaha';
+
+  @override
+  String get staffDateTimeHour => 'Isaha';
+
+  @override
+  String get staffDateTimeMinute => 'Umunota';
+
+  @override
+  String get staffDateTimeUseNoEnd => 'Koresha nta tariki yo kurangira';
+
+  @override
+  String staffDateTimeValue(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String staffDateTimeRowA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get staffResourcesSearch => 'Shakisha ibikoresho by’urubuga';
+
+  @override
+  String get staffResourcesNew => 'Igikoresho gishya';
+
+  @override
+  String get staffResourcesBack => 'Subira ku Bikoresho';
+
+  @override
+  String get staffResourcesDateAdded => 'Itariki cyongereweho';
+
+  @override
+  String staffResourcesDateAddedA11y(String period) {
+    return 'Itariki cyongereweho, $period. Hindura';
+  }
+
+  @override
+  String get staffResourcesClearSearchDate => 'Siba ishakisha n’itariki';
+
+  @override
+  String get staffResourcesNoneInPeriod =>
+      'Nta bikoresho byongeweho muri iki gihe';
+
+  @override
+  String get staffResourcesEmptyTitle => 'Nta bikoresho birahari';
+
+  @override
+  String get staffResourcesErrorTitle => 'Ibikoresho ntibyabonetse';
+
+  @override
+  String get staffResourcesErrorBody =>
+      'Habayeho ikibazo mu kuzana ibikoresho.';
+
+  @override
+  String staffResourcesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibikoresho $count',
+      one: 'Igikoresho 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffResourceChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibyana $count',
+      one: 'Icyana 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffResourceNoLink => 'Nta muyoboro';
+
+  @override
+  String get staffResourceNoLinkHash => 'Nta muyoboro (#)';
+
+  @override
+  String staffResourceRowA11y(String name, String meta, String policy) {
+    return '$name, $meta, $policy';
+  }
+
+  @override
+  String staffResourceChildA11y(String name, String parent, String meta) {
+    return '$name, icyana cya $parent, $meta';
+  }
+
+  @override
+  String staffResourceShowChildren(int count, String name) {
+    return 'Erekana ibyana $count bya $name';
+  }
+
+  @override
+  String staffResourceHideChildren(int count, String name) {
+    return 'Hisha ibyana $count bya $name';
+  }
+
+  @override
+  String get staffResourceName => 'Izina';
+
+  @override
+  String get staffResourceParent => 'Umubyeyi';
+
+  @override
+  String get staffResourceType => 'Ubwoko';
+
+  @override
+  String get staffResourceAlias => 'Izina ry’inzira';
+
+  @override
+  String get staffResourcePolicyType => 'Ubwoko bw’itegeko';
+
+  @override
+  String get staffResourceIcon => 'Akashushondanga';
+
+  @override
+  String get staffResourceOrdering => 'Urutonde';
+
+  @override
+  String get staffResourceDescription => 'Ibisobanuro';
+
+  @override
+  String get staffResourcePermissionTypes => 'Ubwoko bw’uburenganzira';
+
+  @override
+  String get staffResourceEdit => 'Hindura igikoresho';
+
+  @override
+  String get staffResourceAddChild => 'Ongeraho icyana';
+
+  @override
+  String get staffResourceSwitchPolicy => 'Hindura ubwoko bw’itegeko';
+
+  @override
+  String get staffResourceDelete => 'Siba igikoresho';
+
+  @override
+  String get staffResourceFormChild => 'Icyana gishya';
+
+  @override
+  String get staffResourceFormUpdate => 'Vugurura igikoresho';
+
+  @override
+  String get staffResourceFormAdd => 'Ongeraho igikoresho';
+
+  @override
+  String staffResourceUnder(String parent) {
+    return 'Munsi ya $parent';
+  }
+
+  @override
+  String get staffResourceNameRequired => 'Izina rirakenewe.';
+
+  @override
+  String get staffResourceTypeRequired => 'Ubwoko bw’igikoresho burakenewe.';
+
+  @override
+  String get staffResourcePolicyTypeRequired => 'Ubwoko bw’itegeko burakenewe.';
+
+  @override
+  String get staffResourceAliasRequired => 'Izina ry’inzira rirakenewe.';
+
+  @override
+  String get staffResourceIconOptional => 'Akashushondanga · si ngombwa';
+
+  @override
+  String get staffResourceOrderingError =>
+      'Urutonde rugomba kuba 0 cyangwa birenga.';
+
+  @override
+  String get staffResourceDescriptionOptional => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get staffResourceDescriptionPlaceholder => 'Andika ibisobanuro';
+
+  @override
+  String get staffResourceAddedToast => 'Igikoresho cyongeweho neza.';
+
+  @override
+  String get staffResourceUpdatedToast => 'Igikoresho cyavuguruwe neza.';
+
+  @override
+  String get staffResourceDeletedToast => 'Igikoresho cyasibwe neza.';
+
+  @override
+  String staffResourceDeleteChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ibyana byacyo $count bijya ku rwego rwa mbere.',
+      one: 'Icyana cyacyo 1 kijya ku rwego rwa mbere.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffResourceSwitchTitle(String name, String type) {
+    return 'Guhindura $name ukagishyira kuri $type?';
+  }
+
+  @override
+  String get staffResourceSwitchBody =>
+      'Uburenganzira bwose bwacyo burasimburwa. Andika umubare w’ibanga.';
+
+  @override
+  String get staffResourceSwitchWarning =>
+      'Guhindura ubwoko bw’itegeko bisimbuza uburenganzira bwose bw’iki gikoresho ubu buri hasi.';
+
+  @override
+  String get staffResourcePermissions => 'Uburenganzira';
+
+  @override
+  String get staffResourceUsersPermissions =>
+      'Abakoresha n’uburenganzira bwabo';
+
+  @override
+  String get staffResourceRolesPermissions =>
+      'Inshingano n’uburenganzira bwazo';
+
+  @override
+  String get staffResourceAddUser => 'Ongeraho ukoresha';
+
+  @override
+  String get staffResourceAddRole => 'Ongeraho inshingano';
+
+  @override
+  String get staffResourceUser => 'Ukoresha';
+
+  @override
+  String get staffResourceRole => 'Inshingano';
+
+  @override
+  String staffResourceUserN(int index) {
+    return 'Ukoresha $index';
+  }
+
+  @override
+  String staffResourceRoleN(int index) {
+    return 'Inshingano $index';
+  }
+
+  @override
+  String staffResourcePermissionsFor(String who) {
+    return 'Uburenganzira bwa $who';
+  }
+
+  @override
+  String get staffResourceNothingToAssign => 'Nta cyo gutanga.';
+
+  @override
+  String get staffResourcePolicySwitchedToast =>
+      'Ubwoko bw’itegeko bwahinduwe neza.';
+
+  @override
+  String get staffPermTypesTitle => 'Ubwoko bw’uburenganzira';
+
+  @override
+  String staffPermTypesOnlyOn(String resource) {
+    return 'Kuri $resource gusa';
+  }
+
+  @override
+  String staffPermTypesOnlyOnA11y(String resource) {
+    return 'Ubwoko bw’uburenganzira kuri $resource gusa';
+  }
+
+  @override
+  String get staffPermTypesUmoStaff => 'Abakozi ba Umo';
+
+  @override
+  String get staffPermTypesNone => 'Nta na kimwe kirahari.';
+
+  @override
+  String get staffPermTypesNew => 'Ubwoko bushya bw’uburenganzira';
+
+  @override
+  String staffPermTypesOn(String resource) {
+    return 'Kuri $resource';
+  }
+
+  @override
+  String get staffPermTypesName => 'Izina';
+
+  @override
+  String get staffPermTypesNameRequired => 'Izina rirakenewe.';
+
+  @override
+  String get staffPermTypesNameTooLong =>
+      'Izina rigomba kugira inyuguti 45 gusa cyangwa munsi.';
+
+  @override
+  String get staffPermTypesDuplicate =>
+      'Ubu bwoko bw’uburenganzira busanzwe buhari.';
+
+  @override
+  String staffPermTypesSavedAs(String code) {
+    return 'Bibikwa nka $code';
+  }
+
+  @override
+  String get staffPermTypesAdd => 'Ongeraho ubwoko bw’uburenganzira';
+
+  @override
+  String staffPermTypesRemoveTitle(String name) {
+    return 'Gukuramo $name?';
+  }
+
+  @override
+  String staffPermTypesRemoveBody(String resource) {
+    return 'Inshingano zose n’abakoresha bose barabutakaza kuri $resource. Andika umubare w’ibanga.';
+  }
+
+  @override
+  String get staffPermTypesCreatedToast =>
+      'Ubwoko bw’uburenganzira bwakozwe neza.';
+
+  @override
+  String get staffPermTypesDeletedToast =>
+      'Ubwoko bw’uburenganzira bwasibwe neza.';
+
+  @override
+  String get staffPermTypesErrorTitle =>
+      'Ubwoko bw’uburenganzira ntibwabonetse';
+
+  @override
+  String get staffAppsLoadingA11y => 'Turimo kuzana porogaramu';
+
+  @override
+  String get staffAppGone => 'Iyi porogaramu ntikibaho.';
+
+  @override
+  String staffAppOpenForA11y(String name, String platform) {
+    return 'Fungura $name kuri $platform';
+  }
+
+  @override
+  String get staffAppPlatformsError => 'Imbuga ntizabonetse';
+
+  @override
+  String staffAppLinkFieldA11y(int index) {
+    return 'Umurongo $index';
+  }
+
+  @override
+  String get staffVersionsLoadingA11y => 'Turimo kuzana verisiyo';
+
+  @override
+  String get staffVersionsErrorTitle => 'Verisiyo ntizabonetse';
+
+  @override
+  String staffVersionScopeTarget(String scope, String name) {
+    return '$scope · $name';
+  }
+
+  @override
+  String staffVersionAllowanceRowA11y(
+    String title,
+    String scope,
+    String name,
+    String status,
+    String when,
+  ) {
+    return '$title, $scope $name, $status, $when';
+  }
+
+  @override
+  String get staffVersionPolicyGone => 'Iri tegeko rya verisiyo ntirikibaho.';
+
+  @override
+  String get staffVersionAllowanceGone =>
+      'Uru ruhushya rwa verisiyo ntirukibaho.';
+
+  @override
+  String get staffVersionActivating => 'Turimo gukora';
+
+  @override
+  String get staffVersionDeactivating => 'Turimo guhagarika';
+
+  @override
+  String get staffVersionDevicesLoadingA11y => 'Turimo kuzana ibikoresho';
+
+  @override
+  String get staffVersionUsersLoadingA11y => 'Turimo kuzana abakoresha';
+
+  @override
+  String get staffVersionDevicesError => 'Ibikoresho ntibyabonetse';
+
+  @override
+  String get staffVersionUsersError => 'Abakoresha ntibabonetse';
+
+  @override
+  String get staffVersionNoDevices => 'Nta bikoresho birahari';
+
+  @override
+  String get staffVersionNoUsers => 'Nta bakoresha barahari';
+
+  @override
+  String staffVersionDevicesNoMatch(String query) {
+    return 'Nta gikoresho gihuye na “$query”';
+  }
+
+  @override
+  String staffVersionUsersNoMatch(String query) {
+    return 'Nta mukoresha uhuye na “$query”';
+  }
+
+  @override
+  String get staffVersionMinAcceptablePlaceholder => 'urugero 2.4.0';
+
+  @override
+  String get staffVersionExpressionPlaceholder => 'urugero 2.2.4 cyangwa 2.2.*';
+
+  @override
+  String get staffVersionScopesError => 'Ibigenderwaho ntibyabonetse';
+
+  @override
+  String get staffVersionFormLoadingA11y => 'Turimo kuzana verisiyo';
+
+  @override
+  String get staffCustomersLoadingA11y => 'Turimo gufungura abakiriya';
+
+  @override
+  String get staffCustomerLoadingA11y => 'Turimo gufungura umukiriya';
+
+  @override
+  String get staffCustomerBusinesses => 'Ubucuruzi';
+
+  @override
+  String get staffCustomersColName => 'Izina';
+
+  @override
+  String get staffCustomersColCode => 'Kode y\'umukiriya';
+
+  @override
+  String get staffCustomersColCreditLimit => 'Igipimo cy\'ideni';
+
+  @override
+  String get staffCustomersColNote => 'Icyitonderwa';
+
+  @override
+  String get staffCustomersColStatus => 'Imiterere';
+
+  @override
+  String get staffPlanFormLoadingA11y => 'Turimo kuzana ifishi y’ipaki';
+
+  @override
+  String get staffPlanFormStatusA11y => 'Imiterere';
+
+  @override
+  String staffPlanCurrencyA11y(String code, String name) {
+    return '$code, $name';
+  }
+
+  @override
+  String staffPlanPartFeaturesA11y(int count) {
+    return 'Ibiranga, $count';
+  }
+
+  @override
+  String staffPlanPartTiersA11y(int count) {
+    return 'Ibyiciro, $count';
+  }
+
+  @override
+  String staffPlanPartAddOnsA11y(int count) {
+    return 'Inyongera, $count';
+  }
+
+  @override
+  String get staffPlansLoadingA11y => 'Turimo kuzana amapaki';
+
+  @override
+  String get staffPlanLoadingA11y => 'Turimo kuzana ipaki';
+
+  @override
+  String get staffPlanRefreshStaleBody => 'Iyi paki ishobora kuba itavuguruye.';
+
+  @override
+  String staffPlanSetupFeeLine(String amount) {
+    return 'Amafaranga yo gutangiza $amount';
+  }
+
+  @override
+  String get staffPlanNoSetupFee => 'Nta mafaranga yo gutangiza';
+
+  @override
+  String get staffResourceGone => 'Iki gice ntikikiriho.';
+
+  @override
+  String get staffResourcesLoadingA11y => 'Birimo gufungura ibice';
+
+  @override
+  String get staffResourceSwitching => 'Birimo guhindura';
+
+  @override
+  String get staffResourceSwitchSameHint => 'Hitamo ubundi bwoko bwa politiki';
+
+  @override
+  String get staffResourceNoScopes =>
+      'Nta bwoko bw’uburenganzira buri kuri iki gice kugeza ubu.';
+
+  @override
+  String get staffPermTypesRemoving => 'Birimo gukuraho';
+
+  @override
+  String get staffPermTypesGone => 'Ubu bwoko bw’uburenganzira ntibukiriho.';
+
+  @override
+  String get staffPermTypesLoadingA11y =>
+      'Birimo gufungura ubwoko bw’uburenganzira';
+
+  @override
+  String staffHomeNextBillingLower(String date) {
+    return 'kwishyura gutaha $date';
+  }
+
+  @override
+  String staffHomeEndsLower(String date) {
+    return 'birangira $date';
+  }
+
+  @override
+  String staffHomeEndedLower(String date) {
+    return 'byarangiye $date';
+  }
+
+  @override
+  String get staffHomeListLoading => 'Urutonde ruraza';
+
+  @override
+  String get staffHomeSheetEmpty => 'Nta kintu kirimo ubu.';
+
+  @override
+  String get staffCustomerRefreshStaleBody =>
+      'Uyu mukiriya ashobora kuba atavuguruye.';
 }

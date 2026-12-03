@@ -8648,6 +8648,2935 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved as {quantity}'**
   String purchaseRecordedQuantity(String quantity);
+
+  /// No description provided for @staffAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get staffAppsTitle;
+
+  /// No description provided for @staffSomethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get staffSomethingWrong;
+
+  /// No description provided for @staffOfflineNothingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Nothing was deleted.'**
+  String get staffOfflineNothingDeleted;
+
+  /// No description provided for @staffOfflineNothingChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Nothing was changed.'**
+  String get staffOfflineNothingChanged;
+
+  /// No description provided for @staffPasscodeCantUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be undone. Enter your passcode.'**
+  String get staffPasscodeCantUndo;
+
+  /// No description provided for @staffValueTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the entries is too long.'**
+  String get staffValueTooLong;
+
+  /// No description provided for @staffUnknownCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown customer'**
+  String get staffUnknownCustomer;
+
+  /// No description provided for @staffBusinessCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 business} other{{count} businesses}}'**
+  String staffBusinessCount(int count);
+
+  /// No description provided for @staffDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String staffDaysCount(int count);
+
+  /// No description provided for @staffRecordsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String staffRecordsCount(int count);
+
+  /// No description provided for @staffSheetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{sub} · {count}'**
+  String staffSheetSub(String sub, int count);
+
+  /// No description provided for @staffDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String staffDueOn(String date);
+
+  /// No description provided for @staffAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due'**
+  String staffAmountDue(String amount);
+
+  /// No description provided for @staffLimitLower.
+  ///
+  /// In en, this message translates to:
+  /// **'limit {amount}'**
+  String staffLimitLower(String amount);
+
+  /// No description provided for @staffNextBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Next billing {date}'**
+  String staffNextBilling(String date);
+
+  /// No description provided for @staffEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String staffEnded(String date);
+
+  /// No description provided for @staffAutoRenewOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-renew on'**
+  String get staffAutoRenewOn;
+
+  /// No description provided for @staffAutoRenewOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-renew off'**
+  String get staffAutoRenewOff;
+
+  /// No description provided for @staffAutoRenewOnLower.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-renew on'**
+  String get staffAutoRenewOnLower;
+
+  /// No description provided for @staffAutoRenewOffLower.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-renew off'**
+  String get staffAutoRenewOffLower;
+
+  /// No description provided for @staffRemoveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String staffRemoveName(String name);
+
+  /// No description provided for @staffBackTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {name}'**
+  String staffBackTo(String name);
+
+  /// No description provided for @staffDotJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} · {second}'**
+  String staffDotJoin(String first, String second);
+
+  /// No description provided for @staffHomeFiguresA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Umo so far'**
+  String get staffHomeFiguresA11y;
+
+  /// No description provided for @staffHomeFigCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get staffHomeFigCustomers;
+
+  /// No description provided for @staffHomeFigBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get staffHomeFigBusinesses;
+
+  /// No description provided for @staffHomeFigBusinessesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'On Umo'**
+  String get staffHomeFigBusinessesSub;
+
+  /// No description provided for @staffHomeFigSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get staffHomeFigSubscriptions;
+
+  /// No description provided for @staffHomeFigSubscriptionsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Active · {count} on trial'**
+  String staffHomeFigSubscriptionsSub(int count);
+
+  /// No description provided for @staffHomeFigPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get staffHomeFigPayments;
+
+  /// No description provided for @staffHomeFigFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed} other{{count} failed}}'**
+  String staffHomeFigFailed(int count);
+
+  /// No description provided for @staffHomeFigNoneFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'None failed'**
+  String get staffHomeFigNoneFailed;
+
+  /// No description provided for @staffHomeFigA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}, {sub}'**
+  String staffHomeFigA11y(String label, String value, String sub);
+
+  /// No description provided for @staffHomeLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the figures'**
+  String get staffHomeLoadErrorTitle;
+
+  /// No description provided for @staffHomeNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get staffHomeNeedsAttention;
+
+  /// No description provided for @staffHomeOverdueInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue invoices'**
+  String get staffHomeOverdueInvoices;
+
+  /// No description provided for @staffHomeFailedPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed payments'**
+  String get staffHomeFailedPayments;
+
+  /// No description provided for @staffHomeSuspendedCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended customers'**
+  String get staffHomeSuspendedCustomers;
+
+  /// No description provided for @staffHomeAttentionA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {count}'**
+  String staffHomeAttentionA11y(String label, int count);
+
+  /// No description provided for @staffHomeCaughtUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get staffHomeCaughtUpTitle;
+
+  /// No description provided for @staffHomeCaughtUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No overdue invoices, failed payments or suspended customers.'**
+  String get staffHomeCaughtUpBody;
+
+  /// No description provided for @staffHomeSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get staffHomeSubscriptions;
+
+  /// No description provided for @staffHomeStatusA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} subscriptions, {count}'**
+  String staffHomeStatusA11y(String status, int count);
+
+  /// No description provided for @staffHomeStatusSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} subscriptions'**
+  String staffHomeStatusSheetTitle(String status);
+
+  /// No description provided for @staffHomeNewCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers'**
+  String get staffHomeNewCustomers;
+
+  /// No description provided for @staffHomeSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get staffHomeSeeAll;
+
+  /// No description provided for @staffHomeNewCustomerA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {meta}, since {date}'**
+  String staffHomeNewCustomerA11y(String name, String meta, String date);
+
+  /// No description provided for @staffHomeLatestPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest payments'**
+  String get staffHomeLatestPayments;
+
+  /// No description provided for @staffHomeOverdueSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid after their due date'**
+  String get staffHomeOverdueSub;
+
+  /// No description provided for @staffHomeFailedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments that didn’t go through'**
+  String get staffHomeFailedSub;
+
+  /// No description provided for @staffHomeSuspendedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts on hold'**
+  String get staffHomeSuspendedSub;
+
+  /// No description provided for @staffHomeOpenCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Customers'**
+  String get staffHomeOpenCustomers;
+
+  /// No description provided for @staffHomeWontRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Will not renew on its own'**
+  String get staffHomeWontRenew;
+
+  /// No description provided for @staffCustomersExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export customers'**
+  String get staffCustomersExport;
+
+  /// No description provided for @staffCustomersSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customers'**
+  String get staffCustomersSearch;
+
+  /// No description provided for @staffCustomersNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match'**
+  String get staffCustomersNoMatch;
+
+  /// No description provided for @staffCustomersClearSearchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get staffCustomersClearSearchFilters;
+
+  /// No description provided for @staffCustomersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get staffCustomersEmptyTitle;
+
+  /// No description provided for @staffCustomersErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load customers'**
+  String get staffCustomersErrorTitle;
+
+  /// No description provided for @staffCustomersErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the customers.'**
+  String get staffCustomersErrorBody;
+
+  /// No description provided for @staffCustomersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer} other{{count} customers}}'**
+  String staffCustomersCount(int count);
+
+  /// No description provided for @staffCustomersNoBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'No businesses'**
+  String get staffCustomersNoBusinesses;
+
+  /// No description provided for @staffCustomersBusinessesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses unavailable'**
+  String get staffCustomersBusinessesUnavailable;
+
+  /// No description provided for @staffCustomersBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {balances}'**
+  String staffCustomersBalance(String balances);
+
+  /// No description provided for @staffCustomerRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {status}, {codes}, {businesses}, balance {balances}'**
+  String staffCustomerRowA11y(
+    String name,
+    String status,
+    String codes,
+    String businesses,
+    String balances,
+  );
+
+  /// No description provided for @staffCustomersFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter customers'**
+  String get staffCustomersFilterTitle;
+
+  /// No description provided for @staffCustomersAccountStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status'**
+  String get staffCustomersAccountStatus;
+
+  /// No description provided for @staffCustomersCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get staffCustomersCurrency;
+
+  /// No description provided for @staffCustomersShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get staffCustomersShowResults;
+
+  /// No description provided for @staffCustomerRecordsOneOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} customer records, one owner'**
+  String staffCustomerRecordsOneOwner(int count);
+
+  /// No description provided for @staffCustomerNoContactSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact saved'**
+  String get staffCustomerNoContactSaved;
+
+  /// No description provided for @staffCustomerBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Balances'**
+  String get staffCustomerBalances;
+
+  /// No description provided for @staffCustomerBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get staffCustomerBalance;
+
+  /// No description provided for @staffCustomerLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit {amount}'**
+  String staffCustomerLimit(String amount);
+
+  /// No description provided for @staffCustomerBusinessesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses · {count}'**
+  String staffCustomerBusinessesTitle(int count);
+
+  /// No description provided for @staffCustomerNoBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'No businesses on this account.'**
+  String get staffCustomerNoBusinesses;
+
+  /// No description provided for @staffCustomerSubscriptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions · {count}'**
+  String staffCustomerSubscriptionsTitle(int count);
+
+  /// No description provided for @staffCustomerSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get staffCustomerSubscriptionTitle;
+
+  /// No description provided for @staffCustomerNoSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions.'**
+  String get staffCustomerNoSubscriptions;
+
+  /// No description provided for @staffCustomerLatestInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest invoices'**
+  String get staffCustomerLatestInvoices;
+
+  /// No description provided for @staffCustomerNoInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices yet.'**
+  String get staffCustomerNoInvoices;
+
+  /// No description provided for @staffCustomerLatestPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest payments'**
+  String get staffCustomerLatestPayments;
+
+  /// No description provided for @staffCustomerNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get staffCustomerNoPayments;
+
+  /// No description provided for @staffCustomerContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get staffCustomerContacts;
+
+  /// No description provided for @staffCustomerPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get staffCustomerPrimary;
+
+  /// No description provided for @staffCustomerNoContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts saved.'**
+  String get staffCustomerNoContacts;
+
+  /// No description provided for @staffCustomerPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get staffCustomerPaymentMethods;
+
+  /// No description provided for @staffCustomerNoPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment methods saved.'**
+  String get staffCustomerNoPaymentMethods;
+
+  /// No description provided for @staffCustomerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get staffCustomerAccount;
+
+  /// No description provided for @staffCustomerAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get staffCustomerAccountId;
+
+  /// No description provided for @staffCustomerCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get staffCustomerCurrency;
+
+  /// No description provided for @staffCustomerBillingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address'**
+  String get staffCustomerBillingAddress;
+
+  /// No description provided for @staffCustomerShippingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping address'**
+  String get staffCustomerShippingAddress;
+
+  /// No description provided for @staffCustomerSameAsBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as billing'**
+  String get staffCustomerSameAsBilling;
+
+  /// No description provided for @staffCustomerSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer since'**
+  String get staffCustomerSince;
+
+  /// No description provided for @staffCustomerNoteFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Note · {code}'**
+  String staffCustomerNoteFor(String code);
+
+  /// No description provided for @staffCustomerBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Customers'**
+  String get staffCustomerBack;
+
+  /// No description provided for @staffMethodMobileMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile money'**
+  String get staffMethodMobileMoney;
+
+  /// No description provided for @staffMethodCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get staffMethodCard;
+
+  /// No description provided for @staffMethodBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get staffMethodBankTransfer;
+
+  /// No description provided for @staffMethodExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'expires {date}'**
+  String staffMethodExpires(String date);
+
+  /// No description provided for @staffMethodDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get staffMethodDefault;
+
+  /// No description provided for @staffMethodVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get staffMethodVerified;
+
+  /// No description provided for @staffPlansSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plans'**
+  String get staffPlansSearch;
+
+  /// No description provided for @staffPlansNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get staffPlansNew;
+
+  /// No description provided for @staffPlansCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 plan} other{{count} plans}}'**
+  String staffPlansCount(int count);
+
+  /// No description provided for @staffPlansErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load plans'**
+  String get staffPlansErrorTitle;
+
+  /// No description provided for @staffPlansErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the plans.'**
+  String get staffPlansErrorBody;
+
+  /// No description provided for @staffPlansEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans yet'**
+  String get staffPlansEmptyTitle;
+
+  /// No description provided for @staffPlanTrialDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1-day trial} other{{count}-day trial}}'**
+  String staffPlanTrialDays(int count);
+
+  /// No description provided for @staffPlanNoTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'No trial'**
+  String get staffPlanNoTrial;
+
+  /// No description provided for @staffPlanRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {type}, {cycle}, {price}, {status}, {trial}'**
+  String staffPlanRowA11y(
+    String name,
+    String type,
+    String cycle,
+    String price,
+    String status,
+    String trial,
+  );
+
+  /// No description provided for @staffPlanBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Plans'**
+  String get staffPlanBack;
+
+  /// No description provided for @staffPlanActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan actions'**
+  String get staffPlanActions;
+
+  /// No description provided for @staffPlanPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get staffPlanPublic;
+
+  /// No description provided for @staffPlanNotPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Not public'**
+  String get staffPlanNotPublic;
+
+  /// No description provided for @staffPlanCycleSetupFee.
+  ///
+  /// In en, this message translates to:
+  /// **'{cycle} · Setup fee {amount}'**
+  String staffPlanCycleSetupFee(String cycle, String amount);
+
+  /// No description provided for @staffPlanCycleNoSetupFee.
+  ///
+  /// In en, this message translates to:
+  /// **'{cycle} · No setup fee'**
+  String staffPlanCycleNoSetupFee(String cycle);
+
+  /// No description provided for @staffPlanCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan code'**
+  String get staffPlanCode;
+
+  /// No description provided for @staffPlanType.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan type'**
+  String get staffPlanType;
+
+  /// No description provided for @staffPlanBillingCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing cycle'**
+  String get staffPlanBillingCycle;
+
+  /// No description provided for @staffPlanCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get staffPlanCurrency;
+
+  /// No description provided for @staffPlanTrialPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial period'**
+  String get staffPlanTrialPeriod;
+
+  /// No description provided for @staffPlanMaxUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Max users'**
+  String get staffPlanMaxUsers;
+
+  /// No description provided for @staffPlanMaxStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Max storage'**
+  String get staffPlanMaxStorage;
+
+  /// No description provided for @staffPlanStorageGb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String staffPlanStorageGb(String size);
+
+  /// No description provided for @staffPlanOrdering.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering'**
+  String get staffPlanOrdering;
+
+  /// No description provided for @staffPlanPublicPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Public plan'**
+  String get staffPlanPublicPlan;
+
+  /// No description provided for @staffPlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get staffPlanDescription;
+
+  /// No description provided for @staffPlanTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions'**
+  String get staffPlanTerms;
+
+  /// No description provided for @staffPlanFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get staffPlanFeatures;
+
+  /// No description provided for @staffPlanTiers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing tiers'**
+  String get staffPlanTiers;
+
+  /// No description provided for @staffPlanAddOns.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons'**
+  String get staffPlanAddOns;
+
+  /// No description provided for @staffPlanFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Features · {count}'**
+  String staffPlanFeaturesTitle(int count);
+
+  /// No description provided for @staffPlanFeatureMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · Order {order}'**
+  String staffPlanFeatureMeta(String type, String order);
+
+  /// No description provided for @staffPlanHighlighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighted'**
+  String get staffPlanHighlighted;
+
+  /// No description provided for @staffPlanTiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing tiers · {count}'**
+  String staffPlanTiersTitle(int count);
+
+  /// No description provided for @staffPlanTierRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max}'**
+  String staffPlanTierRange(String min, String max);
+
+  /// No description provided for @staffPlanTierFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}+'**
+  String staffPlanTierFrom(String min);
+
+  /// No description provided for @staffPlanTierRangeA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max}'**
+  String staffPlanTierRangeA11y(String min, String max);
+
+  /// No description provided for @staffPlanTierFromA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} or more'**
+  String staffPlanTierFromA11y(String min);
+
+  /// No description provided for @staffPlanAddOnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons · {count}'**
+  String staffPlanAddOnsTitle(int count);
+
+  /// No description provided for @staffPlanRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get staffPlanRecurring;
+
+  /// No description provided for @staffPlanOneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time'**
+  String get staffPlanOneTime;
+
+  /// No description provided for @staffPlanActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get staffPlanActive;
+
+  /// No description provided for @staffPlanNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not active'**
+  String get staffPlanNotActive;
+
+  /// No description provided for @staffPlanGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan no longer exists.'**
+  String get staffPlanGone;
+
+  /// No description provided for @staffPlanEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get staffPlanEdit;
+
+  /// No description provided for @staffPlanDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete plan'**
+  String get staffPlanDelete;
+
+  /// No description provided for @staffPlanDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan deleted successfully.'**
+  String get staffPlanDeletedToast;
+
+  /// No description provided for @staffPlanFormUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update plan'**
+  String get staffPlanFormUpdate;
+
+  /// No description provided for @staffPlanFormParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan form parts'**
+  String get staffPlanFormParts;
+
+  /// No description provided for @staffPlanPartDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get staffPlanPartDetails;
+
+  /// No description provided for @staffPlanPartFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features {count}'**
+  String staffPlanPartFeatures(int count);
+
+  /// No description provided for @staffPlanPartTiers.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiers {count}'**
+  String staffPlanPartTiers(int count);
+
+  /// No description provided for @staffPlanPartAddOns.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons {count}'**
+  String staffPlanPartAddOns(int count);
+
+  /// No description provided for @staffPlanPartHasErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{part}, has errors'**
+  String staffPlanPartHasErrors(String part);
+
+  /// No description provided for @staffPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name'**
+  String get staffPlanName;
+
+  /// No description provided for @staffPlanNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name is required.'**
+  String get staffPlanNameRequired;
+
+  /// No description provided for @staffPlanTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan type is required.'**
+  String get staffPlanTypeRequired;
+
+  /// No description provided for @staffPlanCycleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing cycle is required.'**
+  String get staffPlanCycleRequired;
+
+  /// No description provided for @staffPlanCurrencyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency is required.'**
+  String get staffPlanCurrencyRequired;
+
+  /// No description provided for @staffPlanBasePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Base price'**
+  String get staffPlanBasePrice;
+
+  /// No description provided for @staffPlanBasePriceIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Base price in {code}'**
+  String staffPlanBasePriceIn(String code);
+
+  /// No description provided for @staffPlanBasePriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Base price is required.'**
+  String get staffPlanBasePriceRequired;
+
+  /// No description provided for @staffPlanSetupFeeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup fee · optional'**
+  String get staffPlanSetupFeeOptional;
+
+  /// No description provided for @staffPlanSetupFeeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup fee in {code}'**
+  String staffPlanSetupFeeIn(String code);
+
+  /// No description provided for @staffPlanAmountPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'amount'**
+  String get staffPlanAmountPlaceholder;
+
+  /// No description provided for @staffPlanTrialOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial period · optional'**
+  String get staffPlanTrialOptional;
+
+  /// No description provided for @staffPlanDaysSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get staffPlanDaysSuffix;
+
+  /// No description provided for @staffPlanMaxUsersOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Max users · optional'**
+  String get staffPlanMaxUsersOptional;
+
+  /// No description provided for @staffPlanMaxStorageOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Max storage · optional'**
+  String get staffPlanMaxStorageOptional;
+
+  /// No description provided for @staffPlanGbSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'GB'**
+  String get staffPlanGbSuffix;
+
+  /// No description provided for @staffPlanStatusOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Status · optional'**
+  String get staffPlanStatusOptional;
+
+  /// No description provided for @staffPlanDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'What the plan is for'**
+  String get staffPlanDescriptionPlaceholder;
+
+  /// No description provided for @staffPlanDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get staffPlanDescriptionRequired;
+
+  /// No description provided for @staffPlanTermsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions · optional'**
+  String get staffPlanTermsOptional;
+
+  /// No description provided for @staffPlanTermsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter terms and conditions'**
+  String get staffPlanTermsPlaceholder;
+
+  /// No description provided for @staffPlanFeatureName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffPlanFeatureName;
+
+  /// No description provided for @staffPlanFeatureNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Employees'**
+  String get staffPlanFeatureNamePlaceholder;
+
+  /// No description provided for @staffPlanFeatureNameA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature {index} name'**
+  String staffPlanFeatureNameA11y(int index);
+
+  /// No description provided for @staffPlanFeatureFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'feature {index}'**
+  String staffPlanFeatureFallback(int index);
+
+  /// No description provided for @staffPlanFeatureType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get staffPlanFeatureType;
+
+  /// No description provided for @staffPlanFeatureTypeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of {name}'**
+  String staffPlanFeatureTypeOf(String name);
+
+  /// No description provided for @staffPlanFeatureNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature name is required.'**
+  String get staffPlanFeatureNameRequired;
+
+  /// No description provided for @staffPlanFeatureTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature type is required.'**
+  String get staffPlanFeatureTypeRequired;
+
+  /// No description provided for @staffPlanFeatureValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get staffPlanFeatureValue;
+
+  /// No description provided for @staffPlanFeatureValuePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10'**
+  String get staffPlanFeatureValuePlaceholder;
+
+  /// No description provided for @staffPlanFeatureValueOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of {name}'**
+  String staffPlanFeatureValueOf(String name);
+
+  /// No description provided for @staffPlanFeatureOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get staffPlanFeatureOrder;
+
+  /// No description provided for @staffPlanFeatureOrderOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of {name}'**
+  String staffPlanFeatureOrderOf(String name);
+
+  /// No description provided for @staffPlanFeatureValueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature value is required.'**
+  String get staffPlanFeatureValueRequired;
+
+  /// No description provided for @staffPlanHighlightName.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight {name}'**
+  String staffPlanHighlightName(String name);
+
+  /// No description provided for @staffPlanNoFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'No features yet.'**
+  String get staffPlanNoFeatures;
+
+  /// No description provided for @staffPlanAddFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Add feature'**
+  String get staffPlanAddFeature;
+
+  /// No description provided for @staffPlanTierMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min quantity'**
+  String get staffPlanTierMin;
+
+  /// No description provided for @staffPlanTierMaxOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Max · optional'**
+  String get staffPlanTierMaxOptional;
+
+  /// No description provided for @staffPlanTierNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get staffPlanTierNoLimit;
+
+  /// No description provided for @staffPlanTierMinA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {index} min quantity'**
+  String staffPlanTierMinA11y(int index);
+
+  /// No description provided for @staffPlanTierMaxA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {index} max quantity'**
+  String staffPlanTierMaxA11y(int index);
+
+  /// No description provided for @staffPlanTierRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tier {index}'**
+  String staffPlanTierRemove(int index);
+
+  /// No description provided for @staffPlanTierMinError.
+  ///
+  /// In en, this message translates to:
+  /// **'Min quantity must be at least 1.'**
+  String get staffPlanTierMinError;
+
+  /// No description provided for @staffPlanTierUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get staffPlanTierUnitPrice;
+
+  /// No description provided for @staffPlanTierUnitPriceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {index} unit price in {code}'**
+  String staffPlanTierUnitPriceA11y(int index, String code);
+
+  /// No description provided for @staffPlanTierUnitPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price is required.'**
+  String get staffPlanTierUnitPriceRequired;
+
+  /// No description provided for @staffPlanDescriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description · optional'**
+  String get staffPlanDescriptionOptional;
+
+  /// No description provided for @staffPlanTierDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Who this tier is for'**
+  String get staffPlanTierDescriptionPlaceholder;
+
+  /// No description provided for @staffPlanTierDescriptionA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {index} description'**
+  String staffPlanTierDescriptionA11y(int index);
+
+  /// No description provided for @staffPlanNoTiers.
+  ///
+  /// In en, this message translates to:
+  /// **'No pricing tiers yet.'**
+  String get staffPlanNoTiers;
+
+  /// No description provided for @staffPlanAddTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tier'**
+  String get staffPlanAddTier;
+
+  /// No description provided for @staffPlanAddOnNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Extra POS device'**
+  String get staffPlanAddOnNamePlaceholder;
+
+  /// No description provided for @staffPlanAddOnNameA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on {index} name'**
+  String staffPlanAddOnNameA11y(int index);
+
+  /// No description provided for @staffPlanAddOnFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'add-on {index}'**
+  String staffPlanAddOnFallback(int index);
+
+  /// No description provided for @staffPlanAddOnNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on name is required.'**
+  String get staffPlanAddOnNameRequired;
+
+  /// No description provided for @staffPlanAddOnPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get staffPlanAddOnPrice;
+
+  /// No description provided for @staffPlanAddOnPriceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Price of {name} in {code}'**
+  String staffPlanAddOnPriceA11y(String name, String code);
+
+  /// No description provided for @staffPlanAddOnPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Price is required.'**
+  String get staffPlanAddOnPriceRequired;
+
+  /// No description provided for @staffPlanAddOnDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'What it adds'**
+  String get staffPlanAddOnDescriptionPlaceholder;
+
+  /// No description provided for @staffPlanAddOnDescriptionA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Description of {name}'**
+  String staffPlanAddOnDescriptionA11y(String name);
+
+  /// No description provided for @staffPlanAddOnRecurringA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is recurring'**
+  String staffPlanAddOnRecurringA11y(String name);
+
+  /// No description provided for @staffPlanAddOnActiveA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is active'**
+  String staffPlanAddOnActiveA11y(String name);
+
+  /// No description provided for @staffPlanNoAddOns.
+  ///
+  /// In en, this message translates to:
+  /// **'No add-ons yet.'**
+  String get staffPlanNoAddOns;
+
+  /// No description provided for @staffPlanAddAddOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add add-on'**
+  String get staffPlanAddAddOn;
+
+  /// No description provided for @staffPlanCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create plan'**
+  String get staffPlanCreate;
+
+  /// No description provided for @staffPlanCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan created successfully.'**
+  String get staffPlanCreatedToast;
+
+  /// No description provided for @staffPlanUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan updated successfully.'**
+  String get staffPlanUpdatedToast;
+
+  /// No description provided for @staffAppsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search applications'**
+  String get staffAppsSearch;
+
+  /// No description provided for @staffAppsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New application'**
+  String get staffAppsNew;
+
+  /// No description provided for @staffAppsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 application} other{{count} applications}}'**
+  String staffAppsCount(int count);
+
+  /// No description provided for @staffAppsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load applications'**
+  String get staffAppsErrorTitle;
+
+  /// No description provided for @staffAppsErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the applications.'**
+  String get staffAppsErrorBody;
+
+  /// No description provided for @staffAppsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications yet'**
+  String get staffAppsEmptyTitle;
+
+  /// No description provided for @staffAppRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, code {code}, {platforms}'**
+  String staffAppRowA11y(String name, String code, String platforms);
+
+  /// No description provided for @staffAppCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get staffAppCode;
+
+  /// No description provided for @staffAppLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get staffAppLinks;
+
+  /// No description provided for @staffAppOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get staffAppOpenLink;
+
+  /// No description provided for @staffAppVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get staffAppVersions;
+
+  /// No description provided for @staffAppEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit application'**
+  String get staffAppEdit;
+
+  /// No description provided for @staffAppDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete application'**
+  String get staffAppDelete;
+
+  /// No description provided for @staffAppName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffAppName;
+
+  /// No description provided for @staffAppNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get staffAppNameRequired;
+
+  /// No description provided for @staffAppCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Code is required.'**
+  String get staffAppCodeRequired;
+
+  /// No description provided for @staffAppPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get staffAppPlatform;
+
+  /// No description provided for @staffAppPlatformRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform is required.'**
+  String get staffAppPlatformRequired;
+
+  /// No description provided for @staffAppPlatformForLinkA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform for link {index}'**
+  String staffAppPlatformForLinkA11y(int index);
+
+  /// No description provided for @staffAppLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get staffAppLink;
+
+  /// No description provided for @staffAppLinkPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'https://'**
+  String get staffAppLinkPlaceholder;
+
+  /// No description provided for @staffAppLinkRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Link is required.'**
+  String get staffAppLinkRequired;
+
+  /// No description provided for @staffAppLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a link that starts with https://'**
+  String get staffAppLinkInvalid;
+
+  /// No description provided for @staffAppAddLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get staffAppAddLink;
+
+  /// No description provided for @staffAppRemoveLinkA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link {index}'**
+  String staffAppRemoveLinkA11y(int index);
+
+  /// No description provided for @staffAppFormUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update application'**
+  String get staffAppFormUpdate;
+
+  /// No description provided for @staffAppFormAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add application'**
+  String get staffAppFormAdd;
+
+  /// No description provided for @staffAppCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Application created successfully.'**
+  String get staffAppCreatedToast;
+
+  /// No description provided for @staffAppUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Application updated successfully.'**
+  String get staffAppUpdatedToast;
+
+  /// No description provided for @staffAppDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Application deleted successfully.'**
+  String get staffAppDeletedToast;
+
+  /// No description provided for @staffAppDeleteBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This application has versions or devices and can’t be deleted.'**
+  String get staffAppDeleteBlocked;
+
+  /// No description provided for @staffAppCodeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An application with this code already exists.'**
+  String get staffAppCodeTaken;
+
+  /// No description provided for @staffAppPlatformTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Each platform can have only one link.'**
+  String get staffAppPlatformTaken;
+
+  /// No description provided for @staffVersionsSegmentsA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Version rules'**
+  String get staffVersionsSegmentsA11y;
+
+  /// No description provided for @staffVersionPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Version policy'**
+  String get staffVersionPolicy;
+
+  /// No description provided for @staffVersionAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Version allowance'**
+  String get staffVersionAllowance;
+
+  /// No description provided for @staffVersionsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search versions'**
+  String get staffVersionsSearch;
+
+  /// No description provided for @staffVersionsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Applications'**
+  String get staffVersionsBack;
+
+  /// No description provided for @staffVersionBackToVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Versions'**
+  String get staffVersionBackToVersions;
+
+  /// No description provided for @staffVersionPoliciesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 version policy} other{{count} version policies}}'**
+  String staffVersionPoliciesCount(int count);
+
+  /// No description provided for @staffVersionAllowancesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 version allowance} other{{count} version allowances}}'**
+  String staffVersionAllowancesCount(int count);
+
+  /// No description provided for @staffVersionNoPolicies.
+  ///
+  /// In en, this message translates to:
+  /// **'No version policies yet'**
+  String get staffVersionNoPolicies;
+
+  /// No description provided for @staffVersionNoAllowances.
+  ///
+  /// In en, this message translates to:
+  /// **'No version allowances yet'**
+  String get staffVersionNoAllowances;
+
+  /// No description provided for @staffVersionAddPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Add version policy'**
+  String get staffVersionAddPolicy;
+
+  /// No description provided for @staffVersionAddAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Add version allowance'**
+  String get staffVersionAddAllowance;
+
+  /// No description provided for @staffVersionNewPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'New version policy'**
+  String get staffVersionNewPolicy;
+
+  /// No description provided for @staffVersionNewAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'New version allowance'**
+  String get staffVersionNewAllowance;
+
+  /// No description provided for @staffVersionUpdatePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Update version policy'**
+  String get staffVersionUpdatePolicy;
+
+  /// No description provided for @staffVersionUpdateAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Update version allowance'**
+  String get staffVersionUpdateAllowance;
+
+  /// No description provided for @staffVersionMinVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Min version {version}'**
+  String staffVersionMinVersion(String version);
+
+  /// No description provided for @staffVersionVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String staffVersionVersion(String version);
+
+  /// No description provided for @staffVersionPolicyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'version policy {version}'**
+  String staffVersionPolicyLabel(String version);
+
+  /// No description provided for @staffVersionAllowanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'version allowance {version}'**
+  String staffVersionAllowanceLabel(String version);
+
+  /// No description provided for @staffVersionWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String staffVersionWhen(String from, String to);
+
+  /// No description provided for @staffVersionNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'no end'**
+  String get staffVersionNoEnd;
+
+  /// No description provided for @staffVersionRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {status}, {when}'**
+  String staffVersionRowA11y(String title, String status, String when);
+
+  /// No description provided for @staffVersionActiveLower.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get staffVersionActiveLower;
+
+  /// No description provided for @staffVersionInactiveLower.
+  ///
+  /// In en, this message translates to:
+  /// **'inactive'**
+  String get staffVersionInactiveLower;
+
+  /// No description provided for @staffVersionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get staffVersionActive;
+
+  /// No description provided for @staffVersionInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get staffVersionInactive;
+
+  /// No description provided for @staffVersionMandatory.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandatory'**
+  String get staffVersionMandatory;
+
+  /// No description provided for @staffVersionNotMandatory.
+  ///
+  /// In en, this message translates to:
+  /// **'Not mandatory'**
+  String get staffVersionNotMandatory;
+
+  /// No description provided for @staffVersionMinAcceptable.
+  ///
+  /// In en, this message translates to:
+  /// **'Min acceptable version'**
+  String get staffVersionMinAcceptable;
+
+  /// No description provided for @staffVersionMinAcceptableRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Min acceptable version is required.'**
+  String get staffVersionMinAcceptableRequired;
+
+  /// No description provided for @staffVersionExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'Version expression'**
+  String get staffVersionExpression;
+
+  /// No description provided for @staffVersionExpressionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Version expression is required.'**
+  String get staffVersionExpressionRequired;
+
+  /// No description provided for @staffVersionExpressionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a version like 2.2.4 or 2.2.*.'**
+  String get staffVersionExpressionInvalid;
+
+  /// No description provided for @staffVersionScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get staffVersionScope;
+
+  /// No description provided for @staffVersionScopeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope is required.'**
+  String get staffVersionScopeRequired;
+
+  /// No description provided for @staffVersionDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get staffVersionDevice;
+
+  /// No description provided for @staffVersionUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get staffVersionUser;
+
+  /// No description provided for @staffVersionPickDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a device'**
+  String get staffVersionPickDevice;
+
+  /// No description provided for @staffVersionPickUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a user'**
+  String get staffVersionPickUser;
+
+  /// No description provided for @staffVersionDeviceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Device is required.'**
+  String get staffVersionDeviceRequired;
+
+  /// No description provided for @staffVersionUserRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'User is required.'**
+  String get staffVersionUserRequired;
+
+  /// No description provided for @staffVersionNotPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'not picked'**
+  String get staffVersionNotPicked;
+
+  /// No description provided for @staffVersionSearchDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Search devices'**
+  String get staffVersionSearchDevices;
+
+  /// No description provided for @staffVersionSearchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get staffVersionSearchUsers;
+
+  /// No description provided for @staffVersionEffectiveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective from'**
+  String get staffVersionEffectiveFrom;
+
+  /// No description provided for @staffVersionEffectiveFromRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective from date is required.'**
+  String get staffVersionEffectiveFromRequired;
+
+  /// No description provided for @staffVersionEffectiveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective to'**
+  String get staffVersionEffectiveTo;
+
+  /// No description provided for @staffVersionEffectiveToOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective to · optional'**
+  String get staffVersionEffectiveToOptional;
+
+  /// No description provided for @staffVersionPickDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time'**
+  String get staffVersionPickDateTime;
+
+  /// No description provided for @staffVersionNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'not set'**
+  String get staffVersionNotSet;
+
+  /// No description provided for @staffVersionNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get staffVersionNoEndDate;
+
+  /// No description provided for @staffVersionNoEndDateLower.
+  ///
+  /// In en, this message translates to:
+  /// **'no end date'**
+  String get staffVersionNoEndDateLower;
+
+  /// No description provided for @staffVersionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get staffVersionStatus;
+
+  /// No description provided for @staffVersionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get staffVersionNotes;
+
+  /// No description provided for @staffVersionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get staffVersionReason;
+
+  /// No description provided for @staffVersionNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes · optional'**
+  String get staffVersionNotesOptional;
+
+  /// No description provided for @staffVersionReasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason · optional'**
+  String get staffVersionReasonOptional;
+
+  /// No description provided for @staffVersionNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter note'**
+  String get staffVersionNotesPlaceholder;
+
+  /// No description provided for @staffVersionReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter reason'**
+  String get staffVersionReasonPlaceholder;
+
+  /// No description provided for @staffVersionActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get staffVersionActivate;
+
+  /// No description provided for @staffVersionDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get staffVersionDeactivate;
+
+  /// No description provided for @staffVersionDeletePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete version policy'**
+  String get staffVersionDeletePolicy;
+
+  /// No description provided for @staffVersionDeleteAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete version allowance'**
+  String get staffVersionDeleteAllowance;
+
+  /// No description provided for @staffVersionActivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate {label}?'**
+  String staffVersionActivateTitle(String label);
+
+  /// No description provided for @staffVersionDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate {label}?'**
+  String staffVersionDeactivateTitle(String label);
+
+  /// No description provided for @staffVersionDeactivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stops applying until you activate it again. Enter your passcode.'**
+  String get staffVersionDeactivateBody;
+
+  /// No description provided for @staffVersionActivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It applies again from its effective dates. Enter your passcode.'**
+  String get staffVersionActivateBody;
+
+  /// No description provided for @staffVersionPolicyCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version policy created successfully.'**
+  String get staffVersionPolicyCreatedToast;
+
+  /// No description provided for @staffVersionPolicyUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version policy updated successfully.'**
+  String get staffVersionPolicyUpdatedToast;
+
+  /// No description provided for @staffVersionPolicyDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version policy deleted successfully.'**
+  String get staffVersionPolicyDeletedToast;
+
+  /// No description provided for @staffVersionPolicyActivatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version policy activated successfully.'**
+  String get staffVersionPolicyActivatedToast;
+
+  /// No description provided for @staffVersionPolicyDeactivatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version policy deactivated successfully.'**
+  String get staffVersionPolicyDeactivatedToast;
+
+  /// No description provided for @staffVersionAllowanceCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version allowance created successfully.'**
+  String get staffVersionAllowanceCreatedToast;
+
+  /// No description provided for @staffVersionAllowanceUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version allowance updated successfully.'**
+  String get staffVersionAllowanceUpdatedToast;
+
+  /// No description provided for @staffVersionAllowanceDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version allowance deleted successfully.'**
+  String get staffVersionAllowanceDeletedToast;
+
+  /// No description provided for @staffVersionAllowanceActivatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version allowance activated successfully.'**
+  String get staffVersionAllowanceActivatedToast;
+
+  /// No description provided for @staffVersionAllowanceDeactivatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Version allowance deactivated successfully.'**
+  String get staffVersionAllowanceDeactivatedToast;
+
+  /// No description provided for @staffDateTimeQuickDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick dates'**
+  String get staffDateTimeQuickDates;
+
+  /// No description provided for @staffDateTimeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get staffDateTimeTomorrow;
+
+  /// No description provided for @staffDateTimeKeepsApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps applying'**
+  String get staffDateTimeKeepsApplying;
+
+  /// No description provided for @staffDateTimeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get staffDateTimeDate;
+
+  /// No description provided for @staffDateTimeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get staffDateTimeTime;
+
+  /// No description provided for @staffDateTimeHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get staffDateTimeHour;
+
+  /// No description provided for @staffDateTimeMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute'**
+  String get staffDateTimeMinute;
+
+  /// No description provided for @staffDateTimeUseNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Use no end date'**
+  String get staffDateTimeUseNoEnd;
+
+  /// No description provided for @staffDateTimeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {time}'**
+  String staffDateTimeValue(String date, String time);
+
+  /// No description provided for @staffDateTimeRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String staffDateTimeRowA11y(String label, String value);
+
+  /// No description provided for @staffResourcesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search resources'**
+  String get staffResourcesSearch;
+
+  /// No description provided for @staffResourcesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New resource'**
+  String get staffResourcesNew;
+
+  /// No description provided for @staffResourcesBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Resources'**
+  String get staffResourcesBack;
+
+  /// No description provided for @staffResourcesDateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get staffResourcesDateAdded;
+
+  /// No description provided for @staffResourcesDateAddedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added, {period}. Change'**
+  String staffResourcesDateAddedA11y(String period);
+
+  /// No description provided for @staffResourcesClearSearchDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and date'**
+  String get staffResourcesClearSearchDate;
+
+  /// No description provided for @staffResourcesNoneInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No resources added in this period'**
+  String get staffResourcesNoneInPeriod;
+
+  /// No description provided for @staffResourcesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No resources yet'**
+  String get staffResourcesEmptyTitle;
+
+  /// No description provided for @staffResourcesErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load resources'**
+  String get staffResourcesErrorTitle;
+
+  /// No description provided for @staffResourcesErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the resources.'**
+  String get staffResourcesErrorBody;
+
+  /// No description provided for @staffResourcesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 resource} other{{count} resources}}'**
+  String staffResourcesCount(int count);
+
+  /// No description provided for @staffResourceChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 child} other{{count} children}}'**
+  String staffResourceChildren(int count);
+
+  /// No description provided for @staffResourceNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No link'**
+  String get staffResourceNoLink;
+
+  /// No description provided for @staffResourceNoLinkHash.
+  ///
+  /// In en, this message translates to:
+  /// **'No link (#)'**
+  String get staffResourceNoLinkHash;
+
+  /// No description provided for @staffResourceRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {meta}, {policy}'**
+  String staffResourceRowA11y(String name, String meta, String policy);
+
+  /// No description provided for @staffResourceChildA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, child of {parent}, {meta}'**
+  String staffResourceChildA11y(String name, String parent, String meta);
+
+  /// No description provided for @staffResourceShowChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} child resources of {name}'**
+  String staffResourceShowChildren(int count, String name);
+
+  /// No description provided for @staffResourceHideChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {count} child resources of {name}'**
+  String staffResourceHideChildren(int count, String name);
+
+  /// No description provided for @staffResourceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffResourceName;
+
+  /// No description provided for @staffResourceParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get staffResourceParent;
+
+  /// No description provided for @staffResourceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get staffResourceType;
+
+  /// No description provided for @staffResourceAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias'**
+  String get staffResourceAlias;
+
+  /// No description provided for @staffResourcePolicyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy type'**
+  String get staffResourcePolicyType;
+
+  /// No description provided for @staffResourceIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get staffResourceIcon;
+
+  /// No description provided for @staffResourceOrdering.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering'**
+  String get staffResourceOrdering;
+
+  /// No description provided for @staffResourceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get staffResourceDescription;
+
+  /// No description provided for @staffResourcePermissionTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission types'**
+  String get staffResourcePermissionTypes;
+
+  /// No description provided for @staffResourceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit resource'**
+  String get staffResourceEdit;
+
+  /// No description provided for @staffResourceAddChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Add child resource'**
+  String get staffResourceAddChild;
+
+  /// No description provided for @staffResourceSwitchPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch policy type'**
+  String get staffResourceSwitchPolicy;
+
+  /// No description provided for @staffResourceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete resource'**
+  String get staffResourceDelete;
+
+  /// No description provided for @staffResourceFormChild.
+  ///
+  /// In en, this message translates to:
+  /// **'New child resource'**
+  String get staffResourceFormChild;
+
+  /// No description provided for @staffResourceFormUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update resource'**
+  String get staffResourceFormUpdate;
+
+  /// No description provided for @staffResourceFormAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add resource'**
+  String get staffResourceFormAdd;
+
+  /// No description provided for @staffResourceUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {parent}'**
+  String staffResourceUnder(String parent);
+
+  /// No description provided for @staffResourceNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get staffResourceNameRequired;
+
+  /// No description provided for @staffResourceTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource type is required.'**
+  String get staffResourceTypeRequired;
+
+  /// No description provided for @staffResourcePolicyTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy type is required.'**
+  String get staffResourcePolicyTypeRequired;
+
+  /// No description provided for @staffResourceAliasRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias is required.'**
+  String get staffResourceAliasRequired;
+
+  /// No description provided for @staffResourceIconOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon · optional'**
+  String get staffResourceIconOptional;
+
+  /// No description provided for @staffResourceOrderingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering must be 0 or more.'**
+  String get staffResourceOrderingError;
+
+  /// No description provided for @staffResourceDescriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description · optional'**
+  String get staffResourceDescriptionOptional;
+
+  /// No description provided for @staffResourceDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter description'**
+  String get staffResourceDescriptionPlaceholder;
+
+  /// No description provided for @staffResourceAddedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource added successfully.'**
+  String get staffResourceAddedToast;
+
+  /// No description provided for @staffResourceUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource updated successfully.'**
+  String get staffResourceUpdatedToast;
+
+  /// No description provided for @staffResourceDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource deleted successfully.'**
+  String get staffResourceDeletedToast;
+
+  /// No description provided for @staffResourceDeleteChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its 1 child resource moves to the top level.} other{Its {count} child resources move to the top level.}}'**
+  String staffResourceDeleteChildren(int count);
+
+  /// No description provided for @staffResourceSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch {name} to {type}?'**
+  String staffResourceSwitchTitle(String name, String type);
+
+  /// No description provided for @staffResourceSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every permission on it is replaced. Enter your passcode.'**
+  String get staffResourceSwitchBody;
+
+  /// No description provided for @staffResourceSwitchWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching the policy type replaces every permission on this resource with the ones below.'**
+  String get staffResourceSwitchWarning;
+
+  /// No description provided for @staffResourcePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get staffResourcePermissions;
+
+  /// No description provided for @staffResourceUsersPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Users and their permissions'**
+  String get staffResourceUsersPermissions;
+
+  /// No description provided for @staffResourceRolesPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles and their permissions'**
+  String get staffResourceRolesPermissions;
+
+  /// No description provided for @staffResourceAddUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add user'**
+  String get staffResourceAddUser;
+
+  /// No description provided for @staffResourceAddRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get staffResourceAddRole;
+
+  /// No description provided for @staffResourceUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get staffResourceUser;
+
+  /// No description provided for @staffResourceRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get staffResourceRole;
+
+  /// No description provided for @staffResourceUserN.
+  ///
+  /// In en, this message translates to:
+  /// **'User {index}'**
+  String staffResourceUserN(int index);
+
+  /// No description provided for @staffResourceRoleN.
+  ///
+  /// In en, this message translates to:
+  /// **'Role {index}'**
+  String staffResourceRoleN(int index);
+
+  /// No description provided for @staffResourcePermissionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions for {who}'**
+  String staffResourcePermissionsFor(String who);
+
+  /// No description provided for @staffResourceNothingToAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to assign.'**
+  String get staffResourceNothingToAssign;
+
+  /// No description provided for @staffResourcePolicySwitchedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy type switched successfully.'**
+  String get staffResourcePolicySwitchedToast;
+
+  /// No description provided for @staffPermTypesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission types'**
+  String get staffPermTypesTitle;
+
+  /// No description provided for @staffPermTypesOnlyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on {resource}'**
+  String staffPermTypesOnlyOn(String resource);
+
+  /// No description provided for @staffPermTypesOnlyOnA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission types only on {resource}'**
+  String staffPermTypesOnlyOnA11y(String resource);
+
+  /// No description provided for @staffPermTypesUmoStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Umo staff'**
+  String get staffPermTypesUmoStaff;
+
+  /// No description provided for @staffPermTypesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet.'**
+  String get staffPermTypesNone;
+
+  /// No description provided for @staffPermTypesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New permission type'**
+  String get staffPermTypesNew;
+
+  /// No description provided for @staffPermTypesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On {resource}'**
+  String staffPermTypesOn(String resource);
+
+  /// No description provided for @staffPermTypesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffPermTypesName;
+
+  /// No description provided for @staffPermTypesNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get staffPermTypesNameRequired;
+
+  /// No description provided for @staffPermTypesNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at most 45 characters.'**
+  String get staffPermTypesNameTooLong;
+
+  /// No description provided for @staffPermTypesDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This permission type already exists.'**
+  String get staffPermTypesDuplicate;
+
+  /// No description provided for @staffPermTypesSavedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as {code}'**
+  String staffPermTypesSavedAs(String code);
+
+  /// No description provided for @staffPermTypesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add permission type'**
+  String get staffPermTypesAdd;
+
+  /// No description provided for @staffPermTypesRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String staffPermTypesRemoveTitle(String name);
+
+  /// No description provided for @staffPermTypesRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every role and user loses it on {resource}. Enter your passcode.'**
+  String staffPermTypesRemoveBody(String resource);
+
+  /// No description provided for @staffPermTypesCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission type created successfully.'**
+  String get staffPermTypesCreatedToast;
+
+  /// No description provided for @staffPermTypesDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission type deleted successfully.'**
+  String get staffPermTypesDeletedToast;
+
+  /// No description provided for @staffPermTypesErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load permission types'**
+  String get staffPermTypesErrorTitle;
+
+  /// Screen-reader label of the Applications list skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading applications'**
+  String get staffAppsLoadingA11y;
+
+  /// Passcode sheet line when the application was already deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This application no longer exists.'**
+  String get staffAppGone;
+
+  /// Application sheet: screen-reader label of a link's Open button.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name} for {platform}'**
+  String staffAppOpenForA11y(String name, String platform);
+
+  /// Application form: inline message in place of the platform chips when the lookup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load platforms'**
+  String get staffAppPlatformsError;
+
+  /// Application form: screen-reader label of a link's URL field.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {index}'**
+  String staffAppLinkFieldA11y(int index);
+
+  /// Screen-reader label of the Versions list skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading versions'**
+  String get staffVersionsLoadingA11y;
+
+  /// Versions screen: error card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load versions'**
+  String get staffVersionsErrorTitle;
+
+  /// Allowance row: the scope line, e.g. 'Device · Counter tablet 2'.
+  ///
+  /// In en, this message translates to:
+  /// **'{scope} · {name}'**
+  String staffVersionScopeTarget(String scope, String name);
+
+  /// Screen-reader label of a version allowance row.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {scope} {name}, {status}, {when}'**
+  String staffVersionAllowanceRowA11y(
+    String title,
+    String scope,
+    String name,
+    String status,
+    String when,
+  );
+
+  /// Shown when the version policy was already deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This version policy no longer exists.'**
+  String get staffVersionPolicyGone;
+
+  /// Shown when the version allowance was already deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This version allowance no longer exists.'**
+  String get staffVersionAllowanceGone;
+
+  /// Passcode sheet busy label while a version rule is activated.
+  ///
+  /// In en, this message translates to:
+  /// **'Activating'**
+  String get staffVersionActivating;
+
+  /// Passcode sheet busy label while a version rule is deactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivating'**
+  String get staffVersionDeactivating;
+
+  /// Device picker: screen-reader label of the skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading devices'**
+  String get staffVersionDevicesLoadingA11y;
+
+  /// User picker: screen-reader label of the skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading users'**
+  String get staffVersionUsersLoadingA11y;
+
+  /// Device picker: inline error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load devices'**
+  String get staffVersionDevicesError;
+
+  /// User picker: inline error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load users'**
+  String get staffVersionUsersError;
+
+  /// Device picker: nothing at all.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices yet'**
+  String get staffVersionNoDevices;
+
+  /// User picker: nothing at all.
+  ///
+  /// In en, this message translates to:
+  /// **'No users yet'**
+  String get staffVersionNoUsers;
+
+  /// Device picker: no search results.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices match “{query}”'**
+  String staffVersionDevicesNoMatch(String query);
+
+  /// User picker: no search results.
+  ///
+  /// In en, this message translates to:
+  /// **'No users match “{query}”'**
+  String staffVersionUsersNoMatch(String query);
+
+  /// Version policy form: Min acceptable version placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2.4.0'**
+  String get staffVersionMinAcceptablePlaceholder;
+
+  /// Version allowance form: Version expression placeholder (board copy).
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2.2.4 or 2.2.*'**
+  String get staffVersionExpressionPlaceholder;
+
+  /// Version allowance form: inline message in place of the Scope chips when the lookup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load scopes'**
+  String get staffVersionScopesError;
+
+  /// Screen-reader label of the version form skeleton (edit opened cold).
+  ///
+  /// In en, this message translates to:
+  /// **'Loading version'**
+  String get staffVersionFormLoadingA11y;
+
+  /// No description provided for @staffCustomersLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading customers'**
+  String get staffCustomersLoadingA11y;
+
+  /// No description provided for @staffCustomerLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading customer'**
+  String get staffCustomerLoadingA11y;
+
+  /// Customer details: the Businesses section header while the count loads or after it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get staffCustomerBusinesses;
+
+  /// Customers export column: the owner's customer codes (names stay on the details screen).
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffCustomersColName;
+
+  /// No description provided for @staffCustomersColCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer code'**
+  String get staffCustomersColCode;
+
+  /// No description provided for @staffCustomersColCreditLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get staffCustomersColCreditLimit;
+
+  /// No description provided for @staffCustomersColNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get staffCustomersColNote;
+
+  /// No description provided for @staffCustomersColStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get staffCustomersColStatus;
+
+  /// No description provided for @staffPlanFormLoadingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the plan form'**
+  String get staffPlanFormLoadingA11y;
+
+  /// No description provided for @staffPlanFormStatusA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get staffPlanFormStatusA11y;
+
+  /// No description provided for @staffPlanCurrencyA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{code}, {name}'**
+  String staffPlanCurrencyA11y(String code, String name);
+
+  /// No description provided for @staffPlanPartFeaturesA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Features, {count}'**
+  String staffPlanPartFeaturesA11y(int count);
+
+  /// No description provided for @staffPlanPartTiersA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiers, {count}'**
+  String staffPlanPartTiersA11y(int count);
+
+  /// No description provided for @staffPlanPartAddOnsA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons, {count}'**
+  String staffPlanPartAddOnsA11y(int count);
+
+  /// Screen-reader label of the Plans list skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading plans'**
+  String get staffPlansLoadingA11y;
+
+  /// Screen-reader label of the plan details skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading plan'**
+  String get staffPlanLoadingA11y;
+
+  /// Plan details: notice body when a refetch failed with the plan on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan may be out of date.'**
+  String get staffPlanRefreshStaleBody;
+
+  /// Plan price card line when the plan has no billing cycle name.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup fee {amount}'**
+  String staffPlanSetupFeeLine(String amount);
+
+  /// Plan price card line when the plan has no billing cycle name and no setup fee.
+  ///
+  /// In en, this message translates to:
+  /// **'No setup fee'**
+  String get staffPlanNoSetupFee;
+
+  /// Resources: a resource deleted elsewhere (404) on delete, switch policy type or a deep link.
+  ///
+  /// In en, this message translates to:
+  /// **'This resource no longer exists.'**
+  String get staffResourceGone;
+
+  /// Screen-reader label of the Resources tree skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading resources'**
+  String get staffResourcesLoadingA11y;
+
+  /// Busy label in the passcode sheet while the policy type is switched.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching'**
+  String get staffResourceSwitching;
+
+  /// Screen-reader hint on the dimmed Switch policy type button.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a different policy type'**
+  String get staffResourceSwitchSameHint;
+
+  /// Switch policy type: shown in place of the permission chips when the resource has no scopes.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission types on this resource yet.'**
+  String get staffResourceNoScopes;
+
+  /// Busy label in the passcode sheet while a permission type is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing'**
+  String get staffPermTypesRemoving;
+
+  /// Remove permission type: it was already removed (404).
+  ///
+  /// In en, this message translates to:
+  /// **'This permission type no longer exists.'**
+  String get staffPermTypesGone;
+
+  /// Screen-reader label of the permission types skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading permission types'**
+  String get staffPermTypesLoadingA11y;
+
+  /// Meta part on a Home subscription-status sheet row, after the plan and number. Lower case: it follows a ' · '.
+  ///
+  /// In en, this message translates to:
+  /// **'next billing {date}'**
+  String staffHomeNextBillingLower(String date);
+
+  /// Meta part on a Home subscription-status sheet row without a next billing date whose end date is today or later.
+  ///
+  /// In en, this message translates to:
+  /// **'ends {date}'**
+  String staffHomeEndsLower(String date);
+
+  /// Meta part on a Home subscription-status sheet row without a next billing date whose end date has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'ended {date}'**
+  String staffHomeEndedLower(String date);
+
+  /// Screen-reader status while a staff Home list sheet loads its first page.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the list'**
+  String get staffHomeListLoading;
+
+  /// A staff Home list sheet whose list came back empty (the count changed since Home loaded).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here right now.'**
+  String get staffHomeSheetEmpty;
+
+  /// No description provided for @staffCustomerRefreshStaleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer may be out of date.'**
+  String get staffCustomerRefreshStaleBody;
 }
 
 class _AppLocalizationsDelegate

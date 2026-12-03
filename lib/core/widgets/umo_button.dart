@@ -48,7 +48,8 @@ class UmoButton extends StatelessWidget {
     this.expand,
     this.radius,
     this.semanticLabel,
-  }) : _bigIcon = false;
+  }) : _bigIcon = false,
+       _bigLabel = false;
 
   /// The action on a list's empty or no-results card ("Clear search", "Try
   /// last 7 days"): tinted, 48 pt, radius 12, hugging its label. The boards
@@ -66,7 +67,8 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        expand = false,
        radius = UmoRadius.emptyButton,
-       _bigIcon = false;
+       _bigIcon = false,
+       _bigLabel = false;
 
   /// The 48 pt tinted button with radius 12 that replaces the boards' drawn
   /// capsules (critic 40): empty and no-results cards, Suppliers' "Clear
@@ -85,7 +87,8 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        expand = false,
        radius = UmoRadius.control,
-       _bigIcon = false;
+       _bigIcon = false,
+       _bigLabel = false;
 
   /// The board's ".btn pri" shortened to 48 pt on an empty card (Products'
   /// "Add a product"): radius 16, padding 0 20, 15 pt, the 22 pt [icon]
@@ -103,7 +106,26 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        expand = false,
        radius = UmoRadius.button,
-       _bigIcon = true;
+       _bigIcon = true,
+       _bigLabel = false;
+
+  /// The 48 pt button with the regular button's 17/22 600 label, radius 16,
+  /// 22 pt [icon] and 8 pt gap: state cards' "Try again", sheet actions.
+  const UmoButton.short({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.kind = UmoButtonKind.primary,
+    this.expand = false,
+    this.semanticLabel,
+  }) : size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       trailingIcon = null,
+       radius = UmoRadius.button,
+       _bigIcon = true,
+       _bigLabel = true;
 
   final String label;
   final VoidCallback? onPressed;
@@ -126,6 +148,9 @@ class UmoButton extends StatelessWidget {
   /// [UmoButton.compactPrimary]: the regular button's 22 pt icon and 8 pt gap
   /// at the compact size.
   final bool _bigIcon;
+
+  /// [UmoButton.short]: the regular button's label at the compact size.
+  final bool _bigLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +215,7 @@ class UmoButton extends StatelessWidget {
       iconSize = 22;
       gap = 8;
     }
+    if (_bigLabel) style = UmoType.button;
     // The board's paired ".btn"s have no side padding; 8 keeps a wrapped
     // label off the corners while "New purchase" still fits on one line.
     if (size == UmoButtonSize.regular &&

@@ -63,6 +63,11 @@ class FilterSheetScope<F> {
 ///
 /// Resolves to [FilterApplied] with the draft, [FilterHandOff] when a
 /// section handed off, or null when closed.
+///
+/// [clearAllInFooter] (Canvas 8 "Filter customers") moves "Clear all" out
+/// of the header into the footer: a secondary button that hugs its label,
+/// 10 pt before the Show button (stacked under it at the accessibility
+/// sizes).
 Future<FilterSheetResult<F>?> showFilterSheet<F>(
   BuildContext context, {
   required String title,
@@ -80,6 +85,7 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
   required String fallbackLabel,
   int? initialCount,
   String? clearAllLabel,
+  bool clearAllInFooter = false,
 }) {
   return showUmoSheet<FilterSheetResult<F>>(
     context,
@@ -97,6 +103,7 @@ Future<FilterSheetResult<F>?> showFilterSheet<F>(
       fallbackLabel: fallbackLabel,
       initialCount: initialCount,
       clearAllLabel: clearAllLabel,
+      clearAllInFooter: clearAllInFooter,
     ),
   );
 }
@@ -115,6 +122,7 @@ class _FilterSheet<F> extends StatefulWidget {
     required this.fallbackLabel,
     required this.initialCount,
     required this.clearAllLabel,
+    this.clearAllInFooter = false,
   });
 
   final ScrollController controller;
@@ -130,6 +138,7 @@ class _FilterSheet<F> extends StatefulWidget {
   final String fallbackLabel;
   final int? initialCount;
   final String? clearAllLabel;
+  final bool clearAllInFooter;
 
   @override
   State<_FilterSheet<F>> createState() => _FilterSheetState<F>();
@@ -203,6 +212,15 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
         : noMatch
         ? widget.noMatchLabel
         : widget.showLabel(count);
+    final clearAll = widget.clearAllLabel ?? context.l10n.clearAll;
+    final Widget show = Semantics(
+      container: true,
+      liveRegion: true,
+      child: UmoButton(
+        label: label,
+        onPressed: noMatch ? null : () => _close(FilterApplied<F>(_draft)),
+      ),
+    );
     final scope = FilterSheetScope<F>._(
       draft: _draft,
       update: _update,
@@ -214,26 +232,29 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
       children: [
         UmoSheetHeader(
           title: widget.title,
-          action: UmoSheetTextAction(
-            label: widget.clearAllLabel ?? context.l10n.clearAll,
-            onPressed: widget.isCleared(_draft)
-                ? null
-                : () => _update(widget.cleared),
-          ),
+          action: widget.clearAllInFooter
+              ? null
+              : UmoSheetTextAction(
+                  label: clearAll,
+                  onPressed: widget.isCleared(_draft)
+                      ? null
+                      : () => _update(widget.cleared),
+                ),
         ),
         Flexible(
           child: UmoSheetBody(
             controller: widget.controller,
-            footer: Semantics(
-              container: true,
-              liveRegion: true,
-              child: UmoButton(
-                label: label,
-                onPressed: noMatch
-                    ? null
-                    : () => _close(FilterApplied<F>(_draft)),
-              ),
-            ),
+            footer: widget.clearAllInFooter
+                ? _FooterWithClear(
+                    clear: UmoButton(
+                      label: clearAll,
+                      kind: UmoButtonKind.secondary,
+                      expand: umoLargeText(context),
+                      onPressed: () => _update(widget.cleared),
+                    ),
+                    show: show,
+                  )
+                : show,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 22,
@@ -241,6 +262,34 @@ class _FilterSheetState<F> extends State<_FilterSheet<F>> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// "Clear all" hugging its label, 10 pt, then Show filling the rest; at the
+/// accessibility sizes Show on top and Clear all under it, both full width.
+class _FooterWithClear extends StatelessWidget {
+  const _FooterWithClear({required this.clear, required this.show});
+
+  final Widget clear;
+  final Widget show;
+
+  @override
+  Widget build(BuildContext context) {
+    if (umoLargeText(context)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [show, clear],
+      );
+    }
+    return Row(
+      spacing: 10,
+      children: [
+        clear,
+        Expanded(child: show),
       ],
     );
   }

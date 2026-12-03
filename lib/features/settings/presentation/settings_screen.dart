@@ -29,7 +29,11 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final config = ref.watch(sessionControllerProvider.select((s) => s.config));
-    final business = config?.activeBusiness;
+    final staff = ref.watch(
+      sessionControllerProvider.select((s) => s.stage == SessionStage.staff),
+    );
+    // Nothing in the staff shell uses the active business (critic 38).
+    final business = staff ? null : config?.activeBusiness;
     final locale = ref.watch(localeControllerProvider);
     final version = ref.watch(appVersionProvider).value;
 
@@ -37,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
       title: l10n.settings,
       tabBar: false,
       backLabel: l10n.settingsBackToHome,
-      onBack: () => _back(context),
+      onBack: () => _back(context, staff: staff),
       children: [
         const SettingsProfileHeader(),
         if (business != null)
@@ -99,12 +103,12 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   /// Settings can also be the only page (a link straight to /settings).
-  void _back(BuildContext context) {
+  void _back(BuildContext context, {required bool staff}) {
     final router = GoRouter.of(context);
     if (router.canPop()) {
       router.pop();
     } else {
-      router.go(Routes.home);
+      router.go(staff ? Routes.staffHome : Routes.home);
     }
   }
 

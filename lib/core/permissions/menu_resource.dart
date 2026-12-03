@@ -10,6 +10,7 @@ abstract final class Scope {
   static const lockAndUnlock = 'LOCK_AND_UNLOCK_ACCOUNTS';
   static const addPermission = 'ADD_PERMISSION';
   static const removePermission = 'REMOVE_PERMISSION';
+  static const manageUiElements = 'MANAGE_UI_ELEMENTS';
 }
 
 /// One node of GET /access/resource/type/MENU.

@@ -5371,4 +5371,1818 @@ class AppLocalizationsEn extends AppLocalizations {
   String purchaseRecordedQuantity(String quantity) {
     return 'Saved as $quantity';
   }
+
+  @override
+  String get staffAppsTitle => 'Applications';
+
+  @override
+  String get staffSomethingWrong => 'Something went wrong. Try again.';
+
+  @override
+  String get staffOfflineNothingDeleted =>
+      'No internet connection. Nothing was deleted.';
+
+  @override
+  String get staffOfflineNothingChanged =>
+      'No internet connection. Nothing was changed.';
+
+  @override
+  String get staffPasscodeCantUndo =>
+      'This can’t be undone. Enter your passcode.';
+
+  @override
+  String get staffValueTooLong => 'One of the entries is too long.';
+
+  @override
+  String get staffUnknownCustomer => 'Unknown customer';
+
+  @override
+  String staffBusinessCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count businesses',
+      one: '1 business',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffRecordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffSheetSub(String sub, int count) {
+    return '$sub · $count';
+  }
+
+  @override
+  String staffDueOn(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String staffAmountDue(String amount) {
+    return '$amount due';
+  }
+
+  @override
+  String staffLimitLower(String amount) {
+    return 'limit $amount';
+  }
+
+  @override
+  String staffNextBilling(String date) {
+    return 'Next billing $date';
+  }
+
+  @override
+  String staffEnded(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get staffAutoRenewOn => 'Auto-renew on';
+
+  @override
+  String get staffAutoRenewOff => 'Auto-renew off';
+
+  @override
+  String get staffAutoRenewOnLower => 'auto-renew on';
+
+  @override
+  String get staffAutoRenewOffLower => 'auto-renew off';
+
+  @override
+  String staffRemoveName(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String staffBackTo(String name) {
+    return 'Back to $name';
+  }
+
+  @override
+  String staffDotJoin(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String get staffHomeFiguresA11y => 'Umo so far';
+
+  @override
+  String get staffHomeFigCustomers => 'Customers';
+
+  @override
+  String get staffHomeFigBusinesses => 'Businesses';
+
+  @override
+  String get staffHomeFigBusinessesSub => 'On Umo';
+
+  @override
+  String get staffHomeFigSubscriptions => 'Subscriptions';
+
+  @override
+  String staffHomeFigSubscriptionsSub(int count) {
+    return 'Active · $count on trial';
+  }
+
+  @override
+  String get staffHomeFigPayments => 'Payments';
+
+  @override
+  String staffHomeFigFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed',
+      one: '1 failed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffHomeFigNoneFailed => 'None failed';
+
+  @override
+  String staffHomeFigA11y(String label, String value, String sub) {
+    return '$label, $value, $sub';
+  }
+
+  @override
+  String get staffHomeLoadErrorTitle => 'Couldn’t load the figures';
+
+  @override
+  String get staffHomeNeedsAttention => 'Needs attention';
+
+  @override
+  String get staffHomeOverdueInvoices => 'Overdue invoices';
+
+  @override
+  String get staffHomeFailedPayments => 'Failed payments';
+
+  @override
+  String get staffHomeSuspendedCustomers => 'Suspended customers';
+
+  @override
+  String staffHomeAttentionA11y(String label, int count) {
+    return '$label, $count';
+  }
+
+  @override
+  String get staffHomeCaughtUpTitle => 'All caught up';
+
+  @override
+  String get staffHomeCaughtUpBody =>
+      'No overdue invoices, failed payments or suspended customers.';
+
+  @override
+  String get staffHomeSubscriptions => 'Subscriptions';
+
+  @override
+  String staffHomeStatusA11y(String status, int count) {
+    return '$status subscriptions, $count';
+  }
+
+  @override
+  String staffHomeStatusSheetTitle(String status) {
+    return '$status subscriptions';
+  }
+
+  @override
+  String get staffHomeNewCustomers => 'New customers';
+
+  @override
+  String get staffHomeSeeAll => 'See all';
+
+  @override
+  String staffHomeNewCustomerA11y(String name, String meta, String date) {
+    return '$name, $meta, since $date';
+  }
+
+  @override
+  String get staffHomeLatestPayments => 'Latest payments';
+
+  @override
+  String get staffHomeOverdueSub => 'Unpaid after their due date';
+
+  @override
+  String get staffHomeFailedSub => 'Payments that didn’t go through';
+
+  @override
+  String get staffHomeSuspendedSub => 'Accounts on hold';
+
+  @override
+  String get staffHomeOpenCustomers => 'Open Customers';
+
+  @override
+  String get staffHomeWontRenew => 'Will not renew on its own';
+
+  @override
+  String get staffCustomersExport => 'Export customers';
+
+  @override
+  String get staffCustomersSearch => 'Search customers';
+
+  @override
+  String get staffCustomersNoMatch => 'No customers match';
+
+  @override
+  String get staffCustomersClearSearchFilters => 'Clear search and filters';
+
+  @override
+  String get staffCustomersEmptyTitle => 'No customers yet';
+
+  @override
+  String get staffCustomersErrorTitle => 'Couldn’t load customers';
+
+  @override
+  String get staffCustomersErrorBody =>
+      'Something went wrong while loading the customers.';
+
+  @override
+  String staffCustomersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffCustomersNoBusinesses => 'No businesses';
+
+  @override
+  String get staffCustomersBusinessesUnavailable => 'Businesses unavailable';
+
+  @override
+  String staffCustomersBalance(String balances) {
+    return 'Balance $balances';
+  }
+
+  @override
+  String staffCustomerRowA11y(
+    String name,
+    String status,
+    String codes,
+    String businesses,
+    String balances,
+  ) {
+    return '$name, $status, $codes, $businesses, balance $balances';
+  }
+
+  @override
+  String get staffCustomersFilterTitle => 'Filter customers';
+
+  @override
+  String get staffCustomersAccountStatus => 'Account status';
+
+  @override
+  String get staffCustomersCurrency => 'Currency';
+
+  @override
+  String get staffCustomersShowResults => 'Show results';
+
+  @override
+  String staffCustomerRecordsOneOwner(int count) {
+    return '$count customer records, one owner';
+  }
+
+  @override
+  String get staffCustomerNoContactSaved => 'No contact saved';
+
+  @override
+  String get staffCustomerBalances => 'Balances';
+
+  @override
+  String get staffCustomerBalance => 'Balance';
+
+  @override
+  String staffCustomerLimit(String amount) {
+    return 'Limit $amount';
+  }
+
+  @override
+  String staffCustomerBusinessesTitle(int count) {
+    return 'Businesses · $count';
+  }
+
+  @override
+  String get staffCustomerNoBusinesses => 'No businesses on this account.';
+
+  @override
+  String staffCustomerSubscriptionsTitle(int count) {
+    return 'Subscriptions · $count';
+  }
+
+  @override
+  String get staffCustomerSubscriptionTitle => 'Subscription';
+
+  @override
+  String get staffCustomerNoSubscriptions => 'No subscriptions.';
+
+  @override
+  String get staffCustomerLatestInvoices => 'Latest invoices';
+
+  @override
+  String get staffCustomerNoInvoices => 'No invoices yet.';
+
+  @override
+  String get staffCustomerLatestPayments => 'Latest payments';
+
+  @override
+  String get staffCustomerNoPayments => 'No payments yet.';
+
+  @override
+  String get staffCustomerContacts => 'Contacts';
+
+  @override
+  String get staffCustomerPrimary => 'Primary';
+
+  @override
+  String get staffCustomerNoContacts => 'No contacts saved.';
+
+  @override
+  String get staffCustomerPaymentMethods => 'Payment methods';
+
+  @override
+  String get staffCustomerNoPaymentMethods => 'No payment methods saved.';
+
+  @override
+  String get staffCustomerAccount => 'Account';
+
+  @override
+  String get staffCustomerAccountId => 'Account ID';
+
+  @override
+  String get staffCustomerCurrency => 'Currency';
+
+  @override
+  String get staffCustomerBillingAddress => 'Billing address';
+
+  @override
+  String get staffCustomerShippingAddress => 'Shipping address';
+
+  @override
+  String get staffCustomerSameAsBilling => 'Same as billing';
+
+  @override
+  String get staffCustomerSince => 'Customer since';
+
+  @override
+  String staffCustomerNoteFor(String code) {
+    return 'Note · $code';
+  }
+
+  @override
+  String get staffCustomerBack => 'Back to Customers';
+
+  @override
+  String get staffMethodMobileMoney => 'Mobile money';
+
+  @override
+  String get staffMethodCard => 'Card';
+
+  @override
+  String get staffMethodBankTransfer => 'Bank transfer';
+
+  @override
+  String staffMethodExpires(String date) {
+    return 'expires $date';
+  }
+
+  @override
+  String get staffMethodDefault => 'Default';
+
+  @override
+  String get staffMethodVerified => 'Verified';
+
+  @override
+  String get staffPlansSearch => 'Search plans';
+
+  @override
+  String get staffPlansNew => 'New plan';
+
+  @override
+  String staffPlansCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plans',
+      one: '1 plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffPlansErrorTitle => 'Couldn’t load plans';
+
+  @override
+  String get staffPlansErrorBody =>
+      'Something went wrong while loading the plans.';
+
+  @override
+  String get staffPlansEmptyTitle => 'No plans yet';
+
+  @override
+  String staffPlanTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day trial',
+      one: '1-day trial',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffPlanNoTrial => 'No trial';
+
+  @override
+  String staffPlanRowA11y(
+    String name,
+    String type,
+    String cycle,
+    String price,
+    String status,
+    String trial,
+  ) {
+    return '$name, $type, $cycle, $price, $status, $trial';
+  }
+
+  @override
+  String get staffPlanBack => 'Back to Plans';
+
+  @override
+  String get staffPlanActions => 'Plan actions';
+
+  @override
+  String get staffPlanPublic => 'Public';
+
+  @override
+  String get staffPlanNotPublic => 'Not public';
+
+  @override
+  String staffPlanCycleSetupFee(String cycle, String amount) {
+    return '$cycle · Setup fee $amount';
+  }
+
+  @override
+  String staffPlanCycleNoSetupFee(String cycle) {
+    return '$cycle · No setup fee';
+  }
+
+  @override
+  String get staffPlanCode => 'Plan code';
+
+  @override
+  String get staffPlanType => 'Plan type';
+
+  @override
+  String get staffPlanBillingCycle => 'Billing cycle';
+
+  @override
+  String get staffPlanCurrency => 'Currency';
+
+  @override
+  String get staffPlanTrialPeriod => 'Trial period';
+
+  @override
+  String get staffPlanMaxUsers => 'Max users';
+
+  @override
+  String get staffPlanMaxStorage => 'Max storage';
+
+  @override
+  String staffPlanStorageGb(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String get staffPlanOrdering => 'Ordering';
+
+  @override
+  String get staffPlanPublicPlan => 'Public plan';
+
+  @override
+  String get staffPlanDescription => 'Description';
+
+  @override
+  String get staffPlanTerms => 'Terms and conditions';
+
+  @override
+  String get staffPlanFeatures => 'Features';
+
+  @override
+  String get staffPlanTiers => 'Pricing tiers';
+
+  @override
+  String get staffPlanAddOns => 'Add-ons';
+
+  @override
+  String staffPlanFeaturesTitle(int count) {
+    return 'Features · $count';
+  }
+
+  @override
+  String staffPlanFeatureMeta(String type, String order) {
+    return '$type · Order $order';
+  }
+
+  @override
+  String get staffPlanHighlighted => 'Highlighted';
+
+  @override
+  String staffPlanTiersTitle(int count) {
+    return 'Pricing tiers · $count';
+  }
+
+  @override
+  String staffPlanTierRange(String min, String max) {
+    return '$min – $max';
+  }
+
+  @override
+  String staffPlanTierFrom(String min) {
+    return '$min+';
+  }
+
+  @override
+  String staffPlanTierRangeA11y(String min, String max) {
+    return 'From $min to $max';
+  }
+
+  @override
+  String staffPlanTierFromA11y(String min) {
+    return '$min or more';
+  }
+
+  @override
+  String staffPlanAddOnsTitle(int count) {
+    return 'Add-ons · $count';
+  }
+
+  @override
+  String get staffPlanRecurring => 'Recurring';
+
+  @override
+  String get staffPlanOneTime => 'One-time';
+
+  @override
+  String get staffPlanActive => 'Active';
+
+  @override
+  String get staffPlanNotActive => 'Not active';
+
+  @override
+  String get staffPlanGone => 'This plan no longer exists.';
+
+  @override
+  String get staffPlanEdit => 'Edit plan';
+
+  @override
+  String get staffPlanDelete => 'Delete plan';
+
+  @override
+  String get staffPlanDeletedToast => 'Plan deleted successfully.';
+
+  @override
+  String get staffPlanFormUpdate => 'Update plan';
+
+  @override
+  String get staffPlanFormParts => 'Plan form parts';
+
+  @override
+  String get staffPlanPartDetails => 'Details';
+
+  @override
+  String staffPlanPartFeatures(int count) {
+    return 'Features $count';
+  }
+
+  @override
+  String staffPlanPartTiers(int count) {
+    return 'Tiers $count';
+  }
+
+  @override
+  String staffPlanPartAddOns(int count) {
+    return 'Add-ons $count';
+  }
+
+  @override
+  String staffPlanPartHasErrors(String part) {
+    return '$part, has errors';
+  }
+
+  @override
+  String get staffPlanName => 'Plan name';
+
+  @override
+  String get staffPlanNameRequired => 'Plan name is required.';
+
+  @override
+  String get staffPlanTypeRequired => 'Plan type is required.';
+
+  @override
+  String get staffPlanCycleRequired => 'Billing cycle is required.';
+
+  @override
+  String get staffPlanCurrencyRequired => 'Currency is required.';
+
+  @override
+  String get staffPlanBasePrice => 'Base price';
+
+  @override
+  String staffPlanBasePriceIn(String code) {
+    return 'Base price in $code';
+  }
+
+  @override
+  String get staffPlanBasePriceRequired => 'Base price is required.';
+
+  @override
+  String get staffPlanSetupFeeOptional => 'Setup fee · optional';
+
+  @override
+  String staffPlanSetupFeeIn(String code) {
+    return 'Setup fee in $code';
+  }
+
+  @override
+  String get staffPlanAmountPlaceholder => 'amount';
+
+  @override
+  String get staffPlanTrialOptional => 'Trial period · optional';
+
+  @override
+  String get staffPlanDaysSuffix => 'days';
+
+  @override
+  String get staffPlanMaxUsersOptional => 'Max users · optional';
+
+  @override
+  String get staffPlanMaxStorageOptional => 'Max storage · optional';
+
+  @override
+  String get staffPlanGbSuffix => 'GB';
+
+  @override
+  String get staffPlanStatusOptional => 'Status · optional';
+
+  @override
+  String get staffPlanDescriptionPlaceholder => 'What the plan is for';
+
+  @override
+  String get staffPlanDescriptionRequired => 'Description is required.';
+
+  @override
+  String get staffPlanTermsOptional => 'Terms and conditions · optional';
+
+  @override
+  String get staffPlanTermsPlaceholder => 'Enter terms and conditions';
+
+  @override
+  String get staffPlanFeatureName => 'Name';
+
+  @override
+  String get staffPlanFeatureNamePlaceholder => 'e.g. Employees';
+
+  @override
+  String staffPlanFeatureNameA11y(int index) {
+    return 'Feature $index name';
+  }
+
+  @override
+  String staffPlanFeatureFallback(int index) {
+    return 'feature $index';
+  }
+
+  @override
+  String get staffPlanFeatureType => 'Type';
+
+  @override
+  String staffPlanFeatureTypeOf(String name) {
+    return 'Type of $name';
+  }
+
+  @override
+  String get staffPlanFeatureNameRequired => 'Feature name is required.';
+
+  @override
+  String get staffPlanFeatureTypeRequired => 'Feature type is required.';
+
+  @override
+  String get staffPlanFeatureValue => 'Value';
+
+  @override
+  String get staffPlanFeatureValuePlaceholder => 'e.g. 10';
+
+  @override
+  String staffPlanFeatureValueOf(String name) {
+    return 'Value of $name';
+  }
+
+  @override
+  String get staffPlanFeatureOrder => 'Order';
+
+  @override
+  String staffPlanFeatureOrderOf(String name) {
+    return 'Order of $name';
+  }
+
+  @override
+  String get staffPlanFeatureValueRequired => 'Feature value is required.';
+
+  @override
+  String staffPlanHighlightName(String name) {
+    return 'Highlight $name';
+  }
+
+  @override
+  String get staffPlanNoFeatures => 'No features yet.';
+
+  @override
+  String get staffPlanAddFeature => 'Add feature';
+
+  @override
+  String get staffPlanTierMin => 'Min quantity';
+
+  @override
+  String get staffPlanTierMaxOptional => 'Max · optional';
+
+  @override
+  String get staffPlanTierNoLimit => 'No limit';
+
+  @override
+  String staffPlanTierMinA11y(int index) {
+    return 'Tier $index min quantity';
+  }
+
+  @override
+  String staffPlanTierMaxA11y(int index) {
+    return 'Tier $index max quantity';
+  }
+
+  @override
+  String staffPlanTierRemove(int index) {
+    return 'Remove tier $index';
+  }
+
+  @override
+  String get staffPlanTierMinError => 'Min quantity must be at least 1.';
+
+  @override
+  String get staffPlanTierUnitPrice => 'Unit price';
+
+  @override
+  String staffPlanTierUnitPriceA11y(int index, String code) {
+    return 'Tier $index unit price in $code';
+  }
+
+  @override
+  String get staffPlanTierUnitPriceRequired => 'Unit price is required.';
+
+  @override
+  String get staffPlanDescriptionOptional => 'Description · optional';
+
+  @override
+  String get staffPlanTierDescriptionPlaceholder => 'Who this tier is for';
+
+  @override
+  String staffPlanTierDescriptionA11y(int index) {
+    return 'Tier $index description';
+  }
+
+  @override
+  String get staffPlanNoTiers => 'No pricing tiers yet.';
+
+  @override
+  String get staffPlanAddTier => 'Add tier';
+
+  @override
+  String get staffPlanAddOnNamePlaceholder => 'e.g. Extra POS device';
+
+  @override
+  String staffPlanAddOnNameA11y(int index) {
+    return 'Add-on $index name';
+  }
+
+  @override
+  String staffPlanAddOnFallback(int index) {
+    return 'add-on $index';
+  }
+
+  @override
+  String get staffPlanAddOnNameRequired => 'Add-on name is required.';
+
+  @override
+  String get staffPlanAddOnPrice => 'Price';
+
+  @override
+  String staffPlanAddOnPriceA11y(String name, String code) {
+    return 'Price of $name in $code';
+  }
+
+  @override
+  String get staffPlanAddOnPriceRequired => 'Price is required.';
+
+  @override
+  String get staffPlanAddOnDescriptionPlaceholder => 'What it adds';
+
+  @override
+  String staffPlanAddOnDescriptionA11y(String name) {
+    return 'Description of $name';
+  }
+
+  @override
+  String staffPlanAddOnRecurringA11y(String name) {
+    return '$name is recurring';
+  }
+
+  @override
+  String staffPlanAddOnActiveA11y(String name) {
+    return '$name is active';
+  }
+
+  @override
+  String get staffPlanNoAddOns => 'No add-ons yet.';
+
+  @override
+  String get staffPlanAddAddOn => 'Add add-on';
+
+  @override
+  String get staffPlanCreate => 'Create plan';
+
+  @override
+  String get staffPlanCreatedToast => 'Plan created successfully.';
+
+  @override
+  String get staffPlanUpdatedToast => 'Plan updated successfully.';
+
+  @override
+  String get staffAppsSearch => 'Search applications';
+
+  @override
+  String get staffAppsNew => 'New application';
+
+  @override
+  String staffAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count applications',
+      one: '1 application',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffAppsErrorTitle => 'Couldn’t load applications';
+
+  @override
+  String get staffAppsErrorBody =>
+      'Something went wrong while loading the applications.';
+
+  @override
+  String get staffAppsEmptyTitle => 'No applications yet';
+
+  @override
+  String staffAppRowA11y(String name, String code, String platforms) {
+    return '$name, code $code, $platforms';
+  }
+
+  @override
+  String get staffAppCode => 'Code';
+
+  @override
+  String get staffAppLinks => 'Links';
+
+  @override
+  String get staffAppOpenLink => 'Open';
+
+  @override
+  String get staffAppVersions => 'Versions';
+
+  @override
+  String get staffAppEdit => 'Edit application';
+
+  @override
+  String get staffAppDelete => 'Delete application';
+
+  @override
+  String get staffAppName => 'Name';
+
+  @override
+  String get staffAppNameRequired => 'Name is required.';
+
+  @override
+  String get staffAppCodeRequired => 'Code is required.';
+
+  @override
+  String get staffAppPlatform => 'Platform';
+
+  @override
+  String get staffAppPlatformRequired => 'Platform is required.';
+
+  @override
+  String staffAppPlatformForLinkA11y(int index) {
+    return 'Platform for link $index';
+  }
+
+  @override
+  String get staffAppLink => 'Link';
+
+  @override
+  String get staffAppLinkPlaceholder => 'https://';
+
+  @override
+  String get staffAppLinkRequired => 'Link is required.';
+
+  @override
+  String get staffAppLinkInvalid => 'Enter a link that starts with https://';
+
+  @override
+  String get staffAppAddLink => 'Add link';
+
+  @override
+  String staffAppRemoveLinkA11y(int index) {
+    return 'Remove link $index';
+  }
+
+  @override
+  String get staffAppFormUpdate => 'Update application';
+
+  @override
+  String get staffAppFormAdd => 'Add application';
+
+  @override
+  String get staffAppCreatedToast => 'Application created successfully.';
+
+  @override
+  String get staffAppUpdatedToast => 'Application updated successfully.';
+
+  @override
+  String get staffAppDeletedToast => 'Application deleted successfully.';
+
+  @override
+  String get staffAppDeleteBlocked =>
+      'This application has versions or devices and can’t be deleted.';
+
+  @override
+  String get staffAppCodeTaken =>
+      'An application with this code already exists.';
+
+  @override
+  String get staffAppPlatformTaken => 'Each platform can have only one link.';
+
+  @override
+  String get staffVersionsSegmentsA11y => 'Version rules';
+
+  @override
+  String get staffVersionPolicy => 'Version policy';
+
+  @override
+  String get staffVersionAllowance => 'Version allowance';
+
+  @override
+  String get staffVersionsSearch => 'Search versions';
+
+  @override
+  String get staffVersionsBack => 'Back to Applications';
+
+  @override
+  String get staffVersionBackToVersions => 'Back to Versions';
+
+  @override
+  String staffVersionPoliciesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count version policies',
+      one: '1 version policy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffVersionAllowancesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count version allowances',
+      one: '1 version allowance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffVersionNoPolicies => 'No version policies yet';
+
+  @override
+  String get staffVersionNoAllowances => 'No version allowances yet';
+
+  @override
+  String get staffVersionAddPolicy => 'Add version policy';
+
+  @override
+  String get staffVersionAddAllowance => 'Add version allowance';
+
+  @override
+  String get staffVersionNewPolicy => 'New version policy';
+
+  @override
+  String get staffVersionNewAllowance => 'New version allowance';
+
+  @override
+  String get staffVersionUpdatePolicy => 'Update version policy';
+
+  @override
+  String get staffVersionUpdateAllowance => 'Update version allowance';
+
+  @override
+  String staffVersionMinVersion(String version) {
+    return 'Min version $version';
+  }
+
+  @override
+  String staffVersionVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String staffVersionPolicyLabel(String version) {
+    return 'version policy $version';
+  }
+
+  @override
+  String staffVersionAllowanceLabel(String version) {
+    return 'version allowance $version';
+  }
+
+  @override
+  String staffVersionWhen(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get staffVersionNoEnd => 'no end';
+
+  @override
+  String staffVersionRowA11y(String title, String status, String when) {
+    return '$title, $status, $when';
+  }
+
+  @override
+  String get staffVersionActiveLower => 'active';
+
+  @override
+  String get staffVersionInactiveLower => 'inactive';
+
+  @override
+  String get staffVersionActive => 'Active';
+
+  @override
+  String get staffVersionInactive => 'Inactive';
+
+  @override
+  String get staffVersionMandatory => 'Mandatory';
+
+  @override
+  String get staffVersionNotMandatory => 'Not mandatory';
+
+  @override
+  String get staffVersionMinAcceptable => 'Min acceptable version';
+
+  @override
+  String get staffVersionMinAcceptableRequired =>
+      'Min acceptable version is required.';
+
+  @override
+  String get staffVersionExpression => 'Version expression';
+
+  @override
+  String get staffVersionExpressionRequired =>
+      'Version expression is required.';
+
+  @override
+  String get staffVersionExpressionInvalid =>
+      'Use a version like 2.2.4 or 2.2.*.';
+
+  @override
+  String get staffVersionScope => 'Scope';
+
+  @override
+  String get staffVersionScopeRequired => 'Scope is required.';
+
+  @override
+  String get staffVersionDevice => 'Device';
+
+  @override
+  String get staffVersionUser => 'User';
+
+  @override
+  String get staffVersionPickDevice => 'Pick a device';
+
+  @override
+  String get staffVersionPickUser => 'Pick a user';
+
+  @override
+  String get staffVersionDeviceRequired => 'Device is required.';
+
+  @override
+  String get staffVersionUserRequired => 'User is required.';
+
+  @override
+  String get staffVersionNotPicked => 'not picked';
+
+  @override
+  String get staffVersionSearchDevices => 'Search devices';
+
+  @override
+  String get staffVersionSearchUsers => 'Search users';
+
+  @override
+  String get staffVersionEffectiveFrom => 'Effective from';
+
+  @override
+  String get staffVersionEffectiveFromRequired =>
+      'Effective from date is required.';
+
+  @override
+  String get staffVersionEffectiveTo => 'Effective to';
+
+  @override
+  String get staffVersionEffectiveToOptional => 'Effective to · optional';
+
+  @override
+  String get staffVersionPickDateTime => 'Pick a date and time';
+
+  @override
+  String get staffVersionNotSet => 'not set';
+
+  @override
+  String get staffVersionNoEndDate => 'No end date';
+
+  @override
+  String get staffVersionNoEndDateLower => 'no end date';
+
+  @override
+  String get staffVersionStatus => 'Status';
+
+  @override
+  String get staffVersionNotes => 'Notes';
+
+  @override
+  String get staffVersionReason => 'Reason';
+
+  @override
+  String get staffVersionNotesOptional => 'Notes · optional';
+
+  @override
+  String get staffVersionReasonOptional => 'Reason · optional';
+
+  @override
+  String get staffVersionNotesPlaceholder => 'Enter note';
+
+  @override
+  String get staffVersionReasonPlaceholder => 'Enter reason';
+
+  @override
+  String get staffVersionActivate => 'Activate';
+
+  @override
+  String get staffVersionDeactivate => 'Deactivate';
+
+  @override
+  String get staffVersionDeletePolicy => 'Delete version policy';
+
+  @override
+  String get staffVersionDeleteAllowance => 'Delete version allowance';
+
+  @override
+  String staffVersionActivateTitle(String label) {
+    return 'Activate $label?';
+  }
+
+  @override
+  String staffVersionDeactivateTitle(String label) {
+    return 'Deactivate $label?';
+  }
+
+  @override
+  String get staffVersionDeactivateBody =>
+      'It stops applying until you activate it again. Enter your passcode.';
+
+  @override
+  String get staffVersionActivateBody =>
+      'It applies again from its effective dates. Enter your passcode.';
+
+  @override
+  String get staffVersionPolicyCreatedToast =>
+      'Version policy created successfully.';
+
+  @override
+  String get staffVersionPolicyUpdatedToast =>
+      'Version policy updated successfully.';
+
+  @override
+  String get staffVersionPolicyDeletedToast =>
+      'Version policy deleted successfully.';
+
+  @override
+  String get staffVersionPolicyActivatedToast =>
+      'Version policy activated successfully.';
+
+  @override
+  String get staffVersionPolicyDeactivatedToast =>
+      'Version policy deactivated successfully.';
+
+  @override
+  String get staffVersionAllowanceCreatedToast =>
+      'Version allowance created successfully.';
+
+  @override
+  String get staffVersionAllowanceUpdatedToast =>
+      'Version allowance updated successfully.';
+
+  @override
+  String get staffVersionAllowanceDeletedToast =>
+      'Version allowance deleted successfully.';
+
+  @override
+  String get staffVersionAllowanceActivatedToast =>
+      'Version allowance activated successfully.';
+
+  @override
+  String get staffVersionAllowanceDeactivatedToast =>
+      'Version allowance deactivated successfully.';
+
+  @override
+  String get staffDateTimeQuickDates => 'Quick dates';
+
+  @override
+  String get staffDateTimeTomorrow => 'Tomorrow';
+
+  @override
+  String get staffDateTimeKeepsApplying => 'Keeps applying';
+
+  @override
+  String get staffDateTimeDate => 'Date';
+
+  @override
+  String get staffDateTimeTime => 'Time';
+
+  @override
+  String get staffDateTimeHour => 'Hour';
+
+  @override
+  String get staffDateTimeMinute => 'Minute';
+
+  @override
+  String get staffDateTimeUseNoEnd => 'Use no end date';
+
+  @override
+  String staffDateTimeValue(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String staffDateTimeRowA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get staffResourcesSearch => 'Search resources';
+
+  @override
+  String get staffResourcesNew => 'New resource';
+
+  @override
+  String get staffResourcesBack => 'Back to Resources';
+
+  @override
+  String get staffResourcesDateAdded => 'Date added';
+
+  @override
+  String staffResourcesDateAddedA11y(String period) {
+    return 'Date added, $period. Change';
+  }
+
+  @override
+  String get staffResourcesClearSearchDate => 'Clear search and date';
+
+  @override
+  String get staffResourcesNoneInPeriod => 'No resources added in this period';
+
+  @override
+  String get staffResourcesEmptyTitle => 'No resources yet';
+
+  @override
+  String get staffResourcesErrorTitle => 'Couldn’t load resources';
+
+  @override
+  String get staffResourcesErrorBody =>
+      'Something went wrong while loading the resources.';
+
+  @override
+  String staffResourcesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resources',
+      one: '1 resource',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffResourceChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count children',
+      one: '1 child',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffResourceNoLink => 'No link';
+
+  @override
+  String get staffResourceNoLinkHash => 'No link (#)';
+
+  @override
+  String staffResourceRowA11y(String name, String meta, String policy) {
+    return '$name, $meta, $policy';
+  }
+
+  @override
+  String staffResourceChildA11y(String name, String parent, String meta) {
+    return '$name, child of $parent, $meta';
+  }
+
+  @override
+  String staffResourceShowChildren(int count, String name) {
+    return 'Show $count child resources of $name';
+  }
+
+  @override
+  String staffResourceHideChildren(int count, String name) {
+    return 'Hide $count child resources of $name';
+  }
+
+  @override
+  String get staffResourceName => 'Name';
+
+  @override
+  String get staffResourceParent => 'Parent';
+
+  @override
+  String get staffResourceType => 'Type';
+
+  @override
+  String get staffResourceAlias => 'Alias';
+
+  @override
+  String get staffResourcePolicyType => 'Policy type';
+
+  @override
+  String get staffResourceIcon => 'Icon';
+
+  @override
+  String get staffResourceOrdering => 'Ordering';
+
+  @override
+  String get staffResourceDescription => 'Description';
+
+  @override
+  String get staffResourcePermissionTypes => 'Permission types';
+
+  @override
+  String get staffResourceEdit => 'Edit resource';
+
+  @override
+  String get staffResourceAddChild => 'Add child resource';
+
+  @override
+  String get staffResourceSwitchPolicy => 'Switch policy type';
+
+  @override
+  String get staffResourceDelete => 'Delete resource';
+
+  @override
+  String get staffResourceFormChild => 'New child resource';
+
+  @override
+  String get staffResourceFormUpdate => 'Update resource';
+
+  @override
+  String get staffResourceFormAdd => 'Add resource';
+
+  @override
+  String staffResourceUnder(String parent) {
+    return 'Under $parent';
+  }
+
+  @override
+  String get staffResourceNameRequired => 'Name is required.';
+
+  @override
+  String get staffResourceTypeRequired => 'Resource type is required.';
+
+  @override
+  String get staffResourcePolicyTypeRequired => 'Policy type is required.';
+
+  @override
+  String get staffResourceAliasRequired => 'Alias is required.';
+
+  @override
+  String get staffResourceIconOptional => 'Icon · optional';
+
+  @override
+  String get staffResourceOrderingError => 'Ordering must be 0 or more.';
+
+  @override
+  String get staffResourceDescriptionOptional => 'Description · optional';
+
+  @override
+  String get staffResourceDescriptionPlaceholder => 'Enter description';
+
+  @override
+  String get staffResourceAddedToast => 'Resource added successfully.';
+
+  @override
+  String get staffResourceUpdatedToast => 'Resource updated successfully.';
+
+  @override
+  String get staffResourceDeletedToast => 'Resource deleted successfully.';
+
+  @override
+  String staffResourceDeleteChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count child resources move to the top level.',
+      one: 'Its 1 child resource moves to the top level.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffResourceSwitchTitle(String name, String type) {
+    return 'Switch $name to $type?';
+  }
+
+  @override
+  String get staffResourceSwitchBody =>
+      'Every permission on it is replaced. Enter your passcode.';
+
+  @override
+  String get staffResourceSwitchWarning =>
+      'Switching the policy type replaces every permission on this resource with the ones below.';
+
+  @override
+  String get staffResourcePermissions => 'Permissions';
+
+  @override
+  String get staffResourceUsersPermissions => 'Users and their permissions';
+
+  @override
+  String get staffResourceRolesPermissions => 'Roles and their permissions';
+
+  @override
+  String get staffResourceAddUser => 'Add user';
+
+  @override
+  String get staffResourceAddRole => 'Add role';
+
+  @override
+  String get staffResourceUser => 'User';
+
+  @override
+  String get staffResourceRole => 'Role';
+
+  @override
+  String staffResourceUserN(int index) {
+    return 'User $index';
+  }
+
+  @override
+  String staffResourceRoleN(int index) {
+    return 'Role $index';
+  }
+
+  @override
+  String staffResourcePermissionsFor(String who) {
+    return 'Permissions for $who';
+  }
+
+  @override
+  String get staffResourceNothingToAssign => 'Nothing to assign.';
+
+  @override
+  String get staffResourcePolicySwitchedToast =>
+      'Policy type switched successfully.';
+
+  @override
+  String get staffPermTypesTitle => 'Permission types';
+
+  @override
+  String staffPermTypesOnlyOn(String resource) {
+    return 'Only on $resource';
+  }
+
+  @override
+  String staffPermTypesOnlyOnA11y(String resource) {
+    return 'Permission types only on $resource';
+  }
+
+  @override
+  String get staffPermTypesUmoStaff => 'Umo staff';
+
+  @override
+  String get staffPermTypesNone => 'None yet.';
+
+  @override
+  String get staffPermTypesNew => 'New permission type';
+
+  @override
+  String staffPermTypesOn(String resource) {
+    return 'On $resource';
+  }
+
+  @override
+  String get staffPermTypesName => 'Name';
+
+  @override
+  String get staffPermTypesNameRequired => 'Name is required.';
+
+  @override
+  String get staffPermTypesNameTooLong => 'Name must be at most 45 characters.';
+
+  @override
+  String get staffPermTypesDuplicate => 'This permission type already exists.';
+
+  @override
+  String staffPermTypesSavedAs(String code) {
+    return 'Saved as $code';
+  }
+
+  @override
+  String get staffPermTypesAdd => 'Add permission type';
+
+  @override
+  String staffPermTypesRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String staffPermTypesRemoveBody(String resource) {
+    return 'Every role and user loses it on $resource. Enter your passcode.';
+  }
+
+  @override
+  String get staffPermTypesCreatedToast =>
+      'Permission type created successfully.';
+
+  @override
+  String get staffPermTypesDeletedToast =>
+      'Permission type deleted successfully.';
+
+  @override
+  String get staffPermTypesErrorTitle => 'Couldn’t load permission types';
+
+  @override
+  String get staffAppsLoadingA11y => 'Loading applications';
+
+  @override
+  String get staffAppGone => 'This application no longer exists.';
+
+  @override
+  String staffAppOpenForA11y(String name, String platform) {
+    return 'Open $name for $platform';
+  }
+
+  @override
+  String get staffAppPlatformsError => 'Couldn’t load platforms';
+
+  @override
+  String staffAppLinkFieldA11y(int index) {
+    return 'Link $index';
+  }
+
+  @override
+  String get staffVersionsLoadingA11y => 'Loading versions';
+
+  @override
+  String get staffVersionsErrorTitle => 'Couldn’t load versions';
+
+  @override
+  String staffVersionScopeTarget(String scope, String name) {
+    return '$scope · $name';
+  }
+
+  @override
+  String staffVersionAllowanceRowA11y(
+    String title,
+    String scope,
+    String name,
+    String status,
+    String when,
+  ) {
+    return '$title, $scope $name, $status, $when';
+  }
+
+  @override
+  String get staffVersionPolicyGone => 'This version policy no longer exists.';
+
+  @override
+  String get staffVersionAllowanceGone =>
+      'This version allowance no longer exists.';
+
+  @override
+  String get staffVersionActivating => 'Activating';
+
+  @override
+  String get staffVersionDeactivating => 'Deactivating';
+
+  @override
+  String get staffVersionDevicesLoadingA11y => 'Loading devices';
+
+  @override
+  String get staffVersionUsersLoadingA11y => 'Loading users';
+
+  @override
+  String get staffVersionDevicesError => 'Couldn’t load devices';
+
+  @override
+  String get staffVersionUsersError => 'Couldn’t load users';
+
+  @override
+  String get staffVersionNoDevices => 'No devices yet';
+
+  @override
+  String get staffVersionNoUsers => 'No users yet';
+
+  @override
+  String staffVersionDevicesNoMatch(String query) {
+    return 'No devices match “$query”';
+  }
+
+  @override
+  String staffVersionUsersNoMatch(String query) {
+    return 'No users match “$query”';
+  }
+
+  @override
+  String get staffVersionMinAcceptablePlaceholder => 'e.g. 2.4.0';
+
+  @override
+  String get staffVersionExpressionPlaceholder => 'e.g. 2.2.4 or 2.2.*';
+
+  @override
+  String get staffVersionScopesError => 'Couldn’t load scopes';
+
+  @override
+  String get staffVersionFormLoadingA11y => 'Loading version';
+
+  @override
+  String get staffCustomersLoadingA11y => 'Loading customers';
+
+  @override
+  String get staffCustomerLoadingA11y => 'Loading customer';
+
+  @override
+  String get staffCustomerBusinesses => 'Businesses';
+
+  @override
+  String get staffCustomersColName => 'Name';
+
+  @override
+  String get staffCustomersColCode => 'Customer code';
+
+  @override
+  String get staffCustomersColCreditLimit => 'Credit limit';
+
+  @override
+  String get staffCustomersColNote => 'Note';
+
+  @override
+  String get staffCustomersColStatus => 'Status';
+
+  @override
+  String get staffPlanFormLoadingA11y => 'Loading the plan form';
+
+  @override
+  String get staffPlanFormStatusA11y => 'Status';
+
+  @override
+  String staffPlanCurrencyA11y(String code, String name) {
+    return '$code, $name';
+  }
+
+  @override
+  String staffPlanPartFeaturesA11y(int count) {
+    return 'Features, $count';
+  }
+
+  @override
+  String staffPlanPartTiersA11y(int count) {
+    return 'Tiers, $count';
+  }
+
+  @override
+  String staffPlanPartAddOnsA11y(int count) {
+    return 'Add-ons, $count';
+  }
+
+  @override
+  String get staffPlansLoadingA11y => 'Loading plans';
+
+  @override
+  String get staffPlanLoadingA11y => 'Loading plan';
+
+  @override
+  String get staffPlanRefreshStaleBody => 'This plan may be out of date.';
+
+  @override
+  String staffPlanSetupFeeLine(String amount) {
+    return 'Setup fee $amount';
+  }
+
+  @override
+  String get staffPlanNoSetupFee => 'No setup fee';
+
+  @override
+  String get staffResourceGone => 'This resource no longer exists.';
+
+  @override
+  String get staffResourcesLoadingA11y => 'Loading resources';
+
+  @override
+  String get staffResourceSwitching => 'Switching';
+
+  @override
+  String get staffResourceSwitchSameHint => 'Pick a different policy type';
+
+  @override
+  String get staffResourceNoScopes =>
+      'No permission types on this resource yet.';
+
+  @override
+  String get staffPermTypesRemoving => 'Removing';
+
+  @override
+  String get staffPermTypesGone => 'This permission type no longer exists.';
+
+  @override
+  String get staffPermTypesLoadingA11y => 'Loading permission types';
+
+  @override
+  String staffHomeNextBillingLower(String date) {
+    return 'next billing $date';
+  }
+
+  @override
+  String staffHomeEndsLower(String date) {
+    return 'ends $date';
+  }
+
+  @override
+  String staffHomeEndedLower(String date) {
+    return 'ended $date';
+  }
+
+  @override
+  String get staffHomeListLoading => 'Loading the list';
+
+  @override
+  String get staffHomeSheetEmpty => 'Nothing here right now.';
+
+  @override
+  String get staffCustomerRefreshStaleBody =>
+      'This customer may be out of date.';
 }

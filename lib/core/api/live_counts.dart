@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:umo_bars_portal/core/api/api.dart';
 import 'package:umo_bars_portal/core/api/api_providers.dart';
 import 'package:umo_bars_portal/core/api/api_run.dart';
 import 'package:umo_bars_portal/core/api/count.dart';
 import 'package:umo_bars_portal/core/api/list_params.dart';
+import 'package:umo_bars_portal/core/api/list_query.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 
 /// What to count: one size=1 call on [path] per key, with that key's
@@ -12,13 +14,44 @@ import 'package:umo_bars_portal/core/session/active_business.dart';
 /// for sale, No opening stock).
 @immutable
 class LiveCountsQuery<K> {
-  const LiveCountsQuery({required this.path, required this.params});
+  const LiveCountsQuery({required this.path, required this.params})
+    : _specs = null;
+
+  /// Counts on several paths, each with query-string [ListParams] or a
+  /// JSON-header [ListQuery] (staff Home).
+  const LiveCountsQuery.specs(Map<K, CountSpec> specs)
+    : _specs = specs,
+      path = '',
+      params = const {};
 
   final String path;
   final Map<K, ListParams> params;
+  final Map<K, CountSpec>? _specs;
+
+  /// Every count to make, by key.
+  Map<K, CountSpec> get specs =>
+      _specs ??
+      {
+        for (final entry in params.entries)
+          entry.key: CountSpec.params(path, entry.value),
+      };
 }
 
-/// The counts read for one business. A key is missing while its first count
+/// One size=1 count: [path] with [params] (query string) or [query] (the
+/// JSON `query` header).
+@immutable
+class CountSpec {
+  const CountSpec.params(this.path, ListParams this.params) : query = null;
+
+  const CountSpec.query(this.path, ListQuery this.query) : params = null;
+
+  final String path;
+  final ListParams? params;
+  final ListQuery? query;
+}
+
+/// The counts read for one scope ([LiveCountsNotifier.watchScope]: the
+/// active business unless overridden). A key is missing while its first count
 /// loads and when its call failed: hide that count, never show it as 0.
 @immutable
 class LiveCounts<K> {
@@ -63,11 +96,15 @@ abstract class LiveCountsNotifier<K> extends Notifier<LiveCounts<K>?> {
   /// The calls to make; null to count nothing (no permission, say).
   LiveCountsQuery<K>? query();
 
+  /// What the counts belong to; nothing is counted while it is null. Staff
+  /// counts override it with `ref.watch(staffScopeProvider)`.
+  String? watchScope() => ref.watch(activeBusinessIdProvider);
+
   @override
   LiveCounts<K>? build() {
-    final businessId = ref.watch(activeBusinessIdProvider);
+    final businessId = watchScope();
     final query = businessId == null ? null : this.query();
-    if (businessId == null || query == null || query.params.isEmpty) {
+    if (businessId == null || query == null || query.specs.isEmpty) {
       return null;
     }
     final cancel = CancelToken();
@@ -94,11 +131,9 @@ abstract class LiveCountsNotifier<K> extends Notifier<LiveCounts<K>?> {
   ) async {
     final api = ref.read(apiClientProvider);
     final entries = await Future.wait([
-      for (final entry in query.params.entries)
+      for (final entry in query.specs.entries)
         api
-            .runRetrying(
-              () => CountRequest(query.path, entry.value, cancelToken: cancel),
-            )
+            .runRetrying(() => _request(entry.value, cancel))
             .then<MapEntry<K, int>?>((n) => MapEntry(entry.key, n))
             .catchError((Object _) => null),
     ]);
@@ -106,5 +141,12 @@ abstract class LiveCountsNotifier<K> extends Notifier<LiveCounts<K>?> {
       for (final entry in entries.whereType<MapEntry<K, int>>())
         entry.key: entry.value,
     });
+  }
+
+  static ApiRequest<int> _request(CountSpec spec, CancelToken cancel) {
+    final query = spec.query;
+    return query != null
+        ? QueryCountRequest(spec.path, query, cancelToken: cancel)
+        : CountRequest(spec.path, spec.params!, cancelToken: cancel);
   }
 }
