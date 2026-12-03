@@ -18,12 +18,15 @@ import 'package:umo_bars_portal/core/widgets/sheet_guards.dart';
 /// and Yesterday, "Show as of Thu 19/11".
 ///
 /// Returns the new period, or null when nothing changed (closed, the
-/// applied tile again, or the business switched meanwhile).
+/// applied tile again, or the business switched meanwhile). With an
+/// [asOfYear] applied the screen shows 31 Dec of it, so no tile is marked
+/// and any pick, Today included, counts as a change (it clears the year).
 Future<Period?> pickReportPeriod(
   BuildContext context,
   WidgetRef ref, {
   required PeriodScope scope,
   bool asOf = false,
+  int? asOfYear,
   String? title,
 }) async {
   final today = ref.read(businessDateProvider);
@@ -32,12 +35,13 @@ Future<Period?> pickReportPeriod(
   final businessId = ref.read(activeBusinessIdProvider);
   final provider = screenPeriodProvider(scope);
   final current = ref.read(provider);
+  final shown = asOf && asOfYear != null ? null : current;
   final picked = await showWhileSameBusiness(
     context,
     () => asOf
         ? showDatePickerSheet(
             context,
-            current: current,
+            current: shown,
             today: today,
             mode: UmoDatePickerMode.single,
             presets: PeriodPreset.asOf,
@@ -52,9 +56,9 @@ Future<Period?> pickReportPeriod(
             title: title,
           ),
   );
-  if (picked == null || picked == current) return null;
+  if (picked == null || (shown != null && picked == current)) return null;
   if (ref.read(activeBusinessIdProvider) != businessId) return null;
-  ref.read(provider.notifier).select(picked);
+  if (picked != current) ref.read(provider.notifier).select(picked);
   return picked;
 }
 
@@ -132,6 +136,7 @@ class ReportPeriodButton extends ConsumerWidget {
       ref,
       scope: scope,
       asOf: asOf,
+      asOfYear: asOfYear,
       title: title,
     );
     if (picked != null) onChanged?.call(picked);

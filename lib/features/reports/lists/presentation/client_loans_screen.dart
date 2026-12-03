@@ -134,13 +134,7 @@ class _ClientLoansScreenState extends ConsumerState<ClientLoansScreen>
       onLoadMore: () => unawaited(controller.loadMore()),
       onRetryMore: () => unawaited(controller.retryMore()),
       countText: l10n.repCountClients,
-      summary: (context, state) => _Summary(
-        total: formatMoney(
-          state.metadata.metaNumber('totalLoanBalance') ?? 0,
-          currency: currency,
-        ),
-        onCharged: () => unawaited(context.push(Routes.chargedLoans())),
-      ),
+      persistentSummary: (context, state) => _summary(context, state, currency),
       itemBuilder: (context, client, _) => ClientLoanRow(
         key: ValueKey(client.clientId),
         client: client,
@@ -152,6 +146,24 @@ class _ClientLoansScreenState extends ConsumerState<ClientLoansScreen>
       emptyBuilder: (context, shown) => _empty(shown),
     );
   }
+
+  /// The card in every state, so Charged loans (its own endpoint) stays
+  /// reachable: the figure shows once page 1 is in (critic 39); the
+  /// "Charged loans" row is always there.
+  Widget _summary(
+    BuildContext context,
+    PagedState<ClientLoans, ReportQuery<String>> state,
+    String currency,
+  ) => _Summary(
+    showFigure: state.page != null,
+    total: state.page == null
+        ? null
+        : formatMoney(
+            state.metadata.metaNumber('totalLoanBalance') ?? 0,
+            currency: currency,
+          ),
+    onCharged: () => unawaited(context.push(Routes.chargedLoans())),
+  );
 
   /// A search or a server: the board's "No client loans match" with "Clear
   /// search and filter"; an empty period: "No client loans in this period"
@@ -184,11 +196,17 @@ class _ClientLoansScreenState extends ConsumerState<ClientLoansScreen>
 
 /// The summary card: "Total loan balance" (padding 16 16 14 16) over the
 /// "Charged loans" row (hub row look, a hairline above), which opens
-/// Charged loans.
+/// Charged loans. A null [total] draws the figure's skeleton; without
+/// [showFigure] only the row is left.
 class _Summary extends StatelessWidget {
-  const _Summary({required this.total, required this.onCharged});
+  const _Summary({
+    required this.total,
+    required this.onCharged,
+    this.showFigure = true,
+  });
 
-  final String total;
+  final String? total;
+  final bool showFigure;
   final VoidCallback onCharged;
 
   @override
@@ -198,8 +216,10 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SummaryFigure.single(label: l10n.repTotalLoanBalance, value: total),
-          const Divider(height: 1, thickness: 1, color: UmoColors.hairline),
+          if (showFigure) ...[
+            SummaryFigure.single(label: l10n.repTotalLoanBalance, value: total),
+            const Divider(height: 1, thickness: 1, color: UmoColors.hairline),
+          ],
           HubRow(
             item: HubItem(
               icon: Symbols.badge_rounded,

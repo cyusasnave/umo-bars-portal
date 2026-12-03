@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:umo_bars_portal/core/business_day/business_day_provider.dart';
 import 'package:umo_bars_portal/core/export/export_sheet.dart';
@@ -8,6 +11,7 @@ import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
+import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/utils/dates.dart';
 import 'package:umo_bars_portal/core/utils/period.dart';
 import 'package:umo_bars_portal/core/utils/session_period.dart';
@@ -275,6 +279,18 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
       onExport: onExport,
     );
 
+    // The income statement's "Expand all" comes straight under the period
+    // row: the board draws 6 pt between them, so 8 pt of the controls'
+    // empty 10 pt bottom gap goes (the chips keep their own gap).
+    final toggleFirst =
+        kind == StatementKind.income &&
+        _filters.isEmpty &&
+        shown.error == null &&
+        shown.refreshError == null &&
+        data != null &&
+        !data.isEmpty &&
+        data.expandableKeys.isNotEmpty;
+
     final body = FiguresBody<StatementData>(
       shown: shown,
       skeleton: StatementSkeleton(
@@ -321,9 +337,75 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
               }
             },
       slivers: [
-        SliverToBoxAdapter(child: controls),
+        SliverToBoxAdapter(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: toggleFirst ? 8 : 0),
+            duration: UmoMotion.reduced(context)
+                ? Duration.zero
+                : UmoMotion.expand,
+            curve: UmoMotion.ease,
+            builder: (context, trim, child) =>
+                _TrimBottom(trim: trim, child: child!),
+            child: controls,
+          ),
+        ),
         SliverToBoxAdapter(child: body),
       ],
     );
+  }
+}
+
+/// Lays [child] out whole but takes [trim] pt less height, dropping empty
+/// space at its bottom so the next sliver starts higher.
+class _TrimBottom extends SingleChildRenderObjectWidget {
+  const _TrimBottom({required this.trim, required super.child});
+
+  final double trim;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTrimBottom(trim);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTrimBottom renderObject,
+  ) {
+    renderObject.trim = trim;
+  }
+}
+
+class _RenderTrimBottom extends RenderProxyBox {
+  _RenderTrimBottom(this._trim);
+
+  double _trim;
+  set trim(double value) {
+    if (value == _trim) return;
+    _trim = value;
+    markNeedsLayout();
+  }
+
+  Size _trimmed(BoxConstraints constraints, Size child) => constraints
+      .constrain(Size(child.width, math.max(0, child.height - _trim)));
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    return _trimmed(
+      constraints,
+      child.getDryLayout(constraints.copyWith(minHeight: 0)),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints.copyWith(minHeight: 0), parentUsesSize: true);
+    size = _trimmed(constraints, child.size);
   }
 }

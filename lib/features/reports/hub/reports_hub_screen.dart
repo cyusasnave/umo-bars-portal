@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/permissions/open_when_granted.dart';
+import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/router/app_router.dart';
 import 'package:umo_bars_portal/core/widgets/hub.dart';
 import 'package:umo_bars_portal/core/widgets/scaffolds.dart';
@@ -36,7 +37,14 @@ class _ReportsHubScreenState extends ConsumerState<ReportsHubScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) retryFailedScopes(ref, _aliases);
+      if (!mounted) return;
+      retryFailedScopes(ref, _aliases);
+      // A menu that failed at sign-in is asked for again once here.
+      final owner = ref.read(permissionsOwnerProvider);
+      if (owner != null) {
+        final menu = menuTreeProvider(owner);
+        if (ref.exists(menu) && ref.read(menu).hasError) ref.invalidate(menu);
+      }
     });
   }
 
@@ -59,6 +67,9 @@ class _ReportsHubScreenState extends ConsumerState<ReportsHubScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final owner = ref.watch(permissionsOwnerProvider);
+    final menu = owner == null ? null : ref.watch(menuTreeProvider(owner));
+    final menuFailed = menu != null && menu.hasError && !menu.isLoading;
     bool? reads(String alias) => ref.watch(menuCanReadProvider(alias));
 
     (bool?, HubItem) row(
@@ -162,7 +173,12 @@ class _ReportsHubScreenState extends ConsumerState<ReportsHubScreen> {
             ),
           ),
         ],
-        if (noAccess)
+        if (menuFailed)
+          ErrorStateView(
+            error: menu.error!,
+            onRetry: () => ref.invalidate(menuTreeProvider(owner!)),
+          )
+        else if (noAccess)
           StateCard(
             variant: StateCardVariant.compact,
             icon: Symbols.bar_chart_rounded,

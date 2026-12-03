@@ -5119,5 +5119,115 @@
   "repTransactionsEmpty": "No transactions yet",
   "@repTransactionsEmpty": {
     "description": "Ledger transactions empty card at All time with no search or filter."
+  },
+  "repGroupCurrent": "Current {category}",
+  "@repGroupCurrent": {
+    "description": "A statement group the server names 'Current <category>' (\"Current Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupNonCurrent": "Non Current {category}",
+  "@repGroupNonCurrent": {
+    "description": "A statement group the server names 'Non Current <category>' (\"Non Current Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupOperating": "Operating {category}",
+  "@repGroupOperating": {
+    "description": "A statement group the server names 'Operating <category>' (\"Operating Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupNonOperating": "Non Operating {category}",
+  "@repGroupNonOperating": {
+    "description": "A statement group the server names 'Non Operating <category>' (\"Non Operating Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupDirect": "Direct {category}",
+  "@repGroupDirect": {
+    "description": "A statement group the server names 'Direct <category>' (\"Direct Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupIndirect": "Indirect {category}",
+  "@repGroupIndirect": {
+    "description": "A statement group the server names 'Indirect <category>' (\"Indirect Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupFixed": "Fixed {category}",
+  "@repGroupFixed": {
+    "description": "A statement group the server names 'Fixed <category>' (\"Fixed Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupVariable": "Variable {category}",
+  "@repGroupVariable": {
+    "description": "A statement group the server names 'Variable <category>' (\"Variable Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupIntangible": "Intangible {category}",
+  "@repGroupIntangible": {
+    "description": "A statement group the server names 'Intangible <category>' (\"Intangible Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupContingent": "Contingent {category}",
+  "@repGroupContingent": {
+    "description": "A statement group the server names 'Contingent <category>' (\"Contingent Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
+  },
+  "repGroupReserve": "Reserve {category}",
+  "@repGroupReserve": {
+    "description": "A statement group the server names 'Reserve <category>' (\"Reserve Assets\"); category is the translated category word.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Assets"
+      }
+    }
   }
 }

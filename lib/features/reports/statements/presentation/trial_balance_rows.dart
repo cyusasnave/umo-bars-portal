@@ -80,9 +80,13 @@ class _Row extends StatelessWidget {
 
     final large = umoLargeText(context);
     // Both lines share the board's grid: a 48 pt label column and a value
-    // column at least 124 pt wide, as wide as the longer amount.
+    // column at least 124 pt wide, as wide as the longer amount. At the
+    // largest sizes an amount wider than its column scales down rather than
+    // being cut; FittedBox reports an unscaled baseline, so those rows centre.
     Widget line(String key, String value, bool empty) => Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
+      crossAxisAlignment: large
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       spacing: 8,
       children: [
@@ -91,12 +95,18 @@ class _Row extends StatelessWidget {
         else
           SizedBox(width: 48, child: Text(key, style: keyStyle)),
         Expanded(
-          child: Text(
-            empty ? _empty : value,
-            textAlign: TextAlign.end,
-            maxLines: 1,
-            softWrap: false,
-            style: empty ? mutedValue : valueStyle,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            heightFactor: 1,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                empty ? _empty : value,
+                maxLines: 1,
+                softWrap: false,
+                style: empty ? mutedValue : valueStyle,
+              ),
+            ),
           ),
         ),
       ],

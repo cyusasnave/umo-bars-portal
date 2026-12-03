@@ -12,6 +12,7 @@ import 'package:umo_bars_portal/core/export/pdf_table_writer.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/features/reports/shared/data/report_labels.dart';
 import 'package:umo_bars_portal/features/reports/statements/data/statement_data.dart';
+import 'package:umo_bars_portal/features/reports/statements/data/statement_labels.dart';
 
 /// A label and an amount (as the API wrote it).
 typedef PdfFigure = (String label, String value);
@@ -100,16 +101,23 @@ StatementPdfDoc statementPdfDoc(
           groups: [
             for (final g in c.groups)
               StatementPdfGroup(
-                name: g.headless ? null : statementLabel(l10n, g.name),
+                name: g.headless ? null : statementGroupLabel(l10n, g.name),
                 total: g.total,
                 subs: [
                   for (final s in g.subs)
                     (
-                      statementLabel(l10n, s.name),
+                      statementFixedLine(l10n, s.name, groupRaw: g.name),
                       s.total,
                       [
                         for (final line in s.lines)
-                          (statementLabel(l10n, line.name), line.amount),
+                          (
+                            statementFixedLine(
+                              l10n,
+                              line.name,
+                              groupRaw: g.name,
+                            ),
+                            line.amount,
+                          ),
                       ],
                     ),
                 ],

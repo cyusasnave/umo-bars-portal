@@ -58,7 +58,7 @@ class ChargeLoanList extends StatelessWidget {
       );
     } else if (s.error != null && !s.loading) {
       body = ReportErrorCard(error: s.error!, onRetry: onRetry);
-    } else if (loans == null || (s.error != null && s.loading)) {
+    } else if (loans == null) {
       body = ReportSkeleton(label: l10n.repLoadingLoansA11y, rows: 3);
     } else if (loans.isEmpty) {
       body = DimWhileLoading(

@@ -44,8 +44,9 @@ import 'package:umo_bars_portal/features/reports/shared/presentation/report_stat
 ///
 /// [tab] is the raw `?tab=` query, read again on every route update:
 /// `Routes.chargedTabReverted` opens Reverted, anything else Active. A tab
-/// tap goes to the same route with its `tab`, so `go(Routes.chargedLoans())`
-/// always lands on Active. Each tab keeps its rows while the screen is open.
+/// tap replaces the route with its `tab` (same page, so [didUpdateWidget]),
+/// and `go(Routes.chargedLoans())` always lands on Active. Each tab keeps its
+/// rows while the screen is open.
 class ChargedLoansScreen extends ConsumerStatefulWidget {
   const ChargedLoansScreen({super.key, this.tab});
 
@@ -99,7 +100,12 @@ class _ChargedLoansScreenState extends ConsumerState<ChargedLoansScreen> {
     if (tab == _tab) return;
     setState(() => _tab = tab);
     _keep(tab);
-    context.go(Routes.chargedLoans(reverted: tab.isReverted));
+    // replace keeps the page key: a go after an imperative push (the hub,
+    // Client loans) would swap in a new page and slide the screen in again.
+    unawaited(
+      GoRouter.of(context)
+          .replace(Routes.chargedLoans(reverted: tab.isReverted)),
+    );
   }
 
   Future<void> _flow(Future<void> Function() run) async {

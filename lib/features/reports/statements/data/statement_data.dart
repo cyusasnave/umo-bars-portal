@@ -125,8 +125,16 @@ class StatementData {
   final String? totalAssets;
   final String? liabilitiesPlusEquity;
 
-  /// `data: []` (no active business), or no category with anything in it.
-  bool get isEmpty => categories.every((c) => c.groups.isEmpty);
+  /// `data: []` (no active business), or no ledger line with a non-zero
+  /// amount: the income statement's zero groups and the balance sheet's
+  /// seeded groups with its "Profit / Loss A/C RWF 0" line come back even
+  /// for an empty period.
+  bool get isEmpty => categories.every(
+    (c) => c.groups.every(
+      (g) =>
+          g.subs.every((s) => s.lines.every((l) => isZeroApiAmount(l.amount))),
+    ),
+  );
 
   /// Every group that opens ("category|group").
   Iterable<String> get expandableKeys => [

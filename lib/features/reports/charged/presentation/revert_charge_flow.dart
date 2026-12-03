@@ -58,7 +58,8 @@ final class _Passcode extends _Step {
 ///
 /// - Revert charge (only with [canRevert], active charges) opens the revert
 ///   sheet with an empty reason; its Cancel brings the details back.
-/// - The passcode's Cancel brings the revert sheet back with the reason.
+/// - The passcode's Cancel brings the revert sheet back with the reason; a
+///   scrim, swipe or Back closes the flow.
 /// - A refusal brings the revert sheet back with the server's text and the
 ///   reason; no connection, a failure without text, or an unknown outcome
 ///   ("We couldn't confirm…", both lists reload behind) stay in the
@@ -117,6 +118,7 @@ Future<RevertOutcome?> runChargedFlow(
               null => const SheetStep.done(),
             };
           case _Passcode():
+            var cancelled = false;
             final outcome = await showWhileSameBusiness(
               context,
               () => _confirmRevert(
@@ -126,6 +128,7 @@ Future<RevertOutcome?> runChargedFlow(
                 currency: container.read(currencyCodeProvider),
                 reason: reason,
                 told: told,
+                onCancel: () => cancelled = true,
               ),
             );
             switch (outcome) {
@@ -135,7 +138,7 @@ Future<RevertOutcome?> runChargedFlow(
                 unawaited(UmoHaptic.error.play());
                 return SheetStep.next(_Revert(message));
               default:
-                return switched()
+                return !cancelled || switched()
                     ? const SheetStep.done()
                     : const SheetStep.next(_Revert());
             }
@@ -196,6 +199,7 @@ Future<RevertOutcome?> _confirmRevert(
   required String currency,
   required TextEditingController reason,
   required void Function(Iterable<ReportTopic> topics) told,
+  required VoidCallback onCancel,
 }) {
   final l10n = context.l10n;
   final repository = ref.read(reportsRepositoryProvider);
@@ -206,6 +210,7 @@ Future<RevertOutcome?> _confirmRevert(
       formatMoney(charge.amount, currency: currency),
       charge.employeeName ?? '-',
     ),
+    onCancel: onCancel,
     onSubmit: (passcode) => verifyPasscodeThen<RevertOutcome>(
       ref,
       passcode,

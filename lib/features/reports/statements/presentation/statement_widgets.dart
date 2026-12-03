@@ -19,6 +19,7 @@ import 'package:umo_bars_portal/features/reports/shared/presentation/rep_styles.
 import 'package:umo_bars_portal/features/reports/shared/presentation/report_states.dart';
 import 'package:umo_bars_portal/features/reports/statements/application/statement_providers.dart';
 import 'package:umo_bars_portal/features/reports/statements/data/statement_data.dart';
+import 'package:umo_bars_portal/features/reports/statements/data/statement_labels.dart';
 
 /// The body of a statement or trial balance screen under its controls, for
 /// what [shown] holds: the [skeleton] on a first load (and a business
@@ -253,7 +254,7 @@ class _Group extends StatelessWidget {
     final l10n = context.l10n;
     final reduced = UmoMotion.reduced(context);
     final duration = reduced ? Duration.zero : UmoMotion.expand;
-    final name = statementLabel(l10n, group.name);
+    final name = statementGroupLabel(l10n, group.name);
     final label = l10n.repFigureA11y(name, spokenApiMoney(l10n, group.total));
     final expandable = group.expandable;
 
@@ -340,8 +341,9 @@ class _GroupBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final sub in group.subs) ...[
-            _SubHeader(sub: sub),
-            for (final line in sub.lines) _LedgerLine(line: line),
+            _SubHeader(sub: sub, groupRaw: group.name),
+            for (final line in sub.lines)
+              _LedgerLine(line: line, groupRaw: group.name),
           ],
         ],
       ),
@@ -352,14 +354,15 @@ class _GroupBody extends StatelessWidget {
 /// ".subh": padding 10 16 4 32, the name in 13/18 600 #52525B capitals
 /// (+0.04 em) and the #3F3F46 total. Read in its own case.
 class _SubHeader extends StatelessWidget {
-  const _SubHeader({required this.sub});
+  const _SubHeader({required this.sub, required this.groupRaw});
 
   final StatementSubCategory sub;
+  final String? groupRaw;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = statementLabel(l10n, sub.name);
+    final name = statementFixedLine(l10n, sub.name, groupRaw: groupRaw);
     return Semantics(
       label: l10n.repFigureA11y(name, spokenApiMoney(l10n, sub.total)),
       excludeSemantics: true,
@@ -379,14 +382,15 @@ class _SubHeader extends StatelessWidget {
 /// ".lrow": padding 8 16 8 44, 15/20 #3F3F46, the name wrapping and the
 /// amount whole.
 class _LedgerLine extends StatelessWidget {
-  const _LedgerLine({required this.line});
+  const _LedgerLine({required this.line, required this.groupRaw});
 
   final StatementLine line;
+  final String? groupRaw;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = statementLabel(l10n, line.name);
+    final name = statementFixedLine(l10n, line.name, groupRaw: groupRaw);
     return Semantics(
       label: l10n.repFigureA11y(name, spokenApiMoney(l10n, line.amount)),
       excludeSemantics: true,

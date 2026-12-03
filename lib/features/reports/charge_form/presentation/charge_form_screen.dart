@@ -174,6 +174,9 @@ class _ChargeFormScreenState extends ConsumerState<ChargeFormScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final today = ref.watch(businessDateProvider);
+    final dayError = ref.watch(
+      businessDayProvider.select(settledBusinessDayError),
+    );
     final s = ref.watch(chargeFormProvider);
     // Read once with the form, kept while it is open: the picker's list.
     ref.watch(employeesProvider);
@@ -185,7 +188,16 @@ class _ChargeFormScreenState extends ConsumerState<ChargeFormScreen> {
         title: l10n.repChargeToEmployee,
         backLabel: backLabel,
         spacing: 20,
-        children: [ReportSkeleton(label: l10n.listLoadingA11y, rows: 3)],
+        children: [
+          if (dayError != null)
+            ReportErrorCard(
+              error: dayError,
+              onRetry: () =>
+                  unawaited(ref.read(businessDayProvider.notifier).refresh()),
+            )
+          else
+            ReportSkeleton(label: l10n.listLoadingA11y, rows: 3),
+        ],
       );
     }
 

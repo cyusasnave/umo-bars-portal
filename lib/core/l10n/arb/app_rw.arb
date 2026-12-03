@@ -1682,5 +1682,16 @@
   "repChargePasscodeTitle": "Emeza umubare w’ibanga wawe",
   "repRevertPasscodeTitle": "Emeza umubare w’ibanga wawe",
   "repLedgersEmpty": "Nta byanditswe kuri konti biraboneka",
-  "repTransactionsEmpty": "Nta bikorwa biraboneka"
+  "repTransactionsEmpty": "Nta bikorwa biraboneka",
+  "repGroupCurrent": "{category} (by'igihe gito)",
+  "repGroupNonCurrent": "{category} (by'igihe kirekire)",
+  "repGroupOperating": "{category} (by'ibikorwa)",
+  "repGroupNonOperating": "{category} (bitari iby'ibikorwa)",
+  "repGroupDirect": "{category} (bitaziguye)",
+  "repGroupIndirect": "{category} (biziguye)",
+  "repGroupFixed": "{category} (bihoraho)",
+  "repGroupVariable": "{category} (bihindagurika)",
+  "repGroupIntangible": "{category} (bitagaragara)",
+  "repGroupContingent": "{category} (bishoboka)",
+  "repGroupReserve": "{category} (by'ingoboka)"
 }

@@ -6349,4 +6349,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repTransactionsEmpty => 'No transactions yet';
+
+  @override
+  String repGroupCurrent(String category) {
+    return 'Current $category';
+  }
+
+  @override
+  String repGroupNonCurrent(String category) {
+    return 'Non Current $category';
+  }
+
+  @override
+  String repGroupOperating(String category) {
+    return 'Operating $category';
+  }
+
+  @override
+  String repGroupNonOperating(String category) {
+    return 'Non Operating $category';
+  }
+
+  @override
+  String repGroupDirect(String category) {
+    return 'Direct $category';
+  }
+
+  @override
+  String repGroupIndirect(String category) {
+    return 'Indirect $category';
+  }
+
+  @override
+  String repGroupFixed(String category) {
+    return 'Fixed $category';
+  }
+
+  @override
+  String repGroupVariable(String category) {
+    return 'Variable $category';
+  }
+
+  @override
+  String repGroupIntangible(String category) {
+    return 'Intangible $category';
+  }
+
+  @override
+  String repGroupContingent(String category) {
+    return 'Contingent $category';
+  }
+
+  @override
+  String repGroupReserve(String category) {
+    return 'Reserve $category';
+  }
 }

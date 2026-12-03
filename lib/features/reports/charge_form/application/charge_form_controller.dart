@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpException;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -257,7 +258,9 @@ class ChargeFormController extends Notifier<ChargeFormState> {
   /// Try again, and the reload after a charge: every loan ticked again.
   void reload() => _reload();
 
-  void _reload({Duration delay = Duration.zero}) {
+  /// [keepTicks] keeps the user's exclusions (the reload after a refused or
+  /// unconfirmed charge, as the portal does).
+  void _reload({Duration delay = Duration.zero, bool keepTicks = false}) {
     _debounce?.cancel();
     _cancel?.cancel();
     final epoch = ++_epoch;
@@ -265,15 +268,22 @@ class ChargeFormController extends Notifier<ChargeFormState> {
       state = state.copyWith(loans: null, loading: false, error: null);
       return;
     }
-    state = state.copyWith(loading: true, error: null, unticked: const {});
+    state = state.copyWith(
+      loading: true,
+      error: null,
+      unticked: keepTicks ? null : const {},
+    );
     if (delay == Duration.zero) {
-      unawaited(_load(epoch));
+      unawaited(_load(epoch, keepTicks: keepTicks));
     } else {
-      _debounce = Timer(delay, () => unawaited(_load(epoch)));
+      _debounce = Timer(
+        delay,
+        () => unawaited(_load(epoch, keepTicks: keepTicks)),
+      );
     }
   }
 
-  Future<void> _load(int epoch) async {
+  Future<void> _load(int epoch, {bool keepTicks = false}) async {
     final employee = state.employee;
     final from = state.from;
     final to = state.to;
@@ -302,16 +312,27 @@ class ChargeFormController extends Notifier<ChargeFormState> {
         }
         if (answer.pagination.last || answer.items.isEmpty) break;
       }
-      if (epoch != _epoch) return;
+      if (!ref.mounted || epoch != _epoch) return;
       state = state.copyWith(
         loans: List<ChargeLoan>.unmodifiable(rows),
         loading: false,
         error: null,
-        unticked: const {},
+        unticked: keepTicks
+            ? {
+                for (final r in rows)
+                  if (state.unticked.contains(r.id)) r.id,
+              }
+            : const {},
       );
     } catch (error) {
-      if (epoch != _epoch) return;
-      state = state.copyWith(loading: false, error: error);
+      if (!ref.mounted || epoch != _epoch) return;
+      // No figure for loans that are not on screen.
+      state = state.copyWith(
+        loans: null,
+        loading: false,
+        error: error,
+        unticked: const {},
+      );
     }
   }
 
@@ -352,28 +373,35 @@ class ChargeFormController extends Notifier<ChargeFormState> {
   /// After a refused or unconfirmed charge: the reason above the button and
   /// the loans read again (some may have been paid or charged since).
   void showNotice(ChargeNotice notice) {
-    _reload();
+    _reload(keepTicks: true);
     state = state.copyWith(notice: notice);
   }
 
   static ChargeAttempt _attemptOf(Object error) {
-    if (isOfflineError(error)) {
-      return _mayHaveLanded(error)
-          ? const ChargeUnknown()
-          : const ChargeNotSent();
+    if (_sentWithoutAnswer(error)) return const ChargeUnknown();
+    if (isOfflineError(error)) return const ChargeNotSent();
+    // A gateway in front of core may give up after core has committed.
+    if (error is ServerException &&
+        const {502, 503, 504}.contains(error.statusCode)) {
+      return const ChargeUnknown();
     }
     final message = error is ApiException ? error.message?.trim() : null;
     return ChargeRefused(message == null || message.isEmpty ? null : message);
   }
 
-  /// Anything but a connection that never opened may have reached the
-  /// server.
-  static bool _mayHaveLanded(Object error) {
+  /// The request left the phone but no readable answer came back: timeouts
+  /// after sending, a connection dropped mid-request, or a 2xx whose body
+  /// failed to decode. Only a connection that never opened is "not sent".
+  static bool _sentWithoutAnswer(Object error) {
     final cause = error is ApiException ? error.cause : error;
-    if (cause is DioException) {
-      return cause.type != DioExceptionType.connectionTimeout &&
-          cause.type != DioExceptionType.connectionError;
-    }
-    return true;
+    if (error is NetworkException && cause is! DioException) return true;
+    if (cause is! DioException) return false;
+    return switch (cause.type) {
+      DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout => true,
+      DioExceptionType.connectionError => cause.error is HttpException,
+      DioExceptionType.badResponse || DioExceptionType.unknown =>
+        cause.response == null || (cause.response!.statusCode ?? 0) < 300,
+      _ => false,
+    };
   }
 }

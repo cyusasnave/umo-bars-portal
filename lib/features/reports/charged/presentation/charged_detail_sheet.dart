@@ -10,6 +10,7 @@ import 'package:umo_bars_portal/core/theme/type.dart';
 import 'package:umo_bars_portal/core/utils/dates.dart';
 import 'package:umo_bars_portal/core/utils/money.dart';
 import 'package:umo_bars_portal/core/widgets/detail_rows.dart';
+import 'package:umo_bars_portal/core/widgets/rows.dart';
 import 'package:umo_bars_portal/core/widgets/state_views.dart';
 import 'package:umo_bars_portal/core/widgets/umo_button.dart';
 import 'package:umo_bars_portal/core/widgets/umo_sheet.dart';
@@ -133,7 +134,7 @@ class ChargedDetails extends ConsumerWidget {
 }
 
 /// A ".kv" row whose value is still loading: the label, then a 96 pt bar
-/// at the right on the text's line.
+/// at the right on the text's line, or under the label at large text.
 class _PendingValueRow extends StatelessWidget {
   const _PendingValueRow({required this.label});
 
@@ -141,23 +142,30 @@ class _PendingValueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      style: UmoType.body.copyWith(color: UmoColors.textSecondary),
+    );
+    const bar = Skeleton(width: 96, height: 16);
     return Semantics(
       container: true,
       label: label,
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        child: Row(
-          spacing: 16,
-          children: [
-            Text(
-              label,
-              style: UmoType.body.copyWith(color: UmoColors.textSecondary),
-            ),
-            const Spacer(),
-            const Skeleton(width: 96, height: 16),
-          ],
-        ),
+        child: umoLargeText(context)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [text, bar],
+              )
+            : Row(
+                spacing: 16,
+                children: [
+                  Expanded(child: text),
+                  bar,
+                ],
+              ),
       ),
     );
   }

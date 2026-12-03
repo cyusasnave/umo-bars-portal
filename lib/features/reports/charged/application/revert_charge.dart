@@ -63,6 +63,11 @@ Future<RevertOutcome> revertCharge(
 RevertOutcome _outcome(Object error) {
   if (_sentWithoutAnswer(error)) return const RevertUnknown();
   if (isOfflineError(error)) return const RevertOffline();
+  // A gateway in front of core may give up after core has committed.
+  if (error is ServerException &&
+      const {502, 503, 504}.contains(error.statusCode)) {
+    return const RevertUnknown();
+  }
   final message = switch (error) {
     BadRequestException(:final message) ||
     ValidationException(:final message) ||
@@ -87,6 +92,7 @@ bool _sentWithoutAnswer(Object error) {
     NetworkException(:final cause) => cause,
     _ => null,
   };
+  if (error is NetworkException && cause is! DioException) return true;
   if (cause is! DioException) return false;
   return switch (cause.type) {
     DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout => true,

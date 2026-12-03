@@ -10207,6 +10207,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions yet'**
   String get repTransactionsEmpty;
+
+  /// A statement group the server names 'Current <category>' ("Current Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Current {category}'**
+  String repGroupCurrent(String category);
+
+  /// A statement group the server names 'Non Current <category>' ("Non Current Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Current {category}'**
+  String repGroupNonCurrent(String category);
+
+  /// A statement group the server names 'Operating <category>' ("Operating Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating {category}'**
+  String repGroupOperating(String category);
+
+  /// A statement group the server names 'Non Operating <category>' ("Non Operating Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Operating {category}'**
+  String repGroupNonOperating(String category);
+
+  /// A statement group the server names 'Direct <category>' ("Direct Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct {category}'**
+  String repGroupDirect(String category);
+
+  /// A statement group the server names 'Indirect <category>' ("Indirect Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Indirect {category}'**
+  String repGroupIndirect(String category);
+
+  /// A statement group the server names 'Fixed <category>' ("Fixed Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {category}'**
+  String repGroupFixed(String category);
+
+  /// A statement group the server names 'Variable <category>' ("Variable Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable {category}'**
+  String repGroupVariable(String category);
+
+  /// A statement group the server names 'Intangible <category>' ("Intangible Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Intangible {category}'**
+  String repGroupIntangible(String category);
+
+  /// A statement group the server names 'Contingent <category>' ("Contingent Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Contingent {category}'**
+  String repGroupContingent(String category);
+
+  /// A statement group the server names 'Reserve <category>' ("Reserve Assets"); category is the translated category word.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve {category}'**
+  String repGroupReserve(String category);
 }
 
 class _AppLocalizationsDelegate

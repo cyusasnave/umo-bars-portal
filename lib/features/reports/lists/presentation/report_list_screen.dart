@@ -56,6 +56,9 @@ class ReportListScreen extends StatelessWidget {
 mixin ReportSearchHolder<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   final reportSearch = TextEditingController();
 
+  /// The last non-null business: an in-app switch goes A → null → B.
+  String? _business;
+
   @override
   void dispose() {
     reportSearch.dispose();
@@ -65,9 +68,10 @@ mixin ReportSearchHolder<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// Call first in build.
   void listenBusinessSwitch() {
     ref.listen(activeBusinessIdProvider, (previous, next) {
-      if (previous != null && next != null && previous != next) {
-        reportSearch.clear();
-      }
+      _business ??= previous;
+      if (next == null) return;
+      if (_business != null && next != _business) reportSearch.clear();
+      _business = next;
     });
   }
 

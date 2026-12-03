@@ -303,6 +303,7 @@ class ReportListFrame<T, Q> extends ConsumerStatefulWidget {
     this.exportLabel,
     this.onExport,
     this.summary,
+    this.persistentSummary,
     this.countText,
     this.errorTitle,
     this.skeletonRows = 5,
@@ -339,6 +340,11 @@ class ReportListFrame<T, Q> extends ConsumerStatefulWidget {
 
   /// Built once page 1 is in, from `state.metadata`; null for none.
   final Widget? Function(BuildContext context, PagedState<T, Q> state)? summary;
+
+  /// Like [summary] but also shown over the skeleton and the error card, in
+  /// place of [summary] once page 1 is in (Client loans' Charged loans row).
+  final Widget? Function(BuildContext context, PagedState<T, Q> state)?
+  persistentSummary;
 
   /// "5 movements" for `totalElements`.
   final String Function(int total)? countText;
@@ -415,9 +421,13 @@ class _ReportListFrameState<T, Q> extends ConsumerState<ReportListFrame<T, Q>> {
     final state = widget.state;
     if (!state.allowed) return const [];
     void retry() => unawaited(widget.onRefresh());
+    Widget gap(Widget child) =>
+        Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
+    final pinned = widget.persistentSummary?.call(context, state);
 
     if (state.showSkeleton) {
       return [
+        if (pinned != null) SliverToBoxAdapter(child: gap(pinned)),
         SliverToBoxAdapter(
           child: ReportSkeleton(
             label: widget.loadingLabel,
@@ -428,6 +438,7 @@ class _ReportListFrameState<T, Q> extends ConsumerState<ReportListFrame<T, Q>> {
     }
     if (state.showError) {
       return [
+        if (pinned != null) SliverToBoxAdapter(child: gap(pinned)),
         SliverToBoxAdapter(
           child: ReportErrorCard(
             error: state.error!,
@@ -441,10 +452,8 @@ class _ReportListFrameState<T, Q> extends ConsumerState<ReportListFrame<T, Q>> {
     final page = state.page!;
     if (!state.dimmed) _shown = state.query;
     final shown = _shown ?? state.query;
-    Widget gap(Widget child) =>
-        Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
 
-    final summary = widget.summary?.call(context, state);
+    final summary = pinned ?? widget.summary?.call(context, state);
     final slivers = <Widget>[
       if (state.refreshError != null)
         SliverToBoxAdapter(

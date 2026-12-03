@@ -6399,4 +6399,59 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get repTransactionsEmpty => 'Nta bikorwa biraboneka';
+
+  @override
+  String repGroupCurrent(String category) {
+    return '$category (by\'igihe gito)';
+  }
+
+  @override
+  String repGroupNonCurrent(String category) {
+    return '$category (by\'igihe kirekire)';
+  }
+
+  @override
+  String repGroupOperating(String category) {
+    return '$category (by\'ibikorwa)';
+  }
+
+  @override
+  String repGroupNonOperating(String category) {
+    return '$category (bitari iby\'ibikorwa)';
+  }
+
+  @override
+  String repGroupDirect(String category) {
+    return '$category (bitaziguye)';
+  }
+
+  @override
+  String repGroupIndirect(String category) {
+    return '$category (biziguye)';
+  }
+
+  @override
+  String repGroupFixed(String category) {
+    return '$category (bihoraho)';
+  }
+
+  @override
+  String repGroupVariable(String category) {
+    return '$category (bihindagurika)';
+  }
+
+  @override
+  String repGroupIntangible(String category) {
+    return '$category (bitagaragara)';
+  }
+
+  @override
+  String repGroupContingent(String category) {
+    return '$category (bishoboka)';
+  }
+
+  @override
+  String repGroupReserve(String category) {
+    return '$category (by\'ingoboka)';
+  }
 }

@@ -215,7 +215,13 @@ class _LedgerTransactionsScreenState
       ),
       summary: (context, state) => _summary(context, state, currency),
       countText: l10n.repCountTransactions,
-      onRefresh: notifier.refresh,
+      onRefresh: () async {
+        // A failed name lookup (not the 404/403 "gone" case) asks again.
+        if (seed == null && nameFailed) {
+          ref.invalidate(ledgerNameProvider(_id));
+        }
+        await notifier.refresh();
+      },
       onLoadMore: () => unawaited(notifier.loadMore()),
       onRetryMore: () => unawaited(notifier.retryMore()),
       itemBuilder: (context, row, index) => TransactionRowTile(

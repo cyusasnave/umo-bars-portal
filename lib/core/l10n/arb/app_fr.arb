@@ -1682,5 +1682,16 @@
   "repChargePasscodeTitle": "Confirmez votre code secret",
   "repRevertPasscodeTitle": "Confirmez votre code secret",
   "repLedgersEmpty": "Aucune écriture pour l’instant",
-  "repTransactionsEmpty": "Aucune transaction pour l’instant"
+  "repTransactionsEmpty": "Aucune transaction pour l’instant",
+  "repGroupCurrent": "{category} (courant)",
+  "repGroupNonCurrent": "{category} (non courant)",
+  "repGroupOperating": "{category} (d’exploitation)",
+  "repGroupNonOperating": "{category} (hors exploitation)",
+  "repGroupDirect": "{category} (direct)",
+  "repGroupIndirect": "{category} (indirect)",
+  "repGroupFixed": "{category} (fixe)",
+  "repGroupVariable": "{category} (variable)",
+  "repGroupIntangible": "{category} (incorporel)",
+  "repGroupContingent": "{category} (éventuel)",
+  "repGroupReserve": "{category} (de réserve)"
 }
