@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:umo_bars_portal/core/api/api.dart';
 import 'package:umo_bars_portal/core/api/envelope.dart';
 import 'package:umo_bars_portal/core/api/paged.dart';
+import 'package:umo_bars_portal/core/ledger/ledger_models.dart';
 
 String? _text(Object? value) {
   final text = value == null ? '' : '$value'.trim();
@@ -282,9 +283,11 @@ class Supplier {
   int get hashCode => Object.hash(id, name, phone, tin, email, address);
 }
 
-/// An account money can be paid from or refunded to (GET
-/// /core/ledger/accounts): cash, bank, MoMo and the BOTH groups such as
-/// Sundry Creditors. The balance is the server's, worked out on each call.
+/// A ledger. From GET /core/ledger/accounts it is an account money can be
+/// paid from or refunded to (cash, bank, MoMo and the BOTH groups such as
+/// Sundry Creditors) with the server's balance, worked out on each call.
+/// From GET /core/ledger/list, /core/ledger and the ledger writes the
+/// balance is always 0: never show it.
 @immutable
 class LedgerAccount {
   const LedgerAccount({
@@ -292,6 +295,8 @@ class LedgerAccount {
     required this.name,
     this.code,
     this.groupName,
+    this.groupId,
+    this.groupType,
     this.balance = 0,
   });
 
@@ -302,6 +307,8 @@ class LedgerAccount {
       name: _text(json['ledgerName']) ?? '',
       code: _text(json['ledgerCode']),
       groupName: _text(group['name']),
+      groupId: _text(group['id']),
+      groupType: LedgerGroupType.fromWire(group['type']),
       balance: _num(json['balance']),
     );
   }
@@ -312,6 +319,8 @@ class LedgerAccount {
   final String name;
   final String? code;
   final String? groupName;
+  final String? groupId;
+  final LedgerGroupType? groupType;
   final num balance;
 
   /// "1001 - Cash", as the portal's picker names it; the name alone without
@@ -351,5 +360,32 @@ class LedgerAccountsRequest extends ApiRequest<List<LedgerAccount>> {
           body,
           LedgerAccount.fromJson,
         ).where((a) => a.id.isNotEmpty && a.name.isNotEmpty).toList(),
+      );
+}
+
+/// GET /core/ledger/list: not paged, no order. The Payment for / Payment
+/// from ledgers (NOT_ACCOUNT_GROUP and BOTH groups, never inventory ones),
+/// balance always 0.
+class LedgersRequest extends ApiRequest<List<LedgerAccount>> {
+  LedgersRequest({super.cancelToken})
+    : super(
+        path: '/core/ledger/list',
+        method: HttpMethod.get,
+        decoder: (body) => decodeList(
+          body,
+          LedgerAccount.fromJson,
+        ).where((a) => a.id.isNotEmpty && a.name.isNotEmpty).toList(),
+      );
+}
+
+/// GET [LedgerGroupScope.path] with no page or size: every group of that
+/// scope, without inventory groups, in the fixed order ([sortLedgerGroups]).
+class LedgerGroupsRequest extends ApiRequest<List<LedgerGroup>> {
+  LedgerGroupsRequest(LedgerGroupScope scope, {super.cancelToken})
+    : super(
+        path: scope.path,
+        method: HttpMethod.get,
+        decoder: (body) =>
+            sortLedgerGroups(decodeList(body, LedgerGroup.fromJson), scope),
       );
 }

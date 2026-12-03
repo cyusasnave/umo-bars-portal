@@ -71,6 +71,21 @@ abstract final class UmoType {
   static final figureValue = _s(20, 26, weight: FontWeight.w500, tabular: true);
   static final heroAmount = _s(34, 41, weight: FontWeight.w700, tabular: true);
 
+  /// The amount hero field's figure (.hfld input) and its currency.
+  static final heroInput = _s(
+    36,
+    48,
+    weight: FontWeight.w700,
+    em: -0.02,
+    tabular: true,
+  );
+  static final heroInputCurrency = _s(
+    22,
+    28,
+    weight: FontWeight.w600,
+    color: UmoColors.textSecondary,
+  );
+
   /// Breakdown sheet total.
   static final breakdownTotal = _s(
     28,

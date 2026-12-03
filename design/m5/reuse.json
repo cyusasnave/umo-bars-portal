@@ -1,0 +1,533 @@
+{
+  "root": "/Users/cyusasnave/Desktop/Workspace/Companies/MANERA/Umo POS/umo-bars-portal/.claude/worktrees/finance-213af0",
+  "readFrom": "feature/finance at d629f22, the same commit as main ('M4: Inventory (#4)'). Paths are relative to root. Nothing exists under lib/features/finance. The Finance branch (app_router.dart, business[2]) is `PlaceholderTabRoot(title: tabFinance)` with one child route `_fullScreenPlaceholder(root, 'payments-made/new', titlePaymentMade)` (a PlaceholderPushed on the ROOT navigator via `_pushed`, so it slides sideways, not up). Routes.finance = '/finance', Routes.paymentMadeNew = '/finance/payments-made/new' (Home quick action 'Payment made', `context.push`). No finance gates, no financeRedirect, no finance period scopes, no finance ARB keys beyond titlePaymentMade, newAccount, selectAccount, searchAccounts, currentBalance, accountRowSub, voucherDate, narration*, attachmentsHint. Cross-checked against the sibling M5 specs already in design/m5 (canvas-vouchers.json, canvas-voucher-form.json, canvas-accounts.json) and the Canvas 5 boards (Main, Vouchers, VoucherForm, Accounts, fin.css).",
+  "designSources": [
+    "design/umo-canvas5/project/*.dc.html + fin.css: Main (hub), ListMade/Vouchers/ListTransfers (list + details, prop kind), NewMade/VoucherForm/NewTransfer/Edit* (form, props kind, mode, variant, openSheet), Accounts (list + sheets, props variant, openSheet); state boards Det*, List*, Form*, Acc*, MadeErrors, TransferShort, TransferSame only set props. Specs.dc.html holds the field, endpoint and state rules.",
+    "fin.css classes that matter for reuse: .hfld (amount hero 36/48 700, label 15/20, currency 22/28), .pick + .pb (balance line with arrow_forward and .neg after), .flowdot (32 pt circle between From and To), .pfield/.tfield/.tarea (particular card fields), .orow/.ogrid/.oline (list rows), .kv/.line (details), .gchip (applied filter), .opt (chips), .sech.caps, .tlink/.dlink, .slip (stand-in, server PDF instead).",
+    "design/umo-canvas0 (SheetPicker, SheetFilter, date picker, passcode), design/umo-canvas9 (full-screen form slide-up, push, sheet, list add/remove motion).",
+    "design/umo-live/project/finance/*: Main, Vouchers, ListMade, ListTransfers, NewMade, NewTransfer, VoucherForm, Edit*, Accounts, AccNew (latest navigation). Home's Payment made links NewMade directly.",
+    "design/memory/umo-bars-portal-decisions.md (Canvas 5 paragraph + 'Later on 29/11': one flat list, no journal, + badges) and umo-bars-portal-api-only.md.",
+    "Portal origin/main e6a6044: app/(dashboard)/finance/{payments-made,payments-received,money-transfers,financial-accounts}; components/forms/shop/Add{Payment,Receipt,Contra}TransactionForm.tsx, AddLedgerForm.tsx (ledger-groups.pdf link, ledgerGroupUrl), components/forms/voucher/AddPurchaseVoucherForm.tsx (Paid from 'Add' button → AddLedgerForm with ledgerGroupUrl '/core/ledger-group/account', onSuccess sets accountId; NO permissionRoute on that button, while the voucher forms gate theirs with permissionRoute '/finance/financial-accounts' + CREATE).",
+    "Core origin/main a31d158: LedgerController (/core/ledger GET paged ?search&ledgerGroupName&page&size, POST, GET/PUT/DELETE /{id}, GET /list, /accounts), LedgerGroupController (/core/ledger-group, /account, /non-account), VoucherController (GET/POST /payment, /receipt, /contra; PUT /{id}/payment|receipt|contra; GET/DELETE /{id}; GET lists take search, startDate, endDate, ledger, account, page, size)."
+  ],
+  "widgets": [
+    {
+      "name": "Design tokens, type, motion, haptics",
+      "file": "lib/core/theme/tokens.dart, type.dart, motion.dart, haptics.dart",
+      "publicApi": "UmoColors (page #EEF1F9, surface, tile #F4F4F5, text, textSecondary #52525B, textTertiary #71717A, hairline #E4E4E7, primary #2563EB, primarySubtle #EFF6FF, danger #B91C1C, controlBorder #71717A, fieldBorder #A1A1AA, chevron), UmoRadius, UmoSpace, UmoShadow.card/field/circleButton/quickAction, UmoType.largeTitle/detailTitle/heroAmount/amount/meta*, UmoMotion.formOpen/formClose/ease/easeIn/reduced/reducedFade, UmoHaptic.",
+      "implements": "Every Canvas 5 surface (fin.css is the same token set as inv.css plus .hfld/.flowdot/.tarea/.pfield).",
+      "fidelity": "fin.css .pick/.mfld/.hfld/.area rings are #A1A1AA; M4 settled the solid field ring at controlBorder #71717A (3:1). Keep #71717A for every Canvas 5 field, including the amount hero.",
+      "gaps": [
+        "No token for the .flowdot shadow (0 0 0 1 #E4E4E7 + 0 2 6 rgba(16,24,40,.08)); add UmoShadow.flowDot or reuse circleButton.",
+        "No named style for the hero amount INPUT (36/48 700, -0.02 em, tabular) nor its 22/28 600 currency and 15/20 600 label: UmoType.heroAmount is 34/41 (MoneyHero); add UmoType.heroInput + heroInputCurrency.",
+        "Negative balance colour in picker rows and the 'after' figure is danger #B91C1C (exists) but 600 weight for .pb .neg."
+      ]
+    },
+    {
+      "name": "Router: Finance branch, _pushed, _fullScreen, Routes",
+      "file": "lib/core/router/app_router.dart, lib/core/router/placeholder_screens.dart",
+      "publicApi": "Routes.finance '/finance', Routes.paymentMadeNew '/finance/payments-made/new' (placeholder); helpers _branch(path, root, observer, routes:), _pushed(path, build, parentNavigatorKey:, routes:) (sideways push, tab bar kept), _fullScreen(root, path, build, routes:) (slide up over the tab bar, 350/250 ms, Reduce Motion fade, no edge swipe), _title(extra); inventoryAccessProvider/InventoryAccess/inventoryRedirect as the pattern for a fail-closed route guard; appRouter listens to each access provider to refresh.",
+      "implements": "Finance tab root, lists and details (tab bar kept), voucher and account forms.",
+      "fidelity": "The Finance branch is still `PlaceholderTabRoot` and its only child is `_fullScreenPlaceholder`, which uses `_pushed` (sideways) instead of `_fullScreen` (slide up) — Canvas 9 wants the form to rise.",
+      "gaps": [
+        "Replace the branch root with FinanceHubScreen and the placeholder child with the real routes (see missing 'Finance routes + financeRedirect').",
+        "Delete _fullScreenPlaceholder once nothing uses it (only this route does; Reports' client-loans uses PlaceholderPushed directly).",
+        "No financeAccessProvider / financeRedirect yet: today any signed-in user can open /finance/payments-made/new from Home."
+      ]
+    },
+    {
+      "name": "Permissions: Gate, allowsProvider, allowsCreateProvider, menuCanReadProvider, AliasGates",
+      "file": "lib/core/permissions/gates.dart, permissions_providers.dart, menu_resource.dart",
+      "publicApi": "typedef Gate = ({route, scope}); allowsProvider(Gate) → bool? (null = hide); CreateGates = ({read, create}) + allowsCreateProvider; menuCanReadProvider(alias) for hub rows (no pop-in); AliasGates via private _aliasGates(route) used by InventoryGates.on/newOn; Scope.read/create/update/delete/export/viewActivityLogs; routeScopesProvider(route) (await it before opening a row, as InventoryHubScreen._open does).",
+      "implements": "All Finance gating: hub rows (READ via MENU tree), quick actions (READ+CREATE), list +/Export, details Edit/Delete/Activity, account sheet Save/Delete/Activity, picker 'New account' footers.",
+      "fidelity": "Exactly the model Canvas 5 needs (hidden, never dimmed, fail closed).",
+      "gaps": [
+        "No FinanceGates class. `_aliasGates` is private to gates.dart: add `abstract final class FinanceGates` in the same file (aliases '/finance/payments-made', '/finance/payments-received', '/finance/money-transfers', '/finance/financial-accounts'; per alias read/create/update/delete/export/activity; CreateGates newPaymentMade/newPaymentReceived/newMoneyTransfer/newAccount; `static AliasGates on(String route)`).",
+        "HomeGates.paymentMade (lib/features/home/application/home_controller.dart) is a single Gate (route '/finance/payments-made', scope CREATE) watched with allowsProvider. Once financeRedirect sends routes without READ to /finance, Home must use `allowsCreateProvider(FinanceGates.newPaymentMade)` (READ+CREATE) or the shortcut can bounce. Owned by the home feature: report, or the router/core unit edits it."
+      ]
+    },
+    {
+      "name": "Hub kit: HubList/HubItem, QuickActionsRow/QuickAction(adds:), UmoCard, UmoSectionTitle",
+      "file": "lib/core/widgets/hub.dart",
+      "publicApi": "HubItem({icon, title, onTap, note}); HubList(items:) — card of 56 pt rows with grey icon tile, wrapping title, optional note, chevron; QuickAction({icon, first, second, onTap, adds, count, semanticLabel}) — 68 pt white circle, blue + badge when adds; QuickActionsRow(actions:) — 4 columns, drops to 2/1 at large text.",
+      "implements": "Main.dc.html: quick actions Payment made (call_made), Payment received (call_received), Money transfer (sync_alt), New account (account_balance), all + badge; card of Payments made, Payments received, Money transfers, Financial accounts (same icons).",
+      "fidelity": "Pixel match (same .qa/.qa-c/.qplus/.row/.mtile as Canvas 4). Template: lib/features/inventory/hub/inventory_hub_screen.dart (menuCanReadProvider rows, allowsCreateProvider actions, _open waits for routeScopesProvider, _retryFailedScopes, 'No access' state card when nothing is readable).",
+      "gaps": [
+        "None in the widgets. InventoryHubScreen's _open/_granted/_retryFailedScopes logic is private: copy into FinanceHubScreen (or promote a small `HubOpener` mixin, see promote)."
+      ]
+    },
+    {
+      "name": "Scaffolds: TabRootScaffold, PushedScaffold / PushedScaffold.slivers",
+      "file": "lib/core/widgets/scaffolds.dart",
+      "publicApi": "TabRootScaffold(title, children, leading, trailing, onRefresh); PushedScaffold.slivers(title, slivers, actions, subtitle, tabBar, backLabel, onBack, spacing, bottomBar, onRefresh, titleStyle, titleFooter, bottomBarBacking, animateBottomBar, collapsingTitle: true).",
+      "implements": "Hub (tab root with the Umo mark); voucher lists and Financial accounts (pushed slivers, collapsing large title, tab bar kept); voucher details (default 34/41 largeTitle, bottomBar Slip | Edit, actions ⋯).",
+      "fidelity": "Details title on Vouchers.dc.html is 34/41 700 (-0.022 em), i.e. the default largeTitle, not Canvas 4's 30/36 detailTitle; subtitle 15/20 #52525B with 4 pt gap (subtitleGap: 4). Details bottom bar: 2 equal columns gap 10 (Slip secondary, Edit primary) padding 12 16 12 above the tab bar.",
+      "gaps": [
+        "No two-button equal-width bottom bar helper: PurchaseDetailScreen builds its own Row (Preview | Edit). Build the same Row or promote a `DetailBottomBar(leading:, trailing:)`."
+      ]
+    },
+    {
+      "name": "Paged lists: PagedController, PagedState, PagedCardSliver, PagedList, LoadingMoreRow, CountRequest",
+      "file": "lib/core/api/paged_controller.dart, lib/core/widgets/paged_list.dart, lib/core/api/count.dart, lib/core/api/list_params.dart, lib/core/api/paged.dart",
+      "publicApi": "abstract PagedController<T, Q> extends Notifier (initialQuery, fetch(q, page, cancel), gate, watchQuery, isReady, blockedBy, prepare, idOf, updateQuery, refresh, loadMore); used as `NotifierProvider.autoDispose.family<C, PagedState<T,Q>, Kind>` (movementListProvider pattern); PagedCardSliver<T> (20 a page, load-ahead, Loading more / retry footer); CountRequest(path, ListParams) → totalElements; ListParams(page, size, search, startDate, endDate, filters: {'ledger':…, 'account':…, 'ledgerGroupName':…}).",
+      "implements": "Voucher lists per kind (GET /core/voucher/payment|receipt|contra), Financial accounts (GET /core/ledger), filter 'Show N' counts, first-use count.",
+      "fidelity": "Exact fit; movement_lists.dart (family keyed by kind + period + search + topic listener) is the template for a voucherListProvider(VoucherKind).",
+      "gaps": [
+        "ListParams.startDate/endDate are sent as the voucher date (ISO date) — matches the voucher endpoints. GET /core/ledger takes startDate/endDate as createdOn instants: never send a period there (Accounts has none).",
+        "GET /core/ledger rows embed the whole Business: decoders must ignore it (just don't read it)."
+      ]
+    },
+    {
+      "name": "Period: PeriodButton, showDatePickerSheet, Period/PeriodPreset, screenPeriodProvider + PeriodScope",
+      "file": "lib/core/widgets/date_picker/*, lib/core/utils/period.dart, lib/core/utils/session_period.dart",
+      "publicApi": "PeriodButton(period, onTap, placement: leading); showDatePickerSheet(context, current, today, presets:, title:, mode: UmoDatePickerMode.range|single, min, max) → Period?; PeriodPreset.purchases = [today, yesterday, thisWeek, thisMonth, all] ('All' / 'Any day'); PeriodPreset.oneDate = [today, yesterday, dayBefore] (dayBefore named by weekday: 'Friday'); screenPeriodProvider(PeriodScope(key, defaultPreset:)) kept per user+business for the session.",
+      "implements": "ListPeriod board (Today, Yesterday, This week, This month, All + custom range; default This month); FormDate board (Voucher date: Today · Sun 29/11, Yesterday, Friday, then the wheel, no future days).",
+      "fidelity": "Presets and wording already match Canvas 5 (same as Canvas 4's Purchases).",
+      "gaps": [
+        "No finance scopes: add `abstract final class FinancePeriods` (session_period.dart, core) with paymentsMade/paymentsReceived/moneyTransfers = PeriodScope('finance.<kind>', defaultPreset: PeriodPreset.thisMonth) — or `FinancePeriods.vouchers(VoucherKind)`. Default This month is the canvas (portal opens on All: open question in canvas-vouchers.json).",
+        "showVoucherDateSheet / voucherPeriodOf / voucherDateText / voucherDateName live in lib/features/inventory/purchase_form/presentation/purchase_pickers.dart (inventory-owned). The voucher form needs the identical field: promote them (see promote)."
+      ]
+    },
+    {
+      "name": "Search, filter button, applied chips, filter sheet, FilterPickerRow, option chips",
+      "file": "lib/core/widgets/search_field.dart, filter_bar.dart, filter_sheet.dart, chips.dart",
+      "publicApi": "UmoSearchField(placeholder, onQuery (300 ms), controller, tone: page|sheet); FilterButton(count, onTap, semanticLabel); AppliedFilter(label, onRemove) + AppliedFilterChips(filters, onClearAll); showFilterSheet<F>(title, initial, cleared, sections(ctx, scope), count(draft, cancel), showLabel, noMatchLabel, fallbackLabel, initialCount) → FilterApplied | FilterHandOff(draft, reason) | null; FilterSheetScope(draft, update, handOff); FilterPickerRow(placeholder, value, onTap, icon); OptionChipGroup<T>(title, options, value, onChanged, toggleOff), OptionChipSection, OptionChipWrap, OptionChipPlaceholders; ChipScroller<T>(options, value (T?), onChanged).",
+      "implements": "Voucher list search row + filter sheet (ListFilter: Payment mode chips + Payment for/from picker row; transfers: From account + To account chips) and the Filter › pick a ledger hand-off (ListFilterLedger), Accounts search + Filter by group, applied .gchip + Clear all.",
+      "fidelity": "Voucher filter sheet = showFilterSheet with OptionChipGroup (accounts by name) + FilterPickerRow handing off to the ledger picker, exactly like Orders' Closed filter (lib/features/orders/presentation/sheets/sales_filter_sheet.dart: runSheetFlow + FilterHandOff + showProductPicker).",
+      "gaps": [
+        "Filter by group (AccFilter) is NOT a chips sheet: header 'Filter by group' + Close only (no Clear all), an in-sheet search 'Search groups', an 'Any group' radio row then radio rows grouped under EXPENSES/INCOME/EQUITY/LIABILITIES/ASSETS, footer 'Show N accounts' / 'No accounts in this group'. showFilterSheet always draws Clear all and a body of sections. Either add `showClearAll: false` + allow a scrollable searchable section to showFilterSheet, or build it on the new GroupedRadioSheet (missing) with the FilterSheet's count/debounce logic extracted (see promote 'FilterCountButton').",
+        "OptionChipGroup with many account chips (Payment mode lists every money account): fine, wraps; names wrap whole (no truncation)."
+      ]
+    },
+    {
+      "name": "Picker sheet: showPickerSheet + PickerFooterAction + PickerRowSize",
+      "file": "lib/core/widgets/picker_sheet.dart",
+      "publicApi": "showPickerSheet<T>(context, title, searchPlaceholder, fetch | loadAll, matches, titleOf, subtitleOf, isSelected, idOf, noResults, emptyTitle, loadingLabel, footerAction: (label, icon, onTap → Future<T?>), disabledChipOf, opensMore, rowSize: regular|tall) → T?. Footer action closes the picker, waits for it to leave, then returns onTap's value as the pick.",
+      "implements": "FormAccountPicker ('Payment mode · with balances'), FormLedgerPicker ('Payment for · by group'), ListFilterLedger, the 'New account' footer (FormNewAccount), AccGroups-style lists.",
+      "fidelity": "Sheet chrome, search (sheet tone #F4F4F5), loadAll + on-phone search, blue check, skeleton/error/no-results states and the pinned secondary footer ('New account', add) all match. PickerRowSize.regular (56 pt) is the Canvas 5 row.",
+      "gaps": [
+        "No GROUPED sections: Canvas 5 money pickers group by ledger group ('Cash In Hand', 'Bank Accounts', 'Sundry Debtors'…) and ledger pickers by group in a fixed order (Indirect Expenses, Direct Expenses, Indirect Incomes, Capital Account, Duties & Taxes, Fixed Assets, Sundry Debtors, Sundry Creditors, Sales Accounts…), each with a .sech.caps header (12/18 600 0.06 em, gap 4) and hairlines restarting per group; sections whose rows a search empties hide. Add `groupOf: String Function(T)?` + `groupOrder: int Function(String group)?` (loadAll only) to showPickerSheet, headers via UmoSectionHeader(caps: true, padding 0 4).",
+        "subtitleOf returns plain text in #52525B; Canvas 5 colours a negative 'Balance −RWF 96,000' red (#B91C1C). Add `subtitleColorOf: Color? Function(T)?` (or `subtitleToneOf`).",
+        "Rows are buttons; Canvas 5 marks them role radio with aria-checked: add `Semantics(inMutuallyExclusiveGroup: true, checked:)` when isSelected is given.",
+        "Row padding-left on Canvas 5 is 4 inside the sheet body (16 gutter) — check against the M3/M4 row inset (16) when grouping; probably identical visually."
+      ]
+    },
+    {
+      "name": "Form kit: FullScreenFormScaffold, FormReveal, FormErrors, InlineError(+Reveal), FormSectionHeader, LineList + SizeFadeTransition",
+      "file": "lib/core/widgets/form/form_scaffold.dart, form_errors.dart, inline_error.dart, form_section_header.dart, line_list.dart",
+      "publicApi": "FullScreenFormScaffold(title, children, subtitle, bottomBar, dirty, saving, keyboardBars, backLabel, spacing, actions, controller) — back chevron acts as Cancel and asks showUmoDiscardPrompt when dirty, Done bar for number fields, sticky bar; FormErrors<F> (fieldKey, fail(context, map) scrolls/focuses the first error); InlineError / InlineErrorReveal (role alert, 'error' glyph); FormSectionHeader(title, optional, subtitle) ('Attachments · optional'); LineList<T>(items, keyOf, itemBuilder, inCard, gap) with Canvas 9 add/remove motion.",
+      "implements": "VoucherForm (all kinds, new + edit): title 'New payment made' etc., back 'Back to Payments made', spacing 20, sticky 'Add payment' / 'Update payment', errors under fields, Particulars cards (made) added/removed with motion, discard prompt.",
+      "fidelity": "Matches; purchase_form_screen.dart is the template (FormErrors keyed by an enum, server 'insufficient balance' message under a picker, upload then POST, outcome sealed classes).",
+      "gaps": [
+        "The opener-aware back label (`_openerLocation` / `_leafLocation` in purchase_form_screen.dart) is private: the voucher form needs 'Back to Payments made' vs 'Back to Finance' vs 'Back to Home' vs details. Promote (see promote).",
+        "Canvas 5 '.fhd' section titles ('Particulars', 'Attachments · optional') = FormSectionHeader (same style as Canvas 4 .fhd)."
+      ]
+    },
+    {
+      "name": "Fields: PickerField, MoneyField, BigInputField(FieldStyle.solid), SolidFieldFrame, InlinePriceField, InlineTextField, UmoTextArea, KeyboardBar",
+      "file": "lib/core/widgets/fields/*.dart",
+      "publicApi": "PickerField(icon, label, value, placeholder, detail: String?, hasError, onTap, semanticLabel) — the .pick row; MoneyField(label, controller, currency, hasError, maxDigits 9, onChanged(int?)) — .mfld 20/28; BigInputField(label, controller, style: FieldStyle.solid, …) — .fld floating label; InlinePriceField(controller, semanticLabel, prefix 'RWF', width 128 | null, hasError) — .pfield (amount right-aligned); InlineTextField(controller, placeholder, hasError, autofocus) — .tfield; UmoTextArea(label, controller, placeholder, semanticLabel, maxLength) — .area; number_input.dart parseDigits/groupDigits/DigitsGroupingFormatter.",
+      "implements": "Voucher form pickers (Payment for/from, Payment mode, From/To account, Voucher date), particular Name (.tfield), Narration (.area), New account sheet Name (.fld), account form Name (.fld) and Group (.pick).",
+      "fidelity": "PickerField, BigInputField.solid, InlineTextField and UmoTextArea are exact.",
+      "gaps": [
+        "PickerField.detail is one plain String: Canvas 5's .pb line is 'Balance RWF 420,000' before an amount, then 'RWF 420,000 → RWF 300,000' (arrow_forward 14 pt, the after figure 600 red when negative), wrapping (flex-wrap) at large text, tabular. Add `detailWidget` or a typed `balance: (num before, num? after, String currency)` that renders the arrow form and adds ', balance …, after this …' to the semantics label (board aria).",
+        "No amount-hero input (.hfld): label 'Amount' 15/20 600, 'RWF' 22/28 600 #52525B, input 36/48 700 −0.02 em tabular, padding 14 16 12 16, radius 20, solid ring (red label + ring on error). MoneyField is the 20/28 .mfld. New widget (missing 'MoneyHeroField'), built on MoneyField's formatter/focus/Done-bar logic.",
+        "InlinePriceField is right-aligned at 128 wide; the particular Amount is full width and LEFT aligned (style text-align:left, width 100%). width: null fills, but alignment is fixed: add `textAlign` (default end).",
+        "No filled inline text area (.tarea: #F4F4F5, radius 12, padding 10 12, 2 rows 17/24, focus white + 2 pt blue ring, placeholder 'Add details') for the particular Description: add `InlineTextArea` next to InlineTextField (or `UmoTextArea(style: filled)`).",
+        "Particular card labels ('Name', 'Amount', 'Description · optional') are 12/16 600 #52525B above each inline field (.lbl): no labelled-inline-field wrapper exists; a small `InlineFieldLabel` column is enough."
+      ]
+    },
+    {
+      "name": "Rows and detail kit: RecordRow, DetailSection, DetailCard, KeyValueRow, LineItemRow, SummaryLine, DetailSubheader, UmoListRow, UmoGroupedCard, UmoChoiceRow, DividedRows, UmoSectionHeader, RowIcon, StatusChip",
+      "file": "lib/core/widgets/record_row.dart, detail_rows.dart, rows.dart, chips.dart",
+      "publicApi": "RecordRow(title, amount, meta, chip, chipLabel, detail, onTap, semanticLabel, …) — .orow with wrapping title, tabular amount, meta + chip, 14/19 #71717A detail line, chevron; DetailSection(title, child) caps header + card; KeyValueRow(label, value, dividerAbove, …) — .kv; LineItemRow(name, hint, amount) — .line with .lh hint; SummaryLine(label, amount, emphasis) — 'Total'; UmoChoiceRow(title, selected, onTap, subtitle) — radio row with blue check; UmoSectionHeader(text, caps:, trailing:, padding:); StatusChip(label, tone: neutral).",
+      "implements": "Voucher rows (title/amount, 'PV-26 · Today · Mobile Money' meta, 'Credit sale payment' neutral chip, particulars/narration line), details (Details card, Particulars with Total, attachments), Accounts rows ('{group} · Code 019'), group radio rows, 'GROUP' + 'Ledger groups' header.",
+      "fidelity": "RecordRow covers all three lines exactly (detail = 14/19 #71717A). DetailSection/KeyValueRow/LineItemRow/SummaryLine cover the details. UmoSectionHeader(caps: true, trailing: tlink) covers the quick-add sheet's 'GROUP · Ledger groups' row.",
+      "gaps": [
+        "Transfer details line inside the Amount card: '{from} → {to}' 17/22 500 with arrow_forward 20 #71717A — TotalCard has chips/alert slots only; add a `footer`/`children` slot to TotalCard or build the card inline (UmoCard + MoneyHero + Row).",
+        "LeavingRow (row fades/closes after a delete) is private to lib/features/inventory/purchases/presentation/purchase_rows.dart: promote (see promote)."
+      ]
+    },
+    {
+      "name": "Figures: MoneyHero, MoneyText, TotalCard, ChangingText",
+      "file": "lib/core/widgets/figures.dart, lib/core/utils/money.dart",
+      "publicApi": "MoneyHero(amount, currency) — 'RWF' 17/22 600 + figure 34/41 700, shrink-to-fit; TotalCard(label, amount, chips, alert); formatMoney(n, currency) → 'RWF 1,284,500' / '−RWF 2,200'; formatMoneyFigure; formatSignedMoney; spokenSignedMoney; parseAmount.",
+      "implements": "Details Amount card, 'Total amount' card under particulars (20/25 600), balances in pickers (negative '−RWF 96,000' as the board's money()).",
+      "fidelity": "formatMoney's '−RWF 96,000' matches the board's money(); MoneyHero matches the details hero.",
+      "gaps": [
+        "Screen readers must hear negative balances as words ('minus RWF 96,000'): use spokenSignedMoney/spokenSignedText in picker and pick-row labels."
+      ]
+    },
+    {
+      "name": "Attachments kit (M4)",
+      "file": "lib/core/widgets/attachments.dart, lib/core/api/storage_requests.dart",
+      "publicApi": "AttachmentItem.existing(url) / .picked(file, size); pickAttachments(context, source, aboveTabBar) (2 MB limit toast 'File size must be less than 2 MB.'); uploadAttachments(api, items, onChanged) → (items, error) — one file at a time via POST /storage/upload, never retried, failed file marked; attachmentUrls(items); openAttachment(context, url); AttachmentList(items, onRemove | onView, emptyText, enabled); AttachmentSourceChips; AttachmentsField(items, onAdd, onRemove, hint, enabled).",
+      "implements": "Voucher form Attachments (Camera, Photos, Files chips, card of files with remove), details Attachments card with View and 'No attachments.', body `attachments: [{attachmentUrl}]` on POST/PUT.",
+      "fidelity": "Exact (same .trow/.mtile/.opt as Canvas 4); M4 owner answer 6 (Files chip + document picker) already shipped.",
+      "gaps": [
+        "AttachmentsField always shows a subtitle: `subtitle: hint ?? l10n.attachmentsHint` ('Invoices or delivery notes. Up to 2 MB each.' — purchase wording). Canvas 5's header is just 'Attachments · optional' with no hint. Passing null does NOT hide it: add `showHint`/make null mean none (and pass the purchase hint explicitly from the purchase form, which it already does).",
+        "The section's Semantics label and title use l10n.purchaseAttachments ('Attachments'): fine wording, but the key name is purchase-specific; consider a neutral alias when touching it."
+      ]
+    },
+    {
+      "name": "PDF preview sheet (server slip)",
+      "file": "lib/core/widgets/pdf_preview/pdf_preview_sheet.dart, pdf_download.dart",
+      "publicApi": "showPdfPreviewSheet(context, title, url, fileTitle, documentLabel, emptyTitle, emptyIcon, loadingLabel, loadFailed, pageWidthMm, placeholder: PdfPlaceholder.page|slip) — grey sheet, pages drawn at sheet width, Share (fileTitle.pdf) + Print, closes on business switch; previewPdfProvider(PdfRequest(url, pixelWidth, pageWidthMm)).",
+      "implements": "DetSlip: the voucher's `preview` PDF (Payment receipt / Receipt / Internal transfer slip), Share + Print; empty when preview is missing.",
+      "fidelity": "Exact for the slip (server PDF, never redrawn, English). Use PdfPlaceholder.slip if the server slip is a roll, else page (check the PDF size in the contract unit).",
+      "gaps": [
+        "URL-only: the 'Accounting ledger groups' guide (AddLedgerForm url '/files/ledger-groups.pdf', a portal PUBLIC file, 95,848 bytes at portal public/files/ledger-groups.pdf) has no API URL. Either bundle it as an asset and add a `bytes`/`asset` source to showPdfPreviewSheet + PdfRequest (preferred, online-only rule allows bundled static docs) or open the portal's absolute URL in the in-app browser (needs the portal host in env).",
+        "No 'slip not ready' copy exists for vouchers: new ARB key."
+      ]
+    },
+    {
+      "name": "Passcode delete flow",
+      "file": "lib/core/widgets/passcode/passcode_sheet.dart",
+      "publicApi": "showPasscodeSheet<T>(context, title, subtitle, onSubmit(passcode) → PasscodeCheck<T>, onForgot, busyLabel); verifyPasscodeThen<T>(ref, passcode, action, busyLabel:) → PasscodeCheck.accepted/offline/failed/handOff/wrong; confirmWithPasscode(context, title, message).",
+      "implements": "DetDelete ('Delete PV-26?' + consequence line, toast 'Transaction deleted successfully.' / 'Money transfer deleted successfully.'), AccDelete ('Delete {name}?', 'Enter your 4-digit passcode to confirm.', Cancel returns to the edit sheet with the draft).",
+      "fidelity": "Exact. Templates: lib/features/inventory/purchases/presentation/purchase_actions.dart (⋯ sheet → passcode via runSheetFlow, Cancel back to the actions, refusal toast) and lib/features/inventory/product_setup/presentation/category_sheet.dart (form sheet → passcode → Cancel reopens the form with the draft; 409 hand-off).",
+      "gaps": [
+        "Board's 'Forgot passcode?' links Unlock in the Live app; the M4 flows pass no onForgot. Keep M4's behaviour unless the owner asks (consistency)."
+      ]
+    },
+    {
+      "name": "Sheets: showUmoSheet, runSheetFlow/SheetStep, umoSheetsClosed, showWhileSameBusiness, CloseOnBusinessSwitch, PopFormOnBusinessSwitch, showUmoMessageSheet, showUmoAlert/showUmoDiscardPrompt, UmoSheetTextAction, UmoDestructiveLink",
+      "file": "lib/core/widgets/umo_sheet.dart, sheet_guards.dart, message_sheet.dart, umo_alert.dart, umo_button.dart",
+      "publicApi": "showUmoSheet<T>(context, title, child | builder, footer, padding, footerPadding, headerAction, grey, semanticLabel); runSheetFlow<S, R>(context, initial, step) one sheet at a time; showWhileSameBusiness(context, () => …); UmoDestructiveLink(label, icon, onPressed) (.dlink); showUmoDiscardPrompt(context).",
+      "implements": "⋯ More actions (grey sheet: Activity row + Delete payment/transfer link), account form sheet (Add/Update account + Delete account link + Activity header button), New account quick-add sheet, group picker replacing the form sheet, discard prompts.",
+      "fidelity": "Matches Canvas 0/5 sheets.",
+      "gaps": [
+        "UmoSheetHeader is title + optional action + Close. AccGroups ('Pick a group') has a LEADING back button (48 pt, chevron_left 26, 'Back to the account form') and NO Close. Add `leading`/`onBack` to UmoSheetHeader/showUmoSheet (hide Close when onBack is set).",
+        "Account edit sheet header: a 48 pt 'Activity' button (history 24 #2563EB, transparent circle) before Close — headerAction exists, but it is drawn for text actions (UmoSheetTextAction); an icon-only 48 pt variant is needed (`UmoSheetIconAction`)."
+      ]
+    },
+    {
+      "name": "Export kit",
+      "file": "lib/core/export/export_sheet.dart, export_fetch.dart, export_table.dart, csv_writer.dart, xlsx_writer.dart, pdf_table_writer.dart, share_file.dart",
+      "publicApi": "showExportSheet(context, title, subtitle, build(cancelToken) → ExportTable); fetchAllPages<T>(fetch(page, size, cancel), cancelToken, idOf) 200 a page; ExportTable(title, headers, rows, moneyColumns); exportNumber; isoDate; ARB exportColNo/exportColDate/exportColPaymentMode/exportColTotalAmount…",
+      "implements": "ListExport (voucher lists: portal columns No, Date, Payment for|Payment from|From account, Payment mode|To account, Amount) and AccExport (Code, Name, Group).",
+      "fidelity": "Exact; lib/features/inventory/purchases/application/purchases_export.dart is the template (subtitle '{n} … · {period} · filtered').",
+      "gaps": [
+        "Missing column keys: exportColPaymentFor, exportColPaymentFrom, exportColFromAccount, exportColToAccount, exportColAmount, exportColCode, exportColName, exportColGroup (check portal headers for exact casing).",
+        "The push-bar/period-row export icon button is a private `_ExportButton` duplicated in orders_header.dart and purchases_screen.dart; Accounts uses UmoCircleButton.compact(ios_share) in the push bar (exists)."
+      ]
+    },
+    {
+      "name": "Record activity",
+      "file": "lib/core/widgets/record_activity/record_activity_screen.dart, activity_requests.dart, activity_rows.dart",
+      "publicApi": "RecordActivityScreen(table, id, title); recordActivityProvider((table, id)).",
+      "implements": "Voucher ⋯ Activity (table 'voucher', as purchases), account edit sheet's Activity (table 'ledger').",
+      "fidelity": "Exact; route pattern `<record>/activity` with the title as String extra.",
+      "gaps": [
+        "Doc comment says table is 'product' or 'voucher'; 'ledger' must be confirmed in the contract (portal Activity logs column on financial-accounts uses table 'ledger' per canvas-accounts.json)."
+      ]
+    },
+    {
+      "name": "Lookups: LookupRepository, ledgerAccountsProvider, LedgerAccount, PaymentMode, _lookup",
+      "file": "lib/core/lookups/lookups.dart, lookup_requests.dart",
+      "publicApi": "ledgerAccountsProvider (autoDispose, per active business, GET /core/ledger/accounts, server balances); LedgerAccount(id, name (ledgerName), code (ledgerCode), groupName (ledgerGroup.name), balance) + label '001 - Cash'; LookupRepository.ledgerAccounts(); paymentModesProvider (GET /core/ledger/sales-accounts, names only).",
+      "implements": "Money pickers (Payment mode, From/To account) with balances, the filters' Payment mode / From / To chips, edit prefill by name.",
+      "fidelity": "Data matches FormAccountPicker (name, group, balance).",
+      "gaps": [
+        "LedgerAccount drops ledgerGroup.id and ledgerGroup.type: the quick-add sheet needs group ids, Accounts needs type sections. Add `groupId`, `groupType` (non-breaking optional fields).",
+        "No ledger list (GET /core/ledger/list — every non-system ledger, for Payment for / Payment from pickers and filters), no ledger groups (GET /core/ledger-group, /account, /non-account) lookups. Add LedgerGroup model + LedgerListRequest + LedgerGroupsRequest(scope) and `ledgerListProvider`, `ledgerGroupsProvider(LedgerGroupScope)` with the same _lookup helper.",
+        "No paged ledger list (GET /core/ledger?search&ledgerGroupName&page&size): belongs to the finance accounts feature (not a lookup)."
+      ]
+    },
+    {
+      "name": "Business switch, business day, currency",
+      "file": "lib/core/session/active_business.dart, lib/core/business_day/business_day_provider.dart",
+      "publicApi": "activeBusinessIdProvider, currencyCodeProvider ('RWF'), businessDateProvider (T), businessDayProvider.notifier.refresh(), settledBusinessDayError.",
+      "implements": "Lists wait on T for the period; voucher date defaults to T and never later; money text in the business currency.",
+      "fidelity": "Exact.",
+      "gaps": []
+    },
+    {
+      "name": "Signals: inventoryChanged (pattern only)",
+      "file": "lib/features/inventory/shared/application/inventory_changed.dart",
+      "publicApi": "enum InventoryTopic; inventoryChangedProvider(topic) counter; `ref.inventoryChanged({topics}, stockMoved:)` on Ref/WidgetRef; lists `ref.listen` their topic and refresh page 1 keeping rows.",
+      "implements": "Finance needs the same: a voucher save/delete refreshes its list and details; an account add (from a voucher picker, the purchase form or Accounts) refreshes Financial accounts and the ledger lookups.",
+      "fidelity": "Pattern fits; the provider itself is inventory-only.",
+      "gaps": [
+        "The purchase form's New account must signal the finance accounts list. Putting a FinanceTopic in features/finance would make inventory import finance (and vice versa for purchases if ever needed). Promote a generic core signal (see promote) or add `financeChanged` in lib/core."
+      ]
+    },
+    {
+      "name": "Purchase form account picker and form (M4)",
+      "file": "lib/features/inventory/purchase_form/presentation/purchase_pickers.dart, purchase_form_screen.dart, ../application/purchase_form_controller.dart",
+      "publicApi": "showAccountPicker(context, selected:) → LedgerAccount? (title 'Paid from', 'Search accounts', loadAll from ledgerAccountsProvider, rows label '001 - Cash' over '{group} · balance RWF …', tall rows, NO footerAction); PurchaseFormController.setAccount(LedgerAccount); accountRefusal (server 'insufficient balance' message under the field); _loadEdit matches the account by name (sameName).",
+      "implements": "Canvas 4 purchase form Paid from; the template for Canvas 5's money pickers and the shortfall message.",
+      "fidelity": "Canvas 4 look (code - name, tall rows, one list) — keep it on the purchase form; Canvas 5 pickers are grouped, name-only with 'Balance …'.",
+      "gaps": [
+        "'New account' footer hidden (comment: 'stays hidden until Finance (M5)'). See purchaseFormNewAccount for the exact change.",
+        "The before → after balance is NOT on the purchase form (Canvas 4 shows 'Current balance RWF …' only). Don't add it there (show only what the canvas shows)."
+      ]
+    },
+    {
+      "name": "Orders kit worth reusing (M3)",
+      "file": "lib/features/orders/presentation/sheets/sales_filter_sheet.dart, product_picker.dart, widgets/orders_header.dart, application/orders_export.dart, presentation/receipt/receipt_sheet.dart",
+      "publicApi": "showSalesFilterSheet: runSheetFlow + FilterHandOff to a picker and back with the draft kept and the row scrolled into view; showProductPicker (paged picker over a filter); showReceiptSheet (showPdfPreviewSheet slip with pageWidthMm).",
+      "implements": "ListFilter → ListFilterLedger → ListFilter (Payment for / Payment from pick), slip sheet.",
+      "fidelity": "Pattern templates only; nothing to import.",
+      "gaps": []
+    }
+  ],
+  "missing": [
+    {
+      "name": "Finance routes + financeRedirect + financeAccessProvider",
+      "path": "lib/core/router/app_router.dart (core/router unit)",
+      "api": "Routes: paymentsMade '/finance/payments-made', paymentsReceived '/finance/payments-received', moneyTransfers '/finance/money-transfers', accounts '/finance/financial-accounts' (path = portal alias, as Inventory) — or `Routes.vouchers(VoucherKind)` / `voucher(kind, id)` / `voucherNew(kind)` / `voucherEdit(kind, id)` / `voucherActivity(kind, id)`; keep `paymentMadeNew` = voucherNew(made). Accounts: `accountsNew` = '/finance/financial-accounts?new=1' (hub quick action opens the list with the add sheet, consumed once). Branch: `_branch(Routes.finance, (c) => const FinanceHubScreen(), business[2], routes: [for kind: _pushed(kind.segment, VoucherListScreen(kind), routes: [_fullScreen(root, 'new', VoucherFormScreen(kind)), _pushed(':id', VoucherDetailScreen(kind, id, seed: extra), routes: [_fullScreen(root, 'edit', VoucherFormScreen(kind, voucherId: id, seed: extra)), _pushed('activity', RecordActivityScreen(table: 'voucher', id, title))])]), _pushed('financial-accounts', AccountsScreen(openNew: query['new']=='1'), routes: [_pushed(':id/activity', RecordActivityScreen(table: 'ledger', …))])])`. Static 'new' before ':id'. financeAccessProvider (Provider<FinanceAccess>, like inventoryAccessProvider over FinanceGates read/create/update/activity per alias) + `financeRedirect(location, access)`: no READ → Routes.finance; 'new' without CREATE → the list; 'edit' without UPDATE / 'activity' without VIEW_ACTIVITY_LOGS → the details. Chain it after inventoryRedirect and `ref.listen(financeAccessProvider, …refresh.notify())`.",
+      "implements": "Main → lists → details → forms (Canvas 5 flows), Live app links, Canvas 9 push vs full-screen form, decisions 29/11 (drill-downs keep the tab bar, forms cover it).",
+      "usedBy": "Hub rows and quick actions, Home's Payment made, list +, details Edit, purchase form New account (not a route: a sheet)."
+    },
+    {
+      "name": "FinanceGates",
+      "path": "lib/core/permissions/gates.dart",
+      "api": "abstract final class FinanceGates { static const paymentsMadeRoute = '/finance/payments-made'; paymentsReceivedRoute = '/finance/payments-received'; moneyTransfersRoute = '/finance/money-transfers'; accountsRoute = '/finance/financial-accounts'; static AliasGates on(String route); static CreateGates newOn(String route); static const CreateGates newPaymentMade, newPaymentReceived, newMoneyTransfer, newAccount; static Gate exportOn(route), activityOn(route); static const Gate accounts, accountCreate, accountUpdate, accountDelete, accountExport, accountActivity; }",
+      "implements": "Portal permissionRoute/permission on every finance button; Specs gating table.",
+      "usedBy": "Router, hub, lists, details, forms, account sheet, voucher pickers' New account footer (CREATE accounts), purchase form New account footer."
+    },
+    {
+      "name": "VoucherKind",
+      "path": "lib/features/finance/shared/domain/voucher_kind.dart",
+      "api": "enum VoucherKind { made, received, transfer } with apiType ('payment'|'receipt'|'contra'), wireType ('PAYMENT'|'RECEIPT'|'CONTRA'), segment/alias ('payments-made'|'payments-received'|'money-transfers'), gates (FinanceGates.on(alias)), listTitle/newTitle/editTitle/one/many/searchPlaceholder (l10n getters), icon (call_made | call_received | sync_alt), pickA (label, icon, LedgerSource.ledgers|accounts), pickB, dirA/dirB (−1 made pays out of B, +1 received into B, transfer A −1 / B +1), cta (Add/Update payment|transfer), okToast ('Payment added · RWF … from {B}'), deleteToast, slipTitle, partyRule (receipt only), hasParticulars (made only), hasAmountHero (received, transfer).",
+      "implements": "VoucherForm/Vouchers boards' K tables (renderVals), Specs per-kind copy.",
+      "usedBy": "Every finance voucher screen, the router, export."
+    },
+    {
+      "name": "Voucher model + repository + requests",
+      "path": "lib/features/finance/shared/data/voucher_models.dart, voucher_requests.dart, voucher_repository.dart",
+      "api": "Voucher.fromJson(VoucherResponse): id, no, type, date, partyName, ledger, account, amount, currency, preview, description, attachments [{id, url}], particulars [{name, amount, description}] (payment only; GET /core/voucher/{id}/payment-particulars if the list omits them — contract unit), creator/createdOn (decoded, never shown); derived title(kind) (made: ledger; received: partyName ≠ ledger ? partyName : ledger; transfer: '{ledger} → {account}'), isCreditSalePayment, saleNo. Requests: VouchersPageRequest(kind, ListParams) GET /core/voucher/{apiType}; VoucherRequest(id) GET /core/voucher/{id}; Create{Payment,Receipt,Contra}Request POST /core/voucher/{apiType}; Update…Request PUT /core/voucher/{id}/{apiType}; DeleteVoucherRequest DELETE /core/voucher/{id}. Creates never retried (ApiRun.run). VoucherRepository(list, byId, create, update, delete). voucherDetailProvider(id) AsyncNotifier (seed then refetch, wrong type → not found, business switch → leave) mirroring shared/application/purchase_detail.dart; RecordIssue mapping.",
+      "implements": "dataContract in canvas-vouchers.json / canvas-voucher-form.json; Purchase model as the voucher template.",
+      "usedBy": "Lists, details, form prefill, export."
+    },
+    {
+      "name": "financeChanged signal",
+      "path": "lib/core/signals/data_changed.dart (promoted, preferred) or lib/core/finance/finance_changed.dart",
+      "api": "enum FinanceTopic { paymentsMade, paymentsReceived, moneyTransfers, accounts }; financeChangedProvider(topic) counter; `ref.financeChanged({topics})` on Ref and WidgetRef. Writers: voucher create/update/delete (its kind; also accounts? no — balances are only shown in pickers, which reload per opening), account add/edit/delete (accounts) — including the quick-add from voucher pickers and the purchase form. Lists ref.listen their topic; voucherDetailProvider watches its kind.",
+      "implements": "M4 inventoryChanged pattern (critic 57: no feature imports another's providers).",
+      "usedBy": "Voucher lists/details, Accounts list, purchase form quick add."
+    },
+    {
+      "name": "FinanceHubScreen",
+      "path": "lib/features/finance/hub/finance_hub_screen.dart (replaces the PlaceholderTabRoot in the Finance branch)",
+      "api": "FinanceHubScreen() : ConsumerStatefulWidget → TabRootScaffold(title: l10n.tabFinance, children: [QuickActionsRow(actions: [Payment made (call_made) → push voucherNew(made), Payment received (call_received) → push voucherNew(received), Money transfer (sync_alt) → push voucherNew(transfer), New account (account_balance) → go/push Routes.accountsNew — each `adds: true`, shown only with allowsCreateProvider(FinanceGates.new…) == true]), SizedBox(32), HubList(items: [Payments made, Payments received, Money transfers, Financial accounts] — each only with menuCanReadProvider(alias) == true)]). Rows open with the _open(gate, location) wait-for-scopes logic of InventoryHubScreen; 'No finance access' StateCard when nothing is readable. No fetch, no figures.",
+      "implements": "Main.dc.html + Live finance/Main + decisions 'Later on 29/11' (ONE flat list in the portal menu's order, + badges, navigation only).",
+      "usedBy": "Finance tab root."
+    },
+    {
+      "name": "VoucherListScreen + voucherListProvider",
+      "path": "lib/features/finance/vouchers/presentation/voucher_list_screen.dart, vouchers/application/voucher_lists.dart, voucher_filters.dart",
+      "api": "voucherListProvider = NotifierProvider.autoDispose.family<VoucherListController, PagedState<Voucher, VoucherQuery>, VoucherKind> (gate kind.gates.read; watchQuery period from screenPeriodProvider(FinancePeriods.of(kind)); isReady period != null; blockedBy T error; listens financeChanged(kind)). VoucherQuery(period, search, filters: VoucherFilters(ledger: String?, account: String?)) → ListParams(filters: {'ledger': name, 'account': name}). Screen: PushedScaffold.slivers(title: kind.listTitle, backLabel 'Back to Finance', actions: [UmoCircleButton.compact(add, 'New …') when allowsCreate], header: period row (PeriodButton leading + export icon at the end when EXPORT and rows), UmoSearchField + FilterButton, AppliedFilterChips; body: ListSkeleton | ErrorStateView | StateCard first use ('No payments made yet', needs one size=1 count without params) | 'Nothing in this period' with 'Show all' | no results with 'Clear search and filters' | PagedCardSliver<Voucher> of VoucherRow + count line '{n} payments'). Pull to refresh.",
+      "implements": "ListMade / Vouchers (kind received) / ListTransfers + ListEmpty, ListNoResults, ListLoading, ListPeriod.",
+      "usedBy": "Hub rows; back from details/forms."
+    },
+    {
+      "name": "VoucherRow",
+      "path": "lib/features/finance/vouchers/presentation/voucher_rows.dart",
+      "api": "VoucherRow({voucher, kind, today, onTap}) → RecordRow(title: voucher.title(kind), amount: formatMoney(amount), meta: '{no} · {Today|Yesterday|Fri 27/11} · {account}' (transfer: '{no} · {date}'), chip: StatusChip('Credit sale payment', neutral) when isCreditSalePayment, detail: made → particulars names joined ', ' ; others → narration, semanticLabel per board aria). Wrapped in LeavingRow after a delete.",
+      "implements": "Vouchers.dc.html .orow rows (per kind).",
+      "usedBy": "VoucherListScreen."
+    },
+    {
+      "name": "Voucher filter sheet (+ ledger hand-off)",
+      "path": "lib/features/finance/vouchers/presentation/voucher_filter_sheet.dart",
+      "api": "showVoucherFilterSheet(context, ref, kind, applied, appliedCount) → VoucherFilters? via runSheetFlow: showFilterSheet(title 'Filter', sections: made/received → OptionChipGroup 'PAYMENT MODE' (ledgerAccountsProvider names) + OptionChipSection('PAYMENT FOR'|'PAYMENT FROM', FilterPickerRow → handOff); transfer → OptionChipGroup 'FROM ACCOUNT' + 'TO ACCOUNT' (accounts), count = CountRequest(kind path, params with draft + period + search), 'Show N payments' / 'No payments match') → hand-off step opens showLedgerPicker(selected) and reopens with the draft.",
+      "implements": "ListFilter, ListFilterLedger.",
+      "usedBy": "VoucherListScreen."
+    },
+    {
+      "name": "VoucherDetailScreen + actions + slip",
+      "path": "lib/features/finance/vouchers/presentation/voucher_detail_screen.dart, voucher_actions.dart",
+      "api": "VoucherDetailScreen({kind, id, seed}) — seed then GET /core/voucher/{id} (voucherDetailProvider), skeleton without seed, inline notice on refresh failure, 404 gone card, 403/switch leaves. PushedScaffold(title: voucher.no, subtitle: '{date} · {who}', actions: [⋯ when activity||delete], bottomBar: Row(Slip secondary 'description' | Edit primary 'edit' when UPDATE), children: [Amount card (UmoCard: 'Amount' 15/20, MoneyHero, transfer '{from} → {to}' line, credit-sale chip), DetailSection('Details', KeyValueRows: Date, the two accounts with kind labels (Payment for/Payment mode, Payment from/Payment mode, From account/To account), Party name (receipts only when ≠ ledger), Description or 'None'), made → DetailSection('Particulars · N', LineItemRow(name, hint: description, amount) + SummaryLine('Total')), DetailSection('Attachments', AttachmentList(onView: openAttachment, emptyText 'No attachments.'))]). runVoucherActions (copy of runPurchaseActions): grey sheet titled the number, Activity row, UmoDestructiveLink 'Delete payment|transfer' → showPasscodeSheet('Delete {no}?', consequence line per kind/credit sale) + verifyPasscodeThen → DELETE → pop details, LeavingRow on the list, toast, financeChanged(kind). Slip: showPdfPreviewSheet(title kind.slipTitle, url preview, fileTitle '{Kind}-{no}', placeholder per contract).",
+      "implements": "DetMade, DetReceived, DetTransfer, DetActions, DetSlip, DetDelete.",
+      "usedBy": "List rows (push with extra row), activity route."
+    },
+    {
+      "name": "VoucherFormScreen + controller",
+      "path": "lib/features/finance/voucher_form/presentation/voucher_form_screen.dart, voucher_form/application/voucher_form_controller.dart, voucher_form/data/voucher_form_requests.dart",
+      "api": "VoucherFormScreen({kind, voucherId, seed}) → FullScreenFormScaffold(title kind.newTitle/editTitle, backLabel from the opener, spacing 20, dirty, saving, bottomBar UmoButton(cta), children: [received/transfer: MoneyHeroField('Amount') + InlineError; pick A (BalancePickerField or PickerField for ledgers) + error; transfer: FlowDot between A and B (hidden while A has an error); pick B (BalancePickerField) + error ('From and To must be different accounts.' / shortfall 'Insufficient balance for {name} account. Available: …, Requested: ….'); Voucher date PickerField (showVoucherDateSheet, no future days); made: ParticularsSection; UmoTextArea('Narration · optional'); AttachmentsField(no hint)]). Controller (AsyncNotifier family by (kind, voucherId)): loads ledgerAccountsProvider (+ ledgerListProvider for made/received) and, on edit, the voucher (prefill by NAME via sameName: VoucherResponse carries no ledger/account ids); keeps `savedAmount` and the saved account names so 'after' = balance + dir × (amount − saved) only for the account the voucher already used (edit moves only the difference; a newly picked account gets the full amount). Validation after the first Save (required pickers, amount > 0 or each particular name + amount > 0, From ≠ To, shortfall on money leaving an account). Save: uploadAttachments → POST/PUT (never retried) → financeChanged(kind) → pop + toast 'Payment added · RWF 180,000 from Mobile Money'. Server 400 'insufficient balance' → message under the paying picker (as PurchaseFormController.accountRefusal); offline / unknown outcome as M4.",
+      "implements": "NewMade, VoucherForm (received), NewTransfer, Edit*, FormErrors, MadeErrors, TransferShort, TransferSame, FormDate; Specs form rules.",
+      "usedBy": "Hub quick actions, Home Payment made, list +, details Edit."
+    },
+    {
+      "name": "MoneyHeroField (amount hero)",
+      "path": "lib/core/widgets/fields/money_hero_field.dart",
+      "api": "MoneyHeroField({label = 'Amount', controller, focusNode, currency, hasError, enabled, maxDigits = 9, onChanged(int?), textInputAction}) — .hfld: radius 20, padding 14 16 12 16, solid ring (2 pt blue focused, 2 pt red + red label on error), label 15/20 600 #52525B, row baseline gap 8: currency 22/28 600 #52525B + input 36/48 700 −0.02 em tabular, placeholder '0' #A1A1AA; grouped digits as typed (DigitsGroupingFormatter); semantics 'Amount in RWF'; at large text the figure scales down instead of wrapping (FittedBox like MoneyHero). Number pad with the scaffold's Done bar.",
+      "implements": "VoucherForm .hfld (received, transfer).",
+      "usedBy": "VoucherFormScreen; later canvases may reuse."
+    },
+    {
+      "name": "BalancePickerField (before → after) + picker detail extension",
+      "path": "lib/core/widgets/fields/picker_field.dart (extend) or lib/core/widgets/fields/balance_picker_field.dart",
+      "api": "Extend PickerField with `balance: PickerBalance?` where `typedef PickerBalance = ({num before, num? after, String currency})`: without after (or amount 0 / no change) the line reads 'Balance RWF 420,000'; with after it reads 'RWF 420,000 → RWF 300,000' (arrow_forward 14 pt #52525B, after 600 #B91C1C when < 0), 13/18 tabular, wraps at large text; semantics '{label}, {value}, balance {before}[, after this {after}]' with negatives spoken as words. The voucher form computes after = before + dir × (amount − movedAlready).",
+      "implements": "VoucherForm pickA/pickB .pb (hasBal/hasAfter/afterCls), TransferShort.",
+      "usedBy": "Voucher form money pickers (Payment mode, From account, To account)."
+    },
+    {
+      "name": "FlowDot",
+      "path": "lib/features/finance/voucher_form/presentation/flow_dot.dart (or core/widgets/fields if reused)",
+      "api": "FlowDot() — 32 pt white circle, arrow_downward 18 #52525B, ring #E4E4E7 + soft shadow, centred, overlapping the two pickers by 14 pt (negative margin: Stack/Transform), excluded from semantics.",
+      "implements": "VoucherForm .flowdot (transfer only, hidden while From shows an error).",
+      "usedBy": "Transfer form."
+    },
+    {
+      "name": "ParticularsSection + ParticularCard",
+      "path": "lib/features/finance/voucher_form/presentation/particulars_section.dart",
+      "api": "ParticularsSection({items, onAdd, onRemove(index), onChanged(index, …), errors, enabled}) → FormSectionHeader('Particulars'), LineList<Particular>(gap 10) of ParticularCard (UmoCard padding 12 12 14 16, gap 10: row [labelled InlineTextField 'Name' (placeholder 'e.g. Ice', autofocus when just added) + RemoveButton (delete) when more than one]; 'Name is required.'; labelled InlinePriceField(width: null, textAlign start) 'Amount'; 'Amount is required.' / 'Enter an amount above 0.'; labelled InlineTextArea 'Description · optional' ('Add details')), the blue text button '+ Add particular' (.tlink), then the 'Total amount' card (17/22 600 label, 20/25 600 tabular amount). Each field's semantics 'Particular 2 amount in RWF'.",
+      "implements": "NewMade/EditMade particulars, MadeErrors.",
+      "usedBy": "Payment made form."
+    },
+    {
+      "name": "InlineTextArea (filled .tarea) + InlinePriceField.textAlign",
+      "path": "lib/core/widgets/fields/inline_fields.dart",
+      "api": "InlineTextArea({controller, placeholder, semanticLabel, focusNode, enabled, minLines 2, maxLength 255, onChanged}) — #F4F4F5, radius 12, padding 10 12, 17/24, focus white + 2 pt blue ring; InlinePriceField gains `TextAlign textAlign = TextAlign.end`.",
+      "implements": "Particular card Description and Amount.",
+      "usedBy": "ParticularsSection."
+    },
+    {
+      "name": "Grouped ledger/account pickers",
+      "path": "lib/features/finance/shared/presentation/ledger_pickers.dart (+ showPickerSheet grouping in core)",
+      "api": "showMoneyAccountPicker(context, {title, selected, canCreate}) → LedgerAccount? — loadAll ledgerAccountsProvider, groupOf: groupName, rows name over 'Balance RWF …' (red when negative), search 'Search accounts', footer 'New account' → showNewAccountSheet(scope: LedgerGroupScope.account). showLedgerPicker(context, {title, selected, canCreate, order}) → Ledger? — loadAll ledgerListProvider, groupOf ledger group name in the kind's order, rows name over 'Code 019', search 'Search ledgers', footer 'New account' → showNewAccountSheet(scope: LedgerGroupScope.nonAccount, groups filtered as the board: no Sundry*/Sales for made). Filter's ledger pick reuses showLedgerPicker without the footer.",
+      "implements": "FormAccountPicker, FormLedgerPicker, ListFilterLedger.",
+      "usedBy": "Voucher form, voucher filter sheet."
+    },
+    {
+      "name": "NewAccountSheet (quick add, shared with the purchase form)",
+      "path": "lib/core/ledger/new_account_sheet.dart (core so inventory and finance both call it) + lib/core/ledger/ledger_writes.dart",
+      "api": "Future<LedgerAccount?> showNewAccountSheet(BuildContext context, {required LedgerGroupScope scope, String? initialName}) — showWhileSameBusiness + showUmoSheet(title 'New account', footer UmoButton 'Add account'): BigInputField.solid 'Name' ('Enter account name', words caps, done) + 'Name is required.'; UmoSectionHeader('Group', caps, trailing tlink 'Ledger groups' (info) → guide PDF) + ChipScroller<String>(value: null until picked) of the scope's groups (GET /core/ledger-group/account → Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset)) + 'Group is required.'; Save → CreateLedgerRequest(POST /core/ledger {ledgerName (trimmed), ledgerGroupId}) never retried; 409 → '{name} already exists. Use another name.' under Name; success → toast 'Financial account created successfully.', ref.invalidate(ledgerAccountsProvider / ledgerListProvider), financeChanged({accounts}), returns the new account (balance 0) for the caller to select. Discard prompt when typed. ledger_writes.dart: CreateLedgerRequest, UpdateLedgerRequest, DeleteLedgerRequest, ledgerConflictMessage(error, name) — reused by the Accounts form sheet.",
+      "implements": "FormNewAccount (VoucherForm openSheet newAccount); portal AddLedgerForm with ledgerGroupUrl; purchase form's hidden footer.",
+      "usedBy": "Voucher pickers' footers, purchase form Paid from footer."
+    },
+    {
+      "name": "AccountsScreen + accountsListProvider",
+      "path": "lib/features/finance/accounts/presentation/accounts_screen.dart, accounts/application/accounts_list.dart, accounts/data/ledger_models.dart, ledger_requests.dart",
+      "api": "accountsListProvider (PagedController<Ledger, AccountsQuery(search, group)>, gate FinanceGates.accounts, GET /core/ledger?search&ledgerGroupName&page&size, listens financeChanged(accounts)). Screen: PushedScaffold.slivers(title 'Financial accounts', backLabel 'Back to Finance', actions: [UmoCircleButton.compact(ios_share, 'Export financial accounts') when EXPORT and rows, UmoCircleButton.compact(add, 'New account') when CREATE], header: UmoSearchField('Search name or code') + FilterButton, AppliedFilterChips(group); body: PagedCardSliver of RecordRow(title name, meta '{group} · Code {code}', onTap → account sheet) + count line '{n} accounts'; states as lists). openNew: opens the add sheet after the first frame (hub quick action). Ledger model: id, ledgerName, ledgerCode, ledgerGroup {id, name, type, isInventoryGroup}. NO Balances tab.",
+      "implements": "Accounts.dc.html (live, filtered), AccExport, AccFilter; decisions (no Balances tab).",
+      "usedBy": "Hub row + quick action."
+    },
+    {
+      "name": "Account form sheet + group picker + filter by group",
+      "path": "lib/features/finance/accounts/presentation/account_sheet.dart, group_sheet.dart",
+      "api": "runAccountFlow(context, ref, {Ledger? editing}) via runSheetFlow: form sheet ('New account' / 'Edit account', header Activity icon action in edit with VIEW_ACTIVITY_LOGS; Name BigInputField.solid; Group PickerField(account_tree, 'Group', 'Select account group') → group step; tlink 'Accounting ledger groups' → guide PDF; footer 'Add account' / 'Update account' + UmoDestructiveLink 'Delete account' (DELETE)) → group picker step (GroupedRadioSheet: back header 'Back to the account form', 'Search groups', type sections, check on current) → back to the form with the draft → passcode step ('Delete {name}?', 'Enter your 4-digit passcode to confirm.'; Cancel back to the form with the draft) . 409 → duplicate message under Name. Toasts 'Financial account created/updated/deleted successfully.'. showGroupFilterSheet(context, applied, count) → GroupedRadioSheet with 'Any group' row, Close header, count footer 'Show N accounts' / 'No accounts in this group'.",
+      "implements": "AccNew, AccEdit, AccGroups, AccDelete, AccDuplicate, AccFilter.",
+      "usedBy": "AccountsScreen."
+    },
+    {
+      "name": "GroupedRadioSheet",
+      "path": "lib/core/widgets/grouped_radio_sheet.dart",
+      "api": "showGroupedRadioSheet<T>(context, {title, searchPlaceholder, sections: List<({String header, List<T> rows})> | loadAll + groupOf, titleOf, isSelected, leadingRow (e.g. 'Any group'), onBack (leading back header, no Close), footer (count button) }) — searchable radio list with caps type headers (EXPENSES, INCOME, EQUITY, LIABILITIES, ASSETS), rows min 52, hairlines, check 22 blue; sections hide when the search empties them; 'No groups match “…”'. Can be the grouped mode of showPickerSheet instead if that is extended (one implementation, two entry points).",
+      "implements": "AccGroups, AccFilter (and the grouped voucher pickers if built on it).",
+      "usedBy": "Account sheet, Accounts filter."
+    },
+    {
+      "name": "Finance exports",
+      "path": "lib/features/finance/vouchers/application/vouchers_export.dart, accounts/application/accounts_export.dart",
+      "api": "exportVouchers(context, ref, kind) — showExportSheet('Export payments made' …, subtitle '{n} payments · {period}[ · filtered]', fetchAllPages(repo.list(kind, query.params(page, size))), ExportTable(file kind.exportFile, headers No, Date, Payment for|Payment from|From account, Payment mode|To account, Amount; moneyColumns {4})). exportAccounts(context, ref) — 'Export financial accounts', subtitle '{n} accounts[ · {group}][ · “{search}”]', columns Code, Name, Group.",
+      "implements": "ListExport, AccExport; portal table columns.",
+      "usedBy": "Voucher lists' export button, Accounts push-bar export."
+    },
+    {
+      "name": "Ledger lookups (core)",
+      "path": "lib/core/lookups/lookup_requests.dart, lookups.dart",
+      "api": "LedgerAccount + groupId, groupType; `class Ledger` (or LedgerOption: id, name, code, groupId, groupName, groupType) + LedgerListRequest (GET /core/ledger/list); `class LedgerGroup(id, name, type, isInventoryGroup)` + LedgerGroupsRequest(scope: all → /core/ledger-group, account → /account, nonAccount → /non-account); ledgerListProvider, ledgerGroupsProvider(LedgerGroupScope) via _lookup (autoDispose, per business).",
+      "implements": "Voucher pickers and filters, quick add, Accounts group picker/filter.",
+      "usedBy": "Finance features + purchase form quick add."
+    },
+    {
+      "name": "Ledger groups guide PDF",
+      "path": "assets/docs/ledger-groups.pdf (copied from portal public/files/ledger-groups.pdf, 95,848 bytes) + pubspec assets entry + showPdfPreviewSheet bytes/asset source",
+      "api": "showLedgerGroupsGuide(context) → showPdfPreviewSheet(title 'Accounting ledger groups', asset: 'assets/docs/ledger-groups.pdf', fileTitle 'Ledger-groups', Share + Print).",
+      "implements": "AddLedgerForm's guide link; 'Ledger groups' (quick add) and 'Accounting ledger groups' (account form) links.",
+      "usedBy": "NewAccountSheet, account form sheet."
+    },
+    {
+      "name": "ARB keys",
+      "path": "lib/core/l10n/arb/app_{en,fr,rw}.arb (core-plumbing adds them up front, as M4)",
+      "api": "Hub (finPaymentMadeFirst/Second/A11y …, row titles Payments made, Payments received, Money transfers, Financial accounts), per-kind list/form/details copy, filter/period/export copy, form errors (Payment for/from/mode is required, From account/To account is required, From and To must be different accounts., Insufficient balance for {name} account. Available: {a}, Requested: {b}., Name is required., Amount is required., Enter an amount above 0., Group is required.), toasts, delete titles/consequence lines, account sheet copy, guide titles, export column headers. Reuse existing: titlePaymentMade, newAccount, selectAccount, searchAccounts, voucherDate, narration*, deleting, deleteNameTitle, activityTitle, exportColNo/Date/PaymentMode/TotalAmount, purchaseAttachments, attachment keys.",
+      "implements": "Canvas 5 copy (en verbatim), fr/rw drafts.",
+      "usedBy": "All finance units."
+    }
+  ],
+  "promote": [
+    {
+      "from": "lib/features/inventory/purchase_form/presentation/purchase_pickers.dart showVoucherDateSheet, voucherPeriodOf, voucherDateText, voucherDateName",
+      "to": "lib/core/widgets/date_picker/voucher_date.dart",
+      "why": "The voucher form's Voucher date field is the same one-date picker with the same wording ('Today · Sun 29/11', Today/Yesterday/weekday tiles, no future days). Inventory keeps re-exporting or imports the new path (inventory unit edits its own file)."
+    },
+    {
+      "from": "lib/features/inventory/purchase_form/presentation/purchase_form_screen.dart _openerLocation / _leafLocation",
+      "to": "lib/core/router/opener.dart `String? openerLocation(BuildContext context)`",
+      "why": "Voucher forms open from the hub, a list, details and Home and must say 'Back to Payments made' / 'Back to Finance' / 'Back to Home' like the purchase form."
+    },
+    {
+      "from": "lib/features/inventory/purchases/presentation/purchase_rows.dart LeavingRow",
+      "to": "lib/core/widgets/leaving_row.dart",
+      "why": "Deleted vouchers (and accounts) fade and close out of their list the same way (Canvas 9 list remove)."
+    },
+    {
+      "from": "private _ExportButton in lib/features/orders/presentation/widgets/orders_header.dart and lib/features/inventory/purchases/presentation/purchases_screen.dart",
+      "to": "lib/core/export/export_button.dart `ExportIconButton(label, onTap(BuildContext))`",
+      "why": "Third copy needed on the voucher lists' period row (.ibtn ios_share at the end); the iPad share popover needs the button's context."
+    },
+    {
+      "from": "lib/features/inventory/shared/application/inventory_changed.dart (pattern)",
+      "to": "lib/core/signals/data_changed.dart (generic topic counter) or a sibling lib/core/finance/finance_changed.dart",
+      "why": "The purchase form (inventory) must tell Financial accounts (finance) that an account was added without either feature importing the other's providers."
+    },
+    {
+      "from": "lib/features/inventory/hub/inventory_hub_screen.dart _open / _granted / _retryFailedScopes",
+      "to": "lib/core/widgets/hub_opener.dart (mixin on ConsumerState: `openWhenGranted(gate, location, {push})`, `retryFailedScopes(aliases)`) — optional",
+      "why": "FinanceHubScreen needs the identical wait-for-scopes tap logic; copying it is acceptable if the unit prefers not to touch inventory."
+    },
+    {
+      "from": "lib/core/widgets/filter_sheet.dart _FilterSheet count/debounce/label logic",
+      "to": "a reusable `FilterCountButton` (or a `showClearAll` + custom body option on showFilterSheet)",
+      "why": "Filter by group (AccFilter) needs the live 'Show N accounts' button over a searchable radio list without Clear all."
+    },
+    {
+      "from": "lib/features/inventory/shared/application/product_detail.dart enum RecordIssue",
+      "to": "lib/core/widgets/state_views.dart (or lib/core/api/record_issue.dart)",
+      "why": "Voucher details reuse the same notFound / leave / offline / failed mapping; finance importing inventory/shared for an enum crosses features."
+    }
+  ],
+  "purchaseFormNewAccount": {
+    "today": "showAccountPicker (lib/features/inventory/purchase_form/presentation/purchase_pickers.dart:113-146) passes no footerAction; its doc says '\"New account\" stays hidden until Finance (M5)'. purchase_form_screen.dart:211-214 `_pickAccount` calls `showAccountPicker(context, selected: s.account)` then `_form.setAccount(picked)`. The ARB key `newAccount` ('New account') already exists.",
+    "portal": "AddPurchaseVoucherForm's account select has showAddButton → AddLedgerForm(ledgerGroupUrl '/core/ledger-group/account', onSuccess: setValue('accountId', newId)) with NO permissionRoute (always shown); the finance voucher forms gate the same button with permissionRoute '/finance/financial-accounts' + CREATE.",
+    "needs": [
+      "1. Core (finance/core-plumbing unit): showNewAccountSheet(context, scope: LedgerGroupScope.account) in lib/core/ledger/new_account_sheet.dart returning the created LedgerAccount (balance 0, group from the picked chip), with CreateLedgerRequest, the ledgerGroupsProvider(account) lookup, the 409 copy, the toast 'Financial account created successfully.', invalidation of ledgerAccountsProvider and the financeChanged({accounts}) bump. It must not import lib/features/finance.",
+      "2. Core: FinanceGates.newAccount = (read: (route '/finance/financial-accounts', READ), create: (…, CREATE)) in gates.dart.",
+      "3. Inventory unit edits purchase_pickers.dart: `Future<LedgerAccount?> showAccountPicker(BuildContext context, {LedgerAccount? selected, bool canCreate = false})` adds `footerAction: canCreate ? (label: l10n.newAccount, icon: Symbols.add_rounded, onTap: () => showWhileSameBusiness(context, () => showNewAccountSheet(context, scope: LedgerGroupScope.account))) : null` (same shape as showSupplierPicker's New supplier) and drops the 'stays hidden' sentence.",
+      "4. Inventory unit edits purchase_form_screen.dart `_pickAccount`: `showAccountPicker(context, selected: s.account, canCreate: ref.read(allowsCreateProvider(FinanceGates.newAccount)) == true)`; the returned account goes through the existing `_form.setAccount(picked)`. Nothing else changes: the field shows 'Current balance RWF 0', validation and Save are untouched; ledgerAccountsProvider is kept alive by the controller's listen, so the invalidation refetches balances for the next opening.",
+      "5. Gate choice: recommended CREATE on /finance/financial-accounts (fail closed, matches the voucher forms and the canvas rule that actions without their scope are hidden). Portal parity would show it always: owner call (openQuestions)."
+    ],
+    "lookStays": "The purchase picker keeps its Canvas 4 rows ('001 - Cash' over '{group} · balance RWF …', tall, ungrouped); the quick-add sheet is Canvas 5's FormNewAccount (Name + group chips + 'Ledger groups' link + 'Add account')."
+  },
+  "dependencies": [
+    "No new package. image_picker, file_picker, printing, share_plus, url_launcher and the pdf preview stack are already direct dependencies (pubspec.yaml).",
+    "Asset: assets/docs/ledger-groups.pdf (95,848 bytes, from portal origin/main public/files/ledger-groups.pdf) + `- assets/docs/` under flutter.assets in pubspec.yaml, if the guide is bundled (recommended).",
+    "Codegen: only the router (app_router.g.dart) if providers there change; finance units write providers by hand as in M4."
+  ],
+  "rules": [
+    "Latest decision wins: the Finance hub is navigation only — ONE flat card in the portal menu's order (Payments made, Payments received, Money transfers, Financial accounts) and four quick actions with the + badge (Payment made, Payment received, Money transfer, New account). No group titles, no figures.",
+    "Journal vouchers are out: no kind, row, route or lookup.",
+    "One list, one details screen and one form for payment, receipt and contra (`/core/voucher/{type}`), parameterised by VoucherKind.",
+    "Money pickers read balances from /core/ledger/accounts and show 'before → after' only once an amount is typed; on edit only the difference moves (the account the voucher already used moves by amount − saved amount).",
+    "Financial accounts: list, search, group filter, export, add/edit/delete sheet (/core/ledger). NO Balances tab.",
+    "Show only what the portal shows: no creator/created-on rows, no extra totals; counts only from size=1 + totalElements.",
+    "Money in full ('RWF 1,284,500', '−RWF 96,000'); names wrap, never truncated (the boards' ellipses are overridden).",
+    "Drill-downs keep the tab bar with Finance selected; voucher forms are full screen (slide up over the tab bar, chevron = Cancel with the discard prompt) and close back to their opener.",
+    "Slips are the server's PDF (`preview`), English, never redrawn.",
+    "Creates (vouchers, ledgers, uploads) are never retried automatically.",
+    "Attachments go through POST /storage/upload with M4's kit (2 MB each, Camera / Photos / Files).",
+    "Feature units never import each other's providers: shared finance pieces used by inventory live in lib/core (lookups, quick-add sheet, gates, signal)."
+  ],
+  "openQuestions": [
+    "Purchase form 'New account' gate: CREATE on /finance/financial-accounts (recommended, like the voucher forms) or always shown as on the portal's purchase form?",
+    "Promote showPickerSheet grouping into core (one picker for Canvas 4 and 5) or keep a finance-only grouped picker? Recommended: extend showPickerSheet (groupOf/groupOrder/subtitleColorOf), so the purchase form could adopt it later without a second widget.",
+    "Ledger groups guide: bundle the portal's PDF as an asset (recommended; needs an asset source on the PDF sheet) or open the portal's absolute URL?",
+    "Promote the generic change signal (lib/core/signals) now, migrating inventoryChanged later, or add only a finance signal in core for M5?",
+    "Home's Payment made shortcut: switch HomeGates.paymentMade to READ+CREATE (needed once financeRedirect exists) — confirm the home feature may be touched in M5.",
+    "Accounts route path: '/finance/financial-accounts' (portal alias, like Inventory's routes; recommended) vs '/finance/accounts' (canvas-accounts.json draft)."
+  ]
+}

@@ -218,7 +218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           semanticLabel: l10n.homeQuickNewPurchaseA11y,
           onTap: () => context.push(Routes.purchaseNew),
         ),
-      if (allows(HomeGates.paymentMade))
+      if (ref.watch(allowsCreateProvider(HomeGates.paymentMade)) == true)
         QuickAction(
           icon: Symbols.call_made_rounded,
           first: l10n.homeQuickPaymentMadeFirst,

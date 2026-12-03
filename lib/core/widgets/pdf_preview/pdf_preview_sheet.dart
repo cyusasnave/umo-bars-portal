@@ -47,7 +47,9 @@ enum PdfPlaceholder {
 /// [documentLabel] names the document for screen readers ("Purchase PUV-43
 /// from Bralirwa, RWF 79,200"); a document of several pages reads each page
 /// as "Page 1 of 3". Pass [pageWidthMm] when the paper width is known (a
-/// 90 mm receipt roll); otherwise the first page is measured.
+/// 90 mm receipt roll); otherwise the first page is measured. Pass [asset]
+/// (a bundled PDF's key) instead of [url] for a document shipped with the
+/// app, such as the ledger-groups guide.
 ///
 /// ```dart
 /// showPdfPreviewSheet(
@@ -62,7 +64,8 @@ enum PdfPlaceholder {
 Future<void> showPdfPreviewSheet(
   BuildContext context, {
   required String title,
-  required String? url,
+  String? url,
+  String? asset,
   required String fileTitle,
   required String documentLabel,
   required String emptyTitle,
@@ -72,7 +75,8 @@ Future<void> showPdfPreviewSheet(
   double? pageWidthMm,
   PdfPlaceholder placeholder = PdfPlaceholder.page,
 }) {
-  final link = url?.trim() ?? '';
+  final bundled = asset?.trim() ?? '';
+  final link = bundled.isNotEmpty ? bundled : url?.trim() ?? '';
   if (link.isEmpty) {
     return showUmoSheet<void>(
       context,
@@ -93,6 +97,7 @@ Future<void> showPdfPreviewSheet(
     url: link,
     pixelWidth: _pixelWidth(context),
     pageWidthMm: pageWidthMm,
+    asset: bundled.isNotEmpty,
   );
   return showUmoSheet<void>(
     context,

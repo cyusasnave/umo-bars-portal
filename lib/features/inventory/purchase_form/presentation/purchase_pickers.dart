@@ -2,69 +2,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
+import 'package:umo_bars_portal/core/ledger/new_account_sheet.dart';
 import 'package:umo_bars_portal/core/lookups/lookups.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
-import 'package:umo_bars_portal/core/utils/dates.dart';
 import 'package:umo_bars_portal/core/utils/money.dart';
 import 'package:umo_bars_portal/core/utils/phone.dart';
 import 'package:umo_bars_portal/core/utils/text.dart';
-import 'package:umo_bars_portal/core/widgets/date_picker/date_picker_sheet.dart';
 import 'package:umo_bars_portal/core/widgets/picker_sheet.dart';
 import 'package:umo_bars_portal/core/widgets/sheet_guards.dart';
 import 'package:umo_bars_portal/features/inventory/suppliers/presentation/supplier_form_sheet.dart';
 
-/// The one-date picker titled "Voucher date": Today, Yesterday and the day
-/// before as tiles, then the wheel up to T (no future days). Returns the
-/// day picked, or null when nothing changed.
-Future<DateTime?> showVoucherDateSheet(
-  BuildContext context, {
-  required DateTime date,
-  required DateTime today,
-}) async {
-  final picked = await showDatePickerSheet(
-    context,
-    current: voucherPeriodOf(date, today),
-    today: today,
-    mode: UmoDatePickerMode.single,
-    title: context.l10n.voucherDate,
-  );
-  return picked?.from;
-}
-
-/// [date] as the one-date picker's applied value: its tile for T, T−1 and
-/// T−2, otherwise the picked day.
-Period voucherPeriodOf(DateTime date, DateTime today) {
-  for (final preset in PeriodPreset.oneDate) {
-    final range = preset.rangeFor(today);
-    if (range != null && isSameDay(range.from, date)) {
-      return Period.preset(preset, today);
-    }
-  }
-  return Period.day(date);
-}
-
-/// The field's value: "Today · Sat 28/11", "Yesterday · Fri 27/11", else
-/// "Thu 26/11" (POS wording); [receivedTime] adds " · received 17:40".
-String voucherDateText(
-  UmoDateFormat f,
-  DateTime date,
-  DateTime today, {
-  String? receivedTime,
-}) {
-  final name = voucherDateName(f, date, today);
-  final day = f.day(date);
-  final text = name == null ? day : f.l10n.periodLabel(name, day);
-  return receivedTime == null
-      ? text
-      : f.l10n.periodLabel(text, f.l10n.purchaseReceivedAt(receivedTime));
-}
-
-/// "Today" / "Yesterday", or null for an earlier day.
-String? voucherDateName(UmoDateFormat f, DateTime date, DateTime today) {
-  if (isSameDay(date, today)) return f.l10n.periodToday;
-  if (isSameDay(date, addDays(today, -1))) return f.l10n.periodYesterday;
-  return null;
-}
+export 'package:umo_bars_portal/core/widgets/date_picker/voucher_date.dart';
 
 /// The Supplier picker: every supplier (loaded with the form), searched on
 /// the phone by name, phone and TIN; rows "Bralirwa Ltd" over "0788 300
@@ -112,10 +60,13 @@ Future<Supplier?> showSupplierPicker(
 
 /// The Paid from picker: the accounts with their balance now, loaded with
 /// the form; rows "1001 - Cash" over "Cash and bank · balance RWF 420,000".
-/// "New account" stays hidden until Finance (M5).
+/// With [canCreate] (CREATE on Financial accounts) the pinned "New account"
+/// button closes it and opens the New account sheet with the money groups;
+/// the account created there (balance 0) comes back as the pick.
 Future<LedgerAccount?> showAccountPicker(
   BuildContext context, {
   LedgerAccount? selected,
+  bool canCreate = false,
 }) {
   final l10n = context.l10n;
   final container = ProviderScope.containerOf(context, listen: false);
@@ -142,5 +93,13 @@ Future<LedgerAccount?> showAccountPicker(
     isSelected: (a) => a.id == selected?.id,
     idOf: (a) => a.id,
     rowSize: PickerRowSize.tall,
+    footerAction: canCreate
+        ? (
+            label: l10n.newAccount,
+            icon: Symbols.add_rounded,
+            onTap: () =>
+                showNewAccountSheet(context, scope: LedgerGroupScope.account),
+          )
+        : null,
   );
 }

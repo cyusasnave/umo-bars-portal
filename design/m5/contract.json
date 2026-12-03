@@ -1,0 +1,1029 @@
+{
+ "meta": {
+  "milestone": "M5 Finance (Canvas 5): Payments made, Payments received, Money transfers (payment / receipt / contra vouchers through one list, one details screen, one form) and Financial accounts (ledgers).",
+  "written": "2026-12-02",
+  "sources": [
+   "portal = umo-pos-bars-portal at origin/main e6a6044 (the local checkout is behind; read with git show). Every 'portal:' file:line is relative to its root.",
+   "core = umo-pos-service origin/main a31d158 (read with git show). 'core:' paths are relative to src/main/java/com/umopos/ unless they start with src/.",
+   "app = umo-bars-portal on feature/finance (M0-M4 merged, d629f22). 'app:' paths are relative to lib/.",
+   "Canvas 5 = design/umo-canvas5/project (Main, Vouchers, VoucherForm, Accounts, Specs and their dc-import state boards). Decisions = design/memory/umo-bars-portal-decisions.md (latest statement wins: the Finance hub is ONE flat list in the portal menu order Payments made, Payments received, Money transfers, Financial accounts, plus quick actions Payment made, Payment received, Money transfer, New account with + badges; journal vouchers left out; Financial accounts has NO Balances tab).",
+   "Shared calls already documented are referenced, not repeated: design/m2/contract.json (routeScopes, verifyPasscode, business-day, pagination, error body, MENU tree), design/m3/contract.json (export kit, ApiException mapping, search encoding), design/m4/contract-purchases.json (fileUpload, paymentAccounts, activityLog, newAccountInline)."
+  ],
+  "scope": "Every call the Finance tab makes as the portal makes them on e6a6044: the three voucher lists (/finance/payments-made, /finance/payments-received, /finance/money-transfers) with search, period, filters, export and the slip preview; voucher details; the payment / receipt / contra create and edit forms (pickers with balances, New account inline, attachments); voucher delete; the Financial accounts list (/finance/financial-accounts) with search, group filter, export, add / edit / delete. With the server's real rules, exact messages and quirks. Journal vouchers (/core/voucher/journal, /transaction/journal) are out of scope (not in the portal menu)."
+ },
+ "conventions": [
+  "Gateway, headers (Authorization, Accept-Language), success envelope {message, data, count?, pagination?, metadata?}, error body {status, error, message} and the pagination object are as in design/m2/contract.json conventions. NONE of the Finance lists sends metadata: no list totals anywhere (api-only rule; Canvas 5 Specs 'none of these lists returns totals').",
+  "core serialises with default-property-inclusion NON_NULL (core: src/main/resources/application.yml:34-35): a null field is OMITTED. VoucherResponse.attachments is always present on list rows and details for these types (possibly []); particulars only on PAYMENT (always present there, possibly [] in theory).",
+  "Errors: ApiException keeps its status and message; a @Valid failure is 400 with ONLY the FIRST field error's message (getAllErrors().getFirst(), order not guaranteed between fields) (core: common/exception/GlobalExceptionHandler.java:41-44); an unreadable body (bad date string, bad UUID) is 400 with Jackson's raw message (46-48, 58-60); any other exception is 500 with the raw Java message. The app shows server messages as-is (they are English; Accept-Language is ignored by core).",
+  "NO server-side permission checks in core (no @PreAuthorize anywhere, as M3/M4 found). READ / CREATE / UPDATE / DELETE / EXPORT / VIEW_ACTIVITY_LOGS on the four /finance/* aliases are enforced only by the client (portal: Authorizer / Button permission on the translated route; lib/permissions/path-translations.ts:19-40 map /finance/{payments-made,payments-received,money-transfers}/{new,edit/:id} to their list alias). Hiding the action and guarding the route are the only protection.",
+  "Business scope: core resolves the active business from the user's assignment (no X-Business-Id; never send it). Every list returns an empty page when there is no active business.",
+  "Dates: VoucherResponse.date is the voucher (business) date 'yyyy-MM-dd' (@JsonFormat, core: voucher/dto/VoucherResponse.java:34-35). VoucherResponse.createdOn and Ledger.createdOn / lastUpdatedOn are 'yyyy-MM-dd HH:mm:ss' wall-clock in the caller's JWT timezone (TimezoneUtils.DateTimeSerializer: VoucherResponse.java:49-50; common/entity/BaseEntity.java createdOn / lastUpdatedOn / lastDeletedOn). Voucher lists filter startDate / endDate ('yyyy-MM-dd', inclusive, @DateTimeFormat ISO.DATE) on voucherDate. The ledger list's startDate / endDate filter on the ledger's createdOn (converted to the caller-timezone day: LedgerController.java:50-51).",
+  "Money is Java BigDecimal written as a JSON number; parse as num. DB precision NUMERIC(18,2) for voucher.total_amount and voucher_payment_particular.amount (core: src/main/resources/db/migration/V1__initial_db_migration.sql:367-411, 457-470): more decimals are rounded on save. Ids are UUID strings.",
+  "Voucher numbers are per-business series with no padding: PAYMENT 'PV-<n>', RECEIPT 'RV-<n>', CONTRA 'CV-<n>' (core: common/service/DocumentType.java:9-17, 25-27). Fixed on save; deleted vouchers keep their number (VoucherRepository.java:26-28). Show the server's no as-is.",
+  "Ledger codes are generated by the DB function generate_unique_ledger_code: LPAD(<non-deleted ledgers of the business> + 1 (+attempts), 3, '0') -> '001', '014', … ; after 1000 collisions a 4-digit epoch fallback (core: src/main/resources/db/migration/V1__initial_db_migration.sql:903-944). Unique per (business_id, ledger_code) (core: ledger/Ledger.java:22). Not editable. Canvas 'code' is this ledgerCode.",
+  "Voucher sides (core: voucher/VoucherService.java:2187-2204 getTransactionType, 1547-1575 createTransaction): PAYMENT debits ledger (Payment for) and credits account (Payment mode = money leaves it); RECEIPT credits ledger (Payment from) and debits account (Payment mode = money enters it); CONTRA credits ledger = creditAccountId (From) and debits account = debitAccountId (To). So on every VoucherResponse of these types: payment {ledger: 'Payment for', account: 'Payment mode'}, receipt {ledger: 'Payment from', account: 'Payment mode'}, contra {ledger: 'From account', account: 'To account'} (portal: components/details/transactionDetailsFields.tsx:47-63).",
+  "Ledger balances = SUM(DEBIT) - SUM(CREDIT) over all non-deleted transactions of the ledger, all time (core: ledger/LedgerRepository.java:103-107; LedgerService.java:357-365). Positive for money held in a cash/bank/deposit ledger; NEGATIVE is normal for liability-side BOTH ledgers (Accounts Payable). Only /core/ledger/accounts, /core/ledger/sales-accounts(/all) compute it; every other ledger endpoint returns balance 0 (the @Transient default, core: ledger/Ledger.java:43-45)."
+ ],
+ "endpoints": [
+  {
+   "id": "voucherList",
+   "use": "The three Finance lists: Payments made (payment), Payments received (receipt), Money transfers (contra). Rows, search, period, two filters each, infinite scroll, Export. Canvas 5 Vouchers prototype with kind made|received|transfer.",
+   "method": "GET",
+   "path": "/core/voucher/{payment | receipt | contra}",
+   "query": {
+    "page": "1-based, default 1. page < 1 or size < 1 is a 500 (PageRequest.of throws; app: features/inventory/purchases/data/purchases_requests.dart:3-7 clamps).",
+    "size": "default 10. Portal DataTable pages; Canvas loads 20 per page like M3/M4.",
+    "search": "optional, NOT trimmed by the server. Case-insensitive contains on voucherNo, description, partyName, the voucher STATUS name, the ledger's name and code, the account's name and code (core: voucher/VoucherRepository.java:30-41). Every voucher of these types has status 'Pending' (VoucherService.java:147, 1358-1363, 2096), so 'pen' / 'pend' matches EVERY row. Canvas placeholder 'Search payments' etc.; app trims and debounces 300 ms (ListParams.toQuery trims).",
+    "startDate / endDate": "optional 'yyyy-MM-dd', inclusive, on voucherDate (VoucherController.java:313-314, 332-333, 351-352; VoucherRepository.java:31-32). Portal ToggleDayBook buttons Today / Yesterday / This week (Sunday-Saturday) / This month / All on the business date, default 'all' (portal: payments-made/page.tsx:113, 279-305, 325-332; components/table/data-table.tsx:200-216); a custom dateRange replaces them (data-table.tsx:228-281). Canvas 5 Specs: same presets, default This month (an app decision that differs from the portal's All).",
+    "ledger": "optional; case-insensitive CONTAINS on the voucher's ledger ledgerName (VoucherRepository.java:43; param name 'ledger' -> ledgerName: VoucherController.java:315, 320-323). Payments made: label 'Payment for', options = ledgerName of GET /core/ledger/list (portal: payments-made/page.tsx:134, 281-286; utils/listFilters.ts:146-157). Payments received: 'Payment from', same options. Money transfers: 'From account', options from GET /core/ledger/accounts (money-transfers/page.tsx filters: accessor 'ledger', mapAccountLedgerNameOptions). 'Sales' also matches 'Sales Return' and 'Credit Sales'.",
+    "account": "optional; case-insensitive CONTAINS on the voucher's account ledgerName (VoucherRepository.java:46). Payments made / received: 'Payment mode'; Money transfers: 'To account'. Options: GET /core/ledger/accounts, value = ledgerName, label '<ledgerCode> - <ledgerName>' (portal: payments-made/page.tsx:135, 287-292; utils/listFilters.ts:159-173). 'Cash' also matches 'Petty Cash'.",
+    "rules": [
+     "Order: createdOn DESC only (core: common/utils/PaginationUtils.java:13-15 via VoucherService.java:366-387, 967-974). No sort parameter exists. A back-dated voucher saved today is first. Keep API order; de-duplicate by id when appending pages.",
+     "Only that voucherType, never deleted (VoucherRepository.java:42, 47-48).",
+     "Each filter is ONE value (String). Send one value per key.",
+     "No active business: 200 with an empty page (VoucherService.java:967-971, 375-377).",
+     "The lists include vouchers the user never typed: credit-sale payments (RECEIPT, ledger = the credit sale's Sundry Debtors account, usually 'Credit Sales', client set) from POS / Orders Receive payment (VoucherService.java:633-671); supplier-return refunds (RECEIPT, ledger 'Inventory') and sale-return refunds (PAYMENT, ledger 'Sales Return' or 'Accounts Payable') (core: stock/returns/StockReturnService.java:243-308); other income from the bars app (RECEIPT with productCategoryId) (VoucherService.java:167-230)."
+    ]
+   },
+   "headers": "Authorization, Accept-Language (ignored).",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Payment vouchers retrieved successfully' | 'Receipt vouchers retrieved successfully' | 'Contra vouchers retrieved successfully', data: Voucher[], count: <rows on this page>, pagination} (VoucherController.java:309-364). No metadata.",
+    "fields": {
+     "id": "uuid.",
+     "no": "string, always: 'PV-<n>' / 'RV-<n>' / 'CV-<n>'.",
+     "date": "'yyyy-MM-dd', always: the voucher date the form sent (any date; no server range check).",
+     "createdOn": "'yyyy-MM-dd HH:mm:ss' caller-timezone wall clock: when it was saved. Not shown (decisions 29/11: Recorded by/on removed, API-only).",
+     "type": "'PAYMENT' | 'RECEIPT' | 'CONTRA' (VoucherResponse.java:142; never 'SALES' here since these are never split payments).",
+     "partyName": "string (DB NOT NULL, normally present). A SNAPSHOT taken at save / edit: PAYMENT and RECEIPT = the ledger's (Payment for / Payment from) ledgerName; CONTRA = '<From ledgerName> -> <To ledgerName>' (ASCII arrow) (core: voucher/VoucherService.java:1464-1476). Exception: a RECEIPT with a client (a credit-sale payment) returns the CLIENT's current name instead (VoucherResponse.java:143-145). Other-income receipts keep their original partyName on edit (VoucherService.java:2084-2087). Portal details show it as 'Party Name'.",
+     "ledger": "string: the ledger's CURRENT ledgerName (live join, follows renames; a soft-deleted ledger still shows its name) (VoucherResponse.java:156). Payment 'Payment for', receipt 'Payment from', contra 'From account'. NO ledger id is returned.",
+     "account": "string: the account's CURRENT ledgerName (VoucherResponse.java:157). Payment / receipt 'Payment mode', contra 'To account'. NO account id is returned.",
+     "amount": "number: totalAmount. PAYMENT = sum of the request's particular amounts (VoucherService.java:1192-1194, 1272-1277); RECEIPT = request.amount; CONTRA = request.totalAmount (1195-1203).",
+     "discount": "number 0 (VoucherService.java:1209-1214). Never shown.",
+     "currency": "string, the business currency code ('RWF').",
+     "preview": "string, absolute URL of the server PDF slip: 'Payment Receipt' (PAYMENT), 'Receipt' (RECEIPT), 'Internal Transfer Slip' (CONTRA). Regenerated (new URL) on every edit (VoucherService.java:1295-1300). See voucherSlip.",
+     "business": "business name. Not shown.",
+     "description": "string, omitted when null: the narration (portal details 'Description', 'N/A' when empty: transactionDetailsFields.tsx:41-44). Credit-sale payments read 'Payment for credit sale CSV-<n>' (VoucherService.java:649); supplier-return refunds 'Purchase Return refund Ref: <stockReturnId>'; sale-return refunds '<text> Ref: <stockReturnId>' (core: stock/returns/StockReturnService.java:243-308).",
+     "creator": "string, omitted when null: creatorName. Not shown (decisions 29/11).",
+     "status": "omitted (only CREDIT_SALES fill it: VoucherResponse.java:150-151).",
+     "unpaidAmount": "number, LIST rows of RECEIPT only, and only when the receipt's account is a 'Sundry Creditors' LIABILITY ledger and AccountsPayable reports a balance > 0 (VoucherService.java:888-896, 991-1001; VoucherResponse.java:159-161). Never shown (portal and Canvas don't).",
+     "attachments": "[{id: uuid, url: string}] always present (possibly []), on list rows AND details (VoucherService.java:875-886, 715-741; voucher/attachment/dto/VoucherAttachmentResponse.java:15-24). The request side is [{attachmentUrl}]. Attachment ids change on every edit (recreated).",
+     "particulars": "PAYMENT only: [{id: uuid, name: string, amount: number, description?: string}] (VoucherResponse.java:109-111; voucher/payment_particular/dto/VoucherPaymentParticularResponse.java:17-30). Omitted on RECEIPT and CONTRA. Order = DB order (no ORDER BY).",
+     "items / payments / tabName / tipAmount / tipRecipient / payerName": "never present on these three types."
+    }
+   },
+   "errors": [
+    "500 for a malformed date (e.g. '28/11/2026') or page/size < 1 (raw Java message).",
+    "401 (refresh-and-replay in the app)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/payments-made/page.tsx:311-333 (DataTable baseUrl '/core/voucher/payment', enablePagination, enableSearch, enableExport, showActivityLogs 'voucher'), 198-277 (columns No, Date, Payment For = ledger, Payment Mode = account, Amount formatted; actions Preview (ungated), View details (ungated), Edit (permission update), Delete (permission delete)), 279-305 (filters).",
+    "portal: app/(dashboard)/finance/payments-received/page.tsx (same as payments-made with baseUrl '/core/voucher/receipt', column/filter 'Payment From', no particulars table).",
+    "portal: app/(dashboard)/finance/money-transfers/page.tsx (baseUrl '/core/voucher/contra', columns 'From Account' = ledger, 'To Account' = account, both filters from /core/ledger/accounts; add button 'New Transfer')."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:309-364",
+    "core: voucher/VoucherService.java:366-387",
+    "core: voucher/VoucherRepository.java:30-59"
+   ],
+   "permission": "READ on /finance/payments-made | /finance/payments-received | /finance/money-transfers (portal: Authorizer permission 'read' around the page, payments-made/page.tsx:310).",
+   "app": "MISSING: VouchersRequest(kind, ListParams) -> Paged<Voucher>; VoucherKind enum {made: 'payment', received: 'receipt', transfer: 'contra'} with route alias, path segment, labels. Filters go in ListParams.filters as {'ledger': name, 'account': name}."
+  },
+  {
+   "id": "voucherCount",
+   "use": "Filter sheet 'Show 4 payments' (Canvas 5 Specs: counts with a size=1 request) and the count at the list end (pagination.totalElements of the loaded list).",
+   "method": "GET",
+   "path": "/core/voucher/{payment | receipt | contra}?page=1&size=1&<same filters>",
+   "query": "as voucherList, size=1.",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "read pagination.totalElements (design/m2/contract.json pagination)."
+   },
+   "errors": [
+    "as voucherList."
+   ],
+   "portalCalls": [
+    "none (portal has no live count)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:309-364"
+   ],
+   "permission": "READ on the list's alias.",
+   "app": "EXISTS: core/api/count.dart CountRequest(path, params)."
+  },
+  {
+   "id": "voucherDetail",
+   "use": "Voucher details on a cold open (deep link, after an edit since PUT answers without attachments/particulars, toast tap). The list row already carries every field (portal opens its details modal from the row, payments-made/page.tsx:145-152, 334-364).",
+   "method": "GET",
+   "path": "/core/voucher/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Voucher retrieved successfully', data: Voucher} (VoucherController.java:415-420).",
+    "fields": "As voucherList fields, built by getVoucherResponse (VoucherService.java:715-741): attachments always, particulars on PAYMENT. unpaidAmount reads the entity column (normally null -> omitted). Works for ANY voucher type: check data.type matches the screen's kind (a wrong-kind id should show the not-found state)."
+   },
+   "errors": [
+    "404 'Voucher with identifier <id> does not exist in our system' (deleted or unknown) (VoucherService.java:759-763).",
+    "403 \"You don't have access to this voucher\" (another business's) (VoucherService.java:765-770)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPaymentTransactionForm.tsx:126-128, AddReceiptTransactionForm.tsx:76-78, AddContraTransactionForm.tsx:74-75 (edit prefill only)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:415-420",
+    "core: voucher/VoucherService.java:715-773"
+   ],
+   "permission": "READ on the kind's alias.",
+   "app": "EXISTS as a pattern: features/inventory/shared/data/purchase_requests.dart:5-14 (PurchaseRequest reads any voucher). MISSING: VoucherRequest(id) -> Voucher."
+  },
+  {
+   "id": "paymentCreate",
+   "use": "New payment made (Finance quick action 'Payment made' with + badge, Payments made '+', Home's Payment made quick action). Canvas CTA 'Add payment · RWF 20,000'.",
+   "method": "POST",
+   "path": "/core/voucher/payment",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "voucherDate": "string 'yyyy-MM-dd', required: @NotNull 'Voucher date is required' (core: voucher/dto/request/PaymentVoucherRequest.java:17-18). Any date (no future / past check on the server). Portal defaults new vouchers to the business date T (useBusinessDateDefault, AddPaymentTransactionForm.tsx:113-118). Canvas: business date default; no future dates (app rule).",
+    "ledgerId": "uuid, required: @NotNull 'Ledger is required' (PaymentVoucherRequest.java:23-24). 'Payment for': a ledger from GET /core/ledger/list (portal: AddPaymentTransactionForm.tsx:130-134, 593-636). The server accepts ANY ledger id, money accounts and deleted ones included.",
+    "accountId": "uuid, required: @NotNull 'Account is required' (PaymentVoucherRequest.java:20-21). 'Payment mode' (money leaves it): a ledger from GET /core/ledger/accounts (AddPaymentTransactionForm.tsx:136-140, 638-702). This is the account the balance check reads.",
+    "paymentParticulars": "array, required: @NotNull 'Voucher payment particulars are required' (PaymentVoucherRequest.java:26-27). Items are NOT @Valid-ated: the item DTO's @NotNull 'Name is required' / 'Amount is required' (voucher/payment_particular/dto/VoucherPaymentParticularRequest.java:12-16) never fire. Consequences: [] -> 400 'No payment particulars found for the payment voucher' (from the slip step, VoucherService.java:1764-1768); an item with amount null -> 500 (NPE summing, 1272-1277); name null -> DB NOT NULL -> 500 (V1__initial_db_migration.sql:457-464). Zero and negative amounts are ACCEPTED by the server. The voucher amount = sum of item amounts.",
+    "paymentParticulars[].name": "string. Portal zod min 1 'name is required' (AddPaymentTransactionForm.tsx:38-43). Canvas: 'Name is required.' on the card.",
+    "paymentParticulars[].amount": "number. Portal zod min 1 'amount is required'; rows without a name or amount > 0 are DROPPED silently before sending (AddPaymentTransactionForm.tsx:329-358). Canvas / app: whole number above 0 per particular.",
+    "paymentParticulars[].description": "string, optional (TEXT). Portal sends it even when empty ('').",
+    "description": "string, optional: the narration ('Narration' field; portal sends the key as typed, AddPaymentTransactionForm.tsx:853-862). Edit sets it to what is sent (null clears it).",
+    "attachments": "array of {attachmentUrl: string} (fileUrl from POST /storage/upload), optional. NOT validated (no @Valid on the list, so the DTO's @NotNull 'Attachment URL is required' never fires; a null url fails the DB NOT NULL -> 500; attachment_url is VARCHAR(255) so a longer URL -> 500) (core: voucher/attachment/dto/VoucherAttachmentRequest.java:8-10; V1__initial_db_migration.sql:476-481). Create: saved as voucher_attachment rows (VoucherService.java:2160-2167). EDIT: the list REPLACES the voucher's attachments; a missing / null / [] list REMOVES them all (VoucherService.java:1335-1344): re-send every kept attachment's url (from the response's attachments[].url) as attachmentUrl, then the new ones (portal does exactly that: AddPaymentTransactionForm.tsx:205-223, 350-365).",
+    "businessId / ids on particulars": "NOT accepted (no such fields; the portal's zod has optional businessId and particular id but strips the id before sending: AddPaymentTransactionForm.tsx:352-358)."
+   },
+   "response": {
+    "envelope": "{message: 'Payment voucher created successfully', data: VoucherResponse.of(voucher)} (VoucherController.java:48-55). Built with the BASE builder: no attachments, no particulars keys (VoucherResponse.java:68-70). id, no, preview, amount are present: read data.id and GET /core/voucher/{id} for the full record.",
+    "effects": [
+     "Ledger postings: DEBIT ledger (Payment for), CREDIT account (Payment mode) for the total, split per product category weights (VoucherService.java:1547-1575).",
+     "Payment Receipt PDF generated and stored as preview (VoucherService.java:1991-2001, 1752-1804)."
+    ]
+   },
+   "errors": [
+    "400 first @Valid message: 'Voucher date is required' | 'Account is required' | 'Ledger is required' | 'Voucher payment particulars are required'.",
+    "400 'No payment particulars found for the payment voucher' (empty list) (VoucherService.java:1764-1768).",
+    "400 'Payment particular must have a name and amount' (VoucherService.java:1770-1775; normally pre-empted by the DB / NPE 500s above).",
+    "400 'Insufficient balance for <ledgerName> account. Available: <CUR> <n>, Requested: <CUR> <n>' (numbers DecimalFormat '#,##0', i.e. no decimals, HALF_EVEN; currency = active business currency else 'RWF') (core: voucher/VoucherService.java:2240-2250). Example: 'Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000'.",
+    "Balance check (validateBalance, VoucherService.java:2206-2253): runs only when the total > 0; source = the ACCOUNT (Payment mode); checked when its group's accountType is ACCOUNT_GROUP, or BOTH (PAYMENT always checks BOTH: 2255-2274). So paying 'from' Accounts Payable / any Sundry Creditors ledger (balance normally <= 0) is always refused; from Credit Sales (Sundry Debtors) only up to its debit balance.",
+    "404 'Ledger with identifier <id> does not exist' for an unknown accountId / ledgerId (findById: NOT business-scoped and DELETED ledgers are accepted) (VoucherService.java:1386-1391).",
+    "400 Jackson message for a malformed date / UUID string in the body (GlobalExceptionHandler.java:45-48, 58-60).",
+    "500 PDF slip generation failure: the raw exception message wrapped as ApiException 500 (VoucherService.java:1777-1787 / 1823-1833 / 1869-1880); the whole save rolls back (@Transactional).",
+    "No active business: getActiveBusiness() fails inside the save (error from BusinessService)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPaymentTransactionForm.tsx:38-62 (zod: 'transaction date is required', 'payment mode is required', 'payment for is required', 'at least one particular is required', 'at least one valid payment particular with name and amount is required'), 142-147 (useAddData '/core/voucher/payment'), 246-267 (toast 'Payment created successfully' then router.push('/finance/payments-made'); a charehan 'unpaid costs' side-effect that does not apply to bars), 269-282 (upload), 329-376 (submit: uploads first, then POST), 962-966 (server error shown as FormError).",
+    "Payment for select label '<ledgerCode> - <ledgerName> | <ledgerGroup.name>' (AddPaymentTransactionForm.tsx:618-629); Payment mode select the same, with 'Current balance: <balance.toLocaleString()>' under it, green when > 0 else red (643-663, 684-696); both '+' buttons open AddLedgerForm (542-561) gated CREATE on /finance/financial-accounts (633-636, 700-703)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:48-55",
+    "core: voucher/VoucherService.java:157-160, 1003-1046, 1178-1207, 1236-1254, 1547-1575, 1752-1804, 2206-2274"
+   ],
+   "permission": "CREATE on /finance/payments-made (portal: payments-made/new/page.tsx:15; Home quick action, design/m2/contract.json). Inline 'New account' needs CREATE on /finance/financial-accounts.",
+   "app": "MISSING: CreateVoucherRequest(kind, VoucherInput). Never retried automatically (creates are not deduped: no client id is accepted for payments)."
+  },
+  {
+   "id": "paymentUpdate",
+   "use": "Edit payment made (details Edit). Canvas CTA 'Update payment · RWF 180,000'.",
+   "method": "PUT",
+   "path": "/core/voucher/{id}/payment",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "Same as paymentCreate; FULL replacement: voucherDate, ledgerId, accountId, description, every particular and every kept attachment are rewritten (VoucherService.java:2079-2099, 1304-1320, 1346-1356). Particular ids are not accepted: particulars are recreated with new ids.",
+   "response": {
+    "envelope": "{message: 'Payment voucher updated successfully', data: VoucherResponse.of(voucher)} (VoucherController.java:467-474), base builder (no attachments / particulars): read the record again.",
+    "effects": [
+     "partyName re-snapshotted from the (possibly new) ledger name (VoucherService.java:2084-2087).",
+     "All the voucher's postings deleted and re-posted (1634-1638); slip regenerated with a new preview URL (1295-1300)."
+    ]
+   },
+   "errors": [
+    "404 / 403 from getById (the voucher).",
+    "409 'Voucher <no> belongs to a loan charged to an employee. Revert the charge first.' (shared guard, VoucherService.java:708-713; not reachable for payment/receipt/contra in practice).",
+    "400 'Insufficient balance for <ledgerName> account. Available: <CUR> <n>, Requested: <CUR> <n>' (numbers DecimalFormat '#,##0', i.e. no decimals, HALF_EVEN; currency = active business currency else 'RWF') (core: voucher/VoucherService.java:2240-2250). Example: 'Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000'.",
+    "On edit the check adds the SAVED amount back only when the saved voucher has the same type and the same source ledger (VoucherService.java:2229-2238): editing PV-24 from RWF 20,000 to 25,000 on Cash needs only 5,000 more in Cash ('edit moves only the difference', Canvas). Changing the Payment mode to another account checks the full new amount against the new account.",
+    "404 'Ledger with identifier <id> does not exist' for an unknown accountId / ledgerId (findById: NOT business-scoped and DELETED ledgers are accepted) (VoucherService.java:1386-1391).",
+    "400 Jackson message for a malformed date / UUID string in the body (GlobalExceptionHandler.java:45-48, 58-60).",
+    "500 PDF slip generation failure: the raw exception message wrapped as ApiException 500 (VoucherService.java:1777-1787 / 1823-1833 / 1869-1880); the whole save rolls back (@Transactional)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPaymentTransactionForm.tsx:149-158 (useUpdateData '/core/voucher/{id}/payment'), 160-225 (prefill: date, description, accountId = the /core/ledger/accounts row whose ledgerName == voucher.account, ledgerId = the /core/ledger/list row whose ledgerName == voucher.ledger, particulars, attachments mapped from url), 246-252 (toast 'Payment updated successfully')."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:467-474",
+    "core: voucher/VoucherService.java:802-805, 1279-1302, 2079-2099"
+   ],
+   "permission": "UPDATE on /finance/payments-made (portal: edit/[id]/page.tsx:21; list Edit button permission 'update', payments-made/page.tsx:253).",
+   "app": "MISSING: UpdateVoucherRequest(kind, id, VoucherInput). Prefill ids come from NAME matching (no ids in VoucherResponse), see clientRules 'editPrefill'."
+  },
+  {
+   "id": "receiptCreate",
+   "use": "New payment received (Finance quick action 'Payment received', Payments received '+'). Canvas CTA 'Add payment · RWF 20,000' (received).",
+   "method": "POST",
+   "path": "/core/voucher/receipt",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "voucherDate": "string 'yyyy-MM-dd', required: @NotNull 'Voucher date is required' (core: voucher/dto/request/ReceiptVoucherRequest.java:19-20). Business date default (AddReceiptTransactionForm.tsx:69-74).",
+    "amount": "number, required: @NotNull 'Amount is required' (ReceiptVoucherRequest.java:22-23). 0 and negatives ACCEPTED by the server (no check; the balance check returns early when <= 0, VoucherService.java:2207-2210). Portal zod: string min 1 char 'amount is required', then Number() (AddReceiptTransactionForm.tsx:23-30, 222-231). Canvas / app: whole number above 0 ('Enter an amount above 0.').",
+    "ledgerId": "uuid, required: @NotNull 'Ledger is required' (ReceiptVoucherRequest.java:28-29). 'Payment from' (credited): a ledger from GET /core/ledger/list (AddReceiptTransactionForm.tsx:80-84, 305-349).",
+    "accountId": "uuid, required: @NotNull 'Account is required' (ReceiptVoucherRequest.java:25-26). 'Payment mode' (money enters it, debited): a ledger from GET /core/ledger/accounts (86-90, 350-421).",
+    "description": "string, optional: narration.",
+    "attachments": "array of {attachmentUrl: string} (fileUrl from POST /storage/upload), optional. NOT validated (no @Valid on the list, so the DTO's @NotNull 'Attachment URL is required' never fires; a null url fails the DB NOT NULL -> 500; attachment_url is VARCHAR(255) so a longer URL -> 500) (core: voucher/attachment/dto/VoucherAttachmentRequest.java:8-10; V1__initial_db_migration.sql:476-481). Create: saved as voucher_attachment rows (VoucherService.java:2160-2167). EDIT: the list REPLACES the voucher's attachments; a missing / null / [] list REMOVES them all (VoucherService.java:1335-1344): re-send every kept attachment's url (from the response's attachments[].url) as attachmentUrl, then the new ones (portal does exactly that: AddPaymentTransactionForm.tsx:205-223, 350-365).",
+    "createdOn / id / productCategoryId": "@JsonIgnore, server-side only (credit-sale payments, offline terminal ids, other income) (ReceiptVoucherRequest.java:35-44): sending them has no effect. There is NO party / client / credit-sale field a client can send: a receipt created here never links to a credit sale or client."
+   },
+   "response": {
+    "envelope": "{message: 'Receipt voucher created successfully', data: VoucherResponse.of(voucher)} (VoucherController.java:57-64), base builder (no attachments).",
+    "effects": [
+     "DEBIT account (Payment mode), CREDIT ledger (Payment from) (VoucherService.java:2194-2197).",
+     "'Receipt' PDF as preview (VoucherService.java:2003-2005, 1806-1850)."
+    ]
+   },
+   "errors": [
+    "400 first @Valid message: 'Voucher date is required' | 'Amount is required' | 'Account is required' | 'Ledger is required'.",
+    "Insufficient balance: practically NEVER for receipts. The source checked is the LEDGER (Payment from); it is checked only when its group is ACCOUNT_GROUP (RECEIPT never checks BOTH: VoucherService.java:2255-2274), and /core/ledger/list never offers ACCOUNT_GROUP ledgers. Only a hand-made request with a money account as ledgerId could hit it.",
+    "404 'Ledger with identifier <id> does not exist' for an unknown accountId / ledgerId (findById: NOT business-scoped and DELETED ledgers are accepted) (VoucherService.java:1386-1391).",
+    "400 Jackson message for a malformed date / UUID string in the body (GlobalExceptionHandler.java:45-48, 58-60).",
+    "500 PDF slip generation failure: the raw exception message wrapped as ApiException 500 (VoucherService.java:1777-1787 / 1823-1833 / 1869-1880); the whole save rolls back (@Transactional).",
+    "No active business: getActiveBusiness() fails inside the save (error from BusinessService)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddReceiptTransactionForm.tsx:23-30 (zod: 'transaction date is required', 'amount is required', 'payment mode is required', 'payment from is required'), 92-97 (useAddData '/core/voucher/receipt'), 216-234 (upload then POST), 246-256 (toast 'receipt created successfully!' built from 'receipt' + 'created' + 'successfully', then router.push('/finance/payments-received')), 272-291 (New account modals: '/core/ledger-group/non-account' for Payment from, '/core/ledger-group/account' for Payment mode), 344-349 / 416-420 ('+' gated CREATE on /finance/financial-accounts), 361-375 ('Current balance' under Payment mode)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:57-64",
+    "core: voucher/VoucherService.java:162-165, 1003-1046, 1806-1850"
+   ],
+   "permission": "CREATE on /finance/payments-received (portal: payments-received/new/page.tsx).",
+   "app": "MISSING (same request family as payments)."
+  },
+  {
+   "id": "receiptUpdate",
+   "use": "Edit payment received.",
+   "method": "PUT",
+   "path": "/core/voucher/{id}/receipt",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "Same as receiptCreate; full replacement (VoucherService.java:2079-2099, 1304-1320).",
+   "response": {
+    "envelope": "{message: 'Receipt voucher updated successfully', data: VoucherResponse.of(voucher)} (VoucherController.java:476-483), base builder: read again.",
+    "effects": [
+     "client is set to NULL on every receipt edit (getClientFromRequest returns null for non-sales requests: VoucherService.java:1222-1227, 2097). Editing a CREDIT-SALE PAYMENT therefore drops its client: partyName falls back to the ledger name ('Credit Sales') from then on. referenceId (the credit sale) is kept, but the credit sale's unpaidAmount / status are NOT recomputed: changing the amount here desynchronises what the client still owes (see gotchas, openQuestions).",
+     "Other income (productCategoryId set) keeps its partyName (2084-2087).",
+     "Postings re-made, new slip URL."
+    ]
+   },
+   "errors": [
+    "as receiptCreate, plus 404 / 403 for the voucher and the 409 loan-charge guard (unreachable here)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddReceiptTransactionForm.tsx:99-108 (useUpdateData '/core/voucher/{id}/receipt'), 110-148 (prefill: amount String(voucher.amount); accountId by voucher.account name in /core/ledger/accounts; ledgerId by voucher.ledger name in /core/ledger/list), 246-256 (toast 'receipt updated successfully!')."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:476-483",
+    "core: voucher/VoucherService.java:807-810, 1279-1302"
+   ],
+   "permission": "UPDATE on /finance/payments-received.",
+   "app": "MISSING. A supplier-return refund (ledger 'Inventory', an inventory group) can never be prefilled: 'Inventory' is not in /core/ledger/list (inventory groups excluded), so Payment from comes up empty (portal sets ledgerId undefined -> 'payment from is required')."
+  },
+  {
+   "id": "contraCreate",
+   "use": "New money transfer (Finance quick action 'Money transfer', Money transfers '+'). Canvas CTA 'Add transfer · RWF 200,000'; toast 'Transfer added · RWF 200,000 to Bank of Kigali'.",
+   "method": "POST",
+   "path": "/core/voucher/contra",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "voucherDate": "string 'yyyy-MM-dd', required: @NotNull 'Voucher date is required' (core: voucher/dto/request/ContraVoucherRequest.java:17-18).",
+    "totalAmount": "number, required: @NotNull 'Total amount is required' (ContraVoucherRequest.java:22-23). NOTE the key is totalAmount, not amount. 0 / negatives accepted by the server. Portal zod string min 1 'amount is required' then Number() (AddContraTransactionForm.tsx:23-32, 211).",
+    "creditAccountId": "uuid, required: @NotNull message 'Ledger is required' (ContraVoucherRequest.java:28-29). The FROM account (money leaves it; stored as the voucher's ledger). Portal options GET /core/ledger/accounts (AddContraTransactionForm.tsx:82, 280-357).",
+    "debitAccountId": "uuid, required: @NotNull message 'Account is required' (ContraVoucherRequest.java:25-26). The TO account (money enters it; stored as the voucher's account). Same options (360-437).",
+    "description": "string, optional: narration.",
+    "attachments": "array of {attachmentUrl: string} (fileUrl from POST /storage/upload), optional. NOT validated (no @Valid on the list, so the DTO's @NotNull 'Attachment URL is required' never fires; a null url fails the DB NOT NULL -> 500; attachment_url is VARCHAR(255) so a longer URL -> 500) (core: voucher/attachment/dto/VoucherAttachmentRequest.java:8-10; V1__initial_db_migration.sql:476-481). Create: saved as voucher_attachment rows (VoucherService.java:2160-2167). EDIT: the list REPLACES the voucher's attachments; a missing / null / [] list REMOVES them all (VoucherService.java:1335-1344): re-send every kept attachment's url (from the response's attachments[].url) as attachmentUrl, then the new ones (portal does exactly that: AddPaymentTransactionForm.tsx:205-223, 350-365)."
+   },
+   "response": {
+    "envelope": "{message: 'Contra voucher created successfully', data: VoucherResponse.of(voucher)} (VoucherController.java:110-116), base builder. partyName '<From> -> <To>'.",
+    "effects": [
+     "CREDIT ledger = From, DEBIT account = To (VoucherService.java:2194-2197, 1146-1159, 1116-1141).",
+     "'Internal Transfer Slip' PDF as preview (2007-2009, 1852-1897)."
+    ]
+   },
+   "errors": [
+    "400 first @Valid message: 'Voucher date is required' | 'Total amount is required' | 'Account is required' (To missing) | 'Ledger is required' (From missing). The server's messages name the wrong concepts: map them to the app's 'To account is required.' / 'From account is required.' by validating on the phone first.",
+    "From == To is ACCEPTED by the server and the portal (no check anywhere): a no-op voucher that still needs the balance. Canvas: the app blocks it ('From and To must be different accounts.').",
+    "400 'Insufficient balance for <ledgerName> account. Available: <CUR> <n>, Requested: <CUR> <n>' (numbers DecimalFormat '#,##0', i.e. no decimals, HALF_EVEN; currency = active business currency else 'RWF') (core: voucher/VoucherService.java:2240-2250). Example: 'Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000'.",
+    "Source = the FROM account (creditAccountId); checked for ACCOUNT_GROUP and BOTH groups (CONTRA always checks BOTH) (VoucherService.java:2216-2221, 2255-2274).",
+    "404 'Ledger with identifier <id> does not exist' for an unknown accountId / ledgerId (findById: NOT business-scoped and DELETED ledgers are accepted) (VoucherService.java:1386-1391).",
+    "400 Jackson message for a malformed date / UUID string in the body (GlobalExceptionHandler.java:45-48, 58-60).",
+    "500 PDF slip generation failure: the raw exception message wrapped as ApiException 500 (VoucherService.java:1777-1787 / 1823-1833 / 1869-1880); the whole save rolls back (@Transactional).",
+    "No active business: getActiveBusiness() fails inside the save (error from BusinessService)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddContraTransactionForm.tsx:23-32 (zod: 'transaction date is required', 'amount is required', 'to account is required', 'from account is required'), 89 (useAddData '/core/voucher/contra'), 233-243 (toast 'Money transfer created successfully!' then router.push('/finance/money-transfers')), 252-262 (New account: AddLedgerForm with '/core/ledger-group/account'), 286-305 / 366-385 ('Current balance' under From and To), 330-345 / 410-425 (option label '<code> - <name> | <group> (<business.currency.code> <balance>)'), 356-357 / 436-437 ('+' gated CREATE on /finance/financial-accounts)."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:110-116",
+    "core: voucher/VoucherService.java:334-337, 1003-1046, 1852-1897"
+   ],
+   "permission": "CREATE on /finance/money-transfers (portal: money-transfers/new/page.tsx).",
+   "app": "MISSING."
+  },
+  {
+   "id": "contraUpdate",
+   "use": "Edit money transfer. Canvas CTA 'Update transfer · RWF …'.",
+   "method": "PUT",
+   "path": "/core/voucher/{id}/contra",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": "Same as contraCreate; full replacement.",
+   "response": {
+    "envelope": "{message: 'Contra voucher updated successfully', data: VoucherResponse.of(voucher)} (VoucherController.java:512-519), base builder: read again.",
+    "effects": [
+     "partyName re-snapshotted '<From> -> <To>'; postings re-made; new slip URL."
+    ]
+   },
+   "errors": [
+    "as contraCreate; the saved amount is added back only when From is unchanged (VoucherService.java:2229-2238).",
+    "404 / 403 for the voucher; 409 loan-charge guard (unreachable)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddContraTransactionForm.tsx:96-99 (useUpdateData '/core/voucher/{id}/contra'), 104-114 (prefill: totalAmount String(voucher.amount); debitAccountId (To) = /core/ledger/accounts row named voucher.account; creditAccountId (From) = row named voucher.ledger), 233-238 (toast 'Money transfer updated successfully!')."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:512-519",
+    "core: voucher/VoucherService.java:827-830, 1279-1302"
+   ],
+   "permission": "UPDATE on /finance/money-transfers.",
+   "app": "MISSING."
+  },
+  {
+   "id": "voucherDelete",
+   "use": "Details ⋯ Delete, after the passcode (Canvas 5: the sheet says what happens, e.g. 'RWF 32,000 goes back into Cash.'; for credit-sale payments it says the client's debt does not change).",
+   "method": "DELETE",
+   "path": "/core/voucher/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Voucher deleted successfully'} (no data) (VoucherController.java:521-526).",
+    "effects": [
+     "The voucher's postings are (soft) deleted and the voucher soft-deleted (VoucherService.java:832-861): the money effect is undone, so the Payment mode / From balance goes back up (payment, contra) or down (receipt, To).",
+     "No balance check on delete: deleting a receipt or the incoming side of a transfer can drive the receiving account negative.",
+     "A CREDIT-SALE PAYMENT (receipt with referenceId) is deleted like any receipt: the credit sale's unpaidAmount and status ('Paid' / 'Partially Paid') are NOT restored (only deleting a CREDIT_SALES voucher cascades to its receipts: 842-847; restoreCreditSaleBalance is only used by loan-charge reverts).",
+     "A return refund voucher (receipt 'Purchase Return refund Ref: …' / payment '… Ref: …') is deleted alone; its stock return stays."
+    ]
+   },
+   "errors": [
+    "404 'Voucher with identifier <id> does not exist in our system' / 403 \"You don't have access to this voucher\".",
+    "409 'Voucher <no> belongs to a loan charged to an employee. Revert the charge first.' (shared guard; not reachable for these types)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/payments-made/page.tsx:122-132 (useDeleteData '/core/voucher/{id}', revalidates '/core/voucher'), 169-186 (passcode modal via usePassword -> POST /auth/passcode/verify/{userId} -> DELETE; toast 'Transaction deleted successfully' or error.message), 257-272 (Delete button permission 'delete').",
+    "portal: money-transfers/page.tsx toast 'Money transfer deleted successfully'; payments-received uses 'Transaction deleted successfully'."
+   ],
+   "server": [
+    "core: voucher/VoucherController.java:521-526",
+    "core: voucher/VoucherService.java:832-861"
+   ],
+   "permission": "DELETE on the kind's alias. Passcode first (design/m2/contract.json verifyPasscode; app: core/widgets/passcode/passcode_sheet.dart).",
+   "app": "MISSING: DeleteVoucherRequest(id) (same call as M4's DeletePurchaseRequest, features/inventory/purchases/data/purchases_requests.dart:25-33). Sent once, never retried."
+  },
+  {
+   "id": "voucherSlip",
+   "use": "Details 'Slip' (Canvas 5 Specs: the server's PDF, Payment receipt / Receipt / Internal transfer slip, with Share and Print; missing preview -> 'the slip isn't ready').",
+   "method": "GET",
+   "path": "<voucher.preview> (absolute URL on the storage service, not the gateway)",
+   "query": "none",
+   "headers": "none needed (public file URL); download with the plain client like the M3 receipt / M4 GRN.",
+   "body": "none",
+   "response": {
+    "content": "application/pdf. Server-rendered with Thymeleaf templates payment-receipt.html ('Payment Receipt': no, date, currency, business, ledger, account, particulars, note), receipt.html ('Receipt') and internal-transfer-slip.html ('Internal Transfer Slip') (amount, ledger, account, note) through OpenHtmlToPdf, default page size (A4), @page margin 0, uploaded via FileIntegrationService (core: voucher/preview/payment/PaymentVoucherPreviewService.java; VoucherService.java:1791-1804, 1837-1850, 1884-1897, 1945-1967; src/main/resources/templates/*.html)."
+   },
+   "errors": [
+    "preview omitted: only if generation never ran (every create/update generates it inside the transaction, so a saved voucher normally has one)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/payments-made/page.tsx:137-143, 229-236 (Preview button, UNGATED), 365-369 (FileViewer file={details.preview}). Receipts and transfers identical (payments-received/page.tsx, money-transfers/page.tsx 'internal transfer slip'). The portal never builds a slip on the client and has no print endpoint."
+   ],
+   "server": [
+    "core: voucher/VoucherService.java:1752-1897, 1969-2013"
+   ],
+   "permission": "READ (portal: ungated on the list page).",
+   "app": "EXISTS: core/widgets/pdf_preview/pdf_download.dart + pdf_preview_sheet.dart (M3/M4 kit). Printed slips stay English (server PDF)."
+  },
+  {
+   "id": "ledgerAccounts",
+   "use": "Every money picker: Payment mode (payment, receipt), From / To account (transfer), the transfer list's From/To filters and the Payment mode filter of payments made/received; the balance under each picker and the 'before -> after' line (Canvas 5). Same call as M4's purchase 'Paid from' (design/m4/contract-purchases.json paymentAccounts).",
+   "method": "GET",
+   "path": "/core/ledger/accounts",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger retrieved successfully', data: Ledger[]} NOT paged (core: ledger/LedgerController.java:65-70).",
+    "selection": "The active business's non-deleted ledgers whose group accountType is ACCOUNT_GROUP OR BOTH, excluding inventory groups (LedgerService.java:112-128; LedgerRepository.java:88-95). In seed terms: Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset) (the four ACCOUNT_GROUP 'money' groups) plus Sundry Debtors and Sundry Creditors (BOTH). Default ledgers present: Cash, Mobile Money, Credit Sales, Accounts Payable. These are the 'payment modes'. NOT filtered by the user's allowed ledgers (unlike /core/ledger/sales-accounts). No ORDER BY (DB order, effectively creation order). System-generated ledgers included.",
+    "fields": "Ledger (see ledgerList fields) with balance computed per ledger on every call (LedgerService.java:126, 357-365; the balance query scans every ledger of every business for each row: load once per picker opening, never per keystroke)."
+   },
+   "errors": [
+    "401.",
+    "No active business: data []."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPaymentTransactionForm.tsx:136-140, 638-702; AddReceiptTransactionForm.tsx:86-90, 350-421; AddContraTransactionForm.tsx:77-82, 280-437; list filters payments-made/page.tsx:135, 287-292 (value ledgerName, label '<code> - <name>')."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:65-70",
+    "core: ledger/LedgerService.java:112-128, 357-365",
+    "core: ledger/LedgerRepository.java:88-95, 103-107"
+   ],
+   "permission": "None.",
+   "app": "EXISTS: core/lookups/lookup_requests.dart:285-320 LedgerAccount {id, name, code, groupName, balance, label '<code> - <name>'}, 343-354 LedgerAccountsRequest, core/lookups/lookups.dart:118-125 ledgerAccountsProvider (autoDispose, per business). Reuse as is; the 'before -> after' math is client-side (clientRules)."
+  },
+  {
+   "id": "ledgerList",
+   "use": "'Payment for' (payment) and 'Payment from' (receipt) pickers and the matching list filters. Canvas: a searchable list grouped by ledger group, likeliest groups first (expenses for made, incomes for received), each row with its code; NO balance.",
+   "method": "GET",
+   "path": "/core/ledger/list",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger retrieved successfully', data: Ledger[]} NOT paged (LedgerController.java:58-63).",
+    "selection": "Non-deleted ledgers of the active business whose group accountType is NOT_ACCOUNT_GROUP OR BOTH, inventory groups excluded (LedgerService.java:130-144; LedgerRepository.java:88-95). So: Credit Sales and Accounts Payable (BOTH) appear in BOTH this list and /accounts; Inventory (Stock In Hand) never appears; ledgers a user creates under Stock In Hand never appear anywhere in Finance. Default ones present: Credit Sales, Accounts Payable, Opening Capital, Sales, Sales Return, Purchases, Cost of Goods Sold, Damage Expense, Marketing/Promotion Expense. No order.",
+    "fields": "Ledger; balance is always 0 here (not computed): never show it."
+   },
+   "errors": [
+    "401.",
+    "No active business: data []."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddPaymentTransactionForm.tsx:130-134, 593-636 (label '<code> - <name> | <group>'); AddReceiptTransactionForm.tsx:80-84, 305-349; list filter options payments-made/page.tsx:134, 281-286 (mapLedgerNameOptions: value and label = ledgerName)."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:58-63",
+    "core: ledger/LedgerService.java:130-144"
+   ],
+   "permission": "None.",
+   "app": "MISSING: LedgersRequest (/core/ledger/list) -> List<LedgerOption {id, name, code, groupName, groupType}> and a ledgersProvider next to ledgerAccountsProvider (core/lookups)."
+  },
+  {
+   "id": "accountsPage",
+   "use": "Financial accounts list (Canvas 5 Accounts): rows name, group, code; search name or code; Filter by group; Export; '+ New account'; tap a row to edit. NO balances (decisions 29/11).",
+   "method": "GET",
+   "path": "/core/ledger",
+   "query": {
+    "page / size": "Integer, both OPTIONAL: when EITHER is missing the server returns ALL rows unpaged (LedgerService.java:91-95). With both: 1-based page, createdOn DESC (PaginationUtils.java:13-15). page/size < 1 -> 500. Canvas: 20 per page, infinite scroll.",
+    "search": "optional; case-insensitive contains on ledgerName OR ledgerCode (LedgerRepository.java:56-57). Not trimmed by the server.",
+    "ledgerGroupName": "optional; case-insensitive CONTAINS on the group name (LedgerRepository.java:58). Portal option values = group names from GET /core/ledger-group (financial-accounts/page.tsx:38, 128-137). Substring trap: 'Direct Expenses' also matches 'Indirect Expenses', 'Direct Incomes' matches 'Indirect Incomes', 'Loans' would match both loan groups.",
+    "startDate / endDate": "optional 'yyyy-MM-dd' on the ledger's createdOn (caller-timezone day; BOTH must be present or the filter is ignored: LedgerRepository.java:54; LedgerController.java:50-51). Portal 'filter by date' (financial-accounts/page.tsx:138-142). NOT on Canvas 5 (left out).",
+    "businessName": "optional contains on the business name. Not used."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledgers retrieved successfully', data: Ledger[], count, pagination} (LedgerController.java:39-56). No metadata.",
+    "selection": "Non-deleted ledgers of the active business, EXCLUDING system-generated ones (excludeSystemGenerated = true: LedgerController.java:53-54; LedgerRepository.java:60). So a new business's list is EMPTY: Cash, Mobile Money, Credit Sales, Accounts Payable, Sales, Purchases… never appear here (they do appear in the pickers). Every row is therefore editable and deletable as far as the server goes; the portal's systemGenerated '-' branch (financial-accounts/page.tsx:90-91) is unreachable.",
+    "fields": {
+     "id": "uuid.",
+     "ledgerName": "string, always. Unique per business among NON-deleted ledgers, case-SENSITIVE exact match (Postgres '=' on the derived query) (core: ledger/LedgerRepository.java:136-139).",
+     "ledgerCode": "string, always: '001'-style generated code (see conventions). Never sent by the client.",
+     "ledgerGroup": "{id: uuid, name: string, type: 'ASSET'|'LIABILITY'|'EQUITY'|'INCOME'|'EXPENSE', category?: 'CURRENT'|'NON_CURRENT'|'OPERATING'|'NON_OPERATING'|'DIRECT'|'INDIRECT'|'FIXED'|'VARIABLE'|'INTANGIBLE'|'CONTINGENT'|'RESERVE' (nullable column, omitted when null), accountType: 'ACCOUNT_GROUP'|'NOT_ACCOUNT_GROUP'|'BOTH', isInventoryGroup: boolean} (core: ledger/group/LedgerGroup.java:17-54).",
+     "balance": "number. Computed ONLY by /core/ledger/accounts (and sales-accounts); 0 everywhere else (Ledger.java:43-45).",
+     "systemGenerated": "boolean, always (Lombok isSystemGenerated -> JSON 'systemGenerated') (Ledger.java:47-49). True for the seeded Cash, Mobile Money, Inventory, Credit Sales, Accounts Payable, Opening Capital, Sales, Sales Return, Purchases, Cost of Goods Sold, Damage Expense, Marketing/Promotion Expense (core: src/main/resources/db/migration/V12__category_types.sql:83-…; V1:975-1010).",
+     "business": "the whole Business object (name, currency {code…}, …). The portal's transfer picker reads business.currency.code. App: ignore, use the active business currency.",
+     "createdOn / lastUpdatedOn": "'yyyy-MM-dd HH:mm:ss' caller-timezone; lastUpdatedOn omitted until edited. Not shown.",
+     "createdBy / lastUpdatedBy / lastDeletedBy / lastDeletedOn / deleted": "audit fields (BaseEntity). Not shown."
+    }
+   },
+   "errors": [
+    "500 for page/size < 1 or a malformed date.",
+    "No active business: empty page."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/financial-accounts/page.tsx:148-162 (DataTable baseUrl '/core/ledger', enablePagination, enableSearch, enableExport, showActivityLogs 'ledger', add button 'New Account'), 72-126 (columns Code = ledgerCode, Name = ledgerName, Group = ledgerGroup.name; actions Edit permission 'update', Delete permission 'delete'), 128-143 (filters)."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:39-56",
+    "core: ledger/LedgerService.java:83-100",
+    "core: ledger/LedgerRepository.java:53-69"
+   ],
+   "permission": "READ on /finance/financial-accounts (financial-accounts/page.tsx:146).",
+   "app": "MISSING: AccountsRequest(ListParams + filters {'ledgerGroupName': name}) -> Paged<Ledger>; always send page and size (never rely on the unpaged branch except for export)."
+  },
+  {
+   "id": "ledgerGroups",
+   "use": "Group picker of the account sheet (Canvas: groups sorted under Expenses, Income, Equity, Liabilities, Assets; Stock In Hand left out) and the list's 'Filter by group'. The voucher pickers' inline New account offers a subset.",
+   "method": "GET",
+   "path": "/core/ledger-group | /core/ledger-group/account | /core/ledger-group/non-account",
+   "query": {
+    "/core/ledger-group": "optional search (contains on name), groupType, groupCategory, accountType (matches that type OR BOTH), isInventoryGroup, page/size (both optional; missing -> all) (core: ledger/group/LedgerGroupController.java:25-39; LedgerGroupRepository.java). The portal sends nothing: all 29 groups.",
+    "/account": "no params: groups with accountType ACCOUNT_GROUP OR BOTH = Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset), Sundry Debtors, Sundry Creditors (SIX, not four) (LedgerGroupController.java:41-46; LedgerGroupService getAllAccountGroups; LedgerGroupRepository.java:47-49).",
+    "/non-account": "no params: NOT_ACCOUNT_GROUP OR BOTH = 23 groups INCLUDING Stock In Hand (inventory) and the two BOTH groups (LedgerGroupController.java:48-53)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "/core/ledger-group: {message: 'Ledger groups retrieved successfully', data: LedgerGroup[], count, pagination}; /account and /non-account: {message: 'Ledger groups retrieved successfully', data: LedgerGroup[]}. No ORDER BY anywhere (DB order = seed order).",
+    "fields": "LedgerGroup {id, name, type, category?, accountType, isInventoryGroup}. Seeded, fixed, global ledger groups (core: src/main/resources/db/migration/V1__initial_db_migration.sql:867-896), name (type, accountType): Fixed Assets (ASSET, NOT_ACCOUNT_GROUP), Current Assets (ASSET, NOT), Bank Accounts (ASSET, ACCOUNT_GROUP), Cash In Hand (ASSET, ACCOUNT_GROUP), Deposits (Asset) (ASSET, ACCOUNT_GROUP), Branch / Divisions (LIABILITY, NOT), Bank OD A/c (LIABILITY, NOT), Bank OCC A/c (LIABILITY, NOT), Loans & Advances (Asset) (ASSET, ACCOUNT_GROUP), Stock In Hand (ASSET, NOT, isInventoryGroup TRUE), Sundry Debtors (ASSET, BOTH), Misc. Expenses (ASSET) (ASSET, NOT), Investments (ASSET, NOT), Provisions (LIABILITY, NOT), Duties & Taxes (LIABILITY, NOT), Sundry Creditors (LIABILITY, BOTH), Current Liabilities (LIABILITY, NOT), Unsecured Loans (LIABILITY, NOT), Secured Loans (LIABILITY, NOT), Loans (Liability) (LIABILITY, NOT), Retained Earnings (EQUITY, NOT), Reserves & Surplus (EQUITY, NOT), Capital Account (EQUITY, NOT), Sales Accounts (INCOME, NOT), Direct Incomes (INCOME, NOT), Indirect Incomes (INCOME, NOT), Purchase Accounts (EXPENSE, NOT), Direct Expenses (EXPENSE, NOT), Indirect Expenses (EXPENSE, NOT). 29 groups (no id ...027)."
+   },
+   "errors": [
+    "401."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddLedgerForm.tsx:58-60 (ledgerGroupUrl prop, default '/core/ledger-group'); financial-accounts/page.tsx:38 (filter options), 168-171 (sheet with all groups); AddPaymentTransactionForm.tsx:542-561 and AddReceiptTransactionForm.tsx:272-291 ('/core/ledger-group/non-account' for Payment for / from, '/core/ledger-group/account' for Payment mode); AddContraTransactionForm.tsx:256-262 ('/account'); AddPurchaseVoucherForm.tsx:1185-1194 ('/account', M4)."
+   ],
+   "server": [
+    "core: ledger/group/LedgerGroupController.java:25-53",
+    "core: ledger/group/LedgerGroupRepository.java"
+   ],
+   "permission": "None.",
+   "app": "MISSING: LedgerGroupsRequest(path) -> List<LedgerGroup>. Hide isInventoryGroup groups in every Finance group picker (a ledger there never shows in any picker). Grouping by type is client-side (type enum)."
+  },
+  {
+   "id": "ledgerDetail",
+   "use": "Edit sheet prefill on a cold open only (the row already has ledgerName and ledgerGroup.id).",
+   "method": "GET",
+   "path": "/core/ledger/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger retrieved successfully', data: Ledger} (LedgerController.java:129-134). balance 0."
+   },
+   "errors": [
+    "404 'Ledger with identifier <id> does not exist in our system' (deleted or unknown) (LedgerService.java:291-294).",
+    "403 \"You don't have access to this ledger\" (LedgerService.java:296-300)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddLedgerForm.tsx:52-56, 82-87."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:129-134",
+    "core: ledger/LedgerService.java:291-303"
+   ],
+   "permission": "READ on /finance/financial-accounts.",
+   "app": "Optional; prefer the row."
+  },
+  {
+   "id": "ledgerCreate",
+   "use": "'+ New account' on Financial accounts, the Finance quick action 'New account' (+ badge), and 'New account' at the bottom of every voucher picker and of M4's purchase 'Paid from' picker (which selects the new account). Canvas 5 sheet: Name, Group (+ 'Accounting ledger groups' PDF link).",
+   "method": "POST",
+   "path": "/core/ledger",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "ledgerName": "string, required: @NotBlank 'Ledger name is required' (core: ledger/LedgerRequest.java:12-13). NOT trimmed: 'Cash ' is a different name from 'Cash'. Portal zod min 1 'ledger name is required.' (AddLedgerForm.tsx:20-23). VARCHAR(255).",
+    "ledgerGroupId": "uuid, required: @NotNull 'Ledger group ID is required' (LedgerRequest.java:15-16). Any of the 29 groups is accepted, Stock In Hand included. Portal zod 'ledger group is required.'."
+   },
+   "response": {
+    "envelope": "{message: 'Ledger created successfully', data: Ledger} (LedgerController.java:32-37): id, ledgerName, ledgerCode, ledgerGroup, balance 0, systemGenerated false. The portal selects data.id in the calling picker (AddLedgerForm.tsx:89-102; api/elements/hooks.ts:43-49 setData(response.data))."
+   },
+   "errors": [
+    "400 'Ledger name is required' | 'Ledger group ID is required' (first @Valid error).",
+    "404 'Ledger group with identifier <id> does not exist' (LedgerService.java:61-64).",
+    "409 \"Ledger with name '<ledgerName>' already exists\" (exact, case-sensitive, among the business's NON-deleted ledgers, system ones included: creating 'Cash' or 'Sales' is refused) (LedgerService.java:68-71). Canvas: shown under Name.",
+    "No active business: error from getActiveBusiness."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddLedgerForm.tsx:62-68 (useAddData '/core/ledger'), 89-102 (toast 'Financial account created successfully!', close, onSuccess(addData.id)), 137-143 (title 'New Account', subtitle 'Fill the form below to add a new account.'), 151-200 (Name 'Enter account name'; Group 'Select account group' with ViewDocument '/files/ledger-groups.pdf' titled 'Accounting ledger groups'), 202-208 (server message as FormError)."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:32-37",
+    "core: ledger/LedgerService.java:58-81"
+   ],
+   "permission": "CREATE on /finance/financial-accounts (list '+' via DataTable add button; every picker's '+' Authorizer route '/finance/financial-accounts' permission CREATE).",
+   "app": "MISSING: CreateLedgerRequest -> Ledger. After success invalidate ledgerAccountsProvider / ledgersProvider and the accounts list; M4's hidden 'New account' row (features/inventory/purchase_form/presentation/purchase_pickers.dart:113-116) can now open the M5 sheet with the /account groups."
+  },
+  {
+   "id": "ledgerUpdate",
+   "use": "Edit account sheet (tap a row). Canvas: same sheet, Delete inside it, Activity in its header.",
+   "method": "PUT",
+   "path": "/core/ledger/{id}",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "ledgerName": "as ledgerCreate.",
+    "ledgerGroupId": "as ledgerCreate; the group CAN change (moving a money account out of a money group removes it from every picker)."
+   },
+   "response": {
+    "envelope": "{message: 'Ledger updated successfully', data: Ledger} (LedgerController.java:136-142).",
+    "effects": [
+     "Vouchers show the ledger's CURRENT name (ledger / account fields are live joins) while their partyName keeps the old name snapshot."
+    ]
+   },
+   "errors": [
+    "404 / 403 from getById.",
+    "403 'This record is system-generated and cannot be modified' (LedgerService.java:308-310; unreachable from the list, which hides system ledgers).",
+    "403 \"You don't have access to this ledger\" when the ledger belongs to another (not active) business of the user (312-315).",
+    "404 'Ledger group with identifier <id> does not exist' (317-320).",
+    "409 \"Ledger with name '<ledgerName>' already exists\" (another non-deleted ledger of the business; its own name is fine) (322-326)."
+   ],
+   "portalCalls": [
+    "portal: components/forms/shop/AddLedgerForm.tsx:70-80 (useUpdateData '/core/ledger/{id}'), 82-87 (prefill), 89-96 (toast 'Financial account updated successfully!'), 137-143 ('Edit Account', 'Update the details of the account.'), 211-218 (button 'Edit Account')."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:136-142",
+    "core: ledger/LedgerService.java:305-332"
+   ],
+   "permission": "UPDATE on /finance/financial-accounts (financial-accounts/page.tsx:102).",
+   "app": "MISSING: UpdateLedgerRequest."
+  },
+  {
+   "id": "ledgerDelete",
+   "use": "Edit sheet Delete, after the passcode (Canvas 5 AccDelete).",
+   "method": "DELETE",
+   "path": "/core/ledger/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger deleted successfully'} (LedgerController.java:144-149).",
+    "effects": [
+     "Soft delete (@SQLDelete is_deleted = true: core: ledger/Ledger.java:24) with NO usage check: an account that vouchers, purchases or sales still use is deleted anyway. Its vouchers keep showing its name; it leaves every picker, the list and the balances query (balances exclude deleted ledgers); editing such a voucher cannot find it again by name. The server never blocks a delete for being in use, so there is no 'in use' error to show.",
+     "Its name becomes free again (uniqueness only counts non-deleted ledgers); its code is never reused while the deleted row exists (the generator checks every row)."
+    ]
+   },
+   "errors": [
+    "404 'Ledger with identifier <id> does not exist in our system' / 403 \"You don't have access to this ledger\".",
+    "403 'This record is system-generated and cannot be deleted' (LedgerService.java:336-338; unreachable from the list)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/financial-accounts/page.tsx:27-36 (useDeleteData '/core/ledger/{id}'), 40-57 (passcode then DELETE; toast 'Financial account deleted successfully' or error.message), 106-121 (Delete button permission 'delete')."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:144-149",
+    "core: ledger/LedgerService.java:334-340"
+   ],
+   "permission": "DELETE on /finance/financial-accounts. Passcode first (design/m2/contract.json verifyPasscode).",
+   "app": "MISSING: DeleteLedgerRequest. Canvas wording should not promise the server blocks in-use accounts (it doesn't)."
+  },
+  {
+   "id": "fileUpload",
+   "use": "Voucher form 'Attachments' (Camera, Photos, Files; 2 MB each). Same call as M4.",
+   "method": "POST",
+   "path": "/storage/upload",
+   "query": "none",
+   "headers": "Authorization, Content-Type: multipart/form-data",
+   "body": {
+    "file": "multipart field 'file'."
+   },
+   "response": {
+    "envelope": "{data: {fileUrl}} -> send as attachments[].attachmentUrl. The voucher stores the URL string only (voucher_attachment.attachment_url); responses return it as attachments[].url with a new id."
+   },
+   "errors": [
+    "Portal: toast 'File upload failed' and the file is silently DROPPED from the request (AddPaymentTransactionForm.tsx:269-282, 346-364). Canvas / app: a failed upload stops the save ('A file couldn't be uploaded. Nothing was saved.')."
+   ],
+   "portalCalls": [
+    "portal: react-dropzone maxSize 2,000,000 bytes, any type, toast 'File size must be less than 2 MB' (AddPaymentTransactionForm.tsx:284-292; AddReceiptTransactionForm.tsx:165-173; AddContraTransactionForm.tsx:155-160). Uploads run at submit, all in parallel (Promise.all), before the voucher POST/PUT."
+   ],
+   "server": [
+    "storage service (not in the local repos)."
+   ],
+   "permission": "None.",
+   "app": "EXISTS: core/api/storage_requests.dart (UploadFileRequest, maxUploadBytes = 2,000,000), core/widgets/attachments.dart (AttachmentItem, pickAttachments, uploadAttachments one at a time with no automatic retry, attachmentUrls for the body; AttachmentsField). Existing attachments come back as AttachmentItem(url)."
+  },
+  {
+   "id": "activityLog",
+   "use": "Voucher details ⋯ Activity (table 'voucher') and the account sheet header Activity (table 'ledger').",
+   "method": "GET",
+   "path": "/audit/activity-log/table/{voucher | ledger}/record/{id}",
+   "query": {
+    "page / size": "as M4 (10 a page)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "see design/m4/contract-purchases.json activityLog."
+   },
+   "errors": [
+    "As the audit service returns."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/payments-made/page.tsx:323-324 (showActivityLogs, activityLogsTableName 'voucher'); financial-accounts/page.tsx:160-161 ('ledger'); components/table/data-table.tsx (button inside Authorizer 'view_activity_logs')."
+   ],
+   "server": [
+    "audit service (not local)."
+   ],
+   "permission": "VIEW_ACTIVITY_LOGS on the kind's alias / on /finance/financial-accounts.",
+   "app": "EXISTS: core/widgets/record_activity (RecordActivityRequest(table, id), RecordActivityScreen)."
+  },
+  {
+   "id": "verifyPasscode",
+   "use": "Before voucher delete and account delete (never before save: portal parity, Canvas 5).",
+   "method": "POST",
+   "path": "/auth/passcode/verify/{userId}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "see design/m2/contract.json verifyPasscode.",
+   "response": {
+    "envelope": "see design/m2/contract.json."
+   },
+   "errors": [
+    "see design/m2/contract.json."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/finance/payments-made/page.tsx:107, 169-176 (usePassword store)."
+   ],
+   "server": [
+    "authentication-service (see M2)."
+   ],
+   "permission": "None.",
+   "app": "EXISTS: core/widgets/passcode/passcode_sheet.dart."
+  },
+  {
+   "id": "routeScopes",
+   "use": "Gate hub rows, quick actions, routes and every action.",
+   "method": "GET",
+   "path": "/access/resource/alias/scopes",
+   "query": {
+    "alias": "'/finance/payments-made' | '/finance/payments-received' | '/finance/money-transfers' | '/finance/financial-accounts'."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message, data: string[]} (design/m2/contract.json routeScopes)."
+   },
+   "scopesUsed": {
+    "/finance/payments-made": [
+     "READ: hub row 'Payments made', the list, details, the slip (Preview is ungated on the portal list), filters (payments-made/page.tsx:310).",
+     "CREATE: quick action 'Payment made' (and Home's), list '+ New Payment' (DataTable add button), the new form (payments-made/new/page.tsx:15).",
+     "UPDATE: Edit (list button permission 'update' :253; edit/[id]/page.tsx:21).",
+     "DELETE: Delete (:265).",
+     "EXPORT: Export (DataTable enableExport, data-table-toolbar).",
+     "VIEW_ACTIVITY_LOGS: Activity."
+    ],
+    "/finance/payments-received": [
+     "Same six scopes for receipts (payments-received/page.tsx, new/page.tsx, edit/[id]/page.tsx)."
+    ],
+    "/finance/money-transfers": [
+     "Same six scopes for contra vouchers (money-transfers/page.tsx, new/page.tsx, edit/[id]/page.tsx)."
+    ],
+    "/finance/financial-accounts": [
+     "READ: hub row 'Financial accounts', the list (financial-accounts/page.tsx:146).",
+     "CREATE: list '+ New Account', quick action 'New account', and EVERY picker's inline New account (payment, receipt, contra and M4 purchase forms: FormField permissionRoute '/finance/financial-accounts' permission 'CREATE').",
+     "UPDATE: Edit (:102). DELETE: Delete (:114). EXPORT: Export. VIEW_ACTIVITY_LOGS: Activity (table 'ledger')."
+    ]
+   },
+   "errors": [
+    "See design/m2/contract.json; the app hides gated actions while the check is pending or failed (allowsProvider null)."
+   ],
+   "portalCalls": [
+    "portal: provider/permission.provider.tsx; lib/permissions/path-translations.ts:19-40 (new/edit routes translate to the list alias)."
+   ],
+   "server": [
+    "authorization service (see M2)."
+   ],
+   "app": "EXISTS: core/permissions/gates.dart (Gate, allowsProvider, CreateGates / allowsCreateProvider), menu_resource.dart Scope. MISSING: FinanceGates with the four route constants and gates above (Home's Payment made gate already uses '/finance/payments-made' CREATE: features/home/application/home_controller.dart:36)."
+  },
+  {
+   "id": "menuTree",
+   "use": "Which Finance hub rows show (READ per alias, as the portal's sidebar) and the hub's no-access state.",
+   "method": "GET",
+   "path": "/access/resource/type/MENU",
+   "query": "none",
+   "headers": "Authorization, Accept-Language (the authorization service localises resource names)",
+   "body": "none",
+   "response": {
+    "envelope": "{data: MenuResource[]} tree (design/m2/contract.json; app: core/permissions/menu_resource.dart:16-80).",
+    "finance": "The portal sidebar renders menu.name verbatim and links menu.alias (portal: config/menus.ts:66-82; provider/uiElements.provider.tsx:25-27); ordering is the server's. The Finance resources' aliases are '/finance/payments-made', '/finance/payments-received', '/finance/money-transfers', '/finance/financial-accounts' (portal routes). Their NAMES are server data in the authorization service, which is not in the local repos; the portal's own dictionary labels are 'Finance', 'Payments Made', 'Payments Received', 'Money Transfers', 'Financial Accounts' (portal: app/dictionaries/en.json:122-126). The app should key rows on the ALIAS and use its own l10n titles (sentence case: Payments made…), never the server name."
+   },
+   "errors": [
+    "See M2."
+   ],
+   "portalCalls": [
+    "portal: provider/uiElements.provider.tsx:25-33; config/menus.ts:66-82."
+   ],
+   "server": [
+    "authorization service (not local)."
+   ],
+   "permission": "None.",
+   "app": "EXISTS: menuTreeProvider, menuCanReadProvider (as the Inventory hub uses them: features/inventory/hub/inventory_hub_screen.dart:34-40, 102)."
+  }
+ ],
+ "notUsed": [
+  {
+   "call": "GET /core/voucher/next-voucher-number?voucherType=PAYMENT|RECEIPT|CONTRA",
+   "why": "The portal's payment / receipt / contra forms never preview the number (only journals do); it is fixed on save (VoucherController.java:429-434; VoucherService.java:793-800 peek)."
+  },
+  {
+   "call": "GET /core/voucher/{id}/payment-particulars",
+   "why": "Particulars already come on the PAYMENT list row and details (VoucherController.java:452-465)."
+  },
+  {
+   "call": "GET /core/voucher (all types, ledgerName / ledgerGroupName / businessName) and GET /core/voucher/other",
+   "why": "Not used by the Finance pages; /other also sends metadata.totalAmount, which the Finance lists must not show."
+  },
+  {
+   "call": "POST/GET/PUT /core/voucher/journal, /transaction/journal",
+   "why": "Journal vouchers are left out (not in the portal menu; decisions 29/11)."
+  },
+  {
+   "call": "GET /core/ledger/payment, /receipt, /contra, /sales, /purchase, /inventory, /sales-accounts(/all)",
+   "why": "Config-driven group lists the portal's Finance pages never call; Finance pickers use /core/ledger/list (ledgers) and /core/ledger/accounts (money accounts)."
+  },
+  {
+   "call": "GET /core/voucher/voucher-no/{voucherNo}",
+   "why": "No lookup by number in Finance."
+  },
+  {
+   "call": "POST /core/voucher/other-income, DELETE /core/voucher/other-income/{id}",
+   "why": "Bars-app (terminal) endpoints; other-income receipts still appear in Payments received and are deleted there with DELETE /core/voucher/{id}."
+  },
+  {
+   "call": "Unpaid costs (/charehanOperationsManager/shipment/...)",
+   "why": "Charehan-only side path left in the portal's payment form (AddPaymentTransactionForm.tsx:388-490, 562-574); never opened for bars and not part of the umo gateway."
+  },
+  {
+   "call": "GET /core/ledger?startDate&endDate",
+   "why": "The portal's 'filter by date' on Financial accounts (creation date) is not on Canvas 5."
+  }
+ ],
+ "exports": {
+  "canvas": "Voucher lists: top-bar Export -> sheet PDF / Excel / CSV of what the list shows (period, search, filters), then the share sheet; hidden when the list is empty (Canvas 5 Specs). Financial accounts: Export (PDF, Excel, CSV) of the current search / group filter.",
+  "portal": {
+   "trigger": "DataTable toolbar Export, only with EXPORT on the page's alias and only when the list has rows (as M3: components/table/elements/data-table-toolbar.tsx; components/global/Export.tsx).",
+   "data": "CLIENT-SIDE: one GET of the list's own URL with the same filters and size=1000000000 (and the current page: the portal's page>1 bug, design/m3/contract.json exports). No server export endpoint exists for vouchers or ledgers.",
+   "values": "Export.tsx:389-480: a column whose cell renders elements exports their TEXT, so the voucher Amount exports the formatted money string ('RWF 32,000'), not a number; an object value exports its .name (ledgerGroup -> group name).",
+   "fileNames": "The DataTable titles: 'Payments Made', 'Payments Received', 'Money Transfers', 'Financial Accounts'.",
+   "columns": {
+    "payments made": [
+     "No: no",
+     "Date: date",
+     "Payment For: ledger",
+     "Payment Mode: account",
+     "Amount: formatted amount"
+    ],
+    "payments received": [
+     "No",
+     "Date",
+     "Payment From: ledger",
+     "Payment Mode: account",
+     "Amount"
+    ],
+    "money transfers": [
+     "No",
+     "Date",
+     "From Account: ledger",
+     "To Account: account",
+     "Amount"
+    ],
+    "financial accounts": [
+     "Code: ledgerCode",
+     "Name: ledgerName",
+     "Group: ledgerGroup.name"
+    ]
+   },
+   "notExported": "Particulars, narration and attachments are not exported by the portal (no accessorKey columns)."
+  },
+  "app": "Reuse core/export (export_fetch, csv_writer, xlsx_writer, pdf_table_writer, export_sheet, share_file). Fetch page=1 with size = totalElements (or page through), never the portal's huge size on the current page. Amounts as numbers in CSV / Excel and in full ('RWF 1,284,500') in the PDF. Column names in the app language; the file name from the list title."
+ },
+ "clientRules": [
+  {
+   "rule": "kindMap",
+   "logic": "made -> path segment 'payment', type PAYMENT, alias /finance/payments-made, ledger label 'Payment for', account label 'Payment mode'; received -> 'receipt', RECEIPT, /finance/payments-received, 'Payment from', 'Payment mode'; transfer -> 'contra', CONTRA, /finance/money-transfers, 'From account' (= ledger), 'To account' (= account). Source: portal transactionDetailsFields.tsx:47-63 and the list columns."
+  },
+  {
+   "rule": "balancePreview (before -> after)",
+   "source": "Canvas 5 Specs 'Balance before and after'; server rule VoucherService.java:2187-2253.",
+   "logic": "before = LedgerAccount.balance from /core/ledger/accounts (loaded when the form opens / the picker opens). New voucher: made: Payment mode after = before - amount (sum of particulars); received: Payment mode after = before + amount; transfer: From after = before - amount, To after = before + amount. Edit (same account as saved): delta = newAmount - savedAmount, so made / From: after = before - delta; received / To: after = before + delta. Edit that changes the account: the NEW account moves by the full new amount, the old one is not shown. Negative after = red with a minus sign. The server checks only the payment's Payment mode and the transfer's From (ACCOUNT_GROUP or BOTH), using the same balance and adding the saved amount back only when the source is unchanged, so an 'after' below 0 on those predicts the 400 exactly; receipts never get it."
+  },
+  {
+   "rule": "editPrefill (ids from names)",
+   "source": "portal AddPaymentTransactionForm.tsx:160-225, AddReceiptTransactionForm.tsx:110-148, AddContraTransactionForm.tsx:101-114; core VoucherResponse.java:156-157.",
+   "logic": "VoucherResponse carries ledger and account NAMES only, no ids. Match ONCE when the voucher and the lookups have all arrived: payment/receipt ledgerId = the /core/ledger/list row with ledgerName == voucher.ledger; accountId = the /core/ledger/accounts row with ledgerName == voucher.account; contra creditAccountId (From) = /accounts row named voucher.ledger, debitAccountId (To) = /accounts row named voucher.account. Names are unique per business among non-deleted ledgers, so a match is unambiguous; no match (ledger since deleted, or 'Inventory' on a supplier-return refund) leaves the field empty with its 'is required' message. Keep the ids from then on (Canvas 'Edit forms keep ledger and account ids'): a later lookup refresh never rewrites the form. Amount: receipt/contra amount = voucher.amount; payment particulars = voucher.particulars (name, amount, description)."
+  },
+  {
+   "rule": "pickerGroups",
+   "source": "Canvas 5 Specs 'Pickers'; LedgerGroup.type.",
+   "logic": "Group rows by ledgerGroup.name, ordered by type priority: made 'Payment for' EXPENSE first, received 'Payment from' INCOME first, then the rest; each row '<ledgerCode> - <ledgerName>' (portal label '<code> - <name> | <group>'). Money pickers show 'Current balance RWF n' (portal: 'Current balance: <n>' green when > 0 else red)."
+  },
+  {
+   "rule": "inlineNewAccountGroups",
+   "source": "portal AddPaymentTransactionForm.tsx:542-561, AddReceiptTransactionForm.tsx:272-291, AddContraTransactionForm.tsx:256-262.",
+   "logic": "Payment for / Payment from: GET /core/ledger-group/non-account minus inventory groups (Stock In Hand) — the portal shows it and its ledger then never appears ('undefined' option). Payment mode / From / To / M4 Paid from: GET /core/ledger-group/account (6 groups incl. Sundry Debtors / Creditors). After create: refetch the lookup and select data.id."
+  },
+  {
+   "rule": "fromNotTo",
+   "source": "Canvas 5 (app rule; server and portal allow it).",
+   "logic": "Transfer: block Save when From == To: 'From and To must be different accounts.'."
+  },
+  {
+   "rule": "amounts",
+   "source": "Canvas 5 Specs 'Validation'.",
+   "logic": "Whole numbers above 0 for receipt / transfer amount and each particular (the server accepts 0, negatives and 2 decimals). Payment amount = sum of particulars (server computes it the same way; send each particular, never an amount)."
+  },
+  {
+   "rule": "listRowWho",
+   "source": "Canvas 5 Specs 'Rows'; VoucherResponse.partyName rule.",
+   "logic": "Line 1: partyName for a credit-sale payment (receipt whose partyName != ledger), otherwise the ledger; transfers 'From → To' from ledger / account (current names; partyName's ' -> ' snapshot may be stale after a rename)."
+  },
+  {
+   "rule": "creditSalePayment detection",
+   "source": "VoucherService.java:633-671; VoucherResponse.java:143-145.",
+   "logic": "No flag in the response. A receipt is a credit-sale payment when its description starts with 'Payment for credit sale ' (always set by the server) and/or partyName differs from ledger (client name). After one edit the client is gone (partyName = ledger) but the description stays unless the user changed it."
+  },
+  {
+   "rule": "amountFieldNames",
+   "logic": "Request keys differ per kind: payment sends paymentParticulars[] (no amount), receipt sends amount, contra sends totalAmount + creditAccountId (From) + debitAccountId (To). All three send voucherDate 'yyyy-MM-dd', optional description, attachments[{attachmentUrl}]."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Finance hub",
+   "steps": [
+    "Navigation only: no call except the MENU tree / route scopes already loaded. Quick actions Payment made, Payment received, Money transfer, New account (each READ + CREATE on its alias; New account on /finance/financial-accounts), each with the + badge. One flat card: Payments made, Payments received, Money transfers, Financial accounts, each shown with READ on its alias."
+   ]
+  },
+  {
+   "name": "Voucher list",
+   "steps": [
+    "Wait for T (business date) when a dated preset is selected; 'All' sends no dates.",
+    "GET /core/voucher/{seg}?page=1&size=20[&startDate&endDate][&search][&ledger][&account]; next pages page+1; de-dupe by id.",
+    "Filter sheet: options from /core/ledger/list (ledger filter of made/received) or /core/ledger/accounts (account filter, and both filters of transfers); 'Show N' with size=1.",
+    "Tap a row -> details from the row; Slip downloads preview; Edit -> full-screen form; ⋯ Activity / Delete."
+   ]
+  },
+  {
+   "name": "Voucher form",
+   "steps": [
+    "New: voucherDate = T; load /core/ledger/accounts (and /core/ledger/list for made / received) on open.",
+    "Edit: GET /core/voucher/{id} if not in hand; prefill by name matching (clientRules editPrefill).",
+    "Save: validate on the phone; upload new attachments one at a time (POST /storage/upload; stop on failure); POST or PUT with kept + new attachment URLs; on 400 'Insufficient balance…' show it under the checked account; on success toast, invalidate the kind's list + count, the voucher detail and ledgerAccountsProvider (balances changed), close back to the opener.",
+    "No passcode on save."
+   ]
+  },
+  {
+   "name": "Voucher delete",
+   "steps": [
+    "Passcode sheet -> POST /auth/passcode/verify/{userId} -> DELETE /core/voucher/{id} -> toast, pop details, invalidate list + count + ledgerAccountsProvider."
+   ]
+  },
+  {
+   "name": "Financial accounts",
+   "steps": [
+    "GET /core/ledger?page=1&size=20[&search][&ledgerGroupName]; group filter options from GET /core/ledger-group (minus inventory groups).",
+    "New / edit sheet: Name + Group (GET /core/ledger-group); POST / PUT /core/ledger; 409 under Name; on success invalidate the list, ledgerAccountsProvider and the ledgers lookup.",
+    "Delete inside the edit sheet: passcode -> DELETE /core/ledger/{id}."
+   ]
+  }
+ ],
+ "formatting": [
+  "Money in full with the business currency (core/utils/money.dart): 'RWF 1,284,500'. Amounts may carry 2 decimals from other clients; show them as the money formatter does.",
+  "Voucher numbers as sent: 'PV-24', 'RV-38', 'CV-9'. Ledger codes as sent: '014'.",
+  "Dates: 'yyyy-MM-dd' voucher dates -> the app's day labels ('Sat 28/11').",
+  "Server messages are English and shown as-is (insufficient balance, duplicate name); client-side validation messages come from the ARBs.",
+  "Ledger and account names are never truncated (product rule)."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api: ApiRequest, ListParams (page, size, trimmed search, startDate/endDate 'yyyy-MM-dd', filters map), Paged<T>/Pagination, decodeObject / decodeList / decodeAck, CountRequest (size=1 totalElements), PagedController + paged list widgets, MultipartRequest, ApiRun.run (writes, no retry) / runRetrying (reads, connection errors only), ApiException family (BadRequestException 400, ForbiddenException 403, NotFoundException 404, ConflictException 409, ServerException).",
+   "core/api/storage_requests.dart UploadFileRequest + maxUploadBytes; core/widgets/attachments.dart (pick / upload / attachmentUrls / AttachmentsField) — M4's media kit.",
+   "core/lookups: LedgerAccount + LedgerAccountsRequest + ledgerAccountsProvider (/core/ledger/accounts with balance), LookupRepository pattern (lookups.dart:30-97: _lookup autoDispose per active business, noProviderRetry).",
+   "core/permissions: Gate, allowsProvider, allowsCreateProvider, Scope, menuTreeProvider / menuCanReadProvider.",
+   "core/widgets: passcode sheet, picker sheet (showPickerSheet with loadAll / matches / titleOf / subtitleOf), filter sheet, export kit (core/export), pdf_preview (download + sheet), record_activity (table/id), date picker, toast, state views.",
+   "core/utils/period.dart presets incl. 'All'; core/business_day businessDateProvider (T).",
+   "Data-layer pattern to copy: features/inventory/purchases/data/purchases_requests.dart (list request with _safe page/size clamp, DeleteRequest with decodeAck) + shared/data/purchase_repository.dart (Repository with runRetrying reads, run writes, Provider); purchase_form/data/purchase_form_requests.dart (Input.toJson with attachments [{attachmentUrl}], Create returns data.id, Update strips create-only keys); models parse with _text / _num / _list helpers and parseIsoDate / parseApiDateTime (core/utils/dates.dart).",
+   "Routes.finance tab root (placeholder) and Routes.paymentMadeNew ('/finance/payments-made/new') used by Home's quick action (core/router/app_router.dart:95, 207, 883-889)."
+  ],
+  "missing": [
+   "features/finance/data: Voucher model (+ VoucherParticular, attachments reuse PurchaseAttachment shape {id, url}), Ledger / LedgerOption model (id, ledgerName, ledgerCode, ledgerGroup {id, name, type, accountType, isInventoryGroup}, systemGenerated), LedgerGroup model, VoucherKind enum.",
+   "Requests: VouchersRequest(kind, params), VoucherRequest(id), Create/UpdateVoucherRequest(kind, input) with per-kind toJson (paymentParticulars | amount | totalAmount + credit/debitAccountId), DeleteVoucherRequest; LedgersRequest (/core/ledger/list) + ledgersProvider; AccountsRequest (/core/ledger paged), LedgerGroupsRequest (all | account | non-account), Create/Update/DeleteLedgerRequest.",
+   "FinanceRepository / AccountsRepository with the M4 retry rule (reads retry on connection errors only; POST/PUT/DELETE never retried).",
+   "FinanceGates (four routes × READ/CREATE/UPDATE/DELETE/EXPORT/VIEW_ACTIVITY_LOGS).",
+   "A financeChanged signal (like M4's inventoryChanged) to refresh the three lists, counts, details and ledgerAccountsProvider after any voucher or ledger write; feature units don't import each other's providers.",
+   "M4 purchase form 'New account' row (features/inventory/purchase_form/presentation/purchase_pickers.dart:113-116) wired to the M5 account sheet with /core/ledger-group/account."
+  ]
+ },
+ "gotchas": [
+  "NO SERVER PERMISSIONS: hide every action by scope; the portal leaves Preview and View details ungated (READ only).",
+  "VoucherResponse has NO ledgerId / accountId: edit forms must match by name (unique per business), exactly as the portal; a deleted ledger or an inventory ledger ('Inventory' on supplier-return refunds) cannot be matched.",
+  "Credit-sale payments live in Payments received (ledger 'Credit Sales' or another Sundry Debtors ledger, description 'Payment for credit sale CSV-<n>', partyName = client name). Editing one silently drops its client and never updates the sale's unpaidAmount/status; deleting one never restores the debt. The portal allows both without warning.",
+  "Return refunds also show up: supplier-return refunds as receipts (ledger 'Inventory', 'Purchase Return refund Ref: <uuid>'), sale-return refunds as payments ('… Ref: <uuid>'); deleting or editing them leaves the stock return untouched.",
+  "Insufficient balance is checked on the payment's Payment mode and the transfer's From, for ACCOUNT_GROUP and BOTH groups: paying 'from' Accounts Payable (negative balance) is ALWAYS refused; receipts are never checked. The message's figures drop decimals.",
+  "The server accepts zero / negative amounts, From == To, [] particulars (400 from the slip step) and particulars with null fields (500): validate on the phone.",
+  "Contra field names are inverted-sounding: creditAccountId = From (money out), debitAccountId = To (money in); @NotNull messages say 'Ledger is required' (From) and 'Account is required' (To).",
+  "PUT replaces attachments: omitting the list deletes every attachment. Attachment ids change on every edit.",
+  "Create / update answers lack attachments and particulars (base VoucherResponse): read the voucher again after saving.",
+  "Search over-matches: every voucher's status is 'Pending', so 'pen' matches all; ledger / account filters are contains ('Cash' matches 'Petty Cash'); the account list's group filter is contains ('Direct Expenses' also returns 'Indirect Expenses').",
+  "GET /core/ledger hides system-generated ledgers: Financial accounts starts EMPTY for a new business even though Cash, Mobile Money etc. exist in every picker.",
+  "GET /core/ledger returns EVERYTHING when page or size is missing.",
+  "Ledger delete never checks usage: in-use accounts are soft-deleted, disappear from pickers and balances, and old vouchers can no longer be edited without picking a new account.",
+  "Duplicate ledger names are exact and case-sensitive and include system names ('Cash', 'Sales' -> 409); 'cash' or 'Cash ' are accepted as new names.",
+  "/core/ledger-group/account returns SIX groups (four money groups + Sundry Debtors + Sundry Creditors), not four; /non-account includes Stock In Hand, whose ledgers never show in any picker.",
+  "/core/ledger/accounts recomputes every ledger's balance per row (balance query per ledger over all businesses): one call per form / picker opening, never per keystroke.",
+  "Balances are debit-positive: liability-side money ledgers (Accounts Payable) show negative balances; 'before -> after' must not flip signs.",
+  "List periods: the portal defaults to All; Canvas 5 Specs pick This month (app decision, already approved).",
+  "partyName is a snapshot (old names after a rename); ledger / account are live names."
+ ],
+ "openQuestions": [
+  "Credit-sale payments (Canvas 5 Specs open question, still open): lock Edit and Delete for receipts that pay a credit sale (description 'Payment for credit sale …' / partyName != ledger) and send people to the sale in Orders, or keep portal parity with a warning line? The server corrupts the sale's balance either way; a backend fix (restore on delete, recompute on edit, keep client) would be the real cure.",
+  "Return refund vouchers (receipts 'Purchase Return refund Ref: …', payments '… Ref: …'): same question — editable / deletable here as on the portal, or locked?",
+  "Account delete wording: Canvas must not promise a block for in-use accounts (the server deletes anyway). Show a neutral 'Enter your passcode to delete it.' or warn that vouchers keep its name?",
+  "Inline New account group list for money pickers: offer all six /account groups (portal) or only the four ACCOUNT_GROUP money groups (Canvas text says 'the four money groups')? Recommended: the portal's six, since Sundry ledgers are valid payment modes.",
+  "Payment mode = a Sundry Creditors ledger is always refused for payments (negative balance). Hide BOTH-group ledgers from the payment's Payment mode picker, or keep them and let the server message explain? Recommended: keep (portal parity)."
+ ]
+}

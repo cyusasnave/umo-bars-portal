@@ -5414,4 +5414,791 @@ class AppLocalizationsRw extends AppLocalizations {
   String purchaseRecordedQuantity(String quantity) {
     return 'Byanditswe: $quantity';
   }
+
+  @override
+  String get finPaymentsMade => 'Ubwishyu bwatanzwe';
+
+  @override
+  String get finPaymentsReceived => 'Ubwishyu bwakiriwe';
+
+  @override
+  String get finMoneyTransfers => 'Kwimura amafaranga';
+
+  @override
+  String get finFinancialAccounts => 'Konti z’imari';
+
+  @override
+  String get finQuickPaymentReceivedFirst => 'Ubwishyu';
+
+  @override
+  String get finQuickPaymentReceivedSecond => 'bwakiriwe';
+
+  @override
+  String get finQuickMoneyTransferFirst => 'Kwimura';
+
+  @override
+  String get finQuickMoneyTransferSecond => 'amafaranga';
+
+  @override
+  String get finQuickNewAccountFirst => 'Konti';
+
+  @override
+  String get finQuickNewAccountSecond => 'nshya';
+
+  @override
+  String get finNewPaymentMadeA11y => 'Ubwishyu bushya bwatanzwe';
+
+  @override
+  String get finNewPaymentReceivedA11y => 'Ubwishyu bushya bwakiriwe';
+
+  @override
+  String get finNewMoneyTransferA11y => 'Kwimura amafaranga gushya';
+
+  @override
+  String get finNewAccountA11y => 'Konti nshya y’imari';
+
+  @override
+  String get finNoAccessTitle => 'Nta burenganzira ku mari';
+
+  @override
+  String get finNoAccessBody =>
+      'Saba nyir’ubucuruzi guha uruhare rwawe uburenganzira ku bwishyu cyangwa kuri konti.';
+
+  @override
+  String get finSearchPayments => 'Shakisha ubwishyu';
+
+  @override
+  String get finSearchTransfers => 'Shakisha ibyimuwe';
+
+  @override
+  String get finExportPaymentsMade => 'Ohereza ubwishyu bwatanzwe';
+
+  @override
+  String get finExportPaymentsReceived => 'Ohereza ubwishyu bwakiriwe';
+
+  @override
+  String get finExportMoneyTransfers => 'Ohereza ibyimuwe';
+
+  @override
+  String finPeriodA11y(String period) {
+    return 'Igihe, $period. Hindura';
+  }
+
+  @override
+  String finPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ubwishyu $count',
+      one: 'Ubwishyu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finTransfersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Iyimurwa $count',
+      one: 'Iyimurwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finParticularsMore(String names, int count) {
+    return '$names n’ibindi $count';
+  }
+
+  @override
+  String finVoucherRowA11y(
+    String title,
+    String no,
+    String date,
+    String amount,
+  ) {
+    return '$title, $no, $date, $amount';
+  }
+
+  @override
+  String get finEmptyPaymentsMade => 'Nta bwishyu bwatanzwe buraboneka';
+
+  @override
+  String get finEmptyPaymentsReceived => 'Nta bwishyu bwakiriwe buraboneka';
+
+  @override
+  String get finEmptyMoneyTransfers => 'Nta mafaranga yimuwe araboneka';
+
+  @override
+  String get finEmptyBody => 'Bigaragara hano umaze kongeramo kimwe.';
+
+  @override
+  String get finAddPayment => 'Ongeraho ubwishyu';
+
+  @override
+  String get finAddTransfer => 'Ongeraho iyimurwa';
+
+  @override
+  String get finNoResultsBody =>
+      'Gerageza irindi jambo cyangwa igihe kirekire.';
+
+  @override
+  String get finNothingInPeriod => 'Nta kintu muri iki gihe';
+
+  @override
+  String get finNothingInPeriodBody =>
+      'Gerageza igihe kirekire cyangwa amayungurura make.';
+
+  @override
+  String get finShowAll => 'Erekana byose';
+
+  @override
+  String get finFilterPaymentsMade => 'Yungurura ubwishyu bwatanzwe';
+
+  @override
+  String get finFilterPaymentsReceived => 'Yungurura ubwishyu bwakiriwe';
+
+  @override
+  String get finFilterMoneyTransfers => 'Yungurura ibyimuwe';
+
+  @override
+  String get finAnyLedger => 'Konti iyo ari yo yose';
+
+  @override
+  String finFilterPickA11y(String title, String value) {
+    return '$title, $value';
+  }
+
+  @override
+  String finFilterPickAnyA11y(String title) {
+    return '$title, iyo ari yo yose';
+  }
+
+  @override
+  String finShowPayments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana ubwishyu $count',
+      one: 'Erekana ubwishyu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finShowTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana iyimurwa $count',
+      one: 'Erekana iyimurwa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finShowPaymentsNoCount => 'Erekana ubwishyu';
+
+  @override
+  String get finShowTransfersNoCount => 'Erekana ibyimuwe';
+
+  @override
+  String get finNothingMatches => 'Nta kintu gihuye';
+
+  @override
+  String get finBackToFilters => 'Subira ku mayungurura';
+
+  @override
+  String get finSearchLedgers => 'Shakisha konti';
+
+  @override
+  String get finExportFiltered => 'byayunguruwe';
+
+  @override
+  String finExportSearch(String query) {
+    return '“$query”';
+  }
+
+  @override
+  String get finExportColPaymentFor => 'Ubwishyu bwa';
+
+  @override
+  String get finExportColPaymentFrom => 'Ubwishyu buturutse';
+
+  @override
+  String get finExportColFromAccount => 'Konti iturukamo';
+
+  @override
+  String get finExportColToAccount => 'Konti ijyamo';
+
+  @override
+  String get finExportColAmount => 'Amafaranga';
+
+  @override
+  String get finExportColCode => 'Kode';
+
+  @override
+  String get finExportColName => 'Izina';
+
+  @override
+  String get finExportColGroup => 'Itsinda';
+
+  @override
+  String get finPaymentFor => 'Ubwishyu bwa';
+
+  @override
+  String get finPaymentFrom => 'Ubwishyu buturutse';
+
+  @override
+  String get finPaymentMode => 'Uburyo bwo kwishyura';
+
+  @override
+  String get finFromAccount => 'Konti iturukamo';
+
+  @override
+  String get finToAccount => 'Konti ijyamo';
+
+  @override
+  String get finAmount => 'Amafaranga';
+
+  @override
+  String get finDate => 'Itariki';
+
+  @override
+  String get finDescription => 'Ibisobanuro';
+
+  @override
+  String get finDetails => 'Ibisobanuro birambuye';
+
+  @override
+  String get finPartyName => 'Izina ry’uwo bireba';
+
+  @override
+  String get finAttachments => 'Imigereka';
+
+  @override
+  String get finCreditSalePayment => 'Ubwishyu bw’ideni';
+
+  @override
+  String finAmountValueA11y(String amount) {
+    return 'Amafaranga, $amount';
+  }
+
+  @override
+  String finTransferLineA11y(String from, String to) {
+    return 'Kuva kuri $from ujya kuri $to';
+  }
+
+  @override
+  String finParticularsCount(int count) {
+    return 'Ibigize ($count)';
+  }
+
+  @override
+  String get finSlip => 'Inyemezabwishyu';
+
+  @override
+  String get finDeletePayment => 'Siba ubwishyu';
+
+  @override
+  String get finDeleteTransfer => 'Siba iyimurwa';
+
+  @override
+  String get finSlipPaymentReceipt => 'Payment receipt';
+
+  @override
+  String get finSlipReceipt => 'Receipt';
+
+  @override
+  String get finSlipTransfer => 'Internal transfer slip';
+
+  @override
+  String finSlipA11y(String slip, String no, String amount) {
+    return '$slip $no, $amount';
+  }
+
+  @override
+  String get finSlipNotReady => 'Iyi nyemezabwishyu ntiraboneka.';
+
+  @override
+  String get finSlipLoadFailed => 'Ntibyashobotse kuzana inyemezabwishyu.';
+
+  @override
+  String finDeleteMadeLine(String amount, String account) {
+    return '$amount isubira kuri $account.';
+  }
+
+  @override
+  String finDeleteReceivedLine(String amount, String account) {
+    return '$amount ivanwa kuri $account.';
+  }
+
+  @override
+  String finDeleteTransferLine(String amount, String to, String from) {
+    return '$amount isubizwa kuva kuri $to ijya kuri $from.';
+  }
+
+  @override
+  String finDeleteCreditSaleLine(String party, String sale) {
+    return 'Ideni rya $party kuri $sale ntirizahinduka.';
+  }
+
+  @override
+  String finDeleteCreditSaleNoSaleLine(String party) {
+    return 'Ideni rya $party ntirizahinduka.';
+  }
+
+  @override
+  String get finEnterPasscode => 'Andika kode yawe.';
+
+  @override
+  String get finDeletedTransactionToast => 'Igikorwa cyasibwe neza.';
+
+  @override
+  String get finDeletedTransferToast => 'Iyimurwa ry’amafaranga ryasibwe neza.';
+
+  @override
+  String get finAlreadyDeleted => 'Byari byarasibwe.';
+
+  @override
+  String get finPaymentNotFound => 'Ubu bwishyu ntibukiboneka.';
+
+  @override
+  String get finTransferNotFound => 'Iri yimurwa ntirikiboneka.';
+
+  @override
+  String get finPaymentLoadingA11y => 'Ubwishyu buri kuzanwa';
+
+  @override
+  String get finTransferLoadingA11y => 'Iyimurwa riri kuzanwa';
+
+  @override
+  String get finNewPaymentMade => 'Ubwishyu bushya bwatanzwe';
+
+  @override
+  String get finEditPaymentMade => 'Hindura ubwishyu bwatanzwe';
+
+  @override
+  String get finNewPaymentReceived => 'Ubwishyu bushya bwakiriwe';
+
+  @override
+  String get finEditPaymentReceived => 'Hindura ubwishyu bwakiriwe';
+
+  @override
+  String get finNewTransfer => 'Iyimurwa rishya';
+
+  @override
+  String get finEditTransfer => 'Hindura iyimurwa';
+
+  @override
+  String finAmountInA11y(String currency) {
+    return 'Amafaranga muri $currency';
+  }
+
+  @override
+  String get finSelectPaymentFor => 'Hitamo ubwishyu bwa';
+
+  @override
+  String get finSelectPaymentFrom => 'Hitamo aho ubwishyu buturutse';
+
+  @override
+  String finBalance(String money) {
+    return 'Asigaye $money';
+  }
+
+  @override
+  String finPickerFieldA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get finPickerNoneSelected => 'nta cyatoranyijwe';
+
+  @override
+  String finPickerBalanceA11y(String money) {
+    return 'asigaye $money';
+  }
+
+  @override
+  String finPickerAfterA11y(String money) {
+    return 'nyuma y’ibi $money';
+  }
+
+  @override
+  String finCodeLine(String code) {
+    return 'Kode $code';
+  }
+
+  @override
+  String get finParticulars => 'Ibigize';
+
+  @override
+  String get finParticularName => 'Izina';
+
+  @override
+  String get finParticularNamePlaceholder => 'urugero: Barafu';
+
+  @override
+  String get finParticularDescription => 'Ibisobanuro · si ngombwa';
+
+  @override
+  String get finAddDetails => 'Ongeraho ibisobanuro';
+
+  @override
+  String get finAddParticular => 'Ongeraho ikigize';
+
+  @override
+  String get finTotalAmount => 'Amafaranga yose';
+
+  @override
+  String finParticularNameA11y(int index) {
+    return 'Izina ry’ikigize $index';
+  }
+
+  @override
+  String finParticularAmountA11y(int index, String currency) {
+    return 'Amafaranga y’ikigize $index muri $currency';
+  }
+
+  @override
+  String finParticularDescriptionA11y(int index) {
+    return 'Ibisobanuro by’ikigize $index';
+  }
+
+  @override
+  String finRemoveNamedA11y(String name) {
+    return 'Kuraho $name';
+  }
+
+  @override
+  String finRemoveParticularA11y(int index) {
+    return 'Kuraho ikigize $index';
+  }
+
+  @override
+  String finCtaAddPayment(String amount) {
+    return 'Ongeraho ubwishyu · $amount';
+  }
+
+  @override
+  String finCtaUpdatePayment(String amount) {
+    return 'Vugurura ubwishyu · $amount';
+  }
+
+  @override
+  String finCtaAddTransfer(String amount) {
+    return 'Ongeraho iyimurwa · $amount';
+  }
+
+  @override
+  String finCtaUpdateTransfer(String amount) {
+    return 'Vugurura iyimurwa · $amount';
+  }
+
+  @override
+  String get finUpdatePayment => 'Vugurura ubwishyu';
+
+  @override
+  String get finUpdateTransfer => 'Vugurura iyimurwa';
+
+  @override
+  String finToastPaymentAddedFrom(String amount, String account) {
+    return 'Ubwishyu bwongeweho · $amount kuva kuri $account';
+  }
+
+  @override
+  String finToastPaymentAddedInto(String amount, String account) {
+    return 'Ubwishyu bwongeweho · $amount kuri $account';
+  }
+
+  @override
+  String finToastTransferAdded(String amount, String account) {
+    return 'Iyimurwa ryongeweho · $amount kuri $account';
+  }
+
+  @override
+  String finToastPaymentUpdatedFrom(String amount, String account) {
+    return 'Ubwishyu bwavuguruwe · $amount kuva kuri $account';
+  }
+
+  @override
+  String finToastPaymentUpdatedInto(String amount, String account) {
+    return 'Ubwishyu bwavuguruwe · $amount kuri $account';
+  }
+
+  @override
+  String finToastTransferUpdated(String amount, String account) {
+    return 'Iyimurwa ryavuguruwe · $amount kuri $account';
+  }
+
+  @override
+  String get finAmountRequired => 'Amafaranga arakenewe.';
+
+  @override
+  String get finAmountAboveZero => 'Andika amafaranga arenze 0.';
+
+  @override
+  String get finPaymentForRequired => 'Ubwishyu bwa burakenewe.';
+
+  @override
+  String get finPaymentFromRequired => 'Aho ubwishyu buturutse harakenewe.';
+
+  @override
+  String get finPaymentModeRequired => 'Uburyo bwo kwishyura burakenewe.';
+
+  @override
+  String get finFromAccountRequired => 'Konti iturukamo irakenewe.';
+
+  @override
+  String get finToAccountRequired => 'Konti ijyamo irakenewe.';
+
+  @override
+  String get finNameRequired => 'Izina rirakenewe.';
+
+  @override
+  String get finFromToSame => 'Konti iturukamo n’ijyamo zigomba gutandukana.';
+
+  @override
+  String finInsufficientBalance(
+    String name,
+    String available,
+    String requested,
+  ) {
+    return 'Amafaranga ari kuri konti $name ntahagije. Ahari: $available, Asabwa: $requested.';
+  }
+
+  @override
+  String finCreateTimeout(String list) {
+    return 'Banza urebe $list mbere yo kongera kugerageza.';
+  }
+
+  @override
+  String get finLookupsFailed => 'Ntibyashobotse kuzana konti.';
+
+  @override
+  String get finNoAccountsYet => 'Nta konti irabaho';
+
+  @override
+  String get finAccountName => 'Izina';
+
+  @override
+  String get finAccountNamePlaceholder => 'Andika izina rya konti';
+
+  @override
+  String get finGroup => 'Itsinda';
+
+  @override
+  String get finGroupRequired => 'Itsinda rirakenewe.';
+
+  @override
+  String get finLedgerGroupsLink => 'Amatsinda ya konti';
+
+  @override
+  String get finLedgerGroupsGuide => 'Amatsinda ya konti z’ibaruramari';
+
+  @override
+  String get finAddAccount => 'Ongeraho konti';
+
+  @override
+  String finAccountNameTaken(String name) {
+    return '$name isanzwe ihari. Koresha irindi zina.';
+  }
+
+  @override
+  String get finAccountCreatedToast => 'Konti y’imari yakozwe neza.';
+
+  @override
+  String get finAccountUpdatedToast => 'Konti y’imari yavuguruwe neza.';
+
+  @override
+  String get finAccountDeletedToast => 'Konti y’imari yasibwe neza.';
+
+  @override
+  String get finEditAccount => 'Hindura konti';
+
+  @override
+  String get finAccountGroupPlaceholder => 'Hitamo itsinda rya konti';
+
+  @override
+  String finGroupFieldA11y(String value) {
+    return 'Itsinda, $value';
+  }
+
+  @override
+  String get finUpdateAccount => 'Vugurura konti';
+
+  @override
+  String get finDeleteAccount => 'Siba konti';
+
+  @override
+  String get finBackToAccountForm => 'Subira ku ifishi ya konti';
+
+  @override
+  String get finConfirmPasscode =>
+      'Andika kode yawe y’imibare 4 kugira ngo wemeze.';
+
+  @override
+  String get finExportFinancialAccounts => 'Ohereza konti z’imari';
+
+  @override
+  String get finSearchNameOrCode => 'Shakisha izina cyangwa kode';
+
+  @override
+  String finAccountRowMeta(String group, String code) {
+    return '$group · Kode $code';
+  }
+
+  @override
+  String finAccountRowA11y(String name, String group, String code) {
+    return '$name, $group, kode $code. Hindura';
+  }
+
+  @override
+  String finAccountRowPlainA11y(String name, String group, String code) {
+    return '$name, $group, kode $code';
+  }
+
+  @override
+  String finAccountsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Konti $count',
+      one: 'Konti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finAccountsNoMatch => 'Nta konti ihuye';
+
+  @override
+  String get finClearSearchAndFilter => 'Siba ibyashakishijwe n’iyungurura';
+
+  @override
+  String get finAccountsEmptyTitle => 'Nta konti z’imari ziraboneka';
+
+  @override
+  String get finAccountsEmptyBody => 'Konti wongeyeho zigaragara hano.';
+
+  @override
+  String get finFilterByGroup => 'Yungurura ukurikije itsinda';
+
+  @override
+  String get finSearchGroups => 'Shakisha amatsinda';
+
+  @override
+  String get finAnyGroup => 'Itsinda iryo ari ryo ryose';
+
+  @override
+  String get finGroupTypeExpenses => 'Ibisohoka';
+
+  @override
+  String get finGroupTypeIncome => 'Ibyinjira';
+
+  @override
+  String get finGroupTypeEquity => 'Imari shingiro';
+
+  @override
+  String get finGroupTypeLiabilities => 'Imyenda';
+
+  @override
+  String get finGroupTypeAssets => 'Umutungo';
+
+  @override
+  String finShowAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erekana konti $count',
+      one: 'Erekana konti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finShowAccountsNoCount => 'Erekana konti';
+
+  @override
+  String get finNoAccountsInGroup => 'Nta konti iri muri iri tsinda';
+
+  @override
+  String finNoGroupsMatch(String query) {
+    return 'Nta tsinda rihuye na “$query”';
+  }
+
+  @override
+  String get finDateCreated => 'Itariki yakoreweho';
+
+  @override
+  String finDateCreatedA11y(String span) {
+    return 'Itariki yakoreweho, $span';
+  }
+
+  @override
+  String get finFilterAccounts => 'Yungurura konti';
+
+  @override
+  String finCreatedChip(String span) {
+    return 'Yakozwe $span';
+  }
+
+  @override
+  String get finAccountsOfflineBody =>
+      'Konti z’imari zikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get finAccountDeleteOffline =>
+      'Nta interineti ihari. Konti ntirasibwa.';
+
+  @override
+  String get finPaymentsOfflineBody =>
+      'Ubwishyu bukenera interineti. Nta kibikwa kuri iyi telefone.';
+
+  @override
+  String get finTransfersOfflineBody =>
+      'Kohereza amafaranga bikenera interineti. Nta kibikwa kuri iyi telefone.';
+
+  @override
+  String get finPaymentsErrorTitle => 'Ntibyashobotse gufungura ubwishyu';
+
+  @override
+  String get finTransfersErrorTitle => 'Ntibyashobotse gufungura ihererekanya';
+
+  @override
+  String finFilterChipFrom(String name) {
+    return 'Kuva kuri $name';
+  }
+
+  @override
+  String finFilterChipTo(String name) {
+    return 'Kuri $name';
+  }
+
+  @override
+  String get finPaymentDetailOfflineBody =>
+      'Ubwishyu bukeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get finTransferDetailOfflineBody =>
+      'Kwimura amafaranga bikeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get finPaymentStaleBody => 'Ubu bwishyu bushobora kuba butavuguruye.';
+
+  @override
+  String get finTransferStaleBody => 'Iri yimurwa rishobora kuba ritavuguruye.';
+
+  @override
+  String get finPaymentDeleteOffline => 'Nta murandasi. Ubwishyu ntiburasibwa.';
+
+  @override
+  String get finTransferDeleteOffline =>
+      'Nta murandasi. Iri yimurwa ntirirasibwa.';
+
+  @override
+  String finCantUpdateTitle(String no) {
+    return 'Ntibishoboka guhindura $no';
+  }
 }

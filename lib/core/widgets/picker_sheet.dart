@@ -67,6 +67,16 @@ enum PickerRowSize {
 /// - [opensMore]: a trailing chevron on rows that lead to another picker (a
 ///   product with variants), opened by the caller after this one closes;
 /// - [rowSize] [PickerRowSize.tall] for the Canvas 4 row height.
+///
+/// Canvas 5 additions (with [loadAll] only):
+/// - [groupOf]: rows in sections under a caps header (the group's name,
+///   read in its own case as a heading), 14 pt apart, rows 4 pt under their
+///   header and in the order given; sections follow [groupOrder] (ties and
+///   a null [groupOrder] keep first appearance), rows without a group go
+///   last without a header. A search hides the sections it empties;
+/// - [subtitleColorOf]: a subtitle's colour (a negative balance in #B91C1C);
+/// - [subtitleSemanticsOf]: how screen readers say the subtitle ("Balance
+///   minus RWF 96,000").
 Future<T?> showPickerSheet<T>(
   BuildContext context, {
   required String title,
@@ -86,11 +96,16 @@ Future<T?> showPickerSheet<T>(
   PickerRowChip? Function(T item)? disabledChipOf,
   bool Function(T item)? opensMore,
   PickerRowSize rowSize = PickerRowSize.regular,
+  String? Function(T item)? groupOf,
+  Comparator<String>? groupOrder,
+  Color? Function(T item)? subtitleColorOf,
+  String? Function(T item)? subtitleSemanticsOf,
 }) async {
   assert(
     (fetch == null) != (loadAll == null),
     'Pass exactly one of fetch or loadAll.',
   );
+  assert(groupOf == null || loadAll != null, 'Groups need loadAll.');
   var footerTapped = false;
   final picked = await showUmoSheet<T>(
     context,
@@ -129,6 +144,10 @@ Future<T?> showPickerSheet<T>(
       disabledChipOf: disabledChipOf,
       opensMore: opensMore,
       rowSize: rowSize,
+      groupOf: groupOf,
+      groupOrder: groupOrder,
+      subtitleColorOf: subtitleColorOf,
+      subtitleSemanticsOf: subtitleSemanticsOf,
     ),
   );
   if (!footerTapped || footerAction == null) return picked;
@@ -155,6 +174,10 @@ class _PickerBody<T> extends StatefulWidget {
     required this.noResults,
     required this.emptyTitle,
     required this.loadingLabel,
+    required this.groupOf,
+    required this.groupOrder,
+    required this.subtitleColorOf,
+    required this.subtitleSemanticsOf,
   });
 
   final ScrollController controller;
@@ -173,6 +196,10 @@ class _PickerBody<T> extends StatefulWidget {
   final String Function(String query)? noResults;
   final String? emptyTitle;
   final String? loadingLabel;
+  final String? Function(T item)? groupOf;
+  final Comparator<String>? groupOrder;
+  final Color? Function(T item)? subtitleColorOf;
+  final String? Function(T item)? subtitleSemanticsOf;
 
   @override
   State<_PickerBody<T>> createState() => _PickerBodyState<T>();
@@ -372,6 +399,12 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
     }
 
     final tall = widget.rowSize == PickerRowSize.tall;
+    if (widget.groupOf != null) {
+      return DimWhileLoading(
+        loading: _loading,
+        child: _grouped(page.items, shownQuery, notice, bottom, tall),
+      );
+    }
     return DimWhileLoading(
       loading: _loading,
       child: PagedList<T>(
@@ -385,22 +418,129 @@ class _PickerBodyState<T> extends State<_PickerBody<T>> {
         separated: false,
         padding: EdgeInsets.only(top: 4, bottom: bottom),
         header: notice,
-        itemBuilder: (context, item, index) {
-          final chip = widget.disabledChipOf?.call(item);
-          return _PickerRow(
-            title: widget.titleOf(item),
-            subtitle: widget.subtitleOf?.call(item),
-            selected: widget.isSelected?.call(item),
-            divider: index > 0,
-            chip: chip,
-            chevron: widget.opensMore?.call(item) ?? false,
-            tall: tall,
-            onTap: chip != null ? null : () => Navigator.pop(context, item),
-          );
-        },
+        itemBuilder: (context, item, index) =>
+            _row(context, item, divider: index > 0, tall: tall),
       ),
     );
   }
+
+  Widget _row(
+    BuildContext context,
+    T item, {
+    required bool divider,
+    required bool tall,
+  }) {
+    final chip = widget.disabledChipOf?.call(item);
+    return _PickerRow(
+      title: widget.titleOf(item),
+      subtitle: widget.subtitleOf?.call(item),
+      subtitleColor: widget.subtitleColorOf?.call(item),
+      subtitleSemantics: widget.subtitleSemanticsOf?.call(item),
+      selected: widget.isSelected?.call(item),
+      divider: divider,
+      chip: chip,
+      chevron: widget.opensMore?.call(item) ?? false,
+      tall: tall,
+      onTap: chip != null ? null : () => Navigator.pop(context, item),
+    );
+  }
+
+  /// [items] in sections (Canvas 5 pickers): `.sbody` gap 14, padding-top 8;
+  /// each section a caps header and, 4 pt under it, its rows with
+  /// hairlines between them.
+  Widget _grouped(
+    List<T> items,
+    String query,
+    Widget? notice,
+    double bottom,
+    bool tall,
+  ) {
+    final groupOf = widget.groupOf!;
+    final sections = <String?, List<T>>{};
+    for (final item in items) {
+      final group = groupOf(item)?.trim();
+      sections
+          .putIfAbsent(group == null || group.isEmpty ? null : group, () => [])
+          .add(item);
+    }
+    final seen = sections.keys.toList();
+    final keys = [...seen]
+      ..sort((a, b) {
+        if (a == null || b == null) {
+          return a == b ? 0 : (a == null ? 1 : -1);
+        }
+        final byOrder = widget.groupOrder?.call(a, b) ?? 0;
+        return byOrder != 0 ? byOrder : seen.indexOf(a) - seen.indexOf(b);
+      });
+    final entries = <_GroupEntry<T>>[
+      for (var s = 0; s < keys.length; s++) ...[
+        if (keys[s] != null) _GroupEntry.header(keys[s]!, gap: s == 0 ? 0 : 14),
+        for (final (i, item) in sections[keys[s]]!.indexed)
+          _GroupEntry.row(
+            item,
+            divider: i > 0,
+            // The header-less section (last) keeps the gap above its rows.
+            gap: keys[s] == null && i == 0 && s > 0 ? 14 : 0,
+          ),
+      ],
+    ];
+    final leading = notice == null ? 0 : 1;
+    return ListView.builder(
+      key: ValueKey(query),
+      controller: widget.controller,
+      padding: EdgeInsets.only(top: 8, bottom: bottom),
+      itemCount: entries.length + leading,
+      itemBuilder: (context, index) {
+        if (index < leading) return notice;
+        final entry = entries[index - leading];
+        if (entry.header case final title?) {
+          return Padding(
+            padding: EdgeInsets.fromLTRB(16, entry.gap, 16, 4),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 22),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: UmoSectionHeader(
+                  title,
+                  caps: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+              ),
+            ),
+          );
+        }
+        final row = _row(
+          context,
+          entry.item as T,
+          divider: entry.divider,
+          tall: tall,
+        );
+        return entry.gap == 0
+            ? row
+            : Padding(
+                padding: EdgeInsets.only(top: entry.gap),
+                child: row,
+              );
+      },
+    );
+  }
+}
+
+/// One line of a grouped picker: a section [header] or a row of [item].
+class _GroupEntry<T> {
+  _GroupEntry.header(String this.header, {required this.gap})
+    : item = null,
+      divider = false;
+
+  _GroupEntry.row(T this.item, {required this.divider, required this.gap})
+    : header = null;
+
+  final String? header;
+  final T? item;
+  final bool divider;
+
+  /// The space above it: 14 pt between sections.
+  final double gap;
 }
 
 class _PickerRow extends StatelessWidget {
@@ -410,6 +550,8 @@ class _PickerRow extends StatelessWidget {
     required this.selected,
     required this.divider,
     required this.onTap,
+    this.subtitleColor,
+    this.subtitleSemantics,
     this.chip,
     this.chevron = false,
     this.tall = false,
@@ -417,6 +559,8 @@ class _PickerRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  final Color? subtitleColor;
+  final String? subtitleSemantics;
 
   /// Null when the picker has no current value.
   final bool? selected;
@@ -437,7 +581,13 @@ class _PickerRow extends StatelessWidget {
       spacing: tall ? 3 : 2,
       children: [
         Text(title, style: UmoType.bodyStrong),
-        if (subtitle != null) Text(subtitle!, style: UmoType.metaTabular),
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: subtitleColor == null
+                ? UmoType.metaTabular
+                : UmoType.metaTabular.copyWith(color: subtitleColor),
+          ),
         if (chip != null && large)
           StatusChip(label: chip.label, tone: chip.tone),
       ],
@@ -462,7 +612,11 @@ class _PickerRow extends StatelessWidget {
       button: selected == null,
       checked: selected,
       inMutuallyExclusiveGroup: selected == null ? null : true,
-      semanticLabel: [title, ?subtitle, ?chip?.label].join(', '),
+      semanticLabel: [
+        title,
+        ?(subtitleSemantics ?? subtitle),
+        ?chip?.label,
+      ].join(', '),
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: tall ? 60 : 56),
