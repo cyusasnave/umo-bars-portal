@@ -32,10 +32,9 @@ abstract final class HomeGates {
   /// Open tabs (and its count).
   static const HomeGate orders = OrdersGates.orders;
 
-  static const HomeGate paymentMade = (
-    route: '/finance/payments-made',
-    scope: Scope.create,
-  );
+  /// Payment made (READ + CREATE, so the router never bounces it). Watch it
+  /// with [allowsCreateProvider].
+  static const CreateGates paymentMade = FinanceGates.paymentMadeCreate;
 
   /// Client loans, and "All client loans" in the Credits sheet.
   static const HomeGate clientLoans = (
@@ -49,7 +48,7 @@ abstract final class HomeGates {
 
   static const all = <HomeGate>[
     orders,
-    paymentMade,
+    FinanceGates.paymentsMade,
     clientLoans,
     InventoryGates.purchases,
     InventoryGates.purchaseCreate,

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -27,10 +28,16 @@ final pdfHttpProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-/// The document to load: its URL, the width in device pixels to draw each
-/// page at, and the paper's width when the caller knows it (a 90 mm receipt
-/// roll). Without [pageWidthMm] the first page is measured.
-typedef PdfRequest = ({String url, int pixelWidth, double? pageWidthMm});
+/// The document to load: its URL (or, with `asset`, a bundled asset's key),
+/// the width in device pixels to draw each page at, and the paper's width
+/// when the caller knows it (a 90 mm receipt roll). Without [pageWidthMm]
+/// the first page is measured.
+typedef PdfRequest = ({
+  String url,
+  int pixelWidth,
+  double? pageWidthMm,
+  bool asset,
+});
 
 /// A server PDF, downloaded and drawn. The [pages] belong to the provider
 /// and are disposed with it, so only paint them while watching it.
@@ -67,11 +74,13 @@ final previewPdfProvider = FutureProvider.autoDispose
         pages.clear();
       });
 
-      final bytes = await downloadPdf(
-        ref.read(pdfHttpProvider),
-        request.url,
-        cancelToken: cancel,
-      );
+      final bytes = request.asset
+          ? await loadAssetPdf(request.url)
+          : await downloadPdf(
+              ref.read(pdfHttpProvider),
+              request.url,
+              cancelToken: cancel,
+            );
       if (!ref.mounted) throw const PdfUnreadable();
 
       final double dpi;
@@ -129,6 +138,20 @@ Future<Uint8List> downloadPdf(
   );
   final data = response.data;
   final bytes = data is Uint8List ? data : Uint8List.fromList(data ?? []);
+  if (!_isPdf(bytes)) throw const PdfUnreadable();
+  return bytes;
+}
+
+/// A PDF bundled with the app (the ledger-groups guide). Throws
+/// [PdfUnreadable] when the asset is missing or isn't a PDF.
+Future<Uint8List> loadAssetPdf(String key) async {
+  final ByteData data;
+  try {
+    data = await rootBundle.load(key);
+  } catch (_) {
+    throw const PdfUnreadable();
+  }
+  final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   if (!_isPdf(bytes)) throw const PdfUnreadable();
   return bytes;
 }

@@ -111,3 +111,23 @@ abstract final class InventoryPeriods {
     defaultPreset: PeriodPreset.thisWeek,
   );
 }
+
+/// Canvas 5's voucher lists: each kept for the session per (user, business),
+/// separate from the others. They start on All, as the portal does (owner,
+/// 2/12); the sheet offers [presets] plus a custom range.
+abstract final class FinancePeriods {
+  static const presets = PeriodPreset.purchases;
+
+  static const paymentsMade = PeriodScope(
+    'finance.payments-made',
+    defaultPreset: PeriodPreset.all,
+  );
+  static const paymentsReceived = PeriodScope(
+    'finance.payments-received',
+    defaultPreset: PeriodPreset.all,
+  );
+  static const moneyTransfers = PeriodScope(
+    'finance.money-transfers',
+    defaultPreset: PeriodPreset.all,
+  );
+}

@@ -55,6 +55,7 @@ flutter:
 
   assets:
     - assets/brand/
+    - assets/docs/
     - assets/flags/
     - .env.dev
     - .env.prod
