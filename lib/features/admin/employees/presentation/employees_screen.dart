@@ -6,7 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:umo_bars_portal/core/exception/offline.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
-import 'package:umo_bars_portal/core/lookups/lookups.dart';
+import 'package:umo_bars_portal/core/lookups/lookups.dart'
+    hide Employee, employeesProvider;
 import 'package:umo_bars_portal/core/permissions/gates.dart';
 import 'package:umo_bars_portal/core/router/app_router.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
@@ -170,7 +171,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         context,
         current: current,
         today: today,
-        presets: PeriodPreset.allFirst,
+        presets: PeriodPreset.reports,
       );
     } finally {
       open = false;

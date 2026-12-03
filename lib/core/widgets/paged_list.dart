@@ -19,6 +19,7 @@ class PagedItems<T> {
     this.total,
     this.loadingMore = false,
     this.loadMoreError,
+    this.metadata = const {},
   });
 
   final List<T> items;
@@ -32,6 +33,10 @@ class PagedItems<T> {
   final bool loadingMore;
   final Object? loadMoreError;
 
+  /// Page 1's [Paged.rawMetadata] (the list's totals, strings kept): later
+  /// pages and the load-more states keep it.
+  final Map<String, Object?> metadata;
+
   bool get isEmpty => items.isEmpty && !hasMore;
 
   PagedItems<T> append(Paged<T> page, {Object? Function(T item)? idOf}) {
@@ -44,6 +49,7 @@ class PagedItems<T> {
       nextPage: page.pagination.pageNumber + 1,
       hasMore: page.hasMore && page.items.isNotEmpty,
       total: page.totalElements,
+      metadata: nextPage <= 1 ? page.rawMetadata : metadata,
     );
   }
 
@@ -60,6 +66,7 @@ class PagedItems<T> {
         total: total,
         loadingMore: loadingMore,
         loadMoreError: loadMoreError,
+        metadata: metadata,
       );
 }
 
@@ -410,3 +417,26 @@ List<Widget> pagedCardSlivers<T>({
     dimmed: dimmed,
   ),
 ];
+
+/// The count under a Canvas 6 list ("5 movements", "1 ledger"), from
+/// `pagination.totalElements`: centred 13/18 #71717A tabular figures,
+/// padding 2 0 8 0, under the card's footer gap. Not a live region.
+class ListEndCount extends StatelessWidget {
+  const ListEndCount(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: 8),
+      child: Center(
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: UmoType.footnote.copyWith(color: UmoColors.textTertiary),
+        ),
+      ),
+    );
+  }
+}

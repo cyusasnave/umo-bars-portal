@@ -1,0 +1,1117 @@
+{
+  "meta": {
+    "milestone": "M6 Reports (Canvas 6 'Umo Bars Portal · 6 Reports', approved 29/11/2026)",
+    "scope": "REPORTS HUB and the plain report LISTS: the Reports tab root (Main), Inventory report and Business loans (one ReportList screen with kind inventory|business, BusinessLoans wrapper), Client loans (summary with Total loan balance + Charged loans row, client rows with nested loans), and the state boards ListPeriod, ListFilter (year wheel), ListExport, InvProduct (product picker), ListNoResults, ListEmpty, ListLoading, LoansExpanded, LoansFilter. Charged loans, Charge to employee, the statements, Trial balance and General ledger are specified in other M6 files; this file only says how the hub and Client loans open them.",
+    "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date T on Canvas 6: Sunday 29/11/2026 (week 29/11 – 5/12).",
+    "sources": [
+      "design/umo-canvas6/project/Main.dc.html: hub, two groups (renderVals G), Umo mark + 'Reports', tab bar with Reports current.",
+      "design/umo-canvas6/project/ReportList.dc.html: props kind inventory|business (default inventory), variant live|noResults|empty|loading, openSheet none|period|filter|export. renderVals K (title, search, count nouns, empty icon, filter title), data(), PER presets, rangeVals (custom range wheels), yearVals (year wheel).",
+      "design/umo-canvas6/project/BusinessLoans.dc.html: dc-import ReportList kind=business (the hub's link target).",
+      "design/umo-canvas6/project/ClientLoans.dc.html: props variant live|expanded, openSheet none|period|filter|export. renderVals clients(), pick(server), rows (2 loans, '+N more' / 'Show less').",
+      "State boards (dc-import, page 'Screens and states'): ListPeriod = ReportList inventory openSheet period; ListFilter = ReportList business openSheet filter (year wheel); ListExport = ReportList business openSheet export; InvProduct = ReportList inventory openSheet filter (product list); ListNoResults = ReportList business variant noResults (q 'heineken'); ListEmpty = ReportList inventory variant empty (period Today); ListLoading = ReportList business variant loading; LoansExpanded = ClientLoans variant expanded (Aline's row open); LoansFilter = ClientLoans openSheet filter (draft 'Jean Niyonzima').",
+      "design/umo-canvas6/project/rep.css (later rules win: .nav/.btab redefined at the end = the BK-style bar; .sum, .lchip added for Canvas 6). Specs.dc.html sections 'The Reports tab', 'Shared list behaviour', 'Inventory report and business loans', 'Client loans', 'Who sees what', 'Portal behaviours not copied', 'Open questions'.",
+      "design/umo-live/project/reports/*: byte-identical to Canvas 6 except Main.dc.html (tab-bar items are links, Live logo blob) and ChargeForm / ChargedLoans (other files). Live home/Main.dc.html links 'All client loans' (Credits sheet) and the Client loans quick action to reports/ClientLoans.",
+      "design/umo-canvas0 (DatePicker range/one/year, SheetFilter), design/umo-canvas9/project/Spec.dc.html (push, back, sheet, large title, first load, pull to refresh, figures change, expand and collapse, search results, badges, toast, tap the current tab).",
+      "design/memory/umo-bars-portal-decisions.md: Canvas 6 paragraph (hub = portal Reports SIDEBAR, Sales removed, Business overview left out, totals only from metadata, one period button default All time -> startDate/endDate) and the 29/11 navigation bullets (tab bar Home · Inventory · Finance · Admin · Reports; Client loans quick action has no + badge; drill-downs keep the tab bar). design/memory/umo-bars-portal-api-only.md (show only what the portal shows).",
+      "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/reports/{page.tsx,data.ts,ReportCard.tsx}, reports/inventory-report/page.tsx, reports/business-loans/page.tsx, reports/client-loans/page.tsx, components/orders/order-table-cells.tsx (ChipsCell: 2 visible, '+N more'), utils/listFilters.ts (buildSellerOptions), components/table/data-table.tsx (metadata, filter chip 'Key: value', dateRange -> startDate/endDate), components/global/Authorizer.tsx + provider/permission.provider.tsx (scopes per alias), lib/permissions/path-translations.ts.",
+      "umo-pos-service origin/main a31d158: reporting/ReportingController (/report/inventory, /report/accounts-receivable, /report/accounts-payable), reporting/service/{AccountsReceivable,AccountsPayable}.java, reporting/dto/ClientLoansResponse.java, inventory/{InventoryService,InventoryRepository,Inventory}.java + dto/InventoryResponse.java, common/utils/PaginationUtils (1-based pages).",
+      "umo-bars-portal main d629f22: core/router/app_router.dart (Routes.reports, Routes.clientLoans, PlaceholderTabRoot), core/permissions/{gates,menu_resource}.dart, features/inventory/hub/inventory_hub_screen.dart (hub pattern), features/inventory/movements/presentation/movement_list_screen.dart (list pattern), features/home (HomeGates.clientLoans, credits_sheet 'All client loans'), core/widgets/{hub,scaffolds,paged_list,record_row,search_field,filter_bar,filter_sheet,picker_sheet,state_views,figures,chips,rows}.dart, core/widgets/date_picker/*, core/utils/{period,dates,money,quantity}.dart, core/export/*, core/lookups/*."
+    ],
+    "howToRead": [
+      "Same keys and depth as design/m4/canvas-*.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, kinds, periodRules, routesAndGates, entryPoints, sharedTokens, screens, conflictsResolved, specsOpenQuestions, reuse, stringsNeeded, motionSummary, openQuestions.",
+      "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+      "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: recommendations for the lead.",
+      "Canvas sample text is quoted for side-by-side checks ('Primus 72 cl', 'Bralirwa Ltd', 'Aline Uwase'); the build shows API data."
+    ],
+    "render": "Board PNG rendering is broken on this Mac. Values come from the markup, rep.css and renderVals, not from renders."
+  },
+
+  "obsolete": [
+    {
+      "item": "Portal /reports card page (data.ts): Inventory report, Sales, Client loans, Business loans; Financial reports. Its 2-letter avatar cards and the INVENTORY_REPORT / SALES_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT checks on /reports.",
+      "reason": "The hub copies the portal SIDEBAR (user's screenshot 29/11), not the /reports card grid. Sales is removed (not in the sidebar), Business overview left out (no entry point). Rows are an icon tile + title + chevron (HubList)."
+    },
+    {
+      "item": "ReportList / ClientLoans 'Custom range' preset tile and its toast 'Opens the phone’s date range picker.'",
+      "reason": "Dead code: presets are PER filtered by p[0] !== 'custom', so no Custom tile is drawn. The custom range is the From/To wheel card (the reusable date picker), never the phone's own picker."
+    },
+    {
+      "item": "Export toast 'Opens the share sheet with the PDF file.'",
+      "reason": "Prototype stand-in. The export kit writes the file on the device and opens the system share sheet; no toast on success."
+    },
+    {
+      "item": "ReportList renderVals FOPTS for kind business (['2026','2025','2024','2023']) and fopts radio rows for the business kind.",
+      "reason": "Unused for business: isProductFilter is false, the year wheel (yearVals) is drawn instead. Business filter = Year on one wheel."
+    },
+    {
+      "item": "ReportList business summary computed on the phone (live.reduce of r[1]-r[2]); ClientLoans total = sum of shown loans; filter 'Show N' counts computed from sample data (business draftN ignores the year).",
+      "reason": "Prototype arithmetic. Totals come only from metadata.totalLoanBalance; counts from pagination.totalElements (size=1 for the filter button)."
+    },
+    {
+      "item": "Decisions 28/11: 'PERIOD BUTTON = solid #2563EB with white text' / 'solid white, 44 pt, 12 pt corners, #EFF6FF tile'.",
+      "reason": "Superseded on the later canvases (0, 4–8): lists use the plain '.periodbtn' blue text + grey chevron (PeriodButton placement leading). Canvas 6 draws exactly that."
+    },
+    {
+      "item": "Board sample operations 'Sale', 'Purchase', 'Damage' on inventory rows.",
+      "reason": "Sample text. The API's operation string is shown as returned: 'Sold', 'Purchased', 'Opening Stock', 'Stock Return', 'Consumption', 'Correction' and the adjustment operations."
+    }
+  ],
+
+  "liveVsCanvas": {
+    "summary": "Live app reports/* = Canvas 6 byte for byte except Main.dc.html; the state boards (List*, InvProduct, Loans*) are not in the Live app (same screens via props).",
+    "differences": [
+      "Main.dc.html: tab-bar items are <a> links to /home, /inventory, /finance, /admin, /reports Main boards (Canvas 6 draws buttons). Build = the M2 tab shell (no change).",
+      "Main.dc.html: Umo mark blob b4d381c6… (Live) vs 38dac947… (Canvas 6): the same mark re-uploaded for the combined artifact. Build uses the app's existing UmoMark asset.",
+      "Entry from Home (Live home/Main): quick action 'Client loans' (handshake, NO + badge) and the Credits sheet button 'All client loans' open reports/ClientLoans directly. ClientLoans' back still goes to the Reports hub ('Back to Reports'). Already wired in the app: context.go(Routes.clientLoans) (HomeGates.clientLoans, credits_sheet.dart).",
+      "Live keeps the boards' missing tab bar on ReportList/ClientLoans; the build keeps the tab bar on these drill-downs (see conflictsResolved)."
+    ]
+  },
+
+  "portalVsCanvas": [
+    {
+      "topic": "Hub",
+      "canvas": "Navigation-only list: group 1 (no title) Inventory report, Client loans, Business loans; group 'Financial reports' Balance sheet, Income statement, Cash flow statement, General ledger, Trial balance.",
+      "portal": "Sidebar (MENU tree, per-alias READ) in that order; /reports card page also lists Sales.",
+      "proposal": "Canvas. Gate each row by READ on its alias from the MENU tree, like the sidebar and the Inventory hub."
+    },
+    {
+      "topic": "Period",
+      "canvas": "One blue period button, default All time; tiles All time, Today, Yesterday, This week, This month + Custom range wheels.",
+      "portal": "Only a 'Filter by date' date-range filter (nothing applied = all time) sent as startDate/endDate.",
+      "proposal": "Canvas. Dates sent as startDate/endDate (yyyy-MM-dd business days); All time sends neither."
+    },
+    {
+      "topic": "Product filter (Inventory report)",
+      "canvas": "'Filter by product' sheet with in-sheet search and every product (paged).",
+      "portal": "Select with the first page of /core/product (default size 10) by name.",
+      "proposal": "Canvas (Specs: 'searches every product'). Sends productName = the PRODUCT's name (the server compares LOWER(product.name) exactly; variant names never match)."
+    },
+    {
+      "topic": "Year filter (Business loans)",
+      "canvas": "Year wheel: Any year, then the current year back.",
+      "portal": "Select of every year from the current one down to 1570.",
+      "proposal": "Canvas; floor = 2024 like the date wheels (Inferred, see conflictsResolved)."
+    },
+    {
+      "topic": "Server filter (Client loans)",
+      "canvas": "'Filter by server': Any server + every user.",
+      "portal": "Select 'Server' with /administration/user?size=10000 shown as 'First Last' (else username), sent as seller.",
+      "proposal": "Same list (sellersProvider). The server matches creator_name with ILIKE contains, accepted for parity (only Charge to employee filters exactly)."
+    },
+    {
+      "topic": "Applied filter chip",
+      "canvas": "Chip shows only the value ('Primus 72 cl', '2026', 'Jean Niyonzima').",
+      "portal": "Chip 'Key: value' from the accessor ('Seller: Jean', 'Product Name: …', 'Year: 2026').",
+      "proposal": "'Server: Jean Niyonzima', 'Product: Primus 72 cl', 'Year: 2026' (Specs: chips use the filter's own name; same as M3 ordersChipServer/ordersChipProduct)."
+    },
+    {
+      "topic": "Inventory row date",
+      "canvas": "'Sold · Sun 29/11 00:42' (when it was recorded).",
+      "portal": "Raw 'date' ISO timestamp column.",
+      "proposal": "Canvas: InventoryResponse.date (createdOn, Instant) in local time as 'Sun 29/11 00:42' (year added when not the current year)."
+    },
+    {
+      "topic": "Inventory action chip",
+      "canvas": "In (green) / Out (orange) chip; quantity signed '+48 pc' / '−12 pc'.",
+      "portal": "Action column 'In' / 'Out' (capitalised type), quantity unsigned with unit.",
+      "proposal": "Canvas. Sign from type (IN +, OUT −, U+2212); quantity via formatQuantity + the API's unit short name."
+    },
+    {
+      "topic": "Totals",
+      "canvas": "Business loans and Client loans: 'Total loan balance' card.",
+      "portal": "Metadata strip 'Total loan balance' with the business currency.",
+      "proposal": "Same figure: metadata.totalLoanBalance, money in full. Inventory report has no metadata: no totals."
+    },
+    {
+      "topic": "Client loans header button",
+      "canvas": "'Charged loans' row inside the summary card.",
+      "portal": "'Charged loans' button (mdi:account-arrow-right) beside the table title.",
+      "proposal": "Canvas."
+    },
+    {
+      "topic": "Client loans nested loans",
+      "canvas": "Each loan: amount (bold) + calendar date, then person + server; 2 visible, '+N more' / 'Show less'.",
+      "portal": "ChipsCell stacked: 2 chips then '+N more'; chip = outstanding_amount · voucher_date · server_name.",
+      "proposal": "Canvas. Amount = loan.outstanding_amount; date = voucher_date (business day) as 'Sun 29/11'."
+    },
+    {
+      "topic": "Export",
+      "canvas": "Export sheet PDF / Excel / CSV of what the list shows; hidden when the list is empty.",
+      "portal": "enableExport on all three tables (PDF/Excel/CSV of the table).",
+      "proposal": "Canvas via M3's export kit (device-built, .xlsx by hand). Gate: EXPORT scope on the alias."
+    },
+    {
+      "topic": "Search",
+      "canvas": "Search field, 300 ms debounce, URL-encoded.",
+      "portal": "Search box, sent raw on every key.",
+      "proposal": "Canvas (UmoSearchField's debounce; ListParams encodes)."
+    }
+  ],
+
+  "dataContract": {
+    "inventoryReport": {
+      "request": "GET /core/report/inventory?page={1-based}&size=20&search=&productName=&startDate=yyyy-MM-dd&endDate=yyyy-MM-dd (omit empty params).",
+      "response": "Envelope {data: InventoryResponse[], pagination{pageNumber, totalElements, totalPages…}}. NO metadata.",
+      "row": "InventoryResponse {id, date (Instant createdOn), transactionDate (yyyy-MM-dd business day), name (variant name, else product name), code (variant code, else product code), type 'IN'|'OUT', operation (free text: 'Sold', 'Purchased', 'Opening Stock', 'Stock Return', 'Consumption', 'Correction', adjustment kinds), quantity (decimal), unit (short name, e.g. 'pc'), remainingStockQuantity (decimal), productId, productVariantId, transactionReferenceId, businessName}.",
+      "order": "Server order: transactionDate desc, createdOn desc.",
+      "search": "Server matches product name, product code, operation (contains, case-insensitive) and type (contains, CASE-SENSITIVE: only 'IN'/'OUT' in capitals match). Send the text as typed.",
+      "productName": "LOWER(product.name) = LOWER(productName): exact product name, never a variant name.",
+      "period": "Business days on transactionDate, both inclusive.",
+      "idOf": "id"
+    },
+    "businessLoans": {
+      "request": "GET /core/report/accounts-payable?page&size=20&search=&year=&startDate=&endDate=.",
+      "response": "{data: row[], pagination, metadata{totalLoanBalance}}. totalLoanBalance = sum of every matching row's balance (all pages).",
+      "row": "Map {supplier_id, supplier_name, supplier_phone, supplier_email, supplier_address, supplier_tin, ledger_id, ledger_name, currency_code, business, total_credits (Total loan), total_debits (Paid loan), balance (Remaining loan, ABS)}. Rows with zero balance are left out by the server.",
+      "order": "ABS(balance) desc.",
+      "search": "Contains on ledger_name, supplier_name/phone/email/address/tin.",
+      "year": "EXTRACT(YEAR FROM transaction_date) = year; combined with startDate/endDate (AND).",
+      "idOf": "'{ledger_id}:{supplier_id}' (one row per ledger AND supplier; a ledger used by two suppliers shows twice, as on the portal)."
+    },
+    "clientLoans": {
+      "request": "GET /core/report/accounts-receivable?page&size=20&search=&seller=&startDate=&endDate=.",
+      "response": "{data: ClientLoansResponse[], pagination (totalElements = clients), metadata{totalLoanBalance}}.",
+      "row": "ClientLoansResponse {client_id, client_name, client_phone?, outstanding (Total loan), latest, oldest, loans: Loan[] newest first}. Loan {id, voucher_no, voucher_date (yyyy-MM-dd), created_on, status, created_by, server_name?, tab_name?, bill_label, comment?, total_amount, paid_amount, outstanding_amount}. Only outstanding_amount, voucher_date and server_name are shown.",
+      "order": "Clients by latest open loan, desc.",
+      "search": "Contains on client name, client phone, creator name, tab name, voucher no.",
+      "seller": "ILIKE '%seller%' on the voucher's creator_name (contains).",
+      "period": "voucher_date (business day), both inclusive; loans outside it are dropped and a client with none is left out.",
+      "filtersShapeRows": "search, seller and the period filter LOANS, not clients: the server groups only the matching loans, so a client's loans list, its outstanding (Total loan) and metadata.totalLoanBalance all shrink to what matches (same as the board's pick(): total = sum of shown loans). Never add loans back on the phone.",
+      "paging": "Grouping happens in memory on the server, then the page slice (1-based page, controller subtracts 1); totalElements = clients. Default size 10 on the server; the app sends size=20.",
+      "idOf": "client_id"
+    },
+    "counts": "Filter sheet 'Show N': the same request with the draft filter, size=1, read pagination.totalElements (FilterSheet count: 250 ms after the last change, previous cancelled). Initial count = the list's own totalElements.",
+    "lookups": {
+      "products": "GET /core/product?page&size&search (lookupRepository.products), one row PER PRODUCT (product.name), not productPicks (one per variant).",
+      "servers": "sellersProvider: GET /administration/user?size=10000 as 'First Last', else username (= portal buildSellerOptions)."
+    },
+    "export": "fetchAllPages(size 200, parallel 3) with the list's current query (period, search, filter), idOf as above; ExportTable built on the device; shareFile."
+  },
+
+  "kinds": {
+    "summary": "ReportList is one screen with kind inventory | business. Client loans is its own screen (different rows, summary card and filter). The table below is the renderVals K map plus the build's endpoint and gate.",
+    "table": [
+      {
+        "kind": "inventory",
+        "title": "Inventory report",
+        "route": "/reports/inventory-report",
+        "endpoint": "/core/report/inventory",
+        "search": "Search products",
+        "countOne": "movement",
+        "countMany": "movements",
+        "emptyIcon": "inventory",
+        "filterTitle": "Filter by product",
+        "filterKind": "product list (radio rows, in-sheet search)",
+        "summary": "none",
+        "exportTitle": "Export inventory report",
+        "exportFile": "Inventory report"
+      },
+      {
+        "kind": "business",
+        "title": "Business loans",
+        "route": "/reports/business-loans",
+        "endpoint": "/core/report/accounts-payable",
+        "search": "Search ledgers",
+        "countOne": "ledger",
+        "countMany": "ledgers",
+        "emptyIcon": "storefront",
+        "filterTitle": "Filter by year",
+        "filterKind": "year wheel",
+        "summary": "Total loan balance (metadata.totalLoanBalance)",
+        "exportTitle": "Export business loans",
+        "exportFile": "Business loans"
+      },
+      {
+        "kind": "clientLoans (own screen)",
+        "title": "Client loans",
+        "route": "/reports/client-loans",
+        "endpoint": "/core/report/accounts-receivable",
+        "search": "Search clients",
+        "countOne": "client",
+        "countMany": "clients",
+        "emptyIcon": "search_off (board's only empty card)",
+        "filterTitle": "Filter by server",
+        "filterKind": "server list (radio rows, no search)",
+        "summary": "Total loan balance + Charged loans row",
+        "exportTitle": "Export client loans",
+        "exportFile": "Client loans"
+      }
+    ],
+    "notes": "Export title = 'Export ' + title.toLowerCase() on the board ('Export inventory report', 'Export business loans'): write the three strings out, never lower-case at runtime (fr/rw)."
+  },
+
+  "periodRules": {
+    "summary": "One period per list screen, default All time, using showDatePickerSheet(mode: range).",
+    "rules": [
+      "Tiles in board order (2 columns): All time / 'Any day', Today / 'Sun 29/11', Yesterday / 'Sat 28/11', This week / '29/11 – 5/12', This month / 'November'. New constant PeriodPreset.reports = [allTime, today, yesterday, thisWeek, thisMonth] (PeriodPreset.lists puts All time last; Canvas 6/7 boards put it first).",
+      "Then 'CUSTOM RANGE' card: From and To rows with date pills ('1 Nov 2026' – '29 Nov 2026'), day/month/year wheels opening under the tapped row, 1 Jan 2024 … T, later days greyed. After a change the sticky button 'Show 1/11 – 29/11 · 29 days' applies it.",
+      "Sheet title 'Period' (default). A tile applies at once and closes.",
+      "Week = Sunday–Saturday around T (portal week, includes days after T); month = 1st–last day of T's month.",
+      "Button label: 'All time'; 'Today · Sun 29/11'; 'This week · 29/11 – 5/12'; 'This month · November'; custom '1/11 – 29/11', a one-day custom range just '29/11' (year shown when not T's year; board fmtShort). Board aria 'Period, All time. Change' -> app's existing periodButtonCustomA11y / periodButtonA11y ('Period: All time. Change period').",
+      "Request: All time sends no dates; every other period sends startDate and endDate (isoDate, business days). No businessDate* params.",
+      "Ranges are anchored on T = businessDateProvider; the button shows a skeleton until T is known (PeriodButton(period: null)). Rebase presets when T changes (Period.rebase).",
+      "Each screen keeps its own period while it is in the Reports stack; opening it anew starts on All time (Inferred). Period change scrolls the list to the top (as movement lists).",
+      "Client loans uses the same sheet and presets."
+    ]
+  },
+
+  "routesAndGates": {
+    "routes": [
+      "Routes.reports '/reports': hub, branch 4 of the business StatefulShellRoute (replaces PlaceholderTabRoot(title: tabReports)).",
+      "'/reports/inventory-report' -> ReportListScreen(kind: inventory); '/reports/business-loans' -> ReportListScreen(kind: business); Routes.clientLoans '/reports/client-loans' (already registered under the Reports branch as PlaceholderPushed(titleClientLoans): replace the builder) -> ClientLoansScreen. All pushed in the Reports branch: tab bar kept, Reports selected.",
+      "'/reports/client-loans/charged' (Charged loans, other file) pushed from the Client loans summary card.",
+      "'/reports/financial-reports/balance-sheet' | 'income-statement' | 'cash-flow-statement' | 'general-ledger' | 'trial-balance' (other files): paths = portal aliases so gates and redirects read the same string.",
+      "Placeholders for the financial routes until their unit lands (as M4)."
+    ],
+    "gates": [
+      "New ReportsGates in core/permissions/gates.dart: aliases inventoryReportRoute '/reports/inventory-report', clientLoansRoute '/reports/client-loans', businessLoansRoute '/reports/business-loans', balanceSheetRoute, incomeStatementRoute, cashFlowRoute, generalLedgerRoute, trialBalanceRoute ('/reports/financial-reports/…').",
+      "Hub rows: READ on each alias from the MENU tree (menuCanReadProvider(alias)), the sidebar's source; hidden while null or false, order kept.",
+      "Screens: route guard on allowsProvider((route: alias, scope: READ)); without it redirect to /reports (Inferred, as M3/M4).",
+      "Export (all three lists): EXPORT on the alias (inventoryReportExport, businessLoansExport, clientLoansExport) AND the list has at least one row (totalElements > 0). Hidden, never dimmed; null hides.",
+      "Charged loans row: no extra gate (portal maps /reports/client-loans/charged to /reports/client-loans READ, already required to see Client loans). Charge / Revert rights are the other file's open question.",
+      "HomeGates.clientLoans (features/home/application/home_controller.dart) already = READ on '/reports/client-loans'; make it point at ReportsGates.clientLoans (same value).",
+      "Why MENU-tree READ: the portal sidebar (config/menus.ts transformMenuData) keeps a menu item only when grantedScopes includes READ; that is the list the hub copies. Specs' 'portal shows financial rows to everyone' does not match origin/main's sidebar."
+    ]
+  },
+
+  "entryPoints": [
+    "Reports tab (tab bar item 5, bar_chart, label 'Reports'): the hub.",
+    "Home quick action 'Client loans' (handshake, no + badge) and Home Credits sheet 'All client loans': context.go(Routes.clientLoans) (built in M2). The Reports branch becomes [hub, Client loans]; back returns to the hub.",
+    "Client loans summary card 'Charged loans' row: push '/reports/client-loans/charged'."
+  ],
+
+  "sharedTokens": {
+    "page": "#EEF1F9 with shape1 (#F4F6FC 420 pt rotated 32° at −120/−60, radius 48) and shape2 (#E8ECF7 360 pt rotated 28° at right −170/top 220) behind content (scaffolds draw them).",
+    "text": "#09090B primary, #52525B secondary (meta, sheet subtitles), #71717A tertiary (figure labels, counts, inventory detail line, search glyph, icons in loans), #A1A1AA chevrons and empty icons, #3F3F46 hub/loan tile glyphs and loan text.",
+    "accent": "#2563EB: period text, export icon, filter icon + badge, selected checks, primary buttons, text links; #1D4ED8 on #EFF6FF for applied chips and selected tiles.",
+    "card": ".card: white, radius 20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07); no hairline edge (= UmoCard). Row separators 1 pt #E4E4E7 full width.",
+    "tile": ".mtile 36 x 36 radius 10, #F4F4F5 fill, 20 pt #3F3F46 glyph (RowIcon.tile).",
+    "bigTitle": ".bigtitle 34/41 700, −0.022em, padding 0 4 (UmoType.largeTitle).",
+    "sectionTitle": ".h2 26/32 600, −0.02em, padding-left 4 (UmoSectionTitle).",
+    "periodButton": ".periodbtn 44 high, blue 17/22 600 tabular, expand_more 20 #71717A, gap 4, padding 0 8 0 0 (PeriodButton placement leading).",
+    "exportButton": ".ibtn 44 x 44 transparent, ios_share 24 #2563EB, margin-right −10, pressed scale 0.95.",
+    "search": ".search 44 high, radius 12, white, shadow 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07), padding 0 6 0 12, search glyph 22 #71717A, 17 pt text, placeholder #71717A (UmoSearchField).",
+    "filterButton": ".gbtn 44 x 44 white radius 12, same shadow, tune 22 #2563EB; badge '1' 20 pt #2563EB/white 12/20 700 at −5/−5 with 2 pt #EEF1F9 ring (FilterButton count 1).",
+    "appliedChip": ".gchip 40 high, radius 10, #EFF6FF, inset 1 pt #BFDBFE, 15/20 600 #1D4ED8, padding 0 8 0 12, close 18 after the label.",
+    "statusChip": ".chip 22 high, radius 11, padding 0 8, 12/22 600: In #ECFDF3/#166534 (ChipTone.success), Out #FFF7ED/#9A3412 (NEW tone, also General ledger 'Credit').",
+    "summaryFigure": ".fig label 15/20 #71717A, value 20/26 600 tabular, gap 4.",
+    "skeleton": ".sk radius 6 #E4E4E7, pulsing (Skeleton).",
+    "sheet": ".sheet white, radius 28 top, max height screen − 64, shadow 0 −8px 32px rgba(9,9,11,.10); grab 20 high with a 36 x 5 #D4D4D8 bar; header min 52, padding 0 8 0 20, title 20/25 600; close = 48 hit, 32 pt #E4E4E7 circle, close 20. Scrim rgba(9,9,11,.4). Footer .sfoot padding 12 16 34 16. Buttons .btn 56 high radius 16 17/600: pri #2563EB/white, off #E4E4E7/#52525B (UmoSheet, UmoButton).",
+    "textLink": ".tlink 44 high, padding 0 8, 15/20 600 #2563EB.",
+    "count": "13/18 #71717A tabular, centred, padding 2 0 8 0, 14 pt under the rows card.",
+    "tabBar": "M2 tab bar (84 pt, white 92% + blur), Reports current: bar_chart filled #2563EB + label 600; others #64748B outline. .botfade 130 pt."
+  },
+
+  "screens": [
+    {
+      "name": "Reports hub (tab root)",
+      "boards": "Main.dc.html; Live reports/Main.dc.html",
+      "purpose": "The Reports tab root. NAVIGATION ONLY: the portal's Reports sidebar in its order, in two groups. No quick actions, no period, no figures, no data fetched.",
+      "layout": [
+        "Route Routes.reports '/reports'. TabRootScaffold (children form): #EEF1F9 + shapes; content padding 128 16 124 16 (board) — use TabRootScaffold's own content start (y 132 on the other hubs); bottom room 124 (84 tab bar + 40).",
+        "Top bar (UmoTopBar, top 54, h 56, padding 0 16, side columns 104 (board 100)): left Umo mark 40 pt tall (alt 'Umo', decorative); centre h1 'Reports' 19/24 600 −0.01em; right empty.",
+        "Top fade: after > 24 pt of scroll the 132 pt #EEF1F9 fade (82% solid) fades in over 200 ms (TabRootScaffold).",
+        "Groups in one column, 28 pt apart (board gap 28; the other hubs have no second group to compare).",
+        "Group 1 (nav, a11y label 'Stock and loans', NO visible title): one HubList card: Inventory report · Client loans · Business loans. Board y 128–298.",
+        "Group 2 (nav 'Financial reports'): UmoSectionTitle 'Financial reports' (26/32 600, padding-left 4), 10 pt gap, one HubList card: Balance sheet · Income statement · Cash flow statement · General ledger · Trial balance. Board title y 326–358, card y 368–652.",
+        "Rows (HubList/HubItem, no note): min-height 56, padding 10 10 10 16, gap 12; tile 36 r10 #F4F4F5 + 20 pt #3F3F46 glyph; title 17/22 500 #09090B flex 1, wraps; chevron_right 20 #A1A1AA. 1 pt #E4E4E7 line above every row but the first.",
+        "Fits the screen at default text size (content ends y 652, tab bar from 768); scrolls at larger sizes.",
+        "Tab bar with Reports current."
+      ],
+      "colours": [
+        "Neutral tiles only (#F4F4F5 / #3F3F46); no per-row colours, no accent on the hub (restraint rule)."
+      ],
+      "icons": [
+        "Rows (Material Symbols Rounded outline, wght 400, 20 pt): Inventory report inventory · Client loans person · Business loans storefront · Balance sheet account_balance · Income statement show_chart · Cash flow statement swap_vert · General ledger menu_book · Trial balance balance (Symbols.*_rounded).",
+        "chevron_right 20 #A1A1AA; tab bar home, inventory_2, account_balance_wallet, shield_person, bar_chart (FILL 1 current)."
+      ],
+      "copy": [
+        "Reports (title; existing tabReports)",
+        "Financial reports (section title)",
+        "Inventory report · Client loans (existing titleClientLoans) · Business loans · Balance sheet · Income statement · Cash flow statement · General ledger · Trial balance",
+        "a11y group: Stock and loans · Financial reports",
+        "Inferred, nothing readable: StateCard compact 'No reports access' / 'Ask the business owner to give your role access to reports.' (icon bar_chart)."
+      ],
+      "dataBindings": [
+        "Nothing fetched. Row visibility = menuCanReadProvider(alias) for each row's alias (ReportsGates.*Route); hidden while null (menu loading) or false, order kept.",
+        "Group 1 card hidden when its three rows are hidden; the 'Financial reports' title AND card hidden when all five are hidden; the 28 pt gap only between two shown groups.",
+        "noAccess (Inferred, as the Inventory hub): every row's answer is false (not null) -> the StateCard alone.",
+        "Business switch: answers follow the new owner's MENU tree."
+      ],
+      "interactions": [
+        "Inventory report -> context.push('/reports/inventory-report'); Client loans -> context.push(Routes.clientLoans); Business loans -> push('/reports/business-loans'); Balance sheet -> push('/reports/financial-reports/balance-sheet'); Income statement -> '…/income-statement'; Cash flow statement -> '…/cash-flow-statement'; General ledger -> '…/general-ledger'; Trial balance -> '…/trial-balance'.",
+        "Row pressed: fill #F4F4F5, no scale (HubList). No haptic on navigation rows.",
+        "Tap the Reports tab on the hub: scroll to top (300 ms ease); on a drill-down: first tap scrolls that screen to top, second pops to the hub (Canvas 9).",
+        "No pull to refresh (nothing to reload) (Inferred)."
+      ],
+      "states": [
+        "Only the menu (and the Inferred no-access card). No skeleton, error or offline state (Specs 'Navigation only').",
+        "While the MENU tree loads, rows are absent (no flash); they appear together when it answers."
+      ],
+      "motion": [
+        "Tab switch: 75 ms out / 150 ms in with a 6 pt rise (shell). Push to a report: 300 ms ease cubic(0.2,0.8,0.2,1), hub slides left 30% and dims; back 250 ms or finger-driven; Reduce Motion 150 ms cross-fade.",
+        "Top fade 200 ms after 24 pt of scroll."
+      ],
+      "accessibility": [
+        "h1 'Reports' is a header; 'Financial reports' is a header (UmoSectionTitle).",
+        "Each group is a container: 'Stock and loans' (label only) and 'Financial reports'.",
+        "Rows are buttons read by their title; 56 pt targets; titles wrap at the largest sizes (never truncated).",
+        "Tab bar region 'Main', Reports selected."
+      ],
+      "endpoints": "None (MENU tree already loaded at sign-in)."
+    },
+
+    {
+      "name": "Report list frame (Inventory report, Business loans, Client loans)",
+      "boards": "ReportList.dc.html (kind inventory | business), BusinessLoans.dc.html, ClientLoans.dc.html; Live reports/ReportList, BusinessLoans, ClientLoans.",
+      "purpose": "The shared top of the three plain report lists: back button, large title, period button + export, search + filter, applied chip, then the list body (per screen), count at the end. A drill-down: the tab bar stays with Reports selected.",
+      "layout": [
+        "PushedScaffold.slivers(title, tabBar: true, collapsingTitle: true, onRefresh). Root #EEF1F9 + shapes; scroll under the bar with the .edge mask (transparent at 40 pt -> opaque at 112 pt).",
+        "Board scroll padding 114 16 48 16, gap 14 (48 because the board draws no tab bar; build uses PushedScaffold's 124).",
+        "Top bar (.pushbar top 54, h 56, padding 0 8): UmoBackButton (48 hit, margin-left 6, 44 frosted circle, chevron_left 30 wght 500), label 'Back to Reports'. No trailing button.",
+        "Large title y 114–155: 'Inventory report' | 'Business loans' | 'Client loans'. Collapses into the bar's small title on scroll (Canvas 9 'Large title').",
+        "Period row (margin −6 0 −6 0, so 8 pt under the title): PeriodButton (leading) at left; Export .ibtn at the far right (margin-left auto, −10 right margin so the glyph sits on the 16 pt gutter). Board y 163–207.",
+        "Search row 8 pt under it (14 − 6): UmoSearchField flex 1 + 8 pt + FilterButton 44. Board y 215–259.",
+        "Applied chip row (only with a filter) 14 pt under: one chip, wraps. Board y 273–313.",
+        "Then the body 14 pt under the last row above: summary card (Business loans, Client loans), rows card or a state card.",
+        "Count line 14 pt under the rows card, centred: '5 movements', '3 ledgers', '4 clients'.",
+        "Bottom fade + M2 tab bar with Reports current."
+      ],
+      "colours": [
+        "Period text #2563EB, chevron #71717A; export glyph #2563EB; filter glyph #2563EB on white; badge #2563EB with white figure and #EEF1F9 ring; chip #EFF6FF/#1D4ED8 with #BFDBFE ring; count #71717A."
+      ],
+      "icons": [
+        "chevron_left 30 (wght 500), expand_more 20, ios_share 24, search 22, tune 22, close 18 (chip)."
+      ],
+      "copy": [
+        "Back to Reports (backTo(name: Reports))",
+        "Inventory report · Business loans · Client loans",
+        "Search products (existing pickerSearchProducts) · Search ledgers · Search clients",
+        "Filter / Filter, 1 applied (FilterButton defaults)",
+        "Chip: Product: {name} (existing ordersChipProduct) · Year: {year} · Server: {name} (existing ordersChipServer); a11y Remove filter {chip} (existing removeFilterA11y)",
+        "Export inventory report · Export business loans · Export client loans (export button labels = sheet titles)",
+        "Count: {n, plural, =1{1 movement} other{{n} movements}} · {n, plural, =1{1 ledger} other{{n} ledgers}} · {n, plural, =1{1 client} other{{n} clients}}"
+      ],
+      "dataBindings": [
+        "Screen only with READ on its alias (route guard).",
+        "List = PagedController<T, ReportQuery(kind, period, search, filter)> per screen, page size 20, ListParams(page, size, search, startDate/endDate, filter param); isReady waits for T (businessDateProvider).",
+        "Count line = pagination.totalElements of the last page (PagedItems.total); shown only when the last page has loaded (hasMore false); 'Loading more' meanwhile.",
+        "Export shown when allowsProvider(EXPORT gate) == true AND totalElements > 0.",
+        "Search: UmoSearchField, 300 ms debounce, trimmed, sent as search (ListParams encodes).",
+        "One filter per list: product (inventory), year (business), server (client loans). FilterButton count 0|1."
+      ],
+      "interactions": [
+        "Back, iOS edge swipe, Android back -> the hub. Tapping the Reports tab: scroll to top, then pop to the hub.",
+        "Period button -> Period sheet (see 'Period sheet'). A new period reloads page 1 (rows kept dimmed at 70% until it lands) and scrolls to top.",
+        "Typing in search -> reload page 1 after 300 ms; results cross-fade; the clear (x) button empties it.",
+        "Filter button -> the screen's filter sheet; 'Show N …' applies; the chip removes the filter with one tap (selection haptic) and reloads.",
+        "Export -> Export sheet.",
+        "Pull to refresh: RefreshIndicator.adaptive, light haptic at the threshold; reloads page 1 (and the summary, which rides on page 1's metadata).",
+        "Infinite scroll: next page when the last rows come into view; 'Loading more' / 'Couldn’t load more. · Retry' under the card.",
+        "Rows have no detail page: no chevron, no pressed state, no tap (Specs 'Lists'). Client loans rows only expand their loans.",
+        "Business switch: the list reloads for the new business; the filter and search are cleared (names belong to the old business), the period kept (Inferred)."
+      ],
+      "states": [
+        "First load: skeleton card (see 'Loading'); summary hidden on Business loans; period/search/filter usable.",
+        "Rows: card of rows + count.",
+        "Empty / no results: state card (see 'No results' and 'Nothing in this period'); count hidden; export hidden.",
+        "Page 1 error / offline (Inferred, as M3/M4): ErrorStateView card in place of the rows with Retry; summary hidden; export hidden.",
+        "Reloading after a query change: rows dimmed to 70% (PagedCardSliver dimmed), no skeleton."
+      ],
+      "motion": [
+        "Push/back as the hub. Large title -> small title 150 ms.",
+        "First rows fade in with a 6 pt rise, 30 ms stagger, max 6 rows (FadeInRise). Search/period/filter results cross-fade 150 ms; empty card fades in.",
+        "Filter badge pops 1 -> 1.15 -> 1 (250 ms spring) when it appears; chip row opens/closes 200 ms (AppliedFilterChips AnimatedSize).",
+        "Reduce Motion: cross-fades only, badge changes in place, chips appear without resizing."
+      ],
+      "accessibility": [
+        "Large title is a header. Back 'Back to Reports', Export 'Export {report}', Filter 'Filter' / 'Filter, 1 applied' — all 48 pt targets (drawings 44).",
+        "Period button reads 'Period: All time. Change period'.",
+        "Search field labelled by its placeholder; results announced by the count/empty card (Inferred: SemanticsService.announce the count after a search).",
+        "Applied chip 'Remove filter Server: Jean Niyonzima'.",
+        "At the largest text sizes the period label and chips wrap; the export button stays at the right of the period row's first line."
+      ],
+      "endpoints": "Per screen (dataContract)."
+    },
+
+    {
+      "name": "Inventory report (ReportList kind inventory)",
+      "boards": "ReportList.dc.html (default kind inventory), ListPeriod, InvProduct, ListEmpty; Live reports/ReportList.",
+      "purpose": "Every stock movement (in or out) in the period, newest first, as the portal's Inventory report table. No totals.",
+      "layout": [
+        "Frame as above; no summary card: the rows card starts 14 pt under the search row (board y 273).",
+        "Row (.orow, not tappable): padding 12 16 12 16, column gap 3 (RecordRow: title, amount, meta, chip, detail, lineGap 3):",
+        "  line 1: product name 17/22 500 #09090B (flex, WRAPS) · signed quantity 17/22 600 tabular, right, never wraps ('−12 pc', '+48 pc').",
+        "  line 2: '{operation} · {day time}' 15/20 #52525B tabular ('Sold · Sun 29/11 00:42') · status chip at right, centred: 'Out' #FFF7ED/#9A3412 or 'In' #ECFDF3/#166534.",
+        "  line 3 (detail): '{code} · Remaining {qty}' 14/19 #71717A tabular ('6009801230015 · Remaining 74 pc').",
+        "Rows separated by 1 pt #E4E4E7 full width. ~93 pt per row at default size.",
+        "Count '5 movements' under the card."
+      ],
+      "colours": [
+        "Quantity #09090B (not coloured; sign only). Chip In success tone, Out new orange tone."
+      ],
+      "icons": [
+        "None in rows. Empty card icon 'inventory' 44 #A1A1AA."
+      ],
+      "copy": [
+        "In · Out (chip labels; portal 'In'/'Out')",
+        "{operation} · {when} (meta; operation verbatim from the API)",
+        "{code} · Remaining {quantity} (detail)",
+        "Export columns: Date · Product name · Product code · Action · Operation · Quantity · Remaining stock quantity (portal headers)."
+      ],
+      "dataBindings": [
+        "GET /core/report/inventory (dataContract.inventoryReport). productName = applied product's name.",
+        "title = name; amount = (type == 'IN' ? '+' : '−') + formatQuantity(quantity) + ' ' + unit; chip = type IN -> 'In', OUT -> 'Out' (unknown type: no chip, no sign) ; meta = operation + ' · ' + f.dayTime(date local) ('Sun 29/11 00:42', year when not current); detail = code + ' · ' + 'Remaining ' + formatQuantity(remainingStockQuantity) + ' ' + unit. A missing code drops it and its ' · '.",
+        "Export rows: [date as 'Sun 29/11/2026 00:42' (Inferred: with year), name, code, 'In'/'Out', operation, '{qty} {unit}', '{remaining} {unit}'] — quantity cells as text with unit, as the screen and the portal's table cells show them (Inferred: the portal's Export.tsx writes the raw item values, i.e. bare numbers, ISO date, 'IN'/'OUT'); no money columns."
+      ],
+      "interactions": [
+        "Filter -> 'Filter by product' sheet (InvProduct). No row taps."
+      ],
+      "states": [
+        "Empty with no search -> 'Nothing in this period' card with the inventory icon (ListEmpty).",
+        "Search with no match -> 'No results for “…”' card with search_off.",
+        "Export hidden at 0 rows."
+      ],
+      "motion": [
+        "As the frame."
+      ],
+      "accessibility": [
+        "Each row is one node: 'Primus 72 cl, Out, minus 12 pc, Sold, Sun 29/11 00:42, 6009801230015, Remaining 74 pc' (spoken sign: 'minus'/'plus', not the glyph).",
+        "At the accessibility sizes the quantity drops under the name and the chip under the meta (RecordRow)."
+      ],
+      "endpoints": "GET /core/report/inventory; GET /core/product (filter); export = the same list, all pages."
+    },
+
+    {
+      "name": "Business loans (ReportList kind business)",
+      "boards": "BusinessLoans.dc.html (= ReportList kind business), ListFilter, ListExport, ListNoResults, ListLoading; Live reports/BusinessLoans.",
+      "purpose": "What the business still owes each creditor ledger (Sundry Creditors), as the portal's Business loans table, with its Total loan balance.",
+      "layout": [
+        "Frame as above.",
+        "Summary card 14 pt under the search row (board y 273–355): .card.sum padding 8, ONE column (grid minmax(0,1fr)); one .fig (padding 8): label 'Total loan balance' 15/20 #71717A, 4 pt, value 20/26 600 tabular #09090B ('RWF 1,526,000'). Not tappable.",
+        "Rows card 14 pt under it (board y 369). Row (.orow, not tappable) padding 12 16: line 1 ledger name 17/22 500 (wraps) · remaining loan 17/22 600 tabular right ('RWF 450,000'); line 2 'Total RWF 1,250,000 · Paid RWF 800,000' 15/20 #52525B tabular (wraps at large sizes). No chip, no detail line. ~69 pt per row.",
+        "Count '3 ledgers'."
+      ],
+      "colours": [
+        "As the frame; summary value #09090B."
+      ],
+      "icons": [
+        "Empty icon storefront 44 #A1A1AA."
+      ],
+      "copy": [
+        "Total loan balance",
+        "Total {amount} · Paid {amount} (meta)",
+        "Export columns: Ledger · Total loan · Paid loan · Remaining loan (portal headers)."
+      ],
+      "dataBindings": [
+        "GET /core/report/accounts-payable (dataContract.businessLoans); year = applied year.",
+        "Summary = metadata.totalLoanBalance of page 1 (formatMoney, in full; currency = business currency, the row's currency_code is the same). Missing metadata -> 'RWF 0' (Inferred: the server always sends it).",
+        "title = ledger_name; amount = formatMoney(balance); meta = 'Total ' + formatMoney(total_credits) + ' · Paid ' + formatMoney(total_debits).",
+        "Export rows: [ledger_name, total_credits, total_debits, balance] with moneyColumns {1,2,3}."
+      ],
+      "interactions": [
+        "Filter -> 'Filter by year' sheet (ListFilter). No row taps."
+      ],
+      "states": [
+        "Summary shows with rows AND with the empty / no-results card (board: hasSummary ignores n), with the server's figure (RWF 0 when nothing matches); hidden while loading and on error.",
+        "ListNoResults (q 'heineken'): summary 'RWF 0', then the no-results card.",
+        "ListLoading: no summary, skeleton card."
+      ],
+      "motion": [
+        "Summary value changes with a new query: old fades up 4 pt (100 ms), new fades in from 4 pt below (150 ms) (ChangingText); Reduce Motion swaps in place. Never counts up."
+      ],
+      "accessibility": [
+        "Summary is one node 'Total loan balance, RWF 1,526,000'.",
+        "Row: 'Bralirwa Ltd, remaining RWF 450,000, Total RWF 1,250,000, Paid RWF 800,000' (Inferred: say 'remaining' since the board has no label for it)."
+      ],
+      "endpoints": "GET /core/report/accounts-payable."
+    },
+
+    {
+      "name": "Client loans",
+      "boards": "ClientLoans.dc.html, LoansExpanded, LoansFilter; Live reports/ClientLoans (also opened from Live Home).",
+      "purpose": "Every client with open credit sales: total still owed, each open loan with its date and server; Total loan balance and the way into Charged loans.",
+      "layout": [
+        "Frame as above (title 'Client loans', search 'Search clients', export always drawn on the board but hidden when empty in the build).",
+        "Summary card 14 pt under the search row (board y 273–410), .card overflow hidden:",
+        "  figure (.fig padding 16 16 14 16): 'Total loan balance' 15/20 #71717A, 4 pt, value 20/26 600 tabular ('RWF 130,000'). Not tappable.",
+        "  'Charged loans' row (.row, 1 pt #E4E4E7 line above, min 56, padding 10 10 10 16, gap 12): tile 36 r10 #F4F4F5 with 'badge' 20 #3F3F46, title 17/22 500 flex 1, chevron_right 20 #A1A1AA. Pressed #F4F4F5. (HubList row look.)",
+        "Rows card 14 pt under (board y 424). Client row (not tappable as a whole): padding 12 16 10 16, column gap 8:",
+        "  head: line 1 client name 17/22 500 (wraps, white-space normal) · total loan 17/22 600 tabular right; line 2 phone 15/20 #52525B tabular (hidden when null). Lines 3 pt apart.",
+        "  loans box (role list): radius 12, #F4F4F5, padding 10 12, column gap 10. Each loan (.lchip, 14/19 #3F3F46 tabular, column gap 3): line A amount 600 #09090B, 12 pt gap, calendar_today 16 #71717A + 4 pt + date ('Sun 29/11'); line B person 16 #71717A (top-aligned, line-height 19) + 4 pt + server name (wraps anywhere, never truncated). Line B hidden when server_name is null; the date and its icon hidden when voucher_date is null.",
+        "  Two loans shown; with more, a text link under them (.tlink height 32, padding 0, start-aligned, 15/20 600 #2563EB): '+1 more' / 'Show less'.",
+        "Row height ~136 pt (1 loan) / ~229 pt (with the link). Count '4 clients' under the card."
+      ],
+      "colours": [
+        "Loans box #F4F4F5 inside the white card; loan amount #09090B, loan text #3F3F46, glyphs #71717A; link #2563EB."
+      ],
+      "icons": [
+        "badge (Charged loans tile), calendar_today 16, person 16, chevron_right 20; empty search_off 44 #A1A1AA."
+      ],
+      "copy": [
+        "Total loan balance · Charged loans",
+        "+{count} more (existing itemsMore) · Show less",
+        "a11y loans list: {count, plural, =1{1 loan of {name}} other{{count} loans of {name}}}",
+        "No client loans match · Clear search and filter",
+        "Export columns: Client · Loans · Total loan (the portal's three columns; its Client export is client_name only, the phone is not exported). 'Loans' cell = 'RWF 9,500 · Sun 29/11/2026 · Jean Niyonzima, RWF 12,000 · …' as the portal's exportValue (money · voucher_date · server_name, empty parts dropped, loans joined by ', '); Inferred: dates written 'Sun 29/11/2026' instead of the portal's raw yyyy-MM-dd."
+      ],
+      "dataBindings": [
+        "GET /core/report/accounts-receivable (dataContract.clientLoans); seller = applied server name.",
+        "Summary = metadata.totalLoanBalance (formatMoney).",
+        "Row: name = client_name; total = formatMoney(outstanding); phone = client_phone (formatPhone, as Clients); loans = loans in API order (newest first): amount = formatMoney(outstanding_amount), date = f.day(voucher_date) ('Sun 29/11'), server = server_name.",
+        "Expanded state: a Set<client_id> on the screen (not in the query); cleared on reload of page 1 (Inferred) and kept while paging.",
+        "Export rows: [client_name, loans joined as above, outstanding] moneyColumns {2}."
+      ],
+      "interactions": [
+        "'Charged loans' -> context.push('/reports/client-loans/charged') (Charged loans screen, other file).",
+        "'+N more' -> the client's remaining loans open in place under the first two; link becomes 'Show less'; 'Show less' closes back to two. Selection haptic (Inferred). Nothing else on screen jumps (rows below slide).",
+        "Filter -> 'Filter by server' sheet (LoansFilter).",
+        "Empty card 'Clear search and filter' -> clears both search and server and reloads (period kept, as the board)."
+      ],
+      "states": [
+        "Rows (live): 4 clients, Aline 3 loans (+1 more), Patrick 2 loans (no link), others 1.",
+        "LoansExpanded: Aline's row open with 3 loans and 'Show less' (aria-expanded true).",
+        "noRows: one white card (padding 32 24, gap 10, centred): search_off 44 #A1A1AA, 'No client loans match' 20/25 600, tlink 'Clear search and filter'. No body line. The summary card stays above it (with the server's figure).",
+        "Inferred, nothing in the period with no search and no filter: same card without the link, title 'No client loans in this period', plus 'Show all time' link when the period isn't All time (the board's ReportList pattern). Owner may prefer the board's single card.",
+        "Loading (no board; Inferred): summary card with a 26 pt skeleton bar for the figure and the real Charged loans row, then ListLoading's skeleton card.",
+        "Error (Inferred): summary figure hidden (Charged loans row kept), ErrorStateView in place of rows."
+      ],
+      "motion": [
+        "Expand / collapse: AnimatedSize 200 ms ease on the loans box; new loans fade in; Reduce Motion opens without moving (Canvas 9 'Expand and collapse').",
+        "Summary figure changes as Business loans."
+      ],
+      "accessibility": [
+        "Summary figure one node 'Total loan balance, RWF 130,000'; Charged loans row a button 'Charged loans'.",
+        "Client head one node: 'Aline Uwase, total RWF 28,000, 0788 412 330'. Loans box is a list ('3 loans of Aline Uwase'); each loan one item 'RWF 9,500, Sun 29/11, Jean Niyonzima'.",
+        "'+1 more' button with expanded false/true; announce nothing else. 48 pt target for the link (drawn 32 pt; extend the hit area 8 pt above/below).",
+        "Names and server names wrap whole words; never truncated."
+      ],
+      "endpoints": "GET /core/report/accounts-receivable; GET /administration/user?size=10000 (filter)."
+    },
+
+    {
+      "name": "Period sheet",
+      "boards": "ListPeriod.dc.html (ReportList inventory openSheet period); same sheet in ClientLoans and BusinessLoans.",
+      "purpose": "Pick the report's period: a quick tile or a custom From/To range.",
+      "layout": [
+        "showDatePickerSheet(context, current, today: T, mode: range, presets: PeriodPreset.reports). Title 'Period', Close.",
+        "Body padding 4 16 34 16 (8 at the bottom once the CTA shows), gap 24.",
+        "Tiles grid 2 columns gap 8 (radiogroup 'Quick periods'): .ptile min 60 r14 #F4F4F5 padding 10 14, name 16/21 600, span 13/18 #52525B; selected #EFF6FF + 1.5 pt #2563EB inner ring, texts #1D4ED8, check_circle (filled) 20 #2563EB at top 10 / right 10. Order: All time | Today; Yesterday | This week; This month.",
+        "'CUSTOM RANGE' (12 pt caps 600 0.06em #52525B, padding 0 4), 8 pt, card r16 inner 1 pt #E4E4E7: From row and To row (min 52, padding 0 12 0 16, 17/22) each with a date pill (34 r8 #F4F4F5, padding 0 11, 17 pt; blue text while its wheel is open). A wheel (180 pt, band 36 #F4F4F5 at 72) opens under the tapped row: day (64, right-aligned), month (flex, left), year (84, left).",
+        "CTA (after the first change), padding 12 16 34 16: 'Show 1/11 – 29/11 · 29 days' 56 r16 #2563EB."
+      ],
+      "colours": [
+        "Wheel cells: centre 21 #09090B, ±1 19 #71717A scaleY .9, ±2 17 #A1A1AA scaleY .78, days after T #D4D4D8. A custom period already applied: card gets the blue ring (board class 'rcard on' has no rule in rep.css; the app's RangeCard draws it)."
+      ],
+      "icons": [
+        "check_circle filled 20; close 20."
+      ],
+      "copy": [
+        "Period · Quick periods (a11y) · All time / Any day · Today · Yesterday · This week · This month (existing period* keys) · Custom range · From · To · Show {span} · {n} days (existing periodShowRange)."
+      ],
+      "dataBindings": [
+        "current = the screen's period; result replaces it (null = unchanged).",
+        "Wheels 1 Jan 2024 … T; From after To moves To (and back)."
+      ],
+      "interactions": [
+        "Tile tap applies and closes (selection haptic). Re-tapping the applied tile closes with no change.",
+        "Row tap toggles its wheel (one open at a time). Wheel snaps with a selection haptic per row.",
+        "CTA applies the custom range and closes. Scrim tap / swipe down closes without change."
+      ],
+      "states": [
+        "Default: All time checked, no wheel open, no CTA (ListPeriod).",
+        "Dirty: CTA visible, body bottom padding 8."
+      ],
+      "motion": [
+        "Sheet rises 350 ms cubic(0.2,0.8,0.2,1), scrim 250 ms to 40%; close 250 ms ease-in. Wheel opens 200 ms. Reduce Motion: 150 ms fades."
+      ],
+      "accessibility": [
+        "Tiles are radios ('All time, Any day, selected'). Rows say 'From, 1 Nov 2026' with expanded state; wheel group 'From date'; only the centre cell is read; adjustable via swipe up/down (existing DateWheels)."
+      ],
+      "endpoints": "None."
+    },
+
+    {
+      "name": "Filter by year sheet (Business loans)",
+      "boards": "ListFilter.dc.html (ReportList business openSheet filter; draft '2026', wheel open).",
+      "purpose": "Limit Business loans to one year (portal 'Filter by year').",
+      "layout": [
+        "showFilterSheet with title 'Filter by year', Close (board draws no 'Clear all' in this header: pass the option to hide it, or keep FilterSheet's Clear all greyed while cleared — see conflictsResolved).",
+        "Body (sbody gap 22): YearPickerSection(value: draft, maxYear: T.year, minYear: 2024, allowAny: true, initiallyOpen: true): 'YEAR' caps header, card with the Year row + pill ('2026', blue while open) and one centred wheel: Any year, 2026, 2025, 2024 …",
+        "Footer .sfoot: 'Show 3 ledgers' (btn pri) or 'Nothing matches' (btn off, disabled)."
+      ],
+      "colours": [
+        "As the period sheet's wheel."
+      ],
+      "icons": [
+        "close 20."
+      ],
+      "copy": [
+        "Filter by year · Year (existing periodYear) · Any year (existing periodAnyYear) · Show {n} ledgers (plural) · Nothing matches"
+      ],
+      "dataBindings": [
+        "draft = applied year (null = Any year). Count = accounts-payable with the draft year + the list's period and search, size=1 -> totalElements.",
+        "Apply sets year; chip 'Year: 2026'; FilterButton count 1."
+      ],
+      "interactions": [
+        "Wheel scroll changes the draft (selection haptic); the count re-runs 250 ms later.",
+        "Show applies and closes; disabled at 0. Close / scrim drops the draft."
+      ],
+      "states": [
+        "Opening: draft = applied, wheel open (board yearOpen true). Count unknown -> 'Show ledgers' fallback, still applies (FilterSheet fallbackLabel)."
+      ],
+      "motion": [
+        "Sheet as the period sheet. Button label cross-fades when the count lands."
+      ],
+      "accessibility": [
+        "Year row 'Year, 2026' with expanded state; the wheel is an adjustable control."
+      ],
+      "endpoints": "GET /core/report/accounts-payable?size=1&page=1&year=… (count)."
+    },
+
+    {
+      "name": "Filter by product sheet (Inventory report)",
+      "boards": "InvProduct.dc.html (ReportList inventory openSheet filter; draft 'Primus 72 cl').",
+      "purpose": "Limit the Inventory report to one product, searching every product (portal offers 10).",
+      "layout": [
+        "Sheet title 'Filter by product', Close. No 'Clear all'.",
+        "Search field under the header (padding 0 16 4 16): .search with #F4F4F5 fill and NO shadow, placeholder 'Search products'.",
+        "Body (sbody gap 0, padding-bottom 8): radio rows (.row, padding-left 4, min 52, 1 pt #E4E4E7 line above all but the first): label 17/22 500 flex 1 (wraps) and a 'check' 22 #2563EB on the selected row. First row 'Any product', then products (server order, paged, 'Loading more' at the end).",
+        "Footer .sfoot: 'Show 2 movements' / disabled 'Nothing matches'.",
+        "Sheet hugs its content up to screen − 64, then the rows scroll (search and footer pinned)."
+      ],
+      "colours": [
+        "Selected row: only the blue check (no fill)."
+      ],
+      "icons": [
+        "search 22 #71717A, check 22 #2563EB, close 20."
+      ],
+      "copy": [
+        "Filter by product · Search products · Any product (existing ordersFilterAnyProduct) · Show {n} movements (plural) · Nothing matches · No results for “{q}” (existing listNoResults, in-sheet)"
+      ],
+      "dataBindings": [
+        "Rows: GET /core/product?page&size=20&search= (debounced 300 ms) — ONE row per product, label = product.name (variants are not listed: the server's productName compares the product name).",
+        "draft = applied product name (null = Any product). Count = inventory report with productName = draft + the list's period and search, size=1.",
+        "Apply sets productName; chip 'Product: Primus 72 cl'."
+      ],
+      "interactions": [
+        "Tap a row: it becomes the draft (check moves, selection haptic), the sheet stays open, the count re-runs. 'Any product' clears the draft.",
+        "Typing filters the rows (server search); the selected product stays the draft even when scrolled out of the results.",
+        "Show applies and closes; disabled at 0."
+      ],
+      "states": [
+        "Products loading: 6 skeleton rows (PickerSheet skeleton) under 'Any product'. Search with no match: 'No results for “…”' line in the body. Page fails: inline notice with Retry (Inferred, as PickerSheet)."
+      ],
+      "motion": [
+        "Sheet as the period sheet; rows cross-fade on search (150 ms); check moves 150 ms."
+      ],
+      "accessibility": [
+        "Rows are radios with checked state; the search field is focused only on tap (board: not autofocused, unlike PickerSheet) (Inferred)."
+      ],
+      "endpoints": "GET /core/product; GET /core/report/inventory?size=1 (count)."
+    },
+
+    {
+      "name": "Filter by server sheet (Client loans)",
+      "boards": "LoansFilter.dc.html (ClientLoans openSheet filter; draft 'Jean Niyonzima', 'Show 2 clients').",
+      "purpose": "Limit Client loans to the loans one server made.",
+      "layout": [
+        "Sheet title 'Filter by server', Close. No search field, no 'Clear all'.",
+        "Body: radio rows as the product sheet: 'Any server', then every user ('Jean Niyonzima', 'Claudine Mukamana', 'Diane Uwera', 'Olivier Habimana', 'Eric Mugisha').",
+        "Footer: 'Show 2 clients' or disabled 'No loans by this server'."
+      ],
+      "colours": [
+        "As the product sheet."
+      ],
+      "icons": [
+        "check 22 #2563EB, close 20."
+      ],
+      "copy": [
+        "Filter by server · Any server · Show {n} clients (plural) · No loans by this server"
+      ],
+      "dataBindings": [
+        "Rows = sellersProvider (loaded once per opening; skeleton rows while loading; ErrorStateView compact + Retry on failure (Inferred)).",
+        "Count = accounts-receivable with seller = draft + the list's period and search, size=1 -> totalElements (clients).",
+        "Apply sets seller; chip 'Server: Jean Niyonzima'."
+      ],
+      "interactions": [
+        "Tap a row -> draft; count re-runs; Show applies; disabled at 0 ('No loans by this server')."
+      ],
+      "states": [
+        "A server with no loans in the period -> disabled button (board: Eric Mugisha)."
+      ],
+      "motion": [
+        "As the product sheet."
+      ],
+      "accessibility": [
+        "Rows are radios; names wrap."
+      ],
+      "endpoints": "GET /administration/user?size=10000; GET /core/report/accounts-receivable?size=1 (count)."
+    },
+
+    {
+      "name": "Export sheet",
+      "boards": "ListExport.dc.html (ReportList business openSheet export); same sheet in Inventory report and Client loans.",
+      "purpose": "Export what the list shows (all pages, current period, search and filter) as PDF, Excel or CSV and hand it to the share sheet.",
+      "layout": [
+        "showExportSheet(context, title, subtitle, build) (M3 export kit): title 'Export business loans', Close.",
+        "Subtitle (padding 0 4, 15/20 #52525B tabular): '3 ledgers · All time' (+ ' · {filter value}' when filtered: '5 movements · All time · Primus 72 cl').",
+        "Format card (radiogroup 'Format', .rcard r16 inner #E4E4E7): rows PDF (picture_as_pdf) · Excel (table_view) · CSV (description), 22 #52525B icons, 17 pt label, check 22 #2563EB on the chosen one; 1 pt lines between.",
+        "Button (padding 20 16 34 16): ios_share 22 + 'Export as PDF' (kit wording; board 'Export PDF'), 56 r16 #2563EB."
+      ],
+      "colours": [
+        "As the kit."
+      ],
+      "icons": [
+        "picture_as_pdf, table_view, description, check, ios_share."
+      ],
+      "copy": [
+        "Export inventory report · Export business loans · Export client loans",
+        "Subtitle '{count} · {period}' or '{count} · {period} · {filter}' (count = the list's count noun; period = the period's name, custom = its span) — new key, count first as the board.",
+        "PDF · Excel · CSV · Export as PDF/Excel/CSV (existing) · Couldn’t prepare the export. (existing)"
+      ],
+      "dataBindings": [
+        "build = fetchAllPages over the list's endpoint with its current query (size 200, parallel 3, idOf per dataContract), then ExportTable(title: file title, headers, rows, moneyColumns). Format choice kept for the session (ExportFormatChoice).",
+        "File titles: 'Inventory report', 'Business loans', 'Client loans' (app language). Columns per screen entries."
+      ],
+      "interactions": [
+        "Format row tap selects (selection haptic). Export: 'Preparing' spinner on the button, file written in an isolate, sheet closes, system share sheet opens from the Export button. Failure keeps the sheet with the inline notice. Closing cancels."
+      ],
+      "states": [
+        "Never opened at 0 rows (button hidden)."
+      ],
+      "motion": [
+        "Sheet standard; button label/spinner swap 150 ms."
+      ],
+      "accessibility": [
+        "Format rows are radios; the button reads 'Export as PDF'."
+      ],
+      "endpoints": "Same list endpoints, every page."
+    },
+
+    {
+      "name": "Loading (first load)",
+      "boards": "ListLoading.dc.html (ReportList business variant loading).",
+      "purpose": "Page 1 in flight.",
+      "layout": [
+        "Frame drawn normally (title, period, search, filter); export hidden; summary card hidden (Business loans).",
+        "One white card (role status, label 'Loading'): 5 skeleton rows, padding 14 16, column gap 8, 1 pt lines between: row line 1 = bar 16 high at w1 + bar 16 high 80 wide at the right (gap 24); line 2 = bar 13 high at w2. Widths (w1, w2): (62%, 48%), (54%, 40%), (70%, 52%), (48%, 44%), (58%, 36%). Bars r6 #E4E4E7.",
+        "No count line."
+      ],
+      "colours": [
+        "#E4E4E7 bars pulsing (1.2 s loop)."
+      ],
+      "icons": [],
+      "copy": [
+        "a11y: Loading business loans · Loading the inventory report · Loading client loans (Inferred, as movLoadingA11y)."
+      ],
+      "dataBindings": [
+        "Shown while page 1 of a NEW screen/business loads; a query change instead dims the current rows."
+      ],
+      "interactions": [
+        "Period, search and filter stay usable; a new query cancels the old request."
+      ],
+      "states": [
+        "Inventory rows are taller (3 lines): use the same 5-row skeleton everywhere (board draws only this one) — Inferred."
+      ],
+      "motion": [
+        "Pulse 1.2 s; real rows fade in with the 30 ms stagger. Reduce Motion: still placeholders, rows appear at once."
+      ],
+      "accessibility": [
+        "One status node 'Loading …', the bars hidden."
+      ],
+      "endpoints": "—"
+    },
+
+    {
+      "name": "No results",
+      "boards": "ListNoResults.dc.html (ReportList business variant noResults, search 'heineken').",
+      "purpose": "A search found nothing.",
+      "layout": [
+        "Summary card still drawn (Business loans: server figure, 'RWF 0').",
+        "White card (padding 32 24, gap 10, centred): search_off 44 #A1A1AA; 'No results for “heineken”' 20/25 600 tabular; 'Try another word, or a longer period.' 15/20 #52525B; tlink 'Clear search'. (StateCard list variant, tinted action recommended by M3 reads as a 48 pt tinted button — board draws a plain text link: use the link look.)",
+        "No count line; export hidden."
+      ],
+      "colours": [
+        "As tokens."
+      ],
+      "icons": [
+        "search_off 44."
+      ],
+      "copy": [
+        "No results for “{query}” (existing listNoResults) · Try another word, or a longer period. · Clear search (existing clearSearch)"
+      ],
+      "dataBindings": [
+        "Shown when page 1 is empty and the search is not blank (filter or not)."
+      ],
+      "interactions": [
+        "'Clear search' empties the field and reloads (filter and period kept)."
+      ],
+      "states": [
+        "Client loans uses its own card ('No client loans match' / 'Clear search and filter')."
+      ],
+      "motion": [
+        "Card fades in 150 ms (Search results)."
+      ],
+      "accessibility": [
+        "Title is a header; the link is a 48 pt button."
+      ],
+      "endpoints": "—"
+    },
+
+    {
+      "name": "Nothing in this period",
+      "boards": "ListEmpty.dc.html (ReportList inventory variant empty, period Today).",
+      "purpose": "No rows for the period (no search).",
+      "layout": [
+        "Period button 'Today · Sun 29/11'; export hidden.",
+        "White card as No results: kind icon 44 #A1A1AA (inventory | storefront); 'Nothing in this period'; 'Try a longer period.'; tlink 'Show all time'."
+      ],
+      "colours": [
+        "As tokens."
+      ],
+      "icons": [
+        "inventory (Inventory report), storefront (Business loans)."
+      ],
+      "copy": [
+        "Nothing in this period · Try a longer period. · Show all time"
+      ],
+      "dataBindings": [
+        "Shown when page 1 is empty, the search is blank and the period is not All time."
+      ],
+      "interactions": [
+        "'Show all time' sets the period to All time and reloads (filter kept)."
+      ],
+      "states": [
+        "Inferred, empty at All time (board would offer a no-op 'Show all time'): title 'No stock movements yet' / 'No business loans', no body, no link; with a filter applied, link 'Remove filter' instead."
+      ],
+      "motion": [
+        "Fades in 150 ms."
+      ],
+      "accessibility": [
+        "As No results."
+      ],
+      "endpoints": "—"
+    },
+
+    {
+      "name": "Client loans · all loans shown",
+      "boards": "LoansExpanded.dc.html (ClientLoans variant expanded).",
+      "purpose": "A client's '+N more' opened.",
+      "layout": [
+        "Aline Uwase's loans box lists all three loans (RWF 9,500 · Sun 29/11 · Jean Niyonzima; RWF 12,000 · Fri 27/11 · Claudine Mukamana; RWF 6,500 · Mon 23/11 · Jean Niyonzima) and the link 'Show less'. Other rows unchanged."
+      ],
+      "colours": [],
+      "icons": [],
+      "copy": [
+        "Show less"
+      ],
+      "dataBindings": [
+        "Expanded set contains Aline's client_id; every loan comes with the row (no extra request)."
+      ],
+      "interactions": [
+        "'Show less' collapses to two loans; focus stays on the link."
+      ],
+      "states": [],
+      "motion": [
+        "AnimatedSize 200 ms ease; Reduce Motion instant."
+      ],
+      "accessibility": [
+        "Link reports expanded true; the list's label still says '3 loans of Aline Uwase'."
+      ],
+      "endpoints": "—"
+    }
+  ],
+
+  "conflictsResolved": [
+    {
+      "topic": "Tab bar on the report lists",
+      "sources": "ReportList and ClientLoans boards draw no tab bar (scroll bottom padding 48) vs M3 owner decision 4 + decisions 29/11 (drill-downs keep it).",
+      "resolution": "Keep the tab bar with Reports selected; PushedScaffold's bottom room 124 pt."
+    },
+    {
+      "topic": "Hub row gating",
+      "sources": "Specs 'Who sees which row': first three need INVENTORY_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT on /reports (the portal /reports card page's checks); financial rows READ on their route. vs hub = portal SIDEBAR (MENU tree, READ per alias) and the M4 hub pattern.",
+      "resolution": "READ on each row's own alias from the MENU tree for all eight rows (what the sidebar shows; also what each report page checks). The /reports legacy scopes gate a page the app doesn't copy. If the owner wants the Specs wording literally, AND it with allowsProvider((route: '/reports', scope: 'INVENTORY_REPORT' …)) — flagged in openQuestions."
+    },
+    {
+      "topic": "Preset order",
+      "sources": "Canvas 0 DatePicker range and PeriodPreset.lists: All time LAST vs Canvas 6 (and 7) boards: All time FIRST (the default).",
+      "resolution": "Canvas 6 order (latest module board): new PeriodPreset.reports = [allTime, today, yesterday, thisWeek, thisMonth]. Tell M7/M8 to reuse it if their boards match."
+    },
+    {
+      "topic": "Applied chip text",
+      "sources": "Boards: value only ('Jean Niyonzima'). Specs 'Portal behaviours not copied': 'filter chips use the filter’s own name'; portal chips 'Seller: …'; M3 chips 'Server: {name}'.",
+      "resolution": "'Server: Jean Niyonzima', 'Product: Primus 72 cl', 'Year: 2026' (Specs + app consistency)."
+    },
+    {
+      "topic": "'Clear all' beside the chip / in the filter header",
+      "sources": "Boards draw one chip and no Clear all (one filter per list); AppliedFilterChips always appends 'Clear all', FilterSheet has Clear all in its header.",
+      "resolution": "Hide both for these single-filter lists: add showClearAll (default true) to AppliedFilterChips and to showFilterSheet. 'Any …' row / chip tap does the clearing."
+    },
+    {
+      "topic": "Export button on Client loans when empty",
+      "sources": "ClientLoans board always draws Export; ReportList hides it at 0 (canExport n > 0); Specs: 'hidden when the list is empty'.",
+      "resolution": "Hidden at 0 rows on all three, and without EXPORT."
+    },
+    {
+      "topic": "Export button wording",
+      "sources": "Canvas 6 'Export PDF' vs the M3 export kit and Canvas 3 'Export as PDF' (kept unchanged by M4).",
+      "resolution": "Keep the kit's 'Export as PDF / Excel / CSV' (one wording app-wide)."
+    },
+    {
+      "topic": "Export subtitle order",
+      "sources": "Canvas 6 '3 ledgers · All time · {filter}' vs M3 ordersExportSubtitle '{period} · {count}'.",
+      "resolution": "Canvas 6 order: new key repExportSubtitle '{count} · {period}' and repExportSubtitleFiltered '{count} · {period} · {filter}'. Period part = the period's name ('All time', 'Today'), a custom range its span."
+    },
+    {
+      "topic": "Name truncation",
+      "sources": "rep.css .ot/.om nowrap + ellipsis on ReportList rows vs product rule 'Names are never truncated'.",
+      "resolution": "Titles and meta wrap whole words (RecordRow/WholeWordsText); amounts never wrap."
+    },
+    {
+      "topic": "Year wheel floor",
+      "sources": "Boards' YS list reaches 2022 (only cells around the centre are drawn); Specs 'the current year back'; YearPickerSection minYear 2024; date wheels start 1 Jan 2024.",
+      "resolution": "minYear 2024 (Inferred: same floor as the date wheels; no Umo business predates 2024). Change if the owner names older data."
+    },
+    {
+      "topic": "Inventory product filter source",
+      "sources": "Board lists sample product names; lookupRepository.productPicks returns one row per VARIANT; server productName compares the PRODUCT name exactly.",
+      "resolution": "One row per product (product.name) from /core/product; never variant names (they would never match)."
+    },
+    {
+      "topic": "Product filter sheet shape",
+      "sources": "Board: list inside the filter sheet with a pinned 'Show N' (count) vs M3/M4: a FilterPickerRow that hands off to PickerSheet (tap picks and closes).",
+      "resolution": "Board shape: one sheet with in-sheet search + radio rows + counted Show button (new ReportFilterListSheet built from FilterSheet's count logic and PickerSheet's paged rows). Same widget for the server sheet (unpaged rows, no search)."
+    },
+    {
+      "topic": "Summary visible on empty results",
+      "sources": "Board: hasSummary independent of rows (ListNoResults shows the card).",
+      "resolution": "Kept: the figure is the server's metadata (RWF 0 when nothing matches). Hidden only while loading or on error."
+    },
+    {
+      "topic": "Hub top padding",
+      "sources": "Main board padding-top 128 vs other hubs (Inventory/Finance) y 132 via TabRootScaffold.",
+      "resolution": "TabRootScaffold's 132 for one consistent tab-root start (4 pt difference)."
+    }
+  ],
+
+  "specsOpenQuestions": [
+    {
+      "question": "Charge and revert rights (Specs): should the app ask for CREATE to charge and UPDATE to revert?",
+      "facts": [
+        "Only affects Charged loans / Charge form (other file). The Charged loans row on Client loans needs nothing beyond READ on /reports/client-loans."
+      ]
+    },
+    {
+      "question": "Ledger balance on the general ledger (Specs): keep it out?",
+      "facts": [
+        "Not on these screens (General ledger file)."
+      ]
+    }
+  ],
+
+  "reuse": {
+    "fromM2M4": [
+      "TabRootScaffold (hub), UmoTopBar, HubList/HubItem + UmoSectionTitle + UmoCard (hub groups), menuCanReadProvider (row gates).",
+      "PushedScaffold.slivers(tabBar: true, collapsingTitle: true, onRefresh), UmoBackButton, PeriodButton(placement: leading), UmoSearchField (300 ms), FilterButton(count), AppliedFilterChips, PagedController + PagedCardSliver (+ LoadingMoreRow, dimmed), RecordRow (title/amount/meta/chip/detail), StatusChip, StateCard, ErrorStateView, Skeleton, FadeInRise, ChangingText.",
+      "showDatePickerSheet(range), YearPickerSection, Period/PeriodPreset/YearPick, UmoDateFormat (day, dayTime, range), formatMoney, formatQuantity, formatPhone.",
+      "showFilterSheet count machinery (250 ms recount, size=1 CountRequest, fallback label), PickerSheet paging/skeleton/no-results pieces.",
+      "Export kit: showExportSheet, fetchAllPages, ExportTable, ExportFormatChoice, xlsx_writer (hand-written; no `excel` package).",
+      "Lookups: lookupRepository.products (paged /core/product), sellersProvider.",
+      "allowsProvider gates; Routes.clientLoans; HomeGates.clientLoans."
+    ],
+    "newShared": [
+      "ReportsGates (gates.dart) and routes for the eight reports.",
+      "PeriodPreset.reports = [allTime, today, yesterday, thisWeek, thisMonth].",
+      "ChipTone.outflow #FFF7ED / #9A3412 (Inventory 'Out', General ledger 'Credit').",
+      "ReportSummaryCard: card of label/value figures (value 20/26 600, no icon, not tappable, one or two columns, optional trailing nav row like 'Charged loans'). FigureTile requires an icon and draws value weight 500, so either add icon: null + bold to FigureTile or make this small widget; Charged loans (Total charged) and GL transactions (four figures) reuse it.",
+      "ReportFilterListSheet: title + optional in-sheet search + radio rows (paged or unpaged) + 'Show N' counted button / disabled 'no match' label.",
+      "showClearAll flag on AppliedFilterChips and showFilterSheet (default true).",
+      "ReportListScreen (kind) + ClientLoansScreen in features/reports/lists; ReportQuery value type; repositories for the three endpoints parsing metadata.totalLoanBalance (Paged with metadata access)."
+    ],
+    "gaps": [
+      "Paged<T>.metadata already exists (Map<String, num>, core/api/paged.dart) so metadata['totalLoanBalance'] parses; but PagedItems (core/widgets/paged_list.dart) drops it. Add `final Map<String, num> metadata` to PagedItems, set from page 1 in append() (a reload replaces it), so the summary card reads the list's own response instead of a second request.",
+      "Business loans rows have no id: compose ledger_id + supplier_id for PagedItems dedupe and export idOf.",
+      "RecordRow with onTap null must draw no pressed state and expose no button role (rows are plain text here)."
+    ]
+  },
+
+  "stringsNeeded": {
+    "note": "en verbatim from the boards; fr/rw drafts. Existing keys reused where noted.",
+    "hub": [
+      "repFinancialReports: Financial reports",
+      "repInventoryReport: Inventory report",
+      "repBusinessLoans: Business loans",
+      "repBalanceSheet: Balance sheet",
+      "repIncomeStatement: Income statement",
+      "repCashFlow: Cash flow statement",
+      "repGeneralLedger: General ledger",
+      "repTrialBalance: Trial balance",
+      "repStockAndLoansA11y: Stock and loans",
+      "repNoAccessTitle: No reports access (Inferred)",
+      "repNoAccessBody: Ask the business owner to give your role access to reports. (Inferred)"
+    ],
+    "lists": [
+      "repSearchLedgers: Search ledgers",
+      "repSearchClients: Search clients",
+      "repFilterByProduct: Filter by product",
+      "repFilterByYear: Filter by year",
+      "repFilterByServer: Filter by server",
+      "repAnyServer: Any server",
+      "repChipYear: Year: {year}",
+      "repCountMovements / repCountLedgers / repCountClients: {n, plural, =1{1 movement} other{{n} movements}} (and ledger, client)",
+      "repShowMovements / repShowLedgers / repShowClients: {n, plural, =1{Show 1 movement} other{Show {n} movements}} (and ledgers, clients)",
+      "repNothingMatches: Nothing matches",
+      "repNoLoansByServer: No loans by this server",
+      "repTotalLoanBalance: Total loan balance",
+      "repChargedLoans: Charged loans",
+      "repIn: In · repOut: Out",
+      "repRemaining: Remaining {quantity}",
+      "repBusinessLoanMeta: Total {total} · Paid {paid}",
+      "repShowLess: Show less",
+      "repLoansOfA11y: {n, plural, =1{1 loan of {name}} other{{n} loans of {name}}}",
+      "repNothingInPeriod: Nothing in this period",
+      "repTryLongerPeriod: Try a longer period.",
+      "repShowAllTime: Show all time",
+      "repTryAnotherWord: Try another word, or a longer period.",
+      "repNoClientLoansMatch: No client loans match",
+      "repClearSearchAndFilter: Clear search and filter",
+      "repExportInventory: Export inventory report · repExportBusinessLoans: Export business loans · repExportClientLoans: Export client loans",
+      "repExportSubtitle: {count} · {period} · repExportSubtitleFiltered: {count} · {period} · {filter}",
+      "repLoadingInventoryA11y / repLoadingBusinessLoansA11y / repLoadingClientLoansA11y (Inferred)",
+      "Inferred empty variants: repNoMovementsYet 'No stock movements yet', repNoBusinessLoans 'No business loans', repNoClientLoansPeriod 'No client loans in this period', repRemoveFilter 'Remove filter'",
+      "Export headers: Date, Product name, Product code, Action, Operation, Quantity, Remaining stock quantity; Ledger, Total loan, Paid loan, Remaining loan; Client, Loans, Total loan (files in the app language; printed slips stay English is about receipts, not these files)."
+    ],
+    "reused": [
+      "tabReports, titleClientLoans, backTo, pickerSearchProducts, ordersFilterAnyProduct, ordersChipProduct, ordersChipServer, removeFilterA11y, periodAnyYear, periodYear, period* preset names and spans, periodShowRange, periodSheetTitle, periodQuickA11y, periodCustomRange, periodButtonA11y/CustomA11y, listNoResults, clearSearch, itemsMore, listLoadingMore, listLoadMoreFailed, exportAsPdf/Excel/Csv, exportFailedLead."
+    ]
+  },
+
+  "motionSummary": {
+    "tokens": "UmoMotion: push 300, close 250, sheetOpen 350, scrimIn 250, expand 200, select 150, figureOut 100 / figureIn 150 (4 pt), stagger 30 (max 6), badgePop 250, skeletonPulse 1200, reducedFade 150; curve cubic(0.2,0.8,0.2,1).",
+    "moments": [
+      "Hub -> report: push; back: reverse or finger-driven.",
+      "Reports tab tap: scroll to top, second tap pops to the hub.",
+      "Large title collapses into the bar (150 ms small title).",
+      "Period / filter / export sheets: rise 350 ms, scrim 250 ms; close 250 ms.",
+      "First load: skeleton pulse, rows fade in staggered.",
+      "Query change: rows dim to 70% until page 1 lands; results cross-fade; empty card fades in.",
+      "Summary figure change: ChangingText fade up/down 4 pt.",
+      "Filter badge pop; applied chip row opens/closes 200 ms.",
+      "Client loans '+N more' / 'Show less': AnimatedSize 200 ms.",
+      "Pull to refresh with a light haptic at the threshold."
+    ],
+    "haptics": "Selection on tile/radio/wheel row/format picks and chip removal; light impact at the pull threshold; none on navigation rows.",
+    "reduceMotion": "Push/back/sheets become 150 ms cross-fades; rows appear at once; figures and badge change in place; expand opens without animating.",
+    "neverAnimate": "Amounts never count up; no idle animation; no glow."
+  },
+
+  "openQuestions": [
+    "1. Hub gating: READ on each report's own alias (MENU tree, sidebar parity — recommended) or the Specs' legacy INVENTORY_REPORT / CLIENT_LOANS_REPORT / SHOP_LOANS_REPORT scopes on /reports for the first three rows?",
+    "2. Applied chip: 'Server: Jean Niyonzima' (Specs wording, app-wide) or the board's bare 'Jean Niyonzima'?",
+    "3. Client loans empty card when there is no search or filter (just an empty period): board's single 'No client loans match' card, or the Inferred 'No client loans in this period' + 'Show all time'?",
+    "4. Year wheel floor 2024 (as the date wheels) — fine, or should years go further back?",
+    "5. Server filter matches by 'contains' on the server (portal parity): accept, as M3 did for Orders?"
+  ]
+}

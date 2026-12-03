@@ -1,0 +1,719 @@
+{
+ "meta": {
+  "milestone": "M6 Reports (Canvas 6): Balance sheet, Income statement, Cash flow statement, Trial balance, General ledger, Ledger transactions and the transactions PDF",
+  "written": "2026-12-02",
+  "sources": [
+   "portal = umo-pos-bars-portal origin/main e6a6044 (read with git show; the local checkout is on another branch). Every 'portal:' file:line is relative to its root.",
+   "core = umo-pos-service origin/main a31d158. 'core:' paths are relative to src/main/java/com/umopos/ unless they start with src/.",
+   "app = umo-bars-portal feature/reports (cut from main d629f22, M0-M4 merged). 'app:' paths are relative to lib/.",
+   "Canvas 6 = design/umo-canvas6/project (Statement, IncomeStatement, CashFlow, TrialBalance, GeneralLedger, LedgerTransactions, LedgerFilter, StatementFilter, StatementExport, Specs). Decisions = design/memory/umo-bars-portal-decisions.md line 33 (hub = portal Reports SIDEBAR; totals only from metadata; one period button, All time default, -> startDate/endDate). api-only = design/memory/umo-bars-portal-api-only.md (show only what the portal shows).",
+   "Shared calls already documented are referenced, not repeated: design/m2/contract.json (routeScopes, MENU tree, error body, pagination object), design/m3/contract.json (export kit, ApiException mapping, search encoding), design/m6/contract-loans.json (hub gating, Reports conventions). Screen-level wording, layout and period/filter UI are in design/m6/canvas-statements.json; this file is the wire contract and the server's real behaviour."
+  ],
+  "scope": "Every call the five Financial reports screens and the Transactions screen make, as the portal makes them on e6a6044, with what the backend really does with each parameter: GET /core/report/balance-sheet, /income-statement, /cash-flow-statement, /trial-balance, /general-ledger, /{ledgerId}/transactions, /{ledgerId}/transactions/export-to-pdf (the ONLY export-to-pdf endpoint in core), the PDF file download, GET /core/product-category?kind=ALL (Category filter), GET /core/ledger/{id} (Transactions title on a cold open), and the READ/EXPORT scopes on /reports/financial-reports/*."
+ },
+ "conventions": [
+  "Gateway prefix /core -> core's @RequestMapping('/report') (core: reporting/ReportingController.java:37-41). Headers: Authorization, Accept-Language (ignored by every endpoint here: all labels are hard-coded English). No X-Business-Id: the active business comes from the user's active assignments (core: common/service/BusinessService.java:60-85).",
+  "ENVELOPES. Statements and trial balance: {message, data: [..]} via ApiResponse.of (no count, no pagination, no metadata). General ledger and transactions: {message, data: [..], count: rows on this page, pagination{pageNumber 1-based, pageSize, totalPages, totalElements, last, first, empty, numberOfElements, number 0-based, size, paged, unpaged, sort}, metadata: {..}} via ResponseUtils.paginatedResponse (core: common/utils/ResponseUtils.java:23-29; common/utils/PaginationUtils.java mapToPaginationResponse). ApiResponse is @JsonInclude(NON_NULL) (core: common/response/ApiResponse.java:16).",
+  "ROWS ARE HashMaps, not DTOs. With spring.jackson.default-property-inclusion NON_NULL (core: src/main/resources/application.yml:35) a null map value is normally OMITTED (Jackson's setSerializationInclusion also sets content inclusion); item_id and description may therefore be absent or null. Treat a missing key and null alike. Key order inside an object is HashMap order: never rely on it, except where noted (details groups, metadata) because the portal renders in received order.",
+  "MONEY. Every amount on these endpoints is a PRE-FORMATTED STRING, never a number (one exception: cash flow category total, see that endpoint): formatAmount = DecimalFormat('#,##0') (default HALF_EVEN, no decimals) prefixed by the business currency code and one space: 'RWF 1,284,500', negatives 'RWF -50,000' (ASCII hyphen after the code), tiny negatives can read 'RWF -0'. Null amount -> '0' (no code). Code = businessService.getById(firstActiveBusinessId).getCurrency().getCode(); business.currency_id is NOT NULL so the code is always there for statements (core: reporting/service/BalanceSheet.java:337-359, IncomeStatement.java:337-359, CashFlowStatement.java:202-224, TrialBalance.java:99-121, GeneralLedger.java:839-861; common/entity/Business.java:48-50). Metadata values on GL/transactions are the same strings.",
+  "DATES. transaction.transaction_date is a DATE (business day; core: src/main/resources/db/migration/V1__initial_db_migration.sql:498): sent and returned as 'yyyy-MM-dd'. created_on on transaction rows is ISO-8601 UTC ('2026-11-27T15:40:12.345Z'; core: reporting/service/GeneralLedger.java:345, 863-870).",
+  "PERIOD PARAMS. startDate / endDate are @DateTimeFormat(ISO.DATE) LocalDates, inclusive, filtering t.transaction_date (the business day). year is an Integer matched with EXTRACT(YEAR FROM t.transaction_date) = :year (calendar year of the business day), AND-ed with the dates (contradictory year + range -> empty). Omit a param to mean 'any'. Exceptions: the balance sheet (no start, year only as a fallback as-of) and the transactions opening balance (startDate only). Full matrix in paramsHonoured.",
+  "categoryId (UUID) is validated FIRST on every endpoint here by requireCategory -> ProductCategoryService.getById (core: reporting/ReportingController.java:353-358; product/category/ProductCategoryService.java:156-167): unknown or deleted -> 404 'Product category with identifier <id> does not exist in our system'; another business's -> 403 \"You don't have access to this record\". Then the SQL adds CategoryFilter.CLAUSE: t.product_category_id = :categoryId (core: reporting/service/CategoryFilter.java:11-12). Entries without a category (rent, transfers, manual journals, payments without category) DROP OUT when a category is set.",
+  "ERRORS (core: common/exception/GlobalExceptionHandler.java:34-68): body {status, error, message}. ApiException -> its status and message. A malformed date, year or UUID (categoryId, ledgerId) is a MethodArgumentTypeMismatchException -> 500 with Spring's conversion text (\"Method parameter 'categoryId': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; ...\"). GL/transactions page < 1 -> 500 'Page index must not be less than zero'; size < 1 -> 500 'Page size must not be less than one'. 401 -> refresh-and-replay (design/m2/contract.json). The PDF endpoint's own failures use the success envelope shape instead (see ledgerTransactionsPdf).",
+  "NO ACTIVE BUSINESS (user with no active assignment): statements/trial balance -> data []; general ledger -> empty page with metadata.ledgerBalance '0'; transactions -> rows with bare numbers (no currency code). Normal users always have one.",
+  "NO SERVER AUTHORIZATION: nothing in core checks scopes on /report/** (no @PreAuthorize or matchers; core: reporting/ReportingController.java). All gating is the app's (see gating)."
+ ],
+ "gating": {
+  "portal": [
+   "Hub cards: the five Financial reports cards have NO permission (portal: app/(dashboard)/reports/data.ts:40-64) and always render on /reports.",
+   "Sidebar: MENU tree items kept when grantedScopes includes READ (see design/m6/contract-loans.json gating layer 2).",
+   "Page: the Next proxy asks GET /access/resource/alias/scopes?alias=<translated path> and redirects to /unauthorized unless some scope CONTAINS 'READ' (portal: proxy.ts:34-47; lib/permissions/has-read-permission.ts:1-8). Each page also wraps itself in <Authorizer permission='read'> (portal: app/(dashboard)/reports/financial-reports/balance-sheet/page.tsx:160, income-statement/page.tsx:106, cash-flow-statement/page.tsx:98, trial-balance/page.tsx:75, general-ledger/page.tsx:113, general-ledger/transactions/[id]/page.tsx:114).",
+   "Transactions translate: /reports/financial-reports/general-ledger/transactions/:id -> /reports/financial-reports/general-ledger (portal: lib/permissions/path-translations.ts:58-61). Asking scopes for the untranslated alias returns [].",
+   "Export button: Button permission='export' -> shown only when the page's scopes include 'EXPORT' exactly (portal: components/ui/button.tsx:180-195; components/global/Export.tsx:932, 945, 980), and only when the table has rows (portal: components/table/elements/data-table-toolbar.tsx:328-338). Pages with enableExport: balance sheet, income statement, cash flow (isHtmlViewExport), general ledger (dialog), transactions (customPdfExportUrl). Trial balance has NO export (trial-balance/page.tsx:76-85)."
+  ],
+  "routes": {
+   "balanceSheet": "/reports/financial-reports/balance-sheet",
+   "incomeStatement": "/reports/financial-reports/income-statement",
+   "cashFlow": "/reports/financial-reports/cash-flow-statement",
+   "trialBalance": "/reports/financial-reports/trial-balance",
+   "generalLedger": "/reports/financial-reports/general-ledger (also the Transactions screen and its PDF)"
+  },
+  "app": {
+   "hubRow": "Shown when READ on its route (Canvas 6 Specs 'Who sees which row': 'Financial reports need READ on their own route; the portal shows them to everyone and then bounces, so the app hides them instead'). Use menuCanReadProvider(route) (MENU tree, one call, sidebar parity) as the other hub rows do (design/m6/contract-loans.json gating.app); hide while loading/failed.",
+   "screen": "READ via routeScopesProvider(route) (design/m2/contract.json routeScopes); redirect to /reports without it.",
+   "export": "EXPORT in routeScopesProvider(route): statements (3), general ledger list, transactions (general-ledger route). Not drawn without it. Trial balance never.",
+   "newGates": "ReportsGates.{balanceSheet, incomeStatement, cashFlow, trialBalance, generalLedger} = (route, Scope.read) and *Export = (route, Scope.export) in app: core/permissions/gates.dart (none exist yet)."
+  }
+ },
+ "paramsHonoured": {
+  "note": "What core actually does with each param (portal sends the same set on all six pages: year select, dateRange -> startDate/endDate, categoryId; GL and transactions add search, page, size). Undeclared params (page/size/search on statements) are silently ignored by Spring.",
+  "balance-sheet": {
+   "startDate": "ACCEPTED AND IGNORED (core: reporting/service/BalanceSheet.java:32-36, 49)",
+   "endDate": "as-of date: transaction_date <= endDate (BalanceSheet.java:49, 76, 92, 108)",
+   "year": "only when endDate is absent: as-of = 31 Dec of year (BalanceSheet.java:49). With endDate, year has no effect.",
+   "categoryId": "yes, incl. retained earnings (BalanceSheet.java:77, 239, 293-295)",
+   "none": "everything to date (the portal's default)"
+  },
+  "income-statement": {
+   "startDate": "yes",
+   "endDate": "yes",
+   "year": "yes (AND)",
+   "categoryId": "yes (IncomeStatement.java:55-57, 69-71)"
+  },
+  "cash-flow-statement": {
+   "startDate": "yes",
+   "endDate": "yes",
+   "year": "yes (AND)",
+   "categoryId": "yes (CashFlowStatement.java:55-57, 69-71)"
+  },
+  "trial-balance": {
+   "startDate": "yes",
+   "endDate": "yes",
+   "year": "yes (AND)",
+   "categoryId": "yes (TrialBalance.java:53-56)"
+  },
+  "general-ledger": {
+   "search": "ILIKE %s% on ledger_name OR ledger_code (GeneralLedger.java:62-64)",
+   "page/size": "1-based page, default 1/10; cut in memory (GeneralLedger.java:99-105)",
+   "startDate/endDate/year/categoryId": "yes (GeneralLedger.java:66-69)"
+  },
+  "transactions": {
+   "search": "rows + totalDebits/totalCredits + running balance; NOT opening/closing (GeneralLedger.java:141-222, 238-261)",
+   "page/size": "1-based, default 1/10, pages of EXPANDED rows (see endpoint)",
+   "startDate": "rows, totals, closing AND opening (opening = entries before startDate)",
+   "endDate": "rows, totals, closing; not opening",
+   "year": "rows, totals, closing; NOT opening (GeneralLedger.java:568-581)",
+   "categoryId": "everything incl. opening/closing (GeneralLedger.java:213, 510, 579)"
+  },
+  "transactions/export-to-pdf": {
+   "search/startDate/endDate/year/categoryId": "same as transactions (ReportExportService.java:53-54)",
+   "page/size": "not declared, ignored (the portal sends them; Export.tsx:644-646)"
+  }
+ },
+ "yearSemantics": {
+  "server": "Integer, calendar year of transaction_date. Statements except the balance sheet, trial balance, GL and transactions: EXTRACT(YEAR ...) = year AND the date range. Balance sheet: as-of 31 Dec year, only without endDate. Transactions opening balance ignores it: with year only (no startDate) Opening = RWF 0 and Closing = the year's net movement, not a balance carried in.",
+  "portal": "A select 'filter by year' with yearsList(): current year DOWN TO 1570 (portal: app/(dashboard)/reports/data.ts:82-89), sent as year=2026; combinable with the date range (both sent).",
+  "app": "YearWheel: 'Any year' (omit) then the business date's year back to 2024 (design/m6/canvas-statements.json filterRules, conflictsResolved 'Year range'). Send year=<int>. Counts as one applied filter."
+ },
+ "endpoints": [
+  {
+   "id": "balanceSheet",
+   "use": "Balance sheet screen (Statement kind balance).",
+   "method": "GET",
+   "path": "/core/report/balance-sheet",
+   "query": {
+    "endDate": "yyyy-MM-dd, optional: the as-of day (Yesterday / picked day). Omit for Today (= to date).",
+    "year": "int, optional (as-of 31 Dec when no endDate)",
+    "categoryId": "UUID, optional",
+    "startDate": "DO NOT SEND (ignored by core; the portal sends it from its date range)"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Balance sheet retrieved successfully', data: Category[]}",
+    "Category": "{category: 'Assets'|'Liabilities'|'Equity', total: String, details: {<groupName>: Group, ...}}  (details is a JSON OBJECT keyed by group name)",
+    "Group": "{group_category: String (== its key), total: String, sub_categories: SubCategory[] (possibly [])}",
+    "SubCategory": "{sub_category: String (ledger_group.name), total: String, ledgers: Ledger[]}",
+    "Ledger": "{ledger_name: String, amount: String}",
+    "categoryOrder": "data = new ArrayList<>(HashMap.values()) (BalanceSheet.java:290): Java hash order for these three keys is Assets, Liabilities, Equity (computed). Sort by that fixed order in the app anyway.",
+    "groupOrder": "details is a HashMap: JSON key order = Java hash order, which the portal renders as received (Object.keys; balance-sheet/page.tsx:35). For the possible names it is e.g. Fixed Assets, Intangible Assets, Contingent Assets, Non Current Assets, Reserve Assets, Indirect Assets, Non Operating Assets, Operating Assets, Uncategorized, Variable Assets, Current Assets, Direct Assets (computed with String.hashCode, capacity 16). Keep the received order (Dart jsonDecode keeps it).",
+    "rowOrder": "SQL ORDER BY category, group_category, sub_category, ledger_name (BalanceSheet.java:150): sub_categories and ledgers come by name.",
+    "groupNames": "ledger_group.category (enum CURRENT, NON_CURRENT, OPERATING, NON_OPERATING, DIRECT, INDIRECT, FIXED, VARIABLE, INTANGIBLE, CONTINGENT, RESERVE; core: ledger/group/LedgerGroup.java:47-50) -> '<Word> Assets|Liabilities|Equity': 'Current', 'Non Current', 'Operating', 'Non Operating', 'Direct', 'Indirect', 'Fixed', 'Variable', 'Intangible', 'Contingent', 'Reserve' (BalanceSheet.java:297-335); null category -> 'Uncategorized' (182).",
+    "membership": "Assets = ledger groups of type ASSET OR is_inventory_group = true; Liabilities = LIABILITY; Equity = EQUITY (BalanceSheet.java:53-64). Signs: assets debit - credit; liabilities and equity credit - debit (68, 84, 100).",
+    "zeroLines": "A ledger whose balance is 0 is not returned (HAVING ... != 0; BalanceSheet.java:79, 95, 111).",
+    "emptyGroups": "Every distinct ledger_group.category of the type (ledger_group is GLOBAL, no business column; LedgerGroup.java:17-41) yields a group even with no lines: {group_category, total: 'RWF 0', sub_categories: []} (total_* CTEs, BalanceSheet.java:113-131, 185-192).",
+    "retainedEarnings": "Always added to Equity: details['Retained Earnings'] = {group_category: 'Retained Earnings', total, sub_categories: [... any real lines, then {sub_category: 'Accumulated Profit' (>= 0) | 'Accumulated Loss', total: String, ledgers: [{ledger_name: 'Profit / Loss A/C', amount: String}]}]}. The figure is net profit from the start of the books up to the as-of day (income - expense, same category filter) (BalanceSheet.java:238-275, 293-295). Equity exists even with no equity ledgers (249-254).",
+    "totals": "Ledger/sub-category/group totals are sums of the returned ledger lines. Category total is RECOMPUTED at the end = sum of its group totals incl. Retained Earnings (BalanceSheet.java:277-288). No metadata; no Liabilities + Equity figure (the portal adds it client side, see clientRules).",
+    "empty": "No active business -> []. Otherwise Assets/Liabilities/Equity are always present (seeded global ledger groups)."
+   },
+   "errors": [
+    "categoryId: 404/403 (conventions)",
+    "malformed endDate/year/categoryId: 500 conversion message"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/balance-sheet/page.tsx:159-173 (DataTable baseUrl, isOnlyFilterMode, no pagination -> no page/size; filters 120-136: year select, dateRange, categoryId)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:57-69",
+    "core: reporting/service/BalanceSheet.java:41-291"
+   ],
+   "permission": "READ on /reports/financial-reports/balance-sheet (app only).",
+   "app": "NEW: BalanceSheetRequest -> List<StatementCategory>. Decode details as an ordered Map (LinkedHashMap from jsonDecode)."
+  },
+  {
+   "id": "incomeStatement",
+   "use": "Income statement screen (Statement kind income).",
+   "method": "GET",
+   "path": "/core/report/income-statement",
+   "query": {
+    "startDate": "yyyy-MM-dd, optional",
+    "endDate": "yyyy-MM-dd, optional",
+    "year": "int, optional",
+    "categoryId": "UUID, optional"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Income statement retrieved successfully', data: [...]}",
+    "order": "FIXED list order (IncomeStatement.java:244-253): Income category (if present), Expense category (if present), then 3 result rows: Gross, Operating, Net. In practice always 5 items (zero rows below create both categories whenever INCOME/EXPENSE ledger groups exist).",
+    "Category": "{category: 'Income'|'Expense', total: String, details: {<groupName>: Group}} with Group/SubCategory/Ledger exactly as the balance sheet.",
+    "Result": "{category: '', group_category: 'Gross Profit'|'Gross Loss' | 'Operating Profit'|'Operating Loss' | 'Net Profit'|'Net Loss', total: String}. NO details key (the portal tells rows apart by details presence; income-statement/page.tsx:36, 65-67). Word picked by sign: >= 0 Profit (IncomeStatement.java:223-242).",
+    "groupNames": "'Current|Non Current|Operating|Non Operating|Direct|Indirect' + ' Income'|' Expense' (IncomeStatement.java:312-335); null -> 'Uncategorized' (148); FIXED/VARIABLE/... (not mapped) stay RAW ('FIXED').",
+    "zeroGroups": "QUIRK: the all_group_categories join compares lg.category with the literal 'Income'/'Expense', so it never matches and EVERY distinct category of every INCOME or EXPENSE ledger group is added to BOTH categories with total 0 (IncomeStatement.java:86-105). E.g. Income always carries 'Direct Income', 'Indirect Income' and, if any expense group is OPERATING, 'Operating Income' at 'RWF 0' with sub_categories []. The portal shows them.",
+    "signs": "Income credit - debit, expense debit - credit (IncomeStatement.java:48, 62); zero lines dropped (HAVING != 0; 59, 73).",
+    "maths": "Gross = sum of lines in group 'Direct Income' - 'Direct Expense'; Operating = Gross - 'Indirect Expense'; Net = all income lines - all expense lines (IncomeStatement.java:196-208, 223-242). Category total = sum of total_* rows (216-219; not recomputed like the balance sheet).",
+    "groupOrder": "HashMap order, keep as received (e.g. Current Income, Direct Income, Indirect Income, Non Current Income, Non Operating Income, Operating Income, Uncategorized; expense: Non Operating Expense, Operating Expense, Indirect Expense, Direct Expense, Uncategorized, Current Expense, Non Current Expense; computed)."
+   },
+   "errors": [
+    "categoryId 404/403",
+    "malformed params 500"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/income-statement/page.tsx:105-120 (isLastRowColored = Net row highlighted; filters 87-103)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:71-84",
+    "core: reporting/service/IncomeStatement.java:36-256"
+   ],
+   "permission": "READ on /reports/financial-reports/income-statement.",
+   "app": "NEW: IncomeStatementRequest -> (categories, results). Results by position (gross, operating, net) or by group_category prefix."
+  },
+  {
+   "id": "cashFlowStatement",
+   "use": "Cash flow statement screen (Statement kind cashflow).",
+   "method": "GET",
+   "path": "/core/report/cash-flow-statement",
+   "query": {
+    "startDate": "optional",
+    "endDate": "optional",
+    "year": "optional",
+    "categoryId": "optional"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Cash flow statement retrieved successfully', data: [...]}",
+    "order": "Two categories in HashMap order (computed: Cash Inflows, Cash Outflows; sort to that order anyway) then the result row last (CashFlowStatement.java:184-197).",
+    "Category": "{category: 'Cash Inflows'|'Cash Outflows', total: String OR the JSON NUMBER 0, details: SubCategory[]}  (details is a LIST: no group level).",
+    "SubCategory": "{sub_category: String (ledger_group.name), total: String, ledgers: [{ledger_name, amount: String}]}",
+    "Result": "{category: '', group_category: 'Net Increase in Cash' (>= 0) | 'Net Decrease in Cash', total: String} (CashFlowStatement.java:177-182).",
+    "numberZero": "QUIRK: the total row of an empty side still creates the category with total = BigDecimal.ZERO, serialised as the number 0, and details [] (CashFlowStatement.java:113-120; total rows always exist because SUM without GROUP BY returns one row). Parse total as String|num.",
+    "membership": "Inflows = CREDIT entries on INCOME, LIABILITY, EQUITY and ASSET ledgers; Outflows = DEBIT entries on EXPENSE, LIABILITY, EQUITY and non-inventory ASSET ledgers (CashFlowStatement.java:51-52, 64-66). Gross entry sums, not cash movements; lines with total 0 dropped (82, 86). Show as sent.",
+    "maths": "Net = SUM(inflows) - SUM(outflows) from the total rows (155-159, 177)."
+   },
+   "errors": [
+    "categoryId 404/403",
+    "malformed params 500"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/cash-flow-statement/page.tsx:97-112 (details.length 0 -> '-'; 38-55)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:111-124",
+    "core: reporting/service/CashFlowStatement.java:36-200"
+   ],
+   "permission": "READ on /reports/financial-reports/cash-flow-statement.",
+   "app": "NEW: CashFlowRequest. total: apiMoneyText(Object) -> String, num 0 -> formatMoney(0, code of a sibling string, else business currency)."
+  },
+  {
+   "id": "trialBalance",
+   "use": "Trial balance screen.",
+   "method": "GET",
+   "path": "/core/report/trial-balance",
+   "query": {
+    "startDate": "optional",
+    "endDate": "optional",
+    "year": "optional",
+    "categoryId": "optional"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Trial balance retrieved successfully', data: Row[]}",
+    "Row": "{ledger: String, debit: String, credit: String} (HashMap; TrialBalance.java:87-94)",
+    "meaning": "debit = SUM of the ledger's DEBIT entries, credit = SUM of its CREDIT entries in the period: GROSS turnover per ledger, NOT a net balance. Most active ledgers have BOTH sides non-zero (TrialBalance.java:57-62).",
+    "grouping": "GROUP BY ledger_name only: two ledgers with the same name are merged. Deleted ledgers are NOT excluded (no l.is_deleted filter; TrialBalance.java:46-56).",
+    "order": "ledgers with debit > 0 by name, then the rest (debit 0) by name, then the 'Total' row (TrialBalance.java:74-76).",
+    "totalRow": "Last row {ledger: 'Total', debit, credit} = sums; ALWAYS present, also with no ledgers ('RWF 0' / 'RWF 0') (TrialBalance.java:69-71). Identify it as the LAST row, not by name (a real ledger named 'Total' would sort there too).",
+    "zero": "A side with no entries is the string 'RWF 0', never 0 or null (formatAmount of BigDecimal 0). The portal's '!== 0' check never hides it (trial-balance/page.tsx:33-36, 45-48)."
+   },
+   "errors": [
+    "categoryId 404/403",
+    "malformed params 500"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/trial-balance/page.tsx:74-87 (no enableExport; isLastRowColored)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:202-214",
+    "core: reporting/service/TrialBalance.java:36-97"
+   ],
+   "permission": "READ on /reports/financial-reports/trial-balance. No export.",
+   "app": "NEW: TrialBalanceRequest -> (rows, total = last). Empty state when only the Total row came back."
+  },
+  {
+   "id": "generalLedger",
+   "use": "General ledger list (paged, searchable) and its device export.",
+   "method": "GET",
+   "path": "/core/report/general-ledger",
+   "query": {
+    "page": "int 1-based (default 1)",
+    "size": "int (default 10; app 20, export 200)",
+    "search": "optional, trimmed, URL-encoded (the portal sends it raw: data-table.tsx:188-190)",
+    "startDate": "optional",
+    "endDate": "optional",
+    "year": "optional",
+    "categoryId": "optional"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'General Ledger retrieved successfully', data: Row[], count, pagination, metadata: {ledgerBalance: String}}",
+    "Row": "{ledger_id: UUID string, ledger_name: String, ledger_code: String (NOT NULL column; core: ledger/Ledger.java:35-36), total_debits: String, total_credits: String, balance: String} (GeneralLedger.java:108-118)",
+    "balance": "ASSET and EXPENSE ledgers: debits - credits; every other type (and no group): credits - debits (GeneralLedger.java:75-78). Period-only: there is no opening balance in this list.",
+    "membership": "Only ledgers with at least one non-deleted entry in the filters and SUM(amount) > 0 (INNER JOIN + HAVING; GeneralLedger.java:60, 71). A ledger with no movement in the period is absent.",
+    "order": "ORDER BY ledger_name (GeneralLedger.java:80). The whole result is computed then cut in memory (99-105).",
+    "metadata": "ledgerBalance = sum of every returned ledger's signed balance across ALL pages, formatted String (GeneralLedger.java:93-97, 122; ReportingController.java:144-147). Assets, incomes and expenses added together: meaningless; Canvas leaves it out (open question).",
+    "pagination": "Standard; totalElements = ledgers matching. page past the end -> data []."
+   },
+   "errors": [
+    "page < 1 / size < 1: 500",
+    "categoryId 404/403",
+    "malformed params 500"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/general-ledger/page.tsx:112-126 (enableSearch, enablePagination -> page & size=10, enableExport -> dialog); row button -> /reports/financial-reports/general-ledger/transactions/<ledger_id> (69-74); MetadataDisplay shows 'Ledger Balance : RWF ...' above the table (components/table/data-table.tsx:898-905; elements/metadata-display.tsx:19-56; utils/formatText.ts capitalizeAndSeparate)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:126-148",
+    "core: reporting/service/GeneralLedger.java:40-125"
+   ],
+   "permission": "READ on /reports/financial-reports/general-ledger; Export needs EXPORT.",
+   "app": "NEW: GeneralLedgerRequest(ListParams + year/categoryId filters) -> Paged<LedgerRow>. Paged.metadata DROPS string values (app: core/api/paged.dart:56, 69-78): irrelevant here (ledgerBalance not shown)."
+  },
+  {
+   "id": "ledgerTransactions",
+   "use": "Transactions screen of one ledger (own period, search, Year and Category filters; the portal does not carry the list's filters over).",
+   "method": "GET",
+   "path": "/core/report/{ledgerId}/transactions",
+   "query": {
+    "page": "1-based (default 1)",
+    "size": "default 10 (app 20)",
+    "search": "optional, encoded",
+    "startDate": "optional",
+    "endDate": "optional",
+    "year": "optional",
+    "categoryId": "optional"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger transactions retrieved successfully', data: Row[], count: rows on this page, pagination, metadata: {totalDebits, totalCredits, openingBalance, closingBalance}}",
+    "Row": {
+     "transaction_id": "UUID string (repeats across item rows of one entry)",
+     "transaction_date": "'yyyy-MM-dd' business day",
+     "description": "String, null/absent possible: the item's description when it has one, else the entry's description (GeneralLedger.java:426-428)",
+     "transaction_type": "'DEBIT'|'CREDIT'",
+     "amount": "String: the entry amount, or for an entry with several items amount x itemTotal / sumOfItemTotals rounded HALF_UP to 2 dp then formatted without decimals (GeneralLedger.java:420-424)",
+     "debit": "String: amount on DEBIT rows, 'RWF 0' on CREDIT rows",
+     "credit": "String: amount on CREDIT rows, 'RWF 0' on DEBIT rows",
+     "voucher_id": "UUID string",
+     "voucher_type": "enum string, see voucherTypes",
+     "voucher_no": "String (NOT NULL column; V1__initial_db_migration.sql:372)",
+     "item_name": "String: product name (or the free item_name for services) on sales/purchases; payment particular name on payments/receipts; JOURNAL/CONTRA: voucher party_name, or the RAW TYPE 'JOURNAL'/'CONTRA' when party_name is empty; RECEIPT with no particulars: party_name else 'RECEIPT'; 'N/A' when the voucher has no items (GeneralLedger.java:380, 416, 694-837)",
+     "item_id": "UUID string, or null/absent (on 'N/A' rows; for JOURNAL/CONTRA/receipt-fallback rows it is the voucher_id)",
+     "balance": "String: running balance after this row",
+     "running_balance": "String: identical to balance",
+     "created_on": "ISO-8601 UTC instant string of the ledger entry"
+    },
+    "expansion": "ONE LEDGER ENTRY BECOMES ONE ROW PER ITEM: SALES/CREDIT_SALES/PURCHASE -> voucher items of the entry's own product category (all items if none match; combo components follow the combo), sorted by item id; PAYMENT/RECEIPT -> payment particulars; JOURNAL/CONTRA -> one pseudo-item (GeneralLedger.java:389-470, 688-837).",
+    "order": "ORDER BY transaction_date, voucher created_on, entry created_on (oldest first) (GeneralLedger.java:222, 282).",
+    "runningBalance": "Starts at openingBalance and adds DEBIT, subtracts CREDIT for EVERY ledger type (GeneralLedger.java:243-261, 397-456): income, liability and equity ledgers run NEGATIVE ('RWF -6,050,000') while the general-ledger list shows them positive. Computed over the SEARCH-filtered entries.",
+    "metadata": {
+     "openingBalance": "String. Sum (debit +, credit -) of entries before startDate with the same categoryId; 'RWF 0' when no startDate (All time, or year-only) (GeneralLedger.java:568-626). Ignores endDate, year, search.",
+     "closingBalance": "String. openingBalance + entries in startDate..endDate AND year AND categoryId; ignores search (GeneralLedger.java:502-566).",
+     "totalDebits": "String. Sum of DEBIT entries in the filtered set INCLUDING search (GeneralLedger.java:247-261, 494).",
+     "totalCredits": "String. Same for CREDIT.",
+     "jsonOrder": "HashMap: totalCredits, closingBalance, openingBalance, totalDebits (computed; the portal prints 'Total Credits : .. Closing Balance : .. Opening Balance : .. Total Debits : ..' in that order). Canvas uses a fixed 2x2: Opening balance, Closing balance, Total debits, Total credits."
+    },
+    "paging": "pagination.totalElements = number of EXPANDED rows over all entries (GeneralLedger.java:475-491). A page is cut on whole entries (calculateExpandedPageBoundaries, 628-686): it holds every row of the entries overlapping [page*size, (page+1)*size) up to 1.5 x size rows, else exactly size rows (328-335). So: an entry straddling a boundary REPEATS on the next page; an entry with more than 1.5 x size items shows only its first size items and the same rows come back on following pages while its later items are never served (server bug, rare). A page past the end returns data [] with pagination.pageNumber = the last page (effectivePage, 485-491).",
+    "noOwnershipCheck": "The query filters only by ledger_id: no business check, an unknown ledgerId returns 200 with data [] and 'RWF 0' metadata, not 404 (GeneralLedger.java:134-137, 205-209). Use only ids from the general ledger list."
+   },
+   "errors": [
+    "malformed ledgerId/dates/year/categoryId: 500",
+    "categoryId 404/403",
+    "page < 1 / size < 1: 500"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/general-ledger/transactions/[id]/page.tsx:113-132 (enableSearch, enablePagination, enableExport + customPdfExportUrl; columns 46-91: Date = raw transaction_date, Item = item_name with 'N/A' -> '-', Voucher no, Voucher type RAW enum, Description, Debit/Credit ('' when falsy, never: strings), Balance); title 'Transactions for <ledgerName>' from GET /core/ledger/{id} (21-31, 116-121)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:150-177",
+    "core: reporting/service/GeneralLedger.java:134-500"
+   ],
+   "permission": "READ on /reports/financial-reports/general-ledger (portal translation).",
+   "app": "NEW: LedgerTransactionsRequest -> rows + RAW metadata. Paged.metadata cannot be used (it keeps numbers only; 'RWF 516,000' is dropped: app core/api/paged.dart:69-78): read json['metadata'] as Map<String, Object?> (add Paged.rawMetadata or decode separately). Row key = '<transaction_id>|<item_id ?? \"\">'; dedupe across pages keeping the first; stop on an empty page or pagination.last."
+  },
+  {
+   "id": "ledgerTransactionsPdf",
+   "use": "Transactions export (the only export there): the server's PDF.",
+   "method": "GET",
+   "path": "/core/report/{ledgerId}/transactions/export-to-pdf",
+   "query": {
+    "search": "optional (as on screen)",
+    "startDate": "optional",
+    "endDate": "optional",
+    "year": "optional",
+    "categoryId": "optional",
+    "page/size": "do not send (ignored; the portal appends its list query string incl. page/size: components/global/Export.tsx:644-646)"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "type": "JSON, NOT a PDF stream: {message: 'Ledger transactions PDF generated successfully', data: '<file URL String>'} (ReportingController.java:179-200).",
+    "data": "fileUrl returned by the file service after core uploads the PDF (core: reporting/export/ReportExportService.java:62-70; common/integration/file/FileIntegrationService.java:29-50; FileResponse.fileUrl). Public URL on the file service host: the portal fetches it WITHOUT a token (Export.tsx:654-677).",
+    "serverFileName": "Uploaded as 'ledger-account-<ledgerName with every char outside [a-zA-Z0-9-_] replaced by _>' + '-<dd-MM-yyyy>-to-<dd-MM-yyyy>' | '-from-<dd-MM-yyyy>' | '-until-<dd-MM-yyyy>' + '.pdf' (ReportExportService.java:238-253). Whether the URL ends in it depends on the file service.",
+    "portalFileName": "'<title>.pdf' where title = translate('transactions for') + ' ' + ledgerName, or translate('transactions') before GET /core/ledger/{id} answers (transactions/[id]/page.tsx:116-121; Export.tsx:667, toolbar fileName={title} data-table-toolbar.tsx:330).",
+    "content": "Thymeleaf template core: src/main/resources/templates/ledger-transaction-report.html: business logo, name, address, 'Phone: ..' | 'Email: ..', 'TIN: ..'; 'Ledger Account Statement'; ledger name ('Unknown Ledger' when the ledger lookup fails, ReportExportService.java:97-106); 'Category: <name>' when filtered (58-60); 'Period: dd-MM-yyyy to dd-MM-yyyy' | 'From ..' | 'Until ..' | 'Year 2026', else 'All Transactions' (LedgerTransactionRequest.java:95-106); table No (voucher no), Date ('27-Nov-26', ReportExportService.java:220-230), Item (item_name, or the description, or 'Transaction' when 'N/A'), Description, Debit, Credit, Balance; first row 'Opening Balance' / 'Balance at the start of the period', last row 'Closing Balance' / 'Balance at the end of the period' (170-197); negative balances '- 1,234' (LedgerTransactionRequest.java:74-93). Same expansion, rows, totals and sign convention as the list, ALL rows (page 0, size Integer.MAX_VALUE; ReportExportService.java:53-54).",
+    "slow": "Whole ledger computed in memory with 3 item queries per entry, HTML -> PDF, upload: can take many seconds on a busy ledger. Give this call a long receive timeout (60 s recommended) and a progress state."
+   },
+   "errors": [
+    "categoryId 404/403 and malformed params: standard error body (validated before the try; ReportingController.java:189).",
+    "Any failure while building/uploading: HTTP 500 with the SUCCESS envelope shape {message: 'Failed to generate PDF: Failed to generate PDF: <cause>'} (data null omitted; no status/error keys; the prefix is doubled: ReportingController.java:196-199 wraps ReportExportService.java:71-74). Upload failure cause: 'Failed to upload the file. <reason>' (FileIntegrationService.java:43-48). Show envelopeMessage(body) (app: core/api/envelope.dart:9-12) or a generic line."
+   ],
+   "portalCalls": [
+    "portal: components/global/Export.tsx:636-704 handleCustomPdfExport (GET, take data, fetch the URL as blob, save; fallback opens the link), 928-940 (with customPdfExportUrl the Export button skips the dialog: PDF only, no Excel/CSV)."
+   ],
+   "server": [
+    "core: reporting/ReportingController.java:179-200",
+    "core: reporting/export/ReportExportService.java:48-311",
+    "core: reporting/export/LedgerTransactionRequest.java"
+   ],
+   "permission": "EXPORT on /reports/financial-reports/general-ledger; hidden when the list is empty (toolbar !isEmpty).",
+   "app": "NEW: LedgerPdfRequest -> String url (decode envelopeData as String). Then pdfFile."
+  },
+  {
+   "id": "pdfFile",
+   "use": "Download the generated PDF for the share sheet.",
+   "method": "GET",
+   "path": "<data URL from ledgerTransactionsPdf> (absolute, file service host, outside the gateway)",
+   "headers": "none (no Authorization, no Accept-Language, no refresh interceptor)",
+   "response": {
+    "type": "application/pdf bytes"
+   },
+   "errors": [
+    "non-2xx -> 'could not download' state with Try again (re-download only; regenerating calls the export again)."
+   ],
+   "portalCalls": [
+    "portal: components/global/Export.tsx:654-689"
+   ],
+   "server": [
+    "file service (not local)"
+   ],
+   "permission": "None.",
+   "app": "EXISTS: pdfHttpProvider (app: core/widgets/pdf_preview/pdf_download.dart:18-28: bytes, no interceptors, 20 s timeouts) -> shareFile from core/export/share_file.dart. Nothing kept after sharing (online only)."
+  },
+  {
+   "id": "categories",
+   "use": "Category filter options on all six screens (single choice, 'All categories' = omit).",
+   "method": "GET",
+   "path": "/core/product-category",
+   "query": {
+    "kind": "ALL (product AND other-income categories; their receipts are posted with the category too: portal hooks/useProductCategoryFilter.ts:13-16)",
+    "page/size": "omit: unpaged, every category (ProductCategoryService.java:105-108)"
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Product categories retrieved successfully', data: ProductCategoryResponse[], count, pagination (unpaged: pageNumber 1, totalPages 1)}",
+    "fields": "id (UUID, sent as categoryId), name (label). Other fields as design/m4/contract-products.json (otherIncome, productType, ...).",
+    "order": "createdOn ASC, name ASC (core: product/category/ProductCategoryRepository.java:74). The portal keeps that order (mapEntityFilterOptions, utils/listFilters.ts:14-30)."
+   },
+   "errors": [
+    "kind other than PRODUCT/OTHER_INCOME/ALL: 400 \"Unknown category kind '<k>'. Use PRODUCT, OTHER_INCOME or ALL.\" (ProductCategoryService.java:73-85)",
+    "no active business: data []"
+   ],
+   "portalCalls": [
+    "portal: hooks/useProductCategoryFilter.ts:12-24 (filter label 'filter by category', accessor categoryId) used by all six pages."
+   ],
+   "server": [
+    "core: product/category/ProductCategoryController.java:43-65"
+   ],
+   "permission": "None beyond the screen's READ.",
+   "app": "EXISTS: CategoriesRequest (app: features/inventory/product_setup/data/category_requests.dart:37-45, kind=ALL, unpaged, decodes InventoryCategory). Reuse (or lift to core/lookups). Fetch when the filter sheet opens; a deleted applied category -> the next report call 404s: clear the filter and refetch."
+  },
+  {
+   "id": "ledgerById",
+   "use": "Transactions title only when the route opens without the ledger name (cold open / deep link). Normally the tapped row's ledger_name is passed along.",
+   "method": "GET",
+   "path": "/core/ledger/{id}",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Ledger retrieved successfully', data: Ledger entity}",
+    "fields": "data.ledgerName (String), data.ledgerCode (String); other entity fields not needed (core: ledger/Ledger.java:25-49)."
+   },
+   "errors": [
+    "404 'Ledger with identifier <id> does not exist in our system'",
+    "403 \"You don't have access to this ledger\" (core: ledger/LedgerService.java:291-303)"
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/reports/financial-reports/general-ledger/transactions/[id]/page.tsx:21-31 (errors only logged; title falls back to 'Transactions')."
+   ],
+   "server": [
+    "core: ledger/LedgerController.java:129-134"
+   ],
+   "permission": "None beyond READ on the general-ledger route.",
+   "app": "NEW small request, or reuse a finance ledger lookup if M5 adds one. On 403/404 go back to the general ledger list."
+  }
+ ],
+ "metadataKeys": {
+  "rule": "Totals only from metadata (owner). Statements and trial balance have NONE. Values are formatted Strings: show verbatim, never re-format.",
+  "general-ledger": {
+   "ledgerBalance": {
+    "portalLabel": "'Ledger Balance' (capitalizeAndSeparate, metadata-display.tsx:20-22)",
+    "app": "NOT shown (Canvas Specs 'Portal behaviours not copied' + open question)."
+   }
+  },
+  "transactions": {
+   "openingBalance": {
+    "portalLabel": "Opening Balance",
+    "appLabel": "Opening balance"
+   },
+   "closingBalance": {
+    "portalLabel": "Closing Balance",
+    "appLabel": "Closing balance"
+   },
+   "totalDebits": {
+    "portalLabel": "Total Debits",
+    "appLabel": "Total debits"
+   },
+   "totalCredits": {
+    "portalLabel": "Total Credits",
+    "appLabel": "Total credits"
+   }
+  }
+ },
+ "voucherTypes": {
+  "enum": "PAYMENT, RECEIPT, JOURNAL, PURCHASE, SALES, CONTRA, CREDIT_SALES (core: voucher/Voucher.java:177-179; DB check V1__initial_db_migration.sql:402). No other value reaches a ledger entry.",
+  "portal": "Shows the raw enum in the Transactions 'Voucher type' column (transactions/[id]/page.tsx:62-65). Its words for the same vouchers elsewhere: Finance sidebar 'Payments made' (PAYMENT), 'Payments received' (RECEIPT), 'Money transfers' (CONTRA) (portal: app/(dashboard)/finance/{payments-made,payments-received,money-transfers}); 'journal vouchers' (JOURNAL; transaction/journal/page.tsx:121, not in the sidebar); 'Purchases' (PURCHASE); Orders/sales (SALES, CREDIT_SALES = credit sale).",
+  "app": {
+   "PAYMENT": "Payment made (Canvas 6 GeneralLedger sample; app string titlePaymentMade exists)",
+   "RECEIPT": "Payment received (Canvas)",
+   "CONTRA": "Money transfer (Canvas)",
+   "SALES": "Sale (Canvas)",
+   "CREDIT_SALES": "Credit sale (Inferred, not drawn)",
+   "PURCHASE": "Purchase (Inferred; app string homePurchase 'Purchase')",
+   "JOURNAL": "Journal (Inferred, not drawn)",
+   "other": "raw value (future-proof)"
+  },
+  "itemNameEcho": "item_name can itself be 'JOURNAL', 'CONTRA' or 'RECEIPT' (fallback when party_name is empty). Treat item_name equal to the row's voucher_type enum, or 'N/A', as 'no item' (Canvas: 'item when there is one').",
+  "searchCaveat": "Server search matches the RAW enum ('PAYMENT'), not the words: typing 'Payment made' finds nothing by type."
+ },
+ "serverStrings": {
+  "note": "Fixed English strings the API returns as data (Accept-Language ignored). Translate known ones in the app with the raw value as fallback (design/m6/canvas-statements.json conflictsResolved); ledger, ledger-group (sub_category) and category names are user/seed data: never translate.",
+  "categories": [
+   "Assets",
+   "Liabilities",
+   "Equity",
+   "Income",
+   "Expense",
+   "Cash Inflows",
+   "Cash Outflows",
+   "'' (result rows)"
+  ],
+  "groups": [
+   "<Current|Non Current|Operating|Non Operating|Direct|Indirect|Fixed|Variable|Intangible|Contingent|Reserve> <Assets|Liabilities|Equity>",
+   "<Current|Non Current|Operating|Non Operating|Direct|Indirect> <Income|Expense>",
+   "raw FIXED/VARIABLE/INTANGIBLE/CONTINGENT/RESERVE on income/expense groups",
+   "Uncategorized",
+   "Retained Earnings"
+  ],
+  "fixedLines": [
+   "Accumulated Profit",
+   "Accumulated Loss",
+   "Profit / Loss A/C"
+  ],
+  "results": [
+   "Gross Profit",
+   "Gross Loss",
+   "Operating Profit",
+   "Operating Loss",
+   "Net Profit",
+   "Net Loss",
+   "Net Increase in Cash",
+   "Net Decrease in Cash"
+  ],
+  "trialBalance": [
+   "Total"
+  ],
+  "transactions": [
+   "N/A",
+   "JOURNAL",
+   "CONTRA",
+   "RECEIPT",
+   "DEBIT",
+   "CREDIT"
+  ]
+ },
+ "notUsed": [
+  {
+   "call": "GET /core/report/business-overview",
+   "why": "Left out (not in the sidebar; decisions line 33). It is balance sheet + income statement in one object (ReportingController.java:86-109)."
+  },
+  {
+   "call": "Statement export-to-pdf endpoints",
+   "why": "Do not exist: the only export-to-pdf in core is /{ledgerId}/transactions/export-to-pdf (ReportingController.java:179). The portal's statement export is a client-side screenshot (Export.tsx:563-634); the app draws its own PDF."
+  },
+  {
+   "call": "startDate on the balance sheet",
+   "why": "Ignored by core (BalanceSheet.java:32-36, 49)."
+  },
+  {
+   "call": "metadata.ledgerBalance",
+   "why": "Returned but not shown (open question)."
+  },
+  {
+   "call": "Excel/CSV of transactions",
+   "why": "The portal offers only the server PDF there (Export.tsx:928-940); Canvas the same."
+  }
+ ],
+ "exports": {
+  "statements": {
+   "portal": "Export (EXPORT, rows present) -> html2canvas of the on-screen table -> one landscape A4 PDF image titled with the page title, saved '<title>.pdf'; title = translate('balance sheet'|'income statement'|'cash flow statement') (Export.tsx:563-634, 941-960; pages' enableExport + isHtmlViewExport).",
+   "app": "Device PDF (core/export/pdf_table_writer.dart or a statement writer) from the same response, every group expanded, amounts as the API strings; balance sheet includes Total assets and Liabilities + equity; income/cash flow include the result rows. No server call."
+  },
+  "trialBalance": "None (portal and Canvas).",
+  "generalLedger": {
+   "portal": "Dialog PDF/Excel/CSV (column picker); one GET of the list URL with size=1000000000 keeping page, search and filters (Export.tsx:69, 716-731); columns with accessorKey: ledger (rendered '<code> - <name>'), total_debits, total_credits, balance; headers translate('ledger'|'total debits'|'total credits'|'balance') (general-ledger/page.tsx:28-64; Export.tsx:742-778); file name translate('general ledger').",
+   "app": "fetchAllPages(size 200, idOf ledger_id) with the screen's search/period/filters (app: core/export/export_fetch.dart), then the kit's PDF / Excel (core/export/xlsx_writer.dart, no `excel` package) / CSV writers; columns Ledger ('<code> - <name>'), Total debits, Total credits, Balance; cells = API strings verbatim. Never the size=1e9 page (page 4 x 1e9 overflows int in GeneralLedger.java:99)."
+  },
+  "transactions": "Server PDF only: ledgerTransactionsPdf -> pdfFile -> share sheet. File name: portal '<Transactions for> <ledger>.pdf' (recommended, translated) or the server's ledger-account-... name."
+ },
+ "clientRules": [
+  {
+   "rule": "Liabilities + equity (balance sheet)",
+   "source": "portal: balance-sheet/page.tsx:72-157 (unlabeled last column)",
+   "logic": "Parse Liabilities.total and Equity.total: strip a leading currency (/^[A-Z]{2,4}|\\$|€|£|¥|₹/), spaces and commas, keep '-', parse; add; write '<code> <#,##0>' with '-' after the code (portal writes value.toLocaleString(), same digits). Total assets = Assets.total verbatim. Arithmetic on returned values is allowed (api-only)."
+  },
+  {
+   "rule": "apiMoney parser",
+   "source": "MONEY convention",
+   "logic": "apiMoneyNumber(Object?) -> num: num as is; String: drop /^[A-Za-z]{2,4}\\s?/, commas, spaces -> num.tryParse ?? 0. apiCurrencyCode(String) -> prefix or null. Used for L+E, zero tests ('RWF 0' and 'RWF -0' are zero), screen-reader text ('minus RWF 50,000'), export cells only if numeric needed."
+  },
+  {
+   "rule": "Trial balance empty side",
+   "source": "Canvas 6 TrialBalance; TrialBalance.java:87-94",
+   "logic": "debit/credit whose number is 0 -> '–' except on the last (Total) row. Expect both sides filled on most rows (gross turnover)."
+  },
+  {
+   "rule": "Category order",
+   "source": "HashMap order",
+   "logic": "Sort statement categories to Assets, Liabilities, Equity / Income, Expense / Cash Inflows, Cash Outflows; results after them in received order; keep details group order and sub/ledger order as received."
+  },
+  {
+   "rule": "Result rows",
+   "source": "IncomeStatement.java:224-242; CashFlowStatement.java:178-182",
+   "logic": "A data item with category '' (and no details) is a result row; its label is group_category, its figure total."
+  },
+  {
+   "rule": "Transactions dedupe",
+   "source": "paging quirk",
+   "logic": "Key '<transaction_id>|<item_id ?? \"\">', keep first; stop on empty page or pagination.last; the count shown is pagination.totalElements (expanded rows, as the portal's pager)."
+  },
+  {
+   "rule": "Debit/Credit chip",
+   "source": "Canvas 6 LedgerTransactions",
+   "logic": "From transaction_type (DEBIT/CREDIT), figure = amount (equals the non-zero side)."
+  },
+  {
+   "rule": "Period mapping",
+   "source": "decisions line 33; canvas-statements periodRules",
+   "logic": "All time = no dates; Today/Yesterday/This week/This month/custom -> startDate+endDate on the business date. Balance sheet: Today = nothing, Yesterday/picked day = endDate only."
+  },
+  {
+   "rule": "Params to send",
+   "source": "paramsHonoured",
+   "logic": "Statements/trial balance: startDate?, endDate?, year?, categoryId? (no page/size/search). Balance sheet: endDate?, year?, categoryId?. GL: + page, size, search. Transactions: same as GL. PDF: as transactions minus page/size."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Statement (balance / income / cash flow)",
+   "steps": [
+    "Open from the hub (READ). GET the endpoint with the applied period/year/category (default: nothing = All time / to date).",
+    "Render categories in fixed order, groups in received order, amounts verbatim; balance sheet adds the two check figures; income/cash flow show result rows, the last highlighted.",
+    "Period/filter change -> refetch, old figures stay until the new ones land. Remove-chip -> refetch.",
+    "Export (EXPORT, data non-empty) -> device PDF -> share sheet."
+   ]
+  },
+  {
+   "name": "Trial balance",
+   "steps": [
+    "GET /core/report/trial-balance with period/year/category.",
+    "Rows then the Total row (last). Empty state when only Total came back. No export."
+   ]
+  },
+  {
+   "name": "General ledger",
+   "steps": [
+    "GET /core/report/general-ledger?page=1&size=20[&search][&startDate&endDate][&year][&categoryId]; infinite scroll; count = totalElements ('{n} ledgers').",
+    "Tap a row -> Transactions with ledger_id + ledger_name (own default period All time, no filters carried).",
+    "Export (EXPORT, rows) -> fetchAllPages -> PDF/Excel/CSV -> share."
+   ]
+  },
+  {
+   "name": "Transactions",
+   "steps": [
+    "GET /core/report/{ledgerId}/transactions?page=1&size=20[filters]; summary from RAW metadata (Opening, Closing, Total debits, Total credits); rows deduped; voucher type in words.",
+    "Search 300 ms debounce, encoded; note search changes Total debits/credits but not Opening/Closing.",
+    "Export (EXPORT on general-ledger, rows) -> GET .../export-to-pdf with the screen's search/period/filters (60 s timeout, progress) -> data URL -> pdfHttpProvider bytes -> share. 500 -> toast with envelope message."
+   ]
+  }
+ ],
+ "formatting": [
+  "Amounts: API strings verbatim, tabular figures, never shortened; negatives stay 'RWF -50,000' (Canvas conflictsResolved); the only app-formatted figures are Liabilities + equity and a numeric 0 total (formatMoney with the sibling code).",
+  "Dates: transaction_date 'yyyy-MM-dd' -> 'Fri 27/11' (year when not the business date's year); created_on not shown.",
+  "Fixed server labels translated with raw fallback (serverStrings); voucher types in words (voucherTypes.app).",
+  "Names (ledgers, groups, categories) never truncated."
+ ],
+ "appStatus": {
+  "exists": [
+   "core/api: ApiRequest, ListParams (app: core/api/list_params.dart:47-72; filters map for year/categoryId), Paged (numeric-only metadata: core/api/paged.dart:56, 69-78), decodeList, envelopeMessage (core/api/envelope.dart:9-12).",
+   "core/export: fetchAllPages, csv/xlsx/pdf writers, showExportSheet, shareFile.",
+   "core/widgets/pdf_preview/pdf_download.dart: pdfHttpProvider (token-less bytes client).",
+   "features/inventory/product_setup/data/category_requests.dart: CategoriesRequest (kind=ALL, unpaged).",
+   "core/permissions: routeScopesProvider, menuCanReadProvider, Scope.read/export (no reports gates).",
+   "core/router/app_router.dart: Routes.reports (97) with a placeholder tab root (900-901)."
+  ],
+  "missing": [
+   "Requests + models: BalanceSheet, IncomeStatement, CashFlow, TrialBalance, GeneralLedger, LedgerTransactions (with raw metadata), LedgerPdf, LedgerById.",
+   "Paged.rawMetadata (or a dedicated decoder) for string metadata.",
+   "apiMoneyNumber / apiCurrencyCode helpers and spoken text for 'RWF -x'.",
+   "Voucher-type and server-label l10n maps.",
+   "ReportsGates and the six routes under the Reports branch."
+  ]
+ },
+ "gotchas": [
+  "Amounts are Strings ('RWF 1,284,500'), except cash flow's empty-side total which is the NUMBER 0. Metadata on GL/transactions is Strings too, and Paged.metadata silently drops them.",
+  "Balance sheet ignores startDate and ignores year whenever endDate is sent. Retained earnings = profit since the books began up to the as-of day.",
+  "Income statement always carries zero groups (every income/expense group category in BOTH Income and Expense) because of a join that never matches; FIXED/VARIABLE/INTANGIBLE/CONTINGENT/RESERVE income/expense groups show raw ('FIXED').",
+  "details is an OBJECT on balance sheet/income statement but a LIST on cash flow.",
+  "Trial balance shows GROSS debit and credit turnover per ledger name (merged by name, deleted ledgers included), not net balances; the Total row is always present and always last.",
+  "General ledger list balance is sign-adjusted by ledger type; the Transactions running/opening/closing balances are always debit - credit, so credit-normal ledgers read negative there.",
+  "Transactions rows are per ITEM, not per entry: transaction_id repeats, amounts are pro-rata splits, pages can overlap (dedupe) and exceed size (up to 1.5x).",
+  "Opening balance needs startDate: All time and year-only give Opening 'RWF 0' (year-only closing = the year's movement only).",
+  "Search on Transactions changes Total debits/credits and running balances but not Opening/Closing; it matches raw enums ('PAYMENT', 'DEBIT') and amount text, not the app's words.",
+  "/{ledgerId}/transactions has no business check and no 404: unknown ids return an empty 200.",
+  "export-to-pdf returns JSON with a URL, not bytes; its failures are 500 with {message:'Failed to generate PDF: Failed to generate PDF: ...'} (no status/error keys). The URL is on the file service: download without the bearer token.",
+  "Category filter drops every entry without a product category (rent, transfers, manual journals, most payments); validated first: a stale category id is a 404 for the whole screen.",
+  "Malformed dates/UUIDs/year are 500s, not 400s.",
+  "Without X-Business-Id core uses ALL the user's active assignments (BusinessService.java:60-85): if more than one were active the reports would add businesses together under the first one's currency. The app relies on activate leaving one active (design/m2)."
+ ],
+ "openQuestions": [
+  "Ledger balance (Canvas Specs): metadata.ledgerBalance sums every ledger's signed balance; built without it unless the owner says otherwise.",
+  "Year filter on Transactions: with Year and no period, Opening balance is RWF 0 and Closing is the year's movement (server). Keep portal parity (recommended) or have the app send startDate=1 Jan / endDate=31 Dec instead of year on this screen so Opening is carried in (changes what the portal would show)?",
+  "Voucher-type words not drawn on Canvas: CREDIT_SALES 'Credit sale', PURCHASE 'Purchase', JOURNAL 'Journal'. Confirm.",
+  "Running balance sign on credit-normal ledgers (also canvas-statements openQuestions 5): show the API's negative figures (recommended, parity) or flip by ledger type (the list has no type field; would need GET /core/ledger/{id})."
+ ]
+}

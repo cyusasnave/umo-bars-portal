@@ -29,7 +29,9 @@ typedef UmoSheetBuilder = Widget Function(
 /// under the body (12 16 34 16, or [footerPadding]) and rides up with the
 /// keyboard. For a footer that comes and goes, build [UmoSheetBody] yourself
 /// from [builder]. [headerAction] sits between the title and Close ("Clear
-/// all", see [UmoSheetTextAction]).
+/// all", see [UmoSheetTextAction]). With [onBack] the header leads with a
+/// back chevron named [backLabel] and has no Close (a sheet one step into a
+/// [runSheetFlow], "Pick a group").
 ///
 /// One sheet at a time: to open another from this one, close it with a result
 /// and open the next from a [runSheetFlow].
@@ -47,6 +49,8 @@ Future<T?> showUmoSheet<T>(
   Widget? headerAction,
   bool grey = false,
   String? semanticLabel,
+  VoidCallback? onBack,
+  String? backLabel,
 }) {
   assert(
     (child == null) != (builder == null),
@@ -59,6 +63,8 @@ Future<T?> showUmoSheet<T>(
       title: title,
       headerAction: headerAction,
       grey: grey,
+      onBack: onBack,
+      backLabel: backLabel,
       child: child != null
           ? UmoSheetBody(
               controller: controller,
@@ -137,7 +143,7 @@ double umoSheetBottomMargin(BuildContext context) {
 
 /// The sheet chrome: white (or page-grey) surface with 28 pt top corners,
 /// the grabber and, with a [title], the 52 pt header with Close (and
-/// [headerAction] before it).
+/// [headerAction] before it), or led by Back when [onBack] is set.
 class UmoSheetFrame extends StatelessWidget {
   const UmoSheetFrame({
     super.key,
@@ -145,12 +151,16 @@ class UmoSheetFrame extends StatelessWidget {
     required this.child,
     this.grey = false,
     this.headerAction,
+    this.onBack,
+    this.backLabel,
   });
 
   final String? title;
   final Widget child;
   final bool grey;
   final Widget? headerAction;
+  final VoidCallback? onBack;
+  final String? backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +184,12 @@ class UmoSheetFrame extends StatelessWidget {
             children: [
               const UmoSheetGrabber(),
               if (title != null)
-                UmoSheetHeader(title: title!, action: headerAction),
+                UmoSheetHeader(
+                  title: title!,
+                  action: headerAction,
+                  onBack: onBack,
+                  backLabel: backLabel,
+                ),
               Flexible(child: child),
             ],
           ),
@@ -213,11 +228,25 @@ class UmoSheetGrabber extends StatelessWidget {
 /// Close. A long title wraps (names are never cut) and the buttons stay at
 /// the top. [UmoSheetFrame] draws it from its title; a sheet whose header
 /// action follows its own state builds it at the top of its body instead.
+///
+/// With [onBack] (Canvas 5 "Pick a group") the row starts 4 pt in with a
+/// 48 pt back button (chevron_left 26 #09090B, named [backLabel], "Back" by
+/// default) before the title, and there is no Close.
 class UmoSheetHeader extends StatelessWidget {
-  const UmoSheetHeader({super.key, required this.title, this.action});
+  const UmoSheetHeader({
+    super.key,
+    required this.title,
+    this.action,
+    this.onBack,
+    this.backLabel,
+  });
 
   final String title;
   final Widget? action;
+  final VoidCallback? onBack;
+
+  /// "Back to the account form".
+  final String? backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -228,14 +257,34 @@ class UmoSheetHeader extends StatelessWidget {
     // At the largest sizes the action takes its own row, so the title keeps
     // whole words.
     final stackAction = action != null && scaler.scale(17) > 17 * 1.35;
+    final onBack = this.onBack;
     final header = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+        padding: EdgeInsets.fromLTRB(onBack == null ? 20 : 4, 0, 8, 0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
+            if (onBack != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Pressable(
+                  onTap: onBack,
+                  semanticLabel: backLabel ?? context.l10n.back,
+                  excludeSemantics: true,
+                  child: const SizedBox.square(
+                    dimension: 48,
+                    child: Center(
+                      child: Icon(
+                        Symbols.chevron_left_rounded,
+                        size: 26,
+                        color: UmoColors.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: titleInset),
@@ -247,33 +296,34 @@ class UmoSheetHeader extends StatelessWidget {
             ),
             if (action != null && !stackAction)
               Padding(padding: const EdgeInsets.only(top: 2), child: action),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Pressable(
-                onTap: () => Navigator.of(context).maybePop(),
-                semanticLabel: context.l10n.close,
-                excludeSemantics: true,
-                child: const SizedBox.square(
-                  dimension: 48,
-                  child: Center(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: UmoColors.closeDisc,
-                        shape: BoxShape.circle,
-                      ),
-                      child: SizedBox.square(
-                        dimension: 32,
-                        child: Icon(
-                          Symbols.close_rounded,
-                          size: 20,
-                          color: UmoColors.text,
+            if (onBack == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Pressable(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  semanticLabel: context.l10n.close,
+                  excludeSemantics: true,
+                  child: const SizedBox.square(
+                    dimension: 48,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: UmoColors.closeDisc,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox.square(
+                          dimension: 32,
+                          child: Icon(
+                            Symbols.close_rounded,
+                            size: 20,
+                            color: UmoColors.text,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -414,6 +464,38 @@ class UmoSheetTextAction extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// An icon button for a sheet header (the account sheet's Activity): a
+/// 24 pt #2563EB [icon] centred in a 48 pt target, no disc; pressed 0.95.
+class UmoSheetIconAction extends StatelessWidget {
+  const UmoSheetIconAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+
+  /// "Activity".
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onPressed,
+      scale: 0.95,
+      haptic: UmoHaptic.light,
+      semanticLabel: label,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 48,
+        child: Center(child: Icon(icon, size: 24, color: UmoColors.primary)),
       ),
     );
   }

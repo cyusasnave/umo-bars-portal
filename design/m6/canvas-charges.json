@@ -1,0 +1,761 @@
+{
+ "meta": {
+  "milestone": "M6 Reports (Canvas 6 'Umo Bars Portal · 6 Reports', approved 29/11; Reports tab per the 29/11 navigation change)",
+  "scope": "CHARGED LOANS and CHARGE TO EMPLOYEE: the Charged loans screen (Active / Reverted text tabs, Date charged period, Filter by server, search, Total charged, rows, count footer, export), its details sheet (active and reverted), the Revert sheet with Reason and the passcode; the Charge to employee form (employee picker, inline Start/End date wheels locked until an employee is picked, Last month / This month chips, ticked loans with Select all, Total to charge, Notes, sticky button with the figure), its passcode, the all-charged toast, the some-skipped and none-charged result sheet. Client loans (the entry row) and the Reports hub are specified elsewhere; this file only says how they open these screens.",
+  "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date on Canvas 6: Sunday 29/11/2026 (This week = 29/11 – 5/12). Prototype passcode 2580.",
+  "sources": [
+   "design/umo-canvas6/project/ChargedLoans.dc.html: props tab active|reverted, openSheet none|detail|revert|passcode|period|filter|export. Samples c1 Jean-Paul Habimana (active, Table 4), c2, c4, c3 Aline Uwase (reverted). Its <helmet> adds .btn.red {#B91C1C / white}.",
+   "design/umo-canvas6/project/ChargeForm.dc.html: props variant live|start|some, openSheet none|employee|passcode|result|resultNone. Its <helmet> adds .lrowck (checkbox row: padding 12 16, gap 12, pressed #F4F4F5).",
+   "State boards (one-line dc-import wrappers): ChargedDetail {openSheet:detail}, ChargedRevert {openSheet:revert}, ChargedPasscode {openSheet:passcode}, ChargedReverted {tab:reverted, openSheet:detail}; ChargeStart {variant:start}, ChargeEmployee {openSheet:employee}, ChargeSome {variant:some}, ChargePasscode {openSheet:passcode}, ChargeResult {openSheet:result}, ChargeNone {openSheet:resultNone}.",
+   "design/umo-canvas6/project/rep.css (shared; .ck checkbox, .qchips/.opt, .pick, .area, .stickybar, .toast, .kv, .gseg, .periodbtn, .ibtn, .gbtn, .gchip, .badge, .rcard/.rrow/.dpill/.wheel, .ptiles/.ptile, .btn pri/sec/off, .dlink, .mtile, .key), Specs.dc.html (sections Charged loans, Charge to employee, Who sees what, Portal behaviours not copied, Open questions), ClientLoans.dc.html (the 'Charged loans' row).",
+   "design/umo-live/project/reports/{ChargedLoans,ChargeForm,ClientLoans}.dc.html: identical to Canvas 6 except 'Forgot passcode?' is a link to /auth/Unlock.dc.html.",
+   "design/umo-canvas0/project/DatePicker*.dc.html, SheetPasscode.dc.html; design/umo-canvas9/project/Spec.dc.html (rows Segment tabs, Open a sheet, Full-screen form, Saving, Money saved, Passcode confirm, Toast, Row leaves a list, Date and time wheels).",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 6 paragraph, 29/11 navigation bullets), umo-bars-portal-api-only.md; design/BUILD_PLAN.md M6; design/m4/DESIGN.md (owner answers 1/12 and 2/12, 'Everything else' rules); design/m3/critic.md 26 (count footer).",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/reports/client-loans/charged/page.tsx, charged/new/page.tsx, components/forms/shop/ChargeLoansForm.tsx, api/elements/loanCharges.ts, utils/listFilters.ts (buildSellerOptions), hooks/usePasscodeConfirmation.ts, lib/permissions/path-translations.ts (charged and charged/new map to /reports/client-loans), components/global/Export.tsx (meta.exportValue), components/table/data-table.tsx (dateRange -> startDate/endDate, metadata display).",
+   "umo-pos-service origin/main a31d158: voucher/loan_charge/{LoanChargeController, LoanChargeService, LoanChargeRepository, dto/LoanChargeRequest, LoanChargeResponse, LoanChargeResultResponse, LoanChargeRevertRequest}, reporting/ReportingController#getAccountsReceivable, reporting/service/AccountsReceivable, reporting/dto/ClientLoansResponse, common/utils/PaginationUtils (createdOn DESC, 1-based), TimezoneUtils.DateTimeSerializer ('yyyy-MM-dd HH:mm:ss' in the business zone).",
+   "umo-bars-portal feature/reports = main d629f22: core/router/app_router.dart (Routes.clientLoans placeholder, _fullScreen), core/lookups (SellersRequest, Seller), core/widgets/{passcode/passcode_sheet, picker_sheet, record_row, text_tabs, detail_rows, umo_sheet, toast, form/form_scaffold (FullScreenFormScaffold), controls/checkbox (UmoCheckbox, CheckCard), fields/text_area, fields/picker_field, date_picker/*, paged_list, state_views, search_field, filter_bar, chips}, core/export/*, core/utils/{period, dates, money, phone}, features/inventory/shared/application/inventory_changed.dart (the change-signal pattern)."
+  ],
+  "howToRead": [
+   "Same keys and depth as design/m4/canvas-*.json: meta, obsolete, liveVsCanvas, portalVsCanvas, dataContract, sharedTokens, screens (id, name, boards, purpose, entry, layout, colours, icons, copy, dataBindings, interactions, states, motion, accessibility, gates), routes, conflictsResolved, reuse, motionSummary, gaps, openQuestions.",
+   "Sizes are points (CSS px on the 393 x 852 board). y positions assume the 54 pt status bar.",
+   "Where sources disagree the LATEST statement wins; every override is in conflictsResolved. Lines marked 'Inferred' are not drawn on any board: they are recommendations for the lead.",
+   "Sample values (names, CSV-121, Table 4, RWF 31,500) are board data; the app shows what the API returns."
+  ],
+  "render": "Board PNG rendering is broken on this Mac: everything here was read from markup, rep.css and renderVals."
+ },
+ "obsolete": [
+  "The portal's 'Reverted' boolean filter chip: replaced by the Active / Reverted text tabs (same reverted=false/true param; no 'all' view on either side).",
+  "The portal's two action icons per row (eye, revert): the row opens the details sheet; Revert lives at its foot.",
+  "The portal's date-range filter chip 'Filter by date': replaced by the blue period button 'Date charged'.",
+  "The portal charge form's 'Filters — choose the employee…' box, 'Cancel' button and page subtitle 'use the form below…': the form is title, picker, dates, loans, notes, sticky button; the back chevron is Cancel.",
+  "The portal form's FormError line under Notes: refusals show in the passcode sheet (see chargePasscode).",
+  "Prototype-only toasts 'Opens the phone’s date range picker.', 'Opens the share sheet with the … file.', 'Opens Forgot passcode.': they stand for the real date picker, share sheet and Forgot passcode flow.",
+  "rangeVals' unused start/end text helpers in ChargeForm (startText, endText, pickStart, pickEnd): the inline range card replaced them; ignore."
+ ],
+ "liveVsCanvas": {
+  "result": "Identical apart from link paths: in the Live app 'Forgot passcode?' on both passcode sheets is a link to /auth/Unlock (the reset flow). Back on ChargedLoans goes to ClientLoans; + and 'View charged loans' link as on Canvas 6.",
+  "use": "Canvas 6 markup and logic; Live app for where Forgot passcode goes (the M1 forgot-passcode flow through confirmWithPasscode/showPasscodeSheet onForgot)."
+ },
+ "portalVsCanvas": [
+  "List: GET /core/loan-charge with the portal's params; Active/Reverted tabs send reverted=false/true (the portal's boolean filter; the server treats a missing value as false).",
+  "Total charged: metadata.totalCharged (the portal shows it in its metadata bar with the business currency). Never summed on the phone.",
+  "Columns -> row: Date charged (businessDate) moves to line 3 'Charged Sun 29/11'; Client (+ phone) -> line 1 name, phone only in details; Employee and Sale (tab else voucher no. + sale date) -> line 2; Amount charged (+ 'Paid: …' when > 0) -> line 1 amount and line 3 ' · Paid RWF …'.",
+  "Details: the portal's DisplayDetailTable fields in the same order and labels (Client, Phone number, Employee, Sale, Sale date, Sale amount, Paid before charge, Amount charged, Note, Charged by, Charged on, then Reverted by, Reverted on, Reason when reverted). Dates in words instead of raw strings (Specs 'Portal behaviours not copied').",
+  "Revert: same dialog title 'Revert this charge?', consequence text reworded for the tab ('The record is kept under Reverted.' instead of '…found with the reverted filter.'), same client/summary box, Reason textarea 255 (label 'Reason · optional'), passcode before POST, same success toast text (capitalised, with a full stop).",
+  "Filters: the portal's Server select (users list) -> 'Filter by server' sheet; search -> search field; date range -> period button. Same params seller, search, startDate, endDate.",
+  "Export: the portal exports the table client-side (PDF/Excel/CSV); the app builds the file on the device with the M3 export kit over the same query.",
+  "Charge form: same flow (employee first, dates locked until then, Last month / This month, loans from GET /core/report/accounts-receivable?page=1&size=10000&startDate&endDate&seller, all ticked, Select all with mixed state, total of ticked loan balances, Notes 255, passcode, POST {voucherIds, note}, toast when all charged, result dialog otherwise). Differences: picking the employee presets This month (board); the app keeps only loans whose server is exactly that employee (Specs 'Matching'); the button carries the figure; loans are rows with three lines instead of a 6-column table.",
+  "Result dialog: same title 'Loans charged: N' / 'No loans charged', 'Total charged' (totalCharged), 'Loans not charged: k' with '{client} · {voucherNo} · {amount}' and the reason, 'View charged loans' only when N > 0, plus an explicit 'Close' button.",
+  "Charged by / Reverted by: UUIDs resolved to names through GET /administration/user?size=10000 like the portal ('First Last', else username, else '-').",
+  "Permissions: the portal gates both pages and the 'Charge to employee' button on READ of /reports/client-loans (path-translations), Revert has no extra check, Export needs EXPORT. The app copies this until the open question is answered."
+ ],
+ "dataContract": {
+  "chargesList": {
+   "request": "GET /core/loan-charge?page&size&search&seller&startDate&endDate&reverted (page 1-based, default size 10; the app pages 20 like M3/M4).",
+   "params": {
+    "reverted": "false on Active, true on Reverted. Always sent.",
+    "startDate/endDate": "yyyy-MM-dd of the period (Period.applyTo, startDate/endDate pair, not businessDate*). Filters the CHARGE's businessDate (the business day it was charged on), inclusive. Omitted for All time.",
+    "seller": "the picked server's name (Seller.name). Server side it is a case-insensitive CONTAINS match on the charge's employeeName (the name stamped on the sale when it was made). Omitted for Any server.",
+    "search": "trimmed, URL-encoded, sent 300 ms after typing stops; omitted when empty. Matches clientName, clientPhone, employeeName, voucher tabName, voucherNo (contains, case-insensitive)."
+   },
+   "order": "Server order: charge createdOn DESC (PaginationUtils default). Newest charges first; a fresh charge group lands at the top.",
+   "response": "{data: LoanChargeResponse[], pagination{pageNumber 1-based, totalElements, last…}, metadata{totalCharged}}.",
+   "row": {
+    "id": "UUID (revert ids)",
+    "groupId": "UUID (one charge request)",
+    "voucherId": "UUID of the credit sale",
+    "voucherNo": "CSV-121",
+    "voucherDate": "yyyy-MM-dd (sale date)",
+    "tabName": "string|null",
+    "journalVoucherId": "UUID (not shown)",
+    "businessDate": "yyyy-MM-dd (Date charged)",
+    "clientId": "UUID",
+    "clientName": "string",
+    "clientPhone": "string|null",
+    "employeeId": "UUID",
+    "employeeName": "string|null (sale creator name)",
+    "saleAmount": "number",
+    "paidAmount": "number (paid before charge)",
+    "amount": "number (charged)",
+    "note": "string|null",
+    "chargedBy": "UUID (createdBy)",
+    "chargedOn": "'yyyy-MM-dd HH:mm:ss' business zone",
+    "reverted": "bool",
+    "revertedBy": "UUID|null",
+    "revertedOn": "'yyyy-MM-dd HH:mm:ss'|null",
+    "revertReason": "string|null"
+   },
+   "saleLabel": "tabName if not blank, else voucherNo, else '-' (portal saleLabel; Specs: the same label everywhere). Details 'Sale' row shows voucherNo (portal field voucherNo).",
+   "total": "metadata.totalCharged (BigDecimal, sum of amount over the same filters incl. reverted). Shown for the current tab; 'RWF 0' when 0 or missing.",
+   "count": "pagination.totalElements -> '{n} charges' footer."
+  },
+  "chargeById": "GET /core/loan-charge/{id} exists but the portal never calls it; the details sheet reads the row (Inferred: no extra fetch).",
+  "revert": {
+   "request": "POST /core/loan-charge/revert {ids: [charge.id], reason: trimmed text or null}. @NotEmpty ids; reason @Size(max=255) 'Reason cannot be longer than 255 characters'.",
+   "success": "200 'Loan charges reverted successfully' (data null). The app shows its own 'Charge reverted successfully.' (portal text).",
+   "errors": [
+    "409 'The charge of bill {voucherNo} was already reverted' (someone else reverted it).",
+    "404 'Loan charge {id} not found, or not yours to see'.",
+    "400 validation (reason > 255 cannot happen: the field is capped)."
+   ],
+   "sideEffects": "Deletes the charge's journal voucher and restores the sale's credit balance: the loan reappears on Client loans. Reload: the charged list (both tabs), Client loans (portal refetchClientLoans)."
+  },
+  "openLoans": {
+   "request": "GET /core/report/accounts-receivable?page=1&size=10000&startDate&endDate&seller={employee name} (portal form). Only when employee, startDate and endDate are all set. page is 1-based (controller does page-1).",
+   "filtering": "Server: credit sales with status Unpaid or Partially Paid, voucher_date (SALE date) in [startDate, endDate], creator_name ILIKE %seller%. Grouped by client, clients newest-loan first, loans newest first.",
+   "response": "data: ClientLoansResponse[] {client_id, client_name, client_phone|null, outstanding, latest, oldest, loans: [{id, voucher_no, voucher_date (yyyy-MM-dd), created_on, status, created_by, server_name, tab_name|null, bill_label, comment|null, total_amount, paid_amount, outstanding_amount}]}; metadata.totalLoanBalance (NOT used here: it includes contains-matched loans of other employees).",
+   "flatten": "One loan row per data[i].loans[j], in that order, carrying client_name and client_phone.",
+   "exactMatch": "Keep only loans whose server_name, trimmed, equals the picked employee's name exactly (Specs 'Matching'). Drop the rest before ticking, counting and totalling.",
+   "loanRow": "client_name; bill_label ?? voucher_no ?? '-'; voucher_date; client_phone; paid_amount; outstanding_amount (loan balance).",
+   "total": "Sum of outstanding_amount over the ticked loans (portal arithmetic on returned values)."
+  },
+  "charge": {
+   "request": "POST /core/loan-charge {voucherIds: ticked loan ids in list order, note: trimmed Notes or null}. Never send startDate/endDate/seller (the server only uses them when voucherIds is empty). note @Size(max=255) 'Note cannot be longer than 255 characters'.",
+   "response": "200 'Loans charged successfully', data LoanChargeResultResponse {groupId, totalCharged, charges: LoanChargeResponse[], skipped: [{voucherId, voucherNo, clientName, amount, reason}]}.",
+   "outcomes": {
+    "allCharged": "charges.length > 0 and skipped empty -> toast 'Loans charged: {charges.length}' and back to Charged loans (portal pushes there).",
+    "someSkipped": "charges.length > 0 and skipped not empty -> result sheet 'Loans charged: N'.",
+    "noneCharged": "charges.length == 0 (all skipped) -> result sheet 'No loans charged'."
+   },
+   "skipReason": "Only one today: 'A payment declared for this client is awaiting confirmation' (pending loan payment claim on that sale or an item-less pending claim for that client). Show the server's text as given.",
+   "errors": [
+    "Whole request refused (nothing charged, transaction rolled back): 404 'Bill {id} not found in {business}', 400 'Bill {no} is not a credit sale', 400 'Bill {no} has no client to claim it from', 409 'Bill {no} owes nothing' (paid or charged since the list loaded), 500 'Employee Loan Charges ledger not found'.",
+    "Never retried automatically (M4 rule: creates the server doesn't dedupe)."
+   ],
+   "sideEffects": "Each charged sale is moved off the client's account by a journal voucher to 'Employee Loan Charges'; the loans leave Client loans. Reload: the charge form's loans, the charged list, Client loans."
+  },
+  "users": {
+   "request": "GET /administration/user?size=10000 (SellersRequest, sellersProvider in core/lookups).",
+   "uses": "Employee picker (all users, name 'First Last' else username); Filter by server options; id -> name map for Charged by / Reverted by.",
+   "caveat": "SellersRequest dedupes by name, so it keeps one id per name: the id -> name map must be built from the undeduped list (or a second lookup), otherwise a charge by a same-named second user shows '-'."
+  },
+  "passcode": "POST /auth/passcode/verify/{userId} through verifyPasscodeThen (M1/M3), then the action in the same sheet.",
+  "exports": "Rows: fetchAllPages over chargesList with the screen's current query (tab, period, server, search). Built on the device (M3 export kit; XLSX by the hand-written xlsx_writer, never the excel package).",
+  "permissions": {
+   "route": "Both screens map to /reports/client-loans (portal path-translations: /reports/client-loans/charged and /charged/new -> /reports/client-loans).",
+   "gates": {
+    "READ /reports/client-loans": "Client loans' 'Charged loans' row, the Charged loans screen, the + (Charge to employee), the form, Revert charge (portal: addPermission='read', no check on revert). Open question 1 may change + to CREATE and Revert to UPDATE.",
+    "EXPORT /reports/client-loans": "Export button; also hidden while the list is empty or failed."
+   },
+   "rule": "Hidden, never disabled; hidden while scopes load (M4)."
+  },
+  "money": "formatMoney: 'RWF 31,500', always in full, tabular figures. null/missing amount -> 'RWF 0' (portal money(value ?? 0)).",
+  "dates": {
+   "rowSaleDate": "voucherDate -> UmoDateFormat.day 'Sat 28/11' (year added when not the current year).",
+   "rowCharged": "businessDate -> 'Charged ' + UmoDateFormat.day ('Charged Sun 29/11').",
+   "detailSaleDate": "voucherDate -> 'Sat 28/11'.",
+   "detailChargedOn": "chargedOn (parseApiDateTime) -> 'Sun 29/11 10:20' (weekday + short date + 24 h time; no 'Today' word, board).",
+   "detailRevertedOn": "revertedOn -> 'Tue 24/11 14:12'.",
+   "loanDate": "loan voucher_date -> 'Sun 29/11'.",
+   "pills": "Form date pills '1 Nov 2026' (UmoDateFormat.pill); 'Pick a date' when unset.",
+   "rule": "Every 'today' is the business date T (businessDateProvider), never the phone's date."
+  },
+  "phone": "clientPhone / client_phone shown in the local format '0722 610 445' (formatPhoneDigits on the normalised digits; as typed when it doesn't look like a Rwandan number); '-' when null in details, omitted from the loan line when null."
+ },
+ "sharedTokens": {
+  "base": "Same as design/m4/canvas-purchases.json sharedTokens for page, pushbar, scrollBody, bigTitle, card, hairline, textTabs (.gseg), periodButton, exportIcon (.ibtn), search, filterButton (.gbtn + .badge), appliedChip (.gchip), row (.orow), sheet, kv, buttons, pick, toast, stickyBar, passcode. Only Canvas 6 additions and differences are listed here.",
+  "scrollBodyList": "Charged loans: padding 114 16 48 16 on the board (+ tab-bar clearance in the app, PushedScaffold), blocks 14 apart; the period row has margin -6 0 so it sits 8 under the tabs.",
+  "scrollBodyForm": "Charge form: padding 114 16 24 16, blocks 20 apart (FullScreenFormScaffold spacing 20).",
+  "totalCard": "Card with one .fig, padding 16, gap 4: label 'Total charged' 15/20 #71717A, value 20/26 600 (board overrides .fig .v 500) tabular, nowrap.",
+  "countFooter": "13/18 #71717A tabular, centred, padding 2 0 8 0, under the list card.",
+  "emptyCard": "Card padding 32 24, centred column gap 10: icon 44 #A1A1AA, title 20/25 600, body 15/20 #52525B.",
+  "sheetGrey": ".sheet.grey: #EEF1F9 sheet (details) with white cards inside.",
+  "sheetRadioRow": "Filter / employee rows: .row min 52 (filter) or 56 (employee), padding-left 4, title .ot 17/22 500 (wraps in the app), check 22 #2563EB on the selected row, hairlines between rows.",
+  "dangerButton": ".btn.red: 56 tall, r16, #B91C1C fill, white 17 600.",
+  "dangerLink": ".dlink: 48 tall, #B91C1C 17 500, icon 22 ('undo' here), full width.",
+  "summaryBox": "Revert summary: r14, #F4F4F5, padding 12 14, gap 2; client 17/22 600; summary 15/20 #52525B tabular.",
+  "area": ".area textarea: min 88 (76 on the revert sheet), r16, white, inset 1 pt ring (app: #71717A per M4 owner rule, board #A1A1AA), padding 12 16, gap 2; label 13/18 600 #52525B; textarea 17/24; focus 2 pt #2563EB (TextAreaField).",
+  "pick": ".pick picker row (Employee): min 60, r16, white, inset ring (app #71717A), padding 8 12 8 16, gap 12; leading icon 22 #71717A; label .pl 12/16 600 #52525B; value .pv 17/22 500, placeholder .pv.ph 17/22 400 #71717A; chevron 20 #A1A1AA (PickerField).",
+  "rangeCard": ".rcard: r16, white, inset 1 #E4E4E7, overflow hidden; rows .rrow min 52, padding 0 12 0 16, label 17/22 flex 1, pill .dpill 34 tall r8 #F4F4F5 padding 0 11 17 (open: #2563EB text); wheel 180 tall under the open row, border-top 1 #E4E4E7, three columns day 64 right-aligned / month flex left padding-left 8 / year 84, band #F4F4F5 (RangeCard + DatePillRow + WheelReveal + DateWheels).",
+  "quickChips": ".qchips: row, gap 8, scrolls sideways (margin 0 -16, padding 2 16); .opt chip 40 tall, r20 on the board, white, 15/20 500 #09090B, ring 1 #E4E4E7, padding 0 14; selected #EFF6FF, #1D4ED8 600, inset 1.5 #2563EB. Use the app's existing option chip (core/widgets/chips.dart, as M4 did for .opt) so the corner radius matches the rest of the app.",
+  "checkbox": ".ck: 24 x 24, r7, white with inset 1.5 #A1A1AA; on: #2563EB fill, white 'check' 18 wght 600; mixed (.ck.mix): #2563EB fill, white 'remove' (UmoCheckbox; needs a mixed state, see reuse).",
+  "loanRow": ".lrowck: full-width checkbox row, padding 12 16, gap 12, pressed #F4F4F5; checkbox, then .ogrid (gap 3): line 1 client .ot 17/22 500 + balance .amt 17/22 600; line 2 .om 15/20 #52525B tabular; line 3 14/19 #71717A tabular.",
+  "totalToCharge": "Card padding 14 16, row: 'Total to charge' 17/22 600 flex 1 + amount 20/25 600 tabular.",
+  "selectAll": "Button 44 tall (48 target in the app), no fill, gap 8, 15 500 #09090B, .ck before the label 'Select all'.",
+  "resultTile": ".mtile 36, r10, icon 20: charged #ECFDF3/#15803D 'check_circle'; none #FEF2F2/#B91C1C 'block'.",
+  "skippedBox": "r16, #FFFBEB, inset 1 #FDE68A, padding 12 14, gap 10; head 'warning' 20 + 15/20 600 #92400E; each item: line 15/20 500 #09090B tabular, reason 14/19 #78350F.",
+  "outlinedCard": "Result 'Total charged': white card with inset 1 #E4E4E7, padding 14 16; label 17/22 400 flex 1, amount .amt 17/22 600.",
+  "toastHere": "Over the charge form the board raises the toast to bottom 104 (above the sticky bar): showUmoToast(aboveTabBar: true) there. On Charged loans it sits above the tab bar (104)."
+ },
+ "screens": [
+  {
+   "id": "chargedLoansScreen",
+   "name": "Charged loans (Active / Reverted)",
+   "boards": "ChargedLoans.dc.html (tab active, no sheet); ChargedReverted's list behind (tab reverted).",
+   "purpose": "Every client loan charged to an employee, by the day it was charged: total, rows, details, revert, export, and the way into Charge to employee.",
+   "entry": [
+    "Client loans summary card, row 'Charged loans' (badge tile #F4F4F5/#3F3F46, under Total loan balance): context.go(Routes.chargedLoans). Tab bar stays with Reports selected.",
+    "After a charge: the form closes back here on the Active tab (allCharged toast, or 'View charged loans').",
+    "Inferred: query tab=reverted opens the Reverted tab (deep link)."
+   ],
+   "layout": [
+    "Pushed screen in the Reports branch (PushedScaffold.slivers), tab bar stays. Pushbar: Back left ('Back to Client loans', .navback); right: + (.tbtn, 'add' 22) 'Charge to employee'.",
+    "Scroll body padding 114 16 + tab-bar clearance; blocks 14 apart:",
+    "1. Large title 'Charged loans' (34/41 700).",
+    "2. Text tabs (role tablist 'Charged loans'): Active · Reverted, equal columns, 44 drawn / 48 target, current #2563EB 600 + 3 pt indicator inset 20.",
+    "3. Period row (margin -6 0): period button left; Export icon (ios_share 24 #2563EB, margin-left auto, margin-right -10) at the far right only while rows exist.",
+    "4. Search row, gap 8: search field flex 1 ('Search client or employee') + filter button (tune 22) with the blue '1' badge at -5/-5 (2 pt #EEF1F9 ring) when a server is applied.",
+    "5. Applied chip row (only with a server): one .gchip '{server name}' + close 18. No 'Clear all' (one filter only).",
+    "6. Total card: 'Total charged' over the figure (sharedTokens.totalCard). Always shown, also when empty.",
+    "7. List card (overflow hidden) with hairline-separated rows, infinite scroll (PagedCardSliver, 20 a page, 'Loading more'), then the count footer '{n} charges' / '1 charge'.",
+    "   Row (.orow, RecordRow): line 1 client name (wraps) + amount charged; line 2 meta '{employeeName} · {saleLabel} · {sale date}' 15/20 #52525B; line 3 (RecordRow.detail, 14/19 #71717A) 'Charged {date charged}' + ' · Paid {paidAmount}' when paidAmount > 0; chevron 20 #A1A1AA.",
+    "8. No rows: empty card instead of the list card and footer."
+   ],
+   "colours": [
+    "Page #EEF1F9 + shapes; cards white; text #09090B; meta #52525B; line 3 and footer #71717A; links, tabs, period, filter, export #2563EB; chip #EFF6FF/#1D4ED8 ring #BFDBFE; badge #2563EB; chevron #A1A1AA; empty icon #A1A1AA."
+   ],
+   "icons": [
+    "chevron_left (back)",
+    "add (+)",
+    "expand_more 20 #71717A (period)",
+    "ios_share (export)",
+    "search",
+    "tune (filter)",
+    "close (chip)",
+    "chevron_right (rows)",
+    "badge (empty card)"
+   ],
+   "copy": [
+    "Title and tab-list label: Charged loans",
+    "Tabs: Active · Reverted",
+    "Back label: Back to Client loans; + label: Charge to employee",
+    "Period button: 'All time' (no span), else '{preset} · {span}': 'Today · Sun 29/11', 'Yesterday · Sat 28/11', 'This week · 29/11 – 5/12', 'This month · November', custom '3/11 – 9/11'; label 'Date charged, {preset}. Change'",
+    "Export button label: Export charged loans",
+    "Search placeholder and label: Search client or employee",
+    "Filter button label: 'Filter' / 'Filter, 1 applied'",
+    "Chip: '{server name}', label 'Remove filter {server name}'",
+    "Total: Total charged",
+    "Row label: '{client}, {amount} charged to {employee}. Details'",
+    "Footer: '{n} charges' / '1 charge' (n = totalElements)",
+    "Empty: 'No active charges' / 'No reverted charges' + 'Try a longer period or another server.'",
+    "Toast after revert: 'Charge reverted successfully.'"
+   ],
+   "dataBindings": [
+    "dataContract.chargesList with {reverted: tab == reverted, period, seller, search}. Default: Active, All time, Any server, no search.",
+    "Period, server and search are SHARED by both tabs (one state on the board): switching tab keeps them and reloads page 1 with the other reverted value.",
+    "Total: metadata.totalCharged of the current query (both tabs show their own total). Count footer: totalElements.",
+    "Employee missing on a row (employeeName null): meta starts with the sale label (drop the empty part, portal filter(Boolean)) (Inferred).",
+    "Query kept while the user opens sheets or the form and comes back (M3 'Refresh' rule)."
+   ],
+   "interactions": [
+    "Tab -> other tab's page 1 (selection haptic).",
+    "Period button -> chargedPeriodSheet. Filter -> chargedFilterSheet (draft = applied server). Chip close -> server cleared, page 1. Search: page 1 again 300 ms after typing stops; clear empties; scroll closes the keyboard.",
+    "Row -> chargedDetailSheet with that row.",
+    "Export -> chargedExportSheet (hidden without EXPORT, while empty, while page 1 failed).",
+    "+ -> chargeForm (full screen, covers the tab bar).",
+    "Pull to refresh -> page 1 and the total.",
+    "Revert success -> page 1 of the current tab reloads (the row leaves Active with the 250 ms fade-and-close), the total updates, Client loans is told to reload."
+   ],
+   "states": [
+    "First load: ListSkeleton in the list card (three-line rows); total card shows a figure placeholder (Inferred: skeleton bar 120 x 26).",
+    "New query: rows and total stay dimmed 70% until page 1 lands.",
+    "Failure with nothing shown: StateCard offline/error with 'Try again' (replaces total + list, Inferred). Failure on refresh: InlineNotice above the rows, rows stay.",
+    "Load-more failure: 'Couldn’t load more. · Retry' footer.",
+    "Empty (any query): the empty card ('No active charges' / 'No reverted charges'); export hidden; total shows 'RWF 0'.",
+    "Business switch: everything reloads; filter cleared (servers differ per business, Inferred)."
+   ],
+   "motion": [
+    "Push 300 ms; tab indicator slides 250 ms, list cross-fades; large title scroll-linked; skeleton then rows fade in 30 ms apart (≤ 6); total figure cross-fades 100/150 ms (Figures change); filter badge pops 250 ms; reverted row fades and closes 250 ms. Reduce Motion: fades, badge changes in place."
+   ],
+   "accessibility": [
+    "Tabs announce selected state. Each row is one button with the row label. Total card reads 'Total charged, RWF …'. Every control 48 pt. Largest text: amount drops under the client name (RecordRow), meta and line 3 wrap; names never truncated (board .ot/.om ellipsis overridden)."
+   ],
+   "gates": [
+    "Screen: READ /reports/client-loans. +: READ (open question 1). Export: EXPORT /reports/client-loans."
+   ]
+  },
+  {
+   "id": "chargedPeriodSheet",
+   "name": "Date charged (period sheet)",
+   "boards": "ChargedLoans {openSheet: period} (no own board); Canvas 0 DatePicker.",
+   "purpose": "Pick the business days the charges were made on.",
+   "layout": [
+    "showDatePickerSheet, range mode, title 'Date charged' + Close (white sheet). Tiles 2 columns gap 8, in board order: All time · Any day, Today · Sun 29/11, Yesterday · Sat 28/11, This week · 29/11 – 5/12, This month · November (check_circle FILL on the selected tile).",
+    "Then section 'CUSTOM RANGE' (caps 12/18 600) with the From / To card (pills '1 Nov 2026'); a wheel opens under the tapped row; after the first wheel change the pinned 'Show 3/11 – 9/11 · 7 days' button (body padding-bottom 8 instead of 34)."
+   ],
+   "copy": [
+    "Date charged",
+    "All time / Any day",
+    "Today",
+    "Yesterday",
+    "This week",
+    "This month / November",
+    "CUSTOM RANGE",
+    "From",
+    "To",
+    "Show {range} · {n} days / · 1 day"
+   ],
+   "dataBindings": [
+    "Presets [allTime, today, yesterday, thisWeek, thisMonth] in THAT order (new constant, e.g. PeriodPreset.reports; PeriodPreset.lists has allTime last). thisWeek Sunday–Saturday around T, thisMonth whole month (to may be after T: sent as the portal sends month ends). Wheels 1 Jan 2024 .. T, future greyed. Applied custom range rings the card blue."
+   ],
+   "interactions": [
+    "Tile applies and closes. Applied tile again closes with no change. 'Show …' applies the custom range. Close / scrim / drag: no change."
+   ],
+   "motion": [
+    "Sheet 350 ms up / 250 ms down; wheels snap 200 ms with a selection haptic per row; Reduce Motion fade."
+   ],
+   "accessibility": [
+    "Tiles are radios in 'Quick periods'; rows read 'From, 1 Nov 2026'; the wheel group reads 'From date'."
+   ],
+   "gates": [
+    "None beyond the screen."
+   ]
+  },
+  {
+   "id": "chargedFilterSheet",
+   "name": "Filter by server",
+   "boards": "ChargedLoans {openSheet: filter} (no own board; Client loans' LoansFilter draws the same sheet).",
+   "purpose": "Show only the charges of one server.",
+   "layout": [
+    "White sheet, header 'Filter by server' + Close. Body gap 0, padding-bottom 8: one radio row per option (sharedTokens.sheetRadioRow, min 52): 'Any server' first, then every user; blue check on the draft's row.",
+    "Footer .sfoot (12 16 34 16): full-width primary 'Apply filter'."
+   ],
+   "copy": [
+    "Filter by server",
+    "Any server",
+    "Apply filter"
+   ],
+   "dataBindings": [
+    "Options: sellersProvider (GET /administration/user?size=10000), names 'First Last' else username, server order (board sample is not alphabetical). Draft starts at the applied server.",
+    "Long lists scroll inside the sheet (stops 64 pt from the top)."
+   ],
+   "interactions": [
+    "Row tap moves the draft (selection haptic); 'Apply filter' applies, closes, reloads page 1 (badge + chip appear or go). Close / scrim drops the draft.",
+    "No count on the button and no Clear all (board; 'Any server' clears)."
+   ],
+   "states": [
+    "Users loading: three placeholder rows; failure: inline error with Retry in the sheet body (M3 picker pattern)."
+   ],
+   "accessibility": [
+    "Rows are radios in a group named 'Filter by server'; 48 pt+."
+   ],
+   "gates": [
+    "None beyond the screen."
+   ]
+  },
+  {
+   "id": "chargedExportSheet",
+   "name": "Export charged loans",
+   "boards": "ChargedLoans {openSheet: export}.",
+   "purpose": "Share the current tab's charges as a file.",
+   "layout": [
+    "The M3 export sheet (showExportSheet): title 'Export charged loans' + Close; format card (.rcard radiogroup 'Format'): PDF (picture_as_pdf), Excel (table_view), CSV (description), icons 22 #52525B, blue check 22 on the chosen one; full-width primary button with ios_share (padding 20 16 34 16).",
+    "Subtitle: the kit's 15/20 #52525B line '{n charges} · {period label}' (Inferred: the board draws no subtitle; the kit requires one, as M4 did)."
+   ],
+   "copy": [
+    "Export charged loans",
+    "PDF / Excel / CSV",
+    "Button: the kit's 'Export as PDF/Excel/CSV' (board 'Export PDF')"
+   ],
+   "dataBindings": [
+    "Rows: fetchAllPages over chargesList with the current query (tab, period, server, search).",
+    "Columns (portal columns without Actions, in order): Date charged (businessDate as given, yyyy-MM-dd, portal file), Client (clientName), Employee (employeeName), Sale ('{saleLabel} · {voucherDate}', portal exportValue), Amount charged (number, money column so the PDF prints 'RWF 31,500'). File title/name 'Charged loans' ('Charged loans.pdf'). Format choice kept for the session (kit)."
+   ],
+   "interactions": [
+    "Export writes in an isolate ('Preparing'), closes the sheet, opens the share sheet anchored to the Export button; failure keeps the sheet with the kit's inline notice."
+   ],
+   "gates": [
+    "EXPORT /reports/client-loans; hidden while the list is empty or failed."
+   ]
+  },
+  {
+   "id": "chargedDetailSheet",
+   "name": "Charged loan details (active and reverted)",
+   "boards": "ChargedDetail.dc.html (active c1, with Revert charge); ChargedReverted.dc.html (Reverted tab, c3, three extra rows, no Revert).",
+   "purpose": "Every field the portal's details dialog shows; the way to revert.",
+   "layout": [
+    "Grey sheet (#EEF1F9, role dialog 'Charged loan details'): grabber, header 'Charged loan details' + Close; body (gap 12): one white card of .kv rows with hairlines: label #52525B left, value right-aligned and wrapping (DetailCard rows).",
+    "Rows in order: Client, Phone number, Employee, Sale, Sale date, Sale amount, Paid before charge, Amount charged, Note, Charged by, Charged on; when reverted also Reverted by, Reverted on, Reason.",
+    "Active: footer padding 8 16 34 16 with the full-width .dlink 'Revert charge' ('undo' 22, #B91C1C). Reverted: a 26 pt spacer instead (no action)."
+   ],
+   "copy": [
+    "Charged loan details",
+    "Client",
+    "Phone number",
+    "Employee",
+    "Sale",
+    "Sale date",
+    "Sale amount",
+    "Paid before charge",
+    "Amount charged",
+    "Note",
+    "Charged by",
+    "Charged on",
+    "Reverted by",
+    "Reverted on",
+    "Reason",
+    "Revert charge",
+    "'-' for every empty value"
+   ],
+   "dataBindings": [
+    "Client clientName; Phone number clientPhone (local format) or '-'; Employee employeeName or '-'; Sale voucherNo or '-'; Sale date voucherDate 'Sat 28/11'; Sale amount / Paid before charge / Amount charged money (null -> RWF 0; Paid before charge shows 'RWF 0' too); Note or '-'; Charged by = users map[chargedBy] or '-'; Charged on chargedOn 'Sun 29/11 10:20'; Reverted by users map[revertedBy] or '-'; Reverted on revertedOn; Reason revertReason or '-'.",
+    "Shown from the row (no fetch). 'reverted' decides the extra rows and the footer."
+   ],
+   "interactions": [
+    "Revert charge -> the sheet is replaced by chargedRevertSheet (one sheet at a time, runSheetFlow); its Reason starts empty.",
+    "Close / scrim / drag closes."
+   ],
+   "states": [
+    "Users map not loaded yet: Charged by / Reverted by show a short placeholder bar, then the name (Inferred); on failure '-'."
+   ],
+   "motion": [
+    "Sheet 350 / 250 ms; replaced by the revert sheet with the standard close-then-open."
+   ],
+   "accessibility": [
+    "Each kv row is one Semantics label 'Sale amount, RWF 31,500'. Revert charge is a 48 pt button. Values wrap at the largest size (label above value when it can't fit, DetailCardRow)."
+   ],
+   "gates": [
+    "Revert charge: READ (portal); open question 1 (UPDATE)."
+   ]
+  },
+  {
+   "id": "chargedRevertSheet",
+   "name": "Revert this charge?",
+   "boards": "ChargedRevert.dc.html (reason typed 'Client paid at the bar today').",
+   "purpose": "Say what reverting does, take an optional reason, then the passcode.",
+   "layout": [
+    "White sheet, role alertdialog 'Revert this charge?', padding 0 16 34 16, gap 12; no header row: grabber, then",
+    "1. Title 'Revert this charge?' 22/28 700 -0.02 em (padding 4 4 0 4).",
+    "2. Body 17/24 #52525B (padding 0 4).",
+    "3. Summary box (sharedTokens.summaryBox): client name; '{employeeName} · {saleLabel} · {amount}'.",
+    "4. Reason area (min 76): label 'Reason · optional', textarea 2 rows, placeholder 'Why it’s reverted', max 255 (TextAreaField maxLength 255, counter not drawn).",
+    "5. 'Revert charge' (.btn.red, margin-top 4), then 'Cancel' (.btn.sec)."
+   ],
+   "copy": [
+    "Revert this charge?",
+    "The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept under Reverted.",
+    "Reason · optional",
+    "Why it’s reverted",
+    "Revert charge",
+    "Cancel"
+   ],
+   "dataBindings": [
+    "Summary from the row; amount = amount (charged). Reason: local text, kept when the user comes back from the passcode with Cancel; cleared when the sheet is opened again from details (portal setReason(''))."
+   ],
+   "interactions": [
+    "Revert charge -> chargedRevertPasscode (replaces this sheet; reason kept). No validation: reason optional.",
+    "Cancel -> back to chargedDetailSheet (board cancelRevert). Scrim / drag / Back -> closes everything (board closeSheet), reason dropped without asking (Inferred: under 255 chars of optional text, no discard prompt).",
+    "Keyboard: the sheet rides up with it; the buttons stay reachable (sheet scrolls)."
+   ],
+   "motion": [
+    "Standard sheet; focus ring 150 ms."
+   ],
+   "accessibility": [
+    "Announced as an alert dialog with its title; textarea labelled 'Reason'; red button contrast white on #B91C1C 6.5:1."
+   ],
+   "gates": [
+    "As chargedDetailSheet."
+   ]
+  },
+  {
+   "id": "chargedRevertPasscode",
+   "name": "Revert · passcode",
+   "boards": "ChargedPasscode.dc.html (two digits typed).",
+   "purpose": "Confirm the revert with the POS passcode, then revert.",
+   "layout": [
+    "The shared passcode sheet (showPasscodeSheet): title 'Confirm your passcode' 22/28 700 centred; subtitle 15/20 #52525B tabular; 4 dots 14 (filled #09090B, empty ring #A1A1AA); error line #B91C1C (aria-live); keypad 3 x 76 (gaps 12/28); 'Forgot passcode?' (500) and 'Cancel' (600) text buttons 48 tall #2563EB."
+   ],
+   "copy": [
+    "Confirm your passcode",
+    "Revert {amount} charged to {employee}. Enter your 4-digit passcode.",
+    "Wrong passcode. Please try again.",
+    "Forgot passcode?",
+    "Cancel",
+    "Busy line while reverting: 'Reverting' (Inferred)",
+    "Success toast: Charge reverted successfully."
+   ],
+   "dataBindings": [
+    "onSubmit: verifyPasscodeThen(ref, passcode, revert, busyLabel: 'Reverting') -> dataContract.revert {ids: [id], reason}."
+   ],
+   "interactions": [
+    "4th digit -> verify. Wrong -> dots shake 380 ms and clear, error line, error haptic; stays open.",
+    "Right -> POST revert. Success -> success haptic, sheet closes, toast above the tab bar, list reloads (row leaves Active), Client loans signalled.",
+    "Refused (409 already reverted, 404, other) -> PasscodeCheck.failed with the server's message under the dots, sheet stays (Specs: 'a failure keeps the sheet open with the server’s message'); on 409/404 the list behind also reloads (Inferred). Offline -> the shared offline line, nothing sent.",
+    "Cancel -> back to chargedRevertSheet with the reason kept (board cancelPasscode). Scrim / drag -> closes all (board).",
+    "Forgot passcode? -> closes the sheet, opens the M1 forgot-passcode flow (Live app -> /auth/Unlock)."
+   ],
+   "motion": [
+    "Dot pop 250 ms, shake 380 ms (Reduce Motion: no shake), success closes 250 ms, toast 200 / 2.8 s / 200 ms."
+   ],
+   "accessibility": [
+    "Dots read '{n} of 4 digits entered'; error announced; keys 76 pt; Delete key 'Delete last digit'."
+   ],
+   "gates": [
+    "As chargedDetailSheet."
+   ]
+  },
+  {
+   "id": "chargeForm",
+   "name": "Charge to employee (full-screen form)",
+   "boards": "ChargeForm.dc.html (variant live: Jean Niyonzima, This month, 3 loans ticked, RWF 34,000); ChargeStart.dc.html (variant start: nothing picked); ChargeSome.dc.html (variant some: l1 unticked, mixed Select all, RWF 24,500).",
+   "purpose": "Charge an employee's open client loans for a period to that employee.",
+   "entry": [
+    "Charged loans + ('Charge to employee'): push Routes.chargeNew on the root navigator."
+   ],
+   "layout": [
+    "FULL SCREEN: FullScreenFormScaffold on the root navigator; rises 350 ms over the tab bar (M4 owner rule: forms cover the tab bar, drill-downs keep it). Pushbar: the frosted back chevron alone ('Back to Charged loans'); it is Cancel.",
+    "Scroll body padding 114 16 24 16, blocks 20 apart, under the sticky bar:",
+    "1. Large title 'Charge to employee'.",
+    "2. Who-and-when group (column gap 8):",
+    "   a. Employee picker row (.pick): person 22 #71717A; label 'Employee'; value 'Select employee' (placeholder style) or the name; chevron.",
+    "   b. Range card (.rcard): 'Start date' row + pill, its wheel under it when open; 'End date' row (hairline above) + pill, its wheel. One wheel open at a time; tapping the open row closes it. No apply button: every wheel change applies at once.",
+    "   c. Quick chips (.qchips radiogroup 'Quick periods'): 'Last month', 'This month'.",
+    "   Before an employee is picked, b and c sit at 45% opacity, aria-disabled, pills read 'Pick a date', taps do nothing.",
+    "3. Loans section (gap 10, label = its title): header row (padding 0 4): 'Loans ({ticked})' 17/22 600 tabular left; 'Select all' checkbox button right (only when loans exist).",
+    "   Loans card: one checkbox row per loan (sharedTokens.loanRow): line 1 client name (wraps) + loan balance; line 2 '{sale label} · {sale date}'; line 3 '{phone} · Paid {paid}' ('Paid {paid}' alone without a phone).",
+    "   Then the 'Total to charge' card (sharedTokens.totalToCharge).",
+    "   No loans: an empty card (padding 28 24, centred, gap 8): icon 40 #A1A1AA + 17/22 600 text.",
+    "4. Notes area: 'Notes · optional', placeholder 'Enter notes', max 255.",
+    "Sticky bar (12 16 34 16 over the page fade): full-width 'Charge to employee' + ' · {total}' when the total > 0; primary when ready, .btn.off (#E4E4E7/#52525B, not tappable) otherwise."
+   ],
+   "colours": [
+    "Page #EEF1F9 + shapes; picker and area white with the #71717A ring; range card ring #E4E4E7; dimmed 45% before an employee; checkbox #2563EB; total card white; button #2563EB / off #E4E4E7."
+   ],
+   "icons": [
+    "chevron_left",
+    "person (picker)",
+    "chevron_right (picker)",
+    "check / remove (checkboxes)",
+    "person_search (empty before picking)",
+    "task_alt (no open loans)"
+   ],
+   "copy": [
+    "Charge to employee (title and button)",
+    "Back to Charged loans",
+    "Employee",
+    "Select employee",
+    "picker label 'Employee, {name}' / 'Employee, none selected'",
+    "Start date",
+    "End date",
+    "Pick a date",
+    "pill '1 Nov 2026'",
+    "row label 'Start date, 1 Nov 2026'",
+    "Last month",
+    "This month",
+    "Loans ({n})",
+    "Select all",
+    "loan row label '{client}, {sale label}, {balance}'",
+    "Total to charge",
+    "Choose the employee and the period to see the loans",
+    "No open loans found",
+    "Notes · optional",
+    "Enter notes",
+    "Button: 'Charge to employee' / 'Charge to employee · RWF 34,000'"
+   ],
+   "dataBindings": [
+    "Employee: chargeEmployeePicker result (Seller). Picking one: ticks reset (all ticked); when no dates are set yet the period becomes This month (board: s.period || 'this'); dates already set are kept (Inferred; the prototype also resets the wheels to this month, which contradicts its own kept 'Last month').",
+    "Dates: start/end DateTime, wheels 1 Jan 2024 .. T (setRange clamps; start after end pulls end; end before start pulls start). Last month = first..last day of T's previous month; This month = first..last day of T's month (end may be after T, as the portal's dayjs endOf('month')). A chip is checked while its range is applied and no wheel changed it since.",
+    "Loans: dataContract.openLoans with {employee name, startDate, endDate} as soon as all three are set and again on every change (Inferred: 300 ms after the last wheel tick; older answers cancelled). Then exactMatch, flatten, all ticked.",
+    "Loans ({n}) = ticked count (portal 'loans (selected.length)'). Select all: checked when all ticked, mixed when some, unchecked when none.",
+    "Total to charge = sum of ticked outstanding_amount (money). Button figure = the same total.",
+    "Ready = employee && start && end && ticked >= 1 && not loading && not submitting.",
+    "Dirty (for the back prompt) = an employee picked, or Notes typed (Inferred)."
+   ],
+   "interactions": [
+    "Employee row -> chargeEmployeePicker.",
+    "Date row (after an employee) -> opens its wheel under it (selection haptic per row); the other wheel closes. Chip -> applies that month, closes any wheel, resets ticks.",
+    "Loan row (whole row is the checkbox) toggles it; Select all: all ticked -> none, else -> all (portal handleSelectAll).",
+    "Changing employee or dates resets ticks to all (portal).",
+    "Charge (ready) -> chargePasscode. Not ready: no action (button off; Inferred: no toast).",
+    "Back chevron / Android back: closes at once when not dirty, else showUmoDiscardPrompt (Discard changes / Keep editing). While submitting, back is ignored.",
+    "Business switch: the form closes without asking (FullScreenFormScaffold)."
+   ],
+   "states": [
+    "Start (ChargeStart): no employee, dimmed dates and chips, 'Loans (0)', no Select all, empty card person_search 'Choose the employee and the period to see the loans', button off 'Charge to employee'.",
+    "Loading loans: Select all hidden; the card shows three placeholder loan rows (portal shows three skeleton lines); on a later reload the current rows dim to 70% (Inferred).",
+    "Loaded, none (after exactMatch): empty card task_alt 'No open loans found', no total card, button off.",
+    "Some unticked (ChargeSome): Select all mixed, 'Loans (2)', total and button follow.",
+    "None ticked: 'Loans (0)', Total to charge 'RWF 0', button off without a figure.",
+    "Loans failed: StateCard error/offline with 'Try again' in place of the loans card (Inferred).",
+    "Submitting: the passcode sheet is busy; the form behind is locked (saving)."
+   ],
+   "motion": [
+    "Rises 350 ms / leaves 250 ms (Reduce Motion fade 150). Dates and chips fade from 45% to 100% in 150 ms when the employee is picked (Inferred). Wheels reveal with WheelReveal (size + fade 200 ms). Loans card cross-fades when the answer lands; checkboxes fill 150 ms with a selection haptic; Total and button figure cross-fade (Figures change). Button off -> primary 150 ms."
+   ],
+   "accessibility": [
+    "Employee row reads 'Employee, none selected'. Date rows are buttons with aria-expanded; while locked they are disabled for screen readers too. Chips are radios. Select all is a checkbox with true/mixed/false. Each loan row is a checkbox labelled '{client}, {sale}, {balance}'. Notes labelled 'Notes'. Rows wrap at the largest size, the balance drops under the client name. Every target 48 pt (Select all drawn 44)."
+   ],
+   "gates": [
+    "Route: READ /reports/client-loans (portal Authorizer 'read'); open question 1 may move it to CREATE. Without it the route goes back to Charged loans."
+   ]
+  },
+  {
+   "id": "chargeEmployeePicker",
+   "name": "Employee picker",
+   "boards": "ChargeEmployee.dc.html (start state + sheet open, nobody selected).",
+   "purpose": "Pick the employee whose loans are charged.",
+   "layout": [
+    "White sheet, header 'Employee' + Close; search field under the header (padding 0 16 4 16; #F4F4F5 fill, no shadow) 'Search employees'; rows (sharedTokens.sheetRadioRow, min 56) with the blue check on the current employee; padding-bottom 34.",
+    "Use PickerSheet with loadAll (the users list read once, searched on the phone; M4 pattern)."
+   ],
+   "copy": [
+    "Employee",
+    "Search employees",
+    "No results for “{q}” (picker kit)"
+   ],
+   "dataBindings": [
+    "sellersProvider: every user of the business (Specs: 'all users'), names as Seller.name, server order (board sample alphabetical; Inferred: keep server order like the filter). Search matches the name, case-insensitive contains."
+   ],
+   "interactions": [
+    "Row -> picks, closes, form updates (see chargeForm). Close / scrim -> no change."
+   ],
+   "states": [
+    "Skeleton rows while loading; error card with Try again; 'No results' card with the query kept."
+   ],
+   "accessibility": [
+    "Rows are radios; the search field is focused on open (keyboard rises); 56 pt rows."
+   ],
+   "gates": [
+    "None beyond the form."
+   ]
+  },
+  {
+   "id": "chargePasscode",
+   "name": "Charge · passcode (and the all-charged toast)",
+   "boards": "ChargePasscode.dc.html (live form behind, two digits typed). All-charged toast: ChargeForm pressPc branch (no board).",
+   "purpose": "Confirm with the POS passcode, then charge.",
+   "layout": [
+    "The shared passcode sheet as in chargedRevertPasscode."
+   ],
+   "copy": [
+    "Confirm your passcode",
+    "Charge {total} to {employee}. Enter your 4-digit passcode.",
+    "Wrong passcode. Please try again.",
+    "Forgot passcode?",
+    "Cancel",
+    "Busy line: 'Charging' (Inferred)",
+    "All charged toast: 'Loans charged: {n}'"
+   ],
+   "dataBindings": [
+    "onSubmit: verifyPasscodeThen(ref, passcode, charge, busyLabel: 'Charging') -> dataContract.charge {voucherIds, note}."
+   ],
+   "interactions": [
+    "Wrong passcode: shake, clear, error line; stays.",
+    "All charged (charges > 0, skipped empty): success haptic, sheet closes, the form closes (250 ms down) back to Charged loans, which switches to Active, reloads page 1 (new rows at the top glow 1.2 s) and its total; toast 'Loans charged: {n}' above the tab bar. Client loans signalled. (Portal: toast + router.push to the charged list; the prototype stays on the form only because it has no navigation there.)",
+    "Some skipped or none charged: sheet closes, chargeResultSheet opens over the form (portal outcome dialog); the form's loans reload in the background so the charged ones leave; ticks reset to all (portal setExcluded(new Set())).",
+    "Whole request refused (404/400/409/500): PasscodeCheck.failed with the server's message under the dots, sheet stays; Cancel returns to the form, whose loans reload (Inferred, same rule as revert; the portal shows the message under Notes). Never retried automatically. Offline: shared offline line, nothing sent.",
+    "Cancel / scrim -> back to the form, nothing sent (board closeSheet).",
+    "Forgot passcode? -> closes the sheet, opens the M1 forgot-passcode flow (form stays underneath)."
+   ],
+   "motion": [
+    "As chargedRevertPasscode; the form leaves 250 ms; toast 200 / 2.8 s / 200 ms; new charged rows glow (Canvas 9 'New items arrive' glow)."
+   ],
+   "accessibility": [
+    "As chargedRevertPasscode; the toast is announced."
+   ],
+   "gates": [
+    "As chargeForm."
+   ]
+  },
+  {
+   "id": "chargeResultSheet",
+   "name": "Charge result · some skipped / none charged",
+   "boards": "ChargeResult.dc.html (3 ticked, l1 skipped: 'Loans charged: 2', RWF 24,500, 1 not charged); ChargeNone.dc.html (only l1 ticked and skipped: 'No loans charged').",
+   "purpose": "Say what was charged and which loans weren't, with the server's reason.",
+   "layout": [
+    "White sheet, role alertdialog named by its title, padding 0 16 34 16, gap 12; grabber, then:",
+    "1. Head row (gap 12, padding 4 4 0 4): result tile 36 (sharedTokens.resultTile) + title 22/28 700 tabular.",
+    "2. 'Total charged' outlined card (only when N > 0).",
+    "3. Skipped box (sharedTokens.skippedBox): 'warning' + 'Loans not charged: {k}', then per loan the line '{clientName} · {voucherNo} · {amount}' and the reason under it.",
+    "4. 'View charged loans' (.btn.pri, margin-top 4; only when N > 0), then 'Close' (.btn.sec)."
+   ],
+   "copy": [
+    "Loans charged: {n}",
+    "No loans charged",
+    "Total charged",
+    "Loans not charged: {k}",
+    "e.g. 'Aline Uwase · CSV-118 · RWF 9,500' / 'A payment declared for this client is awaiting confirmation' (server text)",
+    "View charged loans",
+    "Close"
+   ],
+   "dataBindings": [
+    "From the charge response: n = charges.length, Total charged = totalCharged (not summed on the phone), skipped[] {clientName, voucherNo, amount, reason}; drop empty parts of the line (portal filter(Boolean)); reason line only when present."
+   ],
+   "interactions": [
+    "View charged loans -> sheet and form close, Charged loans on Active, reloaded (no toast, Inferred).",
+    "Close / scrim / drag -> sheet closes; the form stays with the same employee and dates, its loans reloaded and all ticked (skipped loans still listed) (board closeResult + portal)."
+   ],
+   "states": [
+    "Long skipped lists scroll inside the sheet (stops 64 pt from the top); buttons stay at its foot (Inferred: pinned footer)."
+   ],
+   "motion": [
+    "Standard sheet rise after the passcode sheet has closed (one sheet at a time); success haptic when N > 0, warning haptic when none (Inferred)."
+   ],
+   "accessibility": [
+    "Alert dialog announces the title; each skipped item reads line then reason; buttons 56 pt."
+   ],
+   "gates": [
+    "As chargeForm."
+   ]
+  }
+ ],
+ "routes": {
+  "chargedLoans": "/reports/client-loans/charged (Routes.chargedLoans): pushed in the Reports branch under Routes.clientLoans, tab bar stays. Inferred query tab=reverted.",
+  "chargeNew": "/reports/client-loans/charged/new (Routes.chargeNew): _fullScreen on the root navigator (covers the tab bar). Declare 'new' as a child of 'charged'.",
+  "guard": "Without READ /reports/client-loans both routes go to /reports (like ordersRedirect). Open question 1 (CREATE) would also send /new back to Charged loans."
+ },
+ "conflictsResolved": [
+  "Period presets order: Canvas 0 DatePicker and PeriodPreset.lists put All time LAST; every Canvas 6 list board puts All time FIRST (PER = all, today, yesterday, week, month). Canvas 6 is later -> All time first for Reports lists (new preset list).",
+  "All-charged outcome: prototype stays on the form with the toast; portal shows the toast and opens the charged list; Specs only name the toast. -> Close the form back to Charged loans (Active) with the toast (portal behaviour, no conflict with the board's toast).",
+  "Row line 3 date: prototype prints chargedOn's day; the portal's 'Date charged' column and the period both use businessDate (they differ after midnight). -> 'Charged {businessDate}'.",
+  "Picking an employee presets This month (board) while the portal starts with empty dates. Board wins (approved design); dates already chosen are kept (prototype bug resets them).",
+  "Revert failure: M4 used an error toast for refused deletes; Canvas 6 Specs say the failure keeps the sheet open with the server message. Later -> message under the passcode dots, sheet stays. Charge refusals follow the same rule (Inferred).",
+  "Count footer: M3/M4 Orders and Purchases have none; Canvas 6 boards draw '{n} charges' and Specs ask for it from totalElements (as M3 Clients). -> keep the footer, n from totalElements (the prototype counts rows).",
+  "Revert body text: portal '…can be found with the reverted filter.'; board '…kept under Reverted.' -> board (the app has a tab, not a filter).",
+  "Field rings: board .pick/.area #A1A1AA; M4 owner rule (1/12) one solid field style with #71717A (#A1A1AA fails 3:1) -> #71717A.",
+  "Names: board .ot/.om use ellipsis; product rule 'names are never truncated' -> wrap.",
+  "Toast position: board's charged-loans toast sits at bottom 34 (no tab bar drawn); pushed screens keep the tab bar -> 104 above it (M4). Over the charge form the board puts it at 104, above the sticky bar -> keep 104 there.",
+  "Export button text: board 'Export PDF'; M3 kit 'Export as PDF' (M4 kept the kit) -> kit.",
+  "Canvas 9 'Money saved' lists charges with a green-check sheet; Canvas 6 (and the portal) use a toast and the result sheet; M4 likewise kept toasts for purchases -> no green-check sheet here.",
+  "Specs 'Tap opens the details sheet with the portal’s rows' vs the board's 'Sale' row = voucherNo while rows use the tab label -> details show voucherNo (portal field), rows and summaries use saleLabel (Specs 'same label everywhere' refers to the row/summary label).",
+  "Employee and server lists: board employee sample alphabetical, filter sample not -> both in server order (Inferred, portal order)."
+ ],
+ "reuse": {
+  "asIs": [
+   "PushedScaffold.slivers, UmoTextTabs, PeriodButton + showDatePickerSheet (range), UmoSearchField + Debouncer, FilterButton + AppliedFilterChips, PagedController + PagedCardSliver, RecordRow (title, amount, meta, detail), ListSkeleton, StateCard / InlineNotice, the count footer of M3 Clients.",
+   "showUmoSheet + runSheetFlow (one sheet at a time), DetailCard rows (kv), UmoButton (pri/sec/off), showUmoToast.",
+   "showPasscodeSheet + verifyPasscodeThen (busy label, failed message under the dots), onForgot -> M1 forgot passcode.",
+   "showExportSheet + fetchAllPages + ExportTable (money column) + xlsx_writer/csv_writer/pdf_table_writer + shareFile.",
+   "FullScreenFormScaffold (dirty prompt, saving lock, sticky bar, business-switch close), PickerField (.pick), TextAreaField (maxLength 255), PickerSheet with loadAll (employee), RangeCard + DatePillRow + WheelReveal + DateWheels (inline, no sheet), option chips row (quick chips).",
+   "sellersProvider / SellersRequest, formatMoney, UmoDateFormat.day / dayTime / pill, parseIsoDate / parseApiDateTime, formatPhoneDigits, Period / PeriodPreset (lastMonth, thisMonth, thisWeek, allTime), gates (allowsProvider)."
+  ],
+  "extend": [
+   "PeriodPreset: a Reports list order [allTime, today, yesterday, thisWeek, thisMonth] (shared with Client loans, Inventory report, Business loans, General ledger).",
+   "UmoCheckbox: a mixed (indeterminate) state, white 'remove' on blue (Select all).",
+   "Users: an id -> name map that is not deduped by name (Charged by / Reverted by), e.g. a usersById provider beside sellersProvider.",
+   "Change signal: a reports-level signal (like inventoryChangedProvider) with topics clientLoans and charges, fired after charge and revert; Client loans and Charged loans listen."
+  ],
+  "new": [
+   "ServerFilterSheet: single-choice radio-row sheet with 'Any server' and 'Apply filter' (Client loans' LoansFilter uses it too; whoever builds Client loans owns it).",
+   "LoanCheckRow: full-width checkbox row with RecordRow's three lines (CheckCard is a card, not a list row).",
+   "ChargeResultSheet (result tile, outlined total, amber skipped box, two buttons).",
+   "Data: LoanCharge model, ChargesRequest (GET /core/loan-charge), RevertChargeRequest, ChargeLoansRequest + LoanChargeResult/Skipped, OpenLoansRequest (accounts-receivable size=10000) + OpenLoan model; all through ApiClient + Paged/Envelope with metadata."
+  ],
+  "dependencies": "No new packages."
+ },
+ "motionSummary": {
+  "push": "Charged loans slides in 300 ms, back 250 ms with edge swipe; Reduce Motion cross-fade 150 ms.",
+  "fullScreenForm": "Charge form rises 350 ms over the tab bar, leaves 250 ms ease-in; Reduce Motion fade 150 ms.",
+  "tabs": "Active/Reverted indicator slides 250 ms, selection haptic, list cross-fades.",
+  "sheets": "Up 350 ms ease, scrim 40% in 250 ms, down 250 ms; details -> revert -> passcode replace each other; Reduce Motion fade.",
+  "lists": "Skeleton pulse then rows fade in 30 ms apart (≤ 6); a reverted row fades and closes 250 ms; new charges glow light blue over 1.2 s at the top.",
+  "figures": "Total charged, Total to charge and the button figure cross-fade (100 out / 150 in), never count up.",
+  "form": "Locked group fades to full in 150 ms; wheels snap 200 ms with selection haptics; checkboxes fill 150 ms; button off <-> primary 150 ms.",
+  "passcode": "Dot pop 250 ms; wrong code shake 380 ms (Reduce Motion: none); success haptic then close.",
+  "toast": "Rises 12 pt + fades in 200 ms, 2.8 s, fades 200 ms; above the tab bar on Charged loans, 104 over the form.",
+  "haptics": "Selection on tabs, chips, wheel rows, checkboxes, radio rows; light impact on primary buttons; success after revert/charge; error once on a wrong passcode or refusal."
+ },
+ "gaps": [
+  "Filter by server on the charged list is a CONTAINS match on employeeName (server side): 'Jean' also lists 'Jean-Paul …' charges, and the Total charged includes them. Specs only fix the form (exact match); the list copies the portal.",
+  "Exact match in the form compares server_name (the user's CURRENT full name, else the name stamped on the sale) with Seller.name ('First Last', else username). A user with no first/last name, or renamed since, may get no loans although the server returned some.",
+  "The open-loans call reads up to 10,000 loans in one request (portal). Very large periods load slowly; no paging in the form.",
+  "Loan dates in the form filter the SALE date (voucher_date), while the charged list filters the CHARGE day (businessDate). Both are as the portal does; the labels 'Start date / End date' and 'Date charged' keep them apart.",
+  "Charged by / Reverted by need the full users list; SellersRequest dedupes by name (see reuse.extend).",
+  "chargedOn/revertedOn come as 'yyyy-MM-dd HH:mm:ss' in the business zone with no offset: parse as local business time (parseApiDateTime), never as UTC."
+ ],
+ "openQuestions": [
+  "1. (Specs, open) Charge and revert rights: on the portal READ on client loans is enough to charge loans to an employee and to revert charges. Ask for CREATE to charge and UPDATE to revert? Until answered: READ, as the portal.",
+  "2. Should a refused charge (e.g. 409 'Bill CSV-097 owes nothing') stay in the passcode sheet (this spec, following the revert rule) or close it and show the message on the form (portal FormError)?",
+  "3. Filter by server on Charged loans: keep the portal's contains match (gaps 1) or also filter exactly on the phone, like the form? Filtering on the phone would break the server's total and paging, so the recommendation is to keep the portal's behaviour."
+ ]
+}

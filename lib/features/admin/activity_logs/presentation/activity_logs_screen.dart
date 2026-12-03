@@ -94,7 +94,7 @@ class _ActivityLogsScreenState extends ConsumerState<ActivityLogsScreen> {
         context,
         current: current,
         today: today,
-        presets: PeriodPreset.allFirst,
+        presets: PeriodPreset.reports,
       ),
     );
     if (!mounted || picked == null || picked == current) return;

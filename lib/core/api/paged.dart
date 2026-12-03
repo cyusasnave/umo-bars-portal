@@ -34,6 +34,7 @@ class Paged<T> {
     required this.items,
     required this.pagination,
     this.metadata = const {},
+    this.rawMetadata = const {},
   });
 
   factory Paged.fromJson(Object? body, T Function(JsonMap json) fromJson) {
@@ -46,6 +47,7 @@ class Paged<T> {
         fallbackSize: items.length,
       ),
       metadata: _numbers(json['metadata']),
+      rawMetadata: _raw(json['metadata']),
     );
   }
 
@@ -54,6 +56,11 @@ class Paged<T> {
 
   /// Totals the server adds to some lists; shown only when present.
   final Map<String, num> metadata;
+
+  /// [metadata] as sent, strings kept: the reports' totals arrive as
+  /// formatted text ("RWF -50,000"), which [metadata] drops. Read it with
+  /// [RawMetadata.metaNumber] / [RawMetadata.metaText].
+  final Map<String, Object?> rawMetadata;
 
   bool get hasMore => !pagination.last;
   int get totalElements => pagination.totalElements;
@@ -75,4 +82,31 @@ Map<String, num> _numbers(Object? value) {
     if (n != null) result[entry.key.toString()] = n;
   }
   return result;
+}
+
+Map<String, Object?> _raw(Object? value) {
+  if (value is! Map) return const {};
+  return Map.unmodifiable({
+    for (final entry in value.entries) entry.key.toString(): entry.value,
+  });
+}
+
+/// Reading [Paged.rawMetadata] (and the copies lists keep of it).
+extension RawMetadata on Map<String, Object?> {
+  /// A number, or a plain numeric string ("1,200"); null when missing or
+  /// not a plain number (a formatted amount such as "RWF 1,200" is text).
+  num? metaNumber(String key) => switch (this[key]) {
+    num v => v,
+    String v => num.tryParse(v.replaceAll(',', '').trim()),
+    _ => null,
+  };
+
+  /// The value as text, exactly as sent ("RWF -50,000"); a number as its
+  /// digits; null when missing or blank.
+  String? metaText(String key) {
+    final value = this[key];
+    if (value == null || value is Map || value is List) return null;
+    final text = '$value'.trim();
+    return text.isEmpty ? null : text;
+  }
 }

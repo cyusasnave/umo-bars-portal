@@ -5373,6 +5373,1827 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get repFinancialReports => 'Financial reports';
+
+  @override
+  String get repInventoryReport => 'Inventory report';
+
+  @override
+  String get repBusinessLoans => 'Business loans';
+
+  @override
+  String get repChargedLoans => 'Charged loans';
+
+  @override
+  String get repBalanceSheet => 'Balance sheet';
+
+  @override
+  String get repIncomeStatement => 'Income statement';
+
+  @override
+  String get repCashFlow => 'Cash flow statement';
+
+  @override
+  String get repGeneralLedger => 'General ledger';
+
+  @override
+  String get repTrialBalance => 'Trial balance';
+
+  @override
+  String get repTransactions => 'Transactions';
+
+  @override
+  String get repStockAndLoansA11y => 'Stock and loans';
+
+  @override
+  String get repNoAccessTitle => 'No reports access';
+
+  @override
+  String get repNoAccessBody =>
+      'Ask the business owner to give your role access to reports.';
+
+  @override
+  String get repSearchLedgers => 'Search ledgers';
+
+  @override
+  String get repSearchClients => 'Search clients';
+
+  @override
+  String get repSearchClientOrEmployee => 'Search client or employee';
+
+  @override
+  String get repSearchNameOrCode => 'Search name or code';
+
+  @override
+  String get repSearchTransactions => 'Search transactions';
+
+  @override
+  String get repSearchEmployees => 'Search employees';
+
+  @override
+  String get repFilter => 'Filter';
+
+  @override
+  String get repFilterByProduct => 'Filter by product';
+
+  @override
+  String get repFilterByYear => 'Filter by year';
+
+  @override
+  String get repFilterByServer => 'Filter by server';
+
+  @override
+  String get repFilterBalanceSheet => 'Filter balance sheet';
+
+  @override
+  String get repFilterIncomeStatement => 'Filter income statement';
+
+  @override
+  String get repFilterCashFlow => 'Filter cash flow statement';
+
+  @override
+  String get repFilterTrialBalance => 'Filter trial balance';
+
+  @override
+  String get repAnyServer => 'Any server';
+
+  @override
+  String get repAllCategories => 'All categories';
+
+  @override
+  String get repCategory => 'Category';
+
+  @override
+  String get repApplyFilter => 'Apply filter';
+
+  @override
+  String get repShowEverything => 'Show everything';
+
+  @override
+  String get repNothingMatches => 'Nothing matches';
+
+  @override
+  String get repNoLoansByServer => 'No loans by this server';
+
+  @override
+  String repChipYear(String year) {
+    return 'Year: $year';
+  }
+
+  @override
+  String repChipCategory(String name) {
+    return 'Category: $name';
+  }
+
+  @override
+  String repChipServer(String name) {
+    return 'Server: $name';
+  }
+
+  @override
+  String repChipProduct(String name) {
+    return 'Product: $name';
+  }
+
+  @override
+  String repShowMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count movements',
+      one: 'Show 1 movement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowLedgers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count ledgers',
+      one: 'Show 1 ledger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count clients',
+      one: 'Show 1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repShowCharges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count charges',
+      one: 'Show 1 charge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repShowMovementsNoCount => 'Show movements';
+
+  @override
+  String get repShowLedgersNoCount => 'Show ledgers';
+
+  @override
+  String get repShowClientsNoCount => 'Show clients';
+
+  @override
+  String get repShowChargesNoCount => 'Show charges';
+
+  @override
+  String repCountMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movements',
+      one: '1 movement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountLedgers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ledgers',
+      one: '1 ledger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clients',
+      one: '1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountCharges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count charges',
+      one: '1 charge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repCountTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repTotalLoanBalance => 'Total loan balance';
+
+  @override
+  String get repTotalCharged => 'Total charged';
+
+  @override
+  String get repOpeningBalance => 'Opening balance';
+
+  @override
+  String get repClosingBalance => 'Closing balance';
+
+  @override
+  String get repTotalDebits => 'Total debits';
+
+  @override
+  String get repTotalCredits => 'Total credits';
+
+  @override
+  String get repTotalAssets => 'Total assets';
+
+  @override
+  String get repLiabilitiesEquity => 'Liabilities + equity';
+
+  @override
+  String get repTotalToCharge => 'Total to charge';
+
+  @override
+  String repFigureA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get repIn => 'In';
+
+  @override
+  String get repOut => 'Out';
+
+  @override
+  String repRemaining(String quantity) {
+    return 'Remaining $quantity';
+  }
+
+  @override
+  String get repOpSold => 'Sold';
+
+  @override
+  String get repOpPurchased => 'Purchased';
+
+  @override
+  String get repOpCorrection => 'Correction';
+
+  @override
+  String get repOpConsumption => 'Consumption';
+
+  @override
+  String get repOpDamaged => 'Damaged';
+
+  @override
+  String get repOpSample => 'Sample';
+
+  @override
+  String get repOpLost => 'Lost';
+
+  @override
+  String get repOpStockCountIn => 'Stock count (in)';
+
+  @override
+  String get repOpStockCountOut => 'Stock count (out)';
+
+  @override
+  String get repOpStockReturn => 'Stock return';
+
+  @override
+  String get repOpOpeningStock => 'Opening stock';
+
+  @override
+  String repBusinessLoanMeta(String total, String paid) {
+    return 'Total $total · Paid $paid';
+  }
+
+  @override
+  String repBusinessLoanA11y(
+    String name,
+    String balance,
+    String total,
+    String paid,
+  ) {
+    return '$name, remaining $balance, Total $total, Paid $paid';
+  }
+
+  @override
+  String get repShowLess => 'Show less';
+
+  @override
+  String repMoreLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repMoreLoansA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count more loans',
+      one: 'Show 1 more loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repLoansOfA11y(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans of $name',
+      one: '1 loan of $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repClientTotalA11y(String name, String total) {
+    return '$name, total $total';
+  }
+
+  @override
+  String get repNoClientLoansMatch => 'No client loans match';
+
+  @override
+  String get repClearSearchAndFilter => 'Clear search and filter';
+
+  @override
+  String get repNoClientLoansPeriod => 'No client loans in this period';
+
+  @override
+  String get repNoClientLoans => 'No client loans';
+
+  @override
+  String get repNothingInPeriod => 'Nothing in this period';
+
+  @override
+  String get repTryLongerPeriod => 'Try a longer period.';
+
+  @override
+  String get repShowAllTime => 'Show all time';
+
+  @override
+  String get repShowAsOfToday => 'Show as of today';
+
+  @override
+  String get repTryAnotherWord => 'Try another word, or a longer period.';
+
+  @override
+  String get repTryCategoryOrYear => 'Try another category or year.';
+
+  @override
+  String get repTryPeriodOrServer => 'Try a longer period or another server.';
+
+  @override
+  String get repNoMovementsYet => 'No stock movements yet';
+
+  @override
+  String get repNoBusinessLoans => 'No business loans';
+
+  @override
+  String get repRemoveFilter => 'Remove filter';
+
+  @override
+  String get repNoActiveCharges => 'No active charges';
+
+  @override
+  String get repNoRevertedCharges => 'No reverted charges';
+
+  @override
+  String get repCategoryGone => 'That category no longer exists.';
+
+  @override
+  String get repLedgerGone => 'This ledger is no longer available.';
+
+  @override
+  String get repLoadingInventoryA11y => 'Loading the inventory report';
+
+  @override
+  String get repLoadingBusinessLoansA11y => 'Loading business loans';
+
+  @override
+  String get repLoadingClientLoansA11y => 'Loading client loans';
+
+  @override
+  String get repLoadingChargedLoansA11y => 'Loading charged loans';
+
+  @override
+  String get repLoadingBalanceSheetA11y => 'Loading the balance sheet';
+
+  @override
+  String get repLoadingIncomeStatementA11y => 'Loading the income statement';
+
+  @override
+  String get repLoadingCashFlowA11y => 'Loading the cash flow statement';
+
+  @override
+  String get repLoadingTrialBalanceA11y => 'Loading the trial balance';
+
+  @override
+  String get repLoadingGeneralLedgerA11y => 'Loading the general ledger';
+
+  @override
+  String get repLoadingTransactionsA11y => 'Loading transactions';
+
+  @override
+  String get repLoadingLoansA11y => 'Loading loans';
+
+  @override
+  String get repLoadingEmployeesA11y => 'Loading employees';
+
+  @override
+  String get repExportInventory => 'Export inventory report';
+
+  @override
+  String get repExportBusinessLoans => 'Export business loans';
+
+  @override
+  String get repExportClientLoans => 'Export client loans';
+
+  @override
+  String get repExportChargedLoans => 'Export charged loans';
+
+  @override
+  String get repExportBalanceSheet => 'Export balance sheet';
+
+  @override
+  String get repExportIncomeStatement => 'Export income statement';
+
+  @override
+  String get repExportCashFlow => 'Export cash flow statement';
+
+  @override
+  String get repExportGeneralLedger => 'Export general ledger';
+
+  @override
+  String get repExportTransactions => 'Export transactions';
+
+  @override
+  String repExportSubtitle(String count, String period) {
+    return '$count · $period';
+  }
+
+  @override
+  String repExportSubtitleFiltered(String count, String period, String filter) {
+    return '$count · $period · $filter';
+  }
+
+  @override
+  String repStatementExportSub(String period) {
+    return '$period · laid out as on the screen';
+  }
+
+  @override
+  String repStatementExportSubFiltered(String period) {
+    return '$period · filtered · laid out as on the screen';
+  }
+
+  @override
+  String get repCreatingPdf => 'Creating PDF…';
+
+  @override
+  String get repPdfFailed => 'Couldn’t create the PDF. Try again.';
+
+  @override
+  String repTransactionsFile(String ledger) {
+    return 'Transactions for $ledger';
+  }
+
+  @override
+  String get repColDate => 'Date';
+
+  @override
+  String get repColProductName => 'Product name';
+
+  @override
+  String get repColProductCode => 'Product code';
+
+  @override
+  String get repColAction => 'Action';
+
+  @override
+  String get repColOperation => 'Operation';
+
+  @override
+  String get repColQuantity => 'Quantity';
+
+  @override
+  String get repColRemainingStock => 'Remaining stock quantity';
+
+  @override
+  String get repColLedger => 'Ledger';
+
+  @override
+  String get repColTotalLoan => 'Total loan';
+
+  @override
+  String get repColPaidLoan => 'Paid loan';
+
+  @override
+  String get repColRemainingLoan => 'Remaining loan';
+
+  @override
+  String get repColClient => 'Client';
+
+  @override
+  String get repColPhone => 'Phone';
+
+  @override
+  String get repColLoans => 'Loans';
+
+  @override
+  String get repColDateCharged => 'Date charged';
+
+  @override
+  String get repColEmployee => 'Employee';
+
+  @override
+  String get repColSale => 'Sale';
+
+  @override
+  String get repColSaleDate => 'Sale date';
+
+  @override
+  String get repColAmountCharged => 'Amount charged';
+
+  @override
+  String get repColBalance => 'Balance';
+
+  @override
+  String get repTabActive => 'Active';
+
+  @override
+  String get repTabReverted => 'Reverted';
+
+  @override
+  String get repDateCharged => 'Date charged';
+
+  @override
+  String repDateChargedA11y(String period) {
+    return 'Date charged, $period. Change';
+  }
+
+  @override
+  String get repChargeToEmployee => 'Charge to employee';
+
+  @override
+  String repChargedRowA11y(String client, String amount, String employee) {
+    return '$client, $amount charged to $employee. Details';
+  }
+
+  @override
+  String repChargedOn(String day) {
+    return 'Charged $day';
+  }
+
+  @override
+  String repPaidAmount(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String get repChargedLoanDetails => 'Charged loan details';
+
+  @override
+  String get repDetailClient => 'Client';
+
+  @override
+  String get repDetailPhone => 'Phone number';
+
+  @override
+  String get repDetailEmployee => 'Employee';
+
+  @override
+  String get repDetailSale => 'Sale';
+
+  @override
+  String get repDetailSaleDate => 'Sale date';
+
+  @override
+  String get repDetailSaleAmount => 'Sale amount';
+
+  @override
+  String get repDetailPaidBefore => 'Paid before charge';
+
+  @override
+  String get repDetailAmountCharged => 'Amount charged';
+
+  @override
+  String get repDetailNote => 'Note';
+
+  @override
+  String get repDetailChargedBy => 'Charged by';
+
+  @override
+  String get repDetailChargedOn => 'Charged on';
+
+  @override
+  String get repDetailRevertedBy => 'Reverted by';
+
+  @override
+  String get repDetailRevertedOn => 'Reverted on';
+
+  @override
+  String get repDetailReason => 'Reason';
+
+  @override
+  String get repRevertCharge => 'Revert charge';
+
+  @override
+  String get repRevertTitle => 'Revert this charge?';
+
+  @override
+  String get repRevertBody =>
+      'The loan goes back to the client with its balance, and the employee is no longer charged for it. The record is kept under Reverted.';
+
+  @override
+  String get repReasonOptional => 'Reason · optional';
+
+  @override
+  String get repReasonPlaceholder => 'Why it’s reverted';
+
+  @override
+  String get repReasonA11y => 'Reason';
+
+  @override
+  String repRevertPasscodeBody(String amount, String employee) {
+    return 'Revert $amount charged to $employee. Enter your 4-digit passcode.';
+  }
+
+  @override
+  String get repReverting => 'Reverting';
+
+  @override
+  String get repRevertedToast => 'Charge reverted successfully.';
+
+  @override
+  String get repEmployee => 'Employee';
+
+  @override
+  String get repSelectEmployee => 'Select employee';
+
+  @override
+  String repEmployeeA11y(String name) {
+    return 'Employee, $name';
+  }
+
+  @override
+  String get repEmployeeNoneA11y => 'Employee, none selected';
+
+  @override
+  String get repStartDate => 'Start date';
+
+  @override
+  String get repEndDate => 'End date';
+
+  @override
+  String get repPickDate => 'Pick a date';
+
+  @override
+  String repDateFieldA11y(String field, String date) {
+    return '$field, $date';
+  }
+
+  @override
+  String repLoansCount(int count) {
+    return 'Loans ($count)';
+  }
+
+  @override
+  String get repSelectAll => 'Select all';
+
+  @override
+  String repLoanRowA11y(String client, String sale, String balance) {
+    return '$client, $sale, $balance';
+  }
+
+  @override
+  String get repChooseEmployeeAndPeriod =>
+      'Choose the employee and the period to see the loans';
+
+  @override
+  String get repNoOpenLoans => 'No open loans found';
+
+  @override
+  String get repNotesOptional => 'Notes · optional';
+
+  @override
+  String get repNotesPlaceholder => 'Enter notes';
+
+  @override
+  String get repNotesA11y => 'Notes';
+
+  @override
+  String repChargeCta(String amount) {
+    return 'Charge to employee · $amount';
+  }
+
+  @override
+  String repChargePasscodeBody(String total, String employee) {
+    return 'Charge $total to $employee. Enter your 4-digit passcode.';
+  }
+
+  @override
+  String get repCharging => 'Charging';
+
+  @override
+  String repLoansCharged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Loans charged: $count',
+      one: 'Loans charged: 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repNoLoansCharged => 'No loans charged';
+
+  @override
+  String repLoansNotCharged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Loans not charged: $count',
+      one: 'Loans not charged: 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repSkippedLine(String client, String sale, String amount) {
+    return '$client · $sale · $amount';
+  }
+
+  @override
+  String get repViewChargedLoans => 'View charged loans';
+
+  @override
+  String get repNothingCharged => 'Nothing was charged.';
+
+  @override
+  String get repLoanBalance => 'Loan balance';
+
+  @override
+  String get repExpandAll => 'Expand all';
+
+  @override
+  String get repCollapseAll => 'Collapse all';
+
+  @override
+  String get repGroupHint => 'Shows its accounts';
+
+  @override
+  String get repGrossProfit => 'Gross profit';
+
+  @override
+  String get repGrossLoss => 'Gross loss';
+
+  @override
+  String get repOperatingProfit => 'Operating profit';
+
+  @override
+  String get repOperatingLoss => 'Operating loss';
+
+  @override
+  String get repNetProfit => 'Net profit';
+
+  @override
+  String get repNetLoss => 'Net loss';
+
+  @override
+  String get repNetIncrease => 'Net increase in cash';
+
+  @override
+  String get repNetDecrease => 'Net decrease in cash';
+
+  @override
+  String get repCatAssets => 'Assets';
+
+  @override
+  String get repCatLiabilities => 'Liabilities';
+
+  @override
+  String get repCatEquity => 'Equity';
+
+  @override
+  String get repCatIncome => 'Income';
+
+  @override
+  String get repCatExpense => 'Expense';
+
+  @override
+  String get repCatInflows => 'Cash Inflows';
+
+  @override
+  String get repCatOutflows => 'Cash Outflows';
+
+  @override
+  String get repRetainedEarnings => 'Retained Earnings';
+
+  @override
+  String get repAccumulatedProfit => 'Accumulated Profit';
+
+  @override
+  String get repAccumulatedLoss => 'Accumulated Loss';
+
+  @override
+  String get repProfitLossAccount => 'Profit / Loss A/C';
+
+  @override
+  String get repUncategorized => 'Uncategorized';
+
+  @override
+  String get repAsOfSheet => 'As of';
+
+  @override
+  String repAsOfToday(String day) {
+    return 'As of today · $day';
+  }
+
+  @override
+  String repAsOfYesterday(String day) {
+    return 'As of yesterday · $day';
+  }
+
+  @override
+  String repAsOfDay(String day) {
+    return 'As of $day';
+  }
+
+  @override
+  String repAsOfCta(String day) {
+    return 'Show as of $day';
+  }
+
+  @override
+  String repAsOfA11y(String name) {
+    return 'As of $name. Change';
+  }
+
+  @override
+  String get repDate => 'Date';
+
+  @override
+  String get repDebit => 'Debit';
+
+  @override
+  String get repCredit => 'Credit';
+
+  @override
+  String get repTotal => 'Total';
+
+  @override
+  String get repDebitNone => 'Debit none';
+
+  @override
+  String get repCreditNone => 'Credit none';
+
+  @override
+  String repDebitA11y(String amount) {
+    return 'Debit $amount';
+  }
+
+  @override
+  String repCreditA11y(String amount) {
+    return 'Credit $amount';
+  }
+
+  @override
+  String repLedgerCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String repDebitsCredits(String debits, String credits) {
+    return 'Debits $debits · Credits $credits';
+  }
+
+  @override
+  String repLedgerRowA11y(String name, String balance) {
+    return '$name, balance $balance. Transactions';
+  }
+
+  @override
+  String repBalanceAmount(String amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String get repVoucherPayment => 'Payment made';
+
+  @override
+  String get repVoucherReceipt => 'Payment received';
+
+  @override
+  String get repVoucherContra => 'Money transfer';
+
+  @override
+  String get repVoucherSale => 'Sale';
+
+  @override
+  String get repVoucherCreditSale => 'Credit sale';
+
+  @override
+  String get repVoucherPurchase => 'Purchase';
+
+  @override
+  String get repVoucherJournal => 'Journal';
+
+  @override
+  String get repChargePasscodeTitle => 'Confirm your passcode';
+
+  @override
+  String get repRevertPasscodeTitle => 'Confirm your passcode';
+
+  @override
+  String get repLedgersEmpty => 'No ledger entries yet';
+
+  @override
+  String get repTransactionsEmpty => 'No transactions yet';
+
+  @override
+  String repGroupCurrent(String category) {
+    return 'Current $category';
+  }
+
+  @override
+  String repGroupNonCurrent(String category) {
+    return 'Non Current $category';
+  }
+
+  @override
+  String repGroupOperating(String category) {
+    return 'Operating $category';
+  }
+
+  @override
+  String repGroupNonOperating(String category) {
+    return 'Non Operating $category';
+  }
+
+  @override
+  String repGroupDirect(String category) {
+    return 'Direct $category';
+  }
+
+  @override
+  String repGroupIndirect(String category) {
+    return 'Indirect $category';
+  }
+
+  @override
+  String repGroupFixed(String category) {
+    return 'Fixed $category';
+  }
+
+  @override
+  String repGroupVariable(String category) {
+    return 'Variable $category';
+  }
+
+  @override
+  String repGroupIntangible(String category) {
+    return 'Intangible $category';
+  }
+
+  @override
+  String repGroupContingent(String category) {
+    return 'Contingent $category';
+  }
+
+  @override
+  String repGroupReserve(String category) {
+    return 'Reserve $category';
+  }
+
+  @override
+  String get finPaymentsMade => 'Payments made';
+
+  @override
+  String get finPaymentsReceived => 'Payments received';
+
+  @override
+  String get finMoneyTransfers => 'Money transfers';
+
+  @override
+  String get finFinancialAccounts => 'Financial accounts';
+
+  @override
+  String get finQuickPaymentReceivedFirst => 'Payment';
+
+  @override
+  String get finQuickPaymentReceivedSecond => 'received';
+
+  @override
+  String get finQuickMoneyTransferFirst => 'Money';
+
+  @override
+  String get finQuickMoneyTransferSecond => 'transfer';
+
+  @override
+  String get finQuickNewAccountFirst => 'New';
+
+  @override
+  String get finQuickNewAccountSecond => 'account';
+
+  @override
+  String get finNewPaymentMadeA11y => 'New payment made';
+
+  @override
+  String get finNewPaymentReceivedA11y => 'New payment received';
+
+  @override
+  String get finNewMoneyTransferA11y => 'New money transfer';
+
+  @override
+  String get finNewAccountA11y => 'New financial account';
+
+  @override
+  String get finNoAccessTitle => 'No finance access';
+
+  @override
+  String get finNoAccessBody =>
+      'Ask the business owner to give your role access to payments or accounts.';
+
+  @override
+  String get finSearchPayments => 'Search payments';
+
+  @override
+  String get finSearchTransfers => 'Search transfers';
+
+  @override
+  String get finExportPaymentsMade => 'Export payments made';
+
+  @override
+  String get finExportPaymentsReceived => 'Export payments received';
+
+  @override
+  String get finExportMoneyTransfers => 'Export money transfers';
+
+  @override
+  String finPeriodA11y(String period) {
+    return 'Period, $period. Change';
+  }
+
+  @override
+  String finPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finTransfersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfers',
+      one: '1 transfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finParticularsMore(String names, int count) {
+    return '$names +$count more';
+  }
+
+  @override
+  String finVoucherRowA11y(
+    String title,
+    String no,
+    String date,
+    String amount,
+  ) {
+    return '$title, $no, $date, $amount';
+  }
+
+  @override
+  String get finEmptyPaymentsMade => 'No payments made yet';
+
+  @override
+  String get finEmptyPaymentsReceived => 'No payments received yet';
+
+  @override
+  String get finEmptyMoneyTransfers => 'No money transfers yet';
+
+  @override
+  String get finEmptyBody => 'They show here once you add one.';
+
+  @override
+  String get finAddPayment => 'Add payment';
+
+  @override
+  String get finAddTransfer => 'Add transfer';
+
+  @override
+  String get finNoResultsBody => 'Try another word, or a longer period.';
+
+  @override
+  String get finNothingInPeriod => 'Nothing in this period';
+
+  @override
+  String get finNothingInPeriodBody => 'Try a longer period or fewer filters.';
+
+  @override
+  String get finShowAll => 'Show all';
+
+  @override
+  String get finFilterPaymentsMade => 'Filter payments made';
+
+  @override
+  String get finFilterPaymentsReceived => 'Filter payments received';
+
+  @override
+  String get finFilterMoneyTransfers => 'Filter money transfers';
+
+  @override
+  String get finAnyLedger => 'Any ledger';
+
+  @override
+  String finFilterPickA11y(String title, String value) {
+    return '$title, $value';
+  }
+
+  @override
+  String finFilterPickAnyA11y(String title) {
+    return '$title, any';
+  }
+
+  @override
+  String finShowPayments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count payments',
+      one: 'Show 1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finShowTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count transfers',
+      one: 'Show 1 transfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finShowPaymentsNoCount => 'Show payments';
+
+  @override
+  String get finShowTransfersNoCount => 'Show transfers';
+
+  @override
+  String get finNothingMatches => 'Nothing matches';
+
+  @override
+  String get finBackToFilters => 'Back to filters';
+
+  @override
+  String get finSearchLedgers => 'Search ledgers';
+
+  @override
+  String get finExportFiltered => 'filtered';
+
+  @override
+  String finExportSearch(String query) {
+    return '“$query”';
+  }
+
+  @override
+  String get finExportColPaymentFor => 'Payment For';
+
+  @override
+  String get finExportColPaymentFrom => 'Payment From';
+
+  @override
+  String get finExportColFromAccount => 'From Account';
+
+  @override
+  String get finExportColToAccount => 'To Account';
+
+  @override
+  String get finExportColAmount => 'Amount';
+
+  @override
+  String get finExportColCode => 'Code';
+
+  @override
+  String get finExportColName => 'Name';
+
+  @override
+  String get finExportColGroup => 'Group';
+
+  @override
+  String get finPaymentFor => 'Payment for';
+
+  @override
+  String get finPaymentFrom => 'Payment from';
+
+  @override
+  String get finPaymentMode => 'Payment mode';
+
+  @override
+  String get finFromAccount => 'From account';
+
+  @override
+  String get finToAccount => 'To account';
+
+  @override
+  String get finAmount => 'Amount';
+
+  @override
+  String get finDate => 'Date';
+
+  @override
+  String get finDescription => 'Description';
+
+  @override
+  String get finDetails => 'Details';
+
+  @override
+  String get finPartyName => 'Party name';
+
+  @override
+  String get finAttachments => 'Attachments';
+
+  @override
+  String get finCreditSalePayment => 'Credit sale payment';
+
+  @override
+  String finAmountValueA11y(String amount) {
+    return 'Amount, $amount';
+  }
+
+  @override
+  String finTransferLineA11y(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String finParticularsCount(int count) {
+    return 'Particulars ($count)';
+  }
+
+  @override
+  String get finSlip => 'Slip';
+
+  @override
+  String get finDeletePayment => 'Delete payment';
+
+  @override
+  String get finDeleteTransfer => 'Delete transfer';
+
+  @override
+  String get finSlipPaymentReceipt => 'Payment receipt';
+
+  @override
+  String get finSlipReceipt => 'Receipt';
+
+  @override
+  String get finSlipTransfer => 'Internal transfer slip';
+
+  @override
+  String finSlipA11y(String slip, String no, String amount) {
+    return '$slip $no, $amount';
+  }
+
+  @override
+  String get finSlipNotReady => 'This slip isn’t ready yet.';
+
+  @override
+  String get finSlipLoadFailed => 'Couldn’t load the slip.';
+
+  @override
+  String finDeleteMadeLine(String amount, String account) {
+    return '$amount goes back into $account.';
+  }
+
+  @override
+  String finDeleteReceivedLine(String amount, String account) {
+    return '$amount comes back out of $account.';
+  }
+
+  @override
+  String finDeleteTransferLine(String amount, String to, String from) {
+    return '$amount moves back from $to to $from.';
+  }
+
+  @override
+  String finDeleteCreditSaleLine(String party, String sale) {
+    return '$party’s unpaid amount on $sale won’t change.';
+  }
+
+  @override
+  String finDeleteCreditSaleNoSaleLine(String party) {
+    return '$party’s unpaid amount won’t change.';
+  }
+
+  @override
+  String get finEnterPasscode => 'Enter your passcode.';
+
+  @override
+  String get finDeletedTransactionToast => 'Transaction deleted successfully.';
+
+  @override
+  String get finDeletedTransferToast => 'Money transfer deleted successfully.';
+
+  @override
+  String get finAlreadyDeleted => 'Already deleted.';
+
+  @override
+  String get finPaymentNotFound => 'This payment is no longer available.';
+
+  @override
+  String get finTransferNotFound => 'This transfer is no longer available.';
+
+  @override
+  String get finPaymentLoadingA11y => 'Loading the payment';
+
+  @override
+  String get finTransferLoadingA11y => 'Loading the transfer';
+
+  @override
+  String get finNewPaymentMade => 'New payment made';
+
+  @override
+  String get finEditPaymentMade => 'Edit payment made';
+
+  @override
+  String get finNewPaymentReceived => 'New payment received';
+
+  @override
+  String get finEditPaymentReceived => 'Edit payment received';
+
+  @override
+  String get finNewTransfer => 'New transfer';
+
+  @override
+  String get finEditTransfer => 'Edit transfer';
+
+  @override
+  String finAmountInA11y(String currency) {
+    return 'Amount in $currency';
+  }
+
+  @override
+  String get finSelectPaymentFor => 'Select payment for';
+
+  @override
+  String get finSelectPaymentFrom => 'Select payment from';
+
+  @override
+  String finBalance(String money) {
+    return 'Balance $money';
+  }
+
+  @override
+  String finPickerFieldA11y(String label, String value) {
+    return '$label, $value';
+  }
+
+  @override
+  String get finPickerNoneSelected => 'none selected';
+
+  @override
+  String finPickerBalanceA11y(String money) {
+    return 'balance $money';
+  }
+
+  @override
+  String finPickerAfterA11y(String money) {
+    return 'after this $money';
+  }
+
+  @override
+  String finCodeLine(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get finParticulars => 'Particulars';
+
+  @override
+  String get finParticularName => 'Name';
+
+  @override
+  String get finParticularNamePlaceholder => 'e.g. Ice';
+
+  @override
+  String get finParticularDescription => 'Description · optional';
+
+  @override
+  String get finAddDetails => 'Add details';
+
+  @override
+  String get finAddParticular => 'Add particular';
+
+  @override
+  String get finTotalAmount => 'Total amount';
+
+  @override
+  String finParticularNameA11y(int index) {
+    return 'Particular $index name';
+  }
+
+  @override
+  String finParticularAmountA11y(int index, String currency) {
+    return 'Particular $index amount in $currency';
+  }
+
+  @override
+  String finParticularDescriptionA11y(int index) {
+    return 'Particular $index description';
+  }
+
+  @override
+  String finRemoveNamedA11y(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String finRemoveParticularA11y(int index) {
+    return 'Remove particular $index';
+  }
+
+  @override
+  String finCtaAddPayment(String amount) {
+    return 'Add payment · $amount';
+  }
+
+  @override
+  String finCtaUpdatePayment(String amount) {
+    return 'Update payment · $amount';
+  }
+
+  @override
+  String finCtaAddTransfer(String amount) {
+    return 'Add transfer · $amount';
+  }
+
+  @override
+  String finCtaUpdateTransfer(String amount) {
+    return 'Update transfer · $amount';
+  }
+
+  @override
+  String get finUpdatePayment => 'Update payment';
+
+  @override
+  String get finUpdateTransfer => 'Update transfer';
+
+  @override
+  String finToastPaymentAddedFrom(String amount, String account) {
+    return 'Payment added · $amount from $account';
+  }
+
+  @override
+  String finToastPaymentAddedInto(String amount, String account) {
+    return 'Payment added · $amount into $account';
+  }
+
+  @override
+  String finToastTransferAdded(String amount, String account) {
+    return 'Transfer added · $amount to $account';
+  }
+
+  @override
+  String finToastPaymentUpdatedFrom(String amount, String account) {
+    return 'Payment updated · $amount from $account';
+  }
+
+  @override
+  String finToastPaymentUpdatedInto(String amount, String account) {
+    return 'Payment updated · $amount into $account';
+  }
+
+  @override
+  String finToastTransferUpdated(String amount, String account) {
+    return 'Transfer updated · $amount to $account';
+  }
+
+  @override
+  String get finAmountRequired => 'Amount is required.';
+
+  @override
+  String get finAmountAboveZero => 'Enter an amount above 0.';
+
+  @override
+  String get finPaymentForRequired => 'Payment for is required.';
+
+  @override
+  String get finPaymentFromRequired => 'Payment from is required.';
+
+  @override
+  String get finPaymentModeRequired => 'Payment mode is required.';
+
+  @override
+  String get finFromAccountRequired => 'From account is required.';
+
+  @override
+  String get finToAccountRequired => 'To account is required.';
+
+  @override
+  String get finNameRequired => 'Name is required.';
+
+  @override
+  String get finFromToSame => 'From and To must be different accounts.';
+
+  @override
+  String finInsufficientBalance(
+    String name,
+    String available,
+    String requested,
+  ) {
+    return 'Insufficient balance for $name account. Available: $available, Requested: $requested.';
+  }
+
+  @override
+  String finCreateTimeout(String list) {
+    return 'Check $list before trying again.';
+  }
+
+  @override
+  String get finLookupsFailed => 'Couldn’t load the accounts.';
+
+  @override
+  String get finNoAccountsYet => 'No accounts yet';
+
+  @override
+  String get finAccountName => 'Name';
+
+  @override
+  String get finAccountNamePlaceholder => 'Enter account name';
+
+  @override
+  String get finGroup => 'Group';
+
+  @override
+  String get finGroupRequired => 'Group is required.';
+
+  @override
+  String get finLedgerGroupsLink => 'Ledger groups';
+
+  @override
+  String get finLedgerGroupsGuide => 'Accounting ledger groups';
+
+  @override
+  String get finAddAccount => 'Add account';
+
+  @override
+  String finAccountNameTaken(String name) {
+    return '$name already exists. Use another name.';
+  }
+
+  @override
+  String get finAccountCreatedToast =>
+      'Financial account created successfully.';
+
+  @override
+  String get finAccountUpdatedToast =>
+      'Financial account updated successfully.';
+
+  @override
+  String get finAccountDeletedToast =>
+      'Financial account deleted successfully.';
+
+  @override
+  String get finEditAccount => 'Edit account';
+
+  @override
+  String get finAccountGroupPlaceholder => 'Select account group';
+
+  @override
+  String finGroupFieldA11y(String value) {
+    return 'Group, $value';
+  }
+
+  @override
+  String get finUpdateAccount => 'Update account';
+
+  @override
+  String get finDeleteAccount => 'Delete account';
+
+  @override
+  String get finBackToAccountForm => 'Back to the account form';
+
+  @override
+  String get finConfirmPasscode => 'Enter your 4-digit passcode to confirm.';
+
+  @override
+  String get finExportFinancialAccounts => 'Export financial accounts';
+
+  @override
+  String get finSearchNameOrCode => 'Search name or code';
+
+  @override
+  String finAccountRowMeta(String group, String code) {
+    return '$group · Code $code';
+  }
+
+  @override
+  String finAccountRowA11y(String name, String group, String code) {
+    return '$name, $group, code $code. Edit';
+  }
+
+  @override
+  String finAccountRowPlainA11y(String name, String group, String code) {
+    return '$name, $group, code $code';
+  }
+
+  @override
+  String finAccountsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finAccountsNoMatch => 'No accounts match';
+
+  @override
+  String get finClearSearchAndFilter => 'Clear search and filter';
+
+  @override
+  String get finAccountsEmptyTitle => 'No financial accounts yet';
+
+  @override
+  String get finAccountsEmptyBody => 'Accounts you add show here.';
+
+  @override
+  String get finFilterByGroup => 'Filter by group';
+
+  @override
+  String get finSearchGroups => 'Search groups';
+
+  @override
+  String get finAnyGroup => 'Any group';
+
+  @override
+  String get finGroupTypeExpenses => 'Expenses';
+
+  @override
+  String get finGroupTypeIncome => 'Income';
+
+  @override
+  String get finGroupTypeEquity => 'Equity';
+
+  @override
+  String get finGroupTypeLiabilities => 'Liabilities';
+
+  @override
+  String get finGroupTypeAssets => 'Assets';
+
+  @override
+  String finShowAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count accounts',
+      one: 'Show 1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finShowAccountsNoCount => 'Show accounts';
+
+  @override
+  String get finNoAccountsInGroup => 'No accounts in this group';
+
+  @override
+  String finNoGroupsMatch(String query) {
+    return 'No groups match “$query”';
+  }
+
+  @override
+  String get finDateCreated => 'Date created';
+
+  @override
+  String finDateCreatedA11y(String span) {
+    return 'Date created, $span';
+  }
+
+  @override
+  String get finFilterAccounts => 'Filter accounts';
+
+  @override
+  String finCreatedChip(String span) {
+    return 'Created $span';
+  }
+
+  @override
+  String get finAccountsOfflineBody =>
+      'Financial accounts need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finAccountDeleteOffline =>
+      'No internet connection. The account isn’t deleted.';
+
+  @override
+  String get finPaymentsOfflineBody =>
+      'Payments need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finTransfersOfflineBody =>
+      'Money transfers need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finPaymentsErrorTitle => 'Couldn’t load payments';
+
+  @override
+  String get finTransfersErrorTitle => 'Couldn’t load transfers';
+
+  @override
+  String finFilterChipFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String finFilterChipTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String get finPaymentDetailOfflineBody =>
+      'Payments need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finTransferDetailOfflineBody =>
+      'Money transfers need a connection. Nothing is kept on this phone.';
+
+  @override
+  String get finPaymentStaleBody => 'This payment may be out of date.';
+
+  @override
+  String get finTransferStaleBody => 'This transfer may be out of date.';
+
+  @override
+  String get finPaymentDeleteOffline =>
+      'No internet connection. The payment isn’t deleted.';
+
+  @override
+  String get finTransferDeleteOffline =>
+      'No internet connection. The transfer isn’t deleted.';
+
+  @override
+  String finCantUpdateTitle(String no) {
+    return 'Can’t update $no';
+  }
+
+  @override
   String get admNewEmployeeFirst => 'New';
 
   @override

@@ -68,9 +68,11 @@ enum PeriodPreset {
   /// The four movement lists (Canvas 4): no All.
   static const movements = [today, yesterday, thisWeek, thisMonth];
 
-  // Administration (M7): Canvas 6 and 7 put All time first (critic 41). M6
-  // needs the same list; whichever merges second reuses this one.
-  static const allFirst = [allTime, today, yesterday, thisWeek, thisMonth];
+  /// Canvas 6's range screens: All time first (critic 33).
+  static const reports = [allTime, today, yesterday, thisWeek, thisMonth];
+
+  /// The balance sheet's "As of" tiles (one-date mode).
+  static const asOf = [today, yesterday];
 
   bool get isOpenEnded => this == allTime || this == all;
 

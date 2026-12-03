@@ -1,0 +1,557 @@
+{
+  "meta": {
+    "milestone": "M5 Finance (Canvas 5 'Umo Bars Portal · 5 Finance', approved 29/11; Balances tab and journal vouchers removed 29/11)",
+    "scope": "VOUCHER FORM: the one full-screen form for payment vouchers (Payment made), receipt vouchers (Payment received) and contra vouchers (Money transfer), new and edit; its validation states; the money-account picker with balances; the ledger picker by group; New account from a picker; the Voucher date sheet; attachments; save, cancel and discard; server error placement. The voucher lists, details, delete, and the Financial accounts screen are specified elsewhere.",
+    "frame": "393 x 852 pt (iPhone with Dynamic Island). Status bar 54 pt, home indicator 34 pt. Sample business date T = Sun 29/11/2026 (the boards' 'Today · Sun 29/11').",
+    "sources": [
+      "design/umo-canvas5/project/VoucherForm.dc.html (props kind made|received|transfer, mode new|edit, variant live|errors|short|same, openSheet none|a|b|newAccount|date; renderVals read in full)",
+      "Wrapper boards: NewMade {kind made}; NewTransfer {kind transfer}; VoucherForm default {kind received}; EditMade/EditReceived/EditTransfer {mode edit}; FormErrors {received, errors}; MadeErrors {made, errors}; TransferShort {transfer, short}; TransferSame {transfer, same}; FormAccountPicker {made, openSheet b}; FormLedgerPicker {made, openSheet a}; FormNewAccount {made, openSheet newAccount}; FormDate {received, openSheet date}",
+      "design/umo-canvas5/project/fin.css (.pick, .pb, .hfld, .flowdot, .pfield, .tfield, .tarea, .area, .fhd, .rmbtn, .opt, .stickybar, .toast)",
+      "design/umo-canvas5/project/Specs.dc.html sections 'Money flow on every form', 'Payment made and payment received', 'Money transfer', 'Validation', 'Financial accounts › Quick add', 'Who sees what', 'Portal behaviours not copied', 'Open questions'",
+      "design/umo-canvas9 Spec.dc.html (Full-screen form, Keyboard, Open a sheet, Inline errors, Saving, Toast, Money saved, Row leaves a list) and MoneySaved.dc.html",
+      "design/umo-live/project/finance/* (byte-identical VoucherForm; hub quick actions → NewMade / VoucherForm / NewTransfer; Vouchers list + → newHref, details Edit → editHref) and home/Main.dc.html (quick action 'Payment made' → NewMade)",
+      "design/memory/umo-bars-portal-decisions.md (Canvas 5 paragraph; navigation bullets 29/11), umo-bars-portal-api-only.md",
+      "design/m4/DESIGN.md, canvas-purchases.json, critic.md (rules 4, 5, 39, 44, 45 reused here)",
+      "Portal origin/main e6a6044: components/forms/shop/AddPaymentTransactionForm.tsx, AddReceiptTransactionForm.tsx, AddContraTransactionForm.tsx, AddLedgerForm.tsx; app/(dashboard)/finance/*/new|edit/[id]/page.tsx",
+      "Backend origin/main a31d158: voucher/VoucherController.java, VoucherService.java (validateBalance, shouldValidateVoucher, getTransactionType, updateVoucher, requireNoLoanChargeInForce), dto/request/{PaymentVoucherRequest,ReceiptVoucherRequest,ContraVoucherRequest}.java, dto/VoucherResponse.java, payment_particular/dto/*, attachment/dto/*, ledger/{LedgerController,LedgerService,LedgerRepository,LedgerRequest}.java, ledger/group/*, db/migration/V1 ledger_group seed",
+      "App code read for reuse only: lib/core/widgets/{attachments.dart, picker_sheet.dart, fields/*, form/*, umo_alert.dart}, lib/core/lookups/{lookups.dart,lookup_requests.dart}, lib/features/inventory/purchase_form/presentation/purchase_pickers.dart, lib/core/router/app_router.dart (Routes.paymentMadeNew exists as a placeholder)"
+    ],
+    "howToRead": [
+      "Facts carry their source. 'Inferred' marks a rule the boards and code don't state, with the reasoning.",
+      "Copy strings are verbatim from VoucherForm renderVals unless marked.",
+      "'Board' = Canvas 5 VoucherForm and its wrappers. 'Portal' = umo-pos-bars-portal origin/main. 'Server' = umo-pos-service origin/main.",
+      "Colours: where the board uses the #A1A1AA control ring, the app uses UmoColors.controlBorder #71717A (M4 decision 'Fields: one solid field style with a #71717A border'; #A1A1AA fails 3:1)."
+    ],
+    "render": "Board PNG rendering is broken on this Mac; this spec was read from the markup, fin.css and renderVals."
+  },
+
+  "obsolete": [
+    { "item": "Journal vouchers (/core/voucher/journal, AddJournalVoucherForm.tsx)", "reason": "Removed 29/11: the portal's Finance menu doesn't offer them (decisions, Specs 'Left out'). The form has no journal kind." },
+    { "item": "Portal 'Unpaid costs' (UnpaidCostsSelection, /charehanOperationsManager/shipment/costs) inside AddPaymentTransactionForm", "reason": "Mounted as a modal but no control opens it; another product's endpoint. Not shown, not copied (api-only rule: follow what the portal SHOWS)." },
+    { "item": "Portal particulars '(#:id)' cost-id parsing on edit and the hidden particular id field", "reason": "Belongs to the unpaid-costs feature above; the server deletes and recreates particulars on every PUT anyway (updateVoucherPaymentParticulars)." },
+    { "item": "Board sample preselections on new forms (received: Payment from 'Event hall hire', Payment mode Cash, amount 15,000; transfer: Cash → Bank of Kigali, 200,000; made: Kitchen supplies + Ice/Charcoal particulars)", "reason": "Demo data so the prototype shows the balance preview. A real new form starts empty except Voucher date = T and one blank particular card for Payment made (portal defaultValues; FormErrors/MadeErrors boards show the empty start)." }
+  ],
+
+  "liveVsCanvas": {
+    "result": "umo-live/project/finance/VoucherForm.dc.html is byte-identical to Canvas 5. Live links: Finance hub quick actions 'Payment made' → NewMade, 'Payment received' → VoucherForm (received), 'Money transfer' → NewTransfer; each list's + (aria 'New payment made' / 'New payment received' / 'New money transfer') and the empty list's button ('Add payment' / 'Add transfer') → its new form; details 'Edit' → EditMade / EditReceived / EditTransfer; Home quick action 'Payment made' ('Record a payment made') → NewMade. The form's back link goes to its list board.",
+    "use": "Canvas 5 for the screen; the Live app only for entry points."
+  },
+
+  "portalVsCanvas": [
+    { "portal": "Field order: Transaction date, Payment for|from, Payment mode, (Amount below for receipt/contra), particulars table, Narration, Attachments; Save at the bottom.", "canvas": "Amount first as a 36 pt hero (received, transfer); then the two pickers, Voucher date, particulars (made), Narration, Attachments; Save in the sticky bar with the figure.", "build": "Canvas." },
+    { "portal": "Label 'Transaction date'.", "canvas": "'Voucher date'.", "build": "Canvas (same label as M4's purchase form)." },
+    { "portal": "Selects show '{code} - {name} | {group}'; Payment mode shows 'Current balance: 420,000' under the field (green when > 0, red otherwise, no currency).", "canvas": "Picker row shows the name; account rows add 'Balance RWF 420,000', or 'RWF 420,000 → RWF 400,000' once an amount is typed; negative after red with −. Sheets group rows under their ledger group; ledger rows show 'Code 016'.", "build": "Canvas. Balance always with the business currency (Specs 'Portal behaviours not copied › Data')." },
+    { "portal": "Money transfer From/To options show '(balance)' in the label and 'Current balance' under each field. The same account can be both From and To.", "canvas": "Both rows show before → after; From ≠ To enforced ('From and To must be different accounts.').", "build": "Canvas (Specs 'Money transfer › Save': the app blocks it though portal and API allow it)." },
+    { "portal": "zod: amount z.string().min(1) for receipt/contra (lets '0', negatives and text through); particulars: at least one with name and amount > 0, blank rows silently dropped on submit.", "canvas": "Whole numbers above 0; every particular card validated on its own card, nothing dropped.", "build": "Canvas (Specs 'Validation › Fixed from the portal')." },
+    { "portal": "Edit prefill finds accountId/ledgerId by matching names (ledgerName === voucher.account / voucher.ledger) and re-runs whenever a lookup refetches, so adding an account mid-edit resets the user's picks.", "canvas": "'Edit forms keep ledger and account ids instead of finding them again by name.'", "build": "VoucherResponse has names only (no ids), so the app matches names ONCE when the prefill arrives and keeps the ids from then on; later lookup refreshes never touch the form." },
+    { "portal": "'+' next to each select opens AddLedgerForm (groups from /core/ledger-group/non-account for Payment for|from, /core/ledger-group/account for money accounts); onSuccess(addData?.id) doesn't select the new account.", "canvas": "'New account' button at the bottom of each picker sheet → New account sheet (Name + group chips) → the new account is selected.", "build": "Canvas; the new account is selected (Specs 'Portal behaviours not copied › Forms')." },
+    { "portal": "Server errors shown in a FormError box above the submit button; toasts 'payment created successfully', 'receipt created successfully!', 'money transfer created successfully!'.", "canvas": "Insufficient balance under the source account row; toasts 'Payment added · RWF 20,000 from Cash', 'Payment added · RWF 15,000 into Cash', 'Transfer added · RWF 200,000 to Bank of Kigali' and the 'updated' forms.", "build": "Canvas; other refusals use M4's InlineNotice above the sticky bar (critic 45)." },
+    { "portal": "Failed uploads are dropped (url null filtered out) and the voucher is still saved.", "canvas": "Specs: 'a failed upload stops the save instead of dropping the file silently'; uploads don't repeat on retry.", "build": "Canvas, with M4's uploadAttachments (each file keeps its url once uploaded)." },
+    { "portal": "After save: router.push to the list.", "canvas": "Back link to the list.", "build": "Close back to whatever opened the form (M4 critic 5); edit returns to the reloaded details." },
+    { "portal": "Buttons 'add payment' / 'edit payment' / 'add transfer' / 'edit transfer'.", "canvas": "'Add payment · RWF 20,000', 'Update payment · RWF 180,000', 'Add transfer · RWF 200,000', 'Update transfer · RWF 400,000'.", "build": "Canvas." }
+  ],
+
+  "dataContract": {
+    "kinds": {
+      "made": { "voucherType": "PAYMENT", "list": "/finance/payments-made", "slotA": "Payment for = ledgerId (a ledger, GET /core/ledger/list)", "slotB": "Payment mode = accountId (a money account, GET /core/ledger/accounts)", "amount": "Σ particulars (no amount field)", "create": "POST /core/voucher/payment", "update": "PUT /core/voucher/{id}/payment", "serverOk": ["Payment voucher created successfully", "Payment voucher updated successfully"] },
+      "received": { "voucherType": "RECEIPT", "list": "/finance/payments-received", "slotA": "Payment from = ledgerId (GET /core/ledger/list)", "slotB": "Payment mode = accountId (GET /core/ledger/accounts)", "amount": "amount", "create": "POST /core/voucher/receipt", "update": "PUT /core/voucher/{id}/receipt", "serverOk": ["Receipt voucher created successfully", "Receipt voucher updated successfully"] },
+      "transfer": { "voucherType": "CONTRA", "list": "/finance/money-transfers", "slotA": "From account = creditAccountId (GET /core/ledger/accounts)", "slotB": "To account = debitAccountId (GET /core/ledger/accounts)", "amount": "totalAmount", "create": "POST /core/voucher/contra", "update": "PUT /core/voucher/{id}/contra", "serverOk": ["Contra voucher created successfully", "Contra voucher updated successfully"] }
+    },
+    "bodies": {
+      "made": "{voucherDate 'yyyy-MM-dd', ledgerId uuid, accountId uuid, paymentParticulars: [{name (trimmed), amount (whole number > 0), description (trimmed; omitted when blank)}], description (narration, trimmed; omitted when blank), attachments: [{attachmentUrl}]}. Server total = Σ particular amounts (calculateParticularsTotalAmount).",
+      "received": "{voucherDate, amount (whole number > 0), ledgerId, accountId, description?, attachments: [{attachmentUrl}]}. createdOn/id/productCategoryId are @JsonIgnore server-only.",
+      "transfer": "{voucherDate, totalAmount (whole number > 0), creditAccountId = From, debitAccountId = To, description?, attachments: [{attachmentUrl}]}.",
+      "attachments": "kept existing URLs (in their order) + the new uploads. On PUT the server clears and re-creates the list (updateVoucherAttachments), so always send the full list; [] removes them all.",
+      "notSent": "No businessId (portal schema has an unused optional one), no X-Business-Id; particulars carry no id (server deletes and re-creates them on PUT).",
+      "serverValidation": "@NotNull only: 'Voucher date is required', 'Account is required', 'Ledger is required', 'Amount is required' / 'Total amount is required', 'Voucher payment particulars are required', particular 'Name is required' / 'Amount is required', attachment 'Attachment URL is required'. No server check on amount > 0 (validateBalance returns early for totals ≤ 0) — the app's checks are the only guard."
+    },
+    "response": "200 {message, data: VoucherResponse.of(voucher)} — the base fields only (id, no, date, partyName, ledger, account, amount, currency, type, preview, description, creator, createdOn); NO particulars and NO attachments. Read the record again (GET /core/voucher/{id}) before showing details (M4 rule 'Incomplete responses').",
+    "editPrefill": {
+      "voucher": "GET /core/voucher/{id} (the details screen's record can seed it): date, amount, ledger (name), account (name), description, particulars [{id, name, amount, description}], attachments [{id, url}].",
+      "matching": {
+        "made": "Payment for = the /core/ledger/list row whose ledgerName == voucher.ledger; Payment mode = the /core/ledger/accounts row whose ledgerName == voucher.account (portal).",
+        "received": "Payment from = /core/ledger/list by voucher.ledger; Payment mode = /core/ledger/accounts by voucher.account (portal).",
+        "transfer": "From (creditAccountId) = /core/ledger/accounts by voucher.LEDGER; To (debitAccountId) = /core/ledger/accounts by voucher.ACCOUNT (portal AddContraTransactionForm: account = debit side, ledger = credit side)."
+      },
+      "rules": [
+        "Ledger names are unique per business (server 409 'Ledger with name … already exists'), so a name match is unambiguous within the active business.",
+        "Matched once when voucher + lookups have all arrived; the ids are kept from then on (Specs 'Edit forms keep ledger and account ids'). A later refresh of the lookups (after New account, pull of balances) never rewrites the form.",
+        "No match (account deleted, or a name the lookup doesn't return) → that picker starts empty and shows its required error only on Save (portal sets '' too). Inferred.",
+        "Amount: voucher.amount; particulars: name, amount, description in their order; narration: description; date: voucher.date; attachments: AttachmentItem.existing(url) each.",
+        "Fractional saved amounts (portal let them through): show the whole-RWF value but send the saved value unchanged until the user edits that field, as M4 decision 10 for purchase lines. Inferred; see openQuestions 4."
+      ],
+      "savedState": "Keep {kind, amount, slotA id, slotB id} of the saved voucher: the balance preview and the shortfall check use it (balanceRules)."
+    },
+    "lookups": {
+      "accounts": "GET /core/ledger/accounts (unpaged): Ledger {id, ledgerName, ledgerCode, ledgerGroup {id, name, accountType…}, balance}. Server returns ACCOUNT_GROUP groups (Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset)) plus BOTH groups (Sundry Debtors e.g. 'Credit Sales', Sundry Creditors e.g. 'Accounts Payable'), never inventory groups; balance = calculateLedgerBalance, computed on each call. Reuse LedgerAccount + ledgerAccountsProvider (M4). Loaded with the form so the picked account's balance is known; re-read each time a picker opens (M4) and invalidated after every save.",
+      "ledgers": "GET /core/ledger/list (unpaged): NOT_ACCOUNT_GROUP + BOTH groups, not inventory (so Stock In Hand never shows), same Ledger shape but balance is NOT computed (always 0) — never show a balance for ledgers. New lookup (e.g. ledgersProvider) next to ledgerAccountsProvider.",
+      "accountGroups": "GET /core/ledger-group/account → the four ACCOUNT_GROUP groups (portal AddLedgerForm for money accounts).",
+      "ledgerGroups": "GET /core/ledger-group/non-account → NOT_ACCOUNT_GROUP groups (portal AddLedgerForm for Payment for|from), filtered and ordered per kind (newAccountSheet).",
+      "createLedger": "POST /core/ledger {ledgerName (trimmed), ledgerGroupId} → 200 {message 'Ledger created successfully', data: Ledger {id, ledgerName, ledgerCode, ledgerGroup, balance 0}}. 409 \"Ledger with name '{name}' already exists\"; 404 'Ledger group with identifier … does not exist'. LedgerRequest: @NotBlank 'Ledger name is required', @NotNull 'Ledger group ID is required'."
+    },
+    "balanceRules": {
+      "source": "Specs 'Balance before and after': each money account shows the portal's Current balance from GET /core/ledger/accounts and, once an amount is typed, what it will be after.",
+      "effects": "Per role: received Payment mode = +amount; made Payment mode = −amount; transfer From = −amount, To = +amount. Ledger slots (Payment for, Payment from) show no balance.",
+      "new": "after(X) = balance(X) + effect of the role X holds.",
+      "edit": "The balance already includes the saved voucher, so only the difference moves it: after(X) = balance(X) + newEffect(X) − savedEffect(X), where savedEffect is the saved voucher's effect on X (saved amount, saved roles) and newEffect is the form's. With the same accounts this is balance ± (amount − saved amount), the board's delta rule (EditMade/EditReceived/EditTransfer).",
+      "editAccountChanged": "When the user picks a different account on edit, the new account moves by the full amount (it holds none of the saved voucher). The board applies delta to whatever account is picked; the server (validateBalance adds the old amount back only when the saved source account is the same) agrees with this rule, not the board's. Inferred correction.",
+      "fromEqualsTo": "TransferSame (an error state, Save blocked): each row shows its own role's effect, as the board draws it (Bank of Kigali 'RWF 2,340,000 → RWF 2,190,000' on From, '→ RWF 2,490,000' on To).",
+      "display": "No amount (0) or no change (after == balance, e.g. edit before touching the amount) → 'Balance RWF 420,000'. Otherwise 'RWF 420,000' + arrow_forward 14 + 'RWF 400,000' (no 'Balance' word). After < 0 → '−RWF 80,000' in #B91C1C 600. formatMoney with the business currency (currencyCodeProvider). Updates as each digit is typed, in place (amounts never count up, Canvas 9).",
+      "shortfall": {
+        "checkedAccount": "The account the server checks (validateBalance: the CREDIT side, validated for ACCOUNT_GROUP and, for PAYMENT/CONTRA, BOTH groups): made → Payment mode; transfer → From account. Received → none (the CREDIT side is the Payment from ledger, which the server never validates for RECEIPT).",
+        "rule": "available = balance(S) + (editing and the saved voucher's source account == S ? saved amount : 0); short when amount > 0 and available < amount. Everything /core/ledger/accounts returns is ACCOUNT_GROUP or BOTH, so the phone's check matches the server's for these two kinds.",
+        "message": "'Insufficient balance for {account name} account. Available: {money(available)}, Requested: {money(amount)}.' — the server's text (VoucherService.validateBalance, DecimalFormat '#,##0' with the business currency code) plus the board's final period.",
+        "when": "Shown under the checked account's row after a Save attempt (board: tried && isShort), and Save is blocked on the phone. The red negative 'after' shows while typing, before any Save.",
+        "serverFallback": "If the server still answers 400 'Insufficient balance for …' (balance changed since the lookup), refresh ledgerAccountsProvider and show the server's message (period added if missing) under the same row. Inferred."
+      }
+    },
+    "uploads": {
+      "call": "POST /storage/upload, multipart field 'file' → data.fileUrl (portal; M4 uploadAttachments / UploadFileRequest).",
+      "rules": "2 MB each (portal maxSize 2,000,000 bytes) → refused at pick time with the error toast 'File size must be less than 2 MB.'. Uploaded on Save, before the voucher request; a failed upload stops the save, nothing is posted, the file stays in the list marked failed; uploaded files keep their url so a retry never uploads them twice (Specs 'Validation › Attachments', M4 AttachmentItem)."
+    },
+    "permissions": {
+      "route": "Each kind's list route: /finance/payments-made, /finance/payments-received, /finance/money-transfers (GET /access/resource/alias/scopes; Specs 'Who sees what').",
+      "gates": {
+        "CREATE {kind route}": "The new form and every way into it (hub quick action, list +, empty-list button, Home 'Payment made' = HomeGates.paymentMade already). Portal: Authorizer permission='create' on the new pages.",
+        "UPDATE {kind route}": "Edit on the details screen and the edit route. Portal: Authorizer permission='update'.",
+        "CREATE /finance/financial-accounts": "'New account' footer in every picker sheet (portal permissionRoute='/finance/financial-accounts' permission='CREATE' on the + buttons). Also the M4 purchase form's Paid from picker (now unhidden).",
+        "rule": "Missing scopes hide the action; nothing is shown disabled; hidden while scopes load (M2/M3 gates)."
+      }
+    },
+    "dates": {
+      "default": "New: T, the business date (portal useBusinessDateDefault). Edit: the voucher's date.",
+      "value": "voucherDateText (M4): 'Today · Sun 29/11', 'Yesterday · Sat 28/11', otherwise 'Fri 27/11' (POS wording, decisions 'business days worded like the POS'). The board writes 'Friday · Fri 27/11' for the third tile; the shared M4 wording wins (conflictsResolved 3).",
+      "sent": "voucherDate yyyy-MM-dd. Never empty, never after T (picker max T; Specs 'No NaN-NaN-NaN dates'). Range 1 Jan 2024 – T (M4 shared picker)."
+    },
+    "sideEffects": "After any create or update: invalidate the kind's list (new row at the top, newest first, with the Canvas 9 glow), the details record (re-GET), ledgerAccountsProvider (balances changed), and the Financial accounts list when a New account was added. One signal like M4's inventoryChanged (e.g. financeChanged) so feature units don't import each other's providers. Inferred.",
+    "retry": "Creates have no client id: never retry the POST automatically (a lost answer + retry would duplicate the voucher). M4 rule."
+  },
+
+  "sharedTokens": {
+    "page": "#EEF1F9 with .shape1/.shape2 (as every inside screen).",
+    "pushbar": "absolute top 54, height 56; back chevron (.navback = UmoBackButton, 48 target) only, no title, no nav-bar Save (decisions: primary action only in the sticky bar).",
+    "scrollBody": "padding 114 16 24 16 under the sticky bar; blocks 20 apart; .edge fade under the top bar.",
+    "bigTitle": "34/41 700, −0.022 em, padding 0 4.",
+    "heroAmount": ".hfld: column, gap 2, padding 14 16 12 16, radius 20, white, 1 pt ring (controlBorder #71717A; board #A1A1AA), 2 pt #2563EB focused, 2 pt #B91C1C on error with the label red. Label 'Amount' 15/20 600 #52525B; row (baseline, gap 8): currency 22/28 600 #52525B ('RWF' = business currency) + input 36/48 700, −0.02 em, #09090B, tabular, placeholder '0' #A1A1AA. Number pad, enterkeyhint next.",
+    "pick": ".pick (PickerField): min 60, radius 16, white, 1 pt ring, padding 8 12 8 16, gap 12; leading icon 22 #71717A; label .pl 12/16 600 #52525B; value .pv 17/22 500 (placeholder .pv.ph 400 #71717A); balance line .pb 13/18 #52525B tabular, gap 4, arrow_forward 14, negative after .neg #B91C1C 600; chevron_right 20 #A1A1AA; pressed #F4F4F5; error 2 pt #B91C1C ring.",
+    "flowdot": "Transfer only, between From and To: 32 pt white circle, arrow_downward 18 #52525B, ring 1 #E4E4E7 + 0 2 6 rgba(16,24,40,0.08), margin −14 0 (overlaps both rows), decorative (aria-hidden). Hidden while the From row shows an error.",
+    "help": ".help.err: 13/18 500 #B91C1C, 'error' icon 16, padding 0 4, 8 below its field (role alert).",
+    "fhd": "Section header: 17/22 600, padding 0 4; '· optional' 400 #52525B.",
+    "particularCard": ".card (white, r20, ring + layered shadow), padding 12 12 14 16, column gap 10.",
+    "tfield": ".tfield (InlineTextField): 44, r12, #F4F4F5, padding 0 12, 17 pt, placeholder #71717A; focused white + 2 pt blue; error 2 pt red.",
+    "pfield": ".pfield (InlinePriceField) full width here, text LEFT-aligned (board style override; the shared field is right-aligned): 'RWF' 13/18 600 #71717A + amount 17 600 tabular.",
+    "tarea": ".tarea: r12, #F4F4F5, padding 10 12; textarea min 48 (2 rows), 17/24 #09090B, placeholder #71717A; focused white + 2 pt blue.",
+    "lbl": ".lbl in-card labels 12/16 600 #52525B, 4 above the field.",
+    "rmbtn": ".rmbtn (last rule): 40 × 40, r12, #FEF2F2, #B91C1C icon 20, shadow 0 1 2 rgba(16,24,40,0.06), 0 4 12 rgba(16,24,40,0.10); pressed scale 0.95.",
+    "tlink": ".tlink: 44 tall, #2563EB 15/20 600, icon 20, gap 6.",
+    "area": ".area (UmoTextArea): min 88, r16, white, 1 pt ring, padding 12 16; label inside 13/18 600 #52525B; textarea 17/24.",
+    "attachments": "M4 AttachmentsField: .fhd header, card of .trow rows (min 60, padding 8 12 8 16, gap 12; .mtile 36 r10 #F4F4F5 / #3F3F46 icon image | picture_as_pdf | description; name 17/22 one line ellipsis; size 13/18 #52525B tabular; remove .rmbtn with 'close'), then source chips Camera (photo_camera), Photos (photo_library), Files (folder).",
+    "stickyBar": ".stickybar: padding 12 16 34 16, gradient rgba(238,241,249,0) → #EEF1F9 at 22%; full-width primary .btn (56, r16, 17 600, #2563EB/white, tabular); rides up with the keyboard.",
+    "sheet": "white, top corners 28, grab bar, .shead title (stitle) + Close .xbtn; hugs content, stops 64 pt from the top (decisions).",
+    "sheetRow": ".row role radio: min 56, padding-left 4, hairline 1 #E4E4E7 between rows; title .ot 17/22 500; sub .om 15/20 #52525B tabular (red #B91C1C for a negative balance); blue check 22 #2563EB on the selected row.",
+    "sectionHeader": ".sech.caps: 12/18 600 #52525B, 0.06 em, uppercase (source text mixed case for screen readers).",
+    "opt": ".opt chip: 40 tall, r20 (board), white, ring 1 #E4E4E7, 15/20 500; selected #EFF6FF, #1D4ED8 600, inset 1.5 #2563EB. One sideways-scrolling row (.qchips, margin 0 −16, padding 2 16).",
+    "toast": "#09090B, r16, min 52, padding 12 16; check_circle FILL #4ADE80 (error: 'error' #F87171); 15/20 500 white tabular; above the sticky bar while the form is open (board bottom 104).",
+    "money": "formatMoney: 'RWF 1,284,500', '−RWF 80,000' (U+2212), always in full, whole RWF."
+  },
+
+  "screens": [
+    {
+      "id": "voucherForm",
+      "name": "Voucher form (shared shell: New / Edit × made | received | transfer)",
+      "boards": "VoucherForm.dc.html with props kind, mode, variant, openSheet; wrappers listed in meta.sources.",
+      "purpose": "Record or change a payment made, a payment received or a money transfer, seeing what each money account will hold afterwards.",
+      "kindTable": {
+        "received": { "titleNew": "New payment received", "titleEdit": "Edit payment received", "back": "Back to Payments received", "hero": true, "slotA": ["Payment from", "account_tree", "ledger", "Select payment from"], "slotB": ["Payment mode", "account_balance_wallet", "account", "Select account"], "balanceDir": { "b": "+" }, "cta": ["Add payment", "Update payment"], "toast": ["Payment added · {money} into {Payment mode}", "Payment updated · {money} into {Payment mode}"], "ledgerGroupOrder": ["Indirect Incomes", "Capital Account", "Sundry Debtors", "Sales Accounts"] },
+        "made": { "titleNew": "New payment made", "titleEdit": "Edit payment made", "back": "Back to Payments made", "hero": false, "slotA": ["Payment for", "account_tree", "ledger", "Select payment for"], "slotB": ["Payment mode", "account_balance_wallet", "account", "Select account"], "balanceDir": { "b": "−" }, "cta": ["Add payment", "Update payment"], "toast": ["Payment added · {money} from {Payment mode}", "Payment updated · {money} from {Payment mode}"], "ledgerGroupOrder": ["Indirect Expenses", "Direct Expenses", "Duties & Taxes", "Sundry Creditors", "Capital Account", "Fixed Assets"] },
+        "transfer": { "titleNew": "New transfer", "titleEdit": "Edit transfer", "back": "Back to Money transfers", "hero": true, "slotA": ["From account", "account_balance_wallet", "account", "Select account"], "slotB": ["To account", "account_balance", "account", "Select account"], "balanceDir": { "a": "−", "b": "+" }, "cta": ["Add transfer", "Update transfer"], "toast": ["Transfer added · {money} to {To account}", "Transfer updated · {money} to {To account}"], "ledgerGroupOrder": [] }
+      },
+      "entry": [
+        "New made: Finance hub quick action 'Payment made' (+ badge), Payments made list + ('New payment made') and empty-list 'Add payment', Home quick action 'Payment made' (Routes.paymentMadeNew, already pushed by Home).",
+        "New received: hub 'Payment received', Payments received list + ('New payment received'), empty-list 'Add payment'.",
+        "New transfer: hub 'Money transfer', Money transfers list + ('New money transfer'), empty-list 'Add transfer'.",
+        "Edit: the details screen's 'Edit' (UPDATE)."
+      ],
+      "layout": [
+        "Full-screen route on the root navigator: rises 350 ms over the tab bar (Canvas 9; M4 critic 4). Pushbar: back chevron only (aria 'Back to {list}'; 'Close' when opened from the hub or Home, Inferred as M4).",
+        "Scroll body (padding 114 16 24 16, blocks 20 apart):",
+        "1. Large title (kindTable title).",
+        "2. Hero amount (received, transfer only; sharedTokens.heroAmount) + its error line 8 below.",
+        "3. Picker group (column, gap 8): slot A row (+ its error); transfer: the flowdot overlapping A and B; slot B row (+ its error); Voucher date row (calendar_today, label 'Voucher date', value tabular) with 4 extra pt above it (margin-top 4).",
+        "4. Made only: Particulars section (gap 10): header 'Particulars' (.fhd); one card per particular (particularCard); 'Add particular' link (add icon, start aligned, padding-left 4); 'Total amount' card (padding 14 16): label 17/22 600 left, total 20/25 600 tabular right.",
+        "5. Narration area: 'Narration · optional' / placeholder 'Enter narration' (UmoTextArea).",
+        "6. Attachments: header 'Attachments · optional' (no hint line, unlike the purchase form); file card when any; Camera / Photos / Files chips.",
+        "Sticky bar: '{cta}' + ' · {money(amount)}' when amount > 0 (made: the particulars total)."
+      ],
+      "particularCard": [
+        "Row 1 (align end, gap 8): 'Name' label over the name .tfield (flex 1; placeholder 'e.g. Ice'; sentence capitals; enterkeyhint next) + remove button (.rmbtn 'delete', margin-bottom 2) only while there are 2+ cards.",
+        "'Name is required.' under row 1 (margin-top −4).",
+        "'Amount' label over the full-width .pfield ('RWF' prefix, text left-aligned, number pad, placeholder '0', grouped as typed).",
+        "Amount error under it: 'Amount is required.' (no digits) or 'Enter an amount above 0.' (digits that make 0).",
+        "'Description · optional' label over the .tarea (2 rows, placeholder 'Add details'); sentence capitals; return adds a line.",
+        "Removing a card: no confirmation (board); the last card can't be removed (canRemove = parts > 1; Specs 'remove on every card but the last')."
+      ],
+      "copy": [
+        "Titles: New payment received · Edit payment received · New payment made · Edit payment made · New transfer · Edit transfer",
+        "Amount · RWF · 0",
+        "Payment from / Select payment from; Payment for / Select payment for; Payment mode / From account / To account / Select account",
+        "Balance RWF 420,000 · 'RWF 420,000 → RWF 400,000'",
+        "Voucher date · 'Today · Sun 29/11'",
+        "Particulars · Name · e.g. Ice · Amount · Description · optional · Add details · Add particular · Total amount",
+        "Narration · optional · Enter narration",
+        "Attachments · optional · Camera · Photos · Files",
+        "CTA: Add payment · RWF 20,000 / Update payment · RWF 180,000 / Add transfer · RWF 200,000 / Update transfer · RWF 400,000 (no ' · …' part at RWF 0)",
+        "Toasts: 'Payment added · RWF 20,000 from Cash' (made), 'Payment added · RWF 15,000 into Cash' (received), 'Transfer added · RWF 200,000 to Bank of Kigali' (transfer); 'Payment updated · …' / 'Transfer updated · …'; error toast 'File size must be less than 2 MB.'",
+        "Labels: 'Amount in RWF'; '{label}, {value | none selected}[, balance {money}[, after this {money}]]'; 'Voucher date, Today. Change'; 'Particular 1 name' / 'Particular 1 amount in RWF' / 'Particular 1 description'; 'Remove {name}' or 'Remove particular {n}'; 'Remove {file name}'; 'Back to Payments received'"
+      ],
+      "dataBindings": [
+        "Hero → amount (received) / totalAmount (transfer): digits only, whole RWF, grouped as typed ('15,000'), leading zeros dropped, MoneyField's maxDigits limit (Inferred). Empty = no amount.",
+        "Made amount = Σ particular amounts (Total amount card and CTA); there is no amount field (Specs 'Amount first').",
+        "Slot rows: value = ledgerName of the picked ledger/account (wraps, never truncated); account rows add the balance line (dataContract.balanceRules).",
+        "Narration → description (trimmed; omitted when blank).",
+        "Attachments → attachments (dataContract.uploads, bodies.attachments).",
+        "Save body / call: dataContract.kinds + bodies."
+      ],
+      "interactions": [
+        "Hero: tap focuses; the number pad has the Done bar (KeyboardBar, inside FullScreenFormScaffold).",
+        "Slot A / B → its picker sheet (accountPicker or ledgerPicker). Voucher date → voucherDateSheet.",
+        "Add particular → a blank card fades/grows in at the end (200 ms) and its Name field takes focus (Inferred). Remove → the card closes (250 ms); total and CTA update.",
+        "Name → next → Amount → next → Description (Inferred from enterkeyhint; the portal's Enter-on-description-adds-a-row is not copied).",
+        "Camera / Photos / Files → pickAttachments; over 2 MB → error toast, file not added; accepted files list with their size; remove ('close') drops one (existing ones too, removed from the record on save).",
+        "Save → validate (validation rules below). Invalid → inline errors, first error scrolled into view and focused (M4 FormErrors), one error haptic. Valid → button spinner, inputs locked → uploads → POST/PUT. Success → closes (250 ms down) with the kind's toast; reloads lists/details/balances (dataContract.sideEffects); new: back to the opener (on its list the new row glows at the top); edit: back to the details, reloaded.",
+        "No passcode on save (Specs 'The button': portal parity; a voucher can still be edited or deleted).",
+        "Back chevron / Android back = Cancel: closes at once when nothing changed; otherwise showUmoDiscardPrompt ('You have changes that aren't saved.' · Discard changes · Keep editing). M4 critic 4. 'Changed' = any field differs from its starting value (Inferred)."
+      ],
+      "validation": [
+        "Checked on Save only; messages appear under their field 'after Save, never by clearing input' (Specs 'Validation'). After the first failed Save each error clears as soon as its field is fixed (M4 formValidation; the board recomputes them live once tried).",
+        "Hero amount (received, transfer): empty → 'Amount is required.'; 0 → 'Enter an amount above 0.'",
+        "Slot A empty → 'Payment from is required.' / 'Payment for is required.' / 'From account is required.'",
+        "Slot B empty → 'Payment mode is required.' / 'To account is required.'",
+        "Transfer From == To → 'From and To must be different accounts.' under To — shown AS SOON AS both rows hold the same account, not only after Save (board: the same-account error isn't gated on 'tried'); a required error on To takes precedence.",
+        "Shortfall (made Payment mode, transfer From) → the insufficient-balance message under that row after Save; Save blocked (dataContract.balanceRules.shortfall). Precedence on a row: required → same-account → shortfall (board mkPick).",
+        "Each particular: blank name (trimmed) → 'Name is required.'; amount empty → 'Amount is required.'; amount 0 → 'Enter an amount above 0.' A blank extra card is caught on its own card, never dropped (Specs).",
+        "Voucher date: always set, never in the future (picker).",
+        "Attachments: never invalid (size refused at pick time)."
+      ],
+      "serverErrors": [
+        "400 'Insufficient balance for {account} account. Available: …, Requested: …' → under the checked account row (made Payment mode / transfer From), period added; balances refreshed. (Board + Specs 'Shortfalls'.)",
+        "409 'Voucher {no} belongs to a loan charged to an employee. Revert the charge first.' (edit, requireNoLoanChargeInForce) → InlineNotice above the sticky bar with the server's text; the form stays filled (M4 critic 45 pattern; Inferred placement).",
+        "404 'Ledger with identifier … does not exist' (an account deleted meanwhile) → InlineNotice with the server's text; lookups refreshed so the picker no longer lists it (Inferred).",
+        "404 on PUT (voucher deleted elsewhere) → 'This payment is no longer available.' / 'This transfer is no longer available.' with Back (M4 critic 44 copy pattern; Inferred).",
+        "Any other 4xx/5xx → InlineNotice above the sticky bar with the server's message; nothing cleared.",
+        "Upload failure → the file row shows failed, InlineNotice 'File upload failed.'-style message from M4's uploadAttachments; nothing posted.",
+        "Offline → M1's 'Not saved yet.' notice; nothing saved. 403 or a business switch while open → close the form back to the list (M4 critic 44)."
+      ],
+      "states": [
+        "New: renders at once; lookups (accounts, ledgers) start loading with the form; until accounts arrive a picked account's balance line is hidden (Inferred).",
+        "Edit: the form shows only after the voucher + the lookups it needs have arrived (skeleton of the hero, picker rows and one card; Inferred as M4 purchaseForm). Voucher failed to load → ErrorStateView with Try again; 404 → 'no longer available' with Back.",
+        "Lookup failure doesn't block typing; the picker sheet shows its error card with Try again (shared picker).",
+        "Saving: spinner in the CTA, every input and picker disabled, Back asks nothing until the request ends (Inferred)."
+      ],
+      "motion": [
+        "Full-screen form 350 ms in (ease) / 250 ms out (ease-in); Reduce Motion: fade 150 ms.",
+        "Keyboard: the focused field scrolls clear; the sticky bar rides up; closes on Done, drag or tap outside.",
+        "Particular cards: add 200 ms fade/grow, remove 250 ms close (LineList / SizeFadeTransition).",
+        "Balance after, Total amount and CTA figure change in place as digits are typed (no count-up).",
+        "Inline errors: border to red + message slides 4 pt and fades in 150 ms; one error haptic per failed save; never shake.",
+        "Saving: label → spinner 150 ms. Toast: rises 12 pt + fades 200 ms, stays 2.8 s.",
+        "Sheets: 350 ms rise, scrim 250 ms; Reduce Motion fades 150 ms."
+      ],
+      "accessibility": [
+        "Picker rows are single buttons with the composed label (copy › Labels), including balance and 'after this'.",
+        "Errors are live regions (role alert). The negative after figure is also announced as 'minus' (spokenSignedMoney-style), since − isn't read reliably.",
+        "48 pt targets: remove buttons 40 drawn inside 48; chips 40 drawn inside 48 (AttachmentSourceChips).",
+        "Largest text: the balance line wraps under the value (board nowrap is for the default size), names wrap, the hero amount shrinks to fit before wrapping (Inferred).",
+        "flowdot is decorative; order read: amount, From, To, date."
+      ],
+      "gates": "New: CREATE on the kind's route; Edit: UPDATE. 'New account' in the pickers: CREATE /finance/financial-accounts."
+    },
+
+    {
+      "id": "newReceived",
+      "name": "New payment received (VoucherForm default)",
+      "boards": "VoucherForm.dc.html {kind received, mode new, variant live}.",
+      "sample": "Amount 15,000; Payment from 'Event hall hire' (no balance line); Payment mode 'Cash' with 'RWF 420,000 → RWF 435,000'; Voucher date 'Today · Sun 29/11'; empty narration; no attachments; CTA 'Add payment · RWF 15,000'. Save → toast 'Payment added · RWF 15,000 into Cash'.",
+      "notes": [
+        "On open the hero takes focus with the number pad up (Specs 'Amount first … with the number pad up').",
+        "Payment from lists ledgers (/core/ledger/list), incomes first; Credit Sales (Sundry Debtors) is listed too (BOTH group), as on the portal.",
+        "No shortfall on receipts (server never validates them)."
+      ]
+    },
+
+    {
+      "id": "newMade",
+      "name": "New payment made",
+      "boards": "NewMade.dc.html → VoucherForm {kind made}.",
+      "sample": "Payment for 'Kitchen supplies'; Payment mode 'Cash' 'RWF 420,000 → RWF 400,000'; date Today; particulars Ice RWF 12,000, Charcoal RWF 8,000 '2 sacks'; Total amount RWF 20,000; CTA 'Add payment · RWF 20,000'; toast 'Payment added · RWF 20,000 from Cash'.",
+      "notes": [
+        "No hero, no amount field: the total is the sum of the particulars, as the server works it out (Specs).",
+        "A real new form starts with ONE blank particular card (portal defaultValues), which can't be removed; 'Add particular' adds more.",
+        "No autofocus on open (the first control is a picker; Inferred).",
+        "Shortfall: Payment mode, against the particulars total."
+      ]
+    },
+
+    {
+      "id": "newTransfer",
+      "name": "New transfer",
+      "boards": "NewTransfer.dc.html → VoucherForm {kind transfer}.",
+      "sample": "Amount 200,000; From 'Cash' 'RWF 420,000 → RWF 220,000'; flowdot; To 'Bank of Kigali' 'RWF 2,340,000 → RWF 2,540,000'; date Today; CTA 'Add transfer · RWF 200,000'; toast 'Transfer added · RWF 200,000 to Bank of Kigali'.",
+      "notes": [
+        "Both pickers list money accounts (/core/ledger/accounts) with balances; the To picker doesn't hide the From account (board: the same-account error covers it).",
+        "No fee field, as the portal (Specs).",
+        "Hero focused on open with the number pad."
+      ]
+    },
+
+    {
+      "id": "editForms",
+      "name": "Edit payment made / Edit payment received / Edit transfer",
+      "boards": "EditMade, EditReceived, EditTransfer → VoucherForm {mode edit}.",
+      "samples": {
+        "made": "Payment for 'Staff wages'; Payment mode 'Mobile Money' 'Balance RWF 186,500' (no arrow: total 180,000 = saved 180,000); yesterday; narration 'Weekly wages'; particulars Olivier Habimana 60,000 'Waiter, week 48', Diane Uwera 70,000 'Cashier, week 48', Patrick Nshuti 50,000 'Security, week 48'; attachment wages-week-48.pdf; CTA 'Update payment · RWF 180,000'.",
+        "received": "Amount 150,000; Payment from 'Event hall hire'; Payment mode 'Bank of Kigali' 'Balance RWF 2,340,000'; 'Yesterday · Sat 28/11'; narration 'Birthday party, Saturday evening'; attachment deposit-slip-bk.jpg; CTA 'Update payment · RWF 150,000'.",
+        "transfer": "Amount 400,000; From Cash 'Balance RWF 420,000', To Bank of Kigali 'Balance RWF 2,340,000'; Today; narration 'Banked Saturday takings'; attachment bk-deposit-2911.jpg; CTA 'Update transfer · RWF 400,000'."
+      },
+      "rules": [
+        "Prefill and matching: dataContract.editPrefill.",
+        "Balance lines show 'Balance …' until the amount differs from the saved one; then only the difference moves them (e.g. EditTransfer amount 450,000 → From 'RWF 420,000 → RWF 370,000', To 'RWF 2,340,000 → RWF 2,390,000').",
+        "Shortfall on edit uses the server's available = balance + saved amount when the source account is unchanged (EditTransfer to 900,000: 'Insufficient balance for Cash account. Available: RWF 820,000, Requested: RWF 900,000.'). The board would print 'Available: RWF 420,000'; the server's figure wins (conflictsResolved 2).",
+        "Existing attachments show their URL's last path segment as the name and NO size line (the API has no size; the board's '318 KB' is sample). Removing one drops it from the record on save.",
+        "Particulars: each saved one is a card (all removable while 2+ remain).",
+        "Date: the voucher's date preselected in the date sheet (voucherPeriodOf).",
+        "Credit-sale receipts (Payment from 'Credit Sales') open in Edit like any receipt; changing one doesn't change what the client owes (Specs 'Credit-sale payments'; openQuestions 1)."
+      ],
+      "gates": "UPDATE on the kind's route."
+    },
+
+    {
+      "id": "formErrors",
+      "name": "Saved empty · errors (payment received)",
+      "boards": "FormErrors.dc.html {kind received, variant errors}.",
+      "drawn": [
+        "Hero empty, red ring + red 'Amount' label; under it 'Amount is required.'",
+        "Payment from 'Select payment from' (placeholder), red ring; 'Payment from is required.'",
+        "Payment mode 'Select account', red ring; 'Payment mode is required.'",
+        "Voucher date 'Today · Sun 29/11' (never an error).",
+        "CTA 'Add payment' (no figure at 0)."
+      ],
+      "transferEquivalent": "Transfer saved empty: 'Amount is required.', 'From account is required.' (flowdot hidden), 'To account is required.'"
+    },
+
+    {
+      "id": "madeErrors",
+      "name": "Particulars · errors (payment made)",
+      "boards": "MadeErrors.dc.html {kind made, variant errors}.",
+      "drawn": [
+        "'Payment for is required.' and 'Payment mode is required.' under red picker rows.",
+        "One particular card (no remove button): red Name field + 'Name is required.'; red Amount field + 'Amount is required.'; Description empty (never an error).",
+        "Total amount 'RWF 0'; CTA 'Add payment'."
+      ],
+      "rules": [
+        "A card with digits that make 0 shows 'Enter an amount above 0.' instead.",
+        "Every card is checked; errors on several cards show at once; the first one is scrolled to."
+      ]
+    },
+
+    {
+      "id": "transferShort",
+      "name": "Transfer · not enough in Cash",
+      "boards": "TransferShort.dc.html {kind transfer, variant short}: amount 500,000, From Cash, To Bank of Kigali, tried.",
+      "drawn": [
+        "Hero 'RWF 500,000' (no error).",
+        "From 'Cash' with red 2 pt ring; balance line 'RWF 420,000 → −RWF 80,000' (after red 600); under it 'Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000.'",
+        "flowdot hidden (From has an error).",
+        "To 'Bank of Kigali' 'RWF 2,340,000 → RWF 2,840,000'.",
+        "CTA 'Add transfer · RWF 500,000' (tapping it again keeps the error; nothing is sent)."
+      ],
+      "rules": [
+        "Before any Save only the red '−RWF 80,000' shows (no ring, no message).",
+        "Lowering the amount to ≤ 420,000 or picking another From clears the error at once (after the first failed Save errors track the fields).",
+        "Made equivalent: the error sits under Payment mode against the particulars total."
+      ]
+    },
+
+    {
+      "id": "transferSame",
+      "name": "Transfer · same account",
+      "boards": "TransferSame.dc.html {kind transfer, variant same}: amount 150,000, From and To both Bank of Kigali.",
+      "drawn": [
+        "From 'Bank of Kigali' 'RWF 2,340,000 → RWF 2,190,000'; flowdot shown.",
+        "To 'Bank of Kigali' with red ring, 'RWF 2,340,000 → RWF 2,490,000', and 'From and To must be different accounts.'",
+        "CTA 'Add transfer · RWF 150,000'; Save blocked."
+      ],
+      "rules": [
+        "The error appears as soon as the second picker lands on the same account (live, no Save needed) and goes when either changes.",
+        "App-only rule: portal and API accept From == To (Specs)."
+      ]
+    },
+
+    {
+      "id": "accountPicker",
+      "name": "Payment mode / From account / To account picker (with balances)",
+      "boards": "FormAccountPicker.dc.html {kind made, openSheet b} (title 'Payment mode', Cash checked).",
+      "layout": [
+        "Tall sheet (sharedTokens.sheet): title = the field's label ('Payment mode', 'From account', 'To account'); Close.",
+        "Search field (#F4F4F5, no shadow; padding 0 16 4 16), placeholder 'Search accounts', focused on open (shared picker).",
+        "Body (gap 14, padding-top 8): one section per ledger group: caps header (group name) over its rows (sheetRow): name / 'Balance RWF 420,000' (sub #52525B; negative '−RWF 96,000' in #B91C1C); blue check on the current account (role radio, aria-checked).",
+        "Footer (padding 8 16 34 16): full-width secondary button 'New account' with add icon (CREATE /finance/financial-accounts; without it, the 34 pt bottom margin only)."
+      ],
+      "sample": "CASH IN HAND: Cash · Balance RWF 420,000 (✓). BANK ACCOUNTS: Mobile Money · Balance RWF 186,500; Bank of Kigali · Balance RWF 2,340,000. SUNDRY DEBTORS: Credit Sales · Balance RWF 412,000. SUNDRY CREDITORS: Accounts Payable · Balance −RWF 96,000 (red).",
+      "dataBindings": [
+        "Rows: dataContract.lookups.accounts (re-read on open). Group by ledgerGroup.name; groups in the order Cash In Hand, Bank Accounts, Deposits (Asset), Loans & Advances (Asset), Sundry Debtors, Sundry Creditors, then any other in API order (the board's order; the server query has no ORDER BY — Inferred). Rows in a group by ledgerCode (board: Mobile Money 002 before Bank of Kigali 015; Inferred).",
+        "Search: name or code contains (matchesSearch), groups with no match hidden; 'No results for “…”' (shared picker).",
+        "Balances are the server's at the moment the sheet opened."
+      ],
+      "interactions": [
+        "Tap a row → closes, fills the field, its balance line appears (with before → after once an amount is typed).",
+        "New account → this sheet is replaced by newAccountSheet (never a sheet on a sheet; M4 formPickers).",
+        "Swipe down / scrim / Close → nothing changes."
+      ],
+      "states": "Skeleton rows on first load; error card with Try again; empty (no money accounts) → the shared empty title with the New account footer still available (Inferred).",
+      "accessibility": "Rows read 'Cash, Balance RWF 420,000, selected'; section headers are headers.",
+      "reuse": "Reuse in M4's purchase form Paid from picker (same lookup) and unhide its New account footer (purchase_pickers.dart line 115 note)."
+    },
+
+    {
+      "id": "ledgerPicker",
+      "name": "Payment for / Payment from picker (by group)",
+      "boards": "FormLedgerPicker.dc.html {kind made, openSheet a} (title 'Payment for', Kitchen supplies checked).",
+      "layout": [
+        "Same sheet as accountPicker; title 'Payment for' or 'Payment from'; search placeholder 'Search ledgers'.",
+        "Sections by ledger group (caps header); rows: name / 'Code 016' (#52525B); blue check on the current one.",
+        "Footer 'New account' (same gate)."
+      ],
+      "sample": "Made order: INDIRECT EXPENSES (Bad debts 028, Electricity 016, Generator fuel 021, Rent 018, Security 020, Staff wages 019, Water 017), DIRECT EXPENSES (Kitchen supplies 029 ✓), DUTIES & TAXES (RRA taxes 025), SUNDRY CREDITORS (Accounts Payable 005), CAPITAL ACCOUNT (Opening Capital 006, Owner capital 030, Owner drawings 024), FIXED ASSETS (Furniture and fittings 026), then INDIRECT INCOMES, SUNDRY DEBTORS, SALES ACCOUNTS.",
+      "dataBindings": [
+        "Rows: dataContract.lookups.ledgers (re-read on open). No balance (the server doesn't compute it here).",
+        "Group order: the kind's ledgerGroupOrder first (made: Indirect Expenses, Direct Expenses, Duties & Taxes, Sundry Creditors, Capital Account, Fixed Assets; received: Indirect Incomes, Capital Account, Sundry Debtors, Sales Accounts), then the other groups in API order (Specs 'Pickers: the likeliest groups first'). Rows alphabetical by name within a group (board; Inferred).",
+        "Search: name or code; groups with no match hidden."
+      ],
+      "interactions": "As accountPicker. The field shows the ledger name only (no code).",
+      "accessibility": "Rows read 'Kitchen supplies, Code 029, selected'."
+    },
+
+    {
+      "id": "newAccountSheet",
+      "name": "New account from a picker",
+      "boards": "FormNewAccount.dc.html {kind made, openSheet newAccount}: opened from Payment for, Name 'Generator repairs', group 'Indirect Expenses' selected.",
+      "layout": [
+        "Sheet: title 'New account', Close.",
+        "Body (gap 18): Name field (.fld 56, floating label 'Name', placeholder 'Enter account name', word capitals, enterkeyhint done) + 'Name is required.' under it.",
+        "Group section (gap 10): row with caps header 'GROUP' (padding-left 4) left and 'Ledger groups' link (info icon, padding-right 0) right; one sideways-scrolling row of group chips (.opt, role radiogroup 'Group'); 'Group is required.' under it.",
+        "Footer (.sfoot): full-width primary 'Add account'."
+      ],
+      "groups": {
+        "moneySlots": "Payment mode, From account, To account: GET /core/ledger-group/account → Bank Accounts, Cash In Hand, Deposits (Asset), Loans & Advances (Asset) (board order = seed order).",
+        "made": "Payment for: from GET /core/ledger-group/non-account, only these, in this order: Indirect Expenses, Direct Expenses, Duties & Taxes, Capital Account, Fixed Assets, Indirect Incomes, Direct Incomes, Current Liabilities, Provisions, Loans (Liability), Investments.",
+        "received": "Payment from: Indirect Incomes, Capital Account, Indirect Expenses, Direct Expenses, Direct Incomes, Duties & Taxes, Current Liabilities, Provisions, Loans (Liability), Fixed Assets, Investments.",
+        "rule": "Specs 'Quick add': only the groups that picker lists — the four money groups for payment modes and transfers, the common ledger groups for Payment for/from. Groups the endpoint returns outside the list (Stock In Hand, Retained Earnings, Bank OD A/c…) are left out; BOTH groups (Sundry Debtors/Creditors) aren't returned by either endpoint. Names map to ids from the call (the seed ids are fixed, but read them). No group preselected."
+      },
+      "copy": ["New account", "Name", "Enter account name", "Name is required.", "GROUP", "Ledger groups", "Group is required.", "Add account", "Toast: 'Financial account created successfully.'", "409: '{name} already exists. Use another name.' (Accounts board copy)"],
+      "interactions": [
+        "Close (X) or swipe down → back to the picker sheet it came from, nothing created (board closeNew → sheet = the picker).",
+        "Ledger groups → the portal's ledger-groups guide PDF (public/files/ledger-groups.pdf; same viewer and source as the Financial accounts sheet's 'Accounting ledger groups' — owned by the accounts unit).",
+        "Add account: name blank or no group → inline errors (checked on tap only). Valid → spinner → POST /core/ledger {ledgerName trimmed, ledgerGroupId} → the sheet closes, the new account/ledger is SELECTED in the slot that opened it (Specs: fixed from the portal), toast 'Financial account created successfully.'; invalidate the matching lookup (accounts or ledgers) and the Financial accounts list.",
+        "New money account: balance line 'Balance RWF 0' (server returns balance 0).",
+        "409 duplicate → the Name field turns red with \"{name} already exists. Use another name.\"; clears on the next keystroke (Accounts board dup rule). Other errors → error line above the button with the server's text (Inferred)."
+      ],
+      "gates": "CREATE /finance/financial-accounts (otherwise no footer, so no way here).",
+      "accessibility": "Group chips are radios ('Indirect Expenses, selected'); errors are live regions; 48 pt chip targets."
+    },
+
+    {
+      "id": "voucherDateSheet",
+      "name": "Voucher date",
+      "boards": "FormDate.dc.html {kind received, openSheet date}; Canvas 0 date picker, single mode.",
+      "layout": [
+        "Shared date picker sheet titled 'Voucher date': three tiles Today · Sun 29/11 (selected), Yesterday · Sat 28/11, Friday · Fri 27/11 (PeriodPreset.oneDate); 'PICK A DATE' card with one 'Date' row (pill '29 Nov 2026') opening the day / month / year wheels; after a wheel change a sticky 'Use Thu 19/11' button."
+      ],
+      "interactions": "A tile applies and closes; 'Use …' applies the wheel day and closes. Future days greyed and unreachable; range 1 Jan 2024 – T. Reuse showVoucherDateSheet (M4 purchase_pickers.dart) — move it to a shared place.",
+      "notes": "The board's 'Earlier date' toast ('Opens the phone's date picker…') is superseded by the reusable wheel (decisions: one reusable date picker everywhere)."
+    }
+  ],
+
+  "specsBoardRules": [
+    "Amount first: 36 pt hero with the number pad up; Payment made has no amount field — its total is the sum of its particulars, as the server works it out.",
+    "Balance before and after: each money account shows the Current balance from GET /core/ledger/accounts and, once an amount is typed, the balance after: received + amount; made and the From account − amount; the To account + amount. On edit only the difference from the saved amount moves it. Negative results red with a minus sign.",
+    "Shortfalls: when the account the server checks would go below zero, Save shows the server's message under it ('Insufficient balance for Cash account. Available: RWF 420,000, Requested: RWF 500,000.').",
+    "The button carries the figure ('Add payment · RWF 20,000', 'Add transfer · RWF 200,000', 'Update payment · RWF 180,000'). No passcode on save. The toast names the result ('Transfer added · RWF 200,000 to Bank of Kigali').",
+    "Made: Payment for, Payment mode, Voucher date, Particulars (Name; Amount across the card; Description · optional as a text area below; Add particular; remove on every card but the last), Total amount, Narration, Attachments. POST /core/voucher/payment with paymentParticulars; PUT /core/voucher/{id}/payment.",
+    "Received: Amount, Payment from (GET /core/ledger/list), Payment mode (GET /core/ledger/accounts), Voucher date, Narration, Attachments. POST /core/voucher/receipt {voucherDate, description, amount, accountId, ledgerId, attachments}; PUT /core/voucher/{id}/receipt.",
+    "Pickers: grouped by ledger group, likeliest groups first (expenses for made, incomes for received), each row with its code; payment modes show their current balance; New account at the bottom (CREATE on Financial accounts) adds one and selects it.",
+    "Transfer: Amount, From account, To account (both money accounts, each with before → after), Voucher date, Narration, Attachments. POST /core/voucher/contra {totalAmount, creditAccountId: From, debitAccountId: To}; PUT /core/voucher/{id}/contra. From and To must differ (app blocks it though portal and API allow it). No fee field.",
+    "Dates: Voucher date defaults to the business date on every form: Today, Yesterday, Friday, or any earlier day on the reusable picker's wheel ('Use Thu 19/11'). Future dates can't be picked.",
+    "Validation messages under the field after Save, never by clearing input: Amount is required. / Enter an amount above 0. / Payment for is required. / Payment from is required. / Payment mode is required. / From account is required. / To account is required. / Name is required. / From and To must be different accounts.",
+    "Fixed from the portal: whole amounts above 0; no empty dates; a blank extra particular is caught on its own card.",
+    "Attachments: Camera, Photos or Files, 2 MB each ('File size must be less than 2 MB.'); uploaded with POST /storage/upload when saving; a failed upload stops the save.",
+    "Quick add: New account from a voucher picker offers only the groups that picker lists.",
+    "Who sees what: New needs CREATE, Edit UPDATE, New account inside a picker CREATE on Financial accounts; missing scopes hide the action.",
+    "Portal behaviours not copied: edit keeps ids instead of re-finding by name; balances always in the business currency; no NaN dates; no zero/negative amounts; the new account is selected; no 'undefined' option after adding a Stock In Hand ledger; uploads don't repeat on retry; sentence-case success messages."
+  ],
+
+  "routes": {
+    "paths": {
+      "made": "/finance/payments-made/new (Routes.paymentMadeNew, exists as a placeholder) and /finance/payments-made/{id}/edit",
+      "received": "/finance/payments-received/new and /finance/payments-received/{id}/edit",
+      "transfer": "/finance/money-transfers/new and /finance/money-transfers/{id}/edit"
+    },
+    "rules": [
+      "All six on the ROOT navigator as full-screen dialogs (slide up over the tab bar), pushed with context.push so they close back to the opener (M4 critic 4–5). Edit path shape follows M4's /inventory/purchases/{id}/edit (Inferred).",
+      "Edit route takes the details record as `extra` to seed the prefill when available; cold open fetches GET /core/voucher/{id}.",
+      "Each route checks its gate on entry (CREATE / UPDATE) and shows the unauthorised state otherwise (portal Authorizer)."
+    ]
+  },
+
+  "conflictsResolved": [
+    "1. Edit balance with a changed account: board moves any picked account by (amount − saved); the server and arithmetic say a newly picked account moves by the full amount. Build balanceRules.edit/editAccountChanged (Inferred correction; identical to the board whenever accounts are unchanged, which is every edit board).",
+    "2. Shortfall 'Available' figure on edit: board prints the raw balance; the server prints balance + saved amount (same source account). Build the server's figure so the phone and the server never disagree.",
+    "3. Third date tile wording: board 'Friday · Fri 27/11'; decisions and M4 voucherDateText 'Fri 27/11'. Build the shared M4 wording.",
+    "4. Prototype sample preselections vs real empty start: build empty (obsolete 4).",
+    "5. Canvas 9 'Money saved' demo shows a 'Save this payment?' confirmation sheet with 'Cash after RWF 1,200,000 → RWF 1,181,500' and a drawn check; Canvas 5 (the approved screen board, Specs 'No passcode on save') saves straight from the sticky button with a toast, and the before → after is already on the picker. Build Canvas 5: toast + the new row's glow, no confirmation sheet, no drawn check (same call as M4 critic 39). See openQuestions 2.",
+    "6. Field ring #A1A1AA (board) → controlBorder #71717A (M4 decision).",
+    "7. Picker row titles: fin.css .ot is one line with ellipsis; product rule 'names are never truncated' → wrap (WholeWordsText). File names in the attachments card stay one line with ellipsis, as M4.",
+    "8. Back destination: Live hrefs go to the list; build 'close back to the opener' (M4 critic 5), so Home → New payment made → back lands on Home.",
+    "9. Server's insufficient-balance text has no final period; the board adds one. Show it with the period."
+  ],
+
+  "reuse": {
+    "asIs": [
+      "FullScreenFormScaffold (+ FormReveal, sticky bar, keyboard handling), FormErrors (first-error scroll/focus), InlineError / InlineErrorReveal, LineList + SizeFadeTransition (particular cards), UmoTextArea (Narration), BigInputField FieldStyle.solid (New account Name), KeyboardBar, LoadingButton/UmoButton, showUmoDiscardPrompt, toast, InlineNotice, ErrorStateView.",
+      "AttachmentItem / pickAttachments / uploadAttachments / AttachmentsField (hint: null) / attachmentUrls; AttachmentItem.existing(url) for edit.",
+      "ledgerAccountsProvider + LedgerAccount (accounts lookup); formatMoney, spokenSignedMoney; currencyCodeProvider; business day provider (T).",
+      "showDatePickerSheet single mode via showVoucherDateSheet + voucherPeriodOf + voucherDateText (move from features/inventory/purchase_form/presentation/purchase_pickers.dart to a shared place; that file belongs to the inventory unit — report, don't edit across units)."
+    ],
+    "extend": [
+      "PickerField: the detail line must take the before → after form (two money texts + arrow, the after red when negative), wrap at large text, and add 'balance …, after this …' to the semantics label. Today `detail` is a plain String.",
+      "showPickerSheet: grouped sections (caps headers, hidden when a search empties them) and the radio check; keeps loadAll/matches/footerAction. Canvas 5 rows are name + 'Balance …' / 'Code …', not M4's '1001 - Cash' label.",
+      "InlinePriceField: a left-aligned, full-width variant for the particular amount.",
+      "A filled inline text area (.tarea #F4F4F5, 2 rows) for the particular description, next to InlineTextField.",
+      "Shortfall + server-error mapping helper (message under a picker row)."
+    ],
+    "new": [
+      "MoneyHeroField (.hfld: 36 pt amount, business currency, error ring + red label) — also used by nothing else in M4; Canvas 6/7 forms may reuse it.",
+      "Flow dot between two picker rows (transfer).",
+      "ledgersProvider (GET /core/ledger/list) and the two ledger-group lookups (/core/ledger-group/account, /non-account).",
+      "NewAccountSheet (quick add: Name + group chips + Ledger groups link) — shares POST /core/ledger and the 409 copy with the Financial accounts form sheet.",
+      "Voucher repository: create/update for payment, receipt, contra; the form controller with the saved-voucher snapshot for balance rules."
+    ]
+  },
+
+  "motionSummary": "Full-screen form 350/250 ms (fade 150 under Reduce Motion); sheets 350 ms + scrim 250 ms; particular cards 200 ms in / 250 ms out; inline errors 150 ms with one error haptic per failed save; saving spinner 150 ms; toast 200 ms / 2.8 s / 200 ms; figures (balance after, total, CTA) change in place, never count up; new list row glows 1.2 s after returning.",
+
+  "gaps": [
+    "VoucherResponse has no ledger/account ids, so edit must match names (dataContract.editPrefill). If two lookups ever return the same name (multi-business lookups: LedgerService uses getActiveBusinesses), pick the one whose business is the active business (Inferred).",
+    "Existing attachments have no size or original file name (VoucherAttachmentResponse {id, url}); the board's sizes on edit are sample data.",
+    "The server never checks amount > 0 nor From ≠ To: the app is the only guard.",
+    "Ledger-groups PDF lives in the portal's public folder (/files/ledger-groups.pdf); the app needs its absolute URL or a bundled copy — decided by the Financial accounts unit.",
+    "Group order inside pickers and row order are not given by the server (no ORDER BY); the orders above follow the boards (Inferred)."
+  ],
+
+  "openQuestions": [
+    "1. Credit-sale receipts (Payment from = Credit Sales) can be edited here without updating the credit sale, as on the portal (Canvas 5 Specs open question, still unanswered). Keep Edit open (portal parity, this spec) or hide Edit for them and point to the sale in Orders?",
+    "2. Canvas 9 'Money saved' draws a confirmation sheet and a drawn check for payments; Canvas 5 saves straight with a toast. Recommended: Canvas 5 (toast + row glow), as M4 did for purchases.",
+    "3. When the user picks a different account on edit, the board would move it by the difference only; this spec moves it by the full amount (server-consistent). Confirm.",
+    "4. Saved vouchers with fractional amounts (the portal let decimals through): send them unchanged until edited (as M4 decision 10) or round to whole RWF on open?"
+  ]
+}

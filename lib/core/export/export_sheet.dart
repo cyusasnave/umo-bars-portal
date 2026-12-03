@@ -33,6 +33,13 @@ typedef ExportTableBuilder = Future<ExportTable> Function(
   CancelToken cancelToken,
 );
 
+/// Gets a finished file instead of a table (a statement PDF drawn on the
+/// phone, a PDF the server made) in the picked [format].
+typedef ExportFileBuilder = Future<ExportFile> Function(
+  CancelToken cancelToken,
+  ExportFormat format,
+);
+
 /// The Export sheet (Canvas 3): [title] ("Export bills"), [subtitle]
 /// ("Today · Sat 28/11 · 6 bills"), the PDF / Excel / CSV choice (kept for
 /// the session) and "Export as PDF".
@@ -45,6 +52,12 @@ typedef ExportTableBuilder = Future<ExportTable> Function(
 ///
 /// Call it with the Export button's context: the iPad share popover points
 /// at that button.
+///
+/// Canvas 6 additions, all optional: [subtitle] may be left out (no line);
+/// [formats] narrows the choice (one format draws its single checked row);
+/// [buildFile] replaces [build] when the file is made some other way;
+/// [preparingLabel] replaces "Preparing" ("Creating PDF…"); [failureLead]
+/// may word a failure itself (null keeps the kit's notice).
 ///
 /// ```dart
 /// showExportSheet(
@@ -60,9 +73,18 @@ typedef ExportTableBuilder = Future<ExportTable> Function(
 Future<void> showExportSheet(
   BuildContext context, {
   required String title,
-  required String subtitle,
-  required ExportTableBuilder build,
+  String? subtitle,
+  ExportTableBuilder? build,
+  ExportFileBuilder? buildFile,
+  List<ExportFormat> formats = ExportFormat.values,
+  String? preparingLabel,
+  String? Function(Object error)? failureLead,
 }) async {
+  assert(
+    (build == null) != (buildFile == null),
+    'Pass exactly one of build or buildFile.',
+  );
+  assert(formats.isNotEmpty, 'Offer at least one format.');
   final origin = shareOriginOf(context);
   final file = await showUmoSheet<ExportFile>(
     context,
@@ -71,6 +93,10 @@ Future<void> showExportSheet(
       controller: controller,
       subtitle: subtitle,
       build: build,
+      buildFile: buildFile,
+      formats: formats,
+      preparingLabel: preparingLabel,
+      failureLead: failureLead,
     ),
   );
   if (file == null) return;
@@ -221,11 +247,19 @@ class _ExportSheetBody extends ConsumerStatefulWidget {
     required this.controller,
     required this.subtitle,
     required this.build,
+    required this.buildFile,
+    required this.formats,
+    required this.preparingLabel,
+    required this.failureLead,
   });
 
   final ScrollController controller;
-  final String subtitle;
-  final ExportTableBuilder build;
+  final String? subtitle;
+  final ExportTableBuilder? build;
+  final ExportFileBuilder? buildFile;
+  final List<ExportFormat> formats;
+  final String? preparingLabel;
+  final String? Function(Object error)? failureLead;
 
   @override
   ConsumerState<_ExportSheetBody> createState() => _ExportSheetBodyState();
@@ -234,6 +268,7 @@ class _ExportSheetBody extends ConsumerStatefulWidget {
 class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
   CancelToken? _cancel;
   bool _failed = false;
+  String? _failureLead;
 
   bool get _busy => _cancel != null;
 
@@ -247,31 +282,42 @@ class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
     ref.read(exportFormatProvider.notifier).select(format);
   }
 
+  /// The kept choice, or the first offered format when it isn't offered.
+  ExportFormat _shown(ExportFormat kept) =>
+      widget.formats.contains(kept) ? kept : widget.formats.first;
+
   Future<void> _export() async {
     if (_busy) return;
     final cancel = CancelToken();
-    final format = ref.read(exportFormatProvider);
+    final format = _shown(ref.read(exportFormatProvider));
     final currency = ref.read(currencyCodeProvider);
     setState(() {
       _cancel = cancel;
       _failed = false;
+      _failureLead = null;
     });
     try {
-      final table = await widget.build(cancel);
-      final file = await buildExportFile(
-        table,
-        format,
-        currency: currency,
-        cancelToken: cancel,
-      );
+      final ExportFile file;
+      if (widget.buildFile case final buildFile?) {
+        file = await buildFile(cancel, format);
+      } else {
+        final table = await widget.build!(cancel);
+        file = await buildExportFile(
+          table,
+          format,
+          currency: currency,
+          cancelToken: cancel,
+        );
+      }
       if (!mounted || cancel.isCancelled) return;
       _cancel = null;
       Navigator.of(context).pop(file);
-    } catch (_) {
+    } catch (error) {
       if (!mounted || cancel.isCancelled) return;
       setState(() {
         _cancel = null;
         _failed = true;
+        _failureLead = widget.failureLead?.call(error);
       });
     }
   }
@@ -282,7 +328,9 @@ class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
       if (previous != next) Navigator.of(context).maybePop();
     });
     final l10n = context.l10n;
-    final format = ref.watch(exportFormatProvider);
+    final format = _shown(ref.watch(exportFormatProvider));
+    final subtitle = widget.subtitle;
+    final failureLead = _failureLead;
     final reduced = UmoMotion.reduced(context);
     return UmoSheetBody(
       controller: widget.controller,
@@ -293,7 +341,7 @@ class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
         label: format.action(l10n),
         icon: Symbols.ios_share_rounded,
         loading: _busy,
-        loadingLabel: l10n.exportPreparing,
+        loadingLabel: widget.preparingLabel ?? l10n.exportPreparing,
         onPressed: _export,
       ),
       child: AnimatedSize(
@@ -304,10 +352,11 @@ class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(widget.subtitle, style: UmoType.metaTabular),
-            ),
+            if (subtitle != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(subtitle, style: UmoType.metaTabular),
+              ),
             Semantics(
               container: true,
               explicitChildNodes: true,
@@ -315,11 +364,11 @@ class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
               label: l10n.exportFormatA11y,
               child: RangeCard(
                 children: [
-                  for (final option in ExportFormat.values)
+                  for (final option in widget.formats)
                     _FormatRow(
                       format: option,
                       selected: option == format,
-                      divider: option != ExportFormat.values.first,
+                      divider: option != widget.formats.first,
                       onTap: _busy ? null : () => _pick(option),
                     ),
                 ],
@@ -327,8 +376,8 @@ class _ExportSheetBodyState extends ConsumerState<_ExportSheetBody> {
             ),
             if (_failed)
               InlineNotice(
-                lead: l10n.exportFailedLead,
-                body: l10n.exportFailedBody,
+                lead: failureLead ?? l10n.exportFailedLead,
+                body: failureLead == null ? l10n.exportFailedBody : null,
                 actionLabel: l10n.tryAgain,
                 onAction: _export,
               ),

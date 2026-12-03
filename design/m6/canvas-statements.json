@@ -1,0 +1,897 @@
+{
+ "meta": {
+  "milestone": "M6 Reports (Canvas 6 'Umo Bars Portal · 6 Reports', approved 29/11; Live app reports/* boards are byte-identical copies of Statement, TrialBalance and GeneralLedger)",
+  "scope": "FINANCIAL STATEMENTS and GENERAL LEDGER: Balance sheet, Income statement, Cash flow statement (one Statement screen with a kind), Trial balance, General ledger list and its Transactions screen, with their period sheets, filter sheets and export sheets. The Reports hub, Inventory report, Client/Business loans, Charged loans and Charge to employee are specified elsewhere; this file only says how the hub opens these screens.",
+  "frame": "393 x 852 pt. Status bar 54 pt, home indicator 34 pt. Canvas sample business date: Sunday 29/11/2026.",
+  "sources": [
+   "design/umo-canvas6/project/Statement.dc.html: props kind balance|income|cashflow (default balance), variant live|expanded, openSheet none|period|filter|export. Wrappers IncomeStatement (kind income), CashFlow (kind cashflow), StatementAll (balance, variant expanded), StatementFilter (income, openSheet filter), StatementExport (balance, openSheet export).",
+   "design/umo-canvas6/project/TrialBalance.dc.html: prop openSheet none|period|filter. No export.",
+   "design/umo-canvas6/project/GeneralLedger.dc.html: props screen list|transactions, openSheet none|period|filter|export. Wrappers LedgerTransactions (screen transactions, ledger 'Cash'), LedgerFilter (openSheet filter, draft year 2026).",
+   "design/umo-canvas6/project/rep.css (classes .screen .scroll .edge .pushbar .navback .bigtitle .periodbtn .gbtn .ibtn .badge .gchip .card .sum .fig .acc .lrow .hlrow .kv .orow .ogrid .oline .ot .om .amt .chip .chev .search .sheet .shead .stitle .sbody .sfoot .ptiles .ptile .rcard .rrow .dpill .qchips .opt .btn .pri .tlink .toast .a-sheet .a-fade .a-push), board-local styles .subh (Statement) and .tbr (TrialBalance).",
+   "design/umo-canvas6/project/Specs.dc.html sections 'Shared list behaviour', 'Financial statements', 'General ledger', 'Who sees what', 'Portal behaviours not copied', 'Open questions'.",
+   "design/umo-canvas6/project/Main.dc.html (hub rows: Balance sheet account_balance, Income statement show_chart, Cash flow statement swap_vert, General ledger menu_book, Trial balance balance).",
+   "design/umo-canvas9/project/Spec.dc.html ('Expand and collapse', 'Figures change', 'Push to a detail', 'Back', 'Open a sheet', 'Loading').",
+   "design/memory/umo-bars-portal-decisions.md (Canvas 6 paragraph; REUSABLE DATE PICKER; 29/11 navigation bullets), design/memory/umo-bars-portal-api-only.md.",
+   "umo-pos-bars-portal origin/main e6a6044: app/(dashboard)/reports/financial-reports/{balance-sheet,income-statement,cash-flow-statement,trial-balance,general-ledger,general-ledger/transactions/[id]}/page.tsx, app/(dashboard)/reports/data.ts (menu, yearsList), hooks/useProductCategoryFilter.ts, components/table/data-table.tsx (query building), components/global/Export.tsx (custom PDF, HTML-view export), components/table/elements/metadata-display.tsx, lib/permissions/path-translations.ts (transactions -> general-ledger).",
+   "umo-pos-service origin/main a31d158: reporting/ReportingController.java, reporting/service/{BalanceSheet,IncomeStatement,CashFlowStatement,TrialBalance,GeneralLedger,CategoryFilter}.java, reporting/export/ReportExportService.java, voucher/Voucher.VoucherType.",
+   "App: lib/core/export/* (showExportSheet, ExportTable, xlsx/csv/pdf writers, shareFile), lib/core/widgets/pdf_preview/pdf_download.dart (pdfHttpProvider), lib/core/widgets/date_picker/* (showDatePickerSheet range/single, YearWheel), lib/core/utils/{period,money,dates}.dart, lib/core/lookups, lib/features/inventory/product_setup/data/category_requests.dart (CategoriesRequest kind=ALL)."
+  ],
+  "howToRead": [
+   "Same keys and depth as design/m4/canvas-*.json: dataContract, periodRules, filterRules, amountDisplay, routesAndGates, entryPoints, sharedTokens, screens (name, boards, purpose, layout, colours, icons, copy, fields, dataBindings, interactions, states, motion, accessibility, endpoints), stateBoards, conflictsResolved, specsOpenQuestions, reuse, stringsNeeded, motionSummary, openQuestions.",
+   "Sizes are points (CSS px on the 393 x 852 board). Board scroll padding 114 16 48 16 assumes the 54 pt status bar + 56 pt bar.",
+   "Where sources disagree the LATEST statement wins; overrides are in conflictsResolved. 'Inferred' = not drawn on any board, a recommendation for the lead.",
+   "Canvas sample text ('Bank of Kigali', 'RWF 5,860,500') is quoted for side-by-side checks; the build shows API data."
+  ],
+  "render": "Board PNG rendering is broken on this Mac: everything here is read from markup, rep.css and renderVals."
+ },
+ "liveVsCanvas": {
+  "summary": "umo-live/project/reports/{Statement,TrialBalance,GeneralLedger,IncomeStatement,CashFlow}.dc.html and rep.css are byte-identical to Canvas 6. Only the hub (Main) differs: real tab-bar links and the logo blob id.",
+  "navigation": "Reports tab root (navigation only) -> push each statement screen; General ledger row -> push Transactions. Every screen here is a drill-down: the tab bar stays with Reports selected (decisions 29/11, M3 owner decision 4). Back label 'Back to Reports'; Transactions back 'Back to General ledger'."
+ },
+ "portalVsCanvas": [
+  {
+   "topic": "Statement layout",
+   "portal": "A table: Category | Details (group_category bold, then 'sub_category: total' bold and indented 'ledger_name: amount' lines, then 'Total: {group total}') | Amount; income/cash flow add result rows (group_category + total) and colour the last row.",
+   "canvas": "One card per category with its total; groups as accordions; sub-category caps lines with totals; ledger lines; income results card + blue Net row; cash flow blue Net row.",
+   "proposal": "Canvas. Same figures, the portal's 'Total: …' line per group becomes the figure on the group's accordion row."
+  },
+  {
+   "topic": "Balance sheet check figures",
+   "portal": "An unlabeled last column: the Assets total on the Assets row and, on the Equity row, Liabilities.total + Equity.total parsed from the formatted strings (extractNumber) and re-formatted '{currency} {n.toLocaleString()}'.",
+   "canvas": "Summary card at the top: 'Total assets' and 'Liabilities + equity'.",
+   "proposal": "Canvas. Total assets = Assets.total string verbatim; Liabilities + equity = the same client-side sum the portal does (arithmetic on returned values is allowed by the api-only rule). Not a metadata total: the endpoint has no metadata."
+  },
+  {
+   "topic": "Balance sheet date",
+   "portal": "Year select + date range; the server uses only endDate (else 31 Dec of year, else to date) and ignores startDate.",
+   "canvas": "'As of' one date: Today (default), Yesterday, or Pick a date on the wheels.",
+   "proposal": "Canvas. Send only endDate (see periodRules.balance)."
+  },
+  {
+   "topic": "Trial balance empty sides",
+   "portal": "Tries to hide zero sides (`debit !== 0`) but the API sends strings, so it shows 'RWF 0'.",
+   "canvas": "'–' in #A1A1AA for an empty side; Total row always shows both.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Trial balance export",
+   "portal": "None (no enableExport).",
+   "canvas": "None.",
+   "proposal": "Same."
+  },
+  {
+   "topic": "Statement export",
+   "portal": "One Export button that saves the on-screen HTML table (isHtmlViewExport) — needs EXPORT.",
+   "canvas": "Export sheet with one PDF row: 'laid out as on the screen'.",
+   "proposal": "Canvas: a PDF drawn on the device from the same data, every group open (Inferred)."
+  },
+  {
+   "topic": "General ledger row",
+   "portal": "Columns '{code} - {name}', Total debits, Total credits, Balance, 'Transactions' button.",
+   "canvas": "Name + balance; 'Code 015'; 'Debits … · Credits …'; whole row taps through.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Ledger balance metadata",
+   "portal": "Shown above the list ('Ledger Balance : RWF …') = sum of every ledger's balance.",
+   "canvas": "Left out (Specs 'Portal behaviours not copied' + open question).",
+   "proposal": "Leave out until the owner answers (specsOpenQuestions 1)."
+  },
+  {
+   "topic": "General ledger export",
+   "portal": "Column-picker dialog, PDF/Excel/CSV of the API rows (strings).",
+   "canvas": "Sheet with PDF / Excel / CSV radio, 'Export PDF'.",
+   "proposal": "Canvas with M3's export kit; no column picker."
+  },
+  {
+   "topic": "Transactions header",
+   "portal": "Title 'Transactions for {ledgerName}' from GET /core/ledger/{id}; metadata line 'Total Debits : … Total Credits : … Opening Balance : … Closing Balance : …' in HashMap order.",
+   "canvas": "34 pt title = ledger name, subtitle 'Transactions'; 2 x 2 summary: Opening balance, Closing balance, Total debits, Total credits.",
+   "proposal": "Canvas, fixed order."
+  },
+  {
+   "topic": "Transactions columns",
+   "portal": "Date (raw 2026-11-27), Item ('-' for N/A), Voucher no, Voucher type (raw PAYMENT), Description, Debit, Credit, Balance.",
+   "canvas": "Three-line row: description + amount; date · voucher no. · voucher type in words + Debit/Credit chip; item + 'Balance …'.",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Transactions export",
+   "portal": "Export button (EXPORT) calls …/transactions/export-to-pdf with the list's query, downloads the returned URL as '{fileName}.pdf'.",
+   "canvas": "Sheet 'Export transactions' with one PDF row, 'Export PDF'.",
+   "proposal": "Canvas; the server PDF, shared through the share sheet."
+  },
+  {
+   "topic": "Year list",
+   "portal": "Current year down to 1570.",
+   "canvas": "Year wheel: Any year, then the current year back.",
+   "proposal": "Canvas, using the app's YearWheel (min 2024, as every other year filter)."
+  },
+  {
+   "topic": "Category filter",
+   "portal": "Select 'Filter by category' from GET /core/product-category?kind=ALL, sends categoryId.",
+   "canvas": "Option chips 'All categories', then names.",
+   "proposal": "Canvas; send categoryId (UUID)."
+  },
+  {
+   "topic": "Search",
+   "portal": "General ledger and transactions: search sent raw, not encoded, on every keystroke.",
+   "canvas": "Search field, 300 ms debounce, URL-encoded (Specs 'Lists').",
+   "proposal": "Canvas."
+  },
+  {
+   "topic": "Who sees the rows",
+   "portal": "Financial rows have no permission on the hub; each page wraps in Authorizer READ and shows an unauthorized page.",
+   "canvas": "Hub hides a row without READ on its route (Specs 'Who sees which row').",
+   "proposal": "Canvas (hub spec owns it); these screens redirect to /reports without READ."
+  }
+ ],
+ "dataContract": {
+  "envelope": "Statements and trial balance: {message, data: [...]} (ApiResponse.of; no pagination, no metadata). General ledger and transactions: {message, data, pagination{pageNumber 1-based, pageSize, totalElements, totalPages}, metadata} via ResponseUtils.paginatedResponse. Server pages are cut in memory from the full result.",
+  "commonQuery": "startDate, endDate (ISO yyyy-MM-dd LocalDate), year (int), categoryId (UUID; the server 404s if it isn't the business's category). Omit any that are empty. Category matches only entries posted with that product category (rent, transfers, manual journals drop out).",
+  "balanceSheet": {
+   "request": "GET /core/report/balance-sheet?endDate&year&categoryId (startDate is ignored by the server; the app does not send it).",
+   "asOf": "endDate, else 31 Dec of year, else everything to date. When endDate is set, year has no effect.",
+   "response": "List of category objects, order = Java HashMap.values() (in practice Assets, Liabilities, Equity — sort by that fixed order in the app to be safe): {category: 'Assets'|'Liabilities'|'Equity', total: String, details: Map<groupName, {group_category: String, total: String, sub_categories: [{sub_category: String, total: String, ledgers: [{ledger_name: String, amount: String}]}]}>}.",
+   "groupNames": "From ledger_group.category: CURRENT -> 'Current Assets'/'Current Liabilities'/'Current Equity', NON_CURRENT -> 'Non Current …', OPERATING, NON_OPERATING, DIRECT, INDIRECT, FIXED, VARIABLE, INTANGIBLE, CONTINGENT, RESERVE likewise; null -> 'Uncategorized'; anything else verbatim. Equity always has 'Retained Earnings' with a sub-category 'Accumulated Profit' (or 'Accumulated Loss' when negative) and one ledger 'Profit / Loss A/C' (profit since the books began up to asOf).",
+   "order": "details keys: keep the JSON key order as received (Dart jsonDecode keeps it; it is the order the portal shows, e.g. 'Fixed Assets' before 'Current Assets'). sub_categories by name, ledgers by name (SQL ORDER BY).",
+   "zeroLines": "Ledgers whose balance is 0 are not returned (HAVING != 0). A group can exist with an empty sub_categories list.",
+   "empty": "No active business -> []. Otherwise Equity/Retained Earnings is always present."
+  },
+  "incomeStatement": {
+   "request": "GET /core/report/income-statement?startDate&endDate&year&categoryId.",
+   "response": "Ordered list: Income category (if any rows), Expense category (if any rows), then three result objects {category: '', group_category: 'Gross Profit'|'Gross Loss', total}, {… 'Operating Profit'|'Operating Loss'}, {… 'Net Profit'|'Net Loss'}. Categories have the balance-sheet shape (details map of groups -> sub_categories -> ledgers).",
+   "groupNames": "'Direct Income', 'Indirect Income', 'Operating Income', 'Non Operating Income', 'Current Income', 'Non Current Income' and the same with 'Expense'; null -> 'Uncategorized'.",
+   "emptyGroups": "The SQL adds every ledger_group.category of INCOME and EXPENSE groups to BOTH categories with total 0, so groups like 'Indirect Income  RWF 0' with no sub_categories are normal.",
+   "maths": "Gross = Direct Income − Direct Expense (exact group names); Operating = Gross − Indirect Expense; Net = all income − all expense. Server-side; the app shows them."
+  },
+  "cashFlowStatement": {
+   "request": "GET /core/report/cash-flow-statement?startDate&endDate&year&categoryId.",
+   "response": "List: two category objects (HashMap order, in practice Cash Inflows then Cash Outflows; sort to that order) {category: 'Cash Inflows'|'Cash Outflows', total: String OR the number 0, details: [{sub_category: String (ledger group name), total: String, ledgers: [{ledger_name, amount}]}]} then {category: '', group_category: 'Net Increase in Cash'|'Net Decrease in Cash', total: String}.",
+   "noGroups": "No group level: details is a list of sub-categories.",
+   "quirk": "A category with no lines keeps total as the JSON number 0 (not a string): show formatMoney(0, currency) = 'RWF 0'."
+  },
+  "trialBalance": {
+   "request": "GET /core/report/trial-balance?startDate&endDate&year&categoryId.",
+   "response": "List of {ledger: String, debit: String, credit: String}. Order: ledgers with debits > 0 by name, then the rest by name, then the row ledger 'Total' (English, always last, always present even with no ledgers).",
+   "empty": "Only the Total row (RWF 0 / RWF 0) -> empty state (Inferred)."
+  },
+  "generalLedger": {
+   "request": "GET /core/report/general-ledger?page&size&search&startDate&endDate&year&categoryId (page 1-based, size 20 via ListParams; server default 10).",
+   "row": "{ledger_id: UUID, ledger_name: String, ledger_code: String|null, total_debits: String, total_credits: String, balance: String}. Balance = debits − credits for ASSET/EXPENSE ledgers, credits − debits otherwise.",
+   "order": "By ledger_name. Only ledgers with entries in the period (HAVING SUM(amount) > 0). Search: ILIKE on name or code.",
+   "metadata": "{ledgerBalance: String} — NOT shown (open question).",
+   "count": "pagination.totalElements -> '{n} ledgers'."
+  },
+  "ledgerTransactions": {
+   "request": "GET /core/report/{ledgerId}/transactions?page&size&search&startDate&endDate&year&categoryId.",
+   "row": "{transaction_id, transaction_date: 'yyyy-MM-dd', description, transaction_type: 'DEBIT'|'CREDIT', amount: String, voucher_id, voucher_type: PAYMENT|RECEIPT|JOURNAL|PURCHASE|SALES|CONTRA|CREDIT_SALES, voucher_no, item_name: String ('N/A' when none), item_id, debit: String, credit: String, balance: String, running_balance: String (same as balance), created_on: ISO instant}.",
+   "expansion": "One ledger entry becomes one row per voucher item (sales/purchases: the items of the entry's own category; payments/receipts: payment particulars; journal/contra: one row named after the party, else the raw voucher type 'JOURNAL'/'CONTRA'; receipts without particulars: party name else 'RECEIPT'). Amounts are split pro rata; description = item description if any, else the entry's.",
+   "runningBalance": "Opening balance + debits − credits in date order, for EVERY ledger type (so an income or liability ledger runs negative: 'RWF -6,050,000' while its list row shows 'RWF 6,050,000'). Show as the API sends it.",
+   "metadata": "{openingBalance, closingBalance, totalDebits, totalCredits}: Strings. Opening = sum of entries before startDate (0 without startDate; year is ignored for it). Closing = opening + the period's entries.",
+   "paging": "pagination.totalElements counts expanded rows. Pages are cut on whole entries: a page can hold up to 1.5 x size rows and an entry split across a boundary can repeat on the next page. Dedupe by transaction_id + item_id (keep the first); stop when a page comes back empty or pageNumber >= totalPages, never by comparing loaded count with totalElements.",
+   "search": "ILIKE on description, voucher_no, raw voucher_type ('PAYMENT'), transaction_type ('DEBIT'), amount as text, product names, service item names, payment particular names."
+  },
+  "transactionsPdf": {
+   "request": "GET /core/report/{ledgerId}/transactions/export-to-pdf?search&startDate&endDate&year&categoryId (same filters as the screen, no page/size).",
+   "response": "{message, data: '<file URL>'}; 500 {message: 'Failed to generate PDF: …', data: null}.",
+   "download": "GET the URL with pdfHttpProvider (no token, no interceptors: it is on the file service host), bytes -> share sheet. The PDF itself (server Thymeleaf) has an Opening Balance first row, dd-MM-yyyy dates and the category name when filtered."
+  },
+  "ledgerName": "Transactions title: the ledger_name carried from the tapped row (route extra). On a cold open of the route (no extra) GET /core/ledger/{id} -> data.ledgerName, as the portal does.",
+  "categories": "Filter options: GET /core/product-category?kind=ALL unpaged (product AND other-income categories, as the portal's useProductCategoryFilter). Send the id; show the name. Load when the filter sheet opens (online only)."
+ },
+ "periodRules": {
+  "summary": "One blue period text button per screen (.periodbtn), opening the one reusable date picker (showDatePickerSheet). Ranges anchor on the business date T (businessDateProvider). Sent as startDate/endDate; nothing sent for All time.",
+  "rangeScreens": {
+   "screens": "Income statement, Cash flow statement, Trial balance, General ledger, Transactions.",
+   "sheetTitle": "Period",
+   "tiles": "2-column .ptile grid in this order: All time / Any day, Today / Sun 29/11, Yesterday / Sat 28/11, This week / 29/11 – 5/12 (Sunday weeks), This month / November. Then section 'CUSTOM RANGE' (.sech caps) with a .rcard: From row + pill '1 Nov 2026', To row + pill '29 Nov 2026'; tapping a row opens its day/month/year wheels under it; first change shows the sticky 'Show 1/11 – 29/11 · 29 days' button (56 pt primary, padding 12 16 34 16).",
+   "default": "All time (Specs 'Period'; owner scope). Also on Transactions (see conflictsResolved).",
+   "buttonLabel": "'All time' | 'Today · Sun 29/11' | 'Yesterday · Sat 28/11' | 'This week · 29/11 – 5/12' | 'This month · November' | custom '3/11 – 9/11' (one day: '3/11'; year appended when not T's year, e.g. '3/11/2025').",
+   "aria": "'Period, {tile name}. Change' (custom: 'Period, Custom range. Change').",
+   "presetsConstant": "New PeriodPreset.reports = [allTime, today, yesterday, thisWeek, thisMonth] (PeriodPreset.lists has All time last; Canvas 6 draws it first on every list)."
+  },
+  "balance": {
+   "sheetTitle": "As of",
+   "tiles": "Today / Sun 29/11, Yesterday / Sat 28/11 (one row of two). Then section 'PICK A DATE' with one 'Date' row + pill '29 Nov 2026' and its wheels; CTA 'Show as of Thu 19/11'. Mode UmoDatePickerMode.single, presets [today, yesterday], singleCta 'Show as of {day}'.",
+   "default": "Today = no date sent (everything to date, the portal's default).",
+   "query": "Today -> nothing; Yesterday -> endDate=T−1; picked day d -> endDate=d. Never startDate.",
+   "buttonLabel": "'As of today · Sun 29/11' | 'As of yesterday · Sat 28/11' | 'As of Thu 19/11'.",
+   "aria": "'As of Today. Change' / 'As of Yesterday. Change' / 'As of Thu 19/11. Change' (Inferred for custom)."
+  },
+  "wheels": "Days/months/years from 1 Jan 2024 to T; later dates greyed (#D4D4D8) and spring back; From after To pulls To along and vice versa.",
+  "change": "Applying a period refetches; the previous figures stay until the new ones land (Canvas 9 'Figures change')."
+ },
+ "filterRules": {
+  "fields": "Year (YearWheel: 'Any year', then T's year back to 2024) and Category (option chips). Same two on every screen here; no others (the portal has only year, date range, category).",
+  "button": ".gbtn 44 x 44 white, radius 12, shadow 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07), 'tune' 22 #2563EB. Badge (.badge 20 tall min 20 wide, radius 10, #2563EB, white 12/20 700) at top −5 right −5 with a 2 pt #EEF1F9 ring, showing the number of applied filters (year, category; not the period).",
+  "sheet": "Title: Statement 'Filter balance sheet' | 'Filter income statement' | 'Filter cash flow statement'; TrialBalance 'Filter trial balance'; GeneralLedger (list and transactions) 'Filter'. Header: title, 'Clear all' text button (44 tall, 17 500, #2563EB when the draft has anything else #A1A1AA), close X. Body gap 22: section YEAR (.sech caps) -> .rcard with row 'Year' + .dpill ('Any year' | '2026', blue text while its wheel is open); tapping the row opens the single centred year wheel inline. Section CATEGORY -> .qchips row (sideways scrolling, bleeding 16 to the edges) of radio .opt chips: 'All categories' first, then category names; selected .opt.on (#EFF6FF, 1.5 pt #2563EB inset, #1D4ED8 600). Footer .sfoot: primary 56 pt button. Statement: 'Apply filters' when the draft has a filter else 'Show everything'; TrialBalance and GeneralLedger: always 'Apply filters'.",
+  "draft": "The sheet edits a copy of the applied filters; Apply commits and refetches; closing discards.",
+  "chips": "Applied filters show under the period row as .gchip (40 tall, radius 10, #EFF6FF, 1 pt #BFDBFE inset, #1D4ED8 15/20 600, trailing close 18): label = the value ('2026', 'Bar'); tap removes that filter and refetches. aria 'Remove filter {value}'.",
+  "query": "year -> year=2026; category -> categoryId=<uuid>."
+ },
+ "amountDisplay": {
+  "rule": "Every amount on these screens is the API's own string, shown verbatim (Specs: 'Amounts are shown exactly as the API formats them').",
+  "apiFormat": "'{currency code} {DecimalFormat #,##0}': 'RWF 1,284,500'. Whole numbers, rounded HALF_EVEN by DecimalFormat. Negative = ASCII hyphen after the code: 'RWF -50,000' (NOT the canvas sample '−RWF 50,000' and not formatMoney's '−RWF'). No currency on the business -> bare '1,284,500'; a null amount -> '0'.",
+  "exceptions": [
+   "Cash flow category total may be the JSON number 0 -> formatMoney(0, currency: code of any sibling string, else 'RWF') = 'RWF 0'.",
+   "A bare number string without a code ('0', '1,200') -> same formatMoney with the sibling code.",
+   "Balance sheet 'Liabilities + equity': parse Liabilities.total and Equity.total (strip the leading letters/spaces and commas, keep '-'), add, and write it back in the API's style: '{code} {#,##0}' with '-' after the code. Same code as the totals.",
+   "Trial balance empty side: a debit/credit string whose number is 0 shows '–' (U+2013) in #A1A1AA, except on the Total row."
+  ],
+  "parse": "Need a small parser apiMoneyNumber(Object?) -> num: num as is; String -> remove /^[A-Za-z]{2,4}\\s?/ prefix, spaces and commas, num.tryParse; else 0. Plus apiCurrencyCode(String) -> the prefix or null. Used for the L+E sum, zero detection, export cells and screen-reader text.",
+  "spoken": "Screen readers: 'RWF -50,000' -> 'minus RWF 50,000' (extend spokenSignedText or add spokenApiMoney: the minus sits after the code, so the current helper misses it).",
+  "typography": "All amounts tabular figures (.tnum), white-space nowrap; they never shorten (no 1.28M)."
+ },
+ "routesAndGates": {
+  "routes": [
+   "/reports/balance-sheet -> StatementScreen(kind: balance)",
+   "/reports/income-statement -> StatementScreen(kind: income)",
+   "/reports/cash-flow-statement -> StatementScreen(kind: cashflow)",
+   "/reports/trial-balance -> TrialBalanceScreen",
+   "/reports/general-ledger -> GeneralLedgerScreen",
+   "/reports/general-ledger/:ledgerId -> LedgerTransactionsScreen (extra: ledger name)",
+   "All inside the Reports branch of the StatefulShellRoute: drill-downs keep the tab bar with Reports selected."
+  ],
+  "gates": [
+   "ReportsGates.balanceSheet = READ on '/reports/financial-reports/balance-sheet'; incomeStatement '/reports/financial-reports/income-statement'; cashFlow '/reports/financial-reports/cash-flow-statement'; trialBalance '/reports/financial-reports/trial-balance'; generalLedger '/reports/financial-reports/general-ledger'.",
+   "Transactions use the general-ledger gate (portal path-translations: transactions/:id -> general-ledger).",
+   "Export: EXPORT on the same route (statementExport per kind, ledgerExport covers list and transactions). Trial balance has no export.",
+   "Without READ the hub hides the row and the route redirects to /reports. Without EXPORT the share icon is not drawn (not disabled)."
+  ]
+ },
+ "entryPoints": [
+  "Reports hub 'Financial reports' group rows: Balance sheet (account_balance), Income statement (show_chart), Cash flow statement (swap_vert), General ledger (menu_book), Trial balance (balance) -> context.push(route).",
+  "General ledger row -> context.push('/reports/general-ledger/{ledger_id}', extra: ledger_name).",
+  "Back / iOS edge swipe / Android back -> the previous screen. Tapping the Reports tab: first tap scrolls to top, second pops to the hub (Canvas 9)."
+ ],
+ "sharedTokens": {
+  "page": "Root #EEF1F9 with the two decorative shapes (.shape1/.shape2 as on every Canvas 6 board); scroll view under the bar with the .edge mask (transparent at 40 pt, opaque at 112 pt); padding 114 16 48 16 (+ tab bar room: PushedScaffold's 124 pt bottom), column gap 14.",
+  "bar": ".pushbar absolute top 54, height 56, padding 0 8: UmoBackButton (48 hit, margin-left 6, 44 frosted circle rgba(255,255,255,.5) + blur 20, chevron_left 30 wght 500). No trailing button on these screens.",
+  "title": ".bigtitle 34/41 700 −0.022em, padding 0 4; collapses into the bar's small title on scroll.",
+  "controlRow": "Row under the title, gap 8, margin −6 0 −2 0 (GL list −6 0 −6 0, transactions −4 0 −6 0): .periodbtn (44 tall, #2563EB 17/22 600, expand_more 20 #71717A) then .gbtn filter then .ibtn export (44 x 44 transparent, ios_share 24 #2563EB, margin-right −10). Statement: period button flex 1, filter, export. TrialBalance: period flex 1, filter. GL list and transactions: period button, export pushed right (margin-left auto); search + filter on the next row.",
+  "search": ".search 44 tall, radius 12, white, shadow 0 0 0 1px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.07), padding 0 6 0 12, search 22 #71717A, input 17 #09090B, placeholder #71717A. UmoSearchField (300 ms debounce, clear button).",
+  "card": ".card white radius 20, shadow 0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07); rows divided by 1 pt #E4E4E7.",
+  "summary": ".card.sum: 2-column grid, gap 4, padding 8; each .fig padding 8, gap 4: label 15/20 #71717A, value 20/26 600 tabular nowrap. Not tappable here (no pressed state).",
+  "accordionRow": ".acc: full width, padding 12 12 12 16, gap 8, 17/22; chevron_right 20 #71717A rotating to 90° when open; name 500 flex 1; total 600 tabular nowrap; pressed #F4F4F5.",
+  "subHeader": ".subh: padding 10 16 4 32, gap 12, 13/18 600 #52525B; name uppercase +0.04em flex 1; total #3F3F46 tabular nowrap.",
+  "ledgerLine": ".lrow: padding 8 16 8 44 (Statement), gap 12, 15/20 #3F3F46; name flex 1 (wraps); amount tabular nowrap.",
+  "kv": ".kv: padding 13 16, 17/22, label #52525B, value 600 right.",
+  "highlight": ".hlrow: #2563EB, radius 20, padding 14 16, white 17/22 600, label flex 1, value tabular; shadow 0 1px 2px rgba(16,24,40,.06), 0 6px 16px rgba(16,24,40,.10).",
+  "tlink": ".tlink 44 tall, padding 0 8, #2563EB 15/20 600, nowrap.",
+  "rowList": ".orow: padding 12 10 12 16, gap 10; .ogrid column gap 3; .oline baseline row gap 12; .ot 17/22 500; .om 15/20 #52525B; .amt 17/22 600 tabular; .chev chevron_right 20 #A1A1AA; pressed #F4F4F5.",
+  "chip": ".chip 22 tall radius 11, padding 0 8, 12/22 600. Debit #ECFDF3 / #166534; Credit #FFF7ED / #9A3412.",
+  "count": "Footer count: 13/18 #71717A, centred, padding 2 0 8 0.",
+  "sheet": "UmoSheet: white, radius 28 top, grab 36 x 5 #D4D4D8, header min 52 (title 20/25 600, close X 48 hit with 32 #E4E4E7 disc), body padding 4 16 8 16, footer 12 16 34 16; scrim rgba(9,9,11,.4); hugs content, max to 64 pt from the top.",
+  "toast": "Dark toast (#09090B, radius 16, check_circle 22 #4ADE80, 15/20 500 white) bottom 34, above the tab bar on these screens (.toast.tab bottom 104)."
+ },
+ "screens": [
+  {
+   "name": "Statement (Balance sheet, Income statement, Cash flow statement)",
+   "boards": "Statement.dc.html kind balance (title board 'Balance sheet'), IncomeStatement.dc.html (kind income), CashFlow.dc.html (kind cashflow); states StatementAll, StatementFilter, StatementExport.",
+   "purpose": "One statement as the portal shows it: categories with totals, groups opening to sub-categories and ledger lines, the check or result figures, period and filters, PDF export.",
+   "layout": [
+    "PushedScaffold.slivers(title: kind title, tabBar: true, collapsingTitle: true, onRefresh). Large title 'Balance sheet' | 'Income statement' | 'Cash flow statement'.",
+    "Control row: period button (flex 1) · filter .gbtn · export .ibtn (only with EXPORT).",
+    "Applied filter chips row (wrap, gap 8) when any filter is applied.",
+    "Balance only: check card (.card.sum) with two figures: 'Total assets' | 'Liabilities + equity'.",
+    "Balance and income: 'Expand all' / 'Collapse all' .tlink right-aligned (padding-right 4), margin −6 0 −8 0. Not on cash flow.",
+    "One .card section per category (overflow hidden): header row padding 14 16 10 16, baseline, gap 12: name 20/25 600 flex 1 + total 17/22 700 tabular nowrap.",
+    "Balance/income: each group below a 1 pt #E4E4E7 line: accordion row (.acc) name + group total. Open: column with padding-bottom 10: for each sub-category a .subh line (NAME + total) then its ledger .lrow lines (padding-left 44).",
+    "Cash flow: no group row; directly under the header line the .subh sub-category lines (ledger group names) and their ledger lines, always shown.",
+    "Income only: results card (.card, rows .kv divided by 1 pt #E4E4E7): Gross profit / loss row, Operating profit / loss row.",
+    "Income and cash flow: the blue .hlrow last: 'Net profit' | 'Net loss' (income), 'Net increase in cash' | 'Net decrease in cash' (cash flow).",
+    "Section gap 14 throughout; bottom padding 48 + tab bar room."
+   ],
+   "colours": "Page #EEF1F9; cards white; text #09090B; sub-header #52525B / totals #3F3F46; ledger lines #3F3F46; chevrons #71717A; separators #E4E4E7; accent #2563EB (period text, tlink, Net row bg, icons); no red/green on amounts (the API's sign only).",
+   "icons": "chevron_left 30 (back), expand_more 20 (period), tune 22 (filter), ios_share 24 (export), chevron_right 20 (accordion), close 18 (chips), picture_as_pdf 22, check 22 (export sheet).",
+   "copy": [
+    "Balance sheet",
+    "Income statement",
+    "Cash flow statement",
+    "Total assets",
+    "Liabilities + equity",
+    "Expand all",
+    "Collapse all",
+    "Gross profit",
+    "Gross loss",
+    "Operating profit",
+    "Operating loss",
+    "Net profit",
+    "Net loss",
+    "Net increase in cash",
+    "Net decrease in cash",
+    "As of",
+    "As of today · {day}",
+    "As of yesterday · {day}",
+    "As of {day}",
+    "Pick a date",
+    "Date",
+    "Show as of {day}",
+    "Period",
+    "Custom range",
+    "From",
+    "To",
+    "Show {range} · {n} days",
+    "Filter balance sheet",
+    "Filter income statement",
+    "Filter cash flow statement",
+    "Clear all",
+    "Year",
+    "Any year",
+    "Category",
+    "All categories",
+    "Apply filters",
+    "Show everything",
+    "Export balance sheet",
+    "Export income statement",
+    "Export cash flow statement",
+    "{period} · laid out as on the screen",
+    "{period} · filtered · laid out as on the screen",
+    "PDF",
+    "Export PDF",
+    "Back to Reports"
+   ],
+   "fields": [
+    "Category card: name = data[i].category ('Assets', 'Liabilities', 'Equity' | 'Income', 'Expense' | 'Cash Inflows', 'Cash Outflows') — API words, translated by a fixed map in fr/rw with the English as fallback; total = data[i].total verbatim.",
+    "Group (balance/income): name = details[key].group_category (API words; translate known patterns, else verbatim), total = details[key].total.",
+    "Sub-category: sub_categories[j].sub_category (ledger group name, user data: never translated) + total.",
+    "Ledger line: ledgers[k].ledger_name (user data) + amount.",
+    "Check figures (balance): Total assets = Assets.total; Liabilities + equity = computed (amountDisplay.exceptions).",
+    "Results (income): data rows with category '' in order: [0] gross, [1] operating -> results card; last -> Net row. Label by the API's group_category: 'Gross Profit'->'Gross profit', 'Gross Loss'->'Gross loss', 'Operating Profit'->'Operating profit', 'Operating Loss'->'Operating loss', 'Net Profit'->'Net profit', 'Net Loss'->'Net loss'.",
+    "Net (cash flow): the row with category '': 'Net Increase in Cash'->'Net increase in cash', 'Net Decrease in Cash'->'Net decrease in cash'."
+   ],
+   "dataBindings": [
+    "statementProvider(kind, StatementQuery(period, year, categoryId)) : FutureProvider.autoDispose.family -> StatementData {List<StatementCategory> categories, List<StatementResult> results, String? currency}. Watches activeBusinessIdProvider (refetch on switch) and businessDateProvider (T for presets).",
+    "Requests: BalanceSheetRequest / IncomeStatementRequest / CashFlowRequest (ApiRequest<StatementData>, decoder below), query from periodRules + filterRules.",
+    "Decoder: split data into categories (objects whose category != '') and results (category == ''). Categories ordered by the fixed per-kind order (Assets, Liabilities, Equity | Income, Expense | Cash Inflows, Cash Outflows); unknown categories after, in API order. details: Map -> groups in JSON key order (balance/income); List -> one headless group (cash flow). Totals kept as display strings (num -> formatMoney).",
+    "Open state: Set<String> of 'category|group' keys, kept in screen state (not the provider) and preserved across refetches for keys that still exist. Initial: the FIRST group of the FIRST category open (canvas: 'Assets|Current Assets', 'Income|Direct Incomes'); everything else closed. Cash flow: no keys (always open).",
+    "A group with no sub_categories (the income statement's zero groups) has no chevron, does not react to taps and is left out of 'all open' (Inferred, Specs 'Rows without a detail page have no chevron').",
+    "Toggle all: label 'Collapse all' when every expandable group is open, else 'Expand all'; tap opens all (or closes all)."
+   ],
+   "interactions": [
+    "Accordion row tap -> toggles that group (selection haptic), others untouched.",
+    "Expand all / Collapse all -> all groups at once.",
+    "Period button -> period sheet (balance: 'As of' single mode; others: range). Tile applies and closes; custom applies via the sticky button.",
+    "Filter button -> filter sheet; Apply commits; chips remove one filter each.",
+    "Export icon -> export sheet: subtitle, one PDF row (picture_as_pdf 22 #52525B, 'PDF', check 22 #2563EB; not a choice), 'Export PDF' (ios_share 22). Writes the PDF on the device in an isolate ('Preparing' on the button), closes the sheet, opens the share sheet with '{Title}.pdf' ('Balance sheet.pdf'). Failure: inline notice in the sheet, nothing shared.",
+    "Pull to refresh: refetch (light haptic at threshold).",
+    "Export is hidden (not drawn) while loading, on error, without EXPORT, and when the statement is empty."
+   ],
+   "exportPdf": [
+    "Inferred (Canvas: 'laid out as on the screen'): A4 portrait, Inter (loadPdfTableFonts), 15 mm margins.",
+    "Head: title ('Balance sheet'), then one line: business name · period label (balance 'As of Sun 29/11'; others 'All time' / '1/11 – 29/11') · filters ('2026 · Bar') when applied.",
+    "Balance: the two check figures side by side. Then per category: name + total (bold rule), every group OPEN regardless of screen state: group name + total, sub-category caps line + total, indented ledger lines with right-aligned amounts. Income: the two result rows, then a filled blue Net row with white text. Cash flow: categories, then the Net row.",
+    "Amounts as on screen (API strings). Page breaks between groups where possible; repeat nothing. File title = screen title.",
+    "New writer statementPdfBytes(StatementData, header) next to pdf_table_writer (the table writer can't draw nested groups)."
+   ],
+   "states": [
+    "Loading (first load): check-card skeleton (balance) + three card skeletons (header bar 16 tall + 3 lines 13 tall, .sk #E4E4E7 radius 6) (Inferred, from ListLoading).",
+    "Refetch (period/filter change, refresh, business switch): previous content stays; figures swap per Canvas 9 'Figures change'.",
+    "Error: ErrorStateView in place of the cards with 'Try again' (period and filter controls stay usable).",
+    "Empty (data == [], i.e. no active business, or every category without groups): StateCard icon kind.icon, 'Nothing in this period', 'Try a longer period.' + tlink 'Show all time' (balance: 'Show as of today') that resets the period (Inferred from ListEmpty). With filters applied the body reads 'Try another category or year.' and the link 'Clear filters' (Inferred).",
+    "StatementAll board: balance sheet with every group open, 'Collapse all'.",
+    "StatementFilter board: income statement, filter sheet open with draft Year 2026 + Category 'Bar', year wheel open.",
+    "StatementExport board: balance sheet, export sheet open: title 'Export balance sheet', subtitle 'As of Sun 29/11 · laid out as on the screen'."
+   ],
+   "motion": [
+    "Push in 300 ms cubic(0.2,0.8,0.2,1); back 250 ms / finger-driven; Reduce Motion: 150 ms cross-fade.",
+    "Accordion: chevron rotates 0 -> 90° and the lines open in place with AnimatedSize, 200 ms ease (Canvas 9 timing; Canvas 6 glyph and angle); nothing above moves; Reduce Motion: instant.",
+    "Expand all / Collapse all: all groups animate together, no stagger.",
+    "Sheets rise 350 ms, scrim 250 ms; Reduce Motion fade 150 ms.",
+    "Figures change: 100 ms out / 150 ms in, 4 pt slide; amounts never count up."
+   ],
+   "accessibility": [
+    "Large title is a header; each category card is a section labelled by its name; header reads '{name}, {total}'.",
+    "Accordion row: button, aria-expanded true/false, label '{group}, {total}', hint 'Shows its accounts' (Inferred).",
+    "Sub-category line reads '{name}, {total}' (source text mixed case: uppercase is styling only).",
+    "Ledger line reads '{name}, {amount}' with negative amounts spoken 'minus …'.",
+    "Check card figures read '{label}, {value}'.",
+    "Period button label from periodRules aria; filter button 'Filter' / 'Filter, {n} applied'; export 'Export {title lowercased}'.",
+    "48 pt targets: accordion rows ≥ 46 tall at default size + full-width hit; tlink 44 tall -> pad hit area to 48.",
+    "Largest text: names wrap (never truncate); when a name and its amount no longer fit on one line, the amount moves under the name, right-aligned (Inferred)."
+   ],
+   "endpoints": [
+    "GET /core/report/balance-sheet?endDate&year&categoryId",
+    "GET /core/report/income-statement?startDate&endDate&year&categoryId",
+    "GET /core/report/cash-flow-statement?startDate&endDate&year&categoryId",
+    "GET /core/product-category?kind=ALL (filter options)"
+   ]
+  },
+  {
+   "name": "Trial balance",
+   "boards": "TrialBalance.dc.html (openSheet none|period|filter).",
+   "purpose": "Every account's debits and credits for the period, the portal's two columns as two lines per account, with the Total row.",
+   "layout": [
+    "PushedScaffold.slivers(title 'Trial balance', tabBar: true, collapsingTitle: true, onRefresh).",
+    "Control row: period button (flex 1) · filter .gbtn. No export, no search.",
+    "Applied filter chips when any.",
+    "One .card (role table, overflow hidden). Each row (.tbr): flex, align start, gap 12, padding 12 16, 1 pt #E4E4E7 between rows. Left: account name 17/22 500 #09090B, flex 1, wraps. Right: a 2-column grid (48 pt label column, 124 pt value column, column gap 8, row gap 2, baseline): 'Debit' label 13/20 #71717A, value 15/20 right tabular nowrap; 'Credit' label + value on the second line.",
+    "Last row = Total: background #2563EB, name 'Total' white 700, labels #DBEAFE, values white 700."
+   ],
+   "colours": "Values #09090B; an empty side '–' #A1A1AA; Total row #2563EB / white / #DBEAFE.",
+   "copy": [
+    "Trial balance",
+    "Debit",
+    "Credit",
+    "Total",
+    "Period",
+    "Filter trial balance",
+    "Apply filters",
+    "Clear all",
+    "Year",
+    "Any year",
+    "Category",
+    "All categories",
+    "Back to Reports"
+   ],
+   "fields": [
+    "Row: ledger (user data, verbatim), debit, credit (API strings; '–' when the number is 0).",
+    "Total row: the API's last row (ledger 'Total'): label translated 'Total', both values verbatim even when 0. Never summed in the app."
+   ],
+   "dataBindings": [
+    "trialBalanceProvider(TrialBalanceQuery(period, year, categoryId)) -> List<TrialBalanceRow> + TrialBalanceRow total (the last row). Not paged.",
+    "GET /core/report/trial-balance with startDate/endDate (range rules), year, categoryId."
+   ],
+   "interactions": [
+    "Rows are not tappable (no chevron, no pressed state).",
+    "Period sheet (range mode, PeriodPreset.reports), filter sheet, chips, pull to refresh as on the statements."
+   ],
+   "states": [
+    "Loading: one card skeleton of 8 two-line rows (Inferred).",
+    "Error: ErrorStateView + Try again.",
+    "Empty (only the Total row, or []): StateCard 'Nothing in this period' / 'Try a longer period.' + 'Show all time' (Inferred); the Total row is not drawn.",
+    "Refetch keeps rows until the new ones land."
+   ],
+   "motion": [
+    "Push/back as the statements; Figures change on refetch; no row animations."
+   ],
+   "accessibility": [
+    "Card is a table labelled 'Trial balance'; each row reads '{account}, Debit {value}, Credit {value}' with an empty side read as 'Debit none' / 'Credit none' (labels 'Debit'/'Credit' are hidden from the reader as separate nodes).",
+    "Total row reads 'Total, Debit …, Credit …'.",
+    "Largest text: the Debit/Credit grid drops under the name, full width, labels left and values right (Inferred); names wrap."
+   ],
+   "endpoints": [
+    "GET /core/report/trial-balance?startDate&endDate&year&categoryId",
+    "GET /core/product-category?kind=ALL"
+   ]
+  },
+  {
+   "name": "General ledger (list)",
+   "boards": "GeneralLedger.dc.html screen list; state LedgerFilter (openSheet filter, draft Year 2026).",
+   "purpose": "Every ledger with entries in the period: balance, code, total debits and credits; opens its transactions.",
+   "layout": [
+    "PushedScaffold.slivers(title 'General ledger', tabBar: true, collapsingTitle: true, onRefresh).",
+    "Control row (margin −6 0 −6 0): period button · export .ibtn pushed right (only with EXPORT and when the list has rows).",
+    "Search row: .search flex 1 ('Search name or code') + filter .gbtn.",
+    "Applied filter chips when any.",
+    "Rows card (.card): .orow buttons divided by 1 pt #E4E4E7: line 1 name (.ot, wraps) + balance (.amt right); line 2 'Code {ledger_code}' (.om tabular); line 3 'Debits {total_debits} · Credits {total_credits}' 14/19 #71717A, wraps; trailing .chev.",
+    "Footer count '{n} ledgers' (13/18 #71717A, centred).",
+    "No 'Ledger balance' figure (open question)."
+   ],
+   "copy": [
+    "General ledger",
+    "Search name or code",
+    "Code {code}",
+    "Debits {amount} · Credits {amount}",
+    "{n} ledgers",
+    "1 ledger",
+    "Filter",
+    "Export general ledger",
+    "PDF",
+    "Excel",
+    "CSV",
+    "Export PDF",
+    "Export Excel",
+    "Export CSV",
+    "Back to Reports"
+   ],
+   "fields": [
+    "name = ledger_name; balance = balance; code line only when ledger_code is non-empty; debits/credits = total_debits / total_credits (all verbatim)."
+   ],
+   "dataBindings": [
+    "PagedController<LedgerRow, LedgerQuery(period, search, year, categoryId)>: GET /core/report/general-ledger with ListParams(page, size 20, search) + dates + year + categoryId; idOf = ledger_id; count from pagination.totalElements.",
+    "Reload page 1 on query change, business switch, pull to refresh; infinite scroll with LoadingMoreRow."
+   ],
+   "interactions": [
+    "Row tap -> push Transactions for that ledger (route extra = ledger_name).",
+    "Search: 300 ms debounce, URL-encoded, clear button; resets to page 1.",
+    "Export -> showExportSheet(title 'Export general ledger', format radio PDF / Excel / CSV (kit choice kept for the session), CTA 'Export {format}'): fetchAllPages with the current query; ExportTable(title 'General ledger', headers ['Ledger', 'Total debits', 'Total credits', 'Balance'], rows ['{code} - {name}' as the portal's Ledger column (the name alone when there is no code), debits, credits, balance as numbers via apiMoneyNumber], moneyColumns {1,2,3}); share sheet. Canvas draws no subtitle on this sheet (pass none / let the kit omit it)."
+   ],
+   "states": [
+    "Loading: ListSkeleton (5 rows: 16 pt bar + 80 pt amount, 13 pt line).",
+    "No results for a search: StateCard search_off, 'No results for “{q}”', 'Try another word, or a longer period.', tlink 'Clear search'.",
+    "Empty period: StateCard menu_book, 'Nothing in this period', 'Try a longer period.', tlink 'Show all time'.",
+    "Error: ErrorStateView + Try again; paging error: InlineRetry row.",
+    "LedgerFilter board: filter sheet 'Filter' with Year 2026 drafted, wheel open, 'Apply filters'."
+   ],
+   "motion": [
+    "Push to Transactions 300 ms (Canvas 9 'Push to a detail'); new pages fade in; search results swap without animation of the bar."
+   ],
+   "accessibility": [
+    "Row button label '{name}, balance {balance}. Transactions' (canvas aria), plus code and debits/credits as the value text.",
+    "Search field label 'Search name or code'.",
+    "Largest text: balance moves under the name; meta line wraps."
+   ],
+   "endpoints": [
+    "GET /core/report/general-ledger?page&size&search&startDate&endDate&year&categoryId",
+    "GET /core/product-category?kind=ALL"
+   ]
+  },
+  {
+   "name": "Ledger transactions",
+   "boards": "GeneralLedger.dc.html screen transactions (an a-push overlay on the board; a real pushed route in the app); state LedgerTransactions (ledger 'Cash').",
+   "purpose": "One ledger's entries for its own period, search and filters, with the metadata summary, running balance and the server's PDF.",
+   "layout": [
+    "PushedScaffold.slivers(tabBar: true, collapsingTitle: true, onRefresh). Back 'Back to General ledger'.",
+    "Title block (padding 0 4, gap 4): ledger name 34/41 700 −0.022em (wraps, never truncated) + 'Transactions' 15/20 #52525B.",
+    "Control row (margin −4 0 −6 0): period button · export .ibtn right (only with EXPORT and rows).",
+    "Search row: .search 'Search transactions' + filter .gbtn (with the badge when filters are applied — Inferred; the board's button has none).",
+    "Applied filter chips when any (Inferred).",
+    "Summary .card.sum 2 x 2: Opening balance | Closing balance / Total debits | Total credits.",
+    "Rows card: .orow (not buttons; padding-right 16, no chevron) divided by 1 pt #E4E4E7. Line 1: description (.ot, wraps) + amount (.amt). Line 2: '{date} · {voucher no.} · {voucher type in words}' (.om tabular, wraps) + Debit/Credit .chip. Line 3: item (14/19 #71717A; empty line kept when none) + 'Balance {balance}' (14/19 #52525B tabular nowrap).",
+    "Footer count '{n} transactions'."
+   ],
+   "copy": [
+    "Transactions",
+    "Search transactions",
+    "Opening balance",
+    "Closing balance",
+    "Total debits",
+    "Total credits",
+    "Debit",
+    "Credit",
+    "Balance {amount}",
+    "{n} transactions",
+    "1 transaction",
+    "Export transactions",
+    "PDF",
+    "Export PDF",
+    "Back to General ledger",
+    "Payment made",
+    "Payment received",
+    "Money transfer",
+    "Sale",
+    "Credit sale",
+    "Purchase",
+    "Journal"
+   ],
+   "fields": [
+    "Summary: metadata.openingBalance, closingBalance, totalDebits, totalCredits — verbatim strings, fixed order.",
+    "desc = description (user/server text; empty -> item name, else voucher type in words — Inferred).",
+    "amount = amount (verbatim). side chip = transaction_type DEBIT -> 'Debit', CREDIT -> 'Credit'.",
+    "date = transaction_date parsed as a local date -> UmoDateFormat.day ('Fri 27/11'; year added when not T's year).",
+    "voucher no. = voucher_no.",
+    "voucher type in words: PAYMENT 'Payment made', RECEIPT 'Payment received', CONTRA 'Money transfer' (Canvas 5 names), SALES 'Sale', CREDIT_SALES 'Credit sale', PURCHASE 'Purchase', JOURNAL 'Journal'; unknown -> sentence-cased raw with '_' -> ' '.",
+    "item = item_name, blank when 'N/A' or equal to the raw voucher_type ('JOURNAL', 'CONTRA', 'RECEIPT' placeholders) (Inferred).",
+    "balance line = 'Balance ' + balance (running, verbatim; negative for credit-normal ledgers)."
+   ],
+   "dataBindings": [
+    "PagedController<LedgerTransaction, TransactionsQuery(ledgerId, period, search, year, categoryId)>: GET /core/report/{ledgerId}/transactions, ListParams(page, size 20, search) + dates + year + categoryId; idOf = '{transaction_id}:{item_id ?? ''}' with first-wins dedupe; end of list = empty page or pageNumber >= totalPages (dataContract.ledgerTransactions.paging).",
+    "Summary from the page-1 response's metadata (all pages carry the same metadata); refreshed with page 1.",
+    "Own query state: does NOT inherit the list's period, search or filters (Specs; portal). Default period All time.",
+    "Title: route extra ledger name; missing -> GET /core/ledger/{id} -> ledgerName (title shows a 34 pt skeleton bar meanwhile)."
+   ],
+   "interactions": [
+    "Rows do not react to taps.",
+    "Search 300 ms debounce; period sheet (range, PeriodPreset.reports); filter sheet 'Filter' (Year, Category); chips.",
+    "Export -> sheet 'Export transactions' with one PDF row and 'Export PDF': GET …/transactions/export-to-pdf with the screen's query -> data URL -> download through pdfHttpProvider ('Preparing' on the button) -> share '{ledger name} transactions.pdf' (Inferred name). Server message or download failure -> inline notice in the sheet, sheet stays open; closing the sheet cancels.",
+    "Pull to refresh reloads page 1 and the summary."
+   ],
+   "states": [
+    "Loading: summary skeleton (4 figure bars) + ListSkeleton of three-line rows.",
+    "No results for a search: StateCard search_off 'No results for “{q}”' 'Try another word, or a longer period.' + 'Clear search'; the summary stays (it reflects the search, as the server computes it).",
+    "Empty period: StateCard 'Nothing in this period' 'Try a longer period.' + 'Show all time'; summary still shown (opening/closing may be non-zero).",
+    "Error: ErrorStateView + Try again; paging error: InlineRetry.",
+    "LedgerTransactions board: ledger 'Cash', This month · November, summary RWF 516,000 / 420,000 / 336,000 / 432,000, five rows (Payment received RV-38 … Money transfer CV-9)."
+   ],
+   "motion": [
+    "Arrives with the push (300 ms) and leaves with back (250 ms / edge swipe); sheets 350 ms; Figures change on the summary."
+   ],
+   "accessibility": [
+    "Title is a header; subtitle read after it.",
+    "Row reads '{description}, {Debit|Credit} {amount}, {date}, {voucher no.}, {voucher type}, {item}, balance {balance}' as one node.",
+    "Summary figures '{label}, {value}'.",
+    "Export icon label 'Export transactions'; filter 'Filter' / 'Filter, {n} applied'.",
+    "Largest text: lines wrap; chip and balance drop under their line."
+   ],
+   "endpoints": [
+    "GET /core/report/{ledgerId}/transactions?page&size&search&startDate&endDate&year&categoryId",
+    "GET /core/report/{ledgerId}/transactions/export-to-pdf?search&startDate&endDate&year&categoryId",
+    "GET <file URL> (no auth)",
+    "GET /core/ledger/{id} (title on a cold open)",
+    "GET /core/product-category?kind=ALL"
+   ]
+  },
+  {
+   "name": "Period sheet (shared by all five screens)",
+   "boards": "Statement / TrialBalance / GeneralLedger openSheet period.",
+   "purpose": "The one reusable date picker in range or one-date mode.",
+   "layout": [
+    "See periodRules: title 'Period' (balance 'As of'); .ptiles grid (60 pt tiles, #F4F4F5, radius 14, label + span; selected #EFF6FF + 1.5 pt #2563EB inset + filled check_circle); section card; sticky Show button after a change; body gap 24, bottom padding 34 (8 while the button shows)."
+   ],
+   "interactions": [
+    "Tile: applies and closes (selection haptic). Applied tile tapped again: closes, no refetch.",
+    "Row: opens its wheels under it (one at a time); changing a wheel shows the button; button applies and closes (light impact).",
+    "Custom applied: the card gets the blue ring next time the sheet opens, wheels start on its dates."
+   ],
+   "accessibility": [
+    "Tiles are a radiogroup 'Quick periods' (radio, checked); rows are buttons with aria-expanded and label '{From|To|Date}, {29 Nov 2026}'; wheel group '{field} date'."
+   ],
+   "reuse": "showDatePickerSheet(current, today: T, mode range + presets PeriodPreset.reports | mode single + presets [today, yesterday] + title 'As of' + singleCta 'Show as of {day}')."
+  },
+  {
+   "name": "Export sheets",
+   "boards": "Statement openSheet export (StatementExport), GeneralLedger openSheet export (list and transactions).",
+   "purpose": "Statements: one on-device PDF. General ledger list: PDF / Excel / CSV of the rows. Transactions: the server PDF.",
+   "layout": [
+    "Statement: title 'Export {title lowercased}'; subtitle 15/20 #52525B padding 0 4 (gap 12 to the card); .rcard with one .rrow: picture_as_pdf 22 #52525B, 'PDF' flex 1, check 22 #2563EB; footer padding 20 16 34 16: primary 56 'Export PDF' with ios_share 22.",
+    "GL list: title 'Export general ledger'; radiogroup 'Format' .rcard with rows PDF (picture_as_pdf) / Excel (table_view) / CSV (description), check opacity 1 on the chosen row; CTA 'Export {PDF|Excel|CSV}'. No subtitle.",
+    "Transactions: title 'Export transactions'; one PDF row (checked); CTA 'Export PDF'. No subtitle."
+   ],
+   "copy": [
+    "Export balance sheet",
+    "Export income statement",
+    "Export cash flow statement",
+    "Export general ledger",
+    "Export transactions",
+    "{period} · laid out as on the screen",
+    "{period} · filtered · laid out as on the screen",
+    "PDF",
+    "Excel",
+    "CSV",
+    "Export PDF",
+    "Export Excel",
+    "Export CSV"
+   ],
+   "subtitle": "Statement only: '{period} · laid out as on the screen', with ' · filtered' before 'laid out' when filters are applied. {period}: balance 'As of {day}' (default 'As of Sun 29/11'); others the period button label ('All time', 'This month · November', '1/11 – 29/11'). (The prototype prints 'Custom range' / 'Any day before' for custom periods: a prototype shortcut, use the label.)",
+   "interactions": [
+    "Export: button shows 'Preparing' with a spinner, can't be tapped twice; success closes the sheet and opens the system share sheet anchored on the export icon (iPad popover); failure keeps the sheet with an inline notice; closing cancels."
+   ]
+  }
+ ],
+ "stateBoards": [
+  {
+   "board": "StatementAll.dc.html",
+   "is": "Statement kind balance, variant expanded: open = null (all groups open), toggle label 'Collapse all'."
+  },
+  {
+   "board": "StatementFilter.dc.html",
+   "is": "Statement kind income, openSheet filter: sheet 'Filter income statement', draft {year 2026, category Bar}, year wheel open, Clear all blue, button 'Apply filters'."
+  },
+  {
+   "board": "StatementExport.dc.html",
+   "is": "Statement kind balance, openSheet export: 'Export balance sheet', 'As of Sun 29/11 · laid out as on the screen', PDF row, 'Export PDF'."
+  },
+  {
+   "board": "LedgerTransactions.dc.html",
+   "is": "GeneralLedger screen transactions for 'Cash', period 'This month · November' (prototype default for txPeriod)."
+  },
+  {
+   "board": "LedgerFilter.dc.html",
+   "is": "GeneralLedger openSheet filter: sheet 'Filter', draft year 2026, wheel open, 'Apply filters'."
+  },
+  {
+   "board": "IncomeStatement.dc.html / CashFlow.dc.html",
+   "is": "Statement kind income / cashflow (flow boards)."
+  }
+ ],
+ "conflictsResolved": [
+  {
+   "topic": "Transactions default period",
+   "sources": "GeneralLedger renderVals txPeriod 'month' (board shows 'This month · November') vs Specs 'Period … All time (the portal's default)', owner scope 'default All time', portal (no dates).",
+   "resolution": "All time. The board's This month is sample state."
+  },
+  {
+   "topic": "Negative amounts",
+   "sources": "Canvas samples '−RWF 50,000' (Owner drawings, money() helper) vs Specs 'Amounts are shown exactly as the API formats them' vs API 'RWF -50,000'.",
+   "resolution": "API string verbatim: 'RWF -50,000'. Screen readers get 'minus RWF 50,000'."
+  },
+  {
+   "topic": "Income statement result labels",
+   "sources": "Canvas 'Gross profit/loss', 'Operating profit/loss', 'Net profit/loss' vs API group_category 'Gross Profit'|'Gross Loss' etc.; cash flow canvas uses the API's specific 'Net increase in cash'.",
+   "resolution": "Show the API's word for the actual sign, sentence-cased and translated ('Gross profit' or 'Gross loss'). Same pattern as cash flow. Flag to the critic: a one-word change from the board."
+  },
+  {
+   "topic": "Group order",
+   "sources": "Canvas sample Current Assets before Fixed Assets vs API HashMap order (Fixed Assets before Current Assets) which the portal shows.",
+   "resolution": "Keep the API's JSON key order (portal parity, no invented sorting). Categories use the fixed order Assets, Liabilities, Equity / Income, Expense / Cash Inflows, Cash Outflows (what the portal shows today, made explicit)."
+  },
+  {
+   "topic": "Accordion chevron",
+   "sources": "Canvas 6: chevron_right rotating 90°, CSS transition 150 ms. Canvas 9 'Expand and collapse': chevron turns 180°, 200 ms ease (expand_more, Home rows).",
+   "resolution": "Canvas 6 glyph and angle (chevron_right -> 90°) with Canvas 9's 200 ms ease and AnimatedSize. Not ExpandableRow as is (it draws expand_more 180°): add a chevron style option or a StatementGroupRow."
+  },
+  {
+   "topic": "Year range",
+   "sources": "Canvas wheel samples 2026–2022; Specs 'current year back'; decisions 'years from 2024'; app YearWheel min 2024.",
+   "resolution": "App YearWheel: Any year, T's year back to 2024."
+  },
+  {
+   "topic": "Preset order",
+   "sources": "Canvas 6 PER: All time first; PeriodPreset.lists: All time last.",
+   "resolution": "New PeriodPreset.reports with All time first (shared with the other M6 lists)."
+  },
+  {
+   "topic": "Balance sheet 'Today'",
+   "sources": "Prototype treats 'all' as the Today tile; Specs 'as of a date (Today, Yesterday, or one date)'; portal default sends nothing.",
+   "resolution": "Today = default = no endDate (to date). Yesterday/picked day send endDate only."
+  },
+  {
+   "topic": "Export CTA wording",
+   "sources": "Canvas 6 'Export PDF' / 'Export Excel' / 'Export CSV' vs the M3 kit 'Export as PDF' (Canvas 3).",
+   "resolution": "Canvas 6 wording on these sheets (CLAUDE.md: identical to the canvases): give showExportSheet an optional action-label override and formats subset; the lead may instead keep the kit wording app-wide (openQuestions 2)."
+  },
+  {
+   "topic": "Transactions filter badge and chips",
+   "sources": "Board's tx filter button has no badge and no chips row; Specs say transactions have their own filters.",
+   "resolution": "Same badge and chips as the list (Inferred)."
+  },
+  {
+   "topic": "Name truncation",
+   "sources": "rep.css .ot/.om use ellipsis; CLAUDE.md 'Names are never truncated'.",
+   "resolution": "Wrap every name, description and meta line."
+  },
+  {
+   "topic": "Totals only from metadata",
+   "sources": "Owner scope 'Totals only from metadata' vs statements having no metadata and the balance sheet's Liabilities + equity.",
+   "resolution": "Statements show the totals the API puts in each object (category/group/sub-category totals, result rows, Total row); the only app arithmetic is the portal's own L+E sum. General ledger metadata ledgerBalance stays out; transactions show their four metadata figures."
+  },
+  {
+   "topic": "Tab bar",
+   "sources": "Boards draw none (pushed screens) vs decisions 29/11 'tab bar stays on drill-downs'.",
+   "resolution": "Tab bar stays with Reports selected on all six screens and their sheets."
+  }
+ ],
+ "specsOpenQuestions": [
+  "1. Ledger balance: the portal shows metadata.ledgerBalance above the general ledger, but it adds every ledger's balance (incomes, expenses, assets). Keep it out? (Built without it.)",
+  "2. Charge and revert rights (not on these screens)."
+ ],
+ "reuse": {
+  "fromM2M4": [
+   "PushedScaffold.slivers (tabBar true, collapsingTitle, onRefresh), UmoBackButton, large title collapse.",
+   "PeriodButton(placement leading) + showDatePickerSheet (range / single with presets, title, singleCta) + Period.dateQuery; businessDateProvider; activeBusinessIdProvider.",
+   "showYearPickerSheet's YearWheel and YearPick inside the filter sheet; FilterButton + AppliedFilterChips (filter_bar.dart) with value-only labels; showFilterSheet if its count-less mode fits, else a small ReportFilterSheet (year + category chips + Apply).",
+   "OptionChipWrap / .qchips radio chips (M4 payment modes) for Category.",
+   "PagedController + PagedState + PagedCardSliver + ListSkeleton + StateCard + ErrorStateView + InlineRetry + LoadingMoreRow; ListParams (size 20); UmoSearchField (300 ms).",
+   "UmoListRow / RecordRow for the ledger and transaction rows; Chip (chips.dart) for Debit/Credit.",
+   "FigureGrid / FigureTile for the .sum cards; UmoGroupedCard + KeyValueRow for the results card.",
+   "showExportSheet + ExportTable + fetchAllPages + buildExportFile + shareFile (GL list); pdfHttpProvider (download the server PDF without auth) + shareFile (transactions); loadPdfTableFonts (statement PDF).",
+   "CategoriesRequest (kind=ALL, ids) from inventory/product_setup — move to core/lookups as a lookup provider keyed by business (productCategoriesProvider drops other-income categories and sends names, so it doesn't fit).",
+   "formatMoney (num fallbacks), UmoDateFormat.day, spokenSignedText (to extend)."
+  ],
+  "newShared": [
+   "PeriodPreset.reports = [allTime, today, yesterday, thisWeek, thisMonth].",
+   "apiMoneyNumber / apiCurrencyCode / formatApiStyle(num, code) in core/utils/money.dart, plus spoken text for 'RWF -x'.",
+   "StatementGroupRow (accordion with chevron_right 90°, 200 ms, aria-expanded) or a chevron option on ExpandableRow.",
+   "showExportSheet options: formats subset (PDF only), optional subtitle, action label override, and a builder that returns an ExportFile directly (statement PDF bytes; server PDF bytes) instead of an ExportTable.",
+   "statementPdfBytes(StatementData, header) writer (nested groups, check/result rows, blue Net row).",
+   "voucherTypeLabel(l10n, raw) shared with Finance (M5 owns the Payment made / Payment received / Money transfer names)."
+  ],
+  "gaps": [
+   "ExportTableBuilder only returns tables; the statement and transactions exports need file builders.",
+   "The kit always shows a subtitle; Canvas 6 GL sheets have none."
+  ]
+ },
+ "stringsNeeded": {
+  "note": "en below; fr/rw drafts for the owner. API words (category, group and result names) go through a fixed map with the English API text as fallback; user data (sub-category, ledger, item names, descriptions) is never translated.",
+  "statements": [
+   "reportsBalanceSheet 'Balance sheet'",
+   "reportsIncomeStatement 'Income statement'",
+   "reportsCashFlow 'Cash flow statement'",
+   "statementTotalAssets 'Total assets'",
+   "statementLiabilitiesEquity 'Liabilities + equity'",
+   "statementExpandAll 'Expand all'",
+   "statementCollapseAll 'Collapse all'",
+   "statementGrossProfit 'Gross profit'",
+   "statementGrossLoss 'Gross loss'",
+   "statementOperatingProfit 'Operating profit'",
+   "statementOperatingLoss 'Operating loss'",
+   "statementNetProfit 'Net profit'",
+   "statementNetLoss 'Net loss'",
+   "statementNetIncrease 'Net increase in cash'",
+   "statementNetDecrease 'Net decrease in cash'",
+   "statementCatAssets 'Assets'",
+   "statementCatLiabilities 'Liabilities'",
+   "statementCatEquity 'Equity'",
+   "statementCatIncome 'Income'",
+   "statementCatExpense 'Expense'",
+   "statementCatInflows 'Cash Inflows'",
+   "statementCatOutflows 'Cash Outflows'",
+   "statementAsOfSheet 'As of'",
+   "statementAsOfToday 'As of today · {day}'",
+   "statementAsOfYesterday 'As of yesterday · {day}'",
+   "statementAsOfDay 'As of {day}'",
+   "statementAsOfCta 'Show as of {day}'",
+   "statementPickDate 'Pick a date'",
+   "statementFilterTitle 'Filter {name}'",
+   "statementExportTitle 'Export {name}'",
+   "statementExportSub '{period} · laid out as on the screen'",
+   "statementExportSubFiltered '{period} · filtered · laid out as on the screen'",
+   "filterShowEverything 'Show everything'",
+   "filterAllCategories 'All categories'",
+   "filterCategory 'Category'",
+   "filterRemove 'Remove filter {value}'"
+  ],
+  "trialBalance": [
+   "reportsTrialBalance 'Trial balance'",
+   "trialDebit 'Debit'",
+   "trialCredit 'Credit'",
+   "trialTotal 'Total'",
+   "trialDebitNone 'Debit none'",
+   "trialCreditNone 'Credit none'",
+   "trialFilterTitle 'Filter trial balance'"
+  ],
+  "ledger": [
+   "reportsGeneralLedger 'General ledger'",
+   "ledgerSearch 'Search name or code'",
+   "ledgerCode 'Code {code}'",
+   "ledgerDebitsCredits 'Debits {debits} · Credits {credits}'",
+   "ledgerCount '{n, plural, one{1 ledger} other{{n} ledgers}}'",
+   "ledgerRowA11y '{name}, balance {balance}. Transactions'",
+   "ledgerExportTitle 'Export general ledger'",
+   "ledgerExportFile 'General ledger'",
+   "ledgerColLedger 'Ledger'",
+   "ledgerColDebits 'Total debits'",
+   "ledgerColCredits 'Total credits'",
+   "ledgerColBalance 'Balance'"
+  ],
+  "transactions": [
+   "txTitleSub 'Transactions'",
+   "txSearch 'Search transactions'",
+   "txOpening 'Opening balance'",
+   "txClosing 'Closing balance'",
+   "txTotalDebits 'Total debits'",
+   "txTotalCredits 'Total credits'",
+   "txBalance 'Balance {amount}'",
+   "txCount '{n, plural, one{1 transaction} other{{n} transactions}}'",
+   "txExportTitle 'Export transactions'",
+   "txExportFile '{ledger} transactions'",
+   "txBack 'Back to General ledger'",
+   "voucherPayment 'Payment made'",
+   "voucherReceipt 'Payment received'",
+   "voucherContra 'Money transfer'",
+   "voucherSale 'Sale'",
+   "voucherCreditSale 'Credit sale'",
+   "voucherPurchase 'Purchase'",
+   "voucherJournal 'Journal'"
+  ],
+  "reused": [
+   "periodSheetTitle 'Period'",
+   "Custom range / From / To / Show … days",
+   "periodAnyYear 'Any year'",
+   "Year",
+   "Clear all",
+   "Apply filters",
+   "exportPdf/Excel/CSV",
+   "Nothing in this period / Try a longer period. / Show all time / No results for “{q}” / Try another word, or a longer period. / Clear search",
+   "Try again",
+   "Back to Reports",
+   "Debit / Credit chips"
+  ]
+ },
+ "motionSummary": {
+  "tokens": "Canvas 9: push 300 ms cubic(0.2,0.8,0.2,1), back 250 ms ease-in, sheet 350 ms + scrim 250 ms, expand 200 ms ease, figures 100/150 ms, toast fade 200 ms.",
+  "moments": [
+   "Push to each statement, to Transactions",
+   "Back / edge swipe",
+   "Accordion open/close + Expand all",
+   "Open/close period, filter, export sheets",
+   "Wheel snaps",
+   "Figures change on refetch",
+   "Export button 'Preparing'",
+   "Pull to refresh"
+  ],
+  "haptics": "Selection: accordion toggles, Expand all, period tiles, wheel snaps, year wheel, category chips, format rows. Light impact: Show … / Apply filters / Export PDF buttons, refresh threshold. Error: export failure notice.",
+  "reduceMotion": "Push/back and sheets cross-fade 150 ms; accordion opens without moving; figures swap in place.",
+  "neverAnimate": "Amounts never count up; no idle animation; nothing above an opening group moves."
+ },
+ "openQuestions": [
+  "1. Ledger balance (Specs open question): built without it unless the owner says otherwise.",
+  "2. Export CTA wording: Canvas 6 'Export PDF' vs the app's 'Export as PDF' (Canvases 3–4). Recommendation: follow Canvas 6 here via a label override; or unify app-wide.",
+  "3. Income statement zero groups (e.g. 'Indirect Income RWF 0', no lines): the API always adds them and the portal shows them. Recommendation: show them as non-expandable rows (built that way); alternative: hide groups whose total is zero and have no lines (would hide portal content).",
+  "4. Balance sheet with Year + a picked date: the server ignores the year whenever a date is sent. Keep both controls as the canvas draws (portal parity), or clear the year when a date is picked?",
+  "5. Running balance sign on credit-normal ledgers (Sales, Accounts Payable): the API's running balance is debits − credits and reads negative while the ledger list shows the positive balance. Shown as the API sends it; flag to the owner.",
+  "6. Statement PDF header: business name included (Inferred). Confirm."
+ ]
+}

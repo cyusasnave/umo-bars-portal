@@ -160,17 +160,20 @@ final class PasscodeHandOff<T> extends PasscodeCheck<T> {
 /// with the keys off and [busyLabel] ("Checking your passcode") under the
 /// dots, and its [PasscodeCheck] decides what happens next. Resolves to the
 /// accepted value, or null when cancelled or after "Forgot passcode?" (shown
-/// only with [onForgot], called once the sheet has closed).
+/// only with [onForgot], called once the sheet has closed). [onCancel] runs
+/// once the sheet has closed through Cancel, not a scrim, swipe or Back.
 Future<T?> showPasscodeSheet<T>(
   BuildContext context, {
   required String title,
   String? subtitle,
   required Future<PasscodeCheck<T>> Function(String passcode) onSubmit,
   VoidCallback? onForgot,
+  VoidCallback? onCancel,
   String? semanticLabel,
   String? busyLabel,
 }) async {
   var forgot = false;
+  var cancelled = false;
   final result = await showUmoKeypadSheet<T>(
     context,
     semanticLabel: semanticLabel ?? context.l10n.passcodeConfirmA11y,
@@ -184,10 +187,19 @@ Future<T?> showPasscodeSheet<T>(
           : () {
               forgot = true;
             },
+      onCancel: onCancel == null
+          ? null
+          : () {
+              cancelled = true;
+            },
     ),
   );
   if (forgot) {
     onForgot!();
+    return null;
+  }
+  if (cancelled) {
+    onCancel!();
     return null;
   }
   return result;
@@ -366,6 +378,7 @@ class _PasscodeCheckSheet<T> extends StatefulWidget {
     required this.onSubmit,
     required this.busyLabel,
     required this.onForgot,
+    required this.onCancel,
   });
 
   final String title;
@@ -373,6 +386,7 @@ class _PasscodeCheckSheet<T> extends StatefulWidget {
   final Future<PasscodeCheck<T>> Function(String passcode) onSubmit;
   final String? busyLabel;
   final VoidCallback? onForgot;
+  final VoidCallback? onCancel;
 
   @override
   State<_PasscodeCheckSheet<T>> createState() => _PasscodeCheckSheetState<T>();
@@ -485,6 +499,12 @@ class _PasscodeCheckSheetState<T> extends State<_PasscodeCheckSheet<T>> {
             ? _actionLabel ?? widget.busyLabel ?? context.l10n.unlockChecking
             : null,
         onForgot: widget.onForgot == null ? null : _forgot,
+        onCancel: widget.onCancel == null
+            ? null
+            : () {
+                widget.onCancel!();
+                Navigator.of(context).pop();
+              },
       ),
     );
   }

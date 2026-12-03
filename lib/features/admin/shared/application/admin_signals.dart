@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:umo_bars_portal/core/lookups/lookups.dart';
+import 'package:umo_bars_portal/core/lookups/lookups.dart' as lookups;
 import 'package:umo_bars_portal/core/permissions/permissions_providers.dart';
 import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/features/admin/shared/application/admin_providers.dart';
@@ -51,9 +51,11 @@ class _Ops {
       read(adminChangedProvider(topic).notifier).bump();
 
   /// After an employee is created, edited, locked, unlocked or deleted:
-  /// Employees reads page 1 again and Orders' Server filter is reloaded.
+  /// Employees reads page 1 again, and Orders' Server filter and the
+  /// employee lookup (Reports' charge form) are reloaded.
   void employeeChanged() {
-    invalidate(sellersProvider);
+    invalidate(lookups.sellersProvider);
+    invalidate(lookups.employeesProvider);
     bump(AdminTopic.employees);
   }
 
