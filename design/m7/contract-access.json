@@ -1,0 +1,726 @@
+{
+ "meta": {
+  "milestone": "M7 Administration (Canvas 7): roles, the role permissions tree and Permissions",
+  "written": "2026-12-02",
+  "sources": [
+   "portal = umo-pos-bars-portal at origin/main e6a6044 (read with git show; the local checkout is on another branch). Every 'portal:' file:line is relative to its root.",
+   "authn = MANERA-CONNECT/authentication-service main ae01e37 (read with gh api; context-path /auth). 'authn:' paths are relative to src/main/java/com/maneraconnect/authentication/ unless they start with src/.",
+   "authz = MANERA-CONNECT/authorization-service main 4184946 (read with gh api; context-path /access, schema 'authorization'; it reads users and roles straight from the 'authentication' schema). 'authz:' paths are relative to src/main/java/com/maneraconnect/authorization/ unless they start with src/.",
+   "adm = umo-pos-administration origin/main e2f724e (context-path /administration). 'adm:' paths are relative to src/main/java/com/umopos/administration/ unless they start with src/.",
+   "app = umo-bars-portal on feature/admin (M0-M4 merged, d629f22). 'app:' paths are relative to lib/.",
+   "Canvas 7 = design/umo-canvas7/project (Roles.dc.html with screen list|details and openSheet none|new|edit|actions|delete; Permissions.dc.html with screen menu|resource|subject and openSheet none|assign; RoleNew/RoleDetails/RoleDelete/PermResource/PermSubject/PermAssign import them; Specs.dc.html). Canvas 8 = design/umo-canvas8/project (Resources, Permission types: the staff-only half). Decisions = design/memory/umo-bars-portal-decisions.md (latest statement wins); api-only = design/memory/umo-bars-portal-api-only.md (show only what the portal shows)."
+  ],
+  "scope": "Every call the Role permissions list, role details (the read-only permissions tree), the new/edit role sheet, delete role, and the Permissions screen (menu structure -> who has a menu -> a role's scopes, Assign role) make, as the portal makes them on e6a6044, with the servers' real rules, messages and failure modes. Also the staff-only resource/scope management (ResourcesPage, AddUIElementForm, AddSecurableForm, ChildMenuDetailsFields, create/delete scope), documented so M8 can reuse it and M7 knows what to leave out, and how the app's existing gates (lib/core/permissions) read the same tree. Employees, business access, Business profile and Activity logs are in the other M7 files; routeScopes and verifyPasscode are in design/m2/contract.json and only referenced."
+ },
+ "conventions": [
+  "Gateway, Authorization header and the success envelope {message, data, count?, pagination?} are as in design/m2/contract.json. Accept-Language is read only by authz (resource names are translated; see resourceTree). authn and authz return errors as {status, error, message} (authn: common/exception/GlobalExceptionHandler.java:79-84; authz: common/exception/GlobalExceptionHandler.java CustomErrorResponse).",
+  "authn and authz serialise with default-property-inclusion NON_EMPTY (authn: src/main/resources/application.yml:32; authz: src/main/resources/application.yml:31): null fields, empty strings and EMPTY LISTS are omitted. So a leaf resource has NO 'children' key, a resource the user holds nothing on has NO 'grantedScopes' key, a role without description has NO 'description' key, and 'count' is omitted when the list is empty only if built with Optional.empty (count is set from list size, so it is present, possibly 0). Primitive booleans (deleted, paged, last...) are always present. Treat every list as optional and default to [].",
+  "adm serialises with NON_NULL (adm: src/main/resources/application.yml:31): GET /administration/user/role rows always carry id and name, description only when set.",
+  "Error mapping in BOTH authn and authz: ApiException keeps its status and message; @Valid failures -> 400 with the first message; malformed JSON/missing params -> 400 with Jackson/Spring's raw text; EVERY other exception (DataIntegrityViolationException, ConstraintViolation from the database, NPEs) -> 500 with ex.getMessage(), i.e. raw Hibernate/PostgreSQL text such as 'could not execute statement [ERROR: duplicate key value violates unique constraint \"uk_role_name\" ...]' (authn: common/exception/GlobalExceptionHandler.java:40-77; authz: same file, handleExceptions). The app must never show a 500 message verbatim; map the known ones (see each endpoint) and fall back to the generic server error copy.",
+  "Neither service checks scopes or roles. authn only requires a valid JWT on /role/** (authn: security/SecurityConfig.java:64-67); authz has no security config at all and only decodes the JWT for the caller's id (authz: utils/jwt/JwtTokenUtils.java:109-141; config/BeansConfig.java:28-36). Any signed-in user, of any business, can create, rename or delete roles and grant or revoke any permission through the API. The app's gates (hidden actions + router redirects) are the only protection, exactly as in the portal.",
+  "Roles and permissions are PLATFORM-WIDE, not per business: the role table has no business column (authn: src/main/resources/db/migration/V1__initial_db_migration.sql:32-37) and a permission is (resource, scope, policy type, subject) with no business (authz: src/main/resources/db/migration/V1__initial_db_migration.sql:59-69). An owner who renames 'Cashier' or gives Cashier EXPORT on a menu changes it for every bar on Umo. The activateBusiness switch changes nothing here.",
+  "authz answers grants from two in-memory caches (resource catalog and permission index) evicted on every write on the instance that took it, with a ${CACHE_SNAPSHOTS_TTL:60s} TTL as the safety net for other instances (authz: src/main/resources/application.yml:92-95; resource/cache/ResourceCatalog.java:32-50; permission/cache/PermissionIndex.java:27-41). After a grant or revoke, other instances may answer the old scopes for up to 60 s.",
+  "Times on resources (createdOn, lastUpdatedOn, lastDeletedOn) are 'yyyy-MM-dd HH:mm:ss' in the caller's JWT timezone (UTC without one) (authz: common/BaseEntity.java:45-68; utils/TimezoneUtils.java DISPLAY_FORMAT). None of the M7 business screens shows them.",
+  "Policy types are the seeded lookup rows id 'role' (name 'Role policy') and id 'user' (name 'User policy') (authz: src/main/resources/db/migration/V1__initial_db_migration.sql:76-78; lookup/entity/PolicyType.java:28-30). The portal classifies them by keyword (id+name upper-cased contains ROLE / USER: portal: lib/permissions/policy-type.ts:8-16); the app should compare policyType.id to 'role' / 'user'.",
+  "Resource types are lookup rows MENU, BUTTON, LINK, TEXT_FIELD, CHECKBOX, RADIO_BUTTON, DROPDOWN, LABEL, TABLE, FORM, MODAL, TAB, ICON, IMAGE, CARD with uuidv7 ids (authz: src/main/resources/db/migration/V1__initial_db_migration.sql:80-95). Ids differ per environment; match on type.name.",
+  "Scopes (the portal's word; Canvas 8 calls them 'permission types') are rows {id, name <=45, resource?, description?}. resource == null means GLOBAL (usable on every resource); the migration seeds only CREATE 'Create a record', READ 'Read a record', UPDATE 'Edit a record', DELETE 'Delete a record' (authz: src/main/resources/db/migration/V1__initial_db_migration.sql:48-55, 97-101). EXPORT, VIEW_ACTIVITY_LOGS, LOCK_AND_UNLOCK_ACCOUNTS, ADD_PERMISSION, REMOVE_PERMISSION, MANAGE_UI_ELEMENTS and any resource-specific scope were added as data later; the app must show whatever /access/scope/resource/{id} returns, never a fixed list."
+ ],
+ "endpoints": [
+  {
+   "id": "rolesList",
+   "use": "Role permissions list (Canvas 7 Roles, screen list): every row's name and description; the 'N roles' line under the card; the Employee form's role toggles use the same call (canvas-employees).",
+   "method": "GET",
+   "path": "/administration/user/role",
+   "query": "none. Not paged, no search; the portal's DataTable sends no page/size because enablePagination is off (portal: components/table/data-table.tsx:182-190).",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Roles fetched successfully', data: Role[], count: <rows>} (adm: common/integration/user/UserIntegrationController.java:79-84).",
+    "fields": {
+     "id": "uuid, always.",
+     "name": "string <=45, always (unique, case-SENSITIVE).",
+     "description": "string <=255, omitted when null (NON_NULL). The portal cuts it to 200 characters in the table (portal: app/(dashboard)/administration/employees/roles/page.tsx:72-77); the app never truncates (product rule) and wraps it (Canvas 7 .om white-space normal)."
+    }
+   },
+   "rules": [
+    "Sorted by name ASC on the server (adm: common/integration/user/UserIntegrationService.java:242), the only order.",
+    "Roles named in the env list ROLES_TO_REMOVE are removed for everyone who is not superAdministrator (supportStaff is NOT exempt) (adm: UserIntegrationService.java:87-88, 246-259; src/main/resources/application.yml:92). The value is not in the repo; it presumably hides the staff roles 'System Administrator' and 'Customer Support' from owners.",
+    "Platform-wide: every business sees the same roles."
+   ],
+   "errors": [
+    "401 missing/expired token. Nothing else in practice."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/administration/employees/roles/page.tsx:131-140 (Authorizer read on the translated route, DataTable baseUrl '/administration/user/role', addButtonTitle 'new role').",
+    "The portal NEVER refreshes this list after a create, update or delete: the mutations revalidate the SWR key '/auth/role', not '/administration/user/role' (portal: components/forms/AddRoleForm.tsx:46, 61-65; roles/page.tsx:28-32). Canvas 7 Specs: the app refreshes after every change."
+   ],
+   "server": [
+    "adm: common/integration/user/UserIntegrationController.java:79-84",
+    "adm: common/integration/user/UserIntegrationService.java:241-262, 360-366"
+   ],
+   "permission": "READ on /administration/employees (the portal translates /administration/employees/roles and /roles/details/:id to /administration/employees: portal: lib/permissions/path-translations.ts:89-96). NOT /administration/roles as Canvas 7 Specs 'Who sees what' says: that alias does not exist.",
+   "app": "MISSING: RolesRequest -> List<Role{id, name, description?}> (a lookup the Employee form shares; put it in features/admin/data or core/lookups). Invalidate after role create/update/delete."
+  },
+  {
+   "id": "authRolesList",
+   "use": "The Permissions screen's 'Assign role' candidates and subject names for role-policy resources (portal), and the role picker of Switch policy type (staff).",
+   "method": "GET",
+   "path": "/auth/role",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Roles fetched successfully', data: Role[], count} (authn: role/RoleController.java:42-47).",
+    "fields": {
+     "id": "uuid, always.",
+     "name": "string, always.",
+     "description": "string, omitted when null or '' (NON_EMPTY). The users list is @JsonIgnore (authn: role/Role.java:42-44)."
+    }
+   },
+   "rules": [
+    "findAll(): NO order (database order) and NO ROLES_TO_REMOVE filter, so business owners see the staff roles here although rolesList hides them. The portal's Assign role dropdown therefore offers 'System Administrator' and 'Customer Support' to owners (portal: components/ui-element/PermissionPage.tsx:88, 353-369)."
+   ],
+   "errors": [
+    "401 missing/expired token."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:88 (useFetchData('/auth/role')), 353-380 (allSubjects, getAvailableSubjects = roles without an assignment on the resource, subjectLabel = name).",
+    "portal: components/forms/AddSecurableForm.tsx:74 (staff)."
+   ],
+   "server": [
+    "authn: role/RoleController.java:42-47"
+   ],
+   "permission": "READ on /administration/permissions (the page's proxy gate).",
+   "app": "MISSING. Recommended: use rolesList (sorted, filtered) for the Assign role sheet instead, so owners never see staff roles; it returns the same ids. Deviation from the portal: see openQuestions."
+  },
+  {
+   "id": "roleGet",
+   "use": "Role details title and description, and prefill of the edit sheet (portal). The app already has both from the list row; needed only for a deep link or a refresh after edit.",
+   "method": "GET",
+   "path": "/auth/role/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Role fetched successfully', data: {id, name, description?}} (authn: role/RoleController.java:49-55)."
+   },
+   "errors": [
+    "404 'Role with id <id> not found'.",
+    "400 raw Spring text when {id} is not a UUID (MethodArgumentTypeMismatchException)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/administration/employees/roles/details/[roleId]/page.tsx:21-34 (title '<name> Permissions' in en, 'Permissions du <name>' / 'Uburenganzira bwa <name>' in fr/rw: dictionaries 'permissions-role').",
+    "portal: components/forms/AddRoleForm.tsx:48-53, 67-72 (prefill)."
+   ],
+   "server": [
+    "authn: role/RoleController.java:49-55"
+   ],
+   "permission": "READ on /administration/employees.",
+   "app": "MISSING (optional): RoleRequest(id)."
+  },
+  {
+   "id": "roleCreate",
+   "use": "New role sheet (Canvas 7 RoleNew): Role name + Description, 'Add role'.",
+   "method": "POST",
+   "path": "/auth/role",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string. Portal: required, zod min(1) 'Role name is required.' (no trim, so '   ' passes) (portal: components/forms/AddRoleForm.tsx:16-19). Server: NOT validated (no @Valid, plain @Data DTO: authn: role/RoleController.java:25-33); DB: NOT NULL, varchar(45), UNIQUE case-sensitive (authn: role/Role.java:36-37; src/main/resources/db/migration/V1__initial_db_migration.sql:32-37).",
+    "description": "string. Portal: required, min(1) 'Description is required' (AddRoleForm.tsx:18). Server: optional; DB varchar(255) (Role.java:39-40)."
+   },
+   "response": {
+    "envelope": "{message: 'Role created successfully', data: {id, name, description?}} (authn: role/RoleController.java:31-40). The portal toasts its own 'Role added successfully!' (en.json:1057) and closes the sheet only when data is non-null (AddRoleForm.tsx:74-84)."
+   },
+   "rules": [
+    "No uniqueness pre-check (RoleRepository.findByNameIgnoreCase exists but is unused here): 'Cashier' and 'cashier' can both exist; an exact duplicate fails in the database.",
+    "The new role has no permissions: it opens nothing until someone grants READ on menus in Permissions."
+   ],
+   "errors": [
+    "500 raw '... duplicate key value violates unique constraint \"uk_role_name\" ...' for an exact duplicate name. App copy (recommended, under the name field): 'A role with this name already exists.'",
+    "500 raw '... value too long for type character varying(45)' for a name over 45 characters (or 255 for the description). App: cap the field at 45 (description 255) so this never happens.",
+    "500 raw not-null violation when name is missing/null. App: the required check prevents it; trim before sending.",
+    "Portal: shows error.message under the form (FormError: AddRoleForm.tsx:148-150), i.e. the raw SQL text."
+   ],
+   "portalCalls": [
+    "portal: components/forms/AddRoleForm.tsx:40-46 (useAddData('/auth/role', '/auth/role', true)), 86-101, 122-160 (labels 'Role Name', 'Description', placeholders 'Enter role name', 'Enter role description', button 'Add Role' / 'Loading').",
+    "portal: app/(dashboard)/administration/employees/roles/page.tsx:137-150 (the DataTable add button, permission 'create': components/table/data-table.tsx:653-657)."
+   ],
+   "server": [
+    "authn: role/RoleController.java:31-40"
+   ],
+   "permission": "CREATE on /administration/employees (the same scope as New employee).",
+   "app": "MISSING: CreateRoleRequest({name, description}) -> Role. On success: toast 'Role added successfully.' (Canvas 7), close the sheet, invalidate rolesList."
+  },
+  {
+   "id": "roleUpdate",
+   "use": "Edit role sheet (Canvas 7 RoleDetails ⋯ > Edit role): same fields, 'Update role'.",
+   "method": "PUT",
+   "path": "/auth/role/{id}",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "name": "string; same rules as roleCreate. PUT REPLACES both fields: a missing key sets it to null (authn: role/RoleController.java:71-72), so always send both.",
+    "description": "string; same as roleCreate."
+   },
+   "response": {
+    "envelope": "{message: 'Role updated successfully', data: {id, name, description?}} (authn: role/RoleController.java:64-75). Portal toast 'Role updated successfully!' (en.json:1056)."
+   },
+   "rules": [
+    "RENAMING IS DANGEROUS and nothing stops it. Other services find special roles BY NAME: adm decides businessOwner / superAdministrator / supportStaff / cashier from role names 'Business Owner', 'System Administrator', 'Customer Support', 'Cashier' (env-overridable defaults: adm: src/main/resources/application.yml:112-117; common/integration/user/configuration/UserConfigurationService.java:60-80); authn's sign-up needs the role named DEFAULT_ACCOUNT_ROLE (authn: common/annotation/DefaultAccountRoleAvailable.java:40-46); ROLES_TO_REMOVE filters by name. Renaming one of them silently breaks staff detection, owner setup or sign-up for every account on the platform.",
+    "Renaming changes the name every business sees (platform-wide)."
+   ],
+   "errors": [
+    "404 'Role with id <id> not found'.",
+    "500 raw unique-constraint / value-too-long / not-null text, as roleCreate."
+   ],
+   "portalCalls": [
+    "portal: components/forms/AddRoleForm.tsx:55-65 (useUpdateData(`/auth/role/${roleId}`, '/auth/role', false)), 86-97.",
+    "portal: app/(dashboard)/administration/employees/roles/page.tsx:83-94 (row pencil, permission 'update')."
+   ],
+   "server": [
+    "authn: role/RoleController.java:64-75"
+   ],
+   "permission": "UPDATE on /administration/employees.",
+   "app": "MISSING: UpdateRoleRequest(id, {name, description}). On success: toast 'Role updated successfully.', update the details title, invalidate rolesList. See openQuestions about protecting the named system roles."
+  },
+  {
+   "id": "roleDelete",
+   "use": "Delete role (Canvas 7 RoleDelete: ⋯ > Delete role, red, passcode sheet 'Delete the <name> role?').",
+   "method": "DELETE",
+   "path": "/auth/role/{id}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Role deleted successfully'} (no data) (authn: role/RoleController.java:77-86). Portal toast 'Role deleted successfully' (en.json:1066)."
+   },
+   "rules": [
+    "HARD delete (roleRepository.delete), no soft delete, no business check.",
+    "WHY IT IS REFUSED: the role_user join table has a foreign key to role with no cascade (authn: src/main/resources/db/migration/V1__initial_db_migration.sql:52-57), and Role is the inverse side of the many-to-many (authn: role/Role.java:42-44), so Hibernate does not clear the links. A role held by ANY user of ANY business fails with a 500 whose message is the raw PostgreSQL text '... update or delete on table \"role\" violates foreign key constraint \"fk_role_user_role\" on table \"role_user\" ...'. Deleted employees still count: DELETE /auth/user/{id} is a soft delete that keeps the user's role_user rows (authn: user/UserService.java:244-265; user/User.java:49, 112-114). So in practice only a role that was never given to anyone can be deleted.",
+    "The owner cannot know in advance: GET /administration/user lists only their own businesses' employees, while the role may be held in another business.",
+    "When the delete DOES succeed, the role's permission rows stay behind in the authorization schema (no FK across schemas). From then on GET /access/resource/{resourceId}/permission fails with 404 'Role with id <id> doesn't exist' for EVERY menu the role had a grant on (authz: permission/PermissionService.java:93-100; common/authentication/SubjectDirectory.java:25-28), so the Permissions 'Who has a menu' list for those menus cannot load for anyone, and the orphan rows cannot be revoked through the API (their permissionIds came from that list). Only a staff policy-type switch or scope delete clears them.",
+    "No protection for the named system roles (Business Owner, System Administrator, Customer Support, Cashier, the default account role) beyond the FK: an unassigned one can be deleted."
+   ],
+   "errors": [
+    "500 raw fk_role_user_role text: map to 'This role is given to employees, so it can't be deleted. Remove it from them first.' (any 500 whose message contains 'fk_role_user_role' or 'role_user').",
+    "404 'Role with id <id> not found' (already deleted): treat as done, refresh the list.",
+    "Portal: toast.error(error.message), the raw SQL text (portal: app/(dashboard)/administration/employees/roles/page.tsx:43-51)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/administration/employees/roles/page.tsx:28-41 (useDeleteData fires when the passcode modal sets isTruePassword), 95-110 (row trash, permission 'delete')."
+   ],
+   "server": [
+    "authn: role/RoleController.java:77-86"
+   ],
+   "permission": "DELETE on /administration/employees + passcode (design/m2/contract.json verifyPasscode).",
+   "app": "MISSING: DeleteRoleRequest(id). On success: pop details, toast 'Role deleted successfully.', invalidate rolesList. On the FK 500: stay on details, show the mapped message in an alert (not a toast) because it needs action."
+  },
+  {
+   "id": "rolePermissionsTree",
+   "use": "Role details (Canvas 7 RoleDetails): the menu tree, each node with a check (READ granted) or cross, its other scopes as chips, children indented. View only (portal and Canvas 7).",
+   "method": "GET",
+   "path": "/access/resource/role/{roleId}",
+   "query": "none (the portal's DataTable sends none; the endpoint takes none).",
+   "headers": "Authorization, Accept-Language (en | fr | rw: resource names come back translated when a translation exists; 'en' or a missing translation gives the base name: authz: resource/cache/ResourceSnapshot.java:25-30; resource/ResourceService.java:302)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Resources retrieved successfully', data: Resource[]} (no count, no pagination) (authz: resource/ResourceController.java:76-83).",
+    "fields": {
+     "id": "uuid, always.",
+     "name": "string, always (translated).",
+     "alias": "string, always: the portal route ('/inventory/products') or '#' for a pure parent.",
+     "description": "string, omitted when null.",
+     "iconUri": "Iconify name (e.g. 'mdi:security'), omitted when null. The app maps aliases to its own Material Symbols (Canvas 7 has no per-node icons on this screen); never load Iconify.",
+     "ordering": "int, always. Siblings are already sorted by it ASC (authz: resource/ResourceService.java:304-307, 324-328).",
+     "type": "{id: uuid, name: 'MENU' | 'BUTTON' | 'LABEL' | ...}, always.",
+     "policyType": "{id: 'role', name: 'Role policy'}, always 'role' here.",
+     "grantedScopes": "string[] of scope NAMES the role holds on this node, e.g. ['READ','CREATE','EXPORT']; OMITTED when none (NON_EMPTY). Order is unspecified (set insertion order from an unordered query: authz: permission/cache/PermissionIndex.java:27-36).",
+     "children": "Resource[] of the same shape, OMITTED for a leaf. Depth up to 10 (authz: ResourceService.java:41, 312-317).",
+     "deleted": "false, always.",
+     "createdOn / createdBy / lastUpdatedOn / lastUpdatedBy": "present; not shown."
+    }
+   },
+   "rules": [
+    "Only ROLE-policy resources are included (authz: resource/ResourceService.java:184-190). User-policy resources never appear on a role's tree.",
+    "ALL resource types are included, not only menus: any BUTTON, LABEL, TAB... with role policy shows up as a node (the portal shows them all: portal: app/(dashboard)/administration/employees/roles/details/[roleId]/page.tsx:46-98; components/ui-element/NestedMenuRenderer.tsx:52-100). Canvas 7 draws only menus; see openQuestions.",
+    "A node whose parent is user-policy (so filtered out) or soft-deleted is promoted to a ROOT (authz: ResourceService.java:298-305).",
+    "Staff-only menus (Plans and billing, System settings, Resources...) are in the tree for every viewer if they are role-policy; the API has no filter for them.",
+    "Check = grantedScopes contains 'READ'; chips = grantedScopes minus 'READ' (portal: details/[roleId]/page.tsx:51-55; NestedMenuRenderer.tsx:55-57). The portal shows raw names ('VIEW_ACTIVITY_LOGS'); Canvas 7 shows words ('View activity logs')."
+   ],
+   "errors": [
+    "404 \"Role with id <id> doesn't exist\" (role deleted) (authz: permission/PermissionService.java:133-134; common/authentication/SubjectDirectory.java:25-28).",
+    "400 \"Resource has too many children (<n>). Maximum allowed: 100\" / 500 'Maximum nesting depth exceeded while building the resource tree' (data errors, not expected) (authz: ResourceService.java:312-323).",
+    "401 'Token missing required ... claim' / 'Failed to get the current user' for a bad token (authz: utils/jwt/JwtTokenUtils.java:109-141)."
+   ],
+   "portalCalls": [
+    "portal: app/(dashboard)/administration/employees/roles/details/[roleId]/page.tsx:100-109 (Authorizer read; DataTable baseUrl `/access/resource/role/${roleId}`: top level as rows, children through NestedMenuRenderer isOnlyView).",
+    "Reached from the roles list's '<name> Permissions' button, UNGATED (portal: roles/page.tsx:111-123)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:76-83",
+    "authz: resource/ResourceService.java:184-190, 296-347",
+    "authz: permission/PermissionService.java:132-141"
+   ],
+   "permission": "READ on /administration/employees (translated route). No other gate.",
+   "app": "MISSING: RolePermissionsRequest(roleId) -> List<AccessResource> (recursive model; see appStatus). Re-fetch when the screen reappears after Change permissions (grants may have changed)."
+  },
+  {
+   "id": "resourceTree",
+   "use": "Permissions screen, 'Menu structure' (Canvas 7 Permissions, screen menu): parents expand, leaves open 'Who has a menu'; Canvas 7's 'All of <parent>' row opens the parent itself.",
+   "method": "GET",
+   "path": "/access/resource",
+   "query": {
+    "page": "optional, default 1, 1-based; pages over ROOTS only. The Permissions screen sends nothing (portal: components/ui-element/PermissionPage.tsx:83-87).",
+    "size": "optional; when absent EVERY root comes back unpaged (authz: resource/ResourceService.java:151-153). The staff Resources tab sends size=100 (portal: components/ui-element/ResourcesPage.tsx:233-235).",
+    "search": "optional, case-insensitive contains on name, alias, description, iconUri, type name or policy type name, per node; a matching child whose parent does not match becomes a root (authz: ResourceService.java:143-149, 263-271). Resources tab only. The portal sends it unencoded (portal: components/table/data-table.tsx:188-190); the app encodes.",
+    "startDate / endDate": "optional yyyy-MM-dd on createdOn, both required to apply (authz: ResourceController.java:52-63; ResourceService.java:139-142). Resources tab only."
+   },
+   "headers": "Authorization, Accept-Language (names translated as rolePermissionsTree)",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Resources retrieved successfully', data: Resource[], count: <roots on this page>, pagination: {pageNumber 1, pageSize, totalElements = number of ROOTS, totalPages, paged false|true, ...}} (authz: ResourceController.java:49-65; utils/ResponseUtils.java:11-16; utils/PaginationUtils.java:25-41).",
+    "fields": "Same node shape as rolePermissionsTree, but policyType may be 'role' or 'user', and grantedScopes are the CURRENT USER's scopes (their own user grants plus their roles' grants: authz: permission/PermissionService.java:113-126)."
+   },
+   "rules": [
+    "Every resource type and BOTH policy types; staff-only menus included. The Permissions screen therefore lists menus an owner cannot even open (Plans and billing, System settings) and lets them assign roles there (portal parity). Canvas 7 shows only the business menus Dashboard, Orders, Inventory, Finance, Reports, Administration; see openQuestions.",
+    "Sort siblings by ordering ASC (already sorted by the server; the portal sorts again with missing ordering last: PermissionPage.tsx:113-121, 133-139).",
+    "The portal auto-selects the first root on load (PermissionPage.tsx:112-121); the phone shows the list instead (Canvas 7)."
+   ],
+   "errors": [
+    "404 \"User with id <id> doesn't exist\" when the caller's user is gone; 401 bad token."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:83-87, 132-213 (accordion; a parent's header row selects the parent itself, its chevron expands; leaves show alias under the name unless '#').",
+    "portal: components/ui-element/ResourcesPage.tsx:224-236 (staff Resources tab, DataTable with pagination 100, search, date range)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:49-65",
+    "authz: resource/ResourceService.java:136-158, 291-294"
+   ],
+   "permission": "READ on /administration/permissions (proxy: portal: proxy.ts:34-47; the page itself has no Authorizer: portal: app/(dashboard)/administration/permissions/page.tsx:9-45).",
+   "app": "MISSING: AccessResourcesRequest() -> List<AccessResource>. One call per visit; not paged."
+  },
+  {
+   "id": "resourceScopes",
+   "use": "A role's scopes (Canvas 7 PermSubject): one switch per scope usable on the chosen resource. Also the default READ scope for Assign role.",
+   "method": "GET",
+   "path": "/access/scope/resource/{resourceId}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Scopes for resource fetched successfully', data: Scope[], count} (authz: scope/ScopeController.java:43-48).",
+    "fields": {
+     "id": "uuid, always.",
+     "name": "UPPER_SNAKE string <=45, always (READ, CREATE, UPDATE, DELETE, EXPORT, VIEW_ACTIVITY_LOGS, or a resource's own such as COMPLETE_PENDING_PURCHASES).",
+     "description": "string, omitted when null. Seeded: 'Create a record', 'Read a record', 'Edit a record', 'Delete a record'.",
+     "resource": "the owning Resource entity (full JSON, with its translations and children) for a resource-specific scope; OMITTED for a global scope. Use only its presence: resource-specific = staff can delete it (portal: PermissionPage.tsx:678-697)."
+    }
+   },
+   "rules": [
+    "Global scopes plus the resource's own, in NO defined order (JPQL without ORDER BY: authz: scope/ScopeRepository.java:19-20). Order them in the app: READ, CREATE, UPDATE, DELETE, EXPORT, VIEW_ACTIVITY_LOGS, then the rest by name (UI only).",
+    "Labels: the portal title-cases the name ('View Activity Logs') and shows description under it when present (portal: PermissionPage.tsx:816-831). Canvas 7's own lines ('Open the page and see its data', 'Delete records, with the passcode'...) are NOT from the API; api-only says show the API's description (or a fixed app mapping per known name, an openQuestion), never invented text for unknown scopes.",
+    "Canvas 8: staff also see the resource's own scopes under 'Only on <resource>' with add/remove (M8)."
+   ],
+   "errors": [
+    "404 'Resource with id <id> not found' (existsById, so a soft-deleted resource still answers) (authz: scope/ScopeService.java:40-45)."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:96-99, 109, 224-233 (switch state = scope id is in the subject's granted scope ids), 789-841 (checkbox list)."
+   ],
+   "server": [
+    "authz: scope/ScopeController.java:43-48",
+    "authz: scope/ScopeService.java:39-45"
+   ],
+   "permission": "READ on /administration/permissions.",
+   "app": "MISSING: ResourceScopesRequest(resourceId) -> List<AccessScope{id, name, description?, resourceSpecific}>."
+  },
+  {
+   "id": "resourcePermissions",
+   "use": "Who has a menu (Canvas 7 PermResource): each role (or user) with grants on the resource and 'N permissions'; the source of permissionIds for revoking, and of 'already assigned' for the Assign role sheet.",
+   "method": "GET",
+   "path": "/access/resource/{resourceId}/permission",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Permissions retrieved successfully', data: PermissionResponse[], count} (authz: permission/PermissionController.java:44-51).",
+    "fields": {
+     "policyTypeId": "'role' | 'user' (the resource's policy type), always.",
+     "subjectId": "uuid of the role or user, always.",
+     "subjectName": "role name, or the user's 'First Last', always (authz: permission/PermissionService.java:93-104; common/authentication/User.java:47-49).",
+     "subjectDetail": "role description, or the user's EMAIL; omitted when null/empty.",
+     "scopes": "[{permissionId: uuid, scope: Scope}] one per granted scope; never empty (a subject appears only through its rows). scope has the resourceScopes shape."
+    }
+   },
+   "rules": [
+    "Grouped by subject in database order (LinkedHashMap over an unordered query). The app sorts rows by subjectName (UI only).",
+    "'N permissions' = scopes.length (portal: PermissionPage.tsx:541-547; Canvas 7 '4 permissions').",
+    "The portal only calls it when the resource's policy type is role or user (always true in practice) (PermissionPage.tsx:102-107); otherwise it shows 'This resource has no role or user policy type' (an untranslated key).",
+    "For a user-policy resource the rows are USERS: title 'Users', the user's name and, from the portal's user list, the username (else subjectDetail, the email) (PermissionPage.tsx:353-380, 527-540). Canvas 7 draws only the role case."
+   ],
+   "errors": [
+    "404 'Resource with id <id> not found' (resource deleted).",
+    "404 \"Role with id <id> doesn't exist\" / \"User with id <id> doesn't exist\": the WHOLE list fails when any subject with a grant here has been deleted (a deleted role, or a soft-deleted employee on a user-policy resource: SubjectDirectory reads users with is_deleted = false: authz: common/authentication/User.java:22; SubjectDirectory.java:20-28). Show the error state with Try again; nothing in the app can repair it (report to the backend).",
+    "Portal: DataChecker error=null for this call, so a failure shows an empty list (PermissionPage.tsx:507-512)."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:100-111, 129-131, 512-552."
+   ],
+   "server": [
+    "authz: permission/PermissionController.java:44-51",
+    "authz: permission/PermissionService.java:81-104"
+   ],
+   "permission": "READ on /administration/permissions.",
+   "app": "MISSING: ResourcePermissionsRequest(resourceId) -> List<SubjectGrants{policyTypeId, subjectId, subjectName, subjectDetail?, scopes: [{permissionId, scope}]}>. Re-fetch after every grant or revoke (the portal does: PermissionPage.tsx:273, 339)."
+  },
+  {
+   "id": "permissionGrant",
+   "use": "Two places: (1) Assign role (Canvas 7 PermAssign) grants the READ scope to the picked role; (2) turning a scope switch ON in A role's scopes.",
+   "method": "POST",
+   "path": "/access/resource/{resourceId}/permission",
+   "query": "none",
+   "headers": "Authorization, Content-Type: application/json",
+   "body": {
+    "shape": "a JSON ARRAY of PermissionRequest, not an object: [{\"subjectId\": \"<role or user uuid>\", \"scopeId\": \"<scope uuid>\"}] (authz: permission/PermissionController.java:34-42; permission/dto/PermissionRequest.java:15-21). The portal always sends one element (PermissionPage.tsx:242-248).",
+    "subjectId": "uuid, required. Interpreted under the RESOURCE's policy type: a role id on a role resource, a user id on a user resource (authz: permission/PermissionService.java:52-60, 191-196). There is no field to choose role vs user.",
+    "scopeId": "uuid, required. NOT checked against the resource: any existing scope id, even another resource's own scope, is accepted (PermissionService.java:60, 198-201)."
+   },
+   "response": {
+    "envelope": "{message: 'Permissions granted successfully'} (no data). Portal toasts: switch on 'Permission assigned successfully' (en.json:992); Assign 'Role assigned to menu successfully' or 'User assigned to menu successfully' (en.json:995-996)."
+   },
+   "rules": [
+    "Idempotent: an existing (resource, scope, policy type, subject) row is skipped, so a double tap is harmless (PermissionService.java:62-72).",
+    "The @NotNull messages on PermissionRequest never fire (the controller has no @Valid on the list); a missing field gives 400 'Each permission needs a subjectId and a scopeId' (PermissionService.java:56-58).",
+    "Assign role picks the scope whose name contains 'read' (case-insensitive), else the first scope (portal: PermissionPage.tsx:325-336). The app should pick name == 'READ' exactly, falling back to the portal rule; with no scopes at all the portal says 'No scopes available for this resource' (en key exists) and sends nothing.",
+    "Granting READ makes the menu appear for every holder of that role, in every business, from their next menu load (the app loads the menu at sign-in and on business switch); other authz instances may lag up to 60 s.",
+    "Granting another scope without READ is allowed; the role still cannot open the page (the router and the portal proxy require READ)."
+   ],
+   "errors": [
+    "400 'Each permission needs a subjectId and a scopeId'.",
+    "404 \"Role with id <id> doesn't exist\" / \"User with id <id> doesn't exist\" (subject not found under the resource's policy type, e.g. a role id on a user resource).",
+    "404 \"Scope with id <id> doesn't exist\".",
+    "404 'Resource with id <id> not found'.",
+    "400 raw Jackson text when the body is an object instead of an array.",
+    "Portal: toast error.message, else 'Failed to update permission' / 'Failed to assign to menu' (PermissionPage.tsx:276-277, 347-348)."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:242-248 (grantScopes), 255-263 (switch on), 329-351 (Assign)."
+   ],
+   "server": [
+    "authz: permission/PermissionController.java:34-42",
+    "authz: permission/PermissionService.java:47-77"
+   ],
+   "permission": "Portal: NONE beyond READ on /administration/permissions. The Assign form is in TabsContent 'assign', which is OUTSIDE <Authorizer permission='add_permission'> (only the tab switcher is inside), so everyone who can open the page sees it; the scope checkboxes are not gated at all (PermissionPage.tsx:555-636, 789-841). Canvas 7 Specs gate switching with UPDATE. See openQuestions.",
+   "app": "MISSING: GrantPermissionsRequest(resourceId, [{subjectId, scopeId}]). After success: re-fetch resourcePermissions; invalidate the user's own menuTreeProvider/routeScopesProvider when the role is one of theirs (simplest: always)."
+  },
+  {
+   "id": "permissionRevoke",
+   "use": "Turning a scope switch OFF in A role's scopes.",
+   "method": "DELETE",
+   "path": "/access/resource/{resourceId}/permission/{permissionId}",
+   "query": "none",
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Permission revoked successfully'} (no data). Portal toast 'Permission unassigned successfully' (en.json:993)."
+   },
+   "rules": [
+    "permissionId is scopes[].permissionId of THIS subject and THIS scope from resourcePermissions (portal: PermissionPage.tsx:264-271). Without it the portal throws 'permission not found' (an untranslated key, shown as is).",
+    "Revoking the subject's last scope removes the subject from 'Who has a menu' (it has no rows left) and returns it to the Assign role candidates. The portal keeps the scopes panel open with every box off; the app should do the same until Back.",
+    "Revoking READ but keeping other scopes is allowed (the role silently loses the page)."
+   ],
+   "errors": [
+    "404 \"Permission with id <pid> doesn't exist on resource <rid>\" (already revoked, e.g. on another device): re-fetch and show the switch off (authz: permission/PermissionService.java:145-152).",
+    "404 'Resource with id <id> not found'."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:250-253 (revokePermission), 263-272."
+   ],
+   "server": [
+    "authz: permission/PermissionController.java:53-61",
+    "authz: permission/PermissionService.java:145-152"
+   ],
+   "permission": "Portal: none beyond READ on /administration/permissions (REMOVE_PERMISSION gates only scope deletion). Canvas 7: UPDATE. See openQuestions.",
+   "app": "MISSING: RevokePermissionRequest(resourceId, permissionId). Same invalidations as permissionGrant."
+  },
+  {
+   "id": "subjectUsers",
+   "use": "Only for USER-policy resources: Assign user candidates and the username under each user row (portal).",
+   "method": "GET",
+   "path": "/administration/user",
+   "query": {
+    "size": "1000000 (portal: components/ui-element/PermissionPage.tsx:89; AddSecurableForm.tsx:73)."
+   },
+   "headers": "Authorization",
+   "body": "none",
+   "response": {
+    "envelope": "The employees list shape (see canvas-employees / the Employees contract): rows with id, firstName, lastName, fullName?, username, email, role[]..."
+   },
+   "rules": [
+    "Business-scoped for owners (their businesses' users), all users for superAdministrator (adm: UserIntegrationService.java:264-275).",
+    "Fetched by the portal on every Permissions visit even when no resource is user-policy; the app should fetch it only when a user-policy resource is opened."
+   ],
+   "errors": [
+    "As the employees list."
+   ],
+   "portalCalls": [
+    "portal: components/ui-element/PermissionPage.tsx:89, 353-366."
+   ],
+   "server": [
+    "adm: common/integration/user/UserIntegrationService.java:264-275"
+   ],
+   "permission": "READ on /administration/permissions.",
+   "app": "EXISTS in another shape: core/lookups/lookup_requests.dart:204-217 SellersRequest (size 10000, name only, de-duplicated by name: unusable here because it drops ids of same-name users). Add a small request that keeps id, full name and username."
+  },
+  {
+   "id": "menuTree",
+   "use": "NOT an M7 screen call: the signed-in user's own sidebar tree. Listed because M7 changes what it returns.",
+   "method": "GET",
+   "path": "/access/resource/type/MENU",
+   "query": "none",
+   "headers": "Authorization, Accept-Language",
+   "body": "none",
+   "response": {
+    "envelope": "{message: 'Resources retrieved successfully', data: Resource[]} (authz: resource/ResourceController.java:67-74).",
+    "fields": "resourceTree's node shape, filtered to type.name == 'MENU' exactly (authz: resource/ResourceService.java:160-165), with the current user's grantedScopes."
+   },
+   "rules": [
+    "Only MENU nodes: LABEL nodes never come back, so the portal's LABEL header branch (portal: config/menus.ts:72-78) and the app's MenuResource.isLabel are dead under this endpoint.",
+    "The portal sidebar hides a node without READ AND everything under it (the filter runs level by level: portal: config/menus.ts:65-70, 88-93); '/dashboard' is always shown."
+   ],
+   "errors": [
+    "401 bad token; 404 \"User with id <id> doesn't exist\"."
+   ],
+   "portalCalls": [
+    "portal: provider/uiElements.provider.tsx:25-33; config/menus.ts:51-136, 360-380. AddUIElementForm refetches it after a resource save (AddUIElementForm.tsx:55, 130)."
+   ],
+   "server": [
+    "authz: resource/ResourceController.java:67-74",
+    "authz: resource/ResourceService.java:160-165"
+   ],
+   "permission": "none (signed-in).",
+   "app": "EXISTS: core/permissions/permissions_requests.dart:5-12 GetMenuRequest; permissions_providers.dart:39-46 menuTreeProvider(owner). See permissions.appConsumption."
+  }
+ ],
+ "staffOnly": {
+  "rule": "The portal gates these by SCOPES on /administration/permissions (MANAGE_UI_ELEMENTS, ADD_PERMISSION, REMOVE_PERMISSION, and CREATE/UPDATE/DELETE inside the Resources tab), not by the superAdministrator/supportStaff flags. Canvas 7 Specs and the decisions assign them to the staff app (Canvas 8 'Resources' and 'Permission types'), so M7 builds none of them. Business owners are not expected to hold those scopes; if one does, M7 still shows nothing extra.",
+  "items": [
+   {
+    "what": "Resources tab (the portal's second tab of /administration/permissions)",
+    "gate": "MANAGE_UI_ELEMENTS on /administration/permissions shows the tab switcher (portal: app/(dashboard)/administration/permissions/page.tsx:22-42).",
+    "calls": "GET /access/resource?page&size=100&search&startDate&endDate (resourceTree). Columns: name with icon, type.name, policy type (formatPolicyTypeName: 'Role Policy'), alias, child resources (NestedMenuRenderer kebab: View, Edit resource, Add child resource, Policy type, Delete), description (portal: components/ui-element/ResourcesPage.tsx:102-212)."
+   },
+   {
+    "what": "Add / edit resource (AddUIElementForm.tsx = AddResourceForm)",
+    "gate": "CREATE (+ on a row, 'Add new resource'), UPDATE (pencil, 'Edit resource', 'Add child resource') on /administration/permissions (ResourcesPage.tsx:179-192; NestedMenuRenderer.tsx:127-154).",
+    "calls": "GET /access/lookup/resource-type and (create only) GET /access/lookup/policy-type -> {message, data: [{id, name}], count} (authz: lookup/controller/LookupController.java:27-39); edit prefill GET /access/resource/{id} (the ENTITY: includes lazily loaded children INCLUDING soft-deleted ones, translations [{id, languageCode, name}], and the caller's grantedScopes; parent is not serialised) (authz: resource/ResourceController.java:101-108; resource/Resource.java:67-80). Create POST /access/resource {name, alias, description?, iconUri?, ordering, typeId, parentId?, policyTypeId, permissions: []} -> 'Resource saved successfully' + entity (authz: resource/ResourceController.java:42-47). Update PUT /access/resource/{id} {name, alias, description?, iconUri?, ordering, typeId, parentId?} (policy type cannot change here) -> 'Resource updated successfully'.",
+    "validation": "Portal zod: name min(1) 'Name is required.', alias min(1) 'Alias is required.', ordering number min(0) 'Ordering must be a non-negative number.', typeId min(1) 'Resource type is required.', policyTypeId on create else toast 'Policy type is required.' (portal: components/forms/AddUIElementForm.tsx:21-32, 149-168). Server: @NotBlank 'Name is required', @NotBlank 'Alias is required', @NotNull 'Ordering is required', @NotNull 'Resource type is required', create @NotNull 'Policy type is required' + @ValidPolicyType 'Unknown policy type' + @ValidPermissions (\"Role with ID <id> does not exist\", 'Scope with ID <id> does not exist') (authz: resource/dto/ResourceRequest.java:15-31; CreateResourceRequest.java:17-25; common/annotation/ValidPolicyType.java; ValidPermissions.java:41-69). 409 \"Resource with alias '<alias>' already exists\" (soft-deleted aliases stay taken), 404 \"Resource type with id <id> doesn't exist\", 404 \"Policy type with id <id> doesn't exist\", 404 \"Parent resource with id <id> doesn't exist\", 400 'A resource cannot be its own parent', 400 'A resource cannot be moved under itself or one of its descendants', 400 'Maximum nesting depth of 10 levels exceeded' (authz: resource/ResourceService.java:53-94, 197-252). Name/alias/icon/description are varchar(255) in the DB (longer -> raw 500). Toasts 'Resource added successfully!' / 'Resource updated successfully!'."
+   },
+   {
+    "what": "Switch policy type (AddSecurableForm.tsx = ResourcePolicyTypeForm)",
+    "gate": "UPDATE on /administration/permissions (ResourcesPage.tsx:128-140; NestedMenuRenderer.tsx:155-170).",
+    "calls": "GET /access/resource/{id}, /access/lookup/policy-type, /access/scope/resource/{id}, /administration/user?size=1000000, /auth/role; PUT /access/resource/{id}/policy-type {policyTypeId, permissions: [{subjectId, scopeId}]} (one row per subject x ticked scope; subjects without a pick are dropped) -> 'Resource policy type updated successfully' (portal: components/forms/AddSecurableForm.tsx:54-74, 134-148; authz: resource/ResourceController.java:119-126).",
+    "validation": "Button disabled until the type differs from the current one; 'Policy type is required.'; warning 'Switching the policy type replaces every permission on this resource with the ones below.' Server: 400 'Resource with id <id> already uses policy type <type>'; deletes EVERY permission on the resource, then grants the given ones (authz: resource/ResourceService.java:96-112). The portal shows the server message in a red badge and closes silently on success (AddSecurableForm.tsx:99-105)."
+   },
+   {
+    "what": "Resource details (ChildMenuDetailsFields.tsx)",
+    "gate": "View, ungated inside the Resources tab (NestedMenuRenderer.tsx:118-126).",
+    "calls": "No call: shows the clicked node. Fields in order: Name, Type (type.name), Alias, Policy type (formatted), Icon, Ordering, Description (portal: components/details/ChildMenuDetailsFields.tsx:7-40)."
+   },
+   {
+    "what": "Delete resource",
+    "gate": "DELETE on /administration/permissions + passcode (ResourcesPage.tsx:43-69, 194-208; NestedMenuRenderer.tsx:171-188).",
+    "calls": "DELETE /access/resource/{id} -> 'Resource deleted successfully'. SOFT delete of that node only: its children are NOT deleted and float up as roots; its permissions stay; its alias stays taken (authz: resource/ResourceService.java:114-120; ResourceRepository.java:39-40). PATCH /access/resource/{id}/recover exists, unused ('Resource recovered successfully' / 400 'Resource with id <id> is not deleted')."
+   },
+   {
+    "what": "Create / delete scope ('permission type')",
+    "gate": "Create: the 'create' tab, reachable only with ADD_PERMISSION on /administration/permissions (the tab switcher is inside the Authorizer); delete: REMOVE_PERMISSION, and only resource-specific scopes (scope.resource present) (portal: components/ui-element/PermissionPage.tsx:555-577, 637-707).",
+    "calls": "POST /access/scope {name: input trimmed, upper-cased, spaces -> '_' ('complete pending purchases' -> 'COMPLETE_PENDING_PURCHASES'), resourceId} -> 'Scope created successfully' + scope (portal: PermissionPage.tsx:282-308; authz: scope/ScopeController.java:29-34). DELETE /access/scope/{id} -> 'Scope deleted successfully', also deletes every permission that granted it (authz: scope/ScopeService.java:66-72). GET/PUT /access/scope/{id} and GET /access/scope (globals) exist, unused.",
+    "validation": "Portal: toast 'scope name is required' (missing en key, shows the key) / 'resource id is required'. Server: @NotBlank 'Name is required', @Size(max=45) 'Name must be at most 45 characters' (authz: scope/ScopeRequest.java:14-21); a duplicate name on the same resource (or a duplicate global) -> raw 500 uk_scope_name; 404 'Resource with id <id> not found'. The portal deletes on the first tap, no passcode; Canvas 8 adds the passcode."
+   }
+  ]
+ },
+ "permissions": {
+  "rule": "authn and authz enforce nothing (see conventions); the portal hides actions per the scopes the user holds on the translated route (Authorizer/Button permission props read GET /access/resource/alias/scopes?alias=<translated path>: portal: provider/permission.provider.tsx:22-53; components/global/Authorizer.tsx:63-74; components/ui/button.tsx:180-187) and its proxy refuses a route without READ (portal: proxy.ts:30-47). The app mirrors this with allowsProvider/Can (hidden, never dimmed, failing closed).",
+  "routes": [
+   {
+    "route": "/administration/employees",
+    "covers": "Employees AND roles: /administration/employees/roles and /administration/employees/roles/details/:id translate to it (portal: lib/permissions/path-translations.ts:89-96).",
+    "READ": "Role permissions list, role details (portal: roles/page.tsx:131; details/[roleId]/page.tsx:101). The Employees list's 'Role permissions' button is ungated beyond the page's READ (portal: app/(dashboard)/administration/employees/page.tsx:388-395).",
+    "CREATE": "+ New role (DataTable add button 'create': components/table/data-table.tsx:653-657). Same scope as New employee.",
+    "UPDATE": "Edit role (roles/page.tsx:83-94).",
+    "DELETE": "Delete role, with the passcode (roles/page.tsx:95-110)."
+   },
+   {
+    "route": "/administration/permissions",
+    "covers": "The Permissions screen and its sub-screens (no path translations; one portal page).",
+    "READ": "Menu structure, Who has a menu, A role's scopes (proxy gate only).",
+    "portal parity for actions": "Assign role and every scope switch: no gate beyond READ (PermissionPage.tsx:555-636, 789-841).",
+    "ADD_PERMISSION": "Portal: only the create-scope tab (staff, M8).",
+    "REMOVE_PERMISSION": "Portal: only deleting a resource-specific scope (staff, M8).",
+    "MANAGE_UI_ELEMENTS": "Portal: the Resources tab (staff, M8).",
+    "CREATE / UPDATE / DELETE": "Portal: only inside the Resources tab (staff, M8). Canvas 7 Specs gate the switches with UPDATE."
+   }
+  ],
+  "canvasCorrections": [
+   "Canvas 7 Specs 'Who sees what' lists READ on /administration/business and /administration/roles. The portal's aliases are /administration/business-profile (path-translations.ts:78-84) and /administration/employees for roles; /administration/roles and /administration/business do not exist as resources, so gates on them would always be false.",
+   "Canvas 7 Roles hub row lives under Employees, as the portal; no separate Roles row in the Admin hub (decisions)."
+  ],
+  "appGates": "Proposed AdminGates in app: core/permissions/gates.dart (next to InventoryGates): employeesRoute = '/administration/employees', permissionsRoute = '/administration/permissions'; roles = (employeesRoute, READ); roleCreate = (employeesRoute, CREATE); roleUpdate = (employeesRoute, UPDATE); roleDelete = (employeesRoute, DELETE); newRole = CreateGates(read: roles, create: roleCreate); permissions = (permissionsRoute, READ); permissionAssign / scopeGrant / scopeRevoke = portal parity -> permissions (READ) or Canvas 7 -> (permissionsRoute, UPDATE), pending the owner (openQuestions). The Admin hub rows (Employees, Permissions) use menuCanReadProvider(alias) like the Inventory hub.",
+  "appConsumption": [
+   "GetMenuRequest (app: core/permissions/permissions_requests.dart:5-12) reads GET /access/resource/type/MENU: the SAME node shape as M7's trees (id, name, alias, iconUri, ordering, type, policyType, grantedScopes, children), filtered to MENU, with the signed-in user's own grants. MenuResource keeps only name, alias, isLabel, grantedScopes (upper-cased set) and children (app: core/permissions/menu_resource.dart:16-50); it drops id, iconUri, ordering, type and policyType, so M7 needs a fuller model for its trees (or MenuResource grows id/ordering/typeName/policyTypeId).",
+   "menuTreeProvider(owner) is loaded per (userId, businessId) at sign-in and on business switch (app: core/permissions/permissions_providers.dart:39-46; core/session/session_controller.dart:671-689). showAdminTab = menu.canReadUnder('/administration') (app: core/router/app_router.dart:290-304); menuCanReadProvider(alias) = MenuTree.canRead(alias) for hub rows (app: core/permissions/gates.dart:99-108).",
+   "routeScopesProvider(alias) = GET /access/resource/alias/scopes (app: permissions_requests.dart:14-27; permissions_providers.dart:63-75) feeds allowsProvider(Gate)/Can: exact membership of the upper-cased scope names; the portal uses Array.includes (exact) for Authorizer/Button and String.includes (substring) for useCheckRoutePermission and hasReadPermission (portal: provider/permission.provider.tsx:101-103; lib/permissions/has-read-permission.ts:1-8). The scope strings are the same names M7 shows and toggles (READ, CREATE, ..., LOCK_AND_UNLOCK_ACCOUNTS): a switch turned on in A role's scopes becomes a 'true' in allowsProvider for holders of that role on their next scopes load.",
+   "Because grants are platform-wide and the menu is cached per owner, after any grant/revoke in M7 the app should invalidate menuTreeProvider(currentOwner) and routeScopesProvider (all aliases) so the editor's own tabs and buttons follow if they hold the edited role; other users see it at their next sign-in/business switch (and other authz instances lag up to 60 s).",
+   "Divergence to keep in mind: MenuTree.canRead/canReadUnder test a node on its own, while the portal sidebar hides a node whose ancestor lacks READ (portal: config/menus.ts:65-70, 88-93). If an owner turns off READ on the 'Administration' parent but leaves READ on 'Employees', the portal hides the whole Administration section while the app still shows the Admin tab and the Employees row. Recommended: make canRead/canReadUnder require READ on every ancestor, '#' parents included, as the portal does."
+  ]
+ },
+ "notUsed": [
+  {
+   "call": "GET /auth/role/user/{userId}",
+   "why": "A user's roles; the employees list already carries role[] (authn: role/RoleController.java:57-62)."
+  },
+  {
+   "call": "GET /access/resource/alias?alias=",
+   "why": "One resource with the caller's grants; the portal uses /alias/scopes instead (authz: resource/ResourceController.java:85-92)."
+  },
+  {
+   "call": "GET /access/scope, GET /access/scope/{id}, PUT /access/scope/{id}",
+   "why": "Global scopes / one scope / rename (rename evicts the index because grants are reported by name: authz: scope/ScopeService.java:51-64). The portal never calls them."
+  },
+  {
+   "call": "PATCH /access/resource/{id}/recover",
+   "why": "Undelete a resource; no portal UI (authz: resource/ResourceController.java:135-140)."
+  },
+  {
+   "call": "PUT /access/resource/role/{roleId} (a bulk save of a role's tree)",
+   "why": "DOES NOT EXIST. The role permissions tree is read-only on the API; a role's permissions change only one (resource, scope) at a time through permissionGrant / permissionRevoke. There is nothing to 'save' on Role details, which is why Canvas 7 makes it view-only and sends 'Change permissions' to the Permissions screen."
+  }
+ ],
+ "clientRules": [
+  {
+   "rule": "Role form validation (app)",
+   "source": "portal: components/forms/AddRoleForm.tsx:16-19; authn: role/Role.java:36-40",
+   "logic": "Trim both fields. Name required ('Role name is required.'), max 45; Description required ('Description is required.'), max 255. Errors under each field after the first Save (Canvas 7 tried flag). Server 500s mapped as in roleCreate; anything else under the form."
+  },
+  {
+   "rule": "Role details tree rendering",
+   "source": "portal: details/[roleId]/page.tsx:46-98; NestedMenuRenderer.tsx:52-100; Canvas 7 Roles renderVals mark()",
+   "logic": "One card per root; children indented (Canvas 7 draws one level at 28 pt; deeper levels add the same step). Icon check_circle #15803D when grantedScopes has READ else cancel #A1A1AA with grey name; screen-reader text 'Can open' / 'Can't open'; chips = grantedScopes minus READ in the fixed order READ, CREATE, UPDATE, DELETE, EXPORT, VIEW_ACTIVITY_LOGS, then others by name, shown as words ('View activity logs'). Missing grantedScopes = none."
+  },
+  {
+   "rule": "Scope names in words",
+   "source": "portal: PermissionPage.tsx:820-823 (title case); Canvas 7 Permissions title()",
+   "logic": "Sentence case of the UPPER_SNAKE name: 'VIEW_ACTIVITY_LOGS' -> 'View activity logs', 'LOCK_AND_UNLOCK_ACCOUNTS' -> 'Lock and unlock accounts'. fr/rw: translate the known names in the ARBs, fall back to the sentence-cased name."
+  },
+  {
+   "rule": "Menu structure (Permissions)",
+   "source": "portal: PermissionPage.tsx:132-221; Canvas 7 Permissions menus",
+   "logic": "Roots in ordering order; a root with children expands (aria-expanded) and shows an 'All of <name>' row first that opens the parent resource itself, then its children; a leaf opens directly. Names never truncated."
+  },
+  {
+   "rule": "Subject screen state",
+   "source": "portal: PermissionPage.tsx:224-280",
+   "logic": "Switch on = some scopes[].scope.id == scope.id for this subject. Toggling disables that switch while its call runs (portal per-switch loading), then re-fetches resourcePermissions and settles from it; on failure the switch returns to its previous value and the server message shows in a toast."
+  },
+  {
+   "rule": "Assign role sheet",
+   "source": "portal: PermissionPage.tsx:325-380, 579-636; Canvas 7 Permissions assignable",
+   "logic": "Candidates = roles minus those already in resourcePermissions; single choice; button 'Pick a role' (off) then 'Assign <name>'; with none left 'All roles have been assigned.' Sends permissionGrant with the READ scope; toast 'Role assigned to menu successfully.' For a user-policy resource the same with users ('Assign user', 'User assigned to menu successfully.')."
+  },
+  {
+   "rule": "Never show raw server 500 text",
+   "source": "authn/authz GlobalExceptionHandler (conventions)",
+   "logic": "Known mappings: uk_role_name -> 'A role with this name already exists.'; fk_role_user_role -> 'This role is given to employees, so it can't be deleted. Remove it from them first.'; value too long -> field max message; otherwise the generic server error copy from ApiExceptionMapper (app: core/exception/api_exception_mapper.dart:87-90)."
+  }
+ ],
+ "flows": [
+  {
+   "name": "Role permissions list",
+   "steps": [
+    "Entry: Employees list row 'Role permissions' (READ /administration/employees) -> pushed screen, Admin tab stays selected; back returns to Employees.",
+    "GET /administration/user/role (one call, not paged). Rows: name, description (wrapped); 'N roles' under the card.",
+    "Top bar +: New role sheet (CREATE /administration/employees).",
+    "Row tap -> Role details."
+   ]
+  },
+  {
+   "name": "Role details",
+   "steps": [
+    "Title/description from the row (GET /auth/role/{id} only for a deep link).",
+    "GET /access/resource/role/{roleId} -> tree, view only.",
+    "⋯ sheet: Edit role (UPDATE), Change permissions (READ /administration/permissions; opens the Permissions screen at its menu list), Delete role (DELETE, red, last). Hide the ⋯ button when none of the three is allowed.",
+    "On return from Permissions re-fetch the tree."
+   ]
+  },
+  {
+   "name": "New / edit role",
+   "steps": [
+    "Sheet: Role name, Description; 'Add role' / 'Update role'.",
+    "POST /auth/role or PUT /auth/role/{id} with {name, description} trimmed.",
+    "Success: close, toast 'Role added successfully.' / 'Role updated successfully.', invalidate rolesList (and the details title)."
+   ]
+  },
+  {
+   "name": "Delete role",
+   "steps": [
+    "⋯ > Delete role -> passcode sheet 'Delete the <name> role?' (verifyPasscode).",
+    "DELETE /auth/role/{id}.",
+    "Success: pop to the list, toast 'Role deleted successfully.', invalidate rolesList.",
+    "500 fk_role_user_role: back on details with the mapped alert; nothing else changes."
+   ]
+  },
+  {
+   "name": "Permissions",
+   "steps": [
+    "Entry: Admin hub row 'Permissions' (READ /administration/permissions) or Role details > Change permissions.",
+    "GET /access/resource -> Menu structure.",
+    "Open a resource -> GET /access/resource/{id}/permission ('Who has a menu', role rows with 'N permissions') and GET /access/scope/resource/{id} (needed for Assign and the subject screen).",
+    "Assign role -> sheet (candidates from rolesList or /auth/role) -> POST …/permission [{subjectId, scopeId: READ}] -> re-fetch.",
+    "Open a role -> A role's scopes: one switch per scope; on -> POST …/permission [{subjectId, scopeId}]; off -> DELETE …/permission/{permissionId}; each re-fetches and toasts 'Permission assigned successfully.' / 'Permission unassigned successfully.'",
+    "After any grant/revoke: invalidate the user's menuTreeProvider and routeScopesProvider."
+   ]
+  }
+ ],
+ "appStatus": {
+  "exists": [
+   "core/permissions: Scope constants READ, CREATE, UPDATE, DELETE, EXPORT, VIEW_ACTIVITY_LOGS, LOCK_AND_UNLOCK_ACCOUNTS, ADD_PERMISSION, REMOVE_PERMISSION (menu_resource.dart:3-13; MANAGE_UI_ELEMENTS is missing, needed only by M8); MenuResource/MenuTree (canRead, canReadUnder, flattened); GetMenuRequest, GetRouteScopesRequest; menuTreeProvider(owner), routeScopesProvider(alias), RouteScopes.allows, Can; allowsProvider(Gate), allowsCreateProvider(CreateGates), menuCanReadProvider(alias); OrdersGates, InventoryGates.",
+   "Router: Routes.admin '/admin' with PlaceholderTabRoot('Administration'); showAdminTabProvider; /admin redirects to Home without it (app: core/router/app_router.dart:96, 290-304, 571, 895-896).",
+   "Session: UserConfig.superAdministrator / supportStaff (app: core/session/user_config.dart:8-50) and the staff branch (session_controller.dart:562).",
+   "Passcode sheet + VerifyPasscodeRequest, toast, umo_alert, sheets, state views (core/widgets); ApiException family incl. ServerException with the server message (core/exception)."
+  ],
+  "missing": [
+   "features/admin/data models: Role {id, name, description?}; AccessResource {id, name, alias, description?, iconUri?, ordering, typeName, policyTypeId, grantedScopes: Set<String>, children} (recursive; children/grantedScopes default empty); AccessScope {id, name, description?, resourceSpecific}; SubjectGrants {policyTypeId, subjectId, subjectName, subjectDetail?, scopes: [{permissionId, scope: AccessScope}]}.",
+   "Requests: RolesRequest (/administration/user/role), AuthRolesRequest (/auth/role, if parity is kept), RoleRequest, CreateRoleRequest, UpdateRoleRequest, DeleteRoleRequest, RolePermissionsRequest, AccessResourcesRequest, ResourceScopesRequest, ResourcePermissionsRequest, GrantPermissionsRequest (body is a JSON array), RevokePermissionRequest, and a users-with-ids request for user-policy resources.",
+   "Providers: roles list, role tree family(roleId), access resources, scopes family(resourceId), resource permissions family(resourceId); mutations invalidate them plus menuTreeProvider(currentOwner) and routeScopesProvider after grants.",
+   "AdminGates (see permissions.appGates); a mapper for the known authn/authz 500 messages.",
+   "ARB strings: role sheet labels and errors, 'Role added successfully.', 'Role updated successfully.', 'Role deleted successfully.', 'Delete the {name} role?', 'Can open', 'Can't open', 'All of {name}', '{n} permissions', 'Assign role', 'Assign {name}', 'Pick a role', 'All roles have been assigned.', 'Role assigned to menu successfully.', 'Permission assigned successfully.', 'Permission unassigned successfully.', scope names in words, the fk_role_user_role and uk_role_name messages."
+  ]
+ },
+ "gotchas": [
+  "Roles and permissions are platform-wide (conventions). Every edit an owner makes in M7 reaches every business on Umo; the API cannot scope it to the active business.",
+  "Nothing on the server checks who is calling: role and permission endpoints are open to any signed-in user. Hiding actions is the only protection; gate every M7 action, even the ones the portal leaves ungated, if the owner agrees (openQuestions).",
+  "Two role lists disagree: /administration/user/role is sorted and hides ROLES_TO_REMOVE for non-superAdministrators; /auth/role is unsorted and hides nothing. The portal uses the first on Role permissions and the second on Permissions, so owners can assign permissions to staff roles they cannot otherwise see.",
+  "Delete role is refused (raw 500 SQL text) whenever any user, even a deleted employee, still holds the role; when it succeeds it leaves orphan permission rows that make 'Who has a menu' fail with 404 for the menus it had grants on. Map the 500; report the orphan problem to the backend.",
+  "Renaming a role whose name other services look up (Business Owner, System Administrator, Customer Support, Cashier, the DEFAULT_ACCOUNT_ROLE) breaks owner setup, staff detection or sign-up platform-wide; nothing prevents it.",
+  "Deleting an employee who had USER-policy grants makes GET …/permission fail with 404 \"User with id … doesn't exist\" for those resources (SubjectDirectory ignores soft-deleted users).",
+  "POST …/permission takes a bare JSON array, not {permissions: [...]}. scopeId is not checked against the resource.",
+  "GET /access/resource and /access/resource/role/{id} return ALL resource types (buttons, labels, tabs...) and staff-only menus; only /type/MENU filters to menus. Children of a filtered-out or deleted parent come back as roots.",
+  "NON_EMPTY: 'children' and 'grantedScopes' keys are absent when empty; never index them unguarded.",
+  "Scope order from the API is undefined; sort in the app. Scope descriptions are short API strings ('Read a record') and may be missing; Canvas 7's longer lines are not from the API.",
+  "The portal's Permissions page fetches /administration/user?size=1000000 on every visit (unused for role resources) and shows a failed 'who has' call as an empty list; the app fetches users only for user-policy resources and shows a real error state.",
+  "Permission changes may take up to 60 s to reach other authz instances, and other users' apps only reload their menu at sign-in or business switch.",
+  "Several portal keys used here are missing from en.json and show as raw keys: 'permission not found', 'have been assigned', 'this resource has no role or user policy type', 'switch the policy type from the resources tab first', 'select a menu item from the left to view assignments', 'scope created successfully', 'scope deleted successfully', 'scope name is required', 'no scopes available', 'create new scope', 'enter scope name' (portal: app/dictionaries/en.json). The app writes its own copy."
+ ],
+ "openQuestions": [
+  "Gates on the Permissions actions. Portal parity: Assign role and every scope switch need only READ on /administration/permissions (the Assign form sits outside the add_permission Authorizer). Canvas 7 Specs: UPDATE for switching scopes. Options: (a) parity, READ only; (b) Canvas 7, UPDATE on /administration/permissions for Assign and switches; (c) ADD_PERMISSION for Assign and switch-on, REMOVE_PERMISSION for switch-off (the scopes BUILD_PLAN lists, their literal meaning). Recommended: (b) or (c), since the server checks nothing and these edits are platform-wide; needs the owner's call because the owner has picked parity every time.",
+  "Which role list feeds Assign role: /auth/role (portal parity, shows staff roles to owners, unsorted) or /administration/user/role (sorted, hides ROLES_TO_REMOVE). Recommended: /administration/user/role.",
+  "Which resources the Permissions menu and the Role details tree show: everything the API returns (portal parity: staff menus and non-menu resource types included) or, as Canvas 7 draws it, only MENU-type nodes (and, for owners, only menus outside the staff areas). Recommended: MENU-type nodes only for both screens; staff (M8) see everything.",
+  "Protect named system roles: hide Edit and Delete for roles named Business Owner, System Administrator, Customer Support, Cashier (adm defaults) to avoid platform-wide breakage? Deviates from the portal; names are env-configurable, so this is a best-effort list. Recommended: yes for non-staff viewers, and report it to the backend.",
+  "Delete role cleanup: parity (just DELETE, map the FK 500) vs revoking the role's grants first (walk rolePermissionsTree, read each resource's permissions, DELETE each of the role's permissionIds, then DELETE the role) so no orphans break Permissions. The cleanup runs before a delete that may still fail on the FK and would then leave the role with no permissions. Recommended: parity + report the orphan bug to the backend.",
+  "Scope descriptions on A role's scopes: the API's description (short, may be missing) or a fixed app mapping for the known names (Canvas 7's lines), falling back to the API text for others? Recommended: API description when present, else no second line (api-only).",
+  "User-policy resources: Canvas 7 draws only roles. Build the user variant (Users title, Assign user, rows with name and email/username) as the portal does, or leave such resources read-only? Recommended: build it (small) since the API decides the policy per resource."
+ ]
+}

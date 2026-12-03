@@ -2,17 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:umo_bars_portal/core/api/paged_controller.dart';
-import 'package:umo_bars_portal/core/exception/offline.dart';
 import 'package:umo_bars_portal/core/l10n/l10n.dart';
 import 'package:umo_bars_portal/core/session/active_business.dart';
-import 'package:umo_bars_portal/core/theme/tokens.dart';
-import 'package:umo_bars_portal/core/theme/type.dart';
-import 'package:umo_bars_portal/core/widgets/inline_notice.dart';
-import 'package:umo_bars_portal/core/widgets/paged_list.dart';
+import 'package:umo_bars_portal/core/widgets/record_activity/activity_log_slivers.dart';
 import 'package:umo_bars_portal/core/widgets/record_activity/activity_requests.dart';
-import 'package:umo_bars_portal/core/widgets/record_activity/activity_rows.dart';
 import 'package:umo_bars_portal/core/widgets/scaffolds.dart';
 import 'package:umo_bars_portal/core/widgets/state_views.dart';
 
@@ -111,114 +104,19 @@ class _RecordActivityScreenState extends ConsumerState<RecordActivityScreen> {
       backLabel: hasName ? l10n.backTo(name) : null,
       spacing: 14,
       onRefresh: notifier.refresh,
-      slivers: [SliverMainAxisGroup(slivers: _body(context, state, notifier))],
+      slivers: [
+        ActivityLogSlivers(
+          state: state,
+          rowsKey: ValueKey(ref.watch(activeBusinessIdProvider)),
+          onRetry: () => unawaited(notifier.refresh()),
+          onLoadMore: () => unawaited(notifier.loadMore()),
+          onRetryMore: () => unawaited(notifier.retryMore()),
+          empty: ActivityEmptyCard(
+            title: l10n.activityEmptyTitle,
+            body: l10n.activityEmptyBody,
+          ),
+        ),
+      ],
     );
-  }
-
-  List<Widget> _body(
-    BuildContext context,
-    PagedState<ActivityLog, ActivityRecord> state,
-    RecordActivityController notifier,
-  ) {
-    final l10n = context.l10n;
-    void retry() => unawaited(notifier.refresh());
-
-    if (state.showError) {
-      final offline = state.offline;
-      return [
-        SliverToBoxAdapter(
-          child: FadeInRise(
-            rise: 0,
-            child: StateCard(
-              variant: StateCardVariant.list,
-              liveRegion: true,
-              icon: offline
-                  ? Symbols.wifi_off_rounded
-                  : Symbols.cloud_off_rounded,
-              iconColor: offline ? UmoColors.textSecondary : UmoColors.danger,
-              title: offline ? l10n.noConnectionTitle : l10n.activityErrorTitle,
-              body: offline ? l10n.activityOfflineBody : l10n.activityErrorBody,
-              actionLabel: l10n.tryAgain,
-              actionIcon: Symbols.refresh_rounded,
-              onAction: retry,
-            ),
-          ),
-        ),
-      ];
-    }
-    final page = state.page;
-    if (page == null) {
-      return [
-        SliverToBoxAdapter(
-          child: ListSkeleton(
-            label: l10n.activityLoadingA11y,
-            rows: 4,
-            avatar: true,
-          ),
-        ),
-      ];
-    }
-
-    final notice = state.refreshError;
-    final slivers = <Widget>[
-      if (notice != null)
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 14),
-          sliver: SliverToBoxAdapter(
-            child: InlineNotice(
-              lead: isOfflineError(notice)
-                  ? l10n.listRefreshOfflineLead
-                  : l10n.listRefreshFailedLead,
-              body: l10n.listRefreshStaleBody,
-              actionLabel: l10n.tryAgain,
-              onAction: retry,
-            ),
-          ),
-        ),
-    ];
-
-    if (state.isEmpty) {
-      return [
-        ...slivers,
-        SliverToBoxAdapter(
-          child: FadeInRise(
-            rise: 0,
-            child: StateCard(
-              variant: StateCardVariant.list,
-              icon: Symbols.history_rounded,
-              title: l10n.activityEmptyTitle,
-              body: l10n.activityEmptyBody,
-            ),
-          ),
-        ),
-      ];
-    }
-
-    return [
-      ...slivers,
-      PagedCardSliver<ActivityLog>(
-        key: ValueKey(ref.watch(activeBusinessIdProvider)),
-        page: page,
-        dimmed: state.dimmed,
-        onLoadMore: () => unawaited(notifier.loadMore()),
-        onRetry: () => unawaited(notifier.retryMore()),
-        itemBuilder: (context, log, _) => ActivityRow(
-          key: ValueKey(log.id),
-          log: log,
-          onTap: () => showActivityDetailSheet(context, log),
-        ),
-      ),
-      if (!page.hasMore && !page.loadingMore)
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
-          sliver: SliverToBoxAdapter(
-            child: Text(
-              l10n.activityEnd,
-              textAlign: TextAlign.center,
-              style: UmoType.footnote.copyWith(color: UmoColors.textTertiary),
-            ),
-          ),
-        ),
-    ];
   }
 }

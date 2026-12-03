@@ -7241,4 +7241,746 @@ class AppLocalizationsRw extends AppLocalizations {
   String finCantUpdateTitle(String no) {
     return 'Ntibishoboka guhindura $no';
   }
+
+  @override
+  String get admNewEmployeeFirst => 'Umukozi';
+
+  @override
+  String get admNewEmployeeSecond => 'mushya';
+
+  @override
+  String get admNewEmployeeA11y => 'Umukozi mushya';
+
+  @override
+  String get admEditBusinessFirst => 'Hindura';
+
+  @override
+  String get admEditBusinessSecond => 'ubucuruzi';
+
+  @override
+  String get admEditBusinessA11y => 'Hindura umwirondoro w’ubucuruzi';
+
+  @override
+  String get admBusinessProfile => 'Umwirondoro w’ubucuruzi';
+
+  @override
+  String get admEmployees => 'Abakozi';
+
+  @override
+  String get admPermissions => 'Uburenganzira';
+
+  @override
+  String get admActivityLogs => 'Amateka y’ibikorwa';
+
+  @override
+  String get admNoAccessTitle => 'Nta burenganzira ufite ku buyobozi';
+
+  @override
+  String get admNoAccessBody =>
+      'Saba nyir’ubucuruzi guha uruhare rwawe uburenganzira ku buyobozi.';
+
+  @override
+  String get admAccessLost => 'Ntukigira uburenganzira kuri iyi paji.';
+
+  @override
+  String admBizTin(String number) {
+    return 'TIN $number';
+  }
+
+  @override
+  String get admBizAddress => 'Aderesi';
+
+  @override
+  String get admBizContactEmail => 'Imeyili yo kuvugana';
+
+  @override
+  String get admBizContactPhone => 'Telefoni yo kuvugana';
+
+  @override
+  String get admBizCurrency => 'Ifaranga';
+
+  @override
+  String admBizCurrencyValue(String name, String code) {
+    return '$name ($code)';
+  }
+
+  @override
+  String get admBizMomoCode => 'Kode ya Momo';
+
+  @override
+  String get admBizMomoName => 'Izina rya Momo';
+
+  @override
+  String get admBizDayEndsAt => 'Umunsi urangira saa';
+
+  @override
+  String get admBizCreditCategory => 'Icyiciro cy’ideni';
+
+  @override
+  String get admBizNone => 'Nta na kimwe';
+
+  @override
+  String get admBizEmptyValue => '-';
+
+  @override
+  String get admBizNoBusinessTitle => 'Nta bucuruzi bukora bwabonetse';
+
+  @override
+  String get admBizNoBusinessBody => 'Nta bucuruzi bukora bwo kwerekana.';
+
+  @override
+  String get admBizLoadError => 'Ntibyashobotse kuzana umwirondoro w’ubucuruzi';
+
+  @override
+  String get admBizOfflineBody =>
+      'Umwirondoro w’ubucuruzi ukeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String get admBizFormTitle => 'Vugurura umwirondoro w’ubucuruzi';
+
+  @override
+  String get admBizCancelA11y => 'Funga usubire inyuma';
+
+  @override
+  String get admBizLogoA11y => 'Ikirango cy’ubucuruzi. Hindura';
+
+  @override
+  String get admBizFormName => 'Izina';
+
+  @override
+  String get admBizFormNameHint => 'Andika izina ry’ubucuruzi';
+
+  @override
+  String get admBizFormTin => 'Nimero ya TIN';
+
+  @override
+  String get admBizFormTinHint => 'Andika nimero ya TIN';
+
+  @override
+  String get admBizFormAddress => 'Aderesi';
+
+  @override
+  String get admBizFormAddressHint => 'Andika aderesi y’ubucuruzi';
+
+  @override
+  String get admBizFormEmail => 'Imeyili yo kuvugana';
+
+  @override
+  String get admBizFormEmailHint => 'Andika imeyili yo kuvugana';
+
+  @override
+  String get admBizFormPhone => 'Nimero ya telefoni yo kuvugana';
+
+  @override
+  String get admBizFormPhoneHint => 'Andika nimero ya telefoni yo kuvugana';
+
+  @override
+  String get admBizFormMomoCode => 'Kode ya Momo';
+
+  @override
+  String get admBizFormMomoCodeHint => 'Andika kode ya Momo';
+
+  @override
+  String get admBizFormMomoName => 'Izina rya Momo';
+
+  @override
+  String get admBizFormMomoNameHint => 'Andika izina rya Momo';
+
+  @override
+  String get admBizOperationCurrency => 'Ifaranga rikoreshwa';
+
+  @override
+  String admBizDayEndA11y(String time) {
+    return 'Umunsi urangira saa $time. Hindura';
+  }
+
+  @override
+  String get admBizHourA11y => 'Isaha';
+
+  @override
+  String admBizUseHour(String time) {
+    return 'Koresha $time';
+  }
+
+  @override
+  String get admBizSave => 'Vugurura amakuru y’ubucuruzi';
+
+  @override
+  String get admBizSaved => 'Amakuru y’ubucuruzi yavuguruwe neza.';
+
+  @override
+  String get admBizSaveFailed =>
+      'Ntibyashobotse kuvugurura umwirondoro w’ubucuruzi.';
+
+  @override
+  String get admLogoUploadFailed =>
+      'Ntibyashobotse kohereza ikirango. Nta cyabitswe.';
+
+  @override
+  String get admBizDuplicate =>
+      'Iyi TIN cyangwa iyi meyili bisanzwe bikoreshwa n’ubundi bucuruzi.';
+
+  @override
+  String get admBizErrName => 'Izina rigomba kugira nibura inyuguti 3.';
+
+  @override
+  String get admBizErrTin => 'Nimero ya TIN igomba kugira nibura inyuguti 3.';
+
+  @override
+  String get admBizErrAddress => 'Aderesi igomba kugira nibura inyuguti 3.';
+
+  @override
+  String get admBizErrEmail => 'Andika imeyili nyayo.';
+
+  @override
+  String get admBizErrPhone =>
+      'Nimero ya telefoni igomba kugira nibura imibare 7.';
+
+  @override
+  String get admBizErrMomoCode => 'Kode ya Momo irakenewe.';
+
+  @override
+  String get admBizErrMomoName => 'Izina rya Momo rirakenewe.';
+
+  @override
+  String get empRolePermissions => 'Uburenganzira bw’inshingano';
+
+  @override
+  String get empSearch => 'Shakisha abakozi';
+
+  @override
+  String empCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abakozi $count',
+      one: 'Umukozi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get empEmptyPeriod => 'Nta bakozi muri iki gihe';
+
+  @override
+  String get empEmptyTitle => 'Nta bakozi barahari';
+
+  @override
+  String get empClearSearchAndPeriod => 'Siba ishakisha n’igihe';
+
+  @override
+  String get empLoadError => 'Ntibyashobotse kuzana abakozi';
+
+  @override
+  String get empOfflineBody =>
+      'Abakozi bakeneye murandasi. Nta kibikwa kuri iyi telefoni.';
+
+  @override
+  String empRowA11y(String name, String roles, String status) {
+    return '$name, $roles, $status';
+  }
+
+  @override
+  String empRowLockedA11y(String name, String roles, String status) {
+    return '$name, $roles, $status, yafunzwe';
+  }
+
+  @override
+  String get empA11yActive => 'arakora';
+
+  @override
+  String get empA11yInactive => 'ntarakora';
+
+  @override
+  String get empStatusActive => 'Arakora';
+
+  @override
+  String get empStatusInactive => 'Ntarakora';
+
+  @override
+  String get empLocked => 'Yafunzwe';
+
+  @override
+  String empStatusWithLocked(String status) {
+    return '$status · Yafunzwe';
+  }
+
+  @override
+  String get empRowNoRoles => 'Nta nshingano';
+
+  @override
+  String empRowMeta(String phone, String roles) {
+    return '$phone · $roles';
+  }
+
+  @override
+  String get empFirstName => 'Izina ry’irikirisitu';
+
+  @override
+  String get empLastName => 'Izina ry’umuryango';
+
+  @override
+  String get empPhone => 'Nimero ya telefoni';
+
+  @override
+  String get empRole => 'Inshingano';
+
+  @override
+  String get empRoles => 'Inshingano';
+
+  @override
+  String get empStatus => 'Imimerere';
+
+  @override
+  String get empEdit => 'Hindura';
+
+  @override
+  String empEditA11y(String name) {
+    return 'Hindura $name';
+  }
+
+  @override
+  String get empManageAccess => 'Gena uburenganzira ku bucuruzi';
+
+  @override
+  String get empLockAccount => 'Funga konti';
+
+  @override
+  String get empUnlockAccount => 'Fungura konti';
+
+  @override
+  String empLockA11y(String name) {
+    return 'Funga konti ya $name';
+  }
+
+  @override
+  String empUnlockA11y(String name) {
+    return 'Fungura konti ya $name';
+  }
+
+  @override
+  String get empDelete => 'Siba umukozi';
+
+  @override
+  String get empGone => 'Uyu mukozi yakuweho.';
+
+  @override
+  String empLockTitle(String name) {
+    return 'Gufunga konti ya $name?';
+  }
+
+  @override
+  String get empLockBody =>
+      'Ntazashobora kwinjira kugeza uyifunguye. Andika umubare w’ibanga.';
+
+  @override
+  String empUnlockTitle(String name) {
+    return 'Gufungura konti ya $name?';
+  }
+
+  @override
+  String get empUnlockBody =>
+      'Azongera ashobore kwinjira. Andika umubare w’ibanga.';
+
+  @override
+  String get empDeleteBody =>
+      'Ntazongera kugera kuri porogaramu no kuri POS. Andika umubare w’ibanga.';
+
+  @override
+  String get empLocking => 'Turimo gufunga';
+
+  @override
+  String get empUnlocking => 'Turimo gufungura';
+
+  @override
+  String get empLockedToast => 'Konti yafunzwe neza.';
+
+  @override
+  String get empUnlockedToast => 'Konti yafunguwe neza.';
+
+  @override
+  String get empDeletedToast => 'Umukozi yasibwe neza.';
+
+  @override
+  String get empChangeOffline => 'Nta murandasi. Nta cyahindutse.';
+
+  @override
+  String get empDeleteOffline => 'Nta murandasi. Umukozi ntiyasibwe.';
+
+  @override
+  String get empFormNewTitle => 'Umukozi mushya';
+
+  @override
+  String get empFormEditTitle => 'Vugurura umukozi';
+
+  @override
+  String get empPhonePlaceholder => '0788 123 456';
+
+  @override
+  String get empRoleSection => 'Inshingano z’umukozi';
+
+  @override
+  String get empAdd => 'Ongeraho umukozi';
+
+  @override
+  String get empUpdate => 'Vugurura umukozi';
+
+  @override
+  String get empErrFirstName => 'Izina ry’irikirisitu rirakenewe.';
+
+  @override
+  String get empErrLastName => 'Izina ry’umuryango rirakenewe.';
+
+  @override
+  String get empErrPhoneEmpty => 'Nimero ya telefoni irakenewe.';
+
+  @override
+  String get empErrPhoneChars =>
+      'Nimero ya telefoni ishobora kugira imibare, +, imyanya n’udukoni gusa.';
+
+  @override
+  String get empErrRoles => 'Hitamo nibura inshingano imwe.';
+
+  @override
+  String get empRolesLoadError => 'Ntibyashobotse kuzana inshingano';
+
+  @override
+  String get empNoRoles =>
+      'Nta nshingano zirahari. Ongeraho imwe muri Uburenganzira bw’inshingano.';
+
+  @override
+  String get empSavedToast => 'Umukozi yabitswe neza.';
+
+  @override
+  String get empUpdatedToast => 'Umukozi yavuguruwe neza.';
+
+  @override
+  String get empCreatePartial =>
+      'Konti yakozwe ariko ntiyashoboye kongerwa muri ubu bucuruzi. Vugana n’ubufasha bwa Umo.';
+
+  @override
+  String get empHasAccess => 'Afite uburenganzira';
+
+  @override
+  String get empWillGetAccess => 'Azahabwa uburenganzira';
+
+  @override
+  String get empTapToGive => 'Kanda umuhe uburenganzira';
+
+  @override
+  String get empAccessSave => 'Bika impinduka';
+
+  @override
+  String get empAccessSaved => 'Uburenganzira ku bucuruzi bwavuguruwe neza.';
+
+  @override
+  String get empAccessSaveFailed =>
+      'Ntibyashobotse kubika uburenganzira. Ongera ugerageze.';
+
+  @override
+  String get empAccessLoadError => 'Ntibyashobotse kuzana ubucuruzi';
+
+  @override
+  String get empAccessNoneTitle => 'Nta bucuruzi buhari';
+
+  @override
+  String get empAccessNoneBody => 'Nta bucuruzi bwo guha uyu mukozi.';
+
+  @override
+  String get roleNew => 'Inshingano nshya';
+
+  @override
+  String roleRowA11y(String name, String description) {
+    return '$name, $description. Uburenganzira';
+  }
+
+  @override
+  String roleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inshingano $count',
+      one: 'Inshingano 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roleLoadError => 'Ntibyashobotse kuzana inshingano';
+
+  @override
+  String get roleEmpty => 'Nta nshingano zirahari';
+
+  @override
+  String roleCanOpenA11y(String name) {
+    return '$name, ashobora gufungura';
+  }
+
+  @override
+  String roleCantOpenA11y(String name) {
+    return '$name, ntashobora gufungura';
+  }
+
+  @override
+  String roleAlsoA11y(String scopes) {
+    return 'kandi $scopes';
+  }
+
+  @override
+  String get roleGone => 'Izi nshingano ntizikibaho.';
+
+  @override
+  String get roleTreeEmpty => 'Nta burenganzira burahari.';
+
+  @override
+  String get roleEdit => 'Hindura inshingano';
+
+  @override
+  String get roleChangePermissions => 'Hindura uburenganzira';
+
+  @override
+  String get roleDelete => 'Siba inshingano';
+
+  @override
+  String get roleFormNewTitle => 'Inshingano nshya';
+
+  @override
+  String get roleFormEditTitle => 'Vugurura inshingano';
+
+  @override
+  String get roleNameLabel => 'Izina ry’inshingano';
+
+  @override
+  String get roleNamePlaceholder => 'Andika izina ry’inshingano';
+
+  @override
+  String get roleNameRequired => 'Izina ry’inshingano rirakenewe.';
+
+  @override
+  String get roleNameTaken => 'Hari inshingano zisanzwe zifite iri zina.';
+
+  @override
+  String get roleDescriptionLabel => 'Ibisobanuro';
+
+  @override
+  String get roleDescriptionPlaceholder => 'Andika ibisobanuro by’inshingano';
+
+  @override
+  String get roleDescriptionRequired => 'Ibisobanuro birakenewe.';
+
+  @override
+  String get roleAdd => 'Ongeraho inshingano';
+
+  @override
+  String get roleUpdate => 'Vugurura inshingano';
+
+  @override
+  String get roleAdded => 'Inshingano zongewe neza.';
+
+  @override
+  String get roleUpdated => 'Inshingano zavuguruwe neza.';
+
+  @override
+  String roleDeleteTitle(String name) {
+    return 'Gusiba inshingano za $name?';
+  }
+
+  @override
+  String get roleDeleteBody => 'Andika umubare w’ibanga.';
+
+  @override
+  String get roleDeleted => 'Inshingano zasibwe neza.';
+
+  @override
+  String get roleInUse =>
+      'Izi nshingano zahawe abakozi, ntizishobora gusibwa. Banza uzibakureho.';
+
+  @override
+  String get permMenuStructure => 'Imiterere ya menu';
+
+  @override
+  String permAllOf(String name) {
+    return '$name yose';
+  }
+
+  @override
+  String get permRoles => 'Inshingano';
+
+  @override
+  String get permUsers => 'Abakoresha';
+
+  @override
+  String permCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uburenganzira $count',
+      one: 'Uburenganzira 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String permSubjectRowA11y(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'uburenganzira $count',
+      one: 'uburenganzira 1',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get permNoSubjects => 'Nta nshingano zirabona iyi menu.';
+
+  @override
+  String get permNoUsers => 'Nta muntu urabona iyi menu.';
+
+  @override
+  String get permNoPolicy =>
+      'Iyi menu nta tegeko ry’inshingano cyangwa ry’abakoresha irabona.';
+
+  @override
+  String get permAssignRole => 'Tanga inshingano';
+
+  @override
+  String get permAssignUser => 'Tanga umukoresha';
+
+  @override
+  String permAssignRoleTitle(String name) {
+    return 'Tanga inshingano kuri $name';
+  }
+
+  @override
+  String permAssignUserTitle(String name) {
+    return 'Tanga umukoresha kuri $name';
+  }
+
+  @override
+  String get permPickRole => 'Hitamo inshingano';
+
+  @override
+  String get permPickUser => 'Hitamo umuntu';
+
+  @override
+  String permAssignNamed(String name) {
+    return 'Tanga $name';
+  }
+
+  @override
+  String get permAllRolesAssigned => 'Inshingano zose zatanzwe.';
+
+  @override
+  String get permAllUsersAssigned => 'Bose bahawe.';
+
+  @override
+  String get permRoleAssigned => 'Inshingano zahawe menu neza.';
+
+  @override
+  String get permUserAssigned => 'Umukoresha yahawe menu neza.';
+
+  @override
+  String get permAssignFailed => 'Ntibyashobotse gutanga. Ongera ugerageze.';
+
+  @override
+  String get permNoScopes => 'Nta burenganzira buhari kuri iyi menu.';
+
+  @override
+  String get permNoScopesAssign => 'Nta burenganzira buhari kuri iyi menu.';
+
+  @override
+  String get permAssigned => 'Uburenganzira bwatanzwe neza.';
+
+  @override
+  String get permUnassigned => 'Uburenganzira bwakuweho neza.';
+
+  @override
+  String get permUpdateFailed => 'Ntibyashobotse guhindura uburenganzira.';
+
+  @override
+  String get permOn => 'Birakora';
+
+  @override
+  String get permOff => 'Ntibikora';
+
+  @override
+  String get permLoadError => 'Ntibyashobotse kuzana uburenganzira';
+
+  @override
+  String get permMenusEmpty => 'Nta menu yo kwerekana';
+
+  @override
+  String get permScopeRead => 'Gusoma';
+
+  @override
+  String get permScopeCreate => 'Gukora';
+
+  @override
+  String get permScopeUpdate => 'Kuvugurura';
+
+  @override
+  String get permScopeDelete => 'Gusiba';
+
+  @override
+  String get permScopeExport => 'Kohereza hanze';
+
+  @override
+  String get permScopeViewActivityLogs => 'Kureba amateka y’ibikorwa';
+
+  @override
+  String get permScopeLockAndUnlock => 'Gufunga no gufungura konti';
+
+  @override
+  String get permScopeAddPermission => 'Kongeraho uburenganzira';
+
+  @override
+  String get permScopeRemovePermission => 'Gukuraho uburenganzira';
+
+  @override
+  String get permScopeManageUiElements => 'Gucunga ibigize porogaramu';
+
+  @override
+  String get actSearch => 'Shakisha ibikorwa';
+
+  @override
+  String get actFilterTitle => 'Yungurura amateka y’ibikorwa';
+
+  @override
+  String get actEmptyBody => 'Gerageza irindi jambo, iyungurura cyangwa igihe.';
+
+  @override
+  String get actClearAll => 'Siba ishakisha n’iyungurura';
+
+  @override
+  String get actPreview => 'Reba';
+
+  @override
+  String actPreviewA11y(String field) {
+    return 'Reba $field';
+  }
+
+  @override
+  String get admLogoSheetTitle => 'Ikirango cy’ubucuruzi';
+
+  @override
+  String get admBizStaleBody => 'Iyi myirondoro ishobora kuba itavuguruye.';
+
+  @override
+  String get admBizLoadingA11y => 'Turimo gufungura umwirondoro w’ubucuruzi';
+
+  @override
+  String get empFormLoadingA11y => 'Turimo kuzana umukozi';
+
+  @override
+  String get empRolesLoadingA11y => 'Turimo kuzana inshingano';
+
+  @override
+  String get empAccessLoadingA11y => 'Turimo kuzana ubucuruzi';
+
+  @override
+  String get empLoadingA11y => 'Turimo kuzana abakozi';
+
+  @override
+  String get roleDeleteOffline => 'Nta murandasi. Inshingano ntizasibwe.';
 }

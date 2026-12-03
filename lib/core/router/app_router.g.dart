@@ -8,19 +8,22 @@ part of 'app_router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The Admin tab needs READ on some /administration route. Watched only in a
-/// business session, so the menu is never fetched without a token.
+/// The Admin tab needs READ on one of the four hub routes and on every menu
+/// above it (critic 33). Watched only in a business session, so the menu is
+/// never fetched without a token.
 
 @ProviderFor(showAdminTab)
 final showAdminTabProvider = ShowAdminTabProvider._();
 
-/// The Admin tab needs READ on some /administration route. Watched only in a
-/// business session, so the menu is never fetched without a token.
+/// The Admin tab needs READ on one of the four hub routes and on every menu
+/// above it (critic 33). Watched only in a business session, so the menu is
+/// never fetched without a token.
 
 final class ShowAdminTabProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// The Admin tab needs READ on some /administration route. Watched only in a
-  /// business session, so the menu is never fetched without a token.
+  /// The Admin tab needs READ on one of the four hub routes and on every menu
+  /// above it (critic 33). Watched only in a business session, so the menu is
+  /// never fetched without a token.
   ShowAdminTabProvider._()
     : super(
         from: null,
@@ -54,7 +57,7 @@ final class ShowAdminTabProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$showAdminTabHash() => r'f0af5a948927d52edf8e0f3e0bd81be71338b4bc';
+String _$showAdminTabHash() => r'394a988d2cbdf251c77e8a4c2a174c7ccdce34d5';
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
@@ -95,4 +98,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'a306691ab9b0be61cbdb3ee0d0b8347cd5006b86';
+String _$appRouterHash() => r'bf4fd3dfc7a5d4ded1f9d1d4914c418e28d9bd14';

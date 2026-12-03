@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:umo_bars_portal/core/theme/tokens.dart';
@@ -9,8 +11,9 @@ import 'package:umo_bars_portal/core/widgets/form/form_scaffold.dart';
 /// The multi-line field (.area: "Description · optional", "Narration ·
 /// optional", "Notes · optional"): min 88, radius 16, white with the solid
 /// ring, padding 12 16; the 13/18 600 #52525B [label], 2 pt above the 17/24
-/// text (two lines at least, then it grows). Sentence capitals; return adds
-/// a line. With [maxLength] a "12/255" counter shows under the text.
+/// text ([minLines] lines at least, then it grows). Sentence capitals;
+/// return adds a line. With [maxLength] a "12/255" counter shows under the
+/// text.
 class UmoTextArea extends StatefulWidget {
   const UmoTextArea({
     super.key,
@@ -20,6 +23,7 @@ class UmoTextArea extends StatefulWidget {
     this.semanticLabel,
     this.focusNode,
     this.maxLength,
+    this.minLines = 2,
     this.hasError = false,
     this.enabled = true,
     this.onChanged,
@@ -36,6 +40,7 @@ class UmoTextArea extends StatefulWidget {
   final String? semanticLabel;
   final FocusNode? focusNode;
   final int? maxLength;
+  final int minLines;
   final bool hasError;
   final bool enabled;
   final ValueChanged<String>? onChanged;
@@ -97,7 +102,7 @@ class _UmoTextAreaState extends State<UmoTextArea> {
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
         textCapitalization: TextCapitalization.sentences,
-        minLines: 2,
+        minLines: widget.minLines,
         maxLines: null,
         inputFormatters: [
           if (max != null) LengthLimitingTextInputFormatter(max),
@@ -144,7 +149,9 @@ class _UmoTextAreaState extends State<UmoTextArea> {
                     ),
                   ),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
+                    constraints: BoxConstraints(
+                      minHeight: math.max(52, widget.minLines * 24.0),
+                    ),
                     child: text,
                   ),
                   if (max != null)

@@ -61,6 +61,7 @@ class UmoTabShell extends StatefulWidget {
     required this.navigationShell,
     required this.tabs,
     this.observers = const [],
+    this.resetOnSelect,
   });
 
   final StatefulNavigationShell navigationShell;
@@ -71,6 +72,10 @@ class UmoTabShell extends StatefulWidget {
   /// One per branch, in branch order (the same instances given to the
   /// branches), for tapping the current tab.
   final List<TabStackObserver> observers;
+
+  /// True when a branch's kept stack must be dropped as it is selected, so
+  /// it opens on its root.
+  final bool Function(int branch)? resetOnSelect;
 
   @override
   State<UmoTabShell> createState() => _UmoTabShellState();
@@ -119,7 +124,7 @@ class _UmoTabShellState extends State<UmoTabShell>
       return;
     }
     if (UmoMotion.reduced(context)) {
-      _shell.goBranch(index);
+      _goBranch(index);
       return;
     }
     setState(() => _pending = index);
@@ -131,8 +136,13 @@ class _UmoTabShellState extends State<UmoTabShell>
       curve: UmoMotion.easeIn,
     );
     if (!mounted || _pending != index) return;
-    _shell.goBranch(index);
+    _goBranch(index);
   }
+
+  void _goBranch(int index) => _shell.goBranch(
+    index,
+    initialLocation: widget.resetOnSelect?.call(index) ?? false,
+  );
 
   /// Canvas 9: the first tap scrolls the showing screen to the top, the next
   /// one pops the tab back to its root.

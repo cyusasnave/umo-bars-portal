@@ -7192,4 +7192,743 @@ class AppLocalizationsEn extends AppLocalizations {
   String finCantUpdateTitle(String no) {
     return 'Can’t update $no';
   }
+
+  @override
+  String get admNewEmployeeFirst => 'New';
+
+  @override
+  String get admNewEmployeeSecond => 'employee';
+
+  @override
+  String get admNewEmployeeA11y => 'New employee';
+
+  @override
+  String get admEditBusinessFirst => 'Edit';
+
+  @override
+  String get admEditBusinessSecond => 'business';
+
+  @override
+  String get admEditBusinessA11y => 'Edit business profile';
+
+  @override
+  String get admBusinessProfile => 'Business profile';
+
+  @override
+  String get admEmployees => 'Employees';
+
+  @override
+  String get admPermissions => 'Permissions';
+
+  @override
+  String get admActivityLogs => 'Activity logs';
+
+  @override
+  String get admNoAccessTitle => 'You don’t have access to Administration';
+
+  @override
+  String get admNoAccessBody =>
+      'Ask the business owner to give your role access to administration.';
+
+  @override
+  String get admAccessLost => 'You no longer have access to this screen.';
+
+  @override
+  String admBizTin(String number) {
+    return 'TIN $number';
+  }
+
+  @override
+  String get admBizAddress => 'Address';
+
+  @override
+  String get admBizContactEmail => 'Contact email';
+
+  @override
+  String get admBizContactPhone => 'Contact phone';
+
+  @override
+  String get admBizCurrency => 'Currency';
+
+  @override
+  String admBizCurrencyValue(String name, String code) {
+    return '$name ($code)';
+  }
+
+  @override
+  String get admBizMomoCode => 'Momo code';
+
+  @override
+  String get admBizMomoName => 'Momo name';
+
+  @override
+  String get admBizDayEndsAt => 'Day ends at';
+
+  @override
+  String get admBizCreditCategory => 'Credit category';
+
+  @override
+  String get admBizNone => 'None';
+
+  @override
+  String get admBizEmptyValue => '-';
+
+  @override
+  String get admBizNoBusinessTitle => 'No active business found';
+
+  @override
+  String get admBizNoBusinessBody => 'There is no active business to display.';
+
+  @override
+  String get admBizLoadError => 'Couldn’t load the business profile';
+
+  @override
+  String get admBizOfflineBody =>
+      'The business profile needs a connection. Nothing is kept on this phone.';
+
+  @override
+  String get admBizFormTitle => 'Update business profile';
+
+  @override
+  String get admBizCancelA11y => 'Cancel and go back';
+
+  @override
+  String get admBizLogoA11y => 'Business logo. Change';
+
+  @override
+  String get admBizFormName => 'Name';
+
+  @override
+  String get admBizFormNameHint => 'Enter business name';
+
+  @override
+  String get admBizFormTin => 'TIN number';
+
+  @override
+  String get admBizFormTinHint => 'Enter TIN number';
+
+  @override
+  String get admBizFormAddress => 'Address';
+
+  @override
+  String get admBizFormAddressHint => 'Enter business address';
+
+  @override
+  String get admBizFormEmail => 'Contact email address';
+
+  @override
+  String get admBizFormEmailHint => 'Enter contact email address';
+
+  @override
+  String get admBizFormPhone => 'Contact phone number';
+
+  @override
+  String get admBizFormPhoneHint => 'Enter contact phone number';
+
+  @override
+  String get admBizFormMomoCode => 'Momo code';
+
+  @override
+  String get admBizFormMomoCodeHint => 'Enter Momo code';
+
+  @override
+  String get admBizFormMomoName => 'Momo name';
+
+  @override
+  String get admBizFormMomoNameHint => 'Enter Momo name';
+
+  @override
+  String get admBizOperationCurrency => 'Operation currency';
+
+  @override
+  String admBizDayEndA11y(String time) {
+    return 'Day ends at $time. Change';
+  }
+
+  @override
+  String get admBizHourA11y => 'Hour';
+
+  @override
+  String admBizUseHour(String time) {
+    return 'Use $time';
+  }
+
+  @override
+  String get admBizSave => 'Update business info';
+
+  @override
+  String get admBizSaved => 'Business info updated successfully.';
+
+  @override
+  String get admBizSaveFailed => 'Couldn’t update the business profile.';
+
+  @override
+  String get admLogoUploadFailed =>
+      'Couldn’t upload the logo. Nothing was saved.';
+
+  @override
+  String get admBizDuplicate =>
+      'This TIN or email is already used by another business.';
+
+  @override
+  String get admBizErrName => 'Name must be at least 3 characters long.';
+
+  @override
+  String get admBizErrTin => 'TIN number must be at least 3 characters long.';
+
+  @override
+  String get admBizErrAddress => 'Address must be at least 3 characters long.';
+
+  @override
+  String get admBizErrEmail => 'Enter a valid email address.';
+
+  @override
+  String get admBizErrPhone => 'Phone number must be at least 7 digits long.';
+
+  @override
+  String get admBizErrMomoCode => 'Momo code is required.';
+
+  @override
+  String get admBizErrMomoName => 'Momo name is required.';
+
+  @override
+  String get empRolePermissions => 'Role permissions';
+
+  @override
+  String get empSearch => 'Search employees';
+
+  @override
+  String empCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count employees',
+      one: '1 employee',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get empEmptyPeriod => 'No employees in this period';
+
+  @override
+  String get empEmptyTitle => 'No employees yet';
+
+  @override
+  String get empClearSearchAndPeriod => 'Clear search and period';
+
+  @override
+  String get empLoadError => 'Couldn’t load employees';
+
+  @override
+  String get empOfflineBody =>
+      'Employees need a connection. Nothing is kept on this phone.';
+
+  @override
+  String empRowA11y(String name, String roles, String status) {
+    return '$name, $roles, $status';
+  }
+
+  @override
+  String empRowLockedA11y(String name, String roles, String status) {
+    return '$name, $roles, $status, locked';
+  }
+
+  @override
+  String get empA11yActive => 'active';
+
+  @override
+  String get empA11yInactive => 'inactive';
+
+  @override
+  String get empStatusActive => 'Active';
+
+  @override
+  String get empStatusInactive => 'Inactive';
+
+  @override
+  String get empLocked => 'Locked';
+
+  @override
+  String empStatusWithLocked(String status) {
+    return '$status · Locked';
+  }
+
+  @override
+  String get empRowNoRoles => 'No roles';
+
+  @override
+  String empRowMeta(String phone, String roles) {
+    return '$phone · $roles';
+  }
+
+  @override
+  String get empFirstName => 'First name';
+
+  @override
+  String get empLastName => 'Last name';
+
+  @override
+  String get empPhone => 'Phone number';
+
+  @override
+  String get empRole => 'Role';
+
+  @override
+  String get empRoles => 'Roles';
+
+  @override
+  String get empStatus => 'Status';
+
+  @override
+  String get empEdit => 'Edit';
+
+  @override
+  String empEditA11y(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get empManageAccess => 'Manage business access';
+
+  @override
+  String get empLockAccount => 'Lock account';
+
+  @override
+  String get empUnlockAccount => 'Unlock account';
+
+  @override
+  String empLockA11y(String name) {
+    return 'Lock $name’s account';
+  }
+
+  @override
+  String empUnlockA11y(String name) {
+    return 'Unlock $name’s account';
+  }
+
+  @override
+  String get empDelete => 'Delete employee';
+
+  @override
+  String get empGone => 'This employee was removed.';
+
+  @override
+  String empLockTitle(String name) {
+    return 'Lock $name’s account?';
+  }
+
+  @override
+  String get empLockBody =>
+      'They can’t sign in until you unlock it. Enter your passcode.';
+
+  @override
+  String empUnlockTitle(String name) {
+    return 'Unlock $name’s account?';
+  }
+
+  @override
+  String get empUnlockBody => 'They can sign in again. Enter your passcode.';
+
+  @override
+  String get empDeleteBody =>
+      'They lose access to the app and the POS. Enter your passcode.';
+
+  @override
+  String get empLocking => 'Locking';
+
+  @override
+  String get empUnlocking => 'Unlocking';
+
+  @override
+  String get empLockedToast => 'Account locked successfully.';
+
+  @override
+  String get empUnlockedToast => 'Account unlocked successfully.';
+
+  @override
+  String get empDeletedToast => 'Employee deleted successfully.';
+
+  @override
+  String get empChangeOffline => 'No internet connection. Nothing was changed.';
+
+  @override
+  String get empDeleteOffline =>
+      'No internet connection. The employee isn’t deleted.';
+
+  @override
+  String get empFormNewTitle => 'New employee';
+
+  @override
+  String get empFormEditTitle => 'Update employee';
+
+  @override
+  String get empPhonePlaceholder => '0788 123 456';
+
+  @override
+  String get empRoleSection => 'Employee role';
+
+  @override
+  String get empAdd => 'Add employee';
+
+  @override
+  String get empUpdate => 'Update employee';
+
+  @override
+  String get empErrFirstName => 'First name is required.';
+
+  @override
+  String get empErrLastName => 'Last name is required.';
+
+  @override
+  String get empErrPhoneEmpty => 'Phone number is required.';
+
+  @override
+  String get empErrPhoneChars =>
+      'Phone number can only contain digits, +, spaces and hyphens.';
+
+  @override
+  String get empErrRoles => 'Pick at least one role.';
+
+  @override
+  String get empRolesLoadError => 'Couldn’t load roles';
+
+  @override
+  String get empNoRoles => 'No roles yet. Add one in Role permissions.';
+
+  @override
+  String get empSavedToast => 'Employee saved successfully.';
+
+  @override
+  String get empUpdatedToast => 'Employee updated successfully.';
+
+  @override
+  String get empCreatePartial =>
+      'The account was created but couldn’t be added to this business. Contact Umo support.';
+
+  @override
+  String get empHasAccess => 'Has access';
+
+  @override
+  String get empWillGetAccess => 'Will get access';
+
+  @override
+  String get empTapToGive => 'Tap to give access';
+
+  @override
+  String get empAccessSave => 'Save changes';
+
+  @override
+  String get empAccessSaved => 'Business assignments updated successfully.';
+
+  @override
+  String get empAccessSaveFailed => 'Couldn’t save business access. Try again.';
+
+  @override
+  String get empAccessLoadError => 'Couldn’t load businesses';
+
+  @override
+  String get empAccessNoneTitle => 'No businesses available';
+
+  @override
+  String get empAccessNoneBody =>
+      'There are no businesses to assign to this employee.';
+
+  @override
+  String get roleNew => 'New role';
+
+  @override
+  String roleRowA11y(String name, String description) {
+    return '$name, $description. Permissions';
+  }
+
+  @override
+  String roleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roles',
+      one: '1 role',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roleLoadError => 'Couldn’t load roles';
+
+  @override
+  String get roleEmpty => 'No roles yet';
+
+  @override
+  String roleCanOpenA11y(String name) {
+    return '$name, can open';
+  }
+
+  @override
+  String roleCantOpenA11y(String name) {
+    return '$name, can’t open';
+  }
+
+  @override
+  String roleAlsoA11y(String scopes) {
+    return 'also $scopes';
+  }
+
+  @override
+  String get roleGone => 'This role no longer exists.';
+
+  @override
+  String get roleTreeEmpty => 'No permissions yet.';
+
+  @override
+  String get roleEdit => 'Edit role';
+
+  @override
+  String get roleChangePermissions => 'Change permissions';
+
+  @override
+  String get roleDelete => 'Delete role';
+
+  @override
+  String get roleFormNewTitle => 'New role';
+
+  @override
+  String get roleFormEditTitle => 'Update role';
+
+  @override
+  String get roleNameLabel => 'Role name';
+
+  @override
+  String get roleNamePlaceholder => 'Enter role name';
+
+  @override
+  String get roleNameRequired => 'Role name is required.';
+
+  @override
+  String get roleNameTaken => 'A role with this name already exists.';
+
+  @override
+  String get roleDescriptionLabel => 'Description';
+
+  @override
+  String get roleDescriptionPlaceholder => 'Enter role description';
+
+  @override
+  String get roleDescriptionRequired => 'Description is required.';
+
+  @override
+  String get roleAdd => 'Add role';
+
+  @override
+  String get roleUpdate => 'Update role';
+
+  @override
+  String get roleAdded => 'Role added successfully.';
+
+  @override
+  String get roleUpdated => 'Role updated successfully.';
+
+  @override
+  String roleDeleteTitle(String name) {
+    return 'Delete the $name role?';
+  }
+
+  @override
+  String get roleDeleteBody => 'Enter your passcode.';
+
+  @override
+  String get roleDeleted => 'Role deleted successfully.';
+
+  @override
+  String get roleInUse =>
+      'This role is given to employees, so it can’t be deleted. Remove it from them first.';
+
+  @override
+  String get permMenuStructure => 'Menu structure';
+
+  @override
+  String permAllOf(String name) {
+    return 'All of $name';
+  }
+
+  @override
+  String get permRoles => 'Roles';
+
+  @override
+  String get permUsers => 'Users';
+
+  @override
+  String permCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permissions',
+      one: '1 permission',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String permSubjectRowA11y(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permissions',
+      one: '1 permission',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get permNoSubjects => 'No roles have this menu yet.';
+
+  @override
+  String get permNoUsers => 'No one has this menu yet.';
+
+  @override
+  String get permNoPolicy => 'This menu has no role or user policy yet.';
+
+  @override
+  String get permAssignRole => 'Assign role';
+
+  @override
+  String get permAssignUser => 'Assign user';
+
+  @override
+  String permAssignRoleTitle(String name) {
+    return 'Assign role to $name';
+  }
+
+  @override
+  String permAssignUserTitle(String name) {
+    return 'Assign user to $name';
+  }
+
+  @override
+  String get permPickRole => 'Pick a role';
+
+  @override
+  String get permPickUser => 'Pick a person';
+
+  @override
+  String permAssignNamed(String name) {
+    return 'Assign $name';
+  }
+
+  @override
+  String get permAllRolesAssigned => 'All roles have been assigned.';
+
+  @override
+  String get permAllUsersAssigned => 'Everyone has been assigned.';
+
+  @override
+  String get permRoleAssigned => 'Role assigned to menu successfully.';
+
+  @override
+  String get permUserAssigned => 'User assigned to menu successfully.';
+
+  @override
+  String get permAssignFailed => 'Couldn’t assign. Try again.';
+
+  @override
+  String get permNoScopes => 'No permissions available for this menu.';
+
+  @override
+  String get permNoScopesAssign => 'No scopes available for this menu.';
+
+  @override
+  String get permAssigned => 'Permission assigned successfully.';
+
+  @override
+  String get permUnassigned => 'Permission unassigned successfully.';
+
+  @override
+  String get permUpdateFailed => 'Couldn’t update the permission.';
+
+  @override
+  String get permOn => 'On';
+
+  @override
+  String get permOff => 'Off';
+
+  @override
+  String get permLoadError => 'Couldn’t load permissions';
+
+  @override
+  String get permMenusEmpty => 'No menus to show';
+
+  @override
+  String get permScopeRead => 'Read';
+
+  @override
+  String get permScopeCreate => 'Create';
+
+  @override
+  String get permScopeUpdate => 'Update';
+
+  @override
+  String get permScopeDelete => 'Delete';
+
+  @override
+  String get permScopeExport => 'Export';
+
+  @override
+  String get permScopeViewActivityLogs => 'View activity logs';
+
+  @override
+  String get permScopeLockAndUnlock => 'Lock and unlock accounts';
+
+  @override
+  String get permScopeAddPermission => 'Add permission';
+
+  @override
+  String get permScopeRemovePermission => 'Remove permission';
+
+  @override
+  String get permScopeManageUiElements => 'Manage UI elements';
+
+  @override
+  String get actSearch => 'Search activities';
+
+  @override
+  String get actFilterTitle => 'Filter activity logs';
+
+  @override
+  String get actEmptyBody => 'Try another word, filter or period.';
+
+  @override
+  String get actClearAll => 'Clear search and filters';
+
+  @override
+  String get actPreview => 'Preview';
+
+  @override
+  String actPreviewA11y(String field) {
+    return 'Preview $field';
+  }
+
+  @override
+  String get admLogoSheetTitle => 'Business logo';
+
+  @override
+  String get admBizStaleBody => 'This profile may be out of date.';
+
+  @override
+  String get admBizLoadingA11y => 'Loading the business profile';
+
+  @override
+  String get empFormLoadingA11y => 'Loading the employee';
+
+  @override
+  String get empRolesLoadingA11y => 'Loading roles';
+
+  @override
+  String get empAccessLoadingA11y => 'Loading businesses';
+
+  @override
+  String get empLoadingA11y => 'Loading employees';
+
+  @override
+  String get roleDeleteOffline =>
+      'No internet connection. The role isn’t deleted.';
 }

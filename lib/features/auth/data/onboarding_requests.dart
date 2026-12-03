@@ -5,6 +5,10 @@ import 'package:umo_bars_portal/features/auth/data/auth_models.dart';
 
 export 'package:umo_bars_portal/core/api/storage_requests.dart'
     show UploadFileRequest;
+// CurrenciesRequest moved to core/lookups (M7); re-exported so Setup is
+// unchanged.
+export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
+    show CurrenciesRequest;
 
 /// GET /process filtered by the user id in the `query` header.
 class FindProcessesRequest extends ApiRequest<List<OnboardingProcess>> {
@@ -55,15 +59,6 @@ class UpdateProcessStepRequest extends ApiRequest<String?> {
          },
          decoder: decodeAck,
        );
-}
-
-class CurrenciesRequest extends ApiRequest<List<CurrencyOption>> {
-  CurrenciesRequest({super.cancelToken})
-    : super(
-        path: '/core/lookup/currency',
-        method: HttpMethod.get,
-        decoder: (body) => decodeList(body, CurrencyOption.fromJson),
-      );
 }
 
 class PlansRequest extends ApiRequest<List<Plan>> {

@@ -11519,6 +11519,1302 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Can’t update {no}'**
   String finCantUpdateTitle(String no);
+
+  /// Hub quick action, first line of "New employee".
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get admNewEmployeeFirst;
+
+  /// Hub quick action, second line.
+  ///
+  /// In en, this message translates to:
+  /// **'employee'**
+  String get admNewEmployeeSecond;
+
+  /// Hub quick action and the Employees + button, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'New employee'**
+  String get admNewEmployeeA11y;
+
+  /// Hub quick action, first line of "Edit business".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get admEditBusinessFirst;
+
+  /// Hub quick action, second line.
+  ///
+  /// In en, this message translates to:
+  /// **'business'**
+  String get admEditBusinessSecond;
+
+  /// Hub quick action and the profile pencil, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit business profile'**
+  String get admEditBusinessA11y;
+
+  /// Hub row and the Business profile title.
+  ///
+  /// In en, this message translates to:
+  /// **'Business profile'**
+  String get admBusinessProfile;
+
+  /// Hub row and the Employees title.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get admEmployees;
+
+  /// Hub row and the Permissions title.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get admPermissions;
+
+  /// Hub row and the Activity logs title.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity logs'**
+  String get admActivityLogs;
+
+  /// Hub card when no row is readable (critic 45).
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t have access to Administration'**
+  String get admNoAccessTitle;
+
+  /// No description provided for @admNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the business owner to give your role access to administration.'**
+  String get admNoAccessBody;
+
+  /// Toast when a permission change sends the viewer back to Administration (critic 55).
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer have access to this screen.'**
+  String get admAccessLost;
+
+  /// Business profile header chip.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN {number}'**
+  String admBizTin(String number);
+
+  /// Business profile info row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get admBizAddress;
+
+  /// No description provided for @admBizContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email'**
+  String get admBizContactEmail;
+
+  /// No description provided for @admBizContactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone'**
+  String get admBizContactPhone;
+
+  /// No description provided for @admBizCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get admBizCurrency;
+
+  /// Currency row value, e.g. "Rwandan Franc (RWF)".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({code})'**
+  String admBizCurrencyValue(String name, String code);
+
+  /// No description provided for @admBizMomoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo code'**
+  String get admBizMomoCode;
+
+  /// No description provided for @admBizMomoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo name'**
+  String get admBizMomoName;
+
+  /// Profile row, form field and hour sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Day ends at'**
+  String get admBizDayEndsAt;
+
+  /// Profile row and form chip section.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit category'**
+  String get admBizCreditCategory;
+
+  /// Credit category when none is set, and the first chip.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get admBizNone;
+
+  /// Profile row value when empty.
+  ///
+  /// In en, this message translates to:
+  /// **'-'**
+  String get admBizEmptyValue;
+
+  /// No description provided for @admBizNoBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active business found'**
+  String get admBizNoBusinessTitle;
+
+  /// No description provided for @admBizNoBusinessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no active business to display.'**
+  String get admBizNoBusinessBody;
+
+  /// No description provided for @admBizLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the business profile'**
+  String get admBizLoadError;
+
+  /// No description provided for @admBizOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The business profile needs a connection. Nothing is kept on this phone.'**
+  String get admBizOfflineBody;
+
+  /// No description provided for @admBizFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update business profile'**
+  String get admBizFormTitle;
+
+  /// Business form chevron, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and go back'**
+  String get admBizCancelA11y;
+
+  /// No description provided for @admBizLogoA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Business logo. Change'**
+  String get admBizLogoA11y;
+
+  /// Business form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get admBizFormName;
+
+  /// No description provided for @admBizFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter business name'**
+  String get admBizFormNameHint;
+
+  /// No description provided for @admBizFormTin.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN number'**
+  String get admBizFormTin;
+
+  /// No description provided for @admBizFormTinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter TIN number'**
+  String get admBizFormTinHint;
+
+  /// No description provided for @admBizFormAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get admBizFormAddress;
+
+  /// No description provided for @admBizFormAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter business address'**
+  String get admBizFormAddressHint;
+
+  /// No description provided for @admBizFormEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email address'**
+  String get admBizFormEmail;
+
+  /// No description provided for @admBizFormEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter contact email address'**
+  String get admBizFormEmailHint;
+
+  /// No description provided for @admBizFormPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone number'**
+  String get admBizFormPhone;
+
+  /// No description provided for @admBizFormPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter contact phone number'**
+  String get admBizFormPhoneHint;
+
+  /// No description provided for @admBizFormMomoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo code'**
+  String get admBizFormMomoCode;
+
+  /// No description provided for @admBizFormMomoCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Momo code'**
+  String get admBizFormMomoCodeHint;
+
+  /// No description provided for @admBizFormMomoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo name'**
+  String get admBizFormMomoName;
+
+  /// No description provided for @admBizFormMomoNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Momo name'**
+  String get admBizFormMomoNameHint;
+
+  /// No description provided for @admBizOperationCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation currency'**
+  String get admBizOperationCurrency;
+
+  /// No description provided for @admBizDayEndA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Day ends at {time}. Change'**
+  String admBizDayEndA11y(String time);
+
+  /// Hour wheel, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get admBizHourA11y;
+
+  /// Hour sheet button, e.g. "Use 05:00".
+  ///
+  /// In en, this message translates to:
+  /// **'Use {time}'**
+  String admBizUseHour(String time);
+
+  /// Business form sticky button.
+  ///
+  /// In en, this message translates to:
+  /// **'Update business info'**
+  String get admBizSave;
+
+  /// No description provided for @admBizSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business info updated successfully.'**
+  String get admBizSaved;
+
+  /// No description provided for @admBizSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the business profile.'**
+  String get admBizSaveFailed;
+
+  /// Business form toast when the logo upload fails (critic 17).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload the logo. Nothing was saved.'**
+  String get admLogoUploadFailed;
+
+  /// Business form, 5xx with "duplicate key" (critic 14).
+  ///
+  /// In en, this message translates to:
+  /// **'This TIN or email is already used by another business.'**
+  String get admBizDuplicate;
+
+  /// No description provided for @admBizErrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least 3 characters long.'**
+  String get admBizErrName;
+
+  /// No description provided for @admBizErrTin.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN number must be at least 3 characters long.'**
+  String get admBizErrTin;
+
+  /// No description provided for @admBizErrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address must be at least 3 characters long.'**
+  String get admBizErrAddress;
+
+  /// No description provided for @admBizErrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get admBizErrEmail;
+
+  /// No description provided for @admBizErrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number must be at least 7 digits long.'**
+  String get admBizErrPhone;
+
+  /// No description provided for @admBizErrMomoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo code is required.'**
+  String get admBizErrMomoCode;
+
+  /// No description provided for @admBizErrMomoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Momo name is required.'**
+  String get admBizErrMomoName;
+
+  /// Employees row and the Role permissions title.
+  ///
+  /// In en, this message translates to:
+  /// **'Role permissions'**
+  String get empRolePermissions;
+
+  /// No description provided for @empSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employees'**
+  String get empSearch;
+
+  /// Employees footer, from totalElements.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 employee} other{{count} employees}}'**
+  String empCount(int count);
+
+  /// No description provided for @empEmptyPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No employees in this period'**
+  String get empEmptyPeriod;
+
+  /// Employees with no search and All time (critic 39).
+  ///
+  /// In en, this message translates to:
+  /// **'No employees yet'**
+  String get empEmptyTitle;
+
+  /// No description provided for @empClearSearchAndPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and period'**
+  String get empClearSearchAndPeriod;
+
+  /// No description provided for @empLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load employees'**
+  String get empLoadError;
+
+  /// No description provided for @empOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees need a connection. Nothing is kept on this phone.'**
+  String get empOfflineBody;
+
+  /// Employee row, screen reader; status is empA11yActive / empA11yInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {roles}, {status}'**
+  String empRowA11y(String name, String roles, String status);
+
+  /// No description provided for @empRowLockedA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {roles}, {status}, locked'**
+  String empRowLockedA11y(String name, String roles, String status);
+
+  /// No description provided for @empA11yActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get empA11yActive;
+
+  /// No description provided for @empA11yInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'inactive'**
+  String get empA11yInactive;
+
+  /// No description provided for @empStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get empStatusActive;
+
+  /// No description provided for @empStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get empStatusInactive;
+
+  /// Red chip on employee rows (owner, 2/12, answer 4).
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get empLocked;
+
+  /// Employee sheet Status value when locked.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · Locked'**
+  String empStatusWithLocked(String status);
+
+  /// Employee row meta and sheet value with no roles.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles'**
+  String get empRowNoRoles;
+
+  /// No description provided for @empRowMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} · {roles}'**
+  String empRowMeta(String phone, String roles);
+
+  /// No description provided for @empFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get empFirstName;
+
+  /// No description provided for @empLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get empLastName;
+
+  /// No description provided for @empPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get empPhone;
+
+  /// No description provided for @empRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get empRole;
+
+  /// No description provided for @empRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get empRoles;
+
+  /// No description provided for @empStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get empStatus;
+
+  /// No description provided for @empEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get empEdit;
+
+  /// No description provided for @empEditA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String empEditA11y(String name);
+
+  /// Employee sheet row and the access sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage business access'**
+  String get empManageAccess;
+
+  /// No description provided for @empLockAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock account'**
+  String get empLockAccount;
+
+  /// No description provided for @empUnlockAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock account'**
+  String get empUnlockAccount;
+
+  /// No description provided for @empLockA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {name}’s account'**
+  String empLockA11y(String name);
+
+  /// No description provided for @empUnlockA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name}’s account'**
+  String empUnlockA11y(String name);
+
+  /// No description provided for @empDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete employee'**
+  String get empDelete;
+
+  /// 404 on edit, lock, unlock or delete (critic 47).
+  ///
+  /// In en, this message translates to:
+  /// **'This employee was removed.'**
+  String get empGone;
+
+  /// No description provided for @empLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {name}’s account?'**
+  String empLockTitle(String name);
+
+  /// No description provided for @empLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can’t sign in until you unlock it. Enter your passcode.'**
+  String get empLockBody;
+
+  /// No description provided for @empUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name}’s account?'**
+  String empUnlockTitle(String name);
+
+  /// No description provided for @empUnlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can sign in again. Enter your passcode.'**
+  String get empUnlockBody;
+
+  /// Under deleteNameTitle on the delete employee passcode sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access to the app and the POS. Enter your passcode.'**
+  String get empDeleteBody;
+
+  /// No description provided for @empLocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Locking'**
+  String get empLocking;
+
+  /// No description provided for @empUnlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking'**
+  String get empUnlocking;
+
+  /// No description provided for @empLockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Account locked successfully.'**
+  String get empLockedToast;
+
+  /// No description provided for @empUnlockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Account unlocked successfully.'**
+  String get empUnlockedToast;
+
+  /// No description provided for @empDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee deleted successfully.'**
+  String get empDeletedToast;
+
+  /// No description provided for @empChangeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Nothing was changed.'**
+  String get empChangeOffline;
+
+  /// No description provided for @empDeleteOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The employee isn’t deleted.'**
+  String get empDeleteOffline;
+
+  /// No description provided for @empFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New employee'**
+  String get empFormNewTitle;
+
+  /// No description provided for @empFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update employee'**
+  String get empFormEditTitle;
+
+  /// No description provided for @empPhonePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'0788 123 456'**
+  String get empPhonePlaceholder;
+
+  /// Employee form caps section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee role'**
+  String get empRoleSection;
+
+  /// No description provided for @empAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add employee'**
+  String get empAdd;
+
+  /// No description provided for @empUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update employee'**
+  String get empUpdate;
+
+  /// No description provided for @empErrFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name is required.'**
+  String get empErrFirstName;
+
+  /// No description provided for @empErrLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name is required.'**
+  String get empErrLastName;
+
+  /// No description provided for @empErrPhoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number is required.'**
+  String get empErrPhoneEmpty;
+
+  /// No description provided for @empErrPhoneChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number can only contain digits, +, spaces and hyphens.'**
+  String get empErrPhoneChars;
+
+  /// No description provided for @empErrRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one role.'**
+  String get empErrRoles;
+
+  /// No description provided for @empRolesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load roles'**
+  String get empRolesLoadError;
+
+  /// Employee form when the role list is empty (critic 47).
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet. Add one in Role permissions.'**
+  String get empNoRoles;
+
+  /// No description provided for @empSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee saved successfully.'**
+  String get empSavedToast;
+
+  /// No description provided for @empUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee updated successfully.'**
+  String get empUpdatedToast;
+
+  /// 500 "User created but business assignment failed" (critic 21).
+  ///
+  /// In en, this message translates to:
+  /// **'The account was created but couldn’t be added to this business. Contact Umo support.'**
+  String get empCreatePartial;
+
+  /// No description provided for @empHasAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Has access'**
+  String get empHasAccess;
+
+  /// No description provided for @empWillGetAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Will get access'**
+  String get empWillGetAccess;
+
+  /// No description provided for @empTapToGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to give access'**
+  String get empTapToGive;
+
+  /// No description provided for @empAccessSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get empAccessSave;
+
+  /// No description provided for @empAccessSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business assignments updated successfully.'**
+  String get empAccessSaved;
+
+  /// No description provided for @empAccessSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save business access. Try again.'**
+  String get empAccessSaveFailed;
+
+  /// No description provided for @empAccessLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load businesses'**
+  String get empAccessLoadError;
+
+  /// No description provided for @empAccessNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No businesses available'**
+  String get empAccessNoneTitle;
+
+  /// No description provided for @empAccessNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no businesses to assign to this employee.'**
+  String get empAccessNoneBody;
+
+  /// Role permissions + button, screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'New role'**
+  String get roleNew;
+
+  /// No description provided for @roleRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {description}. Permissions'**
+  String roleRowA11y(String name, String description);
+
+  /// Role permissions footer, from the list length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 role} other{{count} roles}}'**
+  String roleCount(int count);
+
+  /// No description provided for @roleLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load roles'**
+  String get roleLoadError;
+
+  /// No description provided for @roleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet'**
+  String get roleEmpty;
+
+  /// No description provided for @roleCanOpenA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, can open'**
+  String roleCanOpenA11y(String name);
+
+  /// No description provided for @roleCantOpenA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, can’t open'**
+  String roleCantOpenA11y(String name);
+
+  /// No description provided for @roleAlsoA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'also {scopes}'**
+  String roleAlsoA11y(String scopes);
+
+  /// 404 on role details (critic 48).
+  ///
+  /// In en, this message translates to:
+  /// **'This role no longer exists.'**
+  String get roleGone;
+
+  /// No description provided for @roleTreeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No permissions yet.'**
+  String get roleTreeEmpty;
+
+  /// No description provided for @roleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit role'**
+  String get roleEdit;
+
+  /// No description provided for @roleChangePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Change permissions'**
+  String get roleChangePermissions;
+
+  /// No description provided for @roleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete role'**
+  String get roleDelete;
+
+  /// No description provided for @roleFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New role'**
+  String get roleFormNewTitle;
+
+  /// No description provided for @roleFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update role'**
+  String get roleFormEditTitle;
+
+  /// No description provided for @roleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role name'**
+  String get roleNameLabel;
+
+  /// No description provided for @roleNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter role name'**
+  String get roleNamePlaceholder;
+
+  /// No description provided for @roleNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Role name is required.'**
+  String get roleNameRequired;
+
+  /// 500 with uk_role_name (critic 22).
+  ///
+  /// In en, this message translates to:
+  /// **'A role with this name already exists.'**
+  String get roleNameTaken;
+
+  /// No description provided for @roleDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get roleDescriptionLabel;
+
+  /// No description provided for @roleDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter role description'**
+  String get roleDescriptionPlaceholder;
+
+  /// No description provided for @roleDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get roleDescriptionRequired;
+
+  /// No description provided for @roleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get roleAdd;
+
+  /// No description provided for @roleUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update role'**
+  String get roleUpdate;
+
+  /// No description provided for @roleAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Role added successfully.'**
+  String get roleAdded;
+
+  /// No description provided for @roleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated successfully.'**
+  String get roleUpdated;
+
+  /// No description provided for @roleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the {name} role?'**
+  String roleDeleteTitle(String name);
+
+  /// No description provided for @roleDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passcode.'**
+  String get roleDeleteBody;
+
+  /// No description provided for @roleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Role deleted successfully.'**
+  String get roleDeleted;
+
+  /// 500 with fk_role_user_role (critic 22).
+  ///
+  /// In en, this message translates to:
+  /// **'This role is given to employees, so it can’t be deleted. Remove it from them first.'**
+  String get roleInUse;
+
+  /// Permissions caps section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu structure'**
+  String get permMenuStructure;
+
+  /// First child row of an expanded parent menu.
+  ///
+  /// In en, this message translates to:
+  /// **'All of {name}'**
+  String permAllOf(String name);
+
+  /// Resource screen caps header for a role-policy menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get permRoles;
+
+  /// Resource screen caps header for a user-policy menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get permUsers;
+
+  /// No description provided for @permCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 permission} other{{count} permissions}}'**
+  String permCount(int count);
+
+  /// No description provided for @permSubjectRowA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 permission} other{{count} permissions}}'**
+  String permSubjectRowA11y(String name, int count);
+
+  /// No description provided for @permNoSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles have this menu yet.'**
+  String get permNoSubjects;
+
+  /// No description provided for @permNoUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has this menu yet.'**
+  String get permNoUsers;
+
+  /// Resource screen when the policy is neither role nor user (critic 49).
+  ///
+  /// In en, this message translates to:
+  /// **'This menu has no role or user policy yet.'**
+  String get permNoPolicy;
+
+  /// No description provided for @permAssignRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role'**
+  String get permAssignRole;
+
+  /// No description provided for @permAssignUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign user'**
+  String get permAssignUser;
+
+  /// No description provided for @permAssignRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role to {name}'**
+  String permAssignRoleTitle(String name);
+
+  /// No description provided for @permAssignUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign user to {name}'**
+  String permAssignUserTitle(String name);
+
+  /// No description provided for @permPickRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a role'**
+  String get permPickRole;
+
+  /// No description provided for @permPickUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a person'**
+  String get permPickUser;
+
+  /// No description provided for @permAssignNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign {name}'**
+  String permAssignNamed(String name);
+
+  /// No description provided for @permAllRolesAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles have been assigned.'**
+  String get permAllRolesAssigned;
+
+  /// No description provided for @permAllUsersAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has been assigned.'**
+  String get permAllUsersAssigned;
+
+  /// No description provided for @permRoleAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Role assigned to menu successfully.'**
+  String get permRoleAssigned;
+
+  /// No description provided for @permUserAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'User assigned to menu successfully.'**
+  String get permUserAssigned;
+
+  /// No description provided for @permAssignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t assign. Try again.'**
+  String get permAssignFailed;
+
+  /// Subject screen when the menu has no scopes.
+  ///
+  /// In en, this message translates to:
+  /// **'No permissions available for this menu.'**
+  String get permNoScopes;
+
+  /// Assign on a menu with no scopes; nothing is sent (critic 49).
+  ///
+  /// In en, this message translates to:
+  /// **'No scopes available for this menu.'**
+  String get permNoScopesAssign;
+
+  /// No description provided for @permAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission assigned successfully.'**
+  String get permAssigned;
+
+  /// No description provided for @permUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission unassigned successfully.'**
+  String get permUnassigned;
+
+  /// No description provided for @permUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the permission.'**
+  String get permUpdateFailed;
+
+  /// Read-only scope glyph, screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get permOn;
+
+  /// No description provided for @permOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get permOff;
+
+  /// No description provided for @permLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load permissions'**
+  String get permLoadError;
+
+  /// No description provided for @permMenusEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No menus to show'**
+  String get permMenusEmpty;
+
+  /// Scope names in words (critic 10, 24).
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get permScopeRead;
+
+  /// No description provided for @permScopeCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get permScopeCreate;
+
+  /// No description provided for @permScopeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get permScopeUpdate;
+
+  /// No description provided for @permScopeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get permScopeDelete;
+
+  /// No description provided for @permScopeExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get permScopeExport;
+
+  /// No description provided for @permScopeViewActivityLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'View activity logs'**
+  String get permScopeViewActivityLogs;
+
+  /// No description provided for @permScopeLockAndUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock and unlock accounts'**
+  String get permScopeLockAndUnlock;
+
+  /// No description provided for @permScopeAddPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Add permission'**
+  String get permScopeAddPermission;
+
+  /// No description provided for @permScopeRemovePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove permission'**
+  String get permScopeRemovePermission;
+
+  /// No description provided for @permScopeManageUiElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage UI elements'**
+  String get permScopeManageUiElements;
+
+  /// No description provided for @actSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search activities'**
+  String get actSearch;
+
+  /// No description provided for @actFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter activity logs'**
+  String get actFilterTitle;
+
+  /// Under activityEmptyTitle when a search, filter or period is applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, filter or period.'**
+  String get actEmptyBody;
+
+  /// No description provided for @actClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get actClearAll;
+
+  /// Text button on an http(s) change value (critic 27).
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get actPreview;
+
+  /// No description provided for @actPreviewA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview {field}'**
+  String actPreviewA11y(String field);
+
+  /// Title of the sheet that picks where the new business logo comes from (Camera, Photos, Files).
+  ///
+  /// In en, this message translates to:
+  /// **'Business logo'**
+  String get admLogoSheetTitle;
+
+  /// Business profile: body of the notice shown when a refresh failed and the last loaded values stay on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile may be out of date.'**
+  String get admBizStaleBody;
+
+  /// Screen-reader label of the business profile and form skeletons.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the business profile'**
+  String get admBizLoadingA11y;
+
+  /// Screen-reader label of the Update employee form's skeleton while the employee is read (opened without the list row).
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the employee'**
+  String get empFormLoadingA11y;
+
+  /// Screen-reader label of the grey pills in the employee form's role row while the roles load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading roles'**
+  String get empRolesLoadingA11y;
+
+  /// Screen-reader label of the placeholder cards in the Manage business access sheet while the businesses load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading businesses'**
+  String get empAccessLoadingA11y;
+
+  /// Screen-reader label of the Employees list skeleton while page 1 loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading employees'**
+  String get empLoadingA11y;
+
+  /// Passcode sheet error when DELETE /auth/role fails for lack of a connection after the passcode was accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. The role isn’t deleted.'**
+  String get roleDeleteOffline;
 }
 
 class _AppLocalizationsDelegate

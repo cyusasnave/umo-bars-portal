@@ -19,6 +19,10 @@ enum AvatarTone {
 
   /// Client rows: #DBEAFE circle, #1D4ED8 15 pt 700 at 40 pt.
   client,
+
+  /// Employee rows (Canvas 7 ".av"): #EFF6FF circle, #1D4ED8 15 pt 600 at
+  /// 40 pt, first and last name initials.
+  employee,
 }
 
 /// Initials in a circle or a business tile. Decorative: the name next to it
@@ -43,7 +47,9 @@ class InitialsAvatar extends StatelessWidget {
            : initialsOf(
                name,
                lastWord:
-                   tone == AvatarTone.neutral || tone == AvatarTone.profile,
+                   tone == AvatarTone.neutral ||
+                   tone == AvatarTone.profile ||
+                   tone == AvatarTone.employee,
              );
 
   final String initials;
@@ -63,11 +69,15 @@ class InitialsAvatar extends StatelessWidget {
         UmoColors.businessInitials,
       ),
       AvatarTone.businessIdle => (UmoColors.hairline, UmoColors.textSecondary),
+      AvatarTone.employee => (
+        UmoColors.primarySubtle,
+        UmoColors.profileInitials,
+      ),
     };
     final fontSize = switch (tone) {
       AvatarTone.neutral => 13 * size / 36,
       AvatarTone.profile => 20 * size / 56,
-      AvatarTone.client => 15 * size / 40,
+      AvatarTone.client || AvatarTone.employee => 15 * size / 40,
       _ => size >= 40 ? 14.0 : 13.0,
     };
     return ExcludeSemantics(
@@ -96,7 +106,9 @@ class InitialsAvatar extends StatelessWidget {
             height: 1,
             color: fg,
             // Inter ships 400–700; the boards' 800 renders as 700.
-            fontWeight: FontWeight.w700,
+            fontWeight: tone == AvatarTone.employee
+                ? FontWeight.w600
+                : FontWeight.w700,
             letterSpacing: tone == AvatarTone.neutral ? 0.02 * fontSize : 0,
           ),
         ),

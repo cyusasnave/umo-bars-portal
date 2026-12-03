@@ -21,7 +21,9 @@ export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
         ProductVariantOption,
         ProductPick,
         Supplier,
-        LedgerAccount;
+        LedgerAccount,
+        CurrencyOption,
+        CurrenciesRequest;
 export 'package:umo_bars_portal/core/ledger/ledger_models.dart'
     show LedgerGroup, LedgerGroupScope, LedgerGroupType;
 
@@ -166,6 +168,19 @@ final suppliersProvider = _lookup<Supplier>(
 final ledgerAccountsProvider = _lookup<LedgerAccount>(
   (repo, cancel) => repo.ledgerAccounts(cancelToken: cancel),
 );
+
+/// Every currency (GET /core/lookup/currency), in server order. Global, so
+/// not keyed by the active business; dropped when nobody watches it. The
+/// business form's Operation currency chips.
+final currenciesProvider = FutureProvider.autoDispose<List<CurrencyOption>>((
+  ref,
+) {
+  final cancel = CancelToken();
+  ref.onDispose(cancel.cancel);
+  return ref
+      .read(apiClientProvider)
+      .runRetrying(() => CurrenciesRequest(cancelToken: cancel));
+}, retry: noProviderRetry);
 
 /// The financial reports' Category options: product and other-income
 /// categories by id, in server order. Watched once per filter sheet.

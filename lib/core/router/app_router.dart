@@ -12,7 +12,19 @@ import 'package:umo_bars_portal/core/session/session_controller.dart';
 import 'package:umo_bars_portal/core/theme/motion.dart';
 import 'package:umo_bars_portal/core/widgets/record_activity/record_activity_screen.dart';
 import 'package:umo_bars_portal/core/widgets/tab_shell.dart';
+import 'package:umo_bars_portal/core/widgets/toast.dart';
 import 'package:umo_bars_portal/core/widgets/top_bar.dart';
+import 'package:umo_bars_portal/features/admin/activity_logs/presentation/activity_logs_screen.dart';
+import 'package:umo_bars_portal/features/admin/business/presentation/business_form_screen.dart';
+import 'package:umo_bars_portal/features/admin/business/presentation/business_profile_screen.dart';
+import 'package:umo_bars_portal/features/admin/employees/presentation/employee_form_screen.dart';
+import 'package:umo_bars_portal/features/admin/employees/presentation/employees_screen.dart';
+import 'package:umo_bars_portal/features/admin/hub/admin_hub_screen.dart';
+import 'package:umo_bars_portal/features/admin/permissions/presentation/permissions_screen.dart';
+import 'package:umo_bars_portal/features/admin/permissions/presentation/resource_screen.dart';
+import 'package:umo_bars_portal/features/admin/permissions/presentation/subject_scopes_screen.dart';
+import 'package:umo_bars_portal/features/admin/roles/presentation/role_details_screen.dart';
+import 'package:umo_bars_portal/features/admin/roles/presentation/roles_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/account_locked/account_locked_screen.dart';
 import 'package:umo_bars_portal/features/auth/presentation/first_sign_in/first_sign_in_flow.dart';
 import 'package:umo_bars_portal/features/auth/presentation/forgot_password/forgot_password_flow.dart';
@@ -318,6 +330,55 @@ abstract final class Routes {
     ).toString();
   }
 
+  // ---- Administration (M7) ----
+  // Drill-downs keep the tab bar with Admin selected. The three full-screen
+  // forms slide up over it on the root navigator: `context.push` them, so
+  // they close back to whatever opened them (the hub or their screen). Each
+  // route needs its scope (adminRedirect).
+
+  /// Business profile (READ on /administration/business-profile).
+  static const adminBusinessProfile = '/admin/business-profile';
+
+  /// Update business profile, full screen (the pencil, the hub's Edit
+  /// business). Needs UPDATE.
+  static const adminBusinessEdit = '/admin/business-profile/edit';
+
+  /// Employees (READ on /administration/employees).
+  static const adminEmployees = '/admin/employees';
+
+  /// New employee, full screen (the hub, the list's person_add). Needs
+  /// CREATE.
+  static const adminEmployeeNew = '/admin/employees/new';
+
+  /// Update employee, full screen, pushed with the list row as `extra` (the
+  /// seed). Needs UPDATE.
+  static String adminEmployeeEdit(String id) =>
+      '$adminEmployees/${_segment(id)}/edit';
+
+  /// Role permissions, from the Employees row (READ on employees).
+  static const adminRoles = '/admin/employees/roles';
+
+  /// A role's details, pushed with the list row as `extra`.
+  static String adminRole(String id) => '$adminRoles/${_segment(id)}';
+
+  /// Permissions (READ on /administration/permissions). `extra`: the back
+  /// label (a String, the role's name from its ⋯ menu); none reads
+  /// "Administration".
+  static const adminPermissions = '/admin/permissions';
+
+  /// Who has a menu, pushed with the menu node as `extra`.
+  static String adminPermissionResource(String resourceId) =>
+      '$adminPermissions/${_segment(resourceId)}';
+
+  /// A subject's scope switches, pushed with the subject and resource as
+  /// `extra`. No route redirect checks it: go_router drops an object extra
+  /// on every refresh, so the screen keeps the seed it opened with.
+  static String adminPermissionSubject(String resourceId, String subjectId) =>
+      '${adminPermissionResource(resourceId)}/${_segment(subjectId)}';
+
+  /// Activity logs (READ on /administration/activity-logs).
+  static const adminActivityLogs = '/admin/activity-logs';
+
   static const staffHome = '/staff/home';
   static const staffCustomers = '/staff/customers';
   static const staffPlans = '/staff/plans';
@@ -375,8 +436,9 @@ enum MovementRoute {
   AliasGates get gates => InventoryGates.on(path);
 }
 
-/// The Admin tab needs READ on some /administration route. Watched only in a
-/// business session, so the menu is never fetched without a token.
+/// The Admin tab needs READ on one of the four hub routes and on every menu
+/// above it (critic 33). Watched only in a business session, so the menu is
+/// never fetched without a token.
 @Riverpod(keepAlive: true)
 bool showAdminTab(Ref ref) {
   final ready = ref.watch(
@@ -385,10 +447,11 @@ bool showAdminTab(Ref ref) {
   final owner = ref.watch(permissionsOwnerProvider);
   if (!ready || owner == null) return false;
   // Only this user's menu for this business: hidden until it first loads and
-  // when it fails.
-  final menu = ref.watch(menuTreeProvider(owner));
-  if (menu.hasError) return false;
-  return menu.value?.canReadUnder('/administration') ?? false;
+  // when that fails. A failed reload (after a permission change) keeps the
+  // menu already held, since the family is keyed by owner.
+  final tree = ref.watch(menuTreeProvider(owner)).value;
+  if (tree == null) return false;
+  return tree.canReadAnyPath(AdminGates.hubRoutes);
 }
 
 /// What the Orders routes may open: READ on /orders and on
@@ -457,6 +520,98 @@ final inventoryAccessProvider = Provider<InventoryAccess>((ref) {
       if (ref.watch(allowsProvider(gate)) == true) gate,
   });
 });
+
+// ---- Administration (M7) ----
+
+/// The admin gates the router checks; [AdminAccess.allows] is false for
+/// every other gate.
+const _adminRouteGates = <Gate>{
+  AdminGates.businessProfile,
+  AdminGates.businessUpdate,
+  AdminGates.employees,
+  AdminGates.employeeCreate,
+  AdminGates.employeeUpdate,
+  AdminGates.permissions,
+  AdminGates.activityLogs,
+};
+
+/// The admin scopes granted right now, as the router reads them.
+@immutable
+class AdminAccess {
+  const AdminAccess(this.granted);
+
+  static const none = AdminAccess({});
+
+  final Set<Gate> granted;
+
+  bool allows(Gate gate) => granted.contains(gate);
+
+  @override
+  bool operator ==(Object other) =>
+      other is AdminAccess && setEquals(other.granted, granted);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(granted);
+}
+
+/// What the Admin routes may open (critic 51). Fails closed: nothing until
+/// known; a gate keeps its last answer while the scopes reload after a
+/// business switch. Watched only in a business session.
+final adminAccessProvider = Provider<AdminAccess>((ref) {
+  final ready = ref.watch(
+    sessionControllerProvider.select((s) => s.stage == SessionStage.ready),
+  );
+  if (!ready) return AdminAccess.none;
+  return AdminAccess({
+    for (final gate in _adminRouteGates)
+      if (ref.watch(allowsProvider(gate)) == true) gate,
+  });
+});
+
+/// Where an Admin route without its scope goes, or null to stay (critic
+/// 51). Applied after [inventoryRedirect] in a business session:
+/// - a pushed /admin/* route without READ on its alias → [Routes.admin];
+/// - Update business profile without UPDATE → the profile;
+/// - New employee without CREATE, Update employee without UPDATE →
+///   Employees.
+String? adminRedirect(String location, AdminAccess access) {
+  if (!location.startsWith('${Routes.admin}/')) return null;
+  final segments = Uri.parse(location).pathSegments;
+  // admin/<section>/<id, new, edit or roles>/<action or role id>
+  String? at(int i) => segments.length > i ? segments[i] : null;
+
+  if (_isUnder(location, Routes.adminBusinessProfile)) {
+    if (!access.allows(AdminGates.businessProfile)) return Routes.admin;
+    if (at(2) == 'edit' && !access.allows(AdminGates.businessUpdate)) {
+      return Routes.adminBusinessProfile;
+    }
+    return null;
+  }
+
+  if (_isUnder(location, Routes.adminEmployees)) {
+    if (!access.allows(AdminGates.employees)) return Routes.admin;
+    final id = at(2);
+    if (id == 'new') {
+      return access.allows(AdminGates.employeeCreate)
+          ? null
+          : Routes.adminEmployees;
+    }
+    if (id == null || id == 'roles') return null;
+    if (at(3) == 'edit' && !access.allows(AdminGates.employeeUpdate)) {
+      return Routes.adminEmployees;
+    }
+    return null;
+  }
+
+  if (_isUnder(location, Routes.adminPermissions)) {
+    return access.allows(AdminGates.permissions) ? null : Routes.admin;
+  }
+
+  if (_isUnder(location, Routes.adminActivityLogs)) {
+    return access.allows(AdminGates.activityLogs) ? null : Routes.admin;
+  }
+  return null;
+}
 
 /// The finance gates the router checks; [FinanceAccess.allows] is false for
 /// every other gate.
@@ -776,6 +931,21 @@ String? inventoryRedirect(String location, InventoryAccess access) {
   return null;
 }
 
+const _adminBranch = 3;
+
+/// One location per Administration gate, to tell whether a change took
+/// anything away.
+final _adminSamples = [
+  Routes.adminBusinessProfile,
+  Routes.adminBusinessEdit,
+  Routes.adminEmployees,
+  Routes.adminEmployeeNew,
+  Routes.adminEmployeeEdit('x'),
+  Routes.adminRoles,
+  Routes.adminPermissions,
+  Routes.adminActivityLogs,
+];
+
 /// The report routes the router checks, each with the READ gate of its
 /// alias (charged loans and transactions sit under their parent's).
 const _reportRoutes = <(String, Gate)>[
@@ -891,6 +1061,34 @@ String? financeRedirect(Uri uri, FinanceAccess access) {
 bool _isUnder(String location, String root) =>
     location == root || location.startsWith('$root/');
 
+/// The first location on the stack, the base one first, that [previous]
+/// allowed and [next] does not, with where it goes.
+({String target, bool pushed})? _lostAdminLocation(
+  RouteMatchList config,
+  AdminAccess previous,
+  AdminAccess next,
+) {
+  final locations = <String>[config.uri.path];
+  void visit(List<RouteMatchBase> matches) {
+    for (final match in matches) {
+      if (match is ShellRouteMatch) visit(match.matches);
+      if (match is ImperativeRouteMatch) {
+        locations.add(match.matches.uri.path);
+        visit(match.matches.matches);
+      }
+    }
+  }
+
+  visit(config.matches);
+  for (final (i, location) in locations.indexed) {
+    final target = adminRedirect(location, next);
+    if (target != null && adminRedirect(location, previous) == null) {
+      return (target: target, pushed: i > 0);
+    }
+  }
+  return null;
+}
+
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final refresh = _SessionListenable();
@@ -906,10 +1104,55 @@ GoRouter appRouter(Ref ref) {
   ref.listen(financeAccessProvider, (_, _) => refresh.notify());
 
   final root = GlobalKey<NavigatorState>(debugLabel: 'root');
+  late final GoRouter router;
+  // A scope lost while Admin isn't the tab on screen: its kept stack is
+  // dropped the next time Admin is selected.
+  var adminStale = false;
+
+  // Administration (M7): losing a scope on a screen on the stack sends the
+  // viewer back with a toast (critic 55). Decided before the refresh, which
+  // redirects the base location synchronously; pushed screens are not
+  // re-checked by go_router, so they are closed with a go.
+  ref.listen(adminAccessProvider, (previous, next) {
+    // Locking or signing out also empties the access; say nothing then.
+    final lost =
+        previous == null ||
+            ref.read(sessionControllerProvider).stage != SessionStage.ready
+        ? null
+        : _lostAdminLocation(
+            router.routerDelegate.currentConfiguration,
+            previous,
+            next,
+          );
+    if (lost == null &&
+        previous != null &&
+        ref.read(sessionControllerProvider).stage == SessionStage.ready &&
+        !_isUnder(
+          router.routerDelegate.currentConfiguration.uri.path,
+          Routes.admin,
+        ) &&
+        _adminSamples.any(
+          (l) =>
+              adminRedirect(l, next) != null &&
+              adminRedirect(l, previous) == null,
+        )) {
+      adminStale = true;
+    }
+    refresh.notify();
+    if (lost == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (lost.pushed) router.go(lost.target);
+      final context = rootOverlayContext(root);
+      if (context != null && context.mounted) {
+        showUmoToast(context, context.l10n.admAccessLost);
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  });
   final business = List.generate(5, (_) => TabStackObserver());
   final staff = List.generate(5, (_) => TabStackObserver());
 
-  return GoRouter(
+  return router = GoRouter(
     navigatorKey: root,
     initialLocation: Routes.splash,
     refreshListenable: refresh,
@@ -934,6 +1177,7 @@ GoRouter appRouter(Ref ref) {
             state.matchedLocation,
             ref.read(inventoryAccessProvider),
           ) ??
+          adminRedirect(state.matchedLocation, ref.read(adminAccessProvider)) ??
           reportsRedirect(
             state.matchedLocation,
             ref.read(reportsAccessProvider),
@@ -976,6 +1220,17 @@ GoRouter appRouter(Ref ref) {
               admin: ref.watch(showAdminTabProvider),
             ),
             observers: business,
+            resetOnSelect: (branch) {
+              if (branch != _adminBranch || !adminStale) return false;
+              adminStale = false;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                final context = rootOverlayContext(root);
+                if (context != null && context.mounted) {
+                  showUmoToast(context, context.l10n.admAccessLost);
+                }
+              });
+              return true;
+            },
           ),
         ),
         branches: [
@@ -1185,10 +1440,81 @@ GoRouter appRouter(Ref ref) {
               ),
             ],
           ),
+          // ---- Administration (M7) ----
           _branch(
             Routes.admin,
-            (c) => PlaceholderTabRoot(title: c.l10n.titleAdministration),
+            (_) => const AdminHubScreen(),
             business[3],
+            routes: [
+              _pushed(
+                'business-profile',
+                (_, _) => const BusinessProfileScreen(),
+                routes: [
+                  _fullScreen(
+                    root,
+                    'edit',
+                    (_, _) => const BusinessFormScreen(),
+                  ),
+                ],
+              ),
+              // Static children before ':id' so they win.
+              _pushed(
+                'employees',
+                (_, _) => const EmployeesScreen(),
+                routes: [
+                  _fullScreen(
+                    root,
+                    'new',
+                    (_, _) => const EmployeeFormScreen(),
+                  ),
+                  _pushed(
+                    'roles',
+                    (_, _) => const RolesScreen(),
+                    routes: [
+                      _pushed(
+                        ':id',
+                        (_, state) => RoleDetailsScreen(
+                          roleId: state.pathParameters['id']!,
+                          seed: state.extra,
+                        ),
+                      ),
+                    ],
+                  ),
+                  _fullScreen(
+                    root,
+                    ':id/edit',
+                    (_, state) => EmployeeFormScreen(
+                      employeeId: state.pathParameters['id']!,
+                      seed: state.extra,
+                    ),
+                  ),
+                ],
+              ),
+              _pushed(
+                'permissions',
+                (_, state) => PermissionsScreen(backLabel: _title(state.extra)),
+                routes: [
+                  _pushed(
+                    ':resourceId',
+                    (_, state) => ResourceScreen(
+                      resourceId: state.pathParameters['resourceId']!,
+                      seed: state.extra,
+                    ),
+                    routes: [
+                      _pushed(
+                        ':subjectId',
+                        (_, state) => SubjectScopesScreen(
+                          resourceId: state.pathParameters['resourceId']!,
+                          subjectId: state.pathParameters['subjectId']!,
+                          seed: state.extra,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              _pushed('activity-logs', (_, _) => const ActivityLogsScreen()),
+            ],
           ),
           // Reports (M6): every drill-down keeps the tab bar; the charge
           // form slides up over it on the root navigator.

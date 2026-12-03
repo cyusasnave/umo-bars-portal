@@ -200,13 +200,14 @@ Each milestone is its own branch and PR (`feature/<name>`). Before each one, per
 - **Exports:** the transactions export is the server's PDF (downloaded, then shared); every other export is built on the device. Trial balance has none.
 
 **M7 — Administration (Canvas 7)**
+- **Admin tab:** shown only when one of the four hub screens is readable (`/administration/business-profile`, `/administration/employees`, `/administration/permissions`, `/administration/activity-logs`).
 - **Hub:** the Admin tab hub with the New employee and Edit business quick actions.
 - **Business profile:** `/administration/business/active`, PUT; day-end is the business's `cutoffTime`.
 - **Employees:**
   - list, form, lock / unlock / delete;
   - business access (`/administration/business/user/{userId}`).
-- **Roles:** roles and the permissions tree (`/auth/role`, `/access/resource/role/{id}`).
-- **Permissions:** `/access/resource`, scopes and grants.
+- **Roles:** roles and the permissions tree (`/auth/role`, `/access/resource/role/{id}`); role details are view-only.
+- **Permissions:** `/access/resource`, scopes and grants; access changes one scope switch at a time (no tree save).
 - **Activity logs:** `/administration/user/activity-logs`, plus per-record `/audit/activity-log/...`.
 
 **M8 — Staff (Canvas 8)**

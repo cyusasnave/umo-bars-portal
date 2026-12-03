@@ -156,13 +156,65 @@ class YearWheel extends StatelessWidget {
   }
 }
 
-/// 1 pt hairline on top, then 180 pt (five 36 pt rows) with the #F4F4F5
-/// selection band behind the centre row, 12 pt in from each side.
+/// One centred wheel of times of day ([times], 'HH:mm', ascending; Canvas 7
+/// "Day ends at"): it doesn't loop, so the rows past the first and last are
+/// blank, and it has no hairline on top (it sits alone in its card). Text
+/// is capped at 1.4× while the rows keep their 36 pt pitch. [onChanged]
+/// gets the time once the wheel settles; screen readers adjust it one row
+/// at a time.
+class HourWheel extends StatelessWidget {
+  const HourWheel({
+    super.key,
+    required this.times,
+    required this.value,
+    required this.onChanged,
+    required this.semanticLabel,
+  });
+
+  final List<String> times;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  /// "Hour".
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return _WheelFrame(
+      semanticLabel: semanticLabel,
+      hairline: false,
+      maxTextScale: 1.4,
+      children: [
+        Expanded(
+          child: _WheelColumn(
+            count: times.length,
+            selected: math.max(0, times.indexOf(value)),
+            textOf: (i) => times[i],
+            onSelected: (i) => onChanged(times[i]),
+            semanticLabel: semanticLabel,
+            alignment: Alignment.center,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 1 pt hairline on top (unless [hairline] is false), then 180 pt (five
+/// 36 pt rows) with the #F4F4F5 selection band behind the centre row, 12 pt
+/// in from each side.
 class _WheelFrame extends StatelessWidget {
-  const _WheelFrame({required this.semanticLabel, required this.children});
+  const _WheelFrame({
+    required this.semanticLabel,
+    required this.children,
+    this.hairline = true,
+    this.maxTextScale = 1.3,
+  });
 
   final String semanticLabel;
   final List<Widget> children;
+  final bool hairline;
+  final double maxTextScale;
 
   @override
   Widget build(BuildContext context) {
@@ -171,15 +223,16 @@ class _WheelFrame extends StatelessWidget {
       explicitChildNodes: true,
       label: semanticLabel,
       child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.3,
+        maxScaleFactor: maxTextScale,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ColoredBox(
-              color: UmoColors.hairline,
-              child: SizedBox(height: 1),
-            ),
+            if (hairline)
+              const ColoredBox(
+                color: UmoColors.hairline,
+                child: SizedBox(height: 1),
+              ),
             SizedBox(
               height: _wheelHeight,
               child: ClipRect(

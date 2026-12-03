@@ -24,7 +24,15 @@ class Allows extends Notifier<bool?> {
   @override
   bool? build() {
     final scopes = ref.watch(routeScopesProvider(gate.route));
-    if (scopes.hasError) return null;
+    if (scopes.hasError) {
+      // A failed reload for the same owner (after a permission change) keeps
+      // the scopes already held; another owner's are never trusted.
+      final held = scopes.value;
+      final current = ref.watch(permissionsOwnerProvider);
+      return held != null && held.owner != null && held.owner == current
+          ? held.contains(gate.scope)
+          : null;
+    }
     // While the scopes reload after a business switch, a gate that already
     // answered keeps its answer. A new one (a screen just opened, maybe for
     // another user) never trusts the value still being replaced.
@@ -89,9 +97,10 @@ abstract final class OrdersGates {
 }
 
 /// What the MENU tree (the portal sidebar's source, loaded at sign-in) says
-/// about reading [alias]: null while it loads for this owner or after it
-/// failed (hide the row). The Inventory hub builds its rows from it, so they
-/// never pop in one by one; buttons and routes use [allowsProvider].
+/// about reading [alias]: null while it loads for this owner or after its
+/// first load failed (hide the row); a failed reload keeps the last tree.
+/// The Inventory hub builds its rows from it, so they never pop in one by
+/// one; buttons and routes use [allowsProvider].
 ///
 /// ```dart
 /// if (ref.watch(menuCanReadProvider(InventoryGates.products.route)) == true)
@@ -103,7 +112,7 @@ final menuCanReadProvider = Provider.autoDispose.family<bool?, String>((
   final owner = ref.watch(permissionsOwnerProvider);
   if (owner == null) return null;
   final menu = ref.watch(menuTreeProvider(owner));
-  if (menu.hasError) return null;
+  if (menu.hasError && !menu.hasValue) return null;
   return menu.value?.canRead(alias);
 });
 
@@ -508,3 +517,122 @@ abstract final class FinanceGates {
     accountsRoute,
   ];
 }
+
+// ---- Administration (M7) ----
+
+/// What gates Administration (critic 51): hidden, never dimmed, failing
+/// closed. The servers check none of these, so hiding and adminRedirect are
+/// the only protection. Roles live under the employees alias, as the portal
+/// translates `/administration/employees/roles*`.
+abstract final class AdminGates {
+  static const businessProfileRoute = '/administration/business-profile';
+  static const employeesRoute = '/administration/employees';
+  static const permissionsRoute = '/administration/permissions';
+  static const activityLogsRoute = '/administration/activity-logs';
+
+  /// The four hub rows in portal order; the Admin tab shows when any is
+  /// readable with its ancestors ([menuCanReadPathProvider]).
+  static const hubRoutes = [
+    businessProfileRoute,
+    employeesRoute,
+    permissionsRoute,
+    activityLogsRoute,
+  ];
+
+  static const Gate businessProfile = (
+    route: businessProfileRoute,
+    scope: Scope.read,
+  );
+
+  /// The profile pencil, the hub's Edit business and the form route.
+  static const Gate businessUpdate = (
+    route: businessProfileRoute,
+    scope: Scope.update,
+  );
+
+  /// Employees, the Role permissions row and every roles route.
+  static const Gate employees = (route: employeesRoute, scope: Scope.read);
+  static const Gate employeeCreate = (
+    route: employeesRoute,
+    scope: Scope.create,
+  );
+
+  /// Edit and Manage business access.
+  static const Gate employeeUpdate = (
+    route: employeesRoute,
+    scope: Scope.update,
+  );
+  static const Gate employeeDelete = (
+    route: employeesRoute,
+    scope: Scope.delete,
+  );
+
+  /// Lock and Unlock account.
+  static const Gate employeeLock = (
+    route: employeesRoute,
+    scope: Scope.lockAndUnlock,
+  );
+
+  static const Gate roles = employees;
+  static const Gate roleCreate = employeeCreate;
+  static const Gate roleUpdate = employeeUpdate;
+  static const Gate roleDelete = employeeDelete;
+
+  /// Permissions, its routes and the role ⋯ menu's Change permissions.
+  static const Gate permissions = (route: permissionsRoute, scope: Scope.read);
+
+  /// Assign role and every scope switch: anyone who can open Permissions,
+  /// as on the portal (owner, 2/12, answer 1).
+  static const Gate permissionsEdit = permissions;
+
+  /// Canvas 8's "Only on {resource}" slot under the switches (M8).
+  static const Gate permissionTypesAdd = (
+    route: permissionsRoute,
+    scope: Scope.addPermission,
+  );
+  static const Gate permissionTypesRemove = (
+    route: permissionsRoute,
+    scope: Scope.removePermission,
+  );
+
+  /// The global list (not VIEW_ACTIVITY_LOGS, which stays on M4's record
+  /// Activity).
+  static const Gate activityLogs = (
+    route: activityLogsRoute,
+    scope: Scope.read,
+  );
+
+  /// The hub's New employee and the list's person_add.
+  static const CreateGates newEmployee = (
+    read: employees,
+    create: employeeCreate,
+  );
+
+  /// The hub's Edit business (READ for the route, UPDATE for the form).
+  static const CreateGates editBusiness = (
+    read: businessProfile,
+    create: businessUpdate,
+  );
+
+  /// Role permissions' + New role.
+  static const CreateGates newRole = (read: roles, create: roleCreate);
+}
+
+/// [MenuTree.canReadPath] for the owner on screen: READ on [alias] and on
+/// every menu above it. Null while the menu first loads or after that failed
+/// (hide).
+/// The Admin tab and the Admin hub rows use it; other hubs keep
+/// [menuCanReadProvider].
+///
+/// ```dart
+/// if (ref.watch(menuCanReadPathProvider(AdminGates.employeesRoute)) == true)
+/// ```
+final menuCanReadPathProvider = Provider.autoDispose.family<bool?, String>((
+  ref,
+  alias,
+) {
+  final owner = ref.watch(permissionsOwnerProvider);
+  if (owner == null) return null;
+  // A failed reload keeps this owner's menu already held (keyed by owner).
+  return ref.watch(menuTreeProvider(owner)).value?.canReadPath(alias);
+});

@@ -53,7 +53,8 @@ class UmoButton extends StatelessWidget {
     this.expand,
     this.radius,
     this.semanticLabel,
-  }) : _bigIcon = false;
+  }) : _bigIcon = false,
+       _regularType = false;
 
   /// The action on a list's empty or no-results card ("Clear search", "Try
   /// last 7 days"): tinted, 48 pt, radius 12, hugging its label. The boards
@@ -71,7 +72,8 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        expand = false,
        radius = UmoRadius.emptyButton,
-       _bigIcon = false;
+       _bigIcon = false,
+       _regularType = false;
 
   /// The 48 pt tinted button with radius 12 that replaces the boards' drawn
   /// capsules (critic 40): empty and no-results cards, Suppliers' "Clear
@@ -90,7 +92,8 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        expand = false,
        radius = UmoRadius.control,
-       _bigIcon = false;
+       _bigIcon = false,
+       _regularType = false;
 
   /// The board's ".btn pri" shortened to 48 pt on an empty card (Products'
   /// "Add a product"): radius 16, padding 0 20, 15 pt, the 22 pt [icon]
@@ -108,7 +111,26 @@ class UmoButton extends StatelessWidget {
        trailingIcon = null,
        expand = false,
        radius = UmoRadius.button,
-       _bigIcon = true;
+       _bigIcon = true,
+       _regularType = false;
+
+  /// A 48 pt secondary button with the regular 17 pt label, 22 pt [icon]
+  /// and 8 pt gap (Activity logs' "Try again"). Hugs its label.
+  const UmoButton.compactSecondary({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.semanticLabel,
+  }) : kind = UmoButtonKind.secondary,
+       size = UmoButtonSize.compact,
+       loading = false,
+       loadingLabel = null,
+       trailingIcon = null,
+       expand = false,
+       radius = UmoRadius.button,
+       _bigIcon = false,
+       _regularType = true;
 
   final String label;
   final VoidCallback? onPressed;
@@ -131,6 +153,9 @@ class UmoButton extends StatelessWidget {
   /// [UmoButton.compactPrimary]: the regular button's 22 pt icon and 8 pt gap
   /// at the compact size.
   final bool _bigIcon;
+
+  /// [UmoButton.compactSecondary]: the regular button's type, icon and gap.
+  final bool _regularType;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +222,11 @@ class UmoButton extends StatelessWidget {
       ),
     };
     if (_bigIcon) {
+      iconSize = 22;
+      gap = 8;
+    }
+    if (_regularType) {
+      style = UmoType.button;
       iconSize = 22;
       gap = 8;
     }

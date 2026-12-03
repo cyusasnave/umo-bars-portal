@@ -1,5 +1,9 @@
 import 'package:umo_bars_portal/core/api/envelope.dart';
 
+// CurrencyOption moved to core/lookups (M7); re-exported so Setup is unchanged.
+export 'package:umo_bars_portal/core/lookups/lookup_requests.dart'
+    show CurrencyOption;
+
 String _text(Object? value) => value == null ? '' : '$value';
 
 String? _optionalText(Object? value) {
@@ -280,21 +284,6 @@ class BusinessDraft {
   };
 }
 
-/// GET /core/lookup/currency.
-class CurrencyOption {
-  const CurrencyOption({required this.id, required this.name, required this.code});
-
-  factory CurrencyOption.fromJson(JsonMap json) => CurrencyOption(
-    id: _text(json['id']),
-    name: _text(json['name']),
-    code: _text(json['code']),
-  );
-
-  final String id;
-  final String name;
-  final String code;
-}
-
 /// GET /subscription/plan.
 class Plan {
   const Plan({
@@ -327,10 +316,8 @@ class Plan {
       trialPeriodDays: _int(json['trialPeriodDays']),
       isHighlighted: _bool(json['isHighlighted']),
       features: features is List
-          ? (features
-                    .map((f) => PlanFeature.fromJson(asJsonMap(f)))
-                    .toList()
-                  ..sort((a, b) => a.ordering.compareTo(b.ordering)))
+          ? (features.map((f) => PlanFeature.fromJson(asJsonMap(f))).toList()
+              ..sort((a, b) => a.ordering.compareTo(b.ordering)))
           : const [],
       pricingTiers: tiers is List
           ? tiers
